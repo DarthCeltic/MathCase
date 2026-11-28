@@ -20,11 +20,12 @@ claim. The positive failure rows are counterexamples to a blanket
 log-concavity conjecture for these fixed-up-spin profiles.
 
 The companion `sweep_widths.py` run applies the same transfer recurrence to
-every periodic 3-row width from 3 through 20. Every histogram total matched
+every periodic 3-row width from 3 through 40. Every histogram total matched
 the corresponding `2^(3W)` assignment count. The number of failing profiles
-grew from 2 at width 3 to 55 at width 20; the first failing up-spin count was
-4 for widths 3 and 7–15, and 3 for widths 16–20. This is a finite pattern
-screen, not a proof of monotonicity or an asymptotic statement.
+grew from 2 at width 3 to 55 at width 20 and 115 at width 40. The first
+failing up-spin count was 4 for widths 3 and 7–15, and 3 for widths 16–40.
+The 21–30 and 31–40 receipts are included separately. This is a finite
+pattern screen, not a proof of monotonicity or an asymptotic statement.
 
 ## Reproduce
 
