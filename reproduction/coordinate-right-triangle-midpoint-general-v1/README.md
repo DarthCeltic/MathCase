@@ -16,6 +16,8 @@ If instead `C=(−3,2)`, the dot product is 4 and the squared distances are `65/
 
 An independent integer stress check (`python -B check_stress.py`) tests 100,000 translated right triangles with a fixed seed. The current run passed all 100,000 valid samples and rejected all 100,000 controls made non-right by adding one leg vector to the third point. This is a numerical cross-check of the coordinate identity, not a second formal proof.
 
+The exact result is preserved in [`evidence/independent-stress-2026-11-28.json`](evidence/independent-stress-2026-11-28.json), including the seed, counts, runtime, and scope.
+
 ## What the Lean theorem checks
 
 Read the [exact statement and statement-review limits](statement.md), then the source in `GeometryGeneral.lean`.

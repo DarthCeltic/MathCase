@@ -1,0 +1,13 @@
+{
+  "schema": "mathcase-geometry-independent-stress-v1",
+  "command": "python -B check_stress.py",
+  "status": "PASS_INDEPENDENT_INTEGER_STRESS",
+  "seed": 20261128,
+  "samples": 100000,
+  "valid_passes": 100000,
+  "valid_failures": 0,
+  "control_rejections": 100000,
+  "control_failures": 0,
+  "elapsed_seconds": 0.456618,
+  "scope": "independent integer-coordinate cross-check of the public general-coordinate midpoint identity; not a second Lean proof"
+}
