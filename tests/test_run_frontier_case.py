@@ -26,6 +26,7 @@ EXPECTED = {
     "ising-width6",
     "ising-width7",
     "ising-width8",
+    "ising-width9",
 }
 
 
