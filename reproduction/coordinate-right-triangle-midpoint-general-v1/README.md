@@ -14,6 +14,8 @@ The theorem is more general than this axis-aligned example. For `A=(1,−2)`, `B
 
 If instead `C=(−3,2)`, the dot product is 4 and the squared distances are `65/4`, `49/4`, and `49/4`. The right-angle condition is essential. Run `python -B check_examples.py` to check both examples and this changed-condition control using exact rational arithmetic.
 
+An independent integer stress check (`python -B check_stress.py`) tests 100,000 translated right triangles with a fixed seed. The current run passed all 100,000 valid samples and rejected all 100,000 controls made non-right by adding one leg vector to the third point. This is a numerical cross-check of the coordinate identity, not a second formal proof.
+
 ## What the Lean theorem checks
 
 Read the [exact statement and statement-review limits](statement.md), then the source in `GeometryGeneral.lean`.
@@ -53,6 +55,7 @@ The replay uses one Lake build job and a 3,600-second cap per stage. It does not
 - `statement.md` — plain statement, exact target location, and statement-review scope.
 - `lakefile.toml`, `lake-manifest.json`, and `lean-toolchain` — pinned project and dependency setup.
 - `check_examples.py` — exact worked examples and a changed-condition control.
+- `check_stress.py` — independent 100,000-sample integer stress check and negative control.
 - `replay.py` — fresh-output source replay runner.
 - `verify_package.py` and `SHA256SUMS.txt` — offline package integrity and evidence checks.
 - `evidence/r04-source-replay.json` — path-free summary of the first successful exact-source run.
