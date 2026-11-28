@@ -1,0 +1,1470 @@
+{
+  "status": "PASS_EXACT_FINITE_CHECK",
+  "grid": {
+    "width": 9,
+    "height": 3,
+    "periodic": true,
+    "vertices": 27,
+    "edges": 54,
+    "assignments": 134217728
+  },
+  "methods": [
+    "Gray-code direct enumeration",
+    "closed-walk transfer over 8 three-spin column states"
+  ],
+  "histograms_equal": true,
+  "histogram_sha256_compact_json": "cb80be04a8f55ad2cd31f3cd80cac525cf0ad5cb5acfb5aeb4e97d57758972d0",
+  "fixed_up_spin_profiles": [
+    {
+      "up_spins": 0,
+      "trimmed_even_bond_profile": [
+        1
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 1,
+      "trimmed_even_bond_profile": [
+        27
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 2,
+      "trimmed_even_bond_profile": [
+        54,
+        297
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 3,
+      "trimmed_even_bond_profile": [
+        9,
+        135,
+        1053,
+        1728
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 4,
+      "trimmed_even_bond_profile": [
+        81,
+        459,
+        3294,
+        7911,
+        5805
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 81,
+          "middle": 459,
+          "right": 3294,
+          "lhs": 210681,
+          "rhs": 266814
+        }
+      ]
+    },
+    {
+      "up_spins": 5,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        2349,
+        9774,
+        27243,
+        29457,
+        11610
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 243,
+          "right": 2349,
+          "lhs": 59049,
+          "rhs": 126846
+        }
+      ]
+    },
+    {
+      "up_spins": 6,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        297,
+        1539,
+        8262,
+        33237,
+        78651,
+        101304,
+        58887,
+        13824
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 297,
+          "lhs": 0,
+          "rhs": 2673
+        },
+        {
+          "index": 3,
+          "left": 297,
+          "middle": 1539,
+          "right": 8262,
+          "lhs": 2368521,
+          "rhs": 2453814
+        }
+      ]
+    },
+    {
+      "up_spins": 7,
+      "trimmed_even_bond_profile": [
+        54,
+        270,
+        837,
+        8154,
+        29646,
+        101709,
+        217485,
+        269757,
+        186030,
+        64584,
+        9504
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 270,
+          "middle": 837,
+          "right": 8154,
+          "lhs": 700569,
+          "rhs": 2201580
+        }
+      ]
+    },
+    {
+      "up_spins": 8,
+      "trimmed_even_bond_profile": [
+        54,
+        162,
+        1620,
+        5481,
+        28539,
+        107325,
+        284715,
+        538272,
+        614520,
+        424278,
+        173637,
+        38016,
+        3456
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 162,
+          "right": 1620,
+          "lhs": 26244,
+          "rhs": 87480
+        },
+        {
+          "index": 3,
+          "left": 1620,
+          "middle": 5481,
+          "right": 28539,
+          "lhs": 30041361,
+          "rhs": 46233180
+        }
+      ]
+    },
+    {
+      "up_spins": 9,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1449,
+        5940,
+        27270,
+        101202,
+        325998,
+        736803,
+        1153971,
+        1172070,
+        756081,
+        314262,
+        80028,
+        10962,
+        510
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1449,
+          "middle": 5940,
+          "right": 27270,
+          "lhs": 35283600,
+          "rhs": 39514230
+        }
+      ]
+    },
+    {
+      "up_spins": 10,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        945,
+        7209,
+        26892,
+        99765,
+        333477,
+        873072,
+        1628316,
+        2093445,
+        1804167,
+        1040013,
+        407700,
+        103707,
+        16146,
+        1134
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 243,
+          "middle": 945,
+          "right": 7209,
+          "lhs": 893025,
+          "rhs": 1751787
+        }
+      ]
+    },
+    {
+      "up_spins": 11,
+      "trimmed_even_bond_profile": [
+        54,
+        189,
+        1377,
+        6021,
+        27594,
+        104598,
+        333936,
+        937521,
+        1986147,
+        2943540,
+        3017358,
+        2151468,
+        1058130,
+        371655,
+        84429,
+        13068,
+        810
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 189,
+          "right": 1377,
+          "lhs": 35721,
+          "rhs": 74358
+        },
+        {
+          "index": 3,
+          "left": 1377,
+          "middle": 6021,
+          "right": 27594,
+          "lhs": 36252441,
+          "rhs": 37996938
+        }
+      ]
+    },
+    {
+      "up_spins": 12,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1458,
+        5994,
+        26514,
+        107757,
+        341496,
+        966249,
+        2194821,
+        3573207,
+        4054887,
+        3249099,
+        1844775,
+        752652,
+        218511,
+        40635,
+        5346,
+        180
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1458,
+          "middle": 5994,
+          "right": 26514,
+          "lhs": 35928036,
+          "rhs": 38657412
+        }
+      ]
+    },
+    {
+      "up_spins": 13,
+      "trimmed_even_bond_profile": [
+        54,
+        216,
+        1161,
+        6615,
+        27891,
+        102357,
+        351378,
+        987120,
+        2272806,
+        3903309,
+        4649805,
+        3920265,
+        2379267,
+        1042767,
+        332262,
+        70092,
+        10152,
+        783
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 216,
+          "right": 1161,
+          "lhs": 46656,
+          "rhs": 62694
+        },
+        {
+          "index": 2,
+          "left": 216,
+          "middle": 1161,
+          "right": 6615,
+          "lhs": 1347921,
+          "rhs": 1428840
+        }
+      ]
+    },
+    {
+      "up_spins": 14,
+      "trimmed_even_bond_profile": [
+        54,
+        216,
+        1161,
+        6615,
+        27891,
+        102357,
+        351378,
+        987120,
+        2272806,
+        3903309,
+        4649805,
+        3920265,
+        2379267,
+        1042767,
+        332262,
+        70092,
+        10152,
+        783
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 216,
+          "right": 1161,
+          "lhs": 46656,
+          "rhs": 62694
+        },
+        {
+          "index": 2,
+          "left": 216,
+          "middle": 1161,
+          "right": 6615,
+          "lhs": 1347921,
+          "rhs": 1428840
+        }
+      ]
+    },
+    {
+      "up_spins": 15,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1458,
+        5994,
+        26514,
+        107757,
+        341496,
+        966249,
+        2194821,
+        3573207,
+        4054887,
+        3249099,
+        1844775,
+        752652,
+        218511,
+        40635,
+        5346,
+        180
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1458,
+          "middle": 5994,
+          "right": 26514,
+          "lhs": 35928036,
+          "rhs": 38657412
+        }
+      ]
+    },
+    {
+      "up_spins": 16,
+      "trimmed_even_bond_profile": [
+        54,
+        189,
+        1377,
+        6021,
+        27594,
+        104598,
+        333936,
+        937521,
+        1986147,
+        2943540,
+        3017358,
+        2151468,
+        1058130,
+        371655,
+        84429,
+        13068,
+        810
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 189,
+          "right": 1377,
+          "lhs": 35721,
+          "rhs": 74358
+        },
+        {
+          "index": 3,
+          "left": 1377,
+          "middle": 6021,
+          "right": 27594,
+          "lhs": 36252441,
+          "rhs": 37996938
+        }
+      ]
+    },
+    {
+      "up_spins": 17,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        945,
+        7209,
+        26892,
+        99765,
+        333477,
+        873072,
+        1628316,
+        2093445,
+        1804167,
+        1040013,
+        407700,
+        103707,
+        16146,
+        1134
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 243,
+          "middle": 945,
+          "right": 7209,
+          "lhs": 893025,
+          "rhs": 1751787
+        }
+      ]
+    },
+    {
+      "up_spins": 18,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1449,
+        5940,
+        27270,
+        101202,
+        325998,
+        736803,
+        1153971,
+        1172070,
+        756081,
+        314262,
+        80028,
+        10962,
+        510
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1449,
+          "middle": 5940,
+          "right": 27270,
+          "lhs": 35283600,
+          "rhs": 39514230
+        }
+      ]
+    },
+    {
+      "up_spins": 19,
+      "trimmed_even_bond_profile": [
+        54,
+        162,
+        1620,
+        5481,
+        28539,
+        107325,
+        284715,
+        538272,
+        614520,
+        424278,
+        173637,
+        38016,
+        3456
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 162,
+          "right": 1620,
+          "lhs": 26244,
+          "rhs": 87480
+        },
+        {
+          "index": 3,
+          "left": 1620,
+          "middle": 5481,
+          "right": 28539,
+          "lhs": 30041361,
+          "rhs": 46233180
+        }
+      ]
+    },
+    {
+      "up_spins": 20,
+      "trimmed_even_bond_profile": [
+        54,
+        270,
+        837,
+        8154,
+        29646,
+        101709,
+        217485,
+        269757,
+        186030,
+        64584,
+        9504
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 270,
+          "middle": 837,
+          "right": 8154,
+          "lhs": 700569,
+          "rhs": 2201580
+        }
+      ]
+    },
+    {
+      "up_spins": 21,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        297,
+        1539,
+        8262,
+        33237,
+        78651,
+        101304,
+        58887,
+        13824
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 297,
+          "lhs": 0,
+          "rhs": 2673
+        },
+        {
+          "index": 3,
+          "left": 297,
+          "middle": 1539,
+          "right": 8262,
+          "lhs": 2368521,
+          "rhs": 2453814
+        }
+      ]
+    },
+    {
+      "up_spins": 22,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        2349,
+        9774,
+        27243,
+        29457,
+        11610
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 243,
+          "right": 2349,
+          "lhs": 59049,
+          "rhs": 126846
+        }
+      ]
+    },
+    {
+      "up_spins": 23,
+      "trimmed_even_bond_profile": [
+        81,
+        459,
+        3294,
+        7911,
+        5805
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 81,
+          "middle": 459,
+          "right": 3294,
+          "lhs": 210681,
+          "rhs": 266814
+        }
+      ]
+    },
+    {
+      "up_spins": 24,
+      "trimmed_even_bond_profile": [
+        9,
+        135,
+        1053,
+        1728
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 25,
+      "trimmed_even_bond_profile": [
+        54,
+        297
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 26,
+      "trimmed_even_bond_profile": [
+        27
+      ],
+      "log_concave": true,
+      "violations": []
+    },
+    {
+      "up_spins": 27,
+      "trimmed_even_bond_profile": [
+        1
+      ],
+      "log_concave": true,
+      "violations": []
+    }
+  ],
+  "log_concavity_failures": [
+    {
+      "up_spins": 4,
+      "trimmed_even_bond_profile": [
+        81,
+        459,
+        3294,
+        7911,
+        5805
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 81,
+          "middle": 459,
+          "right": 3294,
+          "lhs": 210681,
+          "rhs": 266814
+        }
+      ]
+    },
+    {
+      "up_spins": 5,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        2349,
+        9774,
+        27243,
+        29457,
+        11610
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 243,
+          "right": 2349,
+          "lhs": 59049,
+          "rhs": 126846
+        }
+      ]
+    },
+    {
+      "up_spins": 6,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        297,
+        1539,
+        8262,
+        33237,
+        78651,
+        101304,
+        58887,
+        13824
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 297,
+          "lhs": 0,
+          "rhs": 2673
+        },
+        {
+          "index": 3,
+          "left": 297,
+          "middle": 1539,
+          "right": 8262,
+          "lhs": 2368521,
+          "rhs": 2453814
+        }
+      ]
+    },
+    {
+      "up_spins": 7,
+      "trimmed_even_bond_profile": [
+        54,
+        270,
+        837,
+        8154,
+        29646,
+        101709,
+        217485,
+        269757,
+        186030,
+        64584,
+        9504
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 270,
+          "middle": 837,
+          "right": 8154,
+          "lhs": 700569,
+          "rhs": 2201580
+        }
+      ]
+    },
+    {
+      "up_spins": 8,
+      "trimmed_even_bond_profile": [
+        54,
+        162,
+        1620,
+        5481,
+        28539,
+        107325,
+        284715,
+        538272,
+        614520,
+        424278,
+        173637,
+        38016,
+        3456
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 162,
+          "right": 1620,
+          "lhs": 26244,
+          "rhs": 87480
+        },
+        {
+          "index": 3,
+          "left": 1620,
+          "middle": 5481,
+          "right": 28539,
+          "lhs": 30041361,
+          "rhs": 46233180
+        }
+      ]
+    },
+    {
+      "up_spins": 9,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1449,
+        5940,
+        27270,
+        101202,
+        325998,
+        736803,
+        1153971,
+        1172070,
+        756081,
+        314262,
+        80028,
+        10962,
+        510
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1449,
+          "middle": 5940,
+          "right": 27270,
+          "lhs": 35283600,
+          "rhs": 39514230
+        }
+      ]
+    },
+    {
+      "up_spins": 10,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        945,
+        7209,
+        26892,
+        99765,
+        333477,
+        873072,
+        1628316,
+        2093445,
+        1804167,
+        1040013,
+        407700,
+        103707,
+        16146,
+        1134
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 243,
+          "middle": 945,
+          "right": 7209,
+          "lhs": 893025,
+          "rhs": 1751787
+        }
+      ]
+    },
+    {
+      "up_spins": 11,
+      "trimmed_even_bond_profile": [
+        54,
+        189,
+        1377,
+        6021,
+        27594,
+        104598,
+        333936,
+        937521,
+        1986147,
+        2943540,
+        3017358,
+        2151468,
+        1058130,
+        371655,
+        84429,
+        13068,
+        810
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 189,
+          "right": 1377,
+          "lhs": 35721,
+          "rhs": 74358
+        },
+        {
+          "index": 3,
+          "left": 1377,
+          "middle": 6021,
+          "right": 27594,
+          "lhs": 36252441,
+          "rhs": 37996938
+        }
+      ]
+    },
+    {
+      "up_spins": 12,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1458,
+        5994,
+        26514,
+        107757,
+        341496,
+        966249,
+        2194821,
+        3573207,
+        4054887,
+        3249099,
+        1844775,
+        752652,
+        218511,
+        40635,
+        5346,
+        180
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1458,
+          "middle": 5994,
+          "right": 26514,
+          "lhs": 35928036,
+          "rhs": 38657412
+        }
+      ]
+    },
+    {
+      "up_spins": 13,
+      "trimmed_even_bond_profile": [
+        54,
+        216,
+        1161,
+        6615,
+        27891,
+        102357,
+        351378,
+        987120,
+        2272806,
+        3903309,
+        4649805,
+        3920265,
+        2379267,
+        1042767,
+        332262,
+        70092,
+        10152,
+        783
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 216,
+          "right": 1161,
+          "lhs": 46656,
+          "rhs": 62694
+        },
+        {
+          "index": 2,
+          "left": 216,
+          "middle": 1161,
+          "right": 6615,
+          "lhs": 1347921,
+          "rhs": 1428840
+        }
+      ]
+    },
+    {
+      "up_spins": 14,
+      "trimmed_even_bond_profile": [
+        54,
+        216,
+        1161,
+        6615,
+        27891,
+        102357,
+        351378,
+        987120,
+        2272806,
+        3903309,
+        4649805,
+        3920265,
+        2379267,
+        1042767,
+        332262,
+        70092,
+        10152,
+        783
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 216,
+          "right": 1161,
+          "lhs": 46656,
+          "rhs": 62694
+        },
+        {
+          "index": 2,
+          "left": 216,
+          "middle": 1161,
+          "right": 6615,
+          "lhs": 1347921,
+          "rhs": 1428840
+        }
+      ]
+    },
+    {
+      "up_spins": 15,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1458,
+        5994,
+        26514,
+        107757,
+        341496,
+        966249,
+        2194821,
+        3573207,
+        4054887,
+        3249099,
+        1844775,
+        752652,
+        218511,
+        40635,
+        5346,
+        180
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1458,
+          "middle": 5994,
+          "right": 26514,
+          "lhs": 35928036,
+          "rhs": 38657412
+        }
+      ]
+    },
+    {
+      "up_spins": 16,
+      "trimmed_even_bond_profile": [
+        54,
+        189,
+        1377,
+        6021,
+        27594,
+        104598,
+        333936,
+        937521,
+        1986147,
+        2943540,
+        3017358,
+        2151468,
+        1058130,
+        371655,
+        84429,
+        13068,
+        810
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 189,
+          "right": 1377,
+          "lhs": 35721,
+          "rhs": 74358
+        },
+        {
+          "index": 3,
+          "left": 1377,
+          "middle": 6021,
+          "right": 27594,
+          "lhs": 36252441,
+          "rhs": 37996938
+        }
+      ]
+    },
+    {
+      "up_spins": 17,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        945,
+        7209,
+        26892,
+        99765,
+        333477,
+        873072,
+        1628316,
+        2093445,
+        1804167,
+        1040013,
+        407700,
+        103707,
+        16146,
+        1134
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 243,
+          "middle": 945,
+          "right": 7209,
+          "lhs": 893025,
+          "rhs": 1751787
+        }
+      ]
+    },
+    {
+      "up_spins": 18,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        270,
+        1449,
+        5940,
+        27270,
+        101202,
+        325998,
+        736803,
+        1153971,
+        1172070,
+        756081,
+        314262,
+        80028,
+        10962,
+        510
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 270,
+          "lhs": 0,
+          "rhs": 2430
+        },
+        {
+          "index": 4,
+          "left": 1449,
+          "middle": 5940,
+          "right": 27270,
+          "lhs": 35283600,
+          "rhs": 39514230
+        }
+      ]
+    },
+    {
+      "up_spins": 19,
+      "trimmed_even_bond_profile": [
+        54,
+        162,
+        1620,
+        5481,
+        28539,
+        107325,
+        284715,
+        538272,
+        614520,
+        424278,
+        173637,
+        38016,
+        3456
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 162,
+          "right": 1620,
+          "lhs": 26244,
+          "rhs": 87480
+        },
+        {
+          "index": 3,
+          "left": 1620,
+          "middle": 5481,
+          "right": 28539,
+          "lhs": 30041361,
+          "rhs": 46233180
+        }
+      ]
+    },
+    {
+      "up_spins": 20,
+      "trimmed_even_bond_profile": [
+        54,
+        270,
+        837,
+        8154,
+        29646,
+        101709,
+        217485,
+        269757,
+        186030,
+        64584,
+        9504
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 2,
+          "left": 270,
+          "middle": 837,
+          "right": 8154,
+          "lhs": 700569,
+          "rhs": 2201580
+        }
+      ]
+    },
+    {
+      "up_spins": 21,
+      "trimmed_even_bond_profile": [
+        9,
+        0,
+        297,
+        1539,
+        8262,
+        33237,
+        78651,
+        101304,
+        58887,
+        13824
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 9,
+          "middle": 0,
+          "right": 297,
+          "lhs": 0,
+          "rhs": 2673
+        },
+        {
+          "index": 3,
+          "left": 297,
+          "middle": 1539,
+          "right": 8262,
+          "lhs": 2368521,
+          "rhs": 2453814
+        }
+      ]
+    },
+    {
+      "up_spins": 22,
+      "trimmed_even_bond_profile": [
+        54,
+        243,
+        2349,
+        9774,
+        27243,
+        29457,
+        11610
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 54,
+          "middle": 243,
+          "right": 2349,
+          "lhs": 59049,
+          "rhs": 126846
+        }
+      ]
+    },
+    {
+      "up_spins": 23,
+      "trimmed_even_bond_profile": [
+        81,
+        459,
+        3294,
+        7911,
+        5805
+      ],
+      "log_concave": false,
+      "violations": [
+        {
+          "index": 1,
+          "left": 81,
+          "middle": 459,
+          "right": 3294,
+          "lhs": 210681,
+          "rhs": 266814
+        }
+      ]
+    }
+  ],
+  "damaged_control": {
+    "control": "transfer method omitting vertical bonds",
+    "rejected": true
+  },
+  "runtime_limit_seconds": 180,
+  "runtime_limit_enforced": true,
+  "timing_seconds": {
+    "direct": 107.246294,
+    "transfer": 0.03563,
+    "total": 107.30939
+  },
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "external_calls": 0,
+  "wrapper_sha256": "8cc6024baf29d975b91fe0d7ee5fffaf3e45d29bfed9babb981c8a8ba6567739",
+  "base_checker_sha256": "dff286db36b474150413ade639e5e2a36b2c70dd105d56b247c692d783b398b1",
+  "receipt_sha256_self_excluded": "9a6070f70564e65e3fff5c55d18a2acff2ae1eeeafb39a494c03dc64ce33d5f8"
+}
