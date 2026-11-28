@@ -37,10 +37,17 @@ inequality in 13.54 seconds.
 
 The observed first four coefficients also match the exact formulas
 `W`, `15W`, `W(18W−45)`, and `W(9W²−45W+60)/2` at every width from 7 through
-40. Algebraically, the first interior inequality is then equivalent to
-`225 < 18W−45`, so it changes sign exactly at `W=16`. The public
-`check_three_up_formula.py` records this as a verified finite formula screen;
-it is not presented as a proof that the formulas hold for every width.
+40. There is an elementary counting derivation for widths `W >= 4`: if `e(U)`
+is the number of edges inside a three-up set `U`, its broken-edge count is
+`12−2e(U)`. The periodic 3×W graph has `3W` vertices, `6W` edges, degree 4,
+and exactly `W` triangles (the vertical columns). Thus `N3=W`; counting
+two-edge paths gives `N2=3W*binom(4,2)−3W=15W`; counting edge incidences
+over all triples gives `N1+2N2+3N3=6W(3W−2)`, hence
+`N1=W(18W−45)`; subtracting from `binom(3W,3)` gives `N0`.
+The first interior inequality is therefore equivalent to `225 < 18W−45`,
+so it changes sign exactly at `W=16`. The public checker verifies these
+formulas through width 40; the counting derivation itself is not yet
+Lean-formalized.
 
 ## Reproduce
 
