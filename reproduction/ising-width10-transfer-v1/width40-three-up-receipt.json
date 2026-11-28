@@ -1,0 +1,32 @@
+{
+  "status": "PASS_DIRECT_THREE_UP_CROSSCHECK",
+  "grid": {
+    "width": 40,
+    "height": 3,
+    "periodic": true,
+    "vertices": 120
+  },
+  "configurations_enumerated": 280840,
+  "direct_profile_even_nonzero": [
+    40,
+    600,
+    27000,
+    253200
+  ],
+  "transfer_profile_even_nonzero": [
+    40,
+    600,
+    27000,
+    253200
+  ],
+  "direct_equals_transfer": true,
+  "first_failure_profile": [
+    40,
+    600,
+    27000,
+    253200
+  ],
+  "inequality_holds": true,
+  "elapsed_seconds": 13.538714,
+  "external_calls": 0
+}

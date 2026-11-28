@@ -30,11 +30,17 @@ For a concrete large-width witness, the width-40 profile at 3 up spins has
 successive even-bond counts `40, 600, 27,000, 253,200`; the first interior
 test fails because `600² = 360,000 < 1,080,000 = 40×27,000`.
 
+`check_width40_three_up.py` independently enumerates all
+`C(120,3) = 280,840` three-up-spin configurations on the width-40 torus.
+Its direct profile exactly matches the transfer row and reproduces the same
+inequality in 13.54 seconds.
+
 ## Reproduce
 
 ```powershell
 python -B check_width10x3.py --output PATH_TO_OUTPUT\receipt.json
 python -B sweep_widths.py --output PATH_TO_OUTPUT\width-sweep-receipt.json
+python -B check_width40_three_up.py --output PATH_TO_OUTPUT\width40-three-up-receipt.json
 ```
 
 The output records the histogram digest, all fixed-up-spin profiles, the
