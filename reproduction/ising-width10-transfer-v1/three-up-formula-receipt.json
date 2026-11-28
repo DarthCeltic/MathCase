@@ -1,0 +1,627 @@
+{
+  "status": "PASS_THREE_UP_FORMULA_SCREEN",
+  "scope": "periodic 3-row transfer widths 7 through 40",
+  "formula": [
+    "W",
+    "15W",
+    "W(18W-45)",
+    "W(9W^2-45W+60)/2"
+  ],
+  "threshold_check": "(15W)^2 < W*W*(18W-45) exactly when W >= 16",
+  "rows": [
+    {
+      "width": 7,
+      "observed": [
+        7,
+        105,
+        567,
+        651
+      ],
+      "formula": [
+        7,
+        105,
+        567,
+        651
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 8,
+      "observed": [
+        8,
+        120,
+        792,
+        1104
+      ],
+      "formula": [
+        8,
+        120,
+        792,
+        1104
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 9,
+      "observed": [
+        9,
+        135,
+        1053,
+        1728
+      ],
+      "formula": [
+        9,
+        135,
+        1053,
+        1728
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 10,
+      "observed": [
+        10,
+        150,
+        1350,
+        2550
+      ],
+      "formula": [
+        10,
+        150,
+        1350,
+        2550
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 11,
+      "observed": [
+        11,
+        165,
+        1683,
+        3597
+      ],
+      "formula": [
+        11,
+        165,
+        1683,
+        3597
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 12,
+      "observed": [
+        12,
+        180,
+        2052,
+        4896
+      ],
+      "formula": [
+        12,
+        180,
+        2052,
+        4896
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 13,
+      "observed": [
+        13,
+        195,
+        2457,
+        6474
+      ],
+      "formula": [
+        13,
+        195,
+        2457,
+        6474
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 14,
+      "observed": [
+        14,
+        210,
+        2898,
+        8358
+      ],
+      "formula": [
+        14,
+        210,
+        2898,
+        8358
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 15,
+      "observed": [
+        15,
+        225,
+        3375,
+        10575
+      ],
+      "formula": [
+        15,
+        225,
+        3375,
+        10575
+      ],
+      "matches": true,
+      "first_inequality_fails": false,
+      "predicted_failure": false
+    },
+    {
+      "width": 16,
+      "observed": [
+        16,
+        240,
+        3888,
+        13152
+      ],
+      "formula": [
+        16,
+        240,
+        3888,
+        13152
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 17,
+      "observed": [
+        17,
+        255,
+        4437,
+        16116
+      ],
+      "formula": [
+        17,
+        255,
+        4437,
+        16116
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 18,
+      "observed": [
+        18,
+        270,
+        5022,
+        19494
+      ],
+      "formula": [
+        18,
+        270,
+        5022,
+        19494
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 19,
+      "observed": [
+        19,
+        285,
+        5643,
+        23313
+      ],
+      "formula": [
+        19,
+        285,
+        5643,
+        23313
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 20,
+      "observed": [
+        20,
+        300,
+        6300,
+        27600
+      ],
+      "formula": [
+        20,
+        300,
+        6300,
+        27600
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 21,
+      "observed": [
+        21,
+        315,
+        6993,
+        32382
+      ],
+      "formula": [
+        21,
+        315,
+        6993,
+        32382
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 22,
+      "observed": [
+        22,
+        330,
+        7722,
+        37686
+      ],
+      "formula": [
+        22,
+        330,
+        7722,
+        37686
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 23,
+      "observed": [
+        23,
+        345,
+        8487,
+        43539
+      ],
+      "formula": [
+        23,
+        345,
+        8487,
+        43539
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 24,
+      "observed": [
+        24,
+        360,
+        9288,
+        49968
+      ],
+      "formula": [
+        24,
+        360,
+        9288,
+        49968
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 25,
+      "observed": [
+        25,
+        375,
+        10125,
+        57000
+      ],
+      "formula": [
+        25,
+        375,
+        10125,
+        57000
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 26,
+      "observed": [
+        26,
+        390,
+        10998,
+        64662
+      ],
+      "formula": [
+        26,
+        390,
+        10998,
+        64662
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 27,
+      "observed": [
+        27,
+        405,
+        11907,
+        72981
+      ],
+      "formula": [
+        27,
+        405,
+        11907,
+        72981
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 28,
+      "observed": [
+        28,
+        420,
+        12852,
+        81984
+      ],
+      "formula": [
+        28,
+        420,
+        12852,
+        81984
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 29,
+      "observed": [
+        29,
+        435,
+        13833,
+        91698
+      ],
+      "formula": [
+        29,
+        435,
+        13833,
+        91698
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 30,
+      "observed": [
+        30,
+        450,
+        14850,
+        102150
+      ],
+      "formula": [
+        30,
+        450,
+        14850,
+        102150
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 31,
+      "observed": [
+        31,
+        465,
+        15903,
+        113367
+      ],
+      "formula": [
+        31,
+        465,
+        15903,
+        113367
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 32,
+      "observed": [
+        32,
+        480,
+        16992,
+        125376
+      ],
+      "formula": [
+        32,
+        480,
+        16992,
+        125376
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 33,
+      "observed": [
+        33,
+        495,
+        18117,
+        138204
+      ],
+      "formula": [
+        33,
+        495,
+        18117,
+        138204
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 34,
+      "observed": [
+        34,
+        510,
+        19278,
+        151878
+      ],
+      "formula": [
+        34,
+        510,
+        19278,
+        151878
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 35,
+      "observed": [
+        35,
+        525,
+        20475,
+        166425
+      ],
+      "formula": [
+        35,
+        525,
+        20475,
+        166425
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 36,
+      "observed": [
+        36,
+        540,
+        21708,
+        181872
+      ],
+      "formula": [
+        36,
+        540,
+        21708,
+        181872
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 37,
+      "observed": [
+        37,
+        555,
+        22977,
+        198246
+      ],
+      "formula": [
+        37,
+        555,
+        22977,
+        198246
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 38,
+      "observed": [
+        38,
+        570,
+        24282,
+        215574
+      ],
+      "formula": [
+        38,
+        570,
+        24282,
+        215574
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 39,
+      "observed": [
+        39,
+        585,
+        25623,
+        233883
+      ],
+      "formula": [
+        39,
+        585,
+        25623,
+        233883
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    },
+    {
+      "width": 40,
+      "observed": [
+        40,
+        600,
+        27000,
+        253200
+      ],
+      "formula": [
+        40,
+        600,
+        27000,
+        253200
+      ],
+      "matches": true,
+      "first_inequality_fails": true,
+      "predicted_failure": true
+    }
+  ],
+  "elapsed_seconds": 76.515591,
+  "external_calls": 0
+}
