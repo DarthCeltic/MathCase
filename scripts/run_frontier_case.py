@@ -31,6 +31,7 @@ CASES = {
     "ising-width7": "Check the periodic 7x3 Ising joint count with direct and independent transfer methods.",
     "ising-width8": "Check the periodic 8x3 Ising joint count with direct and independent transfer methods.",
     "ising-width9": "Check the periodic 9x3 Ising joint count with direct and independent transfer methods.",
+    "ising-width10": "Check the periodic 10x3 Ising histogram by an exact 8-state transfer and damaged-control comparison.",
 }
 
 
@@ -127,6 +128,9 @@ def plan(case: str, output: Path) -> list[tuple[str, list[str], Path]]:
     if case == "ising-width9":
         ising = ROOT / "reproduction" / "ising-width9-joint-density-v1"
         return [("width-nine direct and transfer check", [py, "check_width9x3.py", "--max-seconds", "180", "--output", str(output / "receipt.json")], ising)]
+    if case == "ising-width10":
+        ising = ROOT / "reproduction" / "ising-width10-transfer-v1"
+        return [("width-ten exact transfer check", [py, "check_width10x3.py", "--output", str(output / "receipt.json")], ising)]
     raise ValueError(f"unknown case: {case}")
 
 
