@@ -26,6 +26,9 @@ grew from 2 at width 3 to 55 at width 20 and 115 at width 40. The first
 failing up-spin count was 4 for widths 3 and 7–15, and 3 for widths 16–40.
 The 21–30 and 31–40 receipts are included separately. This is a finite
 pattern screen, not a proof of monotonicity or an asymptotic statement.
+For a concrete large-width witness, the width-40 profile at 3 up spins has
+successive even-bond counts `40, 600, 27,000, 253,200`; the first interior
+test fails because `600² = 360,000 < 1,080,000 = 40×27,000`.
 
 ## Reproduce
 
