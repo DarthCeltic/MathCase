@@ -19,10 +19,18 @@ not a thermodynamic-limit result, a phase-transition claim, or a novelty
 claim. The positive failure rows are counterexamples to a blanket
 log-concavity conjecture for these fixed-up-spin profiles.
 
+The companion `sweep_widths.py` run applies the same transfer recurrence to
+every periodic 3-row width from 3 through 20. Every histogram total matched
+the corresponding `2^(3W)` assignment count. The number of failing profiles
+grew from 2 at width 3 to 55 at width 20; the first failing up-spin count was
+4 for widths 3 and 7–15, and 3 for widths 16–20. This is a finite pattern
+screen, not a proof of monotonicity or an asymptotic statement.
+
 ## Reproduce
 
 ```powershell
 python -B check_width10x3.py --output PATH_TO_OUTPUT\receipt.json
+python -B sweep_widths.py --output PATH_TO_OUTPUT\width-sweep-receipt.json
 ```
 
 The output records the histogram digest, all fixed-up-spin profiles, the
