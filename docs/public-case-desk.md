@@ -8,7 +8,7 @@ This is the ordinary Case Desk frontend and Python evidence reader with an expli
 
 1. Open **Counterexample**, expand **Test a value**, and check divisor `4`, number `2`. Try `9` and `3` to inspect another arithmetic counterexample.
 2. Open **Prime lemma** and use **Chalkboard**, **Paper**, **Next step**, and **Previous work** to inspect the proof story.
-3. Open **History**. S0 is the actual rejected candidate; S1 is the corrected passing candidate. Expand each attempt's request, response and Lean receipts. **All saved run records & exact formal proof** contains the exact accepted proof and digest.
+3. Open **History**. Start with the rejected attempt, then open the corrected attempt that passed. Expand each attempt's request, response and Lean receipts. **All saved run records & exact formal proof** contains the exact accepted proof and digest.
 4. Open **Build on it: √2**. The child imports the captured parent module and applies its theorem at `p = 2`. Follow its parent link to reopen the exact saved prime run.
 
 The counterexample is a separately authored local illustration, not a failed model response. The historical prime proof and the child reuse demonstrate these specific known results; they do not establish novel mathematics or general problem-solving performance. The child has a compilation record, not a separate standard M4 child receipt. Meaning and exposition review remain pending. Omitted explanation drafts are not replaced by invented historical evidence.
