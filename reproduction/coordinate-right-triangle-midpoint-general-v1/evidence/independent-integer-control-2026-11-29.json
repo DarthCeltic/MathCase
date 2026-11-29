@@ -6,13 +6,20 @@
   "translation_count": 25,
   "orthogonal_vector_pairs": 3905,
   "cases_checked": 97625,
+  "nondegenerate_cases": 75600,
+  "zero_side_cases": 22025,
   "failures": [],
+  "coordinate_mismatches": [],
   "damaged_control": {
     "dot": 1,
     "equal": false,
     "four_squared_distances": [8, 4, 4],
     "residual": 4,
     "residual_identity": true
+  },
+  "shifted_origin_control": {
+    "four_squared_distances": [5, 5, 5],
+    "equal": true
   },
   "status": "PASS",
   "external_calls": 0,
