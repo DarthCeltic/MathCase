@@ -2,6 +2,14 @@
 
 The [right-triangle midpoint identity](coordinate-right-triangle-midpoint-v1/README.md) gives a worked geometry example and a bounded Lean replay path. The website's [case index](https://darthceltic.github.io/mathcase/cases.html) groups demonstrations by what a visitor can actually do: inspect saved evidence, run exact arithmetic, or replay a local Lean check. Opening the saved reader does not start a new proof or model call. The featured Lean result is the bounded 23/14 first-drop theorem below; source audits and exploratory runs are listed separately as diagnostics.
 
+## Find the exact claim
+
+| Question | Checked statement | Evidence |
+| --- | --- | --- |
+| Why is the midpoint of a right triangle's longest side equally far from all three corners? | [`midpoint_perpendicular_equidistant`](coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean) states the coordinate claim for perpendicular sides. | [Lean replay and integer controls](coordinate-right-triangle-midpoint-general-v1/README.md) |
+| For which starting conditions can we guarantee an early drop in Collatz? | [`at_most_fourteen_of_twenty_three_descend`](collatz-parity-envelopes-2026-11-v1/AtMostFourteen23.lean) gives a drop under the stated 23-step parity condition. | [Bounded Lean theorem and its scope](collatz-parity-envelopes-2026-11-v1/README.md) |
+| Can the numbers 1 through 208 be split into five groups so no two different numbers in a group add to a third in that group? | [Exact finite question and input rules](../research/frontier-2026-11/weak-schur-5/WEAK_SCHUR.md) | [Direct checks and bounded searches](../research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md). The 208 question is open. |
+
 ## One-command local launcher
 
 From the repository root, `python scripts/run_public_case.py list` prints the available command IDs. These IDs are actions, not a count of mathematical results. Each invocation creates a fresh output directory and stops at the first failed check. Routes use local Python or Lean checks; `prime-sqrt2` needs pinned Mathlib or an explicit `--bootstrap` path, selected source checks fetch pinned public files, and `visitor` requires a trusted `.lean` file. No inference model is called.
