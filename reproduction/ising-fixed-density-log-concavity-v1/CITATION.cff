@@ -1,0 +1,16 @@
+cff-version: "1.2.0"
+message: "Cite this note and record the commit used for reproduction."
+title: "Failure of boundary-count log-concavity at fixed density on discrete tori"
+type: software
+version: "1"
+date-released: "2026-11-29"
+authors:
+  - name: "Ryan (DarthCeltic)"
+repository-code: "https://github.com/DarthCeltic/MathCase"
+preferred-citation:
+  type: report
+  title: "Failure of boundary-count log-concavity at fixed density on discrete tori"
+  year: 2026
+  authors:
+    - name: "Ryan (DarthCeltic)"
+  url: "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-density-log-concavity-v1"

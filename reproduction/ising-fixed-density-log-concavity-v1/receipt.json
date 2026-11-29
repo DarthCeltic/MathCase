@@ -1,0 +1,90 @@
+{
+  "schema": "mathcase-ising-fixed-density-replay-v1",
+  "status": "PASS_EXACT_FINITE_CHECKS",
+  "half_filling_upper_end": {
+    "6x6": {
+      "B8": 576,
+      "B10": 1152,
+      "B12_matching_lower_bound": 3528,
+      "positive_violation": true
+    },
+    "6x8": {
+      "B8": 1056,
+      "B10": 1536,
+      "B12_matching_lower_bound": 7008,
+      "positive_violation": true
+    },
+    "8x8": {
+      "B8": 1920,
+      "B10": 2048,
+      "B12_matching_lower_bound": 13440,
+      "positive_violation": true,
+      "B12_exact": 37504
+    },
+    "8x10": {
+      "B8": 3040,
+      "B10": 2560,
+      "B12_matching_lower_bound": 21920,
+      "positive_violation": true,
+      "B12_exact": 59680
+    },
+    "10x10": {
+      "B8": 4800,
+      "B10": 3200,
+      "B12_matching_lower_bound": 35400,
+      "positive_violation": true,
+      "B12_exact": 94600
+    }
+  },
+  "4x4_full_transfer_crosscheck": {
+    "0": 2,
+    "2": 0,
+    "4": 0,
+    "6": 64
+  },
+  "strip_minimum_and_next_three_even_bins": {
+    "3x5,k=6": [
+      5,
+      0,
+      165,
+      515
+    ],
+    "4x6,k=8": [
+      6,
+      0,
+      600,
+      3432
+    ],
+    "4x6,k=12": [
+      6,
+      0,
+      484,
+      2016
+    ],
+    "4x8,k=12": [
+      8,
+      0,
+      640,
+      3168
+    ],
+    "5x7,k=10": [
+      7,
+      0,
+      2135,
+      20300
+    ],
+    "5x7,k=15": [
+      7,
+      0,
+      1120,
+      8085
+    ]
+  },
+  "changed_hypothesis_controls": {
+    "4x6_k9_first_bin": [
+      10,
+      48
+    ],
+    "6x8_k12_droplet_boundary": 14
+  }
+}
