@@ -13,6 +13,7 @@ import itertools
 import json
 import time
 import types
+import argparse
 from pathlib import Path
 
 
@@ -61,6 +62,13 @@ def validate_transfer(transfer: list[list[int]], direct: list[int]) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Check the finite width-41 Ising package")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="write a fresh receipt to this path; the committed receipt is never overwritten",
+    )
+    args = parser.parse_args()
     started = time.perf_counter()
     direct = direct_three_up()
     transfer, source_sha = transfer_histogram()
@@ -104,8 +112,12 @@ def main() -> int:
         "elapsed_seconds": round(time.perf_counter() - started, 6),
         "external_calls": 0,
     }
-    output = Path(__file__).with_name("receipt.json")
-    output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        # Never replace an existing file accidentally.  In particular, the
+        # canonical tracked receipt is evidence, not a replay scratch file.
+        with args.output.open("x", encoding="utf-8", newline="") as handle:
+            handle.write(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt, sort_keys=True))
     return 0
 

@@ -9,9 +9,8 @@ assignments implicitly. A separate direct enumeration checks every
 ## Result
 
 The direct three-up-spin row matches the transfer row exactly. Its nonzero
-broken-edge counts are:
-
-`[41, 615, 28413, 273552]`.
+broken-edge bins are `6 → 41`, `8 → 615`, `10 → 28,413`, and
+`12 → 273,552`.
 
 These match the finite formulas `W`, `15W`, `W(18W−45)`, and
 `W(9W²−45W+60)/2` at `W=41`. The first log-concavity inequality fails because
@@ -27,12 +26,15 @@ From a clean MathCase checkout:
 ```powershell
 python -B reproduction/ising-width41-three-up-v1/verify_width41.py
 python -B -O reproduction/ising-width41-three-up-v1/verify_width41.py
+# Optional: write a new receipt without touching the committed receipt.
+python -B reproduction/ising-width41-three-up-v1/verify_width41.py --output T:\\width41-new-receipt.json
 ```
 
 The script imports the pinned transfer source from
 `reproduction/ising-width10-transfer-v1/check_width10x3.py`, then independently
-enumerates the three-up-spin sector. The run records the source hash and
-writes `receipt.json` beside the script.
+enumerates the three-up-spin sector. By default it prints a fresh result and
+leaves the committed `receipt.json` untouched, so a clean checkout stays
+clean after replay. Use `--output` to save a separate receipt.
 
 ## Scope
 
