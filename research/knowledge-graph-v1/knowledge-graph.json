@@ -22,6 +22,42 @@
       "path": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md"
     },
     {
+      "id": "case-collatz-envelope-frontier",
+      "kind": "question",
+      "label": "Can the finite Collatz envelope arithmetic be recomputed through 128 shortcut steps?",
+      "path": "reproduction/collatz-envelope-frontier-v2/README.md"
+    },
+    {
+      "id": "evidence-collatz-envelope-frontier",
+      "kind": "evidence",
+      "label": "128 finite envelope rows with independent boundary and monotonicity checks",
+      "path": "reproduction/collatz-envelope-frontier-v2/verification.json"
+    },
+    {
+      "id": "limit-collatz-envelope-frontier",
+      "kind": "limit",
+      "label": "Finite arithmetic envelope only; no Lean theorem or convergence claim",
+      "path": "reproduction/collatz-envelope-frontier-v2/README.md"
+    },
+    {
+      "id": "case-collatz-parity-bridge",
+      "kind": "question",
+      "label": "Do accelerated and ordinary Collatz states agree on every residue through J = 20?",
+      "path": "reproduction/collatz-parity-bridge-v1/README.md"
+    },
+    {
+      "id": "evidence-collatz-parity-bridge",
+      "kind": "evidence",
+      "label": "2,097,150 actual states independently bridged through J = 20",
+      "path": "reproduction/collatz-parity-bridge-v1/verification.json"
+    },
+    {
+      "id": "limit-collatz-parity-bridge",
+      "kind": "limit",
+      "label": "Finite state control only; no convergence or general Collatz theorem",
+      "path": "reproduction/collatz-parity-bridge-v1/README.md"
+    },
+    {
       "id": "case-collatz-13-22",
       "kind": "question",
       "label": "Collatz: at most 13 odd accelerated inputs in 22 steps",
@@ -607,6 +643,13 @@
   "edges": [
     { "from": "case-collatz-23-14", "relation": "checked_by", "to": "evidence-collatz-23-14" },
     { "from": "case-collatz-23-14", "relation": "limited_by", "to": "limit-collatz-open" },
+    { "from": "case-collatz-envelope-frontier", "relation": "checked_by", "to": "evidence-collatz-envelope-frontier" },
+    { "from": "case-collatz-envelope-frontier", "relation": "limited_by", "to": "limit-collatz-envelope-frontier" },
+    { "from": "case-collatz-envelope-frontier", "relation": "uses_method", "to": "method-independent-control" },
+    { "from": "case-collatz-envelope-frontier", "relation": "extends", "to": "case-collatz-23-14" },
+    { "from": "case-collatz-parity-bridge", "relation": "checked_by", "to": "evidence-collatz-parity-bridge" },
+    { "from": "case-collatz-parity-bridge", "relation": "limited_by", "to": "limit-collatz-parity-bridge" },
+    { "from": "case-collatz-parity-bridge", "relation": "uses_method", "to": "method-independent-control" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "checked_by", "to": "evidence-collatz-m20-23-14-cross" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "limited_by", "to": "limit-collatz-m20-23-14-cross" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "uses_method", "to": "method-two-path-replay" },
