@@ -1,4 +1,4 @@
-"""Exact-prime-sieve audit for a restored Dahan finite replay."""
+"""Independently verify the pinned Dahan archive with an exact prime sieve."""
 
 from __future__ import annotations
 
@@ -11,18 +11,18 @@ from time import perf_counter
 
 EXPECTED_SHA = "ca484fbbd44d597fb45e24f6703cab3b3309ce475f53bcdc3c18bcc562c4badb"
 EXPECTED_ROWS = 1_000_000
-FIRST = 73
 LAST = 141_724_897
+FIRST = 73
 BOUND = 40
 
 
-def require(condition: bool, message: str) -> None:
+def require(condition: bool, detail: str) -> None:
     if not condition:
-        raise ValueError(f"INVALID_REPLAY: {message}")
+        raise ValueError(detail)
 
 
 def primes_one_mod_24(limit: int):
-    """Yield every prime n == 1 (mod 24) through limit using an exact sieve."""
+    """Sieve k in 24k + 1 by the exact prime divisors up to sqrt(limit)."""
     root = isqrt(limit)
     small_composites = bytearray(root + 1)
     for divisor in range(2, isqrt(root) + 1):
@@ -32,7 +32,7 @@ def primes_one_mod_24(limit: int):
         small_composites[first::divisor] = b"\x01" * ((root - first) // divisor + 1)
 
     composite = bytearray((limit - 1) // 24 + 1)
-    composite[0] = 1  # 1 is not prime.
+    composite[0] = 1
     for prime in range(5, root + 1):
         if small_composites[prime]:
             continue
@@ -47,13 +47,13 @@ def primes_one_mod_24(limit: int):
 def verify_record(row: dict, expected_prime: int | None) -> None:
     n, a, u, s, v, c, alpha = (row[key] for key in ("n", "a", "u", "s", "v", "c", "alpha"))
     require(all(type(number) is int and number > 0 for number in (n, a, u, s, v, c, alpha)),
-            "nonpositive or non-integer witness field")
-    require(n == expected_prime, f"expected eligible prime {expected_prime}, got {n}")
-    require(max(a, u) <= BOUND and gcd(a, u) == 1, f"invalid parameter pair at {n}")
-    require(s * v == a * n + u and (s + 1) % (4 * u * a) == 0, f"invalid divisor at {n}")
-    require(a * c == u + v and n + c == 4 * alpha * u * v, f"invalid reconstruction at {n}")
+            "Nonpositive or non-integer witness field")
+    require(n == expected_prime, f"Expected eligible prime {expected_prime}, got {n}")
+    require(max(a, u) <= BOUND and gcd(a, u) == 1, f"Invalid parameter pair at {n}")
+    require(s * v == a * n + u and (s + 1) % (4 * u * a) == 0, f"Invalid divisor at {n}")
+    require(a * c == u + v and n + c == 4 * alpha * u * v, f"Invalid reconstruction at {n}")
     x, y, z = alpha * u * v, a * n * alpha * u, a * n * alpha * v
-    require(4 * x * y * z == n * (x * y + x * z + y * z), f"invalid unit fractions at {n}")
+    require(4 * x * y * z == n * (x * y + x * z + y * z), f"Invalid unit fractions at {n}")
 
 
 def verify(path: Path) -> dict:
@@ -62,6 +62,8 @@ def verify(path: Path) -> dict:
     expected = primes_one_mod_24(LAST)
     count, first, last = 0, None, None
     prefix, record = bytearray(), bytearray()
+    # The archival format has a single flat object per indented record block.
+    # Binding the entire input digest also binds all header and trailer bytes.
     with path.open("rb", buffering=1 << 20) as stream:
         for line in stream:
             digest.update(line)
@@ -69,11 +71,11 @@ def verify(path: Path) -> dict:
             if line == b'  "records": [\n':
                 break
         else:
-            raise ValueError("records array marker not found")
+            raise ValueError("Records array marker not found")
         for line in stream:
             digest.update(line)
             if line == b"  ],\n":
-                require(not record, "incomplete final record")
+                require(not record, "Incomplete final record")
                 break
             record.extend(line)
             if line in (b"    },\n", b"    }\n"):
@@ -85,19 +87,19 @@ def verify(path: Path) -> dict:
                     first = last
                 record.clear()
         else:
-            raise ValueError("records array did not end")
+            raise ValueError("Records array did not end")
         tail = stream.read()
         digest.update(tail)
 
     archive_sha = digest.hexdigest()
-    require(archive_sha == EXPECTED_SHA, "archive digest mismatch")
-    require(next(expected, None) is None, "at least one eligible prime had no record")
+    require(archive_sha == EXPECTED_SHA, "Archive digest mismatch")
+    require(next(expected, None) is None, "At least one eligible prime had no record")
     info = json.loads(bytes(prefix) + b"  ],\n" + tail)
-    require(info.get("count") == info.get("successes") == count == EXPECTED_ROWS and info.get("failures") == 0,
-            "unexpected report totals")
-    require(info.get("first_n") == first == FIRST and info.get("last_n") == last == LAST,
-            "unexpected endpoints")
-    require(info.get("pairs") == "coprime u,a <= 40", "unexpected recorded parameter bound")
+    require(info["count"] == info["successes"] == count == EXPECTED_ROWS and info["failures"] == 0,
+            "Unexpected report totals")
+    require(info["first_n"] == first == FIRST and info["last_n"] == last == LAST,
+            "Unexpected endpoints")
+    require(info["pairs"] == "coprime u,a <= 40", "Unexpected recorded parameter bound")
     return {
         "status": "PASS",
         "coverage": "every prime n == 1 mod 24 through 141724897",
