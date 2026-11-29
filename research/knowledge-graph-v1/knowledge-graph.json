@@ -496,6 +496,36 @@
       "path": "reproduction/weak-schur-5-candidate-checker-v1/README.md"
     },
     {
+      "id": "case-ws5-unrestricted-csp",
+      "kind": "question",
+      "label": "Can an unrestricted five-color CSP find a valid coloring of 1 through 208?",
+      "path": "research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md"
+    },
+    {
+      "id": "evidence-ws5-unrestricted-csp-source-guided",
+      "kind": "evidence",
+      "label": "Source-guided unrestricted CSP reached its 200,000-node limit without a witness",
+      "path": "research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/result.json"
+    },
+    {
+      "id": "evidence-ws5-unrestricted-csp-neutral",
+      "kind": "evidence",
+      "label": "Neutral-order unrestricted CSP reached its 500,000-node limit without a witness",
+      "path": "research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/neutral-result.json"
+    },
+    {
+      "id": "limit-ws5-unrestricted-csp",
+      "kind": "limit",
+      "label": "Node-limit misses do not rule out any other 208 coloring",
+      "path": "research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md"
+    },
+    {
+      "id": "method-ws5-unrestricted-csp",
+      "kind": "method",
+      "label": "Two independently checked bounded CSP orders with damaged and positive controls",
+      "path": "research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md"
+    },
+    {
       "id": "case-prime-envelope-input",
       "kind": "question",
       "label": "For one prime p and offset s, what does the bounded denominator rule say?",
@@ -640,6 +670,11 @@
     { "from": "case-ws5-candidate-checker", "relation": "limited_by", "to": "limit-ws5-candidate-checker" },
     { "from": "case-ws5-candidate-checker", "relation": "uses_method", "to": "method-ws5-candidate-checker" },
     { "from": "case-ws5-block-crossover", "relation": "uses_method", "to": "method-ws5-candidate-checker" },
+    { "from": "case-ws5-unrestricted-csp", "relation": "checked_by", "to": "evidence-ws5-unrestricted-csp-source-guided" },
+    { "from": "case-ws5-unrestricted-csp", "relation": "checked_by", "to": "evidence-ws5-unrestricted-csp-neutral" },
+    { "from": "case-ws5-unrestricted-csp", "relation": "limited_by", "to": "limit-ws5-unrestricted-csp" },
+    { "from": "case-ws5-unrestricted-csp", "relation": "uses_method", "to": "method-ws5-unrestricted-csp" },
+    { "from": "case-ws5-unrestricted-csp", "relation": "compares_to", "to": "case-ws5-block-crossover" },
     { "from": "case-prime-envelope-input", "relation": "checked_by", "to": "evidence-prime-envelope-input" },
     { "from": "case-prime-envelope-input", "relation": "limited_by", "to": "limit-prime-envelope-input" },
     { "from": "case-prime-envelope-input", "relation": "uses_method", "to": "method-prime-envelope-receipt" },
