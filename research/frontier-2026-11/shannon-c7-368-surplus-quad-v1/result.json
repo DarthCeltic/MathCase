@@ -1,0 +1,21 @@
+{
+  "schema": "c7-surplus-neighborhood-quad-v1",
+  "status": "NO_POSITIVE_SURPLUS_QUADS",
+  "base_path": "research/frontier-2026-11/shannon-c7-368-whole-graph-greedy-v2/base_c7.json",
+  "base_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "base_size": 367,
+  "outsider_candidates_degree_at_most_three": 1767,
+  "small_neighborhood_universes": 2715,
+  "universe_size_distribution": {
+    "2": 88,
+    "3": 2627
+  },
+  "quadruples_checked": 83,
+  "internally_independent_quadruples": 0,
+  "positive_surplus_quadruples": 0,
+  "criterion": "A compatible outsider set S has positive surplus only when |N(S)| < |S|.",
+  "scope": "Exhaustive four-outsider replacement sets whose neighborhood can have size at most three around the published 367 code; no claim about five-or-more replacements or arbitrary 368-word codes.",
+  "external_calls": 0,
+  "external_spend_usd": 0,
+  "elapsed_seconds": 4.159195
+}

@@ -1,0 +1,8 @@
+{
+  "command": "python -B search_quad.py",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "result_sha256": "a4cd177b762ac18e80b977b39f44b44c39af7f12b87e0933b61b588eb91002b7",
+  "elapsed_seconds": 4.159195,
+  "external_calls": 0,
+  "external_spend_usd": 0
+}

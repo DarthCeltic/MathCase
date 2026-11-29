@@ -52,6 +52,13 @@ again stayed at 367. Its direct checker passes all 67,161 candidate and
 baseline pairs and rejects a planted conflict. It is also registered as
 `c7-multiseed-neighborhood` in the public launcher.
 
+The [four-outsider surplus screen](shannon-c7-368-surplus-quad-v1/README.md)
+extends the same replacement criterion without claiming a global result. It
+checks all 83 four-outsider sets whose neighborhood can be at most three old
+words around the published base; none is internally independent, so no
+positive surplus appears in that finite slice. Five-or-more replacements and
+unrelated 368-word constructions remain open.
+
 ## How to reproduce
 
 The standard-library Python checks need Python 3.10 or later. The Erdős–Straus route also needs Lean 4.33.1; it recompiles the two small `Init`-level sources in a temporary directory and checks the declared axioms and a deliberately wrong denominator control. It does not build Mathlib. The weak-Schur route downloads only the two immutable, hash-pinned source witnesses on first run; the exact upstream attribution and hashes are in `weak-schur-5/verify_weak_schur.py`.
