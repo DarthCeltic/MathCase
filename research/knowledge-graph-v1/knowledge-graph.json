@@ -148,6 +148,24 @@
       "path": "reproduction/collatz-parity-bridge-v6/README.md"
     },
     {
+      "id": "case-collatz-parity-bridge-j26",
+      "kind": "question",
+      "label": "Do accelerated and ordinary Collatz states agree on every residue at J = 26?",
+      "path": "reproduction/collatz-parity-bridge-j26-v1/README.md"
+    },
+    {
+      "id": "evidence-collatz-parity-bridge-j26",
+      "kind": "evidence",
+      "label": "67,108,864 actual states independently bridged at J = 26",
+      "path": "reproduction/collatz-parity-bridge-j26-v1/verification.json"
+    },
+    {
+      "id": "limit-collatz-parity-bridge-j26",
+      "kind": "limit",
+      "label": "Finite J = 26 state control only; no convergence or general Collatz theorem",
+      "path": "reproduction/collatz-parity-bridge-j26-v1/README.md"
+    },
+    {
       "id": "case-collatz-13-22",
       "kind": "question",
       "label": "Collatz: at most 13 odd accelerated inputs in 22 steps",
@@ -760,6 +778,10 @@
     { "from": "case-collatz-parity-bridge-v6", "relation": "limited_by", "to": "limit-collatz-parity-bridge-v6" },
     { "from": "case-collatz-parity-bridge-v6", "relation": "uses_method", "to": "method-independent-control" },
     { "from": "case-collatz-parity-bridge-v6", "relation": "extends", "to": "case-collatz-parity-bridge-v5" },
+    { "from": "case-collatz-parity-bridge-j26", "relation": "checked_by", "to": "evidence-collatz-parity-bridge-j26" },
+    { "from": "case-collatz-parity-bridge-j26", "relation": "limited_by", "to": "limit-collatz-parity-bridge-j26" },
+    { "from": "case-collatz-parity-bridge-j26", "relation": "uses_method", "to": "method-independent-control" },
+    { "from": "case-collatz-parity-bridge-j26", "relation": "extends", "to": "case-collatz-parity-bridge-v6" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "checked_by", "to": "evidence-collatz-m20-23-14-cross" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "limited_by", "to": "limit-collatz-m20-23-14-cross" },
     { "from": "case-collatz-m20-23-14-cross", "relation": "uses_method", "to": "method-two-path-replay" },
