@@ -9,6 +9,8 @@ import check_input
 
 
 class InputReceiptTests(unittest.TestCase):
+    SCRIPT = Path(__file__).with_name("check_input.py")
+
     def test_examples_and_scope(self):
         positive = check_input.evaluate(881, 3)
         self.assertEqual(positive["status"], "EXISTS_WITHIN_CAP")
@@ -33,13 +35,43 @@ class InputReceiptTests(unittest.TestCase):
         receipt["claim"] = receipt["claim"].replace("16777", "16776")
         self.assertEqual(check_input.verify(receipt), (False, "RECEIPT_DIGEST_MISMATCH"))
 
+    def test_browser_receipt_replays_through_the_command(self):
+        fixture = Path(__file__).with_name("fixtures") / "browser-v1-883-s3.json"
+        result = subprocess.run(
+            [sys.executable, "-B", str(self.SCRIPT), "--verify", str(fixture)],
+            cwd=self.SCRIPT.parent,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('"status": "REPLAY_MATCH"', result.stdout)
+
+        with tempfile.TemporaryDirectory() as directory:
+            damaged = Path(directory) / "damaged-browser.json"
+            receipt = json.loads(fixture.read_text(encoding="utf-8"))
+            receipt["claim"] = receipt["claim"].replace("16777", "16776")
+            damaged.write_text(json.dumps(receipt), encoding="utf-8")
+            rejected = subprocess.run(
+                [sys.executable, "-O", str(self.SCRIPT), "--verify", str(damaged)],
+                cwd=self.SCRIPT.parent,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(rejected.returncode, 1)
+            self.assertIn('"valid": false', rejected.stdout)
+
     def test_verify_exit_status_is_nonzero_for_bad_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.json"
             receipt = check_input.evaluate(881, 3)
             receipt["witness"]["denominators"][0] += 1
             path.write_text(json.dumps(receipt), encoding="utf-8")
-            result = subprocess.run([sys.executable, "check_input.py", "--verify", str(path)], capture_output=True, text=True)
+            result = subprocess.run(
+                [sys.executable, "-B", str(self.SCRIPT), "--verify", str(path)],
+                cwd=self.SCRIPT.parent,
+                capture_output=True,
+                text=True,
+            )
             self.assertEqual(result.returncode, 1)
             self.assertIn('"valid": false', result.stdout)
 
