@@ -76,11 +76,16 @@ require(result["pinned_verifier"]["monochromatic"] == 1, "pinned_candidate")
 rowley_appended = rowley + [4]
 require(ws.verify(rowley_appended)["first_conflict"] == direct[0], "rowley_conflict")
 rowley_distance = sum(x != y for x, y in zip(colors[1:], rowley_appended[1:]))
-vicenzi_appended = vicenzi + [4]
-vicenzi_distance = sum(x != y for x, y in zip(colors[1:], vicenzi_appended[1:]))
-require(rowley_distance == 7 and vicenzi_distance == 9, "seed_distances")
+vicenzi_distances = {
+    str(append_color): sum(
+        x != y
+        for x, y in zip(colors[1:], [*vicenzi[1:], append_color])
+    )
+    for append_color in range(1, 6)
+}
+require(rowley_distance == 7 and vicenzi_distances == {"1": 10, "2": 10, "3": 10, "4": 9, "5": 10}, "seed_distances")
 require(result["distance_from_known_appended_seeds"]["rowley_plus_4"] == rowley_distance, "stored_rowley_distance")
-require(result["distance_from_known_appended_seeds"]["vicenzi_plus_each_color"]["4"] == vicenzi_distance, "stored_vicenzi_distance")
+require(result["distance_from_known_appended_seeds"]["vicenzi_plus_each_color"] == vicenzi_distances, "stored_vicenzi_distances")
 
 damaged = [0] + [1] * 208
 damage_count = ws.verify(damaged)["monochromatic"]
@@ -96,7 +101,8 @@ print(json.dumps({
     "candidate_conflicts_bitset": len(bitset),
     "sole_conflict": direct[0],
     "rowley_appended_hamming_distance": rowley_distance,
-    "vicenzi_appended_hamming_distance": vicenzi_distance,
+    "vicenzi_appended_hamming_distances": vicenzi_distances,
+    "stored_vicenzi_distance_fields_match": result["distance_from_known_appended_seeds"]["vicenzi_plus_each_color"] == vicenzi_distances,
     "stored_rowley_distance_field": result["distance_from_known_appended_seeds"]["rowley_plus_4"],
     "stored_rowley_distance_field_matches": result["distance_from_known_appended_seeds"]["rowley_plus_4"] == rowley_distance,
     "all_color_1_control_conflicts": damage_count,

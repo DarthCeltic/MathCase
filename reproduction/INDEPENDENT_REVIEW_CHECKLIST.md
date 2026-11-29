@@ -51,7 +51,7 @@ replay.
 
 1. Run the following command with a new receipt-file path:
    ```text
-   python -B reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py --output <new-output-directory>
+   python -B reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py --output <new-receipt-file>.json
    ```
 2. Confirm that direct enumeration and the independent transfer calculation
    agree for every fixed-up-spin profile, and that the interior-zero damaged
