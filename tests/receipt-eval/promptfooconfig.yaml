@@ -1,0 +1,23 @@
+description: Exact arithmetic receipt controls using local outputs
+prompts:
+  - "Give a MathCase prime-envelope receipt for prime {{prime}} and offset {{offset}}."
+providers:
+  - id: file://receipt_eval.py
+    label: Saved browser output
+    config:
+      mode: browser
+  - id: file://receipt_eval.py
+    label: Fresh local arithmetic
+    config:
+      mode: arithmetic
+defaultTest:
+  assert:
+    - type: python
+      value: file://receipt_eval.py
+tests:
+  - description: Exact browser and command-line witness
+    vars: {prime: 883, offset: 3, damaged: false}
+  - description: Second pinned arithmetic input
+    vars: {prime: 1181, offset: 1, damaged: false}
+  - description: Reject an altered receipt digest
+    vars: {prime: 883, offset: 3, damaged: true}
