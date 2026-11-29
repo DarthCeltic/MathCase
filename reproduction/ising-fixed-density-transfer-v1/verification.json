@@ -1,0 +1,72 @@
+{
+  "schema": "mathcase-ising-low-boundary-transfer-verification-v1",
+  "scope": "exact finite, half-filled 6x6, 8x8 and 10x10 square tori",
+  "status": "PASS_LOW_BOUNDARY_TRANSFER_VERIFICATION",
+  "cases_match": true,
+  "checks": {
+    "count": 40,
+    "passed": 40
+  },
+  "rows": [
+    {
+      "file": "low6.json",
+      "sha256": "d0dafa2932b1d6cb3e03a533afc983395f71e5bd8221e1c74c437c1a42277e6c",
+      "L": 6,
+      "checks": {
+        "schema": true,
+        "producer_status": true,
+        "supported_side": true,
+        "site_count": true,
+        "half_filling": true,
+        "deficit_cap": true,
+        "complete_bins": true,
+        "integer_counts": true,
+        "exact_histogram": true,
+        "B8_formula": true,
+        "B10_formula": true,
+        "B12_lower_bound": true,
+        "strict_violation": true
+      }
+    },
+    {
+      "file": "low8.json",
+      "sha256": "170f2c328a14b407c1cc4c4b1fe963d9c448824896bf54914720d23fd6064bd4",
+      "L": 8,
+      "checks": {
+        "schema": true,
+        "producer_status": true,
+        "supported_side": true,
+        "site_count": true,
+        "half_filling": true,
+        "deficit_cap": true,
+        "complete_bins": true,
+        "integer_counts": true,
+        "exact_histogram": true,
+        "B8_formula": true,
+        "B10_formula": true,
+        "B12_lower_bound": true,
+        "strict_violation": true
+      }
+    },
+    {
+      "file": "low10.json",
+      "sha256": "f6761ad391c67ce96b1ae5822bfa41094752fee3b2d9dcfd8f6b71666c7cf924",
+      "L": 10,
+      "checks": {
+        "schema": true,
+        "producer_status": true,
+        "supported_side": true,
+        "site_count": true,
+        "half_filling": true,
+        "deficit_cap": true,
+        "complete_bins": true,
+        "integer_counts": true,
+        "exact_histogram": true,
+        "B8_formula": true,
+        "B10_formula": true,
+        "B12_lower_bound": true,
+        "strict_violation": true
+      }
+    }
+  ]
+}

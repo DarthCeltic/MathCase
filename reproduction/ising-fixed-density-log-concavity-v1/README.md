@@ -34,6 +34,8 @@ the count hypotheses. The written proof derives those counts. The axiom
 report lists propositional extensionality and quotient soundness for both
 checked statements.
 
+A [separate C++ row-transfer replay](../ising-fixed-density-transfer-v1/README.md) reproduces all three positive bins on 6×6, 8×8, and 10×10 square tori from source.
+
 ## Credit and review
 
 Independent human proof and priority review are open. See the
