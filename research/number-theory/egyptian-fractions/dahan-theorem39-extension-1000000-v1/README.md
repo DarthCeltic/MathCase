@@ -32,14 +32,26 @@ changes the known status of Erdős–Straus.
   `56` at depth 6; `18` at depth 7; `4` at depth 8; `1` at depth 9;
   `2` at depth 14
 - elapsed time: `489.853 s` generation; `232.876 s` independent audit
-- generated-result digest: `a710dda9ae1f5ee6885c0aacdf936056990afca8eec9dcde814ecdc16489c0c3`
-- compact receipt digest: `ca484fbbd44d597fb45e24f6703cab3b3309ce475f53bcdc3c18bcc562c4badb`
+- generated-result JSON SHA-256: `ca484fbbd44d597fb45e24f6703cab3b3309ce475f53bcdc3c18bcc562c4badb`
+- generator's embedded pre-field digest: `a710dda9ae1f5ee6885c0aacdf936056990afca8eec9dcde814ecdc16489c0c3`
+- compact `receipt.json` SHA-256: `f679a14992cdcaea140eaaff3fcd389fffaf408a2692c8dffa6c8a175a96d4f7`
 - external calls and spend: `0` and `$0`
 
 The 134 MB generated row file is not duplicated in Git. The compact receipt
 binds its SHA-256, counts, depth distribution, source commit, and independent
 audit result. The original generated file and logs remain in the private run
 folder for restoration if a reviewer needs the full rows.
+
+The independent auditor checks the observed record count and the first and last
+`n` values before checking each row. A header that claims one million successes
+with truncated or empty `records` is rejected. The focused control is:
+
+```powershell
+python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/test_audit_extended.py
+```
+
+It accepts a generated ten-row control and rejects a deliberately truncated
+copy; it does not replace the full million-row replay.
 
 ## Reproduce
 
