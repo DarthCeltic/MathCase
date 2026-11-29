@@ -37,8 +37,10 @@ source pins, the no-prefix status and node cap, the positive controls, and the
 negative controls.  That checker validates the recorded evidence; it does not
 turn a bounded `UNKNOWN` into an impossibility proof.
 
-Run record: `result.json` (SHA-256
-`66eb05cfccb4440002b02f0bf227d9a0b830f30c01c715a1e9261bfe4e2b2798`).
+Run record: the captured Windows output bytes have SHA-256
+`66eb05cfccb4440002b02f0bf227d9a0b830f30c01c715a1e9261bfe4e2b2798`
+(CRLF). The committed Git file is LF-normalized and has SHA-256
+`9792269ef34afe91358e8bb4746a79ea2887b7ad1456459c05cfce3b00bf3bfc`.
 Search source: `../verify_weak_schur.py` (SHA-256
 `8a5383ac1985c95796328009585e7ecc2f474943fe327368ffe094f0a107c538`).
 

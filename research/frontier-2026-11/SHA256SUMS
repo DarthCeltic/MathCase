@@ -142,7 +142,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  weak-schur-5/r
 b5eecfc4effb8e9e50f6e2a5aa14cb3fa9de1018dc93309778d12cc55a4cfaa3  weak-schur-5/repair-radius-three-v1/verify_public_artifact.py
 9163338d35921d2796f0af433d253491b1acda76c47d2369db26db4f482a05d8  weak-schur-5/search_radius.py
 8a5383ac1985c95796328009585e7ecc2f474943fe327368ffe094f0a107c538  weak-schur-5/verify_weak_schur.py
-3232504e7132d5c6f219df06bdd1121103a8d178e89ceefa4fb27e5ba944e98d  weak-schur-5/unrestricted-csp-2026-11-29/README.md
+f4395ae5fc2a4bf38f531e7e99edeeda63b5e7d87199cad788e9ba69f3163c1d  weak-schur-5/unrestricted-csp-2026-11-29/README.md
 9792269ef34afe91358e8bb4746a79ea2887b7ad1456459c05cfce3b00bf3bfc  weak-schur-5/unrestricted-csp-2026-11-29/result.json
 ed81210ce63dc2b6a2f94293b2b54c52be70e5f4ffbcf0a7caf7116b6074ce69  weak-schur-5/unrestricted-csp-2026-11-29/verify_result.py
 dab3e47da881ccceb507430d9c2ddd932840d09c6c64c8044e935cf38db463b7  weak-schur-5/unrestricted-csp-2026-11-29/neutral-result.json
