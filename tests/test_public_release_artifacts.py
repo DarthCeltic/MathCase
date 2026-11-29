@@ -22,6 +22,15 @@ class PublicReleaseArtifactTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'source binding mismatch'):
                 validate(target)
 
+    def test_workbench_labels_match_public_readme(self):
+        html=(ROOT/'visitor'/'index.html').read_text(encoding='utf-8')
+        readme=(ROOT/'README.md').read_text(encoding='utf-8')
+        for label in ('Save the whole claim', 'Load checker receipt'):
+            self.assertIn(label, html)
+            self.assertIn(label, readme)
+        self.assertNotIn('Export full case', html)
+        self.assertNotIn('Import checker receipt', html)
+
     def _finding(self, raw, line=602, verified=False):
         return {'DetectorName':'URI','DetectorType':17,'Verified':verified,'Raw':raw,'SourceMetadata':{'Data':{'Git':{'commit':'historical-test-commit','file':'fixture_test.go','line':line}}}}
 
