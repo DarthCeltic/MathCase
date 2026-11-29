@@ -98,7 +98,22 @@ replay.
 - **C7 368-word search:** keep the existing `NO_368_FOUND_UNKNOWN` boundary;
   a bounded miss is not an impossibility result.
 
-## 8. Mathematical wording review
+## 8. Replay a portable arithmetic receipt
+
+This is a no-Lean, no-model check for a saved prime-envelope result. From the
+repository root, run the command below against the committed browser fixture:
+
+```text
+python -B research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py --verify research/number-theory/egyptian-fractions/prime-envelope-v1/fixtures/browser-v1-883-s3.json
+```
+
+It should report `REPLAY_MATCH` and exit 0. Copy the fixture, change only its
+`receipt_sha256` field, and run the same command against the copy; it should
+report `RECEIPT_DIGEST_MISMATCH` and exit 1. This verifies the source-bound
+finite arithmetic record and its tamper control. It does not prove the
+English wording, start a Lean proof, or establish an all-primes theorem.
+
+## 9. Mathematical wording review
 
 For either result, compare the English sentence with the exact Lean statement:
 
@@ -110,7 +125,7 @@ For either result, compare the English sentence with the exact Lean statement:
   rather than percentages of Collatz trajectories?
 - Are prior-work and novelty claims absent or supported by a primary source?
 
-## 9. Report a check
+## 10. Report a check
 
 A useful report names the case and commit, gives the command and tool versions,
 states PASS/FAIL/TIMEOUT, and links a receipt or first diagnostic. For a wording
