@@ -1,0 +1,16 @@
+cff-version: "1.2.0"
+message: "Cite this research note and give the commit you used for reproduction."
+title: "Fixed-cardinality edge histograms on wrapped rectangles"
+type: software
+version: "1"
+date-released: "2026-11-29"
+authors:
+  - name: "Ryan (DarthCeltic)"
+repository-code: "https://github.com/DarthCeltic/MathCase"
+preferred-citation:
+  type: report
+  title: "Fixed-cardinality edge histograms on wrapped rectangles"
+  year: 2026
+  authors:
+    - name: "Ryan (DarthCeltic)"
+  url: "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-cardinality-log-concavity-v1"

@@ -165,6 +165,13 @@ This repository includes the real Case Desk frontend and backend with a bounded 
 
 The provider integration supports explicit OpenAI Chat Completions, Anthropic Messages, and Google Gemini request protocols. Compatible endpoints may be configured by the user. The public edition has no automatic provider selection or fallback. The Python model router is an injected-adapter foundation; the Tavily command is a separate research route. See `docs/public-edition.md` for the support and evidence boundaries.
 
+## Research notes and collaboration
+
+[Fixed-cardinality Ising boundary counts](reproduction/ising-fixed-cardinality-log-concavity-v1/README.md)
+includes a 35-shape classification, a general proof draft, and a one-command offline replay.
+
+[Cite MathCase](CITATION.cff) · [Collaborate or report a reproduction](CONTRIBUTING.md)
+
 ## License
 
 MathCase-authored source and proofs are licensed under Apache-2.0 except where `NOTICE` or a file-specific term says otherwise. Go, Python, Lean, and other dependencies retain their own licenses. No external corpus or third-party excerpt is bundled in this source edition.
