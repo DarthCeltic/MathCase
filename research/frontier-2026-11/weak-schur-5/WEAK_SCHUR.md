@@ -18,6 +18,16 @@ Use the [standalone candidate checker](../../../reproduction/weak-schur-5-candid
 
 After optimal relabeling the two published colorings agree on 191 of their 207 positions. With either seed, an extension to 208 must change **at least 19** of its existing colors, even after a global palette relabeling. A coloring farther from both seeds could still work. The unrestricted value of WS(5) remains open in this investigation. These are reproducible finite computations in Python. The position-by-position search used a Python verifier. The whole-class search below also supplies SAT certificates.
 
+## An unrestricted CSP search
+
+As a separate check, the same finite CSP was searched with **no old prefix
+fixed at all**. With a 200,000-node cap, both the Rowley-ordered and
+Vicenzi-ordered runs ended as `UNKNOWN_NODE_LIMIT` (most fixed after
+propagation: 113 and 110). This is a bounded search record, not an
+impossibility proof. The positive 207 controls and damaged-color control were
+checked again. See [`unrestricted-csp-2026-11-29`](unrestricted-csp-2026-11-29/)
+for the archived receipt and an independent structural checker.
+
 An exact test also allowed entire classes to change. For each seed, holding any two old classes fixed made an extension impossible even when the other three could be repartitioned freely. Each of the 20 formulas has an independently checked DRAT proof. A search freeing four classes reached its time limit for every choice. [Whole-class extension test and public proof files](class-extensions/README.md)
 
 ## A separate one-error candidate
