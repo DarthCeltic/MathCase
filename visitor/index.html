@@ -90,7 +90,7 @@
           <h2 id="source-heading"><label for="lean">Lean source</label></h2>
           <div class="source-actions">
             <button class="download" id="copy-ai" type="button">Copy for my AI</button>
-            <button class="download" id="export-case" type="button">Export full case</button>
+            <button class="download" id="export-case" type="button">Save the whole claim</button>
             <button class="download" id="import-case" type="button">Import case</button>
             <button class="download" id="download" type="button">Download .lean <span aria-hidden="true">↓</span></button>
             <input type="file" accept=".json,application/json" id="case-file" hidden>
@@ -135,11 +135,11 @@
         </section>
         <details id="local-check">
           <summary>Check locally and save a receipt</summary>
-          <p>First choose <strong>Export full case</strong>. That saves a JSON packet with the claim, exact proposition, theorem name, and Lean source. Place that packet in the MathCase checkout and run the command below. The starter example uses Lean Core. If your file imports Mathlib, use a Lean 4.33.1 project where Mathlib is already installed and add <code>--lake-project PATH</code> to the command.</p>
+          <p>First choose <strong>Save the whole claim</strong>. That saves a JSON packet with the claim, exact proposition, theorem name, and Lean source. Place that packet in the MathCase checkout and run the command below. The starter example uses Lean Core. If your file imports Mathlib, use a Lean 4.33.1 project where Mathlib is already installed and add <code>--lake-project PATH</code> to the command.</p>
           <p>To run this in a <a href="https://codespaces.new/DarthCeltic/MathCase?quickstart=1" target="_blank" rel="noopener noreferrer">MathCase Codespace</a>, open its terminal and use the command below. The Codespace provides Lean Core; it does not download Mathlib for you.</p>
           <pre><code id="check-command"></code></pre>
-          <p>Choose <strong>Import checker receipt</strong> to compare the recorded claim, proposition, theorem name, and source with this browser draft. The receipt is local visitor evidence, not a MathCase signature.</p>
-          <button id="import-receipt" class="secondary" type="button">Import checker receipt</button>
+          <p>Choose <strong>Load checker receipt</strong> to compare the recorded claim, proposition, theorem name, and source with this browser draft. The receipt is local visitor evidence, not a MathCase signature.</p>
+          <button id="import-receipt" class="secondary" type="button">Load checker receipt</button>
           <input type="file" accept=".json,application/json" id="receipt-file" hidden>
         </details>
         <div class="receipt" id="receipt-panel" hidden>
