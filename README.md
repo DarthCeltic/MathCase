@@ -22,6 +22,23 @@ python scripts/check_visitor_case.py --case-packet MyCase.mathcase.json --receip
 
 From the visitor workbench, **Save the whole claim** downloads the packet and **Load checker receipt** compares it with the current browser draft. The imported record remains visitor-supplied evidence, not a MathCase signature. To run the same command through the public case launcher, use `python scripts/run_public_case.py visitor --case-packet MyCase.mathcase.json`.
 
+### Check a saved arithmetic receipt without Lean
+
+If someone sends you a MathCase prime-envelope receipt, you can check the
+saved finite arithmetic without installing Lean or calling a model. From the
+repository root, run:
+
+```text
+python -B research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py --verify PATH_TO_RECEIPT.json
+```
+
+`REPLAY_MATCH` means the receipt's inputs, source version, digest, and recorded
+finite result agree with the checker in this checkout. A damaged or mismatched
+file is rejected. This does not prove that the English question matches the
+formal statement, does not create a new Lean proof, and does not turn a
+finite cap into a claim about all primes. The same instructions are available
+as the repository's [portable verification skill](.agents/skills/mathcase-verify/SKILL.md).
+
 The older source-only command remains available: `python scripts/check_visitor_case.py MyCase.lean --receipt MyCase.receipt.json`. It checks whether Lean accepts that source, but it does not bind a displayed claim or target and it does not report axioms. For a source that imports Mathlib, provide `--lake-project PATH` for an already prepared local Lean 4.33.1 project with its manifest and dependencies present. The checker does not install Lean, update Lake, or fetch packages. A Codespace can install the pinned Lean Core toolchain; it does not include Mathlib by default. GitHub may charge for Codespaces usage under the account's plan. To keep a proof and receipt in Git, [fork MathCase](https://github.com/DarthCeltic/MathCase/fork), use a Codespace on your fork, and commit the files there.
 
 MathCase makes a mathematical claim inspectable from first example through formal proof and reuse. In the [public saved-case walkthrough](https://darthceltic.github.io/mathcase/#case-desk), test why `4 ∣ n² → 4 ∣ n` fails at `n = 2` and inspect a recorded NVIDIA Nemotron proposal and Lean rejection for the corrected prime-divisor theorem. The local Case Desk also shows how the saved √2 infinite-descent case uses that checked parent lemma. The separate Tavily card is labeled as a saved source-search result; it did not feed that prime proof.
