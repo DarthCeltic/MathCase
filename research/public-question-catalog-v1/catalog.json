@@ -99,7 +99,7 @@
     },
     {
       "id": "right-triangle-midpoint",
-      "title": "Is the middle of the longest side equally far from all three corners?",
+      "title": "Is the midpoint of a right triangle’s longest side equally far from all three corners?",
       "subject": "Geometry",
       "problem_type": "Proof or counterexample",
       "status": "answered",
@@ -130,7 +130,7 @@
       "approaches": [
         {
           "label": "Tilt the triangle while keeping the right angle",
-          "why": "An angled example tests whether the result depends on lining up the sides with the grid.",
+          "why": "Try A=(0,0), B=(2,1), C=(-1,2). A tilted example tests whether the result depends on lining up the sides with the grid.",
           "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/coordinate-right-triangle-midpoint-general-v1#try-one-by-hand",
           "site_path": "/mathcase/visitor/midpoint.html"
         },
