@@ -149,6 +149,7 @@ function updateActions() {
     ? "The generated check asks Lean to prove the exact proposition above from “" + item.theoremName.trim() + "” and prints that theorem’s axioms. It does not decide whether the plain-language sentence means the same thing."
     : "For an exact-target check, open the technical section above, fill the exact proposition and its Lean declaration name. Without both, Lean checks only the source code.";
   elements["web-editor"].disabled = !item.source.trim();
+  elements["web-editor-inline"].disabled = !item.source.trim();
   elements["run-lean"].disabled = !item.source.trim();
   elements["copy-ai"].disabled = !item.source.trim() && !item.statement.trim();
   elements["ai-panel"].hidden = true;
@@ -558,6 +559,7 @@ elements["close-lean"].addEventListener("click", () => {
   elements["run-lean"].focus();
 });
 elements["web-editor"].addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
+elements["web-editor-inline"].addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
 
 async function copyPrompt(text) {
   const field = elements["ai-prompt"];
