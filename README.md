@@ -172,7 +172,7 @@ The provider integration supports explicit OpenAI Chat Completions, Anthropic Me
 [Fixed-cardinality Ising boundary counts](reproduction/ising-fixed-cardinality-log-concavity-v1/README.md)
 includes a 35-shape classification, a general proof draft, and a one-command offline replay.
 
-[Cite MathCase](CITATION.cff) · [Collaborate or report a reproduction](CONTRIBUTING.md)
+[Public question catalog](research/public-question-catalog-v1/README.md) · [Cite MathCase](CITATION.cff) · [Collaborate or report a reproduction](CONTRIBUTING.md)
 
 ## License
 

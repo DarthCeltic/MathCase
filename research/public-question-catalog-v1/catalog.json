@@ -1,0 +1,359 @@
+{
+  "schema": "mathcase-question-catalog-v1",
+  "project": "MathCase",
+  "credit": {
+    "name": "Ryan (DarthCeltic)",
+    "citation": "https://raw.githubusercontent.com/DarthCeltic/MathCase/main/CITATION.cff"
+  },
+  "contribute": {
+    "collaborate": "https://github.com/DarthCeltic/MathCase/issues/68",
+    "suggest_question": "https://github.com/DarthCeltic/MathCase/issues/new?template=own-problem.yml",
+    "guide": "https://github.com/DarthCeltic/MathCase/blob/main/CONTRIBUTING.md"
+  },
+  "questions": [
+    {
+      "id": "ramsey-triangle",
+      "title": "Can six dots avoid a one-color triangle?",
+      "subject": "Graphs and coloring",
+      "problem_type": "Proof",
+      "status": "answered",
+      "keywords": [
+        "ramsey",
+        "triangle",
+        "six dots",
+        "complete graph",
+        "color",
+        "colour",
+        "party problem",
+        "monochromatic",
+        "r(3,3)"
+      ],
+      "question": "Join every pair of six dots with a line. Can you color the lines red and blue so every triangle uses both colors?",
+      "example": "Pick one dot. At least three of its five lines have the same color. What happens among the three dots at their other ends?",
+      "evidence": {
+        "kind": "worked-proof",
+        "summary": "The argument on the activity page shows that every coloring of the six dots has a one-color triangle. The checker finds one in the specific coloring you enter.",
+        "scope": "The interactive check examines one coloring at a time. The short argument covers all two-colorings of six dots.",
+        "source": {
+          "label": "Read the argument and open the puzzle",
+          "url": "https://darthceltic.github.io/mathcase/#try-math"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Check a coloring",
+          "why": "Change the lines to see which three dots form a one-color triangle.",
+          "url": "https://darthceltic.github.io/mathcase/#try-math"
+        },
+        {
+          "label": "Try the problem with five dots",
+          "why": "Draw a red pentagon and color its five diagonals blue. Look for a one-color triangle and compare with the six-dot argument.",
+          "url": "https://darthceltic.github.io/mathcase/tools.html#triangle-game"
+        }
+      ]
+    },
+    {
+      "id": "prime-divisibility",
+      "title": "If a prime divides a square, must it divide the number?",
+      "subject": "Number theory",
+      "problem_type": "Proof or counterexample",
+      "status": "answered",
+      "keywords": [
+        "prime",
+        "divides",
+        "divisibility",
+        "square",
+        "factor",
+        "prime p",
+        "lean",
+        "assumption",
+        "composite",
+        "counterexample",
+        "square root",
+        "sqrt",
+        "√2"
+      ],
+      "question": "If a prime p divides n², does p also divide n? What changes if you allow p to be any whole number?",
+      "example": "4 divides 2², because 2² = 4. But 4 does not divide 2.",
+      "evidence": {
+        "kind": "lean-proof",
+        "summary": "The saved proof for prime divisors passed Lean after an earlier AI attempt supplied divisibility where Lean required a proof of primality.",
+        "scope": "The corrected proof assumes p is prime. The example with 4 disproves the version without that assumption.",
+        "source": {
+          "label": "Open the saved Lean check",
+          "url": "https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-prime-divisibility-r1"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Change the divisor and try another example",
+          "why": "Small examples help you see which assumption keeps the argument true.",
+          "url": "https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1"
+        },
+        {
+          "label": "See how the lemma helps prove √2 is irrational",
+          "why": "Using the lemma with p = 2 shows why both numbers in a supposed fraction would have to be even.",
+          "url": "https://darthceltic.github.io/mathcase/cases.html#sqrt2-child"
+        }
+      ]
+    },
+    {
+      "id": "right-triangle-midpoint",
+      "title": "Is the middle of the longest side equally far from all three corners?",
+      "subject": "Geometry",
+      "problem_type": "Proof or counterexample",
+      "status": "answered",
+      "keywords": [
+        "geometry",
+        "right triangle",
+        "right angle",
+        "triangle",
+        "midpoint",
+        "hypotenuse",
+        "coordinates",
+        "corners",
+        "pythagorean",
+        "equidistant",
+        "distance"
+      ],
+      "question": "In a right triangle, do the three corners sit the same distance from the midpoint of the side opposite the right angle?",
+      "example": "Try (0,0), (6,0), and (0,8). The midpoint (3,4) is five units from each corner.",
+      "evidence": {
+        "kind": "lean-proof",
+        "summary": "The public package records a Lean check of the general coordinate statement. A separate integer checker found agreement on 75,600 nondegenerate ordered right-triangle cases.",
+        "scope": "The theorem assumes a right angle. The finite controls also include zero-side inputs reported separately from the triangle count.",
+        "source": {
+          "label": "Read the proof and exact checks",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/coordinate-right-triangle-midpoint-general-v1"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Tilt the triangle while keeping the right angle",
+          "why": "An angled example tests whether the result depends on lining up the sides with the grid.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/coordinate-right-triangle-midpoint-general-v1#try-one-by-hand",
+          "site_path": "/mathcase/visitor/midpoint.html"
+        },
+        {
+          "label": "Move one corner so the angle changes",
+          "why": "Comparing the three distances shows exactly where the right-angle assumption matters.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/coordinate-right-triangle-midpoint-general-v1",
+          "site_path": "/mathcase/visitor/midpoint.html"
+        }
+      ]
+    },
+    {
+      "id": "egyptian-fractions",
+      "title": "Can you split 4/n into three fractions with 1 on top?",
+      "subject": "Number theory",
+      "problem_type": "Find a construction",
+      "status": "partially-answered",
+      "keywords": [
+        "fraction",
+        "fractions",
+        "egyptian",
+        "erdos straus",
+        "erdős straus",
+        "denominator",
+        "4/n",
+        "unit fraction",
+        "prime envelope",
+        "rational"
+      ],
+      "question": "Given a whole number n ≥ 2, can 4/n be written as 1/x + 1/y + 1/z using positive whole-number denominators?",
+      "example": "4/21 = 1/7 + 1/22 + 1/462.",
+      "evidence": {
+        "kind": "checked-examples",
+        "summary": "The browser checks a supplied identity with exact arithmetic. The prime-denominator workbench can also test a specific denominator cap and save a receipt.",
+        "scope": "An equality settles the input you tried. An unsuccessful search with a cap leaves larger denominators and the general conjecture open.",
+        "source": {
+          "label": "See the scoped prime-denominator check",
+          "url": "https://darthceltic.github.io/mathcase/visitor/prime-envelope.html"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Try your own denominator",
+          "why": "A concrete example turns the broad question into an equality you can check by hand or by replay.",
+          "url": "https://darthceltic.github.io/mathcase/tools.html#egypt-tool-title"
+        },
+        {
+          "label": "Test a tight cap for a prime",
+          "why": "A cap asks whether a particularly small solution exists and lets you compare two primes on the same terms.",
+          "url": "https://darthceltic.github.io/mathcase/visitor/prime-envelope.html"
+        }
+      ]
+    },
+    {
+      "id": "collatz-first-drop",
+      "title": "When does a Collatz sequence first go below its starting number?",
+      "subject": "Number theory",
+      "problem_type": "Find a bound",
+      "status": "partially-answered",
+      "keywords": [
+        "collatz",
+        "3n+1",
+        "hailstone",
+        "first drop",
+        "odd even",
+        "parity",
+        "convergence",
+        "23 steps",
+        "descent",
+        "sequence"
+      ],
+      "question": "Halve an even number. Triple an odd number and add 1. When must repeating these rules first take you below where you started?",
+      "example": "Start at 5. The sequence 5 → 16 → 8 → 4 first dips below 5 on the third step.",
+      "evidence": {
+        "kind": "lean-bounded-theorem",
+        "summary": "Lean checked that a start n ≥ 3 drops within 37 ordinary steps if at most 14 of the first 23 shortcut inputs are odd. The shortcut folds the first halving into an odd move. The theorem’s counted condition covers 7,507,638 of 8,388,608 residue classes.",
+        "scope": "This proves a first drop for starts satisfying the stated condition. Whether every positive start eventually reaches 1 remains open.",
+        "source": {
+          "label": "Read the exact condition and replay",
+          "url": "https://darthceltic.github.io/mathcase/work.html#collatz-23-of-14"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Follow one sequence in two ways",
+          "why": "Comparing ordinary and shortcut steps tells you what the bound actually counts.",
+          "url": "https://darthceltic.github.io/mathcase/work.html#collatz-23-of-14"
+        },
+        {
+          "label": "Compare two checked bounds",
+          "why": "The shorter 22-move test and the 23-move test trade a different step limit for a different set of starts.",
+          "url": "https://darthceltic.github.io/mathcase/work.html#collatz-13-of-22"
+        }
+      ]
+    },
+    {
+      "id": "ising-boundary-counts",
+      "title": "How often do different boundary lengths occur on a half-marked board?",
+      "subject": "Counting and symmetry",
+      "problem_type": "Test a pattern",
+      "status": "partially-answered",
+      "keywords": [
+        "ising",
+        "torus",
+        "tori",
+        "grid",
+        "boundary",
+        "log concavity",
+        "log-concavity",
+        "half filling",
+        "half marked",
+        "magnetization",
+        "short loops",
+        "preprint"
+      ],
+      "question": "Mark half the squares on a board whose opposite edges join. Count the possible markings by boundary length. Must a middle count squared be at least the product of its two neighbors?",
+      "example": "On the 8×8 board, three adjacent even bins below the maximum boundary have counts 1,920, 2,048 and 37,504. The middle square is smaller than the outside product.",
+      "evidence": {
+        "kind": "preprint-with-checks",
+        "summary": "The aiXiv preprint gives a written proof of this kind of failure at half filling for every even-by-even torus with both sides at least six, with exact finite replays. Lean checked the cut identity and the inequality given the count formulas.",
+        "scope": "The counting formulas are derived in the paper. Independent human proof review and priority review remain open.",
+        "source": {
+          "label": "Read and cite the aiXiv preprint",
+          "url": "https://aixiv.online/abs/2611.03408"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Replay the 8×8 counts",
+          "why": "Matching those three numbers gives a concrete test of the claim before reading the argument for all board sizes.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/ising-fixed-density-log-concavity-v1"
+        },
+        {
+          "label": "Review how the proof counts the smallest boundary deficits",
+          "why": "Checking that the listed shapes exhaust the possibilities tests the part on which the general inequality depends.",
+          "url": "https://github.com/DarthCeltic/MathCase/issues/68"
+        }
+      ]
+    },
+    {
+      "id": "weak-schur-208",
+      "title": "Can five colors cover 1 through 208 without a same-color sum?",
+      "subject": "Counting and symmetry",
+      "problem_type": "Find a construction",
+      "status": "open",
+      "keywords": [
+        "weak schur",
+        "schur",
+        "ws(5)",
+        "208",
+        "207",
+        "partition",
+        "sum free",
+        "sum-free",
+        "coloring",
+        "colouring",
+        "distinct addends"
+      ],
+      "question": "Color the numbers 1 through 208 in five colors. Can you avoid any pair of different numbers a and b whose sum a + b has the same color as both?",
+      "example": "Putting 1, 2 and 3 together breaks the rule because 1 + 2 = 3. A repeated addend, such as 1 + 1, is allowed.",
+      "evidence": {
+        "kind": "bounded-search",
+        "summary": "Published 207-number colorings were checked. Three searches with no fixed starting prefix reached their limits without producing a valid 208-coloring.",
+        "scope": "The recorded searches leave the 208 question open. A candidate can be settled by checking its 10,712 distinct-addend triples.",
+        "source": {
+          "label": "Read the witness and search receipts",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Check a coloring you propose",
+          "why": "Checking all triples either validates the supplied coloring or gives you a specific conflict to fix.",
+          "url": "https://darthceltic.github.io/mathcase/visitor/lab.html#partition-title"
+        },
+        {
+          "label": "Compare published 207-colorings before searching",
+          "why": "Different seeds and block choices can expose which restrictions a search is inheriting.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/research/frontier-2026-11/weak-schur-5"
+        }
+      ]
+    },
+    {
+      "id": "van-der-waerden-2-7",
+      "title": "Can two colors cover 3,704 numbers without seven evenly spaced matches?",
+      "subject": "Counting and symmetry",
+      "problem_type": "Find a construction",
+      "status": "open",
+      "keywords": [
+        "van der waerden",
+        "vdw",
+        "w(2,7)",
+        "3704",
+        "3703",
+        "arithmetic progression",
+        "seven evenly spaced",
+        "rabung",
+        "coloring",
+        "colouring"
+      ],
+      "question": "Color 1 through 3,704 in two colors. Can you avoid seven numbers of the same color with equal gaps between them?",
+      "example": "The numbers 2, 5, 8, 11, 14, 17, 20 form one seven-term arithmetic progression.",
+      "evidence": {
+        "kind": "checked-witness",
+        "summary": "The published Rabung coloring of 3,703 positions passed exact checks. A separate test excluded all 617 translations in one specified construction family at 3,704.",
+        "scope": "The 3,703 coloring establishes W(2,7) ≥ 3,704. Finding or excluding an arbitrary 3,704 coloring remains open.",
+        "source": {
+          "label": "Read the checked witness and the family test",
+          "url": "https://darthceltic.github.io/mathcase/frontier.html#vdw-2-7"
+        }
+      },
+      "approaches": [
+        {
+          "label": "Replay the published coloring",
+          "why": "A complete pair of exact checks tests each possible progression and gives a reliable baseline.",
+          "url": "https://darthceltic.github.io/mathcase/frontier.html#vdw-2-7"
+        },
+        {
+          "label": "Design a different coloring family",
+          "why": "Changing the construction explores possibilities outside the 617 tested shifts.",
+          "url": "https://github.com/DarthCeltic/MathCase/issues/new?template=own-problem.yml"
+        }
+      ]
+    }
+  ]
+}

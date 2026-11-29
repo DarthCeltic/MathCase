@@ -2,6 +2,12 @@
 
 > Reproducible mathematics with exact computation and Lean. Credit Ryan (DarthCeltic), MathCase.
 
+## Explore questions
+
+- [Public question catalog (JSON v1)](https://raw.githubusercontent.com/DarthCeltic/MathCase/main/research/public-question-catalog-v1/catalog.json): questions, subjects, evidence and scope, and suggested next experiments. Fetch with GET and filter locally.
+- [Catalog fields and usage](https://github.com/DarthCeltic/MathCase/tree/main/research/public-question-catalog-v1): field meanings and citation guidance.
+- [Open collaborator call](https://github.com/DarthCeltic/MathCase/issues/68): review the Ising argument, reproduce a check, or help with Lean and Collatz.
+
 ## Research
 
 - [aiXiv:2611.03408](https://aixiv.online/abs/2611.03408): fixed-density Ising preprint, with versioned source and PDF.
