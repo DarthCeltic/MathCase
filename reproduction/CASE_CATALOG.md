@@ -8,7 +8,7 @@ The [right-triangle midpoint identity](coordinate-right-triangle-midpoint-v1/REA
 | --- | --- | --- |
 | Why is the midpoint of a right triangle's longest side equally far from all three corners? | [`midpoint_perpendicular_equidistant`](coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean) states the coordinate claim for perpendicular sides. | [Lean replay and integer controls](coordinate-right-triangle-midpoint-general-v1/README.md) |
 | For which starting conditions can we guarantee an early drop in Collatz? | [`at_most_fourteen_of_twenty_three_descend`](collatz-parity-envelopes-2026-11-v1/AtMostFourteen23.lean) gives a drop under the stated 23-step parity condition. | [Bounded Lean theorem and its scope](collatz-parity-envelopes-2026-11-v1/README.md) |
-| Can the numbers 1 through 208 be split into five groups so no two different numbers in a group add to a third in that group? | [Exact finite question and input rules](../research/frontier-2026-11/weak-schur-5/WEAK_SCHUR.md) | [Direct checks and bounded searches](../research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md). The 208 question is open. |
+| Can the numbers 1 through 208 be split into five groups so no two different numbers in a group add to a third in that group? | [Exact finite question and input rules](../research/frontier-2026-11/weak-schur-5/WEAK_SCHUR.md) | [Try the reusable candidate checker](weak-schur-5-candidate-checker-v1/README.md) on any proposed assignment; [direct checks and bounded searches](../research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md) remain open. |
 
 ## One-command local launcher
 
