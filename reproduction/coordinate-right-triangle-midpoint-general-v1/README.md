@@ -18,6 +18,8 @@ An independent integer stress check (`python -B check_stress.py`) tests 100,000 
 
 The exact result is preserved in [`evidence/independent-stress-2026-11-28.json`](evidence/independent-stress-2026-11-28.json), including the seed, counts, runtime, and scope.
 
+A separate direct integer-algebra control (`python -B check_independent_integer_control.py`) enumerates 441 vectors in `[-10,10]^2`, 3,905 perpendicular ordered pairs, and 25 translations, for 97,625 cases. It computes four times the three squared distances directly from `u+v`, `v−u`, and `u−v`, without calling the Lean source or the stress sampler. Every right-angle case passes; the non-right control `u=(1,0), v=(1,2)` is rejected with `[8,4,4]`. The focused control is `python -B test_independent_integer_control.py`. The path-free result is [`evidence/independent-integer-control-2026-11-29.json`](evidence/independent-integer-control-2026-11-29.json). This remains finite integer evidence, not a new formal proof.
+
 ## What the Lean theorem checks
 
 Read the [exact statement and statement-review limits](statement.md), then the source in `GeometryGeneral.lean`.
@@ -58,6 +60,7 @@ The replay uses one Lake build job and a 3,600-second cap per stage. It does not
 - `lakefile.toml`, `lake-manifest.json`, and `lean-toolchain` — pinned project and dependency setup.
 - `check_examples.py` — exact worked examples and a changed-condition control.
 - `check_stress.py` — independent 100,000-sample integer stress check and negative control.
+- `check_independent_integer_control.py` and `test_independent_integer_control.py` — separate exhaustive bounded integer control and negative control.
 - `replay.py` — fresh-output source replay runner.
 - `verify_package.py` and `SHA256SUMS.txt` — offline package integrity and evidence checks.
 - `evidence/r04-source-replay.json` — path-free summary of the first successful exact-source run.
@@ -65,4 +68,5 @@ The replay uses one Lake build job and a 3,600-second cap per stage. It does not
 - `evidence/public-replay.json` and `evidence/public-replay-context.json` — exact fresh public-clone result and its source commit, toolchain, stage timings, and scope.
 - `evidence/attempt-history.json` — path-free record of the two timeouts, source fix, and pass.
 - `evidence/public-package-replay-r1-failure.json` — preserved first-run setup failure in the new public runner.
+- `evidence/independent-integer-control-2026-11-29.json` — path-free exact bounded integer control result.
 - `evidence/r04/` — preserved successful-run output files, including the exact OLEAN and axiom text.

@@ -1,0 +1,21 @@
+{
+  "schema": "mathcase-coordinate-midpoint-independent-integer-v1",
+  "checker": "check_independent_integer_control.py",
+  "source_sha256": "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261",
+  "vector_count": 441,
+  "translation_count": 25,
+  "orthogonal_vector_pairs": 3905,
+  "cases_checked": 97625,
+  "failures": [],
+  "damaged_control": {
+    "dot": 1,
+    "equal": false,
+    "four_squared_distances": [8, 4, 4],
+    "residual": 4,
+    "residual_identity": true
+  },
+  "status": "PASS",
+  "external_calls": 0,
+  "external_spend_usd": 0,
+  "scope": "finite integer-coordinate control only; not a new Lean proof"
+}
