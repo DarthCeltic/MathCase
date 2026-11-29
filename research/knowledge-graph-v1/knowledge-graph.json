@@ -76,6 +76,24 @@
       "path": "reproduction/m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/README.md"
     },
     {
+      "id": "case-c7-surplus-quad",
+      "kind": "question",
+      "label": "Can four outsiders replace fewer than four old words in the C7 base?",
+      "path": "research/frontier-2026-11/shannon-c7-368-surplus-quad-v1/README.md"
+    },
+    {
+      "id": "evidence-c7-surplus-quad",
+      "kind": "evidence",
+      "label": "4,104-bucket completeness scan with 83 four-outsider checks",
+      "path": "research/frontier-2026-11/shannon-c7-368-surplus-quad-v1/result.json"
+    },
+    {
+      "id": "limit-c7-surplus-quad",
+      "kind": "limit",
+      "label": "Finite four-outsider slice only; five-or-more and unrelated 368 codes remain open",
+      "path": "research/frontier-2026-11/shannon-c7-368-surplus-quad-v1/README.md"
+    },
+    {
       "id": "case-c7-368",
       "kind": "question",
       "label": "Can 368 mutually compatible five-symbol words be found?",
@@ -542,6 +560,10 @@
     { "from": "case-collatz-m20-public-replay", "relation": "checked_by", "to": "evidence-collatz-m20-public-replay" },
     { "from": "case-collatz-m20-public-replay", "relation": "limited_by", "to": "limit-collatz-m20-public-replay" },
     { "from": "case-collatz-m20-public-replay", "relation": "uses_method", "to": "method-public-source-replay" },
+    { "from": "case-c7-surplus-quad", "relation": "checked_by", "to": "evidence-c7-surplus-quad" },
+    { "from": "case-c7-surplus-quad", "relation": "limited_by", "to": "limit-c7-surplus-quad" },
+    { "from": "case-c7-surplus-quad", "relation": "uses_method", "to": "method-independent-control" },
+    { "from": "case-c7-surplus-quad", "relation": "extends", "to": "case-c7-368" },
     { "from": "case-c7-368", "relation": "checked_by", "to": "evidence-c7-search" },
     { "from": "case-c7-368", "relation": "limited_by", "to": "limit-c7-unknown" },
     { "from": "case-c7-equal-seed-persist", "relation": "checked_by", "to": "evidence-c7-equal-seed-persist" },
