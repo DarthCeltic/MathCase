@@ -40,6 +40,30 @@ is a reference result from one host, not independent peer review. Preserve a
 partial output directory and report its failure rather than replacing it with
 a later success.
 
+### Continuing a hash-bound 362-module timeout
+
+If a full run has already completed exactly the first 362 compile stages and
+then timed out before the final theorem, `resume_original.py` can continue
+that one recorded run without rebuilding its prefix. It first checks the
+prior status, stage order, source hashes, OLEAN hashes, runner hash, and
+toolchain pins. It requires a new empty output directory and writes a new
+continuation receipt. The helper fails closed on a changed, reordered, or
+partial prefix; it does not accept a mere directory name as evidence.
+
+```console
+python resume_original.py ./m20-workspace ./m20-continuation \
+  --resume-from ./m20-full-timeout --lake lake --timeout 1800
+```
+
+Use this only when the prior `status.json` is the documented 362-compile
+timeout and its hashes pass validation. The continuation still has to compile
+the final theorem, run all 23 audit groups, and reach 363 compiles, 4,262
+queries, and `PASS`. The focused tests are in
+`test_resume_original.py`; they include both rejection controls and a mocked
+finalization check for the theorem plus all audit counters. This continuation
+route is supplemental evidence, not a substitute for a fresh stranger
+replay.
+
 ## What the run records
 
 `status.json` tracks the last completed stage and total checks. New v2 run receipts bind the replay script, bootstrap script and receipt, Python, Lake, and Lean executables. `stages.jsonl` records each completed command's exit status, duration, and input/output hashes; the two folders under each output named `sources` and `logs` contain the exact staged source and compiler output. The proof builds 229 original inputs, 133 composition modules, and the final theorem. The final theorem's recorded axiom output is compared with the historical result. All 23 axiom groups must reproduce their recorded text after normalizing platform line endings, cover 4,262 queries, and contain zero sorryAx reports.
