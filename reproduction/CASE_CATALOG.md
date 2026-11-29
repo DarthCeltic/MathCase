@@ -13,6 +13,9 @@ receipt, and verifies it in a second step. For example,
 `python -B scripts/run_public_case.py prime-envelope --prime 881 --offset 3`.
 This evaluates the published Lean-classified rule with exact integer
 arithmetic; it does not start a new Lean proof for that input.
+The checked-in `p=887,s=3` fixture is a second input; it reports no triple only
+through `z ≤ 16,853`. Replay it with
+`python -B research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py --verify research/number-theory/egyptian-fractions/prime-envelope-v1/fixtures/prime-v1-887-s3.json`.
 
 Run `python -B scripts/run_public_case.py collatz-parity-envelope-23-14` with Lean 4.33.1 to check the reviewed bounded first-drop theorem. Four modules compiled from a fresh public checkout. The [case README](collatz-parity-envelopes-2026-11-v1/README.md) gives the result and exact scope. The [diagnostics guide](../docs/diagnostics/README.md) lists the separate exploratory checks.
 
