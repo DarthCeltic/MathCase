@@ -10,7 +10,7 @@ MathCase lets you test a mathematical claim, inspect a proof that Lean checked, 
 
 ## Work with MathCase
 
-To suggest a question, reproduce a result, or review a proof, use the [public collaboration page](https://darthceltic.github.io/mathcase/explore.html#collaborate). For project or hiring questions, use the [portfolio contact page](https://darthceltic.github.io/#contact). Include the command, platform, exit code, and receipt with a reproduction report so another person can check the same bytes.
+To suggest a question, reproduce a result, or review a proof, use [MathCase collaboration issue #68](https://github.com/DarthCeltic/MathCase/issues/68). For project or hiring questions, use the [portfolio contact page](https://darthceltic.github.io/#contact). Include the command, platform, exit code, and receipt with a reproduction report so another person can check the same bytes.
 
 ## Work on your own proof
 
