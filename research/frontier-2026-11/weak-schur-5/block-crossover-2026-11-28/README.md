@@ -14,11 +14,10 @@ The candidate retains the same one forbidden triple as the simple
 Rowley-plus-208 assignment. This is useful only as a bounded search record;
 the established lower bound remains 207, and `WS(5)` remains open.
 
-The supplied result JSON also contains a `distance_from_known_appended_seeds`
-summary that does not agree with the candidate bytes. The independent check
-recomputes the direct Hamming distances as 7 from Rowley-plus-color-4 and 9
-from Vicenzi-plus-color-4; these recomputed values are the ones reported
-above. No conclusion here relies on that inconsistent summary field.
+The supplied result JSON records those same independently recomputed distances:
+7 from Rowley-plus-color-4 and 9 from Vicenzi-plus-color-4. The verifier checks
+the stored values against the candidate bytes, so a stale distance cannot pass
+silently.
 
 ## Method and limits
 
@@ -45,7 +44,9 @@ python -B verify_result.py
 
 This checks the pinned input bytes, both valid 207 controls, the candidate's
 full 10,712-constraint direct and bitset scans, the stored sole violation,
-and an all-one damaged control. To rerun the bounded pilot, first copy this
+and an all-one damaged control. Integrity checks are explicit rather than
+Python `assert` statements, so optimized mode cannot silently skip them. To
+rerun the bounded pilot, first copy this
 folder so the generated result cannot overwrite the preserved record, then
 run `python -B pilot.py` from the copy. It may reach a different number of
 starts before its wall cap on another machine.

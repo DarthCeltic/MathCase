@@ -36,19 +36,23 @@ replay.
 
 ## 3. Reproduce the bounded C7 search package
 
-1. Check out the public MathCase commit named by the C7 package README and
-   verify every entry in its `SHA256SUMS` against committed Git blobs.
-2. Run the package verifier on the published 367-word control and the saved
-   bounded candidate. Run the planted-conflict control and confirm that it is
+1. Open
+   [`shannon-c7-368-whole-graph-greedy-v2/README.md`](../research/frontier-2026-11/shannon-c7-368-whole-graph-greedy-v2/README.md)
+   from a clean checkout and verify every entry in that package's `SHA256SUMS`
+   against committed Git blobs.
+2. Run its `verify.py` on `base_c7.json` and `search-result.json`, then run the
+   planted-conflict control described by the package and confirm that it is
    rejected.
 3. Record the search seed, whole-graph scope, time cap, best size, command,
-   and output digest. The published result is `NO_368_FOUND_UNKNOWN`: it is
+   and output digest. The package result is `NO_368_FOUND_UNKNOWN`: it is
    neither a 368-word construction nor an impossibility proof.
 
 ## 4. Reproduce the finite 3x3 Ising check
 
-1. Run `python -B reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py`
-   into a new output directory.
+1. Run the following command with a new receipt-file path:
+   ```text
+   python -B reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py --output <new-output-directory>
+   ```
 2. Confirm that direct enumeration and the independent transfer calculation
    agree for every fixed-up-spin profile, and that the interior-zero damaged
    control is rejected.
@@ -58,9 +62,12 @@ replay.
 
 ## 5. Reproduce the finite Dahan criterion replay
 
-1. Run the command in [`dahan-theorem39-extension-500000-v1/README.md`](../research/number-theory/egyptian-fractions/dahan-theorem39-extension-500000-v1/README.md) from a clean checkout.
-2. Confirm that it reports `500000` successes and `0` failures for primes with `n ≡ 1 (mod 24)`, using coprime `u,a <= 40`. The earlier 300,000-row receipt remains available as a smaller replay.
-3. Run the independent row audit and compare the generated result hash with the public receipt. Record Python version, operating system, command, elapsed time, and audit output.
+1. Run the command in [`dahan-theorem39-extension-1000000-v1/README.md`](../research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/README.md) from a clean checkout.
+2. Confirm that it reports `1000000` successes and `0` failures for primes with `n ≡ 1 (mod 24)`, using coprime `u,a <= 40`. The 500,000-, 300,000-, and 200,000-row receipts remain available as smaller replays.
+3. Run the independent row audit and compare its observed count, endpoints,
+   row checks, and compact receipt digest with the public record. If you restore
+   the private full-row archive, also compare its generated-file SHA-256. Record
+   Python version, operating system, command, elapsed time, and audit output.
 4. Confirm the wording remains finite arithmetic evidence only. It is not an Erdős–Straus proof, asymptotic theorem, novelty claim, or priority claim.
 
 ## 6. Current R(6,6) Lean replay
@@ -70,7 +77,7 @@ replay.
    MathCase`, and `lake env lean Audit.lean` commands from a clean checkout.
 2. Compare the current-lock receipt with
    [`verification/anonymous-public-main-replay-2026-11-28.json`](ramsey-r66-lean-v1/verification/anonymous-public-main-replay-2026-11-28.json)
-   and its source/output hash manifest. All five commands should exit 0; the
+   and its source/output hash manifest. All four documented commands should exit 0; the
    audit should report `[propext, Classical.choice, Quot.sound]` and no
    `sorryAx`.
 3. Confirm that this is a fresh public-clone replay of the known 101-vertex

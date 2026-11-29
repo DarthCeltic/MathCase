@@ -11,30 +11,35 @@ ws = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ws)
 result = json.loads((ROOT / "result.json").read_text(encoding="utf-8"))
 
-assert result["schema"] == "ws5-208-block-crossover-repair-v1"
-assert result["status"] == "WALL_CAP_NO_WITNESS"
-assert result["target"].endswith("distinct a<b with a+b<=208")
-assert result["evaluated_starts"] == len(result["designs"]) == 39
-assert result["actual_moves"] == 46766 and result["wall_cap_seconds"] == 30
-assert result["runtime"]["paid_compute_usd"] == 0
-assert result["runtime"]["external_calls"] == 0 and result["runtime"]["lean"] is False
+def require(condition, label):
+    if not condition:
+        raise SystemExit(f"VERIFICATION_FAILED: {label}")
+
+
+require(result["schema"] == "ws5-208-block-crossover-repair-v1", "schema")
+require(result["status"] == "WALL_CAP_NO_WITNESS", "status")
+require(result["target"].endswith("distinct a<b with a+b<=208"), "target")
+require(result["evaluated_starts"] == len(result["designs"]) == 39, "start_count")
+require(result["actual_moves"] == 46766 and result["wall_cap_seconds"] == 30, "run_budget")
+require(result["runtime"]["paid_compute_usd"] == 0, "paid_compute")
+require(result["runtime"]["external_calls"] == 0 and result["runtime"]["lean"] is False, "external_or_lean")
 for name, digest in result["source_sha256"].items():
-    assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
-assert hashlib.sha256((ROOT / "pilot.py").read_bytes()).hexdigest() == result["code_sha256"]
+    require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f"source:{name}")
+require(hashlib.sha256((ROOT / "pilot.py").read_bytes()).hexdigest() == result["code_sha256"], "pilot_hash")
 
 rowley = ws.source("rowley", ROOT)
 vicenzi = ws.source("vicenzi", ROOT)
-assert result["source_receipt_sha256"] == {name: ws.NAMES[name][1] for name in ("rowley", "vicenzi")}
-assert ws.verify(rowley)["monochromatic"] == 0
-assert ws.verify(vicenzi)["monochromatic"] == 0
-assert result["baseline_controls"] == {
+require(result["source_receipt_sha256"] == {name: ws.NAMES[name][1] for name in ("rowley", "vicenzi")}, "source_receipts")
+require(ws.verify(rowley)["monochromatic"] == 0, "rowley_control")
+require(ws.verify(vicenzi)["monochromatic"] == 0, "vicenzi_control")
+require(result["baseline_controls"] == {
     "rowley": {"direct": 0, "pinned": 0},
     "vicenzi": {"direct": 0, "pinned": 0},
-}
+}, "baseline_controls")
 
 colors = [0, *result["best_coloring"]]
-assert len(colors) == 209 and all(type(c) is int and 1 <= c <= 5 for c in colors[1:])
-assert hashlib.sha256(("".join(map(str, colors[1:])) + "\n").encode()).hexdigest() == result["best_coloring_sha256"]
+require(len(colors) == 209 and all(type(c) is int and 1 <= c <= 5 for c in colors[1:]), "coloring_shape")
+require(hashlib.sha256(("".join(map(str, colors[1:])) + "\n").encode()).hexdigest() == result["best_coloring_sha256"], "coloring_hash")
 
 # Independent direct enumeration of all 10,712 distinct-addend constraints.
 direct = []
@@ -61,26 +66,26 @@ for color in range(1, 6):
                 bitset.append([a, b, a + b, color])
             bs -= low
 
-assert direct == bitset == result["violated_triples"]
-assert len(direct) == result["best_violations"] == 1
-assert result["triple_count"] == 10712
-assert result["pinned_verifier"]["monochromatic"] == 1
+require(direct == bitset == result["violated_triples"], "violation_agreement")
+require(len(direct) == result["best_violations"] == 1, "best_violation_count")
+require(result["triple_count"] == 10712, "triple_count")
+require(result["pinned_verifier"]["monochromatic"] == 1, "pinned_candidate")
 
 # The candidate is distinct from the Rowley-plus-208 assignment, although it
 # retains that assignment's single forbidden triple.
 rowley_appended = rowley + [4]
-assert ws.verify(rowley_appended)["first_conflict"] == direct[0]
+require(ws.verify(rowley_appended)["first_conflict"] == direct[0], "rowley_conflict")
 rowley_distance = sum(x != y for x, y in zip(colors[1:], rowley_appended[1:]))
 vicenzi_appended = vicenzi + [4]
 vicenzi_distance = sum(x != y for x, y in zip(colors[1:], vicenzi_appended[1:]))
-assert rowley_distance == 7 and vicenzi_distance == 9
-assert result["distance_from_known_appended_seeds"]["rowley_plus_4"] == 167
-assert result["distance_from_known_appended_seeds"]["vicenzi_plus_each_color"]["4"] == vicenzi_distance
+require(rowley_distance == 7 and vicenzi_distance == 9, "seed_distances")
+require(result["distance_from_known_appended_seeds"]["rowley_plus_4"] == rowley_distance, "stored_rowley_distance")
+require(result["distance_from_known_appended_seeds"]["vicenzi_plus_each_color"]["4"] == vicenzi_distance, "stored_vicenzi_distance")
 
 damaged = [0] + [1] * 208
 damage_count = ws.verify(damaged)["monochromatic"]
-assert damage_count == 10712
-assert result["damaged_control_all_color_1"]["rejects"] is True
+require(damage_count == 10712, "damaged_control_count")
+require(result["damaged_control_all_color_1"]["rejects"] is True, "damaged_control_status")
 
 print(json.dumps({
     "status": result["status"],
