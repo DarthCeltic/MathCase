@@ -5,5 +5,9 @@
   "failures": 0,
   "first_n": 73,
   "last_n": 141724897,
-  "result_sha256": "ca484fbbd44d597fb45e24f6703cab3b3309ce475f53bcdc3c18bcc562c4badb"
+  "result_sha256": "ca484fbbd44d597fb45e24f6703cab3b3309ce475f53bcdc3c18bcc562c4badb",
+  "exact_sieve_checker": "audit_exact_sieve.py",
+  "exact_sieve_checker_sha256": "14d03d69a1e6f8fd3303b16b4a1d6ddb0a31e0a5db93fc2d23f3593856eae439",
+  "exact_sieve_controls": "test_audit_exact_sieve.py",
+  "exact_sieve_controls_status": "PASS"
 }

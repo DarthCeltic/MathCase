@@ -53,6 +53,21 @@ python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-10
 It accepts a generated ten-row control and rejects a deliberately truncated
 copy; it does not replace the full million-row replay.
 
+For a restored archive, `audit_exact_sieve.py` provides a second checker whose
+prime list comes from an exact sieve rather than trial division or a bounded
+probable-prime helper:
+
+```powershell
+python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/audit_exact_sieve.py full-result.json
+python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/test_audit_exact_sieve.py
+```
+
+The exact-sieve controls accept the known prefix and reject a damaged witness.
+The full archived replay was independently checked with this route in 8.960384
+seconds. The older four-base fast-primality helper is not the release checker:
+it accepts the composite `3215031751` outside this archive's range, so it is
+kept only as historical optimization evidence.
+
 ## Reproduce
 
 From a MathCase checkout:
