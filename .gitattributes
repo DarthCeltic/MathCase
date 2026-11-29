@@ -81,6 +81,9 @@ reproduction/collatz-six-of-ten-lean-v1/evidence/public-replay-2026-11-27/SHA256
 
 # Preserve the exact line endings of the audited M20 stage log.
 reproduction/m20-public-source-replay-v1/runs/2026-11-23-artifact-audit/saved-stages.jsonl -text -eol -diff
+# The clean stranger receipt binds the committed LF bytes; its original CRLF
+# capture is documented separately in that run's README.
+reproduction/m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/stages.jsonl text eol=lf
 
 # Keep the pinned-source audit package in deterministic UTF-8/LF text form.
 reproduction/vp-vnp-source-audit-v1/** text eol=lf

@@ -26,11 +26,19 @@ dependency revisions shown above:
 ```console
 git clone --filter=blob:none https://github.com/DarthCeltic/MathCase.git mathcase-replay
 cd mathcase-replay
-git checkout --detach 17174a4a6311eb2e32556d9e4fb38255290a36be
+git checkout --detach 695a55835dacc02e5bd6960862c16c849f16ca86
 cd reproduction/m20-public-source-replay-v1
 python bootstrap_original.py ./m20-workspace
 python replay_original.py ./m20-workspace ./m20-full --timeout 1800
 ```
+
+The outer checkout above is the wrapper revision: it contains the replay
+scripts. The bootstrap then creates a separate sparse source checkout at the
+exact historical MathCase input commit
+`17174a4a6311eb2e32556d9e4fb38255290a36be` and pins Mathlib independently.
+The wrapper hashes at the checkout above are the hashes recorded by the clean
+replay receipt; later wrapper-preserving commits may be used only after
+checking those hashes.
 
 Treat the run as a PASS only when `status.json` says `PASS`, all 363 modules,
 23 audit groups, and 4,262 queries are complete, the axiom output contains no

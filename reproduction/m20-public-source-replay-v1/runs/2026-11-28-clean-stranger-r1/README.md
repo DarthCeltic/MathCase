@@ -37,3 +37,10 @@ tool versions, dependency lock, and executable hashes.
 The run was performed on Windows with one Lean worker and a 1,800-second
 per-invocation cap. Runtime is machine-dependent. The receipt is a clean
 public-source replay on one host, not independent peer review.
+
+The captured stage log originally had CRLF digest
+`b0a1895a4afe4e34b9a26a136d86f43d2e25c3b1a047ce6edac9991af5252db6`.
+This repository stores the unchanged stage records as LF; the committed Git
+bytes have digest
+`09e2e7846d1cc3c67f5c103f34e7ed8dd748812741f54dfad21e953da81097c8`, which is
+the value bound by `SHA256SUMS`.
