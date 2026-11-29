@@ -31,6 +31,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def require(condition: bool, message: str) -> None:
+    """Fail closed even when Python is invoked with -O."""
+    if not condition:
+        raise RuntimeError(message)
+
+
 def check_bindings() -> None:
     """Refuse a checkout whose receipts no longer bind the checked bytes."""
     for line in MANIFEST.read_text(encoding="utf-8").splitlines():
@@ -38,18 +44,18 @@ def check_bindings() -> None:
             continue
         expected, relative = line.split("  ", 1)
         path = ROOT / relative
-        assert path.is_file(), f"manifest member missing: {relative}"
-        assert sha256(path) == expected, f"manifest hash mismatch: {relative}"
+        require(path.is_file(), f"manifest member missing: {relative}")
+        require(sha256(path) == expected, f"manifest hash mismatch: {relative}")
     run = json.loads(RUN.read_text(encoding="utf-8"))
-    assert run.get("result_sha256") == sha256(RESULT), "run/result hash binding mismatch"
+    require(run.get("result_sha256") == sha256(RESULT), "run/result hash binding mismatch")
 
 
 def main() -> int:
     check_bindings()
     base = json.loads(BASE.read_text(encoding="utf-8"))["I0"]
     result = json.loads(RESULT.read_text(encoding="utf-8"))
-    assert len(base) == 367 and len(set(base)) == 367
-    assert result["base_sha256"] == hashlib.sha256(BASE.read_bytes()).hexdigest()
+    require(len(base) == 367 and len(set(base)) == 367, "published base must contain 367 distinct words")
+    require(result["base_sha256"] == hashlib.sha256(BASE.read_bytes()).hexdigest(), "base hash mismatch")
     base_set = set(base)
     neighborhoods = {
         value: frozenset(index for index, old in enumerate(base) if edge(value, old))
@@ -87,16 +93,16 @@ def main() -> int:
     additional_checked, additional_independent, additional_positive = scan(additional_universes)
 
     planted = next(value for value in range(N) if value not in base_set and edge(value, base[0]))
-    assert not any(edge(a, b) for a, b in itertools.combinations(base, 2))
-    assert edge(planted, base[0])
-    assert len(pair_universes) == result["pair_generated_universes"] == 2715
-    assert len(completeness_universes) == result["completeness_universes"] == 4104
-    assert len(additional_universes) == result["additional_completeness_universes"] == 1389
-    assert additional_checked == result["additional_quadruples_checked"] == 0
-    assert additional_independent == additional_positive == 0
-    assert checked == result["quadruples_checked"] == 83
-    assert independent == result["internally_independent_quadruples"] == 0
-    assert positive == result["positive_surplus_quadruples"] == 0
+    require(not any(edge(a, b) for a, b in itertools.combinations(base, 2)), "published base is not independent")
+    require(edge(planted, base[0]), "damaged outsider control was not adjacent")
+    require(len(pair_universes) == result["pair_generated_universes"] == 2715, "pair-bucket count mismatch")
+    require(len(completeness_universes) == result["completeness_universes"] == 4104, "completeness bucket count mismatch")
+    require(len(additional_universes) == result["additional_completeness_universes"] == 1389, "additional bucket count mismatch")
+    require(additional_checked == result["additional_quadruples_checked"] == 0, "extra buckets contain a quadruple")
+    require(additional_independent == additional_positive == 0, "extra bucket control found a positive set")
+    require(checked == result["quadruples_checked"] == 83, "quadruple count mismatch")
+    require(independent == result["internally_independent_quadruples"] == 0, "independent quadruple found")
+    require(positive == result["positive_surplus_quadruples"] == 0, "positive surplus found")
     print(json.dumps({
         "status": "PASS",
         "base_sha256": result["base_sha256"],
@@ -114,4 +120,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(json.dumps({"status": "FAIL", "error": str(exc)}, indent=2))
+        raise SystemExit(1)
