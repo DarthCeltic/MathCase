@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from resume_original import FINAL, validate_prefix
+from resume_original import FINAL, record_success, validate_prefix
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -76,6 +76,32 @@ class ResumePrefixTests(unittest.TestCase):
             (prior/"oleans"/(FINAL+".olean")).write_bytes(b"partial")
             with self.assertRaisesRegex(ValueError,"exactly 362 completed OLEANs"):
                 validate_prefix(prior,expected,2,digest(status.read_bytes()),digest(stages.read_bytes()))
+
+    def test_resumed_finalization_counts_theorem_and_audits(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            audit_source = root / "audit.lean"
+            audit_source.write_text("#print axioms target\n" * 4262, encoding="utf-8")
+            empty_source = root / "empty.lean"
+            empty_source.write_text("", encoding="utf-8")
+            status = {
+                "completed_compiles": 362,
+                "completed_audits": 0,
+                "completed_queries": 0,
+                "original_olean_matches": 0,
+                "nov18_phase2_olean_matches": 362,
+            }
+            compile_event = {
+                "historical_expected_olean_match": True,
+                "nov18_phase2_olean_match": True,
+            }
+            record_success(status, "compile", compile_event, audit_source)
+            for _ in range(23):
+                record_success(status, "audit", {}, audit_source if _ == 0 else empty_source)
+            self.assertEqual(status["completed_compiles"], 363)
+            self.assertEqual(status["completed_audits"], 23)
+            self.assertEqual(status["completed_queries"], 4262)
+            self.assertEqual(status["nov18_phase2_olean_matches"], 363)
 
 if __name__ == "__main__":
     unittest.main()

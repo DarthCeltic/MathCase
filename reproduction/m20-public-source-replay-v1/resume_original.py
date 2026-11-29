@@ -82,6 +82,20 @@ def cgroup():
     return result
 
 
+def record_success(status, kind, event, target):
+    """Advance counters after a stage passed its output checks."""
+    if kind == "audit":
+        status["completed_audits"] += 1
+        status["completed_queries"] += sum(
+            line.startswith("#print axioms ")
+            for line in target.read_text(encoding="utf-8").splitlines()
+        )
+    else:
+        status["completed_compiles"] += 1
+        status["original_olean_matches"] += int(event["historical_expected_olean_match"])
+        status["nov18_phase2_olean_matches"] += int(event["nov18_phase2_olean_match"])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("workspace", type=Path)
@@ -224,13 +238,7 @@ def main():
                 stream.write(json.dumps(event)+"\n")
             if rc or not event["normalized_stdout_matches"] or b"sorryAx" in normalized:
                 raise ValueError(f"Lean status/axiom mismatch at {name}")
-            if kind == "audit":
-                status["completed_audits"] += 1
-                status["completed_queries"] += sum(line.startswith("#print axioms ")
-                    for line in target.read_text(encoding="utf-8").splitlines())
-            else:
-                status["original_olean_matches"] += int(event["historical_expected_olean_match"])
-                status["nov18_phase2_olean_matches"] += int(event["nov18_phase2_olean_match"])
+            record_success(status, kind, event, target)
             status["last_completed_stage"] = name
             atomic_json(statusfile, status)
         if (status["completed_compiles"] != 363 or status["completed_audits"] != 23 or
