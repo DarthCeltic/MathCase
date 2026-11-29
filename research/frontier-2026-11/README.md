@@ -19,7 +19,7 @@ Run `python scripts/run_frontier_case.py list` from the repository root. Then ru
 
 The [C7 five-symbol greedy pilot](shannon-c7-368-whole-graph-greedy-v2/README.md)
 searched the full 16,807-word space from an empty set for 180 seconds. The
-latest replay completed 12,690 trials and found a valid best set of 253 words, while the
+latest replay completed 12,549 trials and found a valid best set of 253 words, while the
 published 367-word control passed the independent checker and a planted
 conflict was rejected. The result is `NO_368_FOUND_UNKNOWN`: it is a bounded
 search miss, not an impossibility proof and not a change to the known
