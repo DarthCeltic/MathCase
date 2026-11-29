@@ -94,8 +94,8 @@ f90985e24a122c5d9afb0c988221e7dab501e606b5851096dd5261da6fa514f8  van-der-waerde
 f132e029abf9f72de256854b9dcdfb16e6faa0b7f0e1e8e08a3dc74252d0a63a  weak-schur-5-coset-translation-screen/screen.py
 b3e6657a97e06d8c39f9e773b6b8bd702e0d3f193339ab92e50dc8068e0416af  weak-schur-5-coset-translation-screen/verification-receipt.json
 d86b0f7e17d451809d4a73437fd94af7727db692700b9df2dbb25709ca4940c2  weak-schur-5/WEAK_SCHUR.md
-359955a763fe00bf3d4760d5758f09821c5311d1e7ab2968b90892e89a63f567  weak-schur-5/block-crossover-2026-11-28/README.md
-1fc0cb367865bd21f4f8a2173c3982507ad91e772e4cdb6e0043f25b80a4c972  weak-schur-5/block-crossover-2026-11-28/SHA256SUMS
+0a7e0a393197045f0bb1483a07b6975704545f08e0b0df66b5142e3143a5b15d  weak-schur-5/block-crossover-2026-11-28/README.md
+f0c7e6c3bc42ace7e6664d67df030da22c78ab5f39c50fda00ee9f2fa955382b  weak-schur-5/block-crossover-2026-11-28/SHA256SUMS
 b45f0ad2a7a080cb17cc5a3d09b4cef076ca93a3ae4261b9062c719b01ecb692  weak-schur-5/block-crossover-2026-11-28/pilot.py
 2eb1208c5a166b2c9ffee734beed01cf39675b88bb949226fae1c1b0930855d3  weak-schur-5/block-crossover-2026-11-28/result.json
 dadba1c3277c9b360693b23f9309174c92128002785b2752d916b34db4c61e63  weak-schur-5/block-crossover-2026-11-28/rowley
