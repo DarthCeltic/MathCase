@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "shannon-c7-368-whole-graph-greedy-v2" / "base_c7.json"
 RESULT = ROOT / "result.json"
+RUN = ROOT / "run.json"
+MANIFEST = ROOT / "SHA256SUMS"
 N = 7 ** 5
 
 
@@ -25,7 +27,25 @@ def edge(a: int, b: int) -> bool:
     return all((x - y) % 7 in (0, 1, 6) for x, y in zip(digits(a), digits(b)))
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def check_bindings() -> None:
+    """Refuse a checkout whose receipts no longer bind the checked bytes."""
+    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        expected, relative = line.split("  ", 1)
+        path = ROOT / relative
+        assert path.is_file(), f"manifest member missing: {relative}"
+        assert sha256(path) == expected, f"manifest hash mismatch: {relative}"
+    run = json.loads(RUN.read_text(encoding="utf-8"))
+    assert run.get("result_sha256") == sha256(RESULT), "run/result hash binding mismatch"
+
+
 def main() -> int:
+    check_bindings()
     base = json.loads(BASE.read_text(encoding="utf-8"))["I0"]
     result = json.loads(RESULT.read_text(encoding="utf-8"))
     assert len(base) == 367 and len(set(base)) == 367

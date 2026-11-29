@@ -23,10 +23,10 @@ a082dcef118061e1354c18513e100b74ec3992a3622d98f29a1f55a422df2b02  ramsey-four-co
 522fca3210f3e65f7540217c645bd2ba4f61043da5f7cba4c54ef929d7bc5b43  ramsey-four-color/verify_refutation.py
 1462e33633c114c764778736a7e4b66eeaf0d1d4aeee79bb83b06cb1aa61172e  shannon-c7-368-surplus-quad-v1/README.md
 5d3cc2e89493181b69a0ad9e2610a1075280b39ddc84e4eb59cf195d2422c235  shannon-c7-368-surplus-quad-v1/search_quad.py
-51939f1359abe7d05644388a4b7b5f1a6b6df2d1edc4fdf51ca535d9cba2c20d  shannon-c7-368-surplus-quad-v1/verify.py
+d85249a93d2a3cef6f15dbd8155a7606049d40ed22abfc4a34c807bba2b1beb9  shannon-c7-368-surplus-quad-v1/verify.py
 81fda8bbacb27f19d753fa790c446777bbe2c647efd98388e1ae3aeaae047467  shannon-c7-368-surplus-quad-v1/result.json
 35ab42ee15ce6ff43a50be008f56b1613f90b293bedd7f878bc7452fa0fb7e3a  shannon-c7-368-surplus-quad-v1/run.json
-f7d27c1b0b27f4a5df53d1ba18586def7369930e5d4ee6c0398edfd0802bdcad  shannon-c7-368-surplus-quad-v1/SHA256SUMS
+f484fcd549dc52d1454159290faf44ce3c7bcdca76c28df20314f52aa948687a  shannon-c7-368-surplus-quad-v1/SHA256SUMS
 2e973ea118e775fe86455ba5c624eb908eff1d37c792abb505f4f4c0dfcf8587  shannon-c7-368-equal-seed-persist-v1/README.md
 2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b  shannon-c7-368-equal-seed-persist-v1/base_c7.json
 ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  shannon-c7-368-equal-seed-persist-v1/equal-size-seeds.json
