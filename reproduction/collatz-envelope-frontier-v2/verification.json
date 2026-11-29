@@ -1,0 +1,9 @@
+{
+  "damaged_row_control": "REJECTED",
+  "max_steps": 128,
+  "receipt_sha256": "dda2396b03f5e7cedaba9aec5c8eaba997a4186d6e750832d004749d2978d5ac",
+  "rows_recomputed": 128,
+  "schema": "mathcase-collatz-envelope-frontier-independent-v1",
+  "status": "PASS_INDEPENDENT_RECOMPUTATION",
+  "threshold_boundaries_rechecked": 128
+}
