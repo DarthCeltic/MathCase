@@ -51,7 +51,9 @@ python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-10
 ```
 
 It accepts a generated ten-row control and rejects a deliberately truncated
-copy; it does not replace the full million-row replay.
+copy; the control uses explicit failures rather than Python `assert`, so the
+same rejection remains active under `python -O`. It does not replace the full
+million-row replay.
 
 For a restored archive, `audit_exact_sieve.py` provides a second checker whose
 prime list comes from an exact sieve rather than trial division or a bounded
