@@ -274,6 +274,30 @@
       "path": "reproduction/ising-width7-joint-density-v1/README.md"
     },
     {
+      "id": "case-ising-width41-three-up",
+      "kind": "question",
+      "label": "Does the periodic 3x41 transfer agree with an independent three-up-spin enumeration?",
+      "path": "reproduction/ising-width41-three-up-v1/README.md"
+    },
+    {
+      "id": "evidence-ising-width41-three-up",
+      "kind": "evidence",
+      "label": "Width-41 transfer total and all 302,621 three-up configurations agree",
+      "path": "reproduction/ising-width41-three-up-v1/receipt.json"
+    },
+    {
+      "id": "limit-ising-width41-three-up",
+      "kind": "limit",
+      "label": "One finite 3x41 slice only; no thermodynamic-limit or general Ising claim",
+      "path": "reproduction/ising-width41-three-up-v1/README.md"
+    },
+    {
+      "id": "method-ising-width41-three-up",
+      "kind": "method",
+      "label": "Pinned eight-state transfer plus independent three-up-spin enumeration",
+      "path": "reproduction/ising-width41-three-up-v1/README.md"
+    },
+    {
       "id": "case-ramsey-666",
       "kind": "question",
       "label": "Can a 102-vertex two-color Ramsey construction be extended?",
@@ -628,6 +652,10 @@
     { "from": "case-ising-width7", "relation": "limited_by", "to": "limit-ising-width7" },
     { "from": "case-ising-width7", "relation": "uses_method", "to": "method-two-path-replay" },
     { "from": "case-ising-width7", "relation": "compares_to", "to": "case-ising-width6" },
+    { "from": "case-ising-width41-three-up", "relation": "checked_by", "to": "evidence-ising-width41-three-up" },
+    { "from": "case-ising-width41-three-up", "relation": "limited_by", "to": "limit-ising-width41-three-up" },
+    { "from": "case-ising-width41-three-up", "relation": "uses_method", "to": "method-ising-width41-three-up" },
+    { "from": "case-ising-width41-three-up", "relation": "extends", "to": "case-ising-width7" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666-anonymous-replay" },
     { "from": "case-ramsey-666", "relation": "limited_by", "to": "limit-ramsey-666" },

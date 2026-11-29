@@ -1,0 +1,48 @@
+{
+  "schema": "mathcase-ising-width41-verification-v1",
+  "status": "PASS",
+  "grid": {
+    "width": 41,
+    "height": 3,
+    "periodic": true,
+    "vertices": 123
+  },
+  "direct_configurations": 302621,
+  "transfer_total": 10633823966279326983230456482242756608,
+  "direct_three_up_equals_transfer": true,
+  "three_up_nonzero_bins": [
+    {
+      "broken_edges": 6,
+      "count": 41
+    },
+    {
+      "broken_edges": 8,
+      "count": 615
+    },
+    {
+      "broken_edges": 10,
+      "count": 28413
+    },
+    {
+      "broken_edges": 12,
+      "count": 273552
+    }
+  ],
+  "three_up_nonzero_profile": [
+    41,
+    615,
+    28413,
+    273552
+  ],
+  "first_four_formula_values": [
+    41,
+    615,
+    28413,
+    273552
+  ],
+  "first_profile_log_concavity_fails": true,
+  "damaged_histogram_control": "REJECTED_BY_SHARED_VALIDATOR",
+  "public_transfer_source_sha256": "1c42c23e0c4b1a614fa710e39be8c2438f02d10a17620804b23acae2c6a81f5c",
+  "elapsed_seconds": 15.041695,
+  "external_calls": 0
+}
