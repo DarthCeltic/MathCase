@@ -1,0 +1,16 @@
+{
+  "schema": "mathcase-ws5-neutral-csp-search-v1",
+  "method": "all positions free; ascending color order; no published-seed preference",
+  "result": {
+    "n": 208,
+    "fixed_prefix": 0,
+    "node_cap": 500000,
+    "nodes": 500000,
+    "most_fixed_after_propagation": 141,
+    "status": "UNKNOWN_NODE_LIMIT",
+    "elapsed_seconds": 12.66147
+  },
+  "external_spend_usd": 0,
+  "network": "none",
+  "lean_invoked": false
+}

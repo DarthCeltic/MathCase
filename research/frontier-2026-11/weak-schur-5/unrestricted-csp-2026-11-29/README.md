@@ -41,3 +41,13 @@ Run record: `result.json` (SHA-256
 `66eb05cfccb4440002b02f0bf227d9a0b830f30c01c715a1e9261bfe4e2b2798`).
 Search source: `../verify_weak_schur.py` (SHA-256
 `8a5383ac1985c95796328009585e7ecc2f474943fe327368ffe094f0a107c538`).
+
+## Neutral-order follow-up
+
+To test search-order sensitivity, `neutral_search.py` repeats the no-prefix
+problem with ascending color choices and no published-seed preference. A
+500,000-node run also ended `UNKNOWN_NODE_LIMIT` after 12.661470 seconds; its
+largest propagated fixed set had 141 positions. This is another bounded
+UNKNOWN, not a global negative result. `verify_neutral.py` checks the archived
+record. The neutral run and source are included so the branch-order change is
+replayable rather than inferred from the first search.
