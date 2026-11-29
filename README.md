@@ -8,6 +8,10 @@ MathCase lets you test a mathematical claim, inspect a proof that Lean checked, 
 
 [Open MathCase and start a case](https://darthceltic.github.io/mathcase/visitor/) · [Explore saved proofs](https://darthceltic.github.io/mathcase/#case-desk) · [Open in GitHub Codespaces](https://codespaces.new/DarthCeltic/MathCase?quickstart=1) · [Watch the 2:57 film](https://youtu.be/-zTEJr35Q2k) · [Download the source ZIP](https://github.com/DarthCeltic/MathCase/archive/refs/heads/main.zip)
 
+## Work with MathCase
+
+To suggest a question, reproduce a result, or review a proof, use the [public collaboration page](https://darthceltic.github.io/mathcase/explore.html#collaborate). For project or hiring questions, use the [portfolio contact page](https://darthceltic.github.io/#contact). Include the command, platform, exit code, and receipt with a reproduction report so another person can check the same bytes.
+
 ## Work on your own proof
 
 Open the [visitor workbench](https://darthceltic.github.io/mathcase/visitor/) and start with the worked 4-and-2 counterexample. It saves your cases in this browser. If you only have a plain-language idea, **Copy for my AI** now prepares a review prompt asking for an interpretation, assumptions, an exact Lean proposition, and draft source; review that translation before filling the technical fields. Choose **Open Lean editor below** to load the source, plus an exact-target check when you have filled in its proposition and theorem name, into the embedded public Lean editor. Press the editor's own **Run** control to see Lean's output on the same page. A collapsed **Prefer a separate window?** option is available if you want it. The public editor chooses its own Lean/Mathlib version, which may differ from MathCase's pinned Lean 4.33.1 local checker, and it does not create a MathCase receipt. You can also copy the case for your own model, download the Lean file, or export the full case packet.
