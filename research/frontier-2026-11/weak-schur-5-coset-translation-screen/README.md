@@ -6,7 +6,7 @@ This case exhausts one explicit five-color family for the weak Schur problem at 
 
 The screen covers 30 primes and all 17,500 translations. Every translation has a monochromatic distinct-addend triple using only nonzero residues, so assigning a color to a zero cannot repair it. The minimum conflict count after the best zero assignment is 209, attained at `q=311`, `g=17`, `b=0`; the compact receipt includes all 209 triples. There are 10,712 constraints per candidate (`a < b`, `a+b ≤ 208`).
 
-This excludes only the stated translated multiplicative-coset family at those 30 primes. It does not exclude arbitrary five-colorings of `[1,208]`, prove that 208 is impossible, determine `WS(5)`, or claim a new bound. Fred Rowley supplied the first 207 example; Vicenzi et al. report a distinct construction of the same size. This screen is a finite-family check and does not change the established lower bound `WS(5) ≥ 207`. See [Rowley’s original example and the separate Vicenzi et al. witness](../WEAK_SCHUR.md#can-a-207-number-coloring-reach-208).
+This excludes only the stated translated multiplicative-coset family at those 30 primes. It does not exclude arbitrary five-colorings of `[1,208]`, prove that 208 is impossible, determine `WS(5)`, or claim a new bound. Fred Rowley supplied the first 207 example; Vicenzi et al. report a distinct construction of the same size. This screen is a finite-family check and does not change the established lower bound `WS(5) ≥ 207`. See [Rowley’s original example and the separate Vicenzi et al. witness](../weak-schur-5/WEAK_SCHUR.md#can-a-207-number-coloring-reach-208).
 
 ## Reproduce
 

@@ -86,7 +86,7 @@ c9d5bcb1cb21b39dfa21749317c796962db7432f786524f8ee190806a1fbdd14  van-der-waerde
 6041bb9e9219c52fa52ddb4cb2ffb3d1f39f3e8678dbe28e278b5050e41f2458  van-der-waerden/witnesses/upstream-2-7.json
 1aae0375e6c7eadd968ae29a549408e40e55516059ebcf20cf0c3dc35ddcee0f  van-der-waerden/witnesses/upstream-5-3.json
 f90985e24a122c5d9afb0c988221e7dab501e606b5851096dd5261da6fa514f8  van-der-waerden/witnesses/vdw.py
-20b9eb71285353e3beeb72e7cfa870c9ec12346fd6d76d897d0f1bc16c986e5f  weak-schur-5-coset-translation-screen/README.md
+fac00c6bab0b7663a97f895b6c55feb4599532d068fc01d9f17fed60269e9801  weak-schur-5-coset-translation-screen/README.md
 4c7001e145efe1ba3224e875a0f0dd497a0a2b4054d2794742e97cf881d7aca9  weak-schur-5-coset-translation-screen/SHA256SUMS.txt
 2491eece9b3760aac94353faca5ea636a6108138f886fba84f56e1a5fd034558  weak-schur-5-coset-translation-screen/check_exact.py
 522105142a1b0fa50e629111276d400045256a2758657eb35414ac6bed05e3c7  weak-schur-5-coset-translation-screen/run_case.py
