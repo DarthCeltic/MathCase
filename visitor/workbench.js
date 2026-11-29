@@ -567,7 +567,7 @@ async function copyPrompt(text) {
   panel.hidden = false;
   try {
     await navigator.clipboard.writeText(text);
-    elements["copy-status"].textContent = "Prompt copied. Paste it into your AI, then review its proposal and paste the Lean source above.";
+    elements["copy-status"].textContent = "Prompt copied. Paste it into your AI, review its interpretation and exact target, then paste the target and Lean source above.";
   } catch {
     panel.open = true;
     field.focus();
@@ -578,18 +578,21 @@ async function copyPrompt(text) {
 
 elements["copy-ai"].addEventListener("click", async () => {
   const item = active();
-  if (!item.formalTarget.trim()) {
-    elements["copy-status"].textContent = "Add the exact Lean proposition first. MathCase needs a fixed target before it can ask for a proof of the intended claim.";
-    return;
-  }
-  const parts = [
-    "Please propose a Lean 4 proof for the case below. Return a complete source file with a theorem declaration whose elaborated type is this exact proposition (allowing only binder notation or definitional equality, not a different claim). Preserve every hypothesis. Do not weaken, strengthen, or replace the target. Avoid sorry, admit, and added axioms. If you cannot prove this exact target, say so instead of changing it.",
-    "Case title\n" + visibleName(item),
-    "Case statement\n" + item.statement,
-    "Exact Lean proposition to prove\n" + item.formalTarget,
-    "Declaration name to prove that exact proposition\n" + (item.theoremName || "[not set]"),
-    "Current Lean source\n" + item.source
-  ];
+  const parts = item.formalTarget.trim()
+    ? [
+      "Please propose a Lean 4 proof for the case below. Return a complete source file with a theorem declaration whose elaborated type is this exact proposition (allowing only binder notation or definitional equality, not a different claim). Preserve every hypothesis. Do not weaken, strengthen, or replace the target. Avoid sorry, admit, and added axioms. If you cannot prove this exact target, say so instead of changing it.",
+      "Case title\n" + visibleName(item),
+      "Case statement\n" + item.statement,
+      "Exact Lean proposition to prove\n" + item.formalTarget,
+      "Declaration name to prove that exact proposition\n" + (item.theoremName || "[not set]"),
+      "Current Lean source\n" + item.source
+    ]
+    : [
+      "Turn the visitor's plain-language claim below into a reviewable Lean 4 draft. Do not silently choose a meaning when the wording is ambiguous. Return four labeled sections: (1) your interpretation in ordinary language, (2) assumptions or questions that could change the claim, (3) one exact Lean proposition with all binders and hypotheses shown, and (4) complete Lean source with a named theorem for that proposition. Use no sorry, admit, or added axioms. If the claim is underspecified or false as written, say so and give a conservative candidate only. This is a proposal for human review, not a proof or a claim that the English and Lean statements already match.",
+      "Case title\n" + visibleName(item),
+      "Original plain-language claim\n" + item.statement,
+      "Current Lean source, if any\n" + (item.source || "[none yet]")
+    ];
   if (item.receipt?.diagnostics) {
     try {
       if (await sourceDigest(item.source) === item.receipt.digest) {
