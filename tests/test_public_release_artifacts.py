@@ -1,10 +1,35 @@
 from __future__ import annotations
 import hashlib, json, shutil, sys, tempfile, unittest
+from html.parser import HTMLParser
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from verify_ramsey_r55_public_bundle import validate
 from verify_trufflehog_history_exceptions import verify_scan_bytes
+
+
+class _ButtonTextParser(HTMLParser):
+    def __init__(self, ids):
+        super().__init__()
+        self.ids = set(ids)
+        self.current = None
+        self.text = {button_id: [] for button_id in self.ids}
+
+    def handle_starttag(self, tag, attrs):
+        if tag != 'button':
+            return
+        button_id = dict(attrs).get('id')
+        if button_id in self.ids:
+            self.current = button_id
+
+    def handle_endtag(self, tag):
+        if tag == 'button':
+            self.current = None
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.text[self.current].append(data)
+
 
 class PublicReleaseArtifactTests(unittest.TestCase):
     def test_ramsey_bundle_bindings(self):
@@ -25,11 +50,25 @@ class PublicReleaseArtifactTests(unittest.TestCase):
     def test_workbench_labels_match_public_readme(self):
         html=(ROOT/'visitor'/'index.html').read_text(encoding='utf-8')
         readme=(ROOT/'README.md').read_text(encoding='utf-8')
+        parser = _ButtonTextParser(('export-case', 'import-receipt'))
+        parser.feed(html)
+        buttons = {key: ''.join(value).strip() for key, value in parser.text.items()}
+        self.assertEqual(buttons['export-case'], 'Save the whole claim')
+        self.assertEqual(buttons['import-receipt'], 'Load checker receipt')
         for label in ('Save the whole claim', 'Load checker receipt'):
             self.assertIn(label, html)
             self.assertIn(label, readme)
         self.assertNotIn('Export full case', html)
         self.assertNotIn('Import checker receipt', html)
+
+        button_only_drift = html.replace(
+            'id="export-case" type="button">Save the whole claim',
+            'id="export-case" type="button">Save draft',
+        )
+        drift_parser = _ButtonTextParser(('export-case',))
+        drift_parser.feed(button_only_drift)
+        self.assertNotEqual(''.join(drift_parser.text['export-case']).strip(),
+                            'Save the whole claim')
 
     def _finding(self, raw, line=602, verified=False):
         return {'DetectorName':'URI','DetectorType':17,'Verified':verified,'Raw':raw,'SourceMetadata':{'Data':{'Git':{'commit':'historical-test-commit','file':'fixture_test.go','line':line}}}}
