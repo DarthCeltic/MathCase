@@ -8,6 +8,16 @@ reconstruction, and Egyptian-fraction identity audit.
 This is a finite replay of a published criterion. It is not an asymptotic
 bound, a proof of the Erdős–Straus conjecture, or a novelty or priority claim.
 
+## Primary source and model boundary
+
+The criterion being replayed is Benjamin Dahan, “Sieve dimension and search
+depth for the Erdős–Straus conjecture, `n ≡ 1 (mod 24)`,”
+[arXiv:2608.24035](https://arxiv.org/abs/2608.24035), Theorem 3.9. MathCase
+recomputes that published integer criterion and checks the reconstructed
+Egyptian-fraction identity row by row. It does not reprove Dahan’s theorem,
+establish the paper’s asymptotic questions, or claim that this finite sample
+changes the known status of Erdős–Straus.
+
 ## Receipt
 
 - eligible rows: `1,000,000 / 1,000,000`
