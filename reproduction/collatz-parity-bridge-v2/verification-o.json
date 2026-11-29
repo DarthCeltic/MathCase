@@ -1,0 +1,9 @@
+{
+  "damaged_histogram_control": "REJECTED",
+  "max_steps": 21,
+  "receipt_sha256": "8a841d09d95ef347c71377f5fcdbb564addaf3863d9a3c23c06d8d392194c4cb",
+  "rows_recomputed": 21,
+  "schema": "mathcase-collatz-parity-bridge-independent-v2",
+  "states_recomputed": 4194302,
+  "status": "PASS_INDEPENDENT_ACTUAL_STATE_RECOMPUTATION"
+}
