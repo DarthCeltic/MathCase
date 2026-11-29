@@ -5,15 +5,18 @@ set in `C_7^5`. For an outsider set `S`, let `N(S)` be the old words adjacent
 to at least one outsider. Replacing `N(S)` by an internally independent `S`
 could improve the code only when `|S| > |N(S)|`.
 
-The run enumerated every outsider with at most three old neighbors, generated
-all 2,715 small neighborhood universes, and checked all 83 four-outsider sets
-contained in those universes. None was internally independent, so there were
-zero positive-surplus quadruples. The independently implemented verifier also
-recomputed the result and rejected a planted adjacent outsider.
+The search receipt generated 2,715 small neighborhood universes from outsider
+pairs and checked all 83 four-outsider sets contained in those universes. The
+read-only verifier is the primary replay: it adds every individual neighborhood
+and every union of three distinct singleton neighborhoods, for 4,104 buckets
+total. The 1,389 additional buckets contain no four-outsider set, so the
+checked total remains 83. None was internally independent, so there were zero
+positive-surplus quadruples. The verifier also recomputed the result and
+rejected a planted adjacent outsider.
 
 ```powershell
-python -B search_quad.py
 python -B verify.py
+python -B search_quad.py
 ```
 
 The base is the hash-pinned public 367-word construction in
@@ -27,7 +30,9 @@ It is a bounded negative result, not an impossibility proof.
 ## Recorded result
 
 - 1,767 outsiders of degree at most three
-- 2,715 small neighborhood universes
+- 2,715 pair-generated neighborhood universes
+- 4,104 completeness-control universes in the read-only verifier
+- 1,389 additional universes, containing 0 four-outsider sets
 - 83 quadruples checked
 - 0 internally independent quadruples
 - 0 positive-surplus quadruples

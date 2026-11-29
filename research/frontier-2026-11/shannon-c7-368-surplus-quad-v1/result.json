@@ -6,6 +6,10 @@
   "base_size": 367,
   "outsider_candidates_degree_at_most_three": 1767,
   "small_neighborhood_universes": 2715,
+  "pair_generated_universes": 2715,
+  "completeness_universes": 4104,
+  "additional_completeness_universes": 1389,
+  "additional_quadruples_checked": 0,
   "universe_size_distribution": {
     "2": 88,
     "3": 2627
@@ -17,5 +21,5 @@
   "scope": "Exhaustive four-outsider replacement sets whose neighborhood can have size at most three around the published 367 code; no claim about five-or-more replacements or arbitrary 368-word codes.",
   "external_calls": 0,
   "external_spend_usd": 0,
-  "elapsed_seconds": 4.159195
+  "elapsed_seconds": 4.327152
 }

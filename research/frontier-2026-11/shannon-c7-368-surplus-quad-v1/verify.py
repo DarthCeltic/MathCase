@@ -36,25 +36,44 @@ def main() -> int:
         for value in range(N) if value not in base_set
     }
     candidates = [(value, mask) for value, mask in neighborhoods.items() if len(mask) <= 3]
-    universes = set()
+    pair_universes = set()
     for (_, left), (_, right) in itertools.combinations(candidates, 2):
         union = left | right
         if len(union) <= 3:
-            universes.add(union)
-    checked = independent = positive = 0
-    for universe in universes:
-        members = [value for value, mask in candidates if mask <= universe]
-        for quad in itertools.combinations(members, 4):
-            checked += 1
-            if any(edge(a, b) for a, b in itertools.combinations(quad, 2)):
-                continue
-            independent += 1
-            if len(set().union(*(neighborhoods[value] for value in quad))) < 4:
-                positive += 1
+            pair_universes.add(union)
+    completeness_universes = set(pair_universes)
+    completeness_universes.update(mask for _, mask in candidates)
+    singleton_masks = [mask for _, mask in candidates if len(mask) == 1]
+    for left, middle, right in itertools.combinations(singleton_masks, 3):
+        union = left | middle | right
+        if len(union) <= 3:
+            completeness_universes.add(union)
+    additional_universes = completeness_universes - pair_universes
+
+    def scan(universes):
+        checked = independent = positive = 0
+        for universe in universes:
+            members = [value for value, mask in candidates if mask <= universe]
+            for quad in itertools.combinations(members, 4):
+                checked += 1
+                if any(edge(a, b) for a, b in itertools.combinations(quad, 2)):
+                    continue
+                independent += 1
+                if len(set().union(*(neighborhoods[value] for value in quad))) < 4:
+                    positive += 1
+        return checked, independent, positive
+
+    checked, independent, positive = scan(pair_universes)
+    additional_checked, additional_independent, additional_positive = scan(additional_universes)
 
     planted = next(value for value in range(N) if value not in base_set and edge(value, base[0]))
     assert not any(edge(a, b) for a, b in itertools.combinations(base, 2))
     assert edge(planted, base[0])
+    assert len(pair_universes) == result["pair_generated_universes"] == 2715
+    assert len(completeness_universes) == result["completeness_universes"] == 4104
+    assert len(additional_universes) == result["additional_completeness_universes"] == 1389
+    assert additional_checked == result["additional_quadruples_checked"] == 0
+    assert additional_independent == additional_positive == 0
     assert checked == result["quadruples_checked"] == 83
     assert independent == result["internally_independent_quadruples"] == 0
     assert positive == result["positive_surplus_quadruples"] == 0
@@ -62,7 +81,10 @@ def main() -> int:
         "status": "PASS",
         "base_sha256": result["base_sha256"],
         "candidate_count": len(candidates),
-        "universe_count": len(universes),
+        "pair_generated_universes": len(pair_universes),
+        "completeness_universes": len(completeness_universes),
+        "additional_completeness_universes": len(additional_universes),
+        "additional_quadruples_checked": additional_checked,
         "quadruples_checked": checked,
         "internally_independent_quadruples": independent,
         "positive_surplus_quadruples": positive,
