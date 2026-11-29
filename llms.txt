@@ -4,6 +4,8 @@
 
 ## Research
 
+- [aiXiv:2611.03408](https://aixiv.online/abs/2611.03408): fixed-density Ising preprint, with versioned source and PDF.
+
 - [Fixed-density Ising paper and replay](https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-density-log-concavity-v1)
 - [Ising claim and verification metadata](https://raw.githubusercontent.com/DarthCeltic/MathCase/main/reproduction/ising-fixed-density-log-concavity-v1/metadata.json)
 - [Fixed-cardinality Ising classification](https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-cardinality-log-concavity-v1)

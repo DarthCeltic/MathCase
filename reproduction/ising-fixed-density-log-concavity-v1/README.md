@@ -13,7 +13,7 @@ The paper derives all three counts when both sides are at least eight.
 A stripe argument gives a boundary gap at any fixed rational marked fraction
 along a suitable family of growing rectangles.
 
-[Read the paper](paper.pdf) · [LaTeX source](paper.tex) · [Version citation](CITATION.cff)
+[aiXiv preprint 2611.03408](https://aixiv.online/abs/2611.03408) · [Version 1 PDF](https://aixiv.online/pdf/2611.03408v1) · [Local PDF](paper.pdf) · [LaTeX source](paper.tex) · [Version citation](CITATION.cff)
 
 ## Reproduce
 
