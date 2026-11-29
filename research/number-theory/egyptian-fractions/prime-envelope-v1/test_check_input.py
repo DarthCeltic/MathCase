@@ -35,6 +35,13 @@ class InputReceiptTests(unittest.TestCase):
         receipt["claim"] = receipt["claim"].replace("16777", "16776")
         self.assertEqual(check_input.verify(receipt), (False, "RECEIPT_DIGEST_MISMATCH"))
 
+    def test_new_prime_fixture_replays(self):
+        fixture = Path(__file__).with_name("fixtures") / "prime-v1-887-s3.json"
+        receipt = json.loads(fixture.read_text(encoding="utf-8"))
+        self.assertEqual(check_input.verify(receipt), (True, "REPLAY_MATCH"))
+        self.assertEqual(receipt["status"], "NO_TRIPLE_WITHIN_CAP")
+        self.assertEqual(receipt["cap"], 16853)
+
     def test_browser_receipt_replays_through_the_command(self):
         fixture = Path(__file__).with_name("fixtures") / "browser-v1-883-s3.json"
         result = subprocess.run(

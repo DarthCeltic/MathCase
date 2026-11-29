@@ -1,0 +1,26 @@
+{
+  "format": "mathcase-prime-envelope-input-v1",
+  "theorem_version": "prime-envelope-v1",
+  "theorem_source_sha256": "2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb",
+  "evaluator_sha256": "59e402c19fca6574ec58605e544f885abe3685a9c8dabca8a259d334645d6337",
+  "input": {
+    "prime": 887,
+    "offset": 3
+  },
+  "verification_kind": "deterministic integer evaluation of published Lean-classified rule; no Lean process run",
+  "conditions": {
+    "B": 16,
+    "D_B": 929,
+    "required_prime_band": [
+      811,
+      929
+    ],
+    "maximum_certified_offset": 3,
+    "offset_condition": "(s+1)^2 <= B"
+  },
+  "cap": 16853,
+  "status": "NO_TRIPLE_WITHIN_CAP",
+  "statement": "No triple of distinct positive integers x<y<z satisfies 4/887=1/x+1/y+1/z with z<=16853.",
+  "limit": "Exclusion applies only through this cap; larger-denominator solutions are not ruled out.",
+  "receipt_sha256": "df4f9a30b9b6d9c51cf6ddfe20888959fe45462cc0a9bb3560ca01bb37ddc235"
+}
