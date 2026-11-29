@@ -35,6 +35,16 @@ class InputReceiptTests(unittest.TestCase):
         receipt["claim"] = receipt["claim"].replace("16777", "16776")
         self.assertEqual(check_input.verify(receipt), (False, "RECEIPT_DIGEST_MISMATCH"))
 
+    def test_actual_browser_witness_fixture_replays(self):
+        fixture = Path(__file__).with_name("fixtures") / "browser-v1-1181-s1.json"
+        receipt = json.loads(fixture.read_text(encoding="utf-8"))
+        self.assertEqual(check_input.verify(receipt), (True, "REPLAY_MATCH"))
+        self.assertEqual(receipt["hit"]["triple"], [304, 18896, 22439])
+
+        changed = json.loads(fixture.read_text(encoding="utf-8"))
+        changed["input"]["s"] = 2
+        self.assertEqual(check_input.verify(changed), (False, "RECEIPT_DIGEST_MISMATCH"))
+
     def test_new_prime_fixture_replays(self):
         fixture = Path(__file__).with_name("fixtures") / "prime-v1-887-s3.json"
         receipt = json.loads(fixture.read_text(encoding="utf-8"))

@@ -72,6 +72,9 @@ The verifier also accepts the earlier browser-only v1 shape as a compatibility
 path; [`fixtures/browser-v1-883-s3.json`](fixtures/browser-v1-883-s3.json) is an
 authentic saved exclusion used by the regression test. In both paths the
 arithmetic is recomputed from the two inputs and a changed result is rejected.
+[`fixtures/browser-v1-1181-s1.json`](fixtures/browser-v1-1181-s1.json) is an
+authentic saved witness from the same browser export path, covering the
+positive case as well as the exclusion case.
 The checked-in [`prime-v1-887-s3.json`](fixtures/prime-v1-887-s3.json) is a
 separate input: under the same certified band it excludes a triple only through
 `z ≤ 16,853`; it does not address larger denominators or the full conjecture.
