@@ -213,5 +213,5 @@ $$
 ## Scope for review
 
 The proof concerns each fixed height and provides a sufficient
-circumference depending on that height. The [transfer receipt](receipt.json) records finite arithmetic checks at named boards.
+circumference depending on that height. The [transfer receipt](../receipt.json) records finite arithmetic checks at named boards.
 External mathematical review and priority review are open.
