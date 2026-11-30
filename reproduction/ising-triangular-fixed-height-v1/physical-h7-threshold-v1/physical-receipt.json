@@ -1,0 +1,202 @@
+{
+  "first_positive_margin_in_checked_range": 62,
+  "rows": [
+    {
+      "B32": 6720,
+      "B34": 60032,
+      "B36": 466256,
+      "C": 16,
+      "h": 7,
+      "outer_product_minus_middle_squared": -470600704
+    },
+    {
+      "B32": 7560,
+      "B34": 67536,
+      "B36": 528066,
+      "C": 18,
+      "h": 7,
+      "outer_product_minus_middle_squared": -568932336
+    },
+    {
+      "B32": 8400,
+      "B34": 75040,
+      "B36": 590660,
+      "C": 20,
+      "h": 7,
+      "outer_product_minus_middle_squared": -669457600
+    },
+    {
+      "B32": 9240,
+      "B34": 82544,
+      "B36": 654038,
+      "C": 22,
+      "h": 7,
+      "outer_product_minus_middle_squared": -770200816
+    },
+    {
+      "B32": 10080,
+      "B34": 90048,
+      "B36": 718200,
+      "C": 24,
+      "h": 7,
+      "outer_product_minus_middle_squared": -869186304
+    },
+    {
+      "B32": 10920,
+      "B34": 97552,
+      "B36": 783146,
+      "C": 26,
+      "h": 7,
+      "outer_product_minus_middle_squared": -964438384
+    },
+    {
+      "B32": 11760,
+      "B34": 105056,
+      "B36": 848876,
+      "C": 28,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1053981376
+    },
+    {
+      "B32": 12600,
+      "B34": 112560,
+      "B36": 915390,
+      "C": 30,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1135839600
+    },
+    {
+      "B32": 13440,
+      "B34": 120064,
+      "B36": 982688,
+      "C": 32,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1208037376
+    },
+    {
+      "B32": 14280,
+      "B34": 127568,
+      "B36": 1050770,
+      "C": 34,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1268599024
+    },
+    {
+      "B32": 15120,
+      "B34": 135072,
+      "B36": 1119636,
+      "C": 36,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1315548864
+    },
+    {
+      "B32": 15960,
+      "B34": 142576,
+      "B36": 1189286,
+      "C": 38,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1346911216
+    },
+    {
+      "B32": 16800,
+      "B34": 150080,
+      "B36": 1259720,
+      "C": 40,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1360710400
+    },
+    {
+      "B32": 17640,
+      "B34": 157584,
+      "B36": 1330938,
+      "C": 42,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1354970736
+    },
+    {
+      "B32": 18480,
+      "B34": 165088,
+      "B36": 1402940,
+      "C": 44,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1327716544
+    },
+    {
+      "B32": 19320,
+      "B34": 172592,
+      "B36": 1475726,
+      "C": 46,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1276972144
+    },
+    {
+      "B32": 20160,
+      "B34": 180096,
+      "B36": 1549296,
+      "C": 48,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1200761856
+    },
+    {
+      "B32": 21000,
+      "B34": 187600,
+      "B36": 1623650,
+      "C": 50,
+      "h": 7,
+      "outer_product_minus_middle_squared": -1097110000
+    },
+    {
+      "B32": 21840,
+      "B34": 195104,
+      "B36": 1698788,
+      "C": 52,
+      "h": 7,
+      "outer_product_minus_middle_squared": -964040896
+    },
+    {
+      "B32": 22680,
+      "B34": 202608,
+      "B36": 1774710,
+      "C": 54,
+      "h": 7,
+      "outer_product_minus_middle_squared": -799578864
+    },
+    {
+      "B32": 23520,
+      "B34": 210112,
+      "B36": 1851416,
+      "C": 56,
+      "h": 7,
+      "outer_product_minus_middle_squared": -601748224
+    },
+    {
+      "B32": 24360,
+      "B34": 217616,
+      "B36": 1928906,
+      "C": 58,
+      "h": 7,
+      "outer_product_minus_middle_squared": -368573296
+    },
+    {
+      "B32": 25200,
+      "B34": 225120,
+      "B36": 2007180,
+      "C": 60,
+      "h": 7,
+      "outer_product_minus_middle_squared": -98078400
+    },
+    {
+      "B32": 26040,
+      "B34": 232624,
+      "B36": 2086238,
+      "C": 62,
+      "h": 7,
+      "outer_product_minus_middle_squared": 211712144
+    }
+  ],
+  "rows_sha256": "9d92b368851e2766f39a7f118d732763be3337351d962d6def812ea42fac1651",
+  "scope": "half-filled seven-row triangular torus; every even C from 16 to 62; cuts 32, 34, 36",
+  "source_sha256": "f6f4da16889281a6421c76b53ce8043cd3684b1bf24364eb39668d0543120c12",
+  "status": "PASS_PHYSICAL_TRANSFER_SEVEN_ROWS"
+}
+
