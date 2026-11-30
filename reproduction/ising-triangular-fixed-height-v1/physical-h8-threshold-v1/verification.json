@@ -1,0 +1,11 @@
+{
+  "damaged_input": "damaged-rows.jsonl",
+  "damaged_verify_exit": 1,
+  "normal_verify_exit": 0,
+  "optimized_output_matches_normal": true,
+  "optimized_verify_exit": 0,
+  "receipt_sha256": "7cda2c37df88ede4f6418151bb82a070c243e4e60a69237d78decfd9767afa01",
+  "rows_sha256": "3e4582c90838d907617fba4250604668e15c2e3e57c09cd05c05cb16fd5a67d5",
+  "source_sha256": "de6bf28ed055524b53aa34564d233141f4273b4f116b295482b784c8d757f1a4",
+  "status": "PASS_PHYSICAL_TRANSFER_EIGHT_ROW_HOLDOUT"
+}

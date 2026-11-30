@@ -1,0 +1,33 @@
+{
+  "first_positive_margin_in_checked_widths": 244,
+  "rows": [
+    {
+      "B36": 11520,
+      "B38": 151488,
+      "B40": 1475136,
+      "C": 18,
+      "h": 8,
+      "outer_product_minus_middle_squared": -5955047424
+    },
+    {
+      "B36": 154880,
+      "B38": 2036672,
+      "B40": 26771008,
+      "C": 242,
+      "h": 8,
+      "outer_product_minus_middle_squared": -1739116544
+    },
+    {
+      "B36": 156160,
+      "B38": 2053504,
+      "B40": 27054720,
+      "C": 244,
+      "h": 8,
+      "outer_product_minus_middle_squared": 7986397184
+    }
+  ],
+  "rows_sha256": "3e4582c90838d907617fba4250604668e15c2e3e57c09cd05c05cb16fd5a67d5",
+  "scope": "half-filled eight-row triangular torus; C=18,242,244; cuts 36,38,40",
+  "source_sha256": "de6bf28ed055524b53aa34564d233141f4273b4f116b295482b784c8d757f1a4",
+  "status": "PASS_PHYSICAL_TRANSFER_EIGHT_ROW_HOLDOUT"
+}

@@ -43,6 +43,7 @@ changed by one. For the main finite values alone, run
 | Independent interval/census coefficient cross-check at heights nine through twelve | [Extension checker](check_middle_extension.py) · [Receipt](middle-extension-receipt.json) · [Damaged control](middle-extension-damaged.json) |
 | Formula-derived first positive-margin thresholds at heights three through twelve | [Threshold checker](check_thresholds.py) · [Receipt](threshold-receipt.json) · [Verification](threshold-verification.json) · [Damaged control](threshold-damaged.json) |
 | Physical seven-row crossover check at every even `C=16..62` | [Source and verifier](physical-h7-threshold-v1/README.md) · [Receipt](physical-h7-threshold-v1/physical-receipt.json) · [Manifest](physical-h7-threshold-v1/SHA256SUMS) |
+| Physical eight-row threshold holdout at `C=18,242,244` | [Source and verifier](physical-h8-threshold-v1/README.md) · [Receipt](physical-h8-threshold-v1/physical-receipt.json) · [Manifest](physical-h8-threshold-v1/SHA256SUMS) |
 | Independent implementation at heights three through six | [Producer](independent-transfer/scan_fixed_height.py) · [Three rows](independent-transfer/h3.json) · [Four rows](independent-transfer/h4.json) · [Five rows](independent-transfer/h5.json) |
 | Six-row transfer receipts and comparison | [6–8 columns](independent-transfer/h6-small.json) · [10–12 columns](independent-transfer/h6-large.json) · [14–16 columns](independent-transfer/h6-14-16.json) · [Cross-check](six-row-crosscheck.json) |
 | Deliberately altered count | [Damaged input](damaged-receipt.json) · [Rejection in both modes](replay-verification.json) |
@@ -73,9 +74,11 @@ within the proven range `C >= 2*h+2` with a positive margin is:
 
 These are exact integer consequences of the three count formulas. The h=7
 crossing is additionally checked by an independently written C++ transfer for
-every even `C=16..62`; the h=8--12 crossings remain formula-derived only.
-This does not settle smaller circumferences, other bins, independent proof
-review, or historical priority. The physical h=7 check is [replayed here](physical-h7-threshold-v1/README.md).
+every even `C=16..62`. The h=8 crossing is physically checked only at the
+small control `C=18` and the predicted pair `C=242,244`; h=9--12 remain
+formula-derived only. These finite checks do not settle smaller circumferences,
+other bins, independent proof review, or historical priority. The physical
+checks are [replayed here](physical-h7-threshold-v1/README.md) and [here](physical-h8-threshold-v1/README.md).
 Run `python -I -B check_thresholds.py --verify threshold-receipt.json`;
 the same command with `threshold-damaged.json` must fail.
 
