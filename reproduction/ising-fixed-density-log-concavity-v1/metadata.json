@@ -21,14 +21,17 @@
   "citation": "CITATION.cff",
   "replay": {
     "command": "python -I -B verify.py --verify receipt.json",
-    "status": "PASS_EXACT_FINITE_CHECKS"
+    "status": "PASS_EXACT_FINITE_CHECKS",
+    "launcher": "python scripts/run_public_case.py ising-fixed-density-python",
+    "receipt": "receipt.json"
   },
   "lean": {
     "source": "CheckerboardCut.lean",
     "toolchain": "leanprover/lean4:v4.33.1",
     "scope": "Checkerboard cut identity and strict inequality from count hypotheses.",
     "receipt": "lean-receipt.json",
-    "replay_command": "python -I -B replay_lean.py --verify lean-receipt.json"
+    "replay_command": "python -I -B replay_lean.py --verify lean-receipt.json",
+    "launcher": "python scripts/run_public_case.py ising-fixed-density-lean"
   },
   "outside_review": "Open",
   "priority": "Open",

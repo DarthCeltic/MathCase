@@ -34,6 +34,13 @@ body:
       description: Give the argument, counterexample, or citation that supports your conclusion. Say which parts you left open.
     validations:
       required: true
+  - type: textarea
+    id: lean_evidence
+    attributes:
+      label: Lean receipt or audit output
+      description: If you ran Lean, share the toolchain, exact declaration names, and printed axiom output. A link to a standalone receipt also works.
+    validations:
+      required: false
   - type: dropdown
     id: role
     attributes:

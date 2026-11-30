@@ -27,6 +27,8 @@ CATALOG = {
     "model-pilot": "Replay two original responses on the same held-out tasks in Lean 4.33.1.",
     "ramsey55": "Independently check all five-vertex subsets of the 42-vertex graph and compare its Lean rows.",
     "ramsey66": "Independently search the 101-vertex graph and its complement for a six-clique.",
+    "ising-fixed-density-python": "Recompute the finite Ising counts and save their Python receipt.",
+    "ising-fixed-density-lean": "Replay the two scoped Ising declarations and save their Lean axiom receipt. Uses Elan and Lean 4.33.1.",
     "egyptian": "Reconcile the saved witness campaign and its 100 ranges. Finite arithmetic evidence.",
     "egyptian-minimax": "Check the least possible largest denominator for 143 primes up to 10,000.",
     "prime-envelope": "Evaluate one prime-envelope input and verify its source-bound arithmetic receipt.",
@@ -44,6 +46,7 @@ COLLATZ = "reproduction/collatz-twelve-of-twenty-v1"
 SIX_OF_TEN = "reproduction/collatz-six-of-ten-lean-v1"
 R55 = "reproduction/ramsey-r55-lean-v1"
 R66 = "reproduction/ramsey-r66-paley101-v1"
+ISING_FIXED_DENSITY = "reproduction/ising-fixed-density-log-concavity-v1"
 
 
 def commands(case, args, output):
@@ -87,6 +90,12 @@ def commands(case, args, output):
         "model-pilot": [("research/collatz-library-transfer-pilot-v1/replay_pilot.py", "--receipt", output / "model-pilot.json")],
         "ramsey55": [(R55 + "/graph6-interoperability/check_exoo42_graph6.py", "--lean-source", R55 + "/MathCase/Ramsey/R55/FoundationV4.lean")],
         "ramsey66": [(R66 + "/verify_paley101_independent.py", R66 + "/graph-certificate.json", "--out-dir", output / "paley")],
+        "ising-fixed-density-python": [(ISING_FIXED_DENSITY + "/verify.py",
+                                        "--verify", ISING_FIXED_DENSITY + "/receipt.json",
+                                        "--output", output / "python-receipt.json")],
+        "ising-fixed-density-lean": [(ISING_FIXED_DENSITY + "/replay_lean.py",
+                                      "--verify", ISING_FIXED_DENSITY + "/lean-receipt.json",
+                                      "--output", output / "lean-receipt.json")],
         "egyptian": [("scripts/audit_egyptian_fraction_campaign_v9.py", "--output-dir", output / "witness-audit")],
         "egyptian-minimax": [("research/number-theory/egyptian-fractions/least-largest-denominator-v1/verify.py",)],
         "dahan-theorem39-500000": [

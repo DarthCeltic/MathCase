@@ -209,11 +209,20 @@ def compute():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path, help="Require an exact match to this receipt")
+    parser.add_argument("--output", type=Path, help="Write the recomputed receipt to a new file")
     args = parser.parse_args()
     result = json.dumps(compute(), indent=2) + "\n"
     if args.verify and args.verify.read_bytes().replace(b"\r\n", b"\n") != result.encode("utf-8"):
         raise SystemExit("FAIL: receipt differs from the exact recomputation")
-    print(result, end="")
+    if args.output:
+        try:
+            with args.output.open("x", encoding="utf-8", newline="\n") as receipt:
+                receipt.write(result)
+        except OSError as error:
+            raise SystemExit(f"FAIL: {error}") from error
+        print("PASS_EXACT_FINITE_CHECKS")
+    else:
+        print(result, end="")
 
 
 if __name__ == "__main__":

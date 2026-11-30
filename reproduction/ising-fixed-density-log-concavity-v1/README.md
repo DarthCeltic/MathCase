@@ -17,7 +17,19 @@ along a suitable family of growing rectangles.
 
 ## Reproduce
 
-Run in this folder with Python 3.11 or later.
+From the repository root, choose the check you want to run.
+
+    python scripts/run_public_case.py ising-fixed-density-python
+    python scripts/run_public_case.py ising-fixed-density-lean
+
+Each prints a fresh output directory. The first saves
+`python-receipt.json`. The second uses Elan and Lean 4.33.1 and saves
+`lean-receipt.json`. Both commands compare their result with the
+corresponding published receipt.
+
+### Finite Python replay
+
+Run directly in this folder with Python 3.11 or later.
 
     python -I -B verify.py --verify receipt.json
 

@@ -4,6 +4,15 @@ This is a checklist for a person reviewing MathCase from the public repository.
 It is not an approval, signature, M0 review, or M4 promotion. A reviewer may
 check software reproduction, mathematical wording, or both.
 
+## Quick check for a result with both Python and Lean evidence
+
+Run the two commands in the [Ising package](ising-fixed-density-log-concavity-v1/README.md).
+In the Lean receipt, check the pinned source and toolchain, the exact
+declaration names, the exit code, and the raw `#print axioms` output.
+The Lean result assumes the count hypotheses. The Python receipt checks
+named finite boards. Use the written proof to review the count argument
+and report which part you checked.
+
 ## 1. Reproduce the bounded 23/14 check
 
 1. Start from a clean checkout and use the pinned command in

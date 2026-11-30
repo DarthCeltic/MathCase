@@ -94,15 +94,23 @@ def verify(saved: dict, observed: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path, metavar="RECEIPT")
+    parser.add_argument("--output", type=Path, help="Write the fresh Lean receipt to a new file")
     args = parser.parse_args()
     try:
         result = replay()
         if args.verify:
             verify(json.loads(args.verify.read_bytes()), result)
+        payload = json.dumps(result, indent=2) + "\n"
+        if args.output:
+            with args.output.open("x", encoding="utf-8", newline="\n") as receipt:
+                receipt.write(payload)
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
-    print(json.dumps(result, indent=2))
+    if args.output:
+        print(result["status"])
+    else:
+        print(payload, end="")
     return 0
 
 

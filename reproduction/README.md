@@ -6,13 +6,17 @@ Use the [review checklist](INDEPENDENT_REVIEW_CHECKLIST.md) for a compact
 software-and-wording review of the strongest bounded cases before opening a
 report.
 
-If you have access to a machine outside the MathCase project, there are three checks you can repeat from public files. A failed run is worth reporting too.
+Pick a check you can repeat from public files. A failed run is worth reporting too.
 
 | What you want to check | Where to start | Expected result |
 | --- | --- | --- |
+| Square Ising finite counts | `python scripts/run_public_case.py ising-fixed-density-python` | `python-receipt.json` records the exact finite checks. |
+| Square Ising Lean statements | `python scripts/run_public_case.py ising-fixed-density-lean` | `lean-receipt.json` records the checkerboard identity and the inequality given the count hypotheses. |
 | A small Lean proof | [23-step Collatz proof, exact revision and command](https://github.com/DarthCeltic/MathCase/blob/f6025ba3ca220e5749036976497b71d11852ef29/reproduction/collatz-parity-envelopes-2026-11-v1/evidence/23-14-public-main-2026-11-26/README.md) | Four Lean Core modules compile. For starts at least 3 with at most 14 odd inputs, the 23rd shortcut endpoint lies below the start. |
 | A finite arithmetic result, using Python alone | [Smallest possible largest denominators](https://github.com/DarthCeltic/MathCase/tree/6d6791c25dea00d08e3663c0ea3fdbcec6d9dda0/research/number-theory/egyptian-fractions/least-largest-denominator-v1) | The integer checker verifies 143 minima. The unique worst ratio is 1,032 at the prime 9,601. |
 | The complete M20 build | [Full source replay instructions](m20-public-source-replay-v1/ORIGINAL_REPLAY.md) | Two runner-bound full source replays completed: 363 modules, 23 axiom groups, and 4,262 declaration queries. The Linux-container run took 3:42:30; the separate native Windows run took 3:51:54.679. A [clean public-clone replay](m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/README.md) is also recorded; independent review remains open. |
+
+The [fixed-density Ising package](ising-fixed-density-log-concavity-v1/README.md) shows both receipts and the written proof. [TheoremOS reported a successful outside replay of the Python checks](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). Its suggestion for a separate Lean receipt is part of the [release guidance](../CONTRIBUTING.md#evidence-for-a-lean-backed-release).
 
 To [report a replay](https://github.com/DarthCeltic/MathCase/issues/new?title=Independent%20replay), give the case, commit from `git rev-parse HEAD`, OS, tool versions, command and outcome. For a failure, the first failing stage and its diagnostic are especially helpful. Small summaries or public log links are sufficient. A comparison of the two outputs, or a discrepancy you can reproduce, gives readers something concrete to follow.
 
