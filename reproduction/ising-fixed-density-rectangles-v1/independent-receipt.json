@@ -1,6 +1,6 @@
 {
   "schema": "mathcase-ising-rect-independent-python-receipt-v1",
-  "source_sha256": "9b7b905206e0486bdd69281a7090aace4d1d6c4d2b8586cf132584c0f0464661",
+  "source_sha256": "5dacd97e8f7b0bf4386bba9dd16a779cec93efac2fd488a7e269ddcb444e3132",
   "outputs": {
     "rect6x8-python.json": "cbb81f0f794c9d59919c94cd63baa932cb6776515e44dd47202e3452293223bd",
     "rect6x10-python.json": "23187c6bac67d8a74a4d2a9e05ee786d881e1f3a88561e5b6045ac67e96f08f0",
