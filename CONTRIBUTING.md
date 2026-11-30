@@ -24,7 +24,7 @@ source before running it; the current tested public pin is
 ```powershell
 git -c core.autocrlf=false clone https://github.com/DarthCeltic/MathCase.git
 cd MathCase
-git checkout 9cb697597e83a55ffe1666d5902285662dc7ec62
+git checkout 52f07c44dba2312b5573a7e95c70853e4800adcd
 cd reproduction/ising-fixed-density-log-concavity-v1
 python -I -B verify.py --verify receipt.json
 python -I -B -O verify.py --verify receipt.json
