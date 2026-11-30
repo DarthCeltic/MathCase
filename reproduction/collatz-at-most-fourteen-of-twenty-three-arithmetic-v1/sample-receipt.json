@@ -1,0 +1,9 @@
+{
+  "status": "PASS_SCALAR_SAMPLE_CROSSCHECK",
+  "sampled_residues": 8423,
+  "checked_representatives": 25269,
+  "qualifying_representatives": 22674,
+  "shifted_parity_mismatches": 0,
+  "endpoint_failures": [],
+  "source_sha256": "c1791accc6afded4516386b03ad74bbaed4eb0bd4b2dd7c4db7f685d3380bc63"
+}
