@@ -36,6 +36,20 @@ checked statements.
 
 A [separate C++ row-transfer replay](../ising-fixed-density-transfer-v1/README.md) reproduces all three positive bins on 6×6, 8×8, and 10×10 square tori from source.
 
+## Prior-art addendum
+
+Hwang, Kim, Kang, and Kim, “Ising antiferromagnets in a nonzero uniform
+magnetic field,” *Journal of Statistical Mechanics* (2007) L05001,
+[doi:10.1088/1742-5468/2007/05/L05001](https://doi.org/10.1088/1742-5468/2007/05/L05001),
+is a direct antecedent for fixed-magnetization energy counting. Its §2 and
+Fig. 1 discuss the joint density of states (g(M,E)) on square and triangular
+lattices, using exact enumeration for small systems and Wang–Landau estimates
+for larger ones. MathCase independently computes the boundary bins in this
+package from its own source and transfer checks. We did **not** retrieve the
+paper's raw triples, so this package makes no byte-for-byte comparison claim;
+the exact overlap and the additional wrap-sensitive classification remain
+separate review questions. See the [dated source reconciliation](PRIOR-ART-ADDENDUM.md).
+
 ## Credit and review
 
 Independent human proof and priority review are open. See the

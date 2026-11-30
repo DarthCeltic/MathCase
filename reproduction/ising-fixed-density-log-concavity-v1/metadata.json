@@ -30,6 +30,7 @@
   },
   "outside_review": "Open",
   "priority": "Open",
+  "prior_art_addendum": "PRIOR-ART-ADDENDUM.md",
   "ai_use": "OpenAI Codex agents assisted with discovery, checks, adversarial review, and drafting.",
   "preprint": {
     "archive": "aiXiv",
