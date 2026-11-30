@@ -1,0 +1,16 @@
+**
+!requirements-mcp.txt
+!LICENSE
+!NOTICE
+!SOURCE_NOTICE.md
+!CITATION.cff
+!mathcase/
+!mathcase/__init__.py
+!mathcase/connect/
+!mathcase/connect/__init__.py
+!mathcase/connect/fractions.py
+!mathcase/connect/projection.py
+!mathcase/connect/mcp_http.py
+!research/
+!research/public-question-catalog-v1/
+!research/public-question-catalog-v1/catalog.json
