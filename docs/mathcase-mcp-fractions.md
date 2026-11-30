@@ -16,6 +16,12 @@ Clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://
 
 For **Antigravity**, open MCP Servers, select Manage MCP Servers, then View raw config. Add the following entry to `mcpServers`. Antigravity IDE also supports a workspace configuration at `.agents/mcp_config.json`. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
 
+If Antigravity does not discover a workspace entry after reload, use **View
+raw config** in the user-level MCP settings, add the same `mathcase` entry,
+then use **Refresh** and start a new chat. Kiro must trust the demo workspace
+before a fresh chat can load its MCP server; its untrusted-workspace warning is
+not a MathCase tool failure.
+
 ```json
 {
   "mcpServers": {
