@@ -25,14 +25,22 @@ This checks five half-filled rectangles, six named stripe cases, and
 changed-hypothesis controls. It also cross-checks the counting methods
 against the full 4×4 transfer histogram near its highest boundary.
 
-For the Lean 4.33.1 kernel check with Elan, run
+### Lean replay
 
-    lean +leanprover/lean4:v4.33.1 CheckerboardCut.lean
+With Elan and the Lean 4.33.1 toolchain installed, run
 
-Lean checks the checkerboard cut identity and the strict inequality given
-the count hypotheses. The written proof derives those counts. The axiom
-report lists propositional extensionality and quotient soundness for both
-checked statements.
+    python -I -B replay_lean.py --verify lean-receipt.json
+
+The [separate Lean receipt](lean-receipt.json) records the pinned source
+digest, compiler version, commands, exit codes, and `#print axioms` output for
+`MathCase.Ising.checkerboard_deficit` and
+`MathCase.Ising.positive_bin_violation`. Both declarations list
+`propext` and `Quot.sound`. Lean checks the checkerboard cut identity on an
+edge list and the strict inequality given the count hypotheses. The written
+proof derives those counts.
+
+TheoremOS reported a successful independent Python replay and suggested
+this separate Lean record in [issue #68](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216).
 
 A [separate C++ row-transfer replay](../ising-fixed-density-transfer-v1/README.md) reproduces all three positive bins on 6×6, 8×8, and 10×10 square tori from source.
 

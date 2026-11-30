@@ -1,0 +1,15 @@
+cff-version: "1.2.0"
+message: "Cite this note and include the commit used for the replay."
+title: "Boundary counts on half-filled triangular tori"
+type: software
+version: "1"
+authors:
+  - name: "Ryan (DarthCeltic)"
+repository-code: "https://github.com/DarthCeltic/MathCase"
+preferred-citation:
+  type: report
+  title: "Boundary counts on half-filled triangular tori"
+  year: 2026
+  authors:
+    - name: "Ryan (DarthCeltic)"
+  url: "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-triangular-tori-v1"

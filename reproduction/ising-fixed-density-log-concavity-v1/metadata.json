@@ -26,7 +26,9 @@
   "lean": {
     "source": "CheckerboardCut.lean",
     "toolchain": "leanprover/lean4:v4.33.1",
-    "scope": "Checkerboard cut identity and strict inequality from count hypotheses."
+    "scope": "Checkerboard cut identity and strict inequality from count hypotheses.",
+    "receipt": "lean-receipt.json",
+    "replay_command": "python -I -B replay_lean.py --verify lean-receipt.json"
   },
   "outside_review": "Open",
   "priority": "Open",
@@ -39,5 +41,9 @@
     "version_1_pdf": "https://aixiv.online/pdf/2611.03408v1",
     "version_1_utc": "2026-11-29T22:08:09.000Z",
     "version_1_latex_sha256": "3c466697910ae3bcd9a2dfe1227802586833cd29068123c4d0f9725352ec32be"
+  },
+  "external_python_replay": {
+    "report": "https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216",
+    "scope": "TheoremOS reported a successful outside replay of the finite Python checks."
   }
 }

@@ -1,0 +1,50 @@
+{
+  "schema": "mathcase.ising-lean-receipt.v1",
+  "status": "PASS_LEAN_KERNEL_AND_AXIOM_CHECK",
+  "scope": "Checkerboard edge-list identity and strict inequality from count hypotheses.",
+  "source_commit": "8506e16998c6a6574950c0c43818133426d93a64",
+  "source_file": "CheckerboardCut.lean",
+  "source_sha256": "0e3c34b83d28f6d4d052724dc0eea02509aa62bba9884c6c463403414f50a139",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "declarations": {
+    "MathCase.Ising.checkerboard_deficit": [
+      "propext",
+      "Quot.sound"
+    ],
+    "MathCase.Ising.positive_bin_violation": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "commands": {
+    "version": {
+      "command": [
+        "elan",
+        "run",
+        "leanprover/lean4:v4.33.1",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)\n",
+      "stderr": "",
+      "stdout_sha256": "89c79d9c5b24343255f93bb0203ae89e6b8715c652def77008a34f37656c9c82",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compile": {
+      "command": [
+        "elan",
+        "run",
+        "leanprover/lean4:v4.33.1",
+        "lean",
+        "CheckerboardCut.lean"
+      ],
+      "exit_code": 0,
+      "stdout": "'MathCase.Ising.checkerboard_deficit' depends on axioms: [propext, Quot.sound]\n'MathCase.Ising.positive_bin_violation' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": "",
+      "stdout_sha256": "5bb45975e44c035cec1d3ce3428883c70372b221d5f6be614aee8a386e916574",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
