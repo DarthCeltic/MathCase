@@ -1,7 +1,7 @@
 {
   "status": "PASS_REDTEAM_NO_COUNTEREXAMPLE_FOUND",
   "scope": "independent red-team review of the fixed-height proof draft; finite checks plus lemma audit, not an all-height formal proof",
-  "proof_sha256": "c6948e584415aa4ea7ce6cc1052b6ae919d71dccd41fae9e60cf42887443a886",
+  "proof_sha256": "501cc79d005cc4690222bc94829d1e545e7c653b026db172566308a72168f9e6",
   "report_sha256": "bc2451de88dbbddcd9644035bc7dbdab3027d9438ba0c205a1764c631216b19c",
   "finite_rows": [
     {"h": 3, "C": 8, "A": 24, "D": 12, "E": 87, "counts": [192, 96, 1272], "margin": 235008},
