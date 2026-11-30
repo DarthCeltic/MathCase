@@ -1,0 +1,46 @@
+# Check a fraction in your MCP client
+
+[Open the worked example on your board](https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ).
+
+Ask your client to check this claim and return the tool's **Open on your board** link.
+
+> Use MathCase MCP to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Give me the verdict and the board_url as a clickable link.
+
+Open the returned link. Your board checks the fingerprint and repeats the integer calculation before opening the result as a separate claim. Select **See the exact calculation** to inspect the two integer products. The same receipt can be downloaded and reopened using **Open a fraction receipt**.
+
+For a negative control, replace `6575160` with `6575161`. The board will show that the two sides are unequal.
+
+## Connect your client
+
+Clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP dependency.
+
+For **Antigravity**, open MCP Servers, select Manage MCP Servers, then View raw config. Add the following entry to `mcpServers`. Antigravity IDE also supports a workspace configuration at `.agents/mcp_config.json`. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
+
+```json
+{
+  "mcpServers": {
+    "mathcase": {
+      "command": "uv",
+      "args": ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-requirements", "requirements-mcp.txt", "python", "-B", "-m", "mathcase.connect.mcp_server"]
+    }
+  }
+}
+```
+
+For **Codex** in the ChatGPT desktop app, add a local STDIO server in the MCP settings or use this table in your project configuration at `.codex/config.toml`. Restart the client session to load it. `/mcp` shows the connected server.
+
+```toml
+[mcp_servers.mathcase]
+command = "uv"
+args = ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-requirements", "requirements-mcp.txt", "python", "-B", "-m", "mathcase.connect.mcp_server"]
+```
+
+[Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Antigravity MCP setup](https://antigravity.google/docs/mcp) · [Kiro MCP setup](https://kiro.dev/docs/mcp/configuration/)
+
+## What the demo checks
+
+- `mathcase_find_fraction_case(question)` matches a fraction question to the public case ID `egyptian-fractions`.
+- `mathcase_get_fraction_evidence(case_id)` returns the case statement, scope, a known example and pinned catalog and citation links.
+- `mathcase_check_fraction(n, denominators)` takes decimal strings up to 80 digits. It accepts `n >= 2` and three distinct positive denominators, sorts the denominators, and returns `IDENTITY_VERIFIED` or `IDENTITY_FALSE` for that supplied equality.
+
+The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
