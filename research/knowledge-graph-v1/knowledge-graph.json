@@ -442,6 +442,36 @@
       "path": "reproduction/ising-width41-three-up-v1/README.md"
     },
     {
+      "id": "case-ising-rectangular-half",
+      "kind": "question",
+      "label": "Do the half-filled low-boundary rows agree on tested even wrapped rectangles?",
+      "path": "reproduction/ising-fixed-density-rectangles-v1/README.md"
+    },
+    {
+      "id": "evidence-ising-rectangular-compiled",
+      "kind": "evidence",
+      "label": "Compiled row transfer checks five rectangular rows with transpose agreement and damaged rejection",
+      "path": "reproduction/ising-fixed-density-rectangles-v1/verify-normal.json"
+    },
+    {
+      "id": "evidence-ising-rectangular-independent",
+      "kind": "evidence",
+      "label": "Separate Python dictionary transfer reproduces three rectangular rows",
+      "path": "reproduction/ising-fixed-density-rectangles-v1/independent-receipt.json"
+    },
+    {
+      "id": "limit-ising-rectangular-finite",
+      "kind": "limit",
+      "label": "Finite rectangular controls only; no general proof, asymptotic claim, or priority claim",
+      "path": "reproduction/ising-fixed-density-rectangles-v1/README.md"
+    },
+    {
+      "id": "method-ising-rectangular-two-transfer",
+      "kind": "method",
+      "label": "Compiled row transfer plus separate Python dictionary transfer",
+      "path": "reproduction/ising-fixed-density-rectangles-v1/README.md"
+    },
+    {
       "id": "case-ramsey-666",
       "kind": "question",
       "label": "Can a 102-vertex two-color Ramsey construction be extended?",
@@ -831,6 +861,10 @@
     { "from": "case-ising-width41-three-up", "relation": "limited_by", "to": "limit-ising-width41-three-up" },
     { "from": "case-ising-width41-three-up", "relation": "uses_method", "to": "method-ising-width41-three-up" },
     { "from": "case-ising-width41-three-up", "relation": "extends", "to": "case-ising-width7" },
+    { "from": "case-ising-rectangular-half", "relation": "checked_by", "to": "evidence-ising-rectangular-compiled" },
+    { "from": "case-ising-rectangular-half", "relation": "checked_by", "to": "evidence-ising-rectangular-independent" },
+    { "from": "case-ising-rectangular-half", "relation": "limited_by", "to": "limit-ising-rectangular-finite" },
+    { "from": "case-ising-rectangular-half", "relation": "uses_method", "to": "method-ising-rectangular-two-transfer" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666-anonymous-replay" },
     { "from": "case-ramsey-666", "relation": "limited_by", "to": "limit-ramsey-666" },
