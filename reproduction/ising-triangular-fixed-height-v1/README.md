@@ -107,8 +107,10 @@ proof and priority review. A gap, counterexample, or earlier equivalent
 result is welcome. [Review thread](https://github.com/DarthCeltic/MathCase/issues/68)
 
 Hwang and coauthors previously used microcanonical transfer to compute
-joint energy and magnetization counts on small triangular lattices.
+joint energy and magnetization counts on periodic triangular lattices. The
+2007 JSTAT paper and related 2008 work are methodological antecedents; the
+underlying historical rows were not obtained for a byte-level comparison.
 The present note studies the fixed-height family and its log-concavity
-inequality. [Hwang et al., 2008](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001225176)
+inequality. See the [provenance and related-work note](LITERATURE.md).
 
 [Cite this note](CITATION.cff) · [Earlier three- and four-row case](../ising-triangular-tori-v1/README.md)
