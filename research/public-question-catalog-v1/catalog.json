@@ -266,7 +266,7 @@
         {
           "label": "Check the finite 4×66 counterexample",
           "why": "The independent physical-edge transfer gives a negative first adjacent margin at C=66; it is a finite counterexample to extending that triangular profile's log-concavity to every even width.",
-          "url": "https://github.com/DarthCeltic/MathCase/tree/55db095d4e53dbf228c3778844d07217f5e39caa/reproduction/ising-triangular-c66-boundary-v1"
+          "url": "https://github.com/DarthCeltic/MathCase/tree/8d7a967e5e6b5ca220418d0cdb062473abbeee4e/reproduction/ising-triangular-c66-boundary-v1"
         },
         {
           "label": "Review how the proof counts the smallest boundary deficits",
