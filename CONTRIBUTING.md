@@ -15,6 +15,29 @@ observed. A public receipt or a small counterexample is welcome. If you want to
 collaborate on a proof or a reproducibility report, describe the part you would
 like to own in the issue. Proposed publication credit follows the contribution.
 
+## Five-minute independent finite replay
+
+For a quick, provider-free review, use the fixed-density Ising package. Pin the
+source before running it; the current tested public pin is
+`ee2d166197e0e84e6ace6f5df1be45def6b6bdfa`.
+
+```powershell
+git clone https://github.com/DarthCeltic/MathCase.git
+cd MathCase
+git checkout ee2d166197e0e84e6ace6f5df1be45def6b6bdfa
+cd reproduction/ising-fixed-density-log-concavity-v1
+python -I -B verify.py --verify receipt.json
+python -I -B -O verify.py --verify receipt.json
+```
+
+Both runs should exit 0 with `PASS_EXACT_FINITE_CHECKS`. To test the
+fail-closed path, copy `receipt.json`, change the recorded 8×8 `B10` value
+from `2048` to `2049`, and verify the copy; it should exit nonzero with an
+exact recomputation mismatch. Please report your platform, Python version,
+commands, exit codes, elapsed time, receipt hash, and any mismatch in an issue.
+This is an author-provided finite computation, not a proof of a general Ising
+theorem; a second run inside MathCase does not count as outside reproduction.
+
 ## Evidence for a Lean-backed release
 
 Give each new public Lean-backed result its own replay command and Lean
