@@ -1,0 +1,8 @@
+{
+  "schema": "mathcase.ising.h9.control.v1",
+  "status": "PASS_EXACT_FINITE_CONTROL",
+  "row": {"h": 9, "C": 20, "B40": 18720, "B42": 331920, "B44": 4168440},
+  "margin": -32137689600,
+  "rows_sha256": "6e93f85a81ca50b96ea9decb792ee3a442cf3b1bcf7437786bedd5e340650d2b",
+  "scope": "one physical h=9 half-filled triangular torus at C=20; cuts 40,42,44"
+}

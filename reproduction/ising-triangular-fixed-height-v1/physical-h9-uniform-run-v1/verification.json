@@ -1,0 +1,9 @@
+{
+  "normal_exit": 0,
+  "optimized_exit": 0,
+  "damaged_exit": 1,
+  "normal_output_sha256": "6e93f85a81ca50b96ea9decb792ee3a442cf3b1bcf7437786bedd5e340650d2b",
+  "source_sha256": "5f1bb3db4519ffe0e65502b6b3049a983efda6ce87f6eef1f96e4dd297ecc2f9",
+  "status": "PASS_EXACT_FINITE_CONTROL_WITH_LARGE_WIDTH_TIMEOUT",
+  "scope": "h=9, C=20 completed; C=548 and C=550 stopped at per-width 120-second wall budgets"
+}

@@ -1,0 +1,15 @@
+{
+  "height": 3,
+  "width": 8,
+  "all_half_filled_boards": 2704156,
+  "bins": [
+    16,
+    18,
+    20
+  ],
+  "counts": [
+    192,
+    96,
+    1272
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "WALL_BUDGET_EXHAUSTED",
+  "source": "physical_h9_20_548_550.cpp",
+  "command": "g++ -std=c++17 -O2 -Wall -Wextra -Werror physical_h9_20_548_550.cpp -o physical_h9.exe; physical_h9.exe",
+  "per_width_wall_budget_seconds": 120,
+  "emitted_rows": [
+    {"h": 9, "C": 20, "B40": 18720, "B42": 331920, "B44": 4168440}
+  ],
+  "stopped_before": [548, 550],
+  "scope": "The C=548 and C=550 physical transfers did not finish within the explicit wall budget. This is not evidence against the formula or the inequality."
+}
