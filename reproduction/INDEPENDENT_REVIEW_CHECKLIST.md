@@ -141,3 +141,18 @@ states PASS/FAIL/TIMEOUT, and links a receipt or first diagnostic. For a wording
 review, quote the sentence and declaration compared, then list any missing
 hypothesis, counterexample, or literature reference. Reports should preserve
 negative results as carefully as positive ones.
+
+## 11. Reproduce the bounded W(2,7) construction-family screen
+
+1. From a clean checkout, run
+   `python scripts/run_frontier_case.py vdw-2-7-block-beatty`.
+2. Confirm that the launcher completes both the block/Beatty-family search and
+   its independent exact checker. The saved result should report
+   `PASS_EXHAUSTED_NO_WITNESS`, 9,604 ordered parameter tuples, and 4,754
+   distinct colorings.
+3. Check the package `SHA256SUMS` and confirm that normal and optimized Python
+   verifier runs report `PASS_INDEPENDENT_EXACT_SCREEN` with the damaged-count
+   control rejected.
+4. Keep the interpretation narrow: this rejects only the listed two-scale
+   family on `0..3703`; it is not a W(2,7) impossibility proof, an upper bound,
+   or a claim about every two-coloring.
