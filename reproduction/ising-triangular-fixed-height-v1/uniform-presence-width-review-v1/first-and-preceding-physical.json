@@ -1,0 +1,91 @@
+{
+  "rows": [
+    {
+      "formula": [
+        96,
+        48,
+        348
+      ],
+      "height": 3,
+      "observed": [
+        108,
+        264,
+        264
+      ],
+      "width": 4
+    },
+    {
+      "formula": [
+        144,
+        72,
+        738
+      ],
+      "height": 3,
+      "observed": [
+        144,
+        72,
+        738
+      ],
+      "width": 6
+    },
+    {
+      "formula": [
+        384,
+        672,
+        2904
+      ],
+      "height": 4,
+      "observed": [
+        384,
+        672,
+        3064
+      ],
+      "width": 6
+    },
+    {
+      "formula": [
+        512,
+        896,
+        4384
+      ],
+      "height": 4,
+      "observed": [
+        512,
+        896,
+        4384
+      ],
+      "width": 8
+    },
+    {
+      "formula": [
+        840,
+        2640,
+        13680
+      ],
+      "height": 5,
+      "observed": [
+        870,
+        3300,
+        21180
+      ],
+      "width": 6
+    },
+    {
+      "formula": [
+        1120,
+        3520,
+        19040
+      ],
+      "height": 5,
+      "observed": [
+        1120,
+        3520,
+        19040
+      ],
+      "width": 8
+    }
+  ],
+  "scope": "Three target bins at only the six boards in the receipt",
+  "source_sha256": "276d529099221961fd4451edff5f9ce75ac784b8b4d477a4dbbc64ab69e2363b",
+  "status": "PASS_FINITE_FIRST_AND_PRECEDING_EVEN_WIDTHS"
+}

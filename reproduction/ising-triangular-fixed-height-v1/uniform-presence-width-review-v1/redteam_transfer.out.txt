@@ -1,0 +1,81 @@
+{
+  "status": "PASS_REDTEAM_INDEPENDENT_COLUMN_DP",
+  "rows": [
+    {
+      "height": 3,
+      "width": 4,
+      "counts": [
+        108,
+        264,
+        264
+      ],
+      "target_missing_uniform": {
+        "16/False/False": 12,
+        "18/False/False": 120,
+        "18/False/True": 48,
+        "18/True/False": 48,
+        "20/False/False": 144,
+        "20/False/True": 48,
+        "20/True/False": 48
+      }
+    },
+    {
+      "height": 3,
+      "width": 6,
+      "counts": [
+        144,
+        72,
+        738
+      ],
+      "target_missing_uniform": {}
+    },
+    {
+      "height": 4,
+      "width": 6,
+      "counts": [
+        384,
+        672,
+        3064
+      ],
+      "target_missing_uniform": {
+        "24/False/False": 160
+      }
+    },
+    {
+      "height": 4,
+      "width": 8,
+      "counts": [
+        512,
+        896,
+        4384
+      ],
+      "target_missing_uniform": {}
+    },
+    {
+      "height": 5,
+      "width": 6,
+      "counts": [
+        870,
+        3300,
+        21180
+      ],
+      "target_missing_uniform": {
+        "24/False/False": 30,
+        "26/False/False": 660,
+        "28/False/False": 5580,
+        "28/False/True": 960,
+        "28/True/False": 960
+      }
+    },
+    {
+      "height": 5,
+      "width": 8,
+      "counts": [
+        1120,
+        3520,
+        19040
+      ],
+      "target_missing_uniform": {}
+    }
+  ]
+}

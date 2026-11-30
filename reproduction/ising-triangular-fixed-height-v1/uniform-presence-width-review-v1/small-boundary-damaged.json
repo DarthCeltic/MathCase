@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "half_fill_marks": 9,
+      "height": 3,
+      "min_cut_with_empty_without_full": 22,
+      "width": 6
+    },
+    {
+      "half_fill_marks": 16,
+      "height": 4,
+      "projection_bound_on_marks": 15,
+      "width": 8
+    },
+    {
+      "half_fill_marks": 20,
+      "height": 5,
+      "min_cut_with_empty_without_full": 32,
+      "width": 8
+    },
+    {
+      "half_fill_marks": 30,
+      "height": 6,
+      "projection_bound_on_marks": 26,
+      "width": 10
+    },
+    {
+      "half_fill_marks": 35,
+      "height": 7,
+      "projection_bound_on_marks": 32,
+      "width": 10
+    },
+    {
+      "half_fill_marks": 48,
+      "height": 8,
+      "projection_bound_on_marks": 40,
+      "width": 12
+    },
+    {
+      "half_fill_marks": 54,
+      "height": 9,
+      "projection_bound_on_marks": 47,
+      "width": 12
+    },
+    {
+      "half_fill_marks": 70,
+      "height": 10,
+      "projection_bound_on_marks": 56,
+      "width": 14
+    },
+    {
+      "half_fill_marks": 77,
+      "height": 11,
+      "projection_bound_on_marks": 64,
+      "width": 14
+    }
+  ],
+  "status": "PASS_SMALL_HEIGHT_BOUNDARY"
+}

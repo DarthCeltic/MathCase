@@ -1,0 +1,558 @@
+{
+  "rows": [
+    {
+      "first_even_width": 16,
+      "half_fill_marks": 96,
+      "height": 12,
+      "one_missing_uniform_max_marks_bound": 90,
+      "stripe_cut": 56,
+      "stripe_width": 14
+    },
+    {
+      "first_even_width": 16,
+      "half_fill_marks": 104,
+      "height": 13,
+      "one_missing_uniform_max_marks_bound": 100,
+      "stripe_cut": 58,
+      "stripe_width": 14
+    },
+    {
+      "first_even_width": 18,
+      "half_fill_marks": 126,
+      "height": 14,
+      "one_missing_uniform_max_marks_bound": 120,
+      "stripe_cut": 64,
+      "stripe_width": 16
+    },
+    {
+      "first_even_width": 18,
+      "half_fill_marks": 135,
+      "height": 15,
+      "one_missing_uniform_max_marks_bound": 132,
+      "stripe_cut": 66,
+      "stripe_width": 16
+    },
+    {
+      "first_even_width": 20,
+      "half_fill_marks": 160,
+      "height": 16,
+      "one_missing_uniform_max_marks_bound": 154,
+      "stripe_cut": 72,
+      "stripe_width": 18
+    },
+    {
+      "first_even_width": 20,
+      "half_fill_marks": 170,
+      "height": 17,
+      "one_missing_uniform_max_marks_bound": 168,
+      "stripe_cut": 74,
+      "stripe_width": 18
+    },
+    {
+      "first_even_width": 22,
+      "half_fill_marks": 198,
+      "height": 18,
+      "one_missing_uniform_max_marks_bound": 182,
+      "stripe_cut": 80,
+      "stripe_width": 20
+    },
+    {
+      "first_even_width": 22,
+      "half_fill_marks": 209,
+      "height": 19,
+      "one_missing_uniform_max_marks_bound": 196,
+      "stripe_cut": 82,
+      "stripe_width": 20
+    },
+    {
+      "first_even_width": 24,
+      "half_fill_marks": 240,
+      "height": 20,
+      "one_missing_uniform_max_marks_bound": 224,
+      "stripe_cut": 88,
+      "stripe_width": 22
+    },
+    {
+      "first_even_width": 24,
+      "half_fill_marks": 252,
+      "height": 21,
+      "one_missing_uniform_max_marks_bound": 240,
+      "stripe_cut": 90,
+      "stripe_width": 22
+    },
+    {
+      "first_even_width": 26,
+      "half_fill_marks": 286,
+      "height": 22,
+      "one_missing_uniform_max_marks_bound": 270,
+      "stripe_cut": 96,
+      "stripe_width": 24
+    },
+    {
+      "first_even_width": 26,
+      "half_fill_marks": 299,
+      "height": 23,
+      "one_missing_uniform_max_marks_bound": 288,
+      "stripe_cut": 98,
+      "stripe_width": 24
+    },
+    {
+      "first_even_width": 28,
+      "half_fill_marks": 336,
+      "height": 24,
+      "one_missing_uniform_max_marks_bound": 306,
+      "stripe_cut": 104,
+      "stripe_width": 26
+    },
+    {
+      "first_even_width": 28,
+      "half_fill_marks": 350,
+      "height": 25,
+      "one_missing_uniform_max_marks_bound": 324,
+      "stripe_cut": 106,
+      "stripe_width": 26
+    },
+    {
+      "first_even_width": 30,
+      "half_fill_marks": 390,
+      "height": 26,
+      "one_missing_uniform_max_marks_bound": 360,
+      "stripe_cut": 112,
+      "stripe_width": 28
+    },
+    {
+      "first_even_width": 30,
+      "half_fill_marks": 405,
+      "height": 27,
+      "one_missing_uniform_max_marks_bound": 380,
+      "stripe_cut": 114,
+      "stripe_width": 28
+    },
+    {
+      "first_even_width": 32,
+      "half_fill_marks": 448,
+      "height": 28,
+      "one_missing_uniform_max_marks_bound": 418,
+      "stripe_cut": 120,
+      "stripe_width": 30
+    },
+    {
+      "first_even_width": 32,
+      "half_fill_marks": 464,
+      "height": 29,
+      "one_missing_uniform_max_marks_bound": 440,
+      "stripe_cut": 122,
+      "stripe_width": 30
+    },
+    {
+      "first_even_width": 34,
+      "half_fill_marks": 510,
+      "height": 30,
+      "one_missing_uniform_max_marks_bound": 462,
+      "stripe_cut": 128,
+      "stripe_width": 32
+    },
+    {
+      "first_even_width": 34,
+      "half_fill_marks": 527,
+      "height": 31,
+      "one_missing_uniform_max_marks_bound": 484,
+      "stripe_cut": 130,
+      "stripe_width": 32
+    },
+    {
+      "first_even_width": 36,
+      "half_fill_marks": 576,
+      "height": 32,
+      "one_missing_uniform_max_marks_bound": 528,
+      "stripe_cut": 136,
+      "stripe_width": 34
+    },
+    {
+      "first_even_width": 36,
+      "half_fill_marks": 594,
+      "height": 33,
+      "one_missing_uniform_max_marks_bound": 552,
+      "stripe_cut": 138,
+      "stripe_width": 34
+    },
+    {
+      "first_even_width": 38,
+      "half_fill_marks": 646,
+      "height": 34,
+      "one_missing_uniform_max_marks_bound": 598,
+      "stripe_cut": 144,
+      "stripe_width": 36
+    },
+    {
+      "first_even_width": 38,
+      "half_fill_marks": 665,
+      "height": 35,
+      "one_missing_uniform_max_marks_bound": 624,
+      "stripe_cut": 146,
+      "stripe_width": 36
+    },
+    {
+      "first_even_width": 40,
+      "half_fill_marks": 720,
+      "height": 36,
+      "one_missing_uniform_max_marks_bound": 650,
+      "stripe_cut": 152,
+      "stripe_width": 38
+    },
+    {
+      "first_even_width": 40,
+      "half_fill_marks": 740,
+      "height": 37,
+      "one_missing_uniform_max_marks_bound": 676,
+      "stripe_cut": 154,
+      "stripe_width": 38
+    },
+    {
+      "first_even_width": 42,
+      "half_fill_marks": 798,
+      "height": 38,
+      "one_missing_uniform_max_marks_bound": 728,
+      "stripe_cut": 160,
+      "stripe_width": 40
+    },
+    {
+      "first_even_width": 42,
+      "half_fill_marks": 819,
+      "height": 39,
+      "one_missing_uniform_max_marks_bound": 756,
+      "stripe_cut": 162,
+      "stripe_width": 40
+    },
+    {
+      "first_even_width": 44,
+      "half_fill_marks": 880,
+      "height": 40,
+      "one_missing_uniform_max_marks_bound": 810,
+      "stripe_cut": 168,
+      "stripe_width": 42
+    },
+    {
+      "first_even_width": 44,
+      "half_fill_marks": 902,
+      "height": 41,
+      "one_missing_uniform_max_marks_bound": 840,
+      "stripe_cut": 170,
+      "stripe_width": 42
+    },
+    {
+      "first_even_width": 46,
+      "half_fill_marks": 966,
+      "height": 42,
+      "one_missing_uniform_max_marks_bound": 870,
+      "stripe_cut": 176,
+      "stripe_width": 44
+    },
+    {
+      "first_even_width": 46,
+      "half_fill_marks": 989,
+      "height": 43,
+      "one_missing_uniform_max_marks_bound": 900,
+      "stripe_cut": 178,
+      "stripe_width": 44
+    },
+    {
+      "first_even_width": 48,
+      "half_fill_marks": 1056,
+      "height": 44,
+      "one_missing_uniform_max_marks_bound": 960,
+      "stripe_cut": 184,
+      "stripe_width": 46
+    },
+    {
+      "first_even_width": 48,
+      "half_fill_marks": 1080,
+      "height": 45,
+      "one_missing_uniform_max_marks_bound": 992,
+      "stripe_cut": 186,
+      "stripe_width": 46
+    },
+    {
+      "first_even_width": 50,
+      "half_fill_marks": 1150,
+      "height": 46,
+      "one_missing_uniform_max_marks_bound": 1054,
+      "stripe_cut": 192,
+      "stripe_width": 48
+    },
+    {
+      "first_even_width": 50,
+      "half_fill_marks": 1175,
+      "height": 47,
+      "one_missing_uniform_max_marks_bound": 1088,
+      "stripe_cut": 194,
+      "stripe_width": 48
+    },
+    {
+      "first_even_width": 52,
+      "half_fill_marks": 1248,
+      "height": 48,
+      "one_missing_uniform_max_marks_bound": 1122,
+      "stripe_cut": 200,
+      "stripe_width": 50
+    },
+    {
+      "first_even_width": 52,
+      "half_fill_marks": 1274,
+      "height": 49,
+      "one_missing_uniform_max_marks_bound": 1156,
+      "stripe_cut": 202,
+      "stripe_width": 50
+    },
+    {
+      "first_even_width": 54,
+      "half_fill_marks": 1350,
+      "height": 50,
+      "one_missing_uniform_max_marks_bound": 1224,
+      "stripe_cut": 208,
+      "stripe_width": 52
+    },
+    {
+      "first_even_width": 54,
+      "half_fill_marks": 1377,
+      "height": 51,
+      "one_missing_uniform_max_marks_bound": 1260,
+      "stripe_cut": 210,
+      "stripe_width": 52
+    },
+    {
+      "first_even_width": 56,
+      "half_fill_marks": 1456,
+      "height": 52,
+      "one_missing_uniform_max_marks_bound": 1330,
+      "stripe_cut": 216,
+      "stripe_width": 54
+    },
+    {
+      "first_even_width": 56,
+      "half_fill_marks": 1484,
+      "height": 53,
+      "one_missing_uniform_max_marks_bound": 1368,
+      "stripe_cut": 218,
+      "stripe_width": 54
+    },
+    {
+      "first_even_width": 58,
+      "half_fill_marks": 1566,
+      "height": 54,
+      "one_missing_uniform_max_marks_bound": 1406,
+      "stripe_cut": 224,
+      "stripe_width": 56
+    },
+    {
+      "first_even_width": 58,
+      "half_fill_marks": 1595,
+      "height": 55,
+      "one_missing_uniform_max_marks_bound": 1444,
+      "stripe_cut": 226,
+      "stripe_width": 56
+    },
+    {
+      "first_even_width": 60,
+      "half_fill_marks": 1680,
+      "height": 56,
+      "one_missing_uniform_max_marks_bound": 1520,
+      "stripe_cut": 232,
+      "stripe_width": 58
+    },
+    {
+      "first_even_width": 60,
+      "half_fill_marks": 1710,
+      "height": 57,
+      "one_missing_uniform_max_marks_bound": 1560,
+      "stripe_cut": 234,
+      "stripe_width": 58
+    },
+    {
+      "first_even_width": 62,
+      "half_fill_marks": 1798,
+      "height": 58,
+      "one_missing_uniform_max_marks_bound": 1638,
+      "stripe_cut": 240,
+      "stripe_width": 60
+    },
+    {
+      "first_even_width": 62,
+      "half_fill_marks": 1829,
+      "height": 59,
+      "one_missing_uniform_max_marks_bound": 1680,
+      "stripe_cut": 242,
+      "stripe_width": 60
+    },
+    {
+      "first_even_width": 64,
+      "half_fill_marks": 1920,
+      "height": 60,
+      "one_missing_uniform_max_marks_bound": 1722,
+      "stripe_cut": 248,
+      "stripe_width": 62
+    },
+    {
+      "first_even_width": 64,
+      "half_fill_marks": 1952,
+      "height": 61,
+      "one_missing_uniform_max_marks_bound": 1764,
+      "stripe_cut": 250,
+      "stripe_width": 62
+    },
+    {
+      "first_even_width": 66,
+      "half_fill_marks": 2046,
+      "height": 62,
+      "one_missing_uniform_max_marks_bound": 1848,
+      "stripe_cut": 256,
+      "stripe_width": 64
+    },
+    {
+      "first_even_width": 66,
+      "half_fill_marks": 2079,
+      "height": 63,
+      "one_missing_uniform_max_marks_bound": 1892,
+      "stripe_cut": 258,
+      "stripe_width": 64
+    },
+    {
+      "first_even_width": 68,
+      "half_fill_marks": 2176,
+      "height": 64,
+      "one_missing_uniform_max_marks_bound": 1978,
+      "stripe_cut": 264,
+      "stripe_width": 66
+    },
+    {
+      "first_even_width": 68,
+      "half_fill_marks": 2210,
+      "height": 65,
+      "one_missing_uniform_max_marks_bound": 2024,
+      "stripe_cut": 266,
+      "stripe_width": 66
+    },
+    {
+      "first_even_width": 70,
+      "half_fill_marks": 2310,
+      "height": 66,
+      "one_missing_uniform_max_marks_bound": 2070,
+      "stripe_cut": 272,
+      "stripe_width": 68
+    },
+    {
+      "first_even_width": 70,
+      "half_fill_marks": 2345,
+      "height": 67,
+      "one_missing_uniform_max_marks_bound": 2116,
+      "stripe_cut": 274,
+      "stripe_width": 68
+    },
+    {
+      "first_even_width": 72,
+      "half_fill_marks": 2448,
+      "height": 68,
+      "one_missing_uniform_max_marks_bound": 2208,
+      "stripe_cut": 280,
+      "stripe_width": 70
+    },
+    {
+      "first_even_width": 72,
+      "half_fill_marks": 2484,
+      "height": 69,
+      "one_missing_uniform_max_marks_bound": 2256,
+      "stripe_cut": 282,
+      "stripe_width": 70
+    },
+    {
+      "first_even_width": 74,
+      "half_fill_marks": 2590,
+      "height": 70,
+      "one_missing_uniform_max_marks_bound": 2350,
+      "stripe_cut": 288,
+      "stripe_width": 72
+    },
+    {
+      "first_even_width": 74,
+      "half_fill_marks": 2627,
+      "height": 71,
+      "one_missing_uniform_max_marks_bound": 2400,
+      "stripe_cut": 290,
+      "stripe_width": 72
+    },
+    {
+      "first_even_width": 76,
+      "half_fill_marks": 2736,
+      "height": 72,
+      "one_missing_uniform_max_marks_bound": 2450,
+      "stripe_cut": 296,
+      "stripe_width": 74
+    },
+    {
+      "first_even_width": 76,
+      "half_fill_marks": 2774,
+      "height": 73,
+      "one_missing_uniform_max_marks_bound": 2500,
+      "stripe_cut": 298,
+      "stripe_width": 74
+    },
+    {
+      "first_even_width": 78,
+      "half_fill_marks": 2886,
+      "height": 74,
+      "one_missing_uniform_max_marks_bound": 2600,
+      "stripe_cut": 304,
+      "stripe_width": 76
+    },
+    {
+      "first_even_width": 78,
+      "half_fill_marks": 2925,
+      "height": 75,
+      "one_missing_uniform_max_marks_bound": 2652,
+      "stripe_cut": 306,
+      "stripe_width": 76
+    },
+    {
+      "first_even_width": 80,
+      "half_fill_marks": 3040,
+      "height": 76,
+      "one_missing_uniform_max_marks_bound": 2754,
+      "stripe_cut": 312,
+      "stripe_width": 78
+    },
+    {
+      "first_even_width": 80,
+      "half_fill_marks": 3080,
+      "height": 77,
+      "one_missing_uniform_max_marks_bound": 2808,
+      "stripe_cut": 314,
+      "stripe_width": 78
+    },
+    {
+      "first_even_width": 82,
+      "half_fill_marks": 3198,
+      "height": 78,
+      "one_missing_uniform_max_marks_bound": 2862,
+      "stripe_cut": 320,
+      "stripe_width": 80
+    },
+    {
+      "first_even_width": 82,
+      "half_fill_marks": 3239,
+      "height": 79,
+      "one_missing_uniform_max_marks_bound": 2916,
+      "stripe_cut": 322,
+      "stripe_width": 80
+    },
+    {
+      "first_even_width": 84,
+      "half_fill_marks": 3360,
+      "height": 80,
+      "one_missing_uniform_max_marks_bound": 3024,
+      "stripe_cut": 328,
+      "stripe_width": 82
+    }
+  ],
+  "scope": "Finite arithmetic and explicit stripe edge counts for h=12..80. The projection and width arguments are given in the written proof.",
+  "status": "PASS_WIDTH_BOUND_ARITHMETIC_AND_STRIPES"
+}
