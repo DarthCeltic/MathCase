@@ -1,0 +1,103 @@
+{
+  "checker": "verify_rect_transfer.py",
+  "checker_sha256": "17612e3d22d579bf1b3a268588d5da65e40ab409157aed053dc2ecb5838de37b",
+  "checks": {
+    "count": 56,
+    "passed": 54,
+    "required_conditions": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "external_calls": 0,
+  "external_spend_usd": 0,
+  "rows": [
+    {
+      "cols": 8,
+      "path": "rect6x8-damaged.json",
+      "rows": 6,
+      "sha256": "3fa707b06cfac46b3a57783e261a467121474f903c526fa840674ee7482da244"
+    },
+    {
+      "cols": 10,
+      "path": "rect6x10.json",
+      "rows": 6,
+      "sha256": "0a763f8bc47222b512b6f541a555e71e0d7acc01033c13bf697ea940623be027"
+    },
+    {
+      "cols": 6,
+      "path": "rect8x6.json",
+      "rows": 8,
+      "sha256": "87725ffa1c2cca18b73f795605f276937e6d3f4ca95e7007f8a62e9a6c4396d5"
+    },
+    {
+      "cols": 10,
+      "path": "rect8x10.json",
+      "rows": 8,
+      "sha256": "3c6a49faf1a4458508acc604f9e2136c8a73e56655db963d4f1767bce7a80c05"
+    },
+    {
+      "cols": 8,
+      "path": "rect10x8.json",
+      "rows": 10,
+      "sha256": "e6c7f9686599a911401140c899e5a8e9d2350b8e9be249631ea0bd002ea748b7"
+    }
+  ],
+  "schema": "mathcase-ising-rect-low-boundary-transfer-verification-v1",
+  "scope": "compiled exact half-filled rectangular torus controls at 6x8, 6x10, 8x6, 8x10, and 10x8; no asymptotic claim",
+  "status": "FAIL"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-ising-rect-low-boundary-transfer-v1",
+  "rows": 10,
+  "cols": 8,
+  "N": 80,
+  "target_ones": 40,
+  "max_boundary": 12,
+  "boundary_counts": {
+    "0": 2,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 320,
+    "7": 0,
+    "8": 3040,
+    "9": 0,
+    "10": 2560,
+    "11": 0,
+    "12": 59680
+  },
+  "status": "PASS_EXACT_RECT_LOW_BOUNDARY_TRANSFER"
+}
