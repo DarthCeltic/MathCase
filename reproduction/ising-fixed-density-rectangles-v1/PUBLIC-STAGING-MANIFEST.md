@@ -15,6 +15,12 @@ rect6x8-damaged.json
 verify-normal.json
 verify-optimized.json
 verify-damaged.json
+independent_transfer.py
+independent-receipt.json
+rect6x8-python.json
+rect6x10-python.json
+rect8x6-python.json
+rect8x6-python-optimized.json
 PUBLIC-STAGING-MANIFEST.md
 SHA256SUMS
 ```

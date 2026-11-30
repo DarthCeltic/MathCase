@@ -1,0 +1,15 @@
+{
+  "N": 60,
+  "cols": 10,
+  "rows": 6,
+  "same_edge_counts": {
+    "0": 2,
+    "10": 1920,
+    "12": 32850,
+    "6": 240,
+    "8": 1680
+  },
+  "schema": "mathcase-ising-rect-independent-python-v1",
+  "status": "PASS_INDEPENDENT_DICTIONARY_TRANSFER",
+  "target_ones": 30
+}

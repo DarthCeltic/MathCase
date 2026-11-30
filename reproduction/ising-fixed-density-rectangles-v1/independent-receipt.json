@@ -1,0 +1,18 @@
+{
+  "schema": "mathcase-ising-rect-independent-python-receipt-v1",
+  "source_sha256": "9b7b905206e0486bdd69281a7090aace4d1d6c4d2b8586cf132584c0f0464661",
+  "outputs": {
+    "rect6x8-python.json": "cbb81f0f794c9d59919c94cd63baa932cb6776515e44dd47202e3452293223bd",
+    "rect6x10-python.json": "23187c6bac67d8a74a4d2a9e05ee786d881e1f3a88561e5b6045ac67e96f08f0",
+    "rect8x6-python.json": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475",
+    "rect8x6-python-optimized.json": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475"
+  },
+  "rows": {
+    "6x8": {"d8": 1056, "d10": 1536, "d12": 20504},
+    "6x10": {"d8": 1680, "d10": 1920, "d12": 32850},
+    "8x6": {"d8": 1056, "d10": 1536, "d12": 20504}
+  },
+  "status": "PASS_INDEPENDENT_DICTIONARY_TRANSFER",
+  "external_calls": 0,
+  "external_spend_usd": 0
+}

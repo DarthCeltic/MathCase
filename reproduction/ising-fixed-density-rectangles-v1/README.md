@@ -60,3 +60,19 @@ negative control and must be rejected.
 The saved `verify-normal.json` and `verify-optimized.json` are replay receipts;
 `verify-damaged.json` records the expected rejection. The receipt files do not
 turn this finite control into a proof of the general statement.
+
+## Independent implementation cross-check
+
+`independent_transfer.py` is a separate Python dictionary-based row transfer;
+it does not import the C++ generator or the hard-coded verifier. It independently
+reproduces the `d=8,10,12` rows for `6x8`, `6x10`, and `8x6`. The normal and
+`python -B -O` 8x6 outputs are byte-identical. The 8x10 and 10x8 rows remain
+covered by the compiled control only; they were not silently counted as
+independent Python runs. See `independent-receipt.json` for the exact hashes.
+
+```text
+python -B independent_transfer.py 6 8 --output rect6x8-python.json
+python -B independent_transfer.py 6 10 --output rect6x10-python.json
+python -B independent_transfer.py 8 6 --output rect8x6-python.json
+python -B -O independent_transfer.py 8 6 --output rect8x6-python-optimized.json
+```
