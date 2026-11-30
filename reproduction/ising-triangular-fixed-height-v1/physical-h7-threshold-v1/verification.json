@@ -5,7 +5,6 @@
   "normal_exit_code": 0,
   "optimized_exit_code": 0,
   "outputs_match": true,
-  "receipt_sha256": "e3026fc3697d8da498bce5623b594ba61ec203096d08eb4ba424bbc7f26fbe22",
+  "receipt_sha256": "5e5070b0e077cd1c13b1d3d3296f1e3f93fee586029a70ff9eb469ac5e6f8aa4",
   "status": "PASS_NORMAL_AND_OPTIMIZED_DAMAGE_CONTROL"
 }
-
