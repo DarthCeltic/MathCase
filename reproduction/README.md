@@ -30,6 +30,8 @@ For a short mathematical review, take the [prime denominator criterion](../resea
 
 Start with the [bounded 23/14 Collatz proof](collatz-parity-envelopes-2026-11-v1/README.md). For every start `n ≥ 3` with at most 14 odd inputs in the first 23 accelerated steps, an ordinary iterate is smaller by step 37. Lean counted 7,507,638 qualifying residue classes out of 8,388,608 modulo `2^23`. The package includes the one-command replay and its successful fresh public-checkout receipt.
 
+For a separate arithmetic-only control over the same parity window, see the [finite 14/23 residue package](collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/README.md). It checks all `2^23` classes with three positive representatives per class and keeps its scalar sample and damaged-receipt control beside the saved result. It is not a Lean proof or convergence claim.
+
 Visitors can also read the [right-triangle midpoint case](coordinate-right-triangle-midpoint-v1/README.md), including the [general-coordinate theorem](coordinate-right-triangle-midpoint-general-v1/README.md), start with the [six-dot puzzle](https://darthceltic.github.io/mathcase/) or inspect the [saved proof example](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-prime-divisibility-r1), where Lean rejected an attempt and accepted a correction.
 
 To replay the stronger geometry case directly from a clone, run
