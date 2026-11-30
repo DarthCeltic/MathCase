@@ -17,6 +17,7 @@ from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
 from mathcase.application import MathCaseApplication
+from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect import fractions
 from mathcase.connect import projection as P
 
@@ -30,12 +31,6 @@ INSTRUCTIONS = (
     "arithmetic locally and preserves caller files."
 )
 
-mcp = MCPServer(
-    name="mathcase",
-    title="MathCase",
-    instructions=INSTRUCTIONS,
-    version=P.CONTRACT,
-)
 application = MathCaseApplication()
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
@@ -56,6 +51,27 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
             return {"contract": P.CONTRACT, **refusal.as_dict()}
 
     return wrapped
+
+
+@_guard
+def mathcase_check_fraction(n: str, denominators: list[str]) -> dict[str, Any]:
+    """Check whether 4/n equals the sum of three supplied unit fractions.
+
+    Use n >= 2 and three distinct positive denominators. Pass all numbers as
+    decimal strings, up to 80 digits each. Example: n="157" and
+    denominators=["40", "2094", "6575160"]. Return the verdict and the exact
+    board_url from the result so the caller can reopen the receipt.
+    """
+    return fractions.check_fraction(n, denominators)
+
+
+mcp = MCPServer(
+    name="mathcase",
+    title="MathCase",
+    instructions=INSTRUCTIONS,
+    version=P.CONTRACT,
+    extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
+)
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -91,19 +107,6 @@ def mathcase_find_fraction_case(question: str) -> dict[str, Any]:
 def mathcase_get_fraction_evidence(case_id: str) -> dict[str, Any]:
     """Read the claim, scope, example input, and pinned citation for egyptian-fractions."""
     return fractions.get_evidence(case_id)
-
-
-@mcp.tool(annotations=READ_ONLY)
-@_guard
-def mathcase_check_fraction(n: str, denominators: list[str]) -> dict[str, Any]:
-    """Check whether 4/n equals the sum of three supplied unit fractions.
-
-    Use n >= 2 and three distinct positive denominators. Pass all numbers as
-    decimal strings, up to 80 digits each. Example: n="157" and
-    denominators=["40", "2094", "6575160"]. Return the verdict and the exact
-    board_url from the result so the caller can reopen the receipt.
-    """
-    return fractions.check_fraction(n, denominators)
 
 
 if __name__ == "__main__":
