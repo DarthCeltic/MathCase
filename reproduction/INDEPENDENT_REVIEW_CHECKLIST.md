@@ -156,3 +156,24 @@ negative results as carefully as positive ones.
 4. Keep the interpretation narrow: this rejects only the listed two-scale
    family on `0..3703`; it is not a W(2,7) impossibility proof, an upper bound,
    or a claim about every two-coloring.
+
+## 12. Review the triangular Ising additions
+
+- **Fixed-height draft:** from
+  `reproduction/ising-triangular-fixed-height-v1/`, run
+  `python -I -B replay.py` and confirm that the normal/optimized receipts,
+  named transfer rows, and damaged-middle-count control agree. The threshold
+  table is derived from the written count formulas; the h=7, h=8, and h=9
+  physical checks have the narrower scopes stated in that README. Treat the
+  all-height statement as a review draft, not an independently established
+  theorem or priority claim.
+- **Finite C=66 case:** from
+  `reproduction/ising-triangular-c66-boundary-v1/`, run the producer and both
+  verifier commands in its README. Confirm the exact four bins and the negative
+  first adjacent margin, then run the damaged receipt and require nonzero
+  failure. This is one finite 4×66 counterexample to an every-even-width
+  extension, not a classification of other widths or lattices.
+- Record the commit, Python version, platform, commands, exit codes, receipt
+  hashes, and whether the check was author-run or unaffiliated. A second run
+  inside MathCase is not outside reproduction; report proof or priority review
+  separately from software replay.
