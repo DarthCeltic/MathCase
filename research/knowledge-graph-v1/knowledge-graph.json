@@ -496,6 +496,30 @@
       "path": "reproduction/ising-triangular-fixed-height-v1/README.md"
     },
     {
+      "id": "case-ising-c66-boundary",
+      "kind": "question",
+      "label": "Does the 4×66 triangular torus still satisfy the tested adjacent-bin inequality?",
+      "path": "reproduction/ising-triangular-c66-boundary-v1/README.md"
+    },
+    {
+      "id": "evidence-ising-c66-boundary",
+      "kind": "evidence",
+      "label": "Independent physical-edge transfer at C=66 with exact negative first margin",
+      "path": "reproduction/ising-triangular-c66-boundary-v1/c66-boundary-receipt.json"
+    },
+    {
+      "id": "limit-ising-c66-boundary",
+      "kind": "limit",
+      "label": "One finite 4×66 profile only; no all-width classification or priority claim",
+      "path": "reproduction/ising-triangular-c66-boundary-v1/README.md"
+    },
+    {
+      "id": "method-ising-c66-boundary",
+      "kind": "method",
+      "label": "Dependency-free 16-mask physical-edge transfer with an independent verifier",
+      "path": "reproduction/ising-triangular-c66-boundary-v1/README.md"
+    },
+    {
       "id": "case-ramsey-666",
       "kind": "question",
       "label": "Can a 102-vertex two-color Ramsey construction be extended?",
@@ -893,6 +917,10 @@
     { "from": "case-ising-fixed-height", "relation": "limited_by", "to": "limit-ising-fixed-height" },
     { "from": "case-ising-fixed-height", "relation": "uses_method", "to": "method-ising-fixed-height" },
     { "from": "case-ising-fixed-height", "relation": "extends", "to": "case-ising-rectangular-half" },
+    { "from": "case-ising-c66-boundary", "relation": "checked_by", "to": "evidence-ising-c66-boundary" },
+    { "from": "case-ising-c66-boundary", "relation": "limited_by", "to": "limit-ising-c66-boundary" },
+    { "from": "case-ising-c66-boundary", "relation": "uses_method", "to": "method-ising-c66-boundary" },
+    { "from": "case-ising-c66-boundary", "relation": "extends", "to": "case-ising-fixed-height" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666-anonymous-replay" },
     { "from": "case-ramsey-666", "relation": "limited_by", "to": "limit-ramsey-666" },

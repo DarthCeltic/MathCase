@@ -264,6 +264,11 @@
           "url": "https://github.com/DarthCeltic/MathCase/tree/5c610125242f9cbef3960b00e6fe8bcae99a51a9/reproduction/ising-fixed-density-log-concavity-v1"
         },
         {
+          "label": "Check the finite 4×66 counterexample",
+          "why": "The independent physical-edge transfer gives a negative first adjacent margin at C=66; it is a finite counterexample to extending that triangular profile's log-concavity to every even width.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/4566beea14faf5dc9ae202dfc4ce71a107eeff44/reproduction/ising-triangular-c66-boundary-v1"
+        },
+        {
           "label": "Review how the proof counts the smallest boundary deficits",
           "why": "Checking that the listed shapes exhaust the possibilities tests the part on which the general inequality depends.",
           "url": "https://github.com/DarthCeltic/MathCase/issues/68"
