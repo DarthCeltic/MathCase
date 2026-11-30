@@ -40,6 +40,9 @@ fixed-spin coefficient identities; they are not being cited as a proof of the
 finite rectangular classification here. The exact rectangular classification
 and its priority remain open to independent mathematical review.
 
+The [focused independent-review guide](INDEPENDENT_REVIEW.md) lists the
+software controls, exact hypotheses, proof questions, and reporting limits.
+
 ## Replay
 
 ```text

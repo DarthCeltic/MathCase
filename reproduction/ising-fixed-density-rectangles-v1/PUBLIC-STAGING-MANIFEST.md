@@ -4,6 +4,7 @@ The intended public payload is:
 
 ```text
 README.md
+INDEPENDENT_REVIEW.md
 low_boundary_transfer_rect.cpp
 verify_rect_transfer.py
 rect6x8.json
