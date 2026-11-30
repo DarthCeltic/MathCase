@@ -4,7 +4,7 @@
 
 Mark half the vertices on a wrapped triangular strip. Count the
 configurations at each boundary length. The [written argument](PROOF.md)
-gives an explicit sufficient circumference at every fixed height of at
+proposes an explicit sufficient circumference at every fixed height of at
 least three rows. At cuts $4h+4,4h+6,4h+8$, the middle count eventually
 falls below the geometric mean of the two outer counts. The first two
 counts grow linearly in the circumference. The third has a quadratic
@@ -68,7 +68,7 @@ or priority review.
 ## Formula-derived circumference thresholds
 
 Using the count formulas in the proof draft, the first even circumference
-within the proven range `C >= 2*h+2` with a positive margin is:
+within the draft's stated range `C >= 2*h+2` with a positive margin is:
 
 | Height `h` | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
