@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTIER = ROOT / "research" / "frontier-2026-11"
 CASES = {
     "vdw-2-7": "Check the known 3,703-position coloring and its specified 3,704 obstruction.",
+    "vdw-2-7-block-beatty": "Screen the bounded two-scale block/Beatty coloring family; a miss remains family-scoped.",
     "ws-5": "Check both published 207-number witnesses and the radius-18 extension search.",
     "ramsey-3-3-3-3": "Check the known four-color K50 and the fixed-graph one-vertex obstruction.",
     "vdw-5-3": "Check the known 170-position coloring and the small exact SAT control; the 171 probe stays UNKNOWN.",
@@ -39,6 +40,7 @@ def plan(case: str, output: Path) -> list[tuple[str, list[str], Path]]:
     """Return (label, argv, cwd) commands; every generated file goes to output."""
     w = FRONTIER / "van-der-waerden" / "witnesses"
     structured = FRONTIER / "van-der-waerden" / "w2-7-structured"
+    beatty = FRONTIER / "van-der-waerden" / "w2-7-block-beatty-v1"
     upper = FRONTIER / "van-der-waerden" / "w5-3-upper"
     ws = FRONTIER / "weak-schur-5"
     four = FRONTIER / "ramsey-four-color"
@@ -50,6 +52,12 @@ def plan(case: str, output: Path) -> list[tuple[str, list[str], Path]]:
             ("known coloring", [py, "vdw.py", "check", "2-7"], w),
             ("structured obstruction", [py, "verify_obstruction.py", "certificates.json"], structured),
             ("structured regression", [py, "-m", "unittest", "-v", "test_obstruction"], structured),
+        ]
+    if case == "vdw-2-7-block-beatty":
+        result = output / "search-result.json"
+        return [
+            ("block/Beatty family screen", [py, "search.py", "--output", str(result), "--seconds", "90"], beatty),
+            ("independent exact checker", [py, "verify.py", str(result)], beatty),
         ]
     if case == "ws-5":
         cache = output / "pinned-inputs"

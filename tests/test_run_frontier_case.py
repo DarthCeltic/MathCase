@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts" / "run_frontier_case.py"
 EXPECTED = {
     "vdw-2-7",
+    "vdw-2-7-block-beatty",
     "ws-5",
     "ramsey-3-3-3-3",
     "vdw-5-3",

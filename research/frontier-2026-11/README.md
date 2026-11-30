@@ -63,12 +63,13 @@ unrelated 368-word constructions remain open.
 
 The standard-library Python checks need Python 3.10 or later. The Erdős–Straus route also needs Lean 4.33.1; it recompiles the two small `Init`-level sources in a temporary directory and checks the declared axioms and a deliberately wrong denominator control. It does not build Mathlib. The weak-Schur route downloads only the two immutable, hash-pinned source witnesses on first run; the exact upstream attribution and hashes are in `weak-schur-5/verify_weak_schur.py`.
 
-The public launcher exposes these eleven focused research routes. A focused regression test checks case registration and dry-run behavior without launching any calculations:
+The public launcher exposes these twelve focused research routes. A focused regression test checks case registration and dry-run behavior without launching any calculations:
 
 ```text
-python -m unittest tests.test_run_frontier_case
+python -m unittest discover -s tests -p "test_run_frontier_case.py"
 python scripts/run_frontier_case.py list
 python scripts/run_frontier_case.py vdw-2-7
+python scripts/run_frontier_case.py vdw-2-7-block-beatty
 python scripts/run_frontier_case.py ws-5
 python scripts/run_frontier_case.py ramsey-3-3-3-3
 python scripts/run_frontier_case.py vdw-5-3
