@@ -133,6 +133,21 @@ This is a local prototype. It does not send data to MathCase, call a model, run 
 
 ## Optional CLI and Lean setup
 
+### Run the public test suite
+
+From a clean checkout, run the provider-free repository tests with Python's
+isolated import path:
+
+```powershell
+python -I -B -m unittest discover -s tests -t . -p 'test_*.py' -v
+python -I -B -O -m unittest discover -s tests -t . -p 'test_*.py' -v
+```
+
+Both commands should report 45 passing tests. The suite uses only local
+fixtures and rejects malformed receipts; it does not call a model provider,
+Tavily, Lean, or any paid service. The `-O` run is a second control with
+assertions removed.
+
 Requirements: Go 1.27 or later, Lean 4.33.1 via `elan`/`lake`, and PowerShell 7 on Windows:
 
 ```powershell
