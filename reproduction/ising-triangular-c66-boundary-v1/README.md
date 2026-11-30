@@ -39,6 +39,8 @@ rebuilds the transfer independently, checks all four saved bins and both exact
 margins, and rejects a receipt whose `B30` is changed by one. The sealed receipt
 records normal/optimized byte identity and the source hashes. The repository
 license and attribution are the root `LICENSE`, `NOTICE`, and `CITATION.cff`.
+Related exact-transfer sources and bounded priority wording are in
+[`LITERATURE.md`](LITERATURE.md).
 
 The result is a bounded reproducibility case, not a proof of a general
 log-concavity classification. Independent human reproduction and specialist
