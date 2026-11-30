@@ -1,0 +1,11 @@
+{
+  "status": "PASS_DIRECT_SUBSET_CONTROL",
+  "height": 3,
+  "circumference": 6,
+  "counts": {
+    "16": 144,
+    "18": 72,
+    "20": 738
+  },
+  "scope": "exact finite physical edge-list control below the general proof's sufficient range"
+}

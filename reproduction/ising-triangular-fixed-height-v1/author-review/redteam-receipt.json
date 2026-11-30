@@ -1,0 +1,28 @@
+{
+  "status": "PASS_REDTEAM_NO_COUNTEREXAMPLE_FOUND",
+  "scope": "independent red-team review of the fixed-height proof draft; finite checks plus lemma audit, not an all-height formal proof",
+  "proof_sha256": "c6948e584415aa4ea7ce6cc1052b6ae919d71dccd41fae9e60cf42887443a886",
+  "report_sha256": "bc2451de88dbbddcd9644035bc7dbdab3027d9438ba0c205a1764c631216b19c",
+  "finite_rows": [
+    {"h": 3, "C": 8, "A": 24, "D": 12, "E": 87, "counts": [192, 96, 1272], "margin": 235008},
+    {"h": 4, "C": 10, "A": 64, "D": 112, "E": 420, "counts": [640, 1120, 6120], "margin": 2662400},
+    {"h": 5, "C": 12, "A": 140, "D": 440, "E": 2180, "counts": [1680, 5280, 30960], "margin": 24134400},
+    {"h": 6, "C": 14, "A": 252, "D": 1488, "E": 8112, "counts": [3528, 20832, 123648], "margin": 2257920}
+  ],
+  "below_range_control": {"h": 6, "C": 12, "margin": -3566592},
+  "middle_coefficients_h3_h8": [12, 112, 440, 1488, 3752, 8416],
+  "direct_3x6_counts": [144, 72, 738],
+  "tests": {
+    "authentic_normal": 0,
+    "authentic_optimized": 0,
+    "damaged_normal": 1,
+    "damaged_optimized": 1,
+    "run_census_normal": 0,
+    "run_census_optimized": 0,
+    "direct_subset_normal": 0,
+    "direct_subset_optimized": 0,
+    "middle_coeff_normal": 0,
+    "middle_coeff_optimized": 0
+  },
+  "verdict": "No uniform-presence, diagonal-path, run-census, middle-positivity, quadratic-coefficient, or cutoff counterexample found. Human proof and priority review remain open."
+}

@@ -1,0 +1,45 @@
+{
+  "status": "PASS_SIX_ROW_BOUNDARY_CROSSCHECK",
+  "height": 6,
+  "cuts": [
+    28,
+    30,
+    32
+  ],
+  "luna_artifact_sha256": {
+    "scan_fixed_height.py": "276d529099221961fd4451edff5f9ce75ac784b8b4d477a4dbbc64ab69e2363b",
+    "h6-large.json": "7aff643cc3aba6453fb80ce707e1b69dab067f13947e64281c0c3c5a127c72d2",
+    "h6-14-16.json": "757e3e86f611bd0c1aed8bfd5309bda387abf89c4c78e83dfd0b2b9cef8825d3"
+  },
+  "local_transfer_source_sha256": "e57733f39356ba6e65dabd44afce8812b0ca012877a8d8cafd74ce0b2b182d67",
+  "scope": "separate physical transfers agree at C=12,14; C=16 direct transfer agrees with the compressed formula",
+  "rows": [
+    {
+      "circumference": 12,
+      "counts": [
+        3024,
+        17856,
+        104256
+      ],
+      "margin": -3566592
+    },
+    {
+      "circumference": 14,
+      "counts": [
+        3528,
+        20832,
+        123648
+      ],
+      "margin": 2257920
+    },
+    {
+      "circumference": 16,
+      "counts": [
+        4032,
+        23808,
+        143616
+      ],
+      "margin": 12238848
+    }
+  ]
+}

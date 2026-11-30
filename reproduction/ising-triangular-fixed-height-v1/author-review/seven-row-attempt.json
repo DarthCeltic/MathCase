@@ -1,0 +1,27 @@
+{
+  "status": "FAILED_WITHOUT_HISTOGRAM",
+  "scope": "separate direct transfer attempt for 7x16 at cuts 32, 34 and 36",
+  "height": 7,
+  "circumference": 16,
+  "cut_targets": [
+    32,
+    34,
+    36
+  ],
+  "command": [
+    "python",
+    "-I",
+    "-B",
+    "independent-transfer/scan_fixed_height.py",
+    "--h",
+    "7",
+    "--widths",
+    "16",
+    "--output",
+    "h7-16.json"
+  ],
+  "exit_code": 1,
+  "observed_command_seconds": 177.884,
+  "histogram": null,
+  "diagnostic": "The command activity recorded exit 1. Its failure cause is undetermined."
+}

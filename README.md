@@ -175,7 +175,7 @@ The provider integration supports explicit OpenAI Chat Completions, Anthropic Me
 
 [Fixed-density Ising paper](reproduction/ising-fixed-density-log-concavity-v1/README.md) gives a uniform half-filled result, exact finite checks, and a [standalone Lean receipt](reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json).
 
-[Boundary counts on half-filled triangular tori](reproduction/ising-triangular-tori-v1/README.md) gives exact finite replays and a three- and four-row proof draft for specialist review.
+[Boundary counts on half-filled triangular tori](reproduction/ising-triangular-tori-v1/README.md) gives exact finite replays and a three- and four-row proof draft. The [fixed-height extension](reproduction/ising-triangular-fixed-height-v1/README.md) gives an explicit sufficient circumference for every fixed height of at least three and is open for independent review.
 
 [Fixed-cardinality Ising boundary counts](reproduction/ising-fixed-cardinality-log-concavity-v1/README.md)
 includes a 35-shape classification, a general proof draft, and a one-command offline replay.

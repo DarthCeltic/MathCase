@@ -1,0 +1,24 @@
+{
+  "claim_boundary": "finite transfer rows only; no all-width or asymptotic claim",
+  "h": 6,
+  "rows": [
+    {
+      "B_first": 2520,
+      "B_middle": 14880,
+      "B_next": 85440,
+      "C": 10,
+      "elapsed_seconds": 23.985811,
+      "h": 6
+    },
+    {
+      "B_first": 3024,
+      "B_middle": 17856,
+      "B_next": 104256,
+      "C": 12,
+      "elapsed_seconds": 35.859818,
+      "h": 6
+    }
+  ],
+  "scope": "exact half-filled h-by-C triangular torus, cuts 4h+4/4h+6/4h+8",
+  "status": "PASS_FIXED_HEIGHT_TRANSFER"
+}

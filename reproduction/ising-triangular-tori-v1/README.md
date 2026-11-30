@@ -37,6 +37,10 @@ through cut 32 on 4×6, 4×8, 4×10, 4×12, 4×42, 4×44 and 4×66. Both
 commands also work under `python -I -B -O`. The receipts bind the computation
 to the graph, half filling, cut caps, and supported sizes.
 
+## Fixed-height extension
+
+The [general fixed-height draft](../ising-triangular-fixed-height-v1/README.md) gives a sufficient circumference for an all-positive dip at every fixed height of at least three rows. Its written proof and finite replays are open for independent review.
+
 ## Related work and review
 
 Hwang and coauthors used exact microcanonical transfer to count the joint

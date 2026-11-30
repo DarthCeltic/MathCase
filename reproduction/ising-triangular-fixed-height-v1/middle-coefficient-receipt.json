@@ -1,0 +1,29 @@
+{
+  "status": "PASS_MIDDLE_COEFFICIENT_AGREEMENT",
+  "rows": [
+    {
+      "height": 3,
+      "middle_coefficient": 12
+    },
+    {
+      "height": 4,
+      "middle_coefficient": 112
+    },
+    {
+      "height": 5,
+      "middle_coefficient": 440
+    },
+    {
+      "height": 6,
+      "middle_coefficient": 1488
+    },
+    {
+      "height": 7,
+      "middle_coefficient": 3752
+    },
+    {
+      "height": 8,
+      "middle_coefficient": 8416
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "status": "PASS_FIXED_HEIGHT_FINITE_CONTROLS",
+  "scope": "selected exact triangular tori at half filling",
+  "cases": [
+    {
+      "height": 3,
+      "circumference": 8,
+      "cuts": [
+        16,
+        18,
+        20
+      ],
+      "two_run_template_counts": {
+        "A": 24,
+        "D": 12,
+        "E": 87
+      },
+      "quadratic_coefficient": 18,
+      "physical_transfer_counts": [
+        192,
+        96,
+        1272
+      ],
+      "margin": 235008,
+      "sufficient_circumference": 551
+    },
+    {
+      "height": 4,
+      "circumference": 10,
+      "cuts": [
+        20,
+        22,
+        24
+      ],
+      "two_run_template_counts": {
+        "A": 64,
+        "D": 112,
+        "E": 420
+      },
+      "quadratic_coefficient": 32,
+      "physical_transfer_counts": [
+        640,
+        1120,
+        6120
+      ],
+      "margin": 2662400,
+      "sufficient_circumference": 3047
+    },
+    {
+      "height": 5,
+      "circumference": 12,
+      "cuts": [
+        24,
+        26,
+        28
+      ],
+      "two_run_template_counts": {
+        "A": 140,
+        "D": 440,
+        "E": 2180
+      },
+      "quadratic_coefficient": 50,
+      "physical_transfer_counts": [
+        1680,
+        5281,
+        30960
+      ],
+      "margin": 24134400,
+      "sufficient_circumference": 10570
+    },
+    {
+      "height": 6,
+      "circumference": 14,
+      "cuts": [
+        28,
+        30,
+        32
+      ],
+      "two_run_template_counts": {
+        "A": 252,
+        "D": 1488,
+        "E": 8112
+      },
+      "quadratic_coefficient": 72,
+      "physical_transfer_counts": [
+        3528,
+        20832,
+        123648
+      ],
+      "margin": 2257920,
+      "sufficient_circumference": 29721
+    }
+  ]
+}

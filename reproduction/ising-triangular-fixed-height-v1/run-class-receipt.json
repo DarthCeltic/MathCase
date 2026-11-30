@@ -1,0 +1,26 @@
+{
+  "status": "PASS_DIRECT_UNIFORM_RUN_CENSUS",
+  "rows": [
+    {
+      "height": 3,
+      "circumference": 8,
+      "upper_cut": 20,
+      "two_runs_at_upper_cut": 696,
+      "three_runs_at_upper_cut": 576
+    },
+    {
+      "height": 4,
+      "circumference": 10,
+      "upper_cut": 24,
+      "two_runs_at_upper_cut": 4200,
+      "three_runs_at_upper_cut": 1920
+    },
+    {
+      "height": 5,
+      "circumference": 12,
+      "upper_cut": 28,
+      "two_runs_at_upper_cut": 26160,
+      "three_runs_at_upper_cut": 4800
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "claim_boundary": "finite transfer rows only; no all-width or asymptotic claim",
+  "h": 3,
+  "rows": [
+    {
+      "B_first": 144,
+      "B_middle": 72,
+      "B_next": 738,
+      "C": 6,
+      "elapsed_seconds": 0.005151,
+      "h": 3
+    },
+    {
+      "B_first": 192,
+      "B_middle": 96,
+      "B_next": 1272,
+      "C": 8,
+      "elapsed_seconds": 0.012444,
+      "h": 3
+    },
+    {
+      "B_first": 240,
+      "B_middle": 120,
+      "B_next": 1950,
+      "C": 10,
+      "elapsed_seconds": 0.023576,
+      "h": 3
+    },
+    {
+      "B_first": 288,
+      "B_middle": 144,
+      "B_next": 2772,
+      "C": 12,
+      "elapsed_seconds": 0.047051,
+      "h": 3
+    }
+  ],
+  "scope": "exact half-filled h-by-C triangular torus, cuts 4h+4/4h+6/4h+8",
+  "status": "PASS_FIXED_HEIGHT_TRANSFER"
+}

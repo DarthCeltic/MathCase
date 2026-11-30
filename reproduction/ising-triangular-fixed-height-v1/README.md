@@ -1,0 +1,74 @@
+# Boundary-count log-concavity on fixed-height triangular tori
+
+**Ryan (DarthCeltic) · MathCase · review draft**
+
+Mark half the vertices on a wrapped triangular strip. Count the
+configurations at each boundary length. The [written argument](PROOF.md)
+gives an explicit sufficient circumference at every fixed height of at
+least three rows. At cuts $4h+4,4h+6,4h+8$, the middle count eventually
+falls below the geometric mean of the two outer counts. The first two
+counts grow linearly in the circumference. The third has a quadratic
+contribution from configurations with three uniform runs.
+
+Two physical transfer implementations agree at six rows and 12 or 14
+columns. The product of the outer counts minus the square of the middle
+count changes sign between these two boards.
+
+| Board | Cut 28 | Cut 30 | Cut 32 | Margin |
+| --- | ---: | ---: | ---: | ---: |
+| 6×12 | 3,024 | 17,856 | 104,256 | −3,566,592 |
+| 6×14 | 3,528 | 20,832 | 123,648 | +2,257,920 |
+| 6×16 | 4,032 | 23,808 | 143,616 | +12,238,848 |
+
+The 6×16 row is a direct transfer holdout for the formula.
+
+## Replay and receipts
+
+Run from this directory with Python 3.10 or later.
+
+    python -I -B replay.py
+
+This runs the saved checks in both normal and optimized Python, checks the
+archived transfer rows, and rejects a receipt whose middle count was
+changed by one. For the main finite values alone, run
+`python -I -B check_fixed_height.py --verify receipt.json`.
+
+| Evidence | Receipt |
+| --- | --- |
+| Clean replay with commands, exit codes, and output hashes | [Replay report](replay-verification.json) |
+| Exact finite counts at heights three through six | [Normal receipt](receipt.json) · [Optimized receipt](optimized-replay.json) |
+| Direct enumeration of all 48,620 assignments at 3×6 | [Direct subset control](direct-subset-control.json) |
+| Physical transfer grouped by number of uniform runs | [Uniform-run census](run-class-receipt.json) |
+| Two counts of the middle-bin coefficient at heights three through eight | [Coefficient receipt](middle-coefficient-receipt.json) · [Derivation](MIDDLE-COEFFICIENT.md) |
+| Independent implementation at heights three through six | [Producer](independent-transfer/scan_fixed_height.py) · [Three rows](independent-transfer/h3.json) · [Four rows](independent-transfer/h4.json) · [Five rows](independent-transfer/h5.json) |
+| Six-row transfer receipts and comparison | [6–8 columns](independent-transfer/h6-small.json) · [10–12 columns](independent-transfer/h6-large.json) · [14–16 columns](independent-transfer/h6-14-16.json) · [Cross-check](six-row-crosscheck.json) |
+| Deliberately altered count | [Damaged input](damaged-receipt.json) · [Rejection in both modes](replay-verification.json) |
+| Author-side proof challenge | [Review report](author-review/REDTEAM-20261130.md) · [Review receipt](author-review/redteam-receipt.json) · [Exact reviewed draft](author-review/reviewed-proof.md) |
+| Seven-row transfer attempt | [Exit record](author-review/seven-row-attempt.json) |
+| Package integrity | [SHA-256 manifest](SHA256SUMS) |
+
+To recompute the six-row holdout with the second transfer implementation,
+run `python -I -B independent-transfer/scan_fixed_height.py --h 6 --widths 14 16`.
+The elapsed times in those raw replays vary by machine.
+
+## Mathematical review
+
+An author-side review checked the diagonal path, the uniform-column
+bound, the count of configurations with three uniform runs, and the
+explicit cutoff. It found no gap in the reviewed argument. The release
+draft spells out the template definitions, path indices, and labeling
+bijection. [Review report and input hash](author-review/REDTEAM-20261130.md)
+
+The calculation receipts cover named finite boards. The graph model,
+uniform-column bound, and census of two- and three-run configurations
+are the ingredients for the quantifier over all heights in the written
+argument. The draft and the author-side checks are open for independent
+proof and priority review. A gap, counterexample, or earlier equivalent
+result is welcome. [Review thread](https://github.com/DarthCeltic/MathCase/issues/68)
+
+Hwang and coauthors previously used microcanonical transfer to compute
+joint energy and magnetization counts on small triangular lattices.
+The present note studies the fixed-height family and its log-concavity
+inequality. [Hwang et al., 2008](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001225176)
+
+[Cite this note](CITATION.cff) · [Earlier three- and four-row case](../ising-triangular-tori-v1/README.md)
