@@ -1,0 +1,18 @@
+{
+  "schema": "mathcase.fixed-height-ising.thresholds.v1",
+  "status": "PASS_FORMULA_IMPLIED_THRESHOLDS",
+  "scope": "first even circumference with a positive target-bin margin on C >= 2*h+2, assuming the count formulas",
+  "count_source_sha256": "e57733f39356ba6e65dabd44afce8812b0ca012877a8d8cafd74ce0b2b182d67",
+  "rows": [
+    {"height": 3, "proof_range_starts_at": 8, "first_failing_circumference_in_range": 8, "counts_coefficients": {"A": 24, "D": 12, "E": 87}, "margin_at_first": 235008, "margin_at_previous_in_range": null},
+    {"height": 4, "proof_range_starts_at": 10, "first_failing_circumference_in_range": 10, "counts_coefficients": {"A": 64, "D": 112, "E": 420}, "margin_at_first": 2662400, "margin_at_previous_in_range": null},
+    {"height": 5, "proof_range_starts_at": 12, "first_failing_circumference_in_range": 12, "counts_coefficients": {"A": 140, "D": 440, "E": 2180}, "margin_at_first": 24134400, "margin_at_previous_in_range": null},
+    {"height": 6, "proof_range_starts_at": 14, "first_failing_circumference_in_range": 14, "counts_coefficients": {"A": 252, "D": 1488, "E": 8112}, "margin_at_first": 2257920, "margin_at_previous_in_range": null},
+    {"height": 7, "proof_range_starts_at": 16, "first_failing_circumference_in_range": 60, "counts_coefficients": {"A": 420, "D": 3752, "E": 27965}, "margin_at_first": 211712144, "margin_at_previous_in_range": -98078400},
+    {"height": 8, "proof_range_starts_at": 18, "first_failing_circumference_in_range": 244, "counts_coefficients": {"A": 640, "D": 8416, "E": 80160}, "margin_at_first": 7986397184, "margin_at_previous_in_range": -1739116544},
+    {"height": 9, "proof_range_starts_at": 20, "first_failing_circumference_in_range": 550, "counts_coefficients": {"A": 936, "D": 16596, "E": 205830}, "margin_at_first": 6272640000, "margin_at_previous_in_range": -84844288512},
+    {"height": 10, "proof_range_starts_at": 22, "first_failing_circumference_in_range": 1204, "counts_coefficients": {"A": 1300, "D": 30440, "E": 473020}, "margin_at_first": 481852358400, "margin_at_previous_in_range": -271045230400},
+    {"height": 11, "proof_range_starts_at": 24, "first_failing_circumference_in_range": 2190, "counts_coefficients": {"A": 1760, "D": 51920, "E": 1002947}, "margin_at_first": 2692722384000, "margin_at_previous_in_range": -1390244697600},
+    {"height": 12, "proof_range_starts_at": 26, "first_failing_circumference_in_range": 3898, "counts_coefficients": {"A": 2304, "D": 84480, "E": 1976268}, "margin_at_first": 4901106954240, "margin_at_previous_in_range": -15247788539904}
+  ]
+}

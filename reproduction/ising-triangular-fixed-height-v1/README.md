@@ -41,6 +41,7 @@ changed by one. For the main finite values alone, run
 | Physical transfer grouped by number of uniform runs | [Uniform-run census](run-class-receipt.json) |
 | Two counts of the middle-bin coefficient at heights three through eight | [Coefficient receipt](middle-coefficient-receipt.json) · [Derivation](MIDDLE-COEFFICIENT.md) |
 | Independent interval/census coefficient cross-check at heights nine through twelve | [Extension checker](check_middle_extension.py) · [Receipt](middle-extension-receipt.json) · [Damaged control](middle-extension-damaged.json) |
+| Formula-derived first positive-margin thresholds at heights three through twelve | [Threshold checker](check_thresholds.py) · [Receipt](threshold-receipt.json) · [Verification](threshold-verification.json) · [Damaged control](threshold-damaged.json) |
 | Independent implementation at heights three through six | [Producer](independent-transfer/scan_fixed_height.py) · [Three rows](independent-transfer/h3.json) · [Four rows](independent-transfer/h4.json) · [Five rows](independent-transfer/h5.json) |
 | Six-row transfer receipts and comparison | [6–8 columns](independent-transfer/h6-small.json) · [10–12 columns](independent-transfer/h6-large.json) · [14–16 columns](independent-transfer/h6-14-16.json) · [Cross-check](six-row-crosscheck.json) |
 | Deliberately altered count | [Damaged input](damaged-receipt.json) · [Rejection in both modes](replay-verification.json) |
@@ -59,6 +60,21 @@ the interval formula with the compressed two-run census for heights 9, 10,
 11, and 12. The same command with `middle-extension-damaged.json` must fail;
 this does not replace the proof draft or constitute independent human proof
 or priority review.
+
+## Formula-derived circumference thresholds
+
+Using the count formulas in the proof draft, the first even circumference
+within the proven range `C >= 2*h+2` with a positive margin is:
+
+| Height `h` | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First `C` | 8 | 10 | 12 | 14 | 62 | 244 | 550 | 1204 | 2190 | 3898 |
+
+These are exact integer consequences of the three count formulas, not direct
+transfer runs at the listed crossing widths. They do not settle smaller
+circumferences, other bins, independent proof review, or historical priority.
+Run `python -I -B check_thresholds.py --verify threshold-receipt.json`;
+the same command with `threshold-damaged.json` must fail.
 
 ## Mathematical review
 

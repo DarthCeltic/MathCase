@@ -1,0 +1,9 @@
+{
+  "status": "PASS_THRESHOLD_AUTHENTIC_AND_MUTATION_CONTROLS",
+  "authentic_normal": 0,
+  "authentic_optimized": 0,
+  "outputs_match": true,
+  "damaged_optimized": 1,
+  "damage": "height seven reported first failing circumference lowered from 62 to 60",
+  "authenticated_source_sha256": "e57733f39356ba6e65dabd44afce8812b0ca012877a8d8cafd74ce0b2b182d67"
+}
