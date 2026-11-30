@@ -1,0 +1,132 @@
+{
+  "N": 3704,
+  "candidate_tuples_checked": 9604,
+  "distinct_colorings_checked": 4754,
+  "elapsed_seconds": 11.753694,
+  "first_conflicts": [
+    {
+      "a": 0,
+      "color": 0,
+      "d": 1,
+      "p": 3,
+      "q": 3,
+      "s": 0,
+      "t": 0
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 0,
+      "t": 1
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 0,
+      "t": 2
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 1,
+      "t": 0
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 1,
+      "p": 3,
+      "q": 3,
+      "s": 1,
+      "t": 1
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 1,
+      "t": 2
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 2,
+      "t": 0
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 3,
+      "p": 3,
+      "q": 3,
+      "s": 2,
+      "t": 1
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 1,
+      "p": 3,
+      "q": 3,
+      "s": 2,
+      "t": 2
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 15,
+      "p": 3,
+      "q": 5,
+      "s": 0,
+      "t": 0
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 15,
+      "p": 3,
+      "q": 5,
+      "s": 0,
+      "t": 1
+    },
+    {
+      "a": 0,
+      "color": 0,
+      "d": 15,
+      "p": 3,
+      "q": 5,
+      "s": 0,
+      "t": 2
+    }
+  ],
+  "parameter_scope": "all ordered (p,q) in the listed periods and all phases 0<=s<p, 0<=t<q",
+  "periods": [
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23
+  ],
+  "scope": "Finite construction-family screen only; no W(2,7) upper bound or impossibility claim.",
+  "source_sha256": "d991a2273672a6aeb6a95ba609f8e2d5b7ee9ae553b58447cfbad04dcc0ca5da",
+  "status": "PASS_EXHAUSTED_NO_WITNESS",
+  "witness": null
+}
+
