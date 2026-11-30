@@ -22,7 +22,7 @@ source before running it; the current tested public pin is
 `ee2d166197e0e84e6ace6f5df1be45def6b6bdfa`.
 
 ```powershell
-git clone https://github.com/DarthCeltic/MathCase.git
+git -c core.autocrlf=false clone https://github.com/DarthCeltic/MathCase.git
 cd MathCase
 git checkout ee2d166197e0e84e6ace6f5df1be45def6b6bdfa
 cd reproduction/ising-fixed-density-log-concavity-v1
