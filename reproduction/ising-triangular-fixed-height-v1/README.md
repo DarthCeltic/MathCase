@@ -40,6 +40,7 @@ changed by one. For the main finite values alone, run
 | Direct enumeration of all 48,620 assignments at 3×6 | [Direct subset control](direct-subset-control.json) |
 | Physical transfer grouped by number of uniform runs | [Uniform-run census](run-class-receipt.json) |
 | Two counts of the middle-bin coefficient at heights three through eight | [Coefficient receipt](middle-coefficient-receipt.json) · [Derivation](MIDDLE-COEFFICIENT.md) |
+| Independent interval/census coefficient cross-check at heights nine through twelve | [Extension checker](check_middle_extension.py) · [Receipt](middle-extension-receipt.json) · [Damaged control](middle-extension-damaged.json) |
 | Independent implementation at heights three through six | [Producer](independent-transfer/scan_fixed_height.py) · [Three rows](independent-transfer/h3.json) · [Four rows](independent-transfer/h4.json) · [Five rows](independent-transfer/h5.json) |
 | Six-row transfer receipts and comparison | [6–8 columns](independent-transfer/h6-small.json) · [10–12 columns](independent-transfer/h6-large.json) · [14–16 columns](independent-transfer/h6-14-16.json) · [Cross-check](six-row-crosscheck.json) |
 | Deliberately altered count | [Damaged input](damaged-receipt.json) · [Rejection in both modes](replay-verification.json) |
@@ -50,6 +51,14 @@ changed by one. For the main finite values alone, run
 To recompute the six-row holdout with the second transfer implementation,
 run `python -I -B independent-transfer/scan_fixed_height.py --h 6 --widths 14 16`.
 The elapsed times in those raw replays vary by machine.
+
+The extension checker is a separate finite calculation. Run
+`python -I -B check_middle_extension.py --verify middle-extension-receipt.json`
+from this directory. It compares
+the interval formula with the compressed two-run census for heights 9, 10,
+11, and 12. The same command with `middle-extension-damaged.json` must fail;
+this does not replace the proof draft or constitute independent human proof
+or priority review.
 
 ## Mathematical review
 

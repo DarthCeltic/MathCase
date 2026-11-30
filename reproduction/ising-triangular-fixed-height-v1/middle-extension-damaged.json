@@ -1,0 +1,41 @@
+{
+  "heights": [
+    9,
+    10,
+    11,
+    12
+  ],
+  "rows": [
+    {
+      "gap_census": 16597,
+      "height": 9,
+      "interval_formula": 16596,
+      "match": true
+    },
+    {
+      "gap_census": 30440,
+      "height": 10,
+      "interval_formula": 30440,
+      "match": true
+    },
+    {
+      "gap_census": 51920,
+      "height": 11,
+      "interval_formula": 51920,
+      "match": true
+    },
+    {
+      "gap_census": 84480,
+      "height": 12,
+      "interval_formula": 84480,
+      "match": true
+    }
+  ],
+  "schema": "mathcase-ising-fixed-height-middle-extension-v1",
+  "scope": "independent interval formula versus compressed two-run census",
+  "source_sha256": {
+    "check_fixed_height.py": "e57733f39356ba6e65dabd44afce8812b0ca012877a8d8cafd74ce0b2b182d67",
+    "check_middle_coefficient.py": "ace8a5978e4fc606ac87a8bdd75e085482e06da7612b16b96b45ebc67b3ca250"
+  },
+  "status": "PASS_MIDDLE_COEFFICIENT_EXTENSION"
+}
