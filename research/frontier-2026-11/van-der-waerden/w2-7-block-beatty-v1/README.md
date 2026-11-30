@@ -35,4 +35,3 @@ python -I -B -O verify.py result.json
 The search completed in 11.753694 seconds on the recorded host. Source and
 result hashes are recorded in `SHA256SUMS`. No model, provider, network, Lean
 process, or paid compute was used.
-
