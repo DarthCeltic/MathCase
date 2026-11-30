@@ -19,7 +19,7 @@ like to own in the issue. Proposed publication credit follows the contribution.
 
 For a quick, provider-free review, use the fixed-density Ising package. Pin the
 source before running it; the current tested public pin is
-`9cb697597e83a55ffe1666d5902285662dc7ec62`.
+`f37af17976d8ce02eb5184b5b9e9f4d783189d5b`.
 
 ```powershell
 git -c core.autocrlf=false clone https://github.com/DarthCeltic/MathCase.git
