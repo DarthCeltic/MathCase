@@ -1,0 +1,11 @@
+{
+  "schema": "mathcase-fraction-identity-v1",
+  "n": "157",
+  "denominators": [
+    "40",
+    "2094",
+    "6575160"
+  ],
+  "verdict": "IDENTITY_VERIFIED",
+  "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+}
