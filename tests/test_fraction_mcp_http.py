@@ -137,6 +137,27 @@ class FractionHTTPTests(unittest.TestCase):
 
         anyio.run(check)
 
+    def test_apps_client_receives_fraction_card_over_http(self):
+        async def check():
+            from mcp.client import advertise
+            from mcp.server.apps import APP_MIME_TYPE, EXTENSION_ID
+
+            from mathcase.connect.fraction_app import URI
+
+            apps = advertise(EXTENSION_ID, {"mimeTypes": [APP_MIME_TYPE]})
+            url = f"http://127.0.0.1:{self.port}/mcp"
+            async with Client(url, read_timeout_seconds=4, extensions=[apps]) as client:
+                tools = (await client.list_tools()).tools
+                fraction_tool = next(tool for tool in tools if tool.name == "mathcase_check_fraction")
+                self.assertEqual(fraction_tool.meta["ui"]["resourceUri"], URI)
+                resources = (await client.list_resources()).resources
+                self.assertIn(URI, {str(resource.uri) for resource in resources})
+                result = await client.call_tool("mathcase_check_fraction", INPUT)
+                self.assertFalse(result.is_error)
+                self.assertEqual(result.structured_content["data"]["verdict"], "IDENTITY_VERIFIED")
+
+        anyio.run(check)
+
     def test_domain_validation_and_unknown_tool(self):
         cases = [
             ("mathcase_find_fraction_case", {"question": " "}, "QUESTION_INVALID"),

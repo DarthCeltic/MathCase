@@ -15,6 +15,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mathcase.connect import fractions, projection
+from mathcase.connect.fraction_app import build_fraction_app
 
 
 MAX_REQUEST_BYTES = 8 * 1024
@@ -40,18 +41,6 @@ def create_app(public_host: str = "") -> Starlette:
         allowed_hosts.append(public_host)
         allowed_origins.append(f"https://{public_host}")
 
-    mcp = MCPServer(
-        name="mathcase-fractions",
-        title="MathCase Fractions",
-        version=VERSION,
-        instructions=(
-            "Find public unit-fraction evidence and check a supplied identity exactly. "
-            "Report the verdict and source links. Offer board_url unchanged so the "
-            "caller can open the same receipt on the MathCase board."
-        ),
-    )
-
-    @mcp.tool(annotations=READ_ONLY)
     def mathcase_find_fraction_case(question: str) -> dict[str, Any]:
         """Find the public unit-fractions case using a question of 1 to 500 characters."""
         try:
@@ -59,7 +48,6 @@ def create_app(public_host: str = "") -> Starlette:
         except projection.ConnectRefusal as refusal:
             return _refusal_result(refusal)
 
-    @mcp.tool(annotations=READ_ONLY)
     def mathcase_get_fraction_evidence(case_id: str) -> dict[str, Any]:
         """Read the scope, sample input, and pinned citation for egyptian-fractions."""
         try:
@@ -67,7 +55,6 @@ def create_app(public_host: str = "") -> Starlette:
         except projection.ConnectRefusal as refusal:
             return _refusal_result(refusal)
 
-    @mcp.tool(annotations=READ_ONLY)
     def mathcase_check_fraction(n: str, denominators: list[str]) -> dict[str, Any]:
         """Check 4/n against three distinct positive unit fractions.
 
@@ -79,6 +66,21 @@ def create_app(public_host: str = "") -> Starlette:
             return fractions.check_fraction(n, denominators)
         except projection.ConnectRefusal as refusal:
             return _refusal_result(refusal)
+
+    mcp = MCPServer(
+        name="mathcase-fractions",
+        title="MathCase Fractions",
+        version=VERSION,
+        instructions=(
+            "Find public unit-fraction evidence and check a supplied identity exactly. "
+            "Report the verdict and source links. Offer board_url unchanged so the "
+            "caller can open the same receipt on the MathCase board."
+        ),
+        extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
+    )
+
+    mcp.tool(annotations=READ_ONLY)(mathcase_find_fraction_case)
+    mcp.tool(annotations=READ_ONLY)(mathcase_get_fraction_evidence)
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:
