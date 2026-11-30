@@ -36,6 +36,7 @@ scopes:
 | `python scripts/run_frontier_case.py ramsey-6-6` | The Paley(101) witness and fixed-base checks pass; other 102-vertex graphs are not ruled out. |
 | `python scripts/run_frontier_case.py ising-width6` | Replays the finite periodic 6×3 histogram with direct, transfer, and Gray-code checks; it is not a thermodynamic-limit result. |
 | `python scripts/run_frontier_case.py ising-width7` | Replays the finite periodic 7×3 histogram with direct and transfer checks; it is not a general Ising theorem. |
+| `python -B reproduction/ising-fixed-density-rectangles-v1/independent_transfer.py 6 8 --output <receipt.json>` | Recomputes the finite 6×8 half-filled rectangular rows with a separate Python transfer; it is not a proof of the rectangular classification. |
 | `python scripts/run_frontier_case.py c7-greedy --dry-run` | The bounded C7 search command is registered; a search miss is `UNKNOWN`, not impossibility. |
 | `python scripts/run_frontier_case.py c7-multiseed-neighborhood` | Runs the exact conflict-neighborhood continuation from nine checked 367-word seeds; a miss remains `UNKNOWN`. |
 | `python -B research/frontier-2026-11/shannon-c7-368-surplus-quad-v1/verify.py` | Rechecks the finite four-outsider surplus screen and its 1,389-bucket completeness control; it is not a global impossibility proof. |
