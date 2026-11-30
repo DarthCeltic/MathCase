@@ -472,6 +472,30 @@
       "path": "reproduction/ising-fixed-density-rectangles-v1/README.md"
     },
     {
+      "id": "case-ising-fixed-height",
+      "kind": "question",
+      "label": "Do fixed-height triangular tori show a bounded adjacent-bin log-concavity failure?",
+      "path": "reproduction/ising-triangular-fixed-height-v1/README.md"
+    },
+    {
+      "id": "evidence-ising-fixed-height",
+      "kind": "evidence",
+      "label": "Fixed-height replay with direct controls, transfer rows, and damaged rejection",
+      "path": "reproduction/ising-triangular-fixed-height-v1/replay-verification.json"
+    },
+    {
+      "id": "limit-ising-fixed-height",
+      "kind": "limit",
+      "label": "Review draft and finite controls only; independent proof and priority review remain open",
+      "path": "reproduction/ising-triangular-fixed-height-v1/README.md"
+    },
+    {
+      "id": "method-ising-fixed-height",
+      "kind": "method",
+      "label": "Exact fixed-height transfer, compressed-run checks, and independent controls",
+      "path": "reproduction/ising-triangular-fixed-height-v1/README.md"
+    },
+    {
       "id": "case-ramsey-666",
       "kind": "question",
       "label": "Can a 102-vertex two-color Ramsey construction be extended?",
@@ -865,6 +889,10 @@
     { "from": "case-ising-rectangular-half", "relation": "checked_by", "to": "evidence-ising-rectangular-independent" },
     { "from": "case-ising-rectangular-half", "relation": "limited_by", "to": "limit-ising-rectangular-finite" },
     { "from": "case-ising-rectangular-half", "relation": "uses_method", "to": "method-ising-rectangular-two-transfer" },
+    { "from": "case-ising-fixed-height", "relation": "checked_by", "to": "evidence-ising-fixed-height" },
+    { "from": "case-ising-fixed-height", "relation": "limited_by", "to": "limit-ising-fixed-height" },
+    { "from": "case-ising-fixed-height", "relation": "uses_method", "to": "method-ising-fixed-height" },
+    { "from": "case-ising-fixed-height", "relation": "extends", "to": "case-ising-rectangular-half" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666" },
     { "from": "case-ramsey-666", "relation": "checked_by", "to": "evidence-ramsey-666-anonymous-replay" },
     { "from": "case-ramsey-666", "relation": "limited_by", "to": "limit-ramsey-666" },
