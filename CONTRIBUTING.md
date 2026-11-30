@@ -19,12 +19,12 @@ like to own in the issue. Proposed publication credit follows the contribution.
 
 For a quick, provider-free review, use the fixed-density Ising package. Pin the
 source before running it; the current tested public pin is
-`ee2d166197e0e84e6ace6f5df1be45def6b6bdfa`.
+`90879202fee0f640164b6f2124f11dfc50462e62`.
 
 ```powershell
 git -c core.autocrlf=false clone https://github.com/DarthCeltic/MathCase.git
 cd MathCase
-git checkout ee2d166197e0e84e6ace6f5df1be45def6b6bdfa
+git checkout 90879202fee0f640164b6f2124f11dfc50462e62
 cd reproduction/ising-fixed-density-log-concavity-v1
 python -I -B verify.py --verify receipt.json
 python -I -B -O verify.py --verify receipt.json
