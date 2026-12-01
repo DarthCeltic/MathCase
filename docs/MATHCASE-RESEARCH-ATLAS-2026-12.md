@@ -9,7 +9,8 @@ For an adopter-facing matrix of concrete uses, acceptance tests, and open
 operational gaps, see [MathCase applications](MATHCASE-APPLICATIONS-2026-12.md).
 
 **Snapshot.** The index is anchored to MathCase commit
-[`6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c`](https://github.com/DarthCeltic/MathCase/tree/6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c).
+[`88349f2`](https://github.com/DarthCeltic/MathCase/tree/88349f2), which includes
+the public atlas and paper itself.
 The repository contains 77 versioned directories under `reproduction/`,
 covering Collatz, Ising and statistical mechanics, finite graph/coloring
 problems, Egyptian fractions, geometry, topology, spherical/Hadamard gates,
