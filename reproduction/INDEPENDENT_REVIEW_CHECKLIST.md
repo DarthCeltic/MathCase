@@ -205,3 +205,28 @@ own package directory in a clean checkout and keep the outputs separate.
 Record the exact commit, package SHA256SUMS, Python version, platform, command,
 exit code, and fresh receipt hashes. A same-host replay is author-run evidence;
 outside proof review and priority review remain separate gates.
+
+## 14. Review the CAP30 triangular-Ising proof candidate
+
+From a clean checkout, enter
+[`ising-triangular-d28-cap30-v1/`](ising-triangular-d28-cap30-v1/README.md)
+and run the six commands in that package's **Reproduce** section. The two
+`audit_cap30_complete.py` commands and the two authentic `verify_cap30.py`
+commands must exit 0; both damaged-receipt commands must exit 1. The audit is
+read-only by default and must not overwrite `receipt.json`.
+
+The exact candidate scope is a half-filled labeled 4-by-even-`C` triangular
+torus, with the three displayed formulas checked for even `C >= 10` under the
+packet's two-uniform template and composition assumptions. The `C=8` endpoint
+is an explicit exception, and the separately linked physical transfer covers
+the finite `C=46..66` rows. The conditional sign statement is positive through
+`C=64` and negative from `C=66`; it is not an all-height theorem,
+thermodynamic-limit result, or priority claim.
+
+For the mathematical review, challenge the uniform-presence lower bound, the
+opposite/equal gap minima, completeness of the finite gap frontier, the labeled
+`C/z` run count, composition validity at `C=10`, and the exclusion of the
+`C=8` one-uniform contribution. Record whether each item was proved from the
+written argument, checked only by finite computation, or remains unresolved.
+An author-side replay is software evidence, not independent proof or priority
+review.
