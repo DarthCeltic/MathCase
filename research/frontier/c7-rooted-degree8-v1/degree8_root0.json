@@ -1,0 +1,37 @@
+{
+  "base_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "candidate": null,
+  "degree8_unions": 17,
+  "eligible_masks_by_size": {
+    "1": 8,
+    "2": 254,
+    "3": 1505,
+    "4": 3039,
+    "5": 3712,
+    "6": 3897,
+    "7": 2842,
+    "8": 921
+  },
+  "eligible_outsiders": 16178,
+  "mask_cap": 8,
+  "required_selected_degree": 8,
+  "root_status": {
+    "0": {
+      "degree8_unions": 17,
+      "pools": 17,
+      "status": "EXHAUSTED",
+      "unions": 334029
+    }
+  },
+  "roots_requested": [
+    0
+  ],
+  "runner_source_sha256": "358392e1fd304be8bedbbb60d1f04918b94e31e61a11811abe19b39de95af428",
+  "schema": "mathcase-c7-rooted-degree8-v1",
+  "scope": "pinned Tang 367-word seed; root 0 only; connected deleted unions of size at most 8; selected outsiders include an exact degree-eight mask; no global 368-word conclusion",
+  "status": "EXHAUSTED_NO_DEGREE8_GAIN",
+  "target": 8,
+  "total_pools": 17,
+  "total_unions": 334029,
+  "union_cap": 8
+}
