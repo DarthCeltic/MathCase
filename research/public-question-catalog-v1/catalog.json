@@ -274,6 +274,11 @@
           "url": "https://github.com/DarthCeltic/MathCase/tree/012d96dbc481355896f97548e0eefdbd745c62e7/reproduction/ising-d28-transition-v1"
         },
         {
+          "label": "Review the CAP=30 D28 proof candidate",
+          "why": "The candidate derives the three low-cut formulas for even C >= 10 and isolates the C=8 exception; outside proof and priority review remain open.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/98f4a8d/reproduction/ising-triangular-d28-cap30-v1"
+        },
+        {
           "label": "Review how the proof counts the smallest boundary deficits",
           "why": "Checking that the listed shapes exhaust the possibilities tests the part on which the general inequality depends.",
           "url": "https://github.com/DarthCeltic/MathCase/issues/68"
