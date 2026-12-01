@@ -71,12 +71,9 @@ replay.
 
 ## 5. Reproduce the finite Dahan criterion replay
 
-1. Run the command in [`dahan-theorem39-extension-1000000-v1/README.md`](../research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/README.md) from a clean checkout.
-2. Confirm that it reports `1000000` successes and `0` failures for primes with `n ≡ 1 (mod 24)`, using coprime `u,a <= 40`. The 500,000-, 300,000-, and 200,000-row receipts remain available as smaller replays.
-3. Run the independent row audit and compare its observed count, endpoints,
-   row checks, and compact receipt digest with the public record. If you restore
-   the private full-row archive, also compare its generated-file SHA-256. Record
-   Python version, operating system, command, elapsed time, and audit output.
+1. [Download the million-row archive](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-million-v1) and run its exact-sieve audit.
+2. Confirm `PASS` for 1,000,000 rows and endpoints 73 and 141,724,897. Compare the original JSON SHA-256 with the release digest.
+3. The [saved 300,000- and 500,000-row runs](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-retained-runs-v1) offer smaller replays. Record Python version, operating system, command, elapsed time, and audit output.
 4. Confirm the wording remains finite arithmetic evidence only. It is not an Erdős–Straus proof, asymptotic theorem, novelty claim, or priority claim.
 
 ## 6. Current R(6,6) Lean replay

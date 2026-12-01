@@ -23,9 +23,10 @@ bound, a proof of the Erdős–Straus conjecture, or a novelty or priority claim
 - independent audit output digest: `6e7009cad416fa32f3d1a3af3d027306d81b31cdbfb02146bdca96e37014c7fe`
 - external calls and spend: `0` and `$0`
 
-The exact depth distribution is preserved in the generation log used to make
-this compact receipt. The public package keeps the receipt and source hashes,
-not the 66 MB generated row file.
+The depth distribution is in the compact receipt. The download preserves the
+original 500,000 rows and the run metadata.
+
+[Download the original JSON, gzip](https://github.com/DarthCeltic/MathCase/releases/download/dahan-theorem39-retained-runs-v1/dahan-500000-result.json.gz) · [Replay and digests](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-retained-runs-v1)
 
 ## Reproduce
 

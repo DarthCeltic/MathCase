@@ -21,6 +21,7 @@
 - [Fixed-density Ising paper and replay](https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-density-log-concavity-v1)
 - [Ising claim and verification metadata](https://raw.githubusercontent.com/DarthCeltic/MathCase/main/reproduction/ising-fixed-density-log-concavity-v1/metadata.json)
 - [Fixed-cardinality Ising classification](https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-cardinality-log-concavity-v1)
+- [Public datasets and replay instructions](https://github.com/DarthCeltic/MathCase/blob/main/DATASETS.md)
 - [Case catalog](https://github.com/DarthCeltic/MathCase/blob/main/reproduction/CASE_CATALOG.md)
 - [Repository citation](https://raw.githubusercontent.com/DarthCeltic/MathCase/main/CITATION.cff)
 - [Collaboration and reproduction guide](https://github.com/DarthCeltic/MathCase/blob/main/CONTRIBUTING.md)

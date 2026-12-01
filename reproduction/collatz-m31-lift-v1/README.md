@@ -16,7 +16,17 @@ T^d(r + 2^d*k) = T^d(r) + 6^a*k,
 
 where `a` counts the odd inputs during the first `d` steps from `r`. For each listed row, the endpoint is below `r` and `6^a < 2^d`. Those two inequalities imply that the same strict decrease holds for every `k` in that row's progression.
 
-This is a finite list of 860 progressions. It is not a claim about every starting number, does not prove Collatz convergence, and makes no novelty claim. The rows were selected from an earlier bounded sample; the selection inputs and a full comparison against other listed families are not included here, so that selection process is not independently reproduced by this bundle. The statement has not received an owner M0 review, and no M4 status is claimed.
+This is a finite list of 860 progressions. It is not a claim about every starting number, does not prove Collatz convergence, and makes no novelty claim. The [selection table](selection/candidate-membership.tsv) records which 860 of 3,860 candidates were selected. The archived inputs and replay below reproduce that membership check against the saved arithmetic screens. The statement has not received an owner M0 review, and no M4 status is claimed.
+
+## Replay the selection
+
+From the repository root, check that the original membership table yields the exact residues, profiles, and drop steps in the published certificate:
+
+```sh
+python -I -B reproduction/collatz-m31-lift-v1/selection/verify_selection.py
+```
+
+The [source dataset release](https://github.com/DarthCeltic/MathCase/releases/tag/collatz-m31-selection-data-v1) includes the input tables, SHA-256 manifest, and full join replay. That replay checks the 3,860 candidates against 1,161,655 archived family rows and four recorded zero-family screens. The Lean replay below covers the 860 listed progression families.
 
 ## What was checked
 
@@ -55,6 +65,6 @@ The image used for the recorded run had ID `sha256:85fd103e179ef59ee41e8b0b8ac42
 - `LiftedFamilies.lean` — the exact arithmetic facts and all-`k` declarations for the 860 rows.
 - `family-certificate.json` — the 860 row values and arithmetic summary.
 - `evidence/lean-replay/` — attempt-08 receipt and successful raw Lean output.
-- `evidence/independent-verification-v3.json` — separate arithmetic and hash-binding receipt. It contains hashes for upstream selection inputs that are not part of this public bundle.
+- `evidence/independent-verification-v3.json` — separate arithmetic and hash-binding receipt. Its input hashes are available in the linked source dataset release.
 - `scripts/verify_m31_lift.py` — small standard-library arithmetic and evidence verifier.
 - `scripts/replay_families.sh` — bounded source compilation script used inside the recorded container.

@@ -19,10 +19,13 @@ bound, a proof of the Erdős–Straus conjecture, or a novelty or priority claim
 - mean minimal depth: `1.5102333333333333`
 - search elapsed time: `81.766 s`
 - external calls and spend: `0` and `$0`
-- generated result SHA-256: `05d481151dad3ce22b3cc7f065a648a4e54e9d26dd302dcbc8e82e1d0b1e473e`
-- independent audit output SHA-256: `1f679a2ba3692277de84b45073b89151595460cafe84c8fd12583719a77ad18e`
+- embedded result digest: `05d481151dad3ce22b3cc7f065a648a4e54e9d26dd302dcbc8e82e1d0b1e473e`
+- original JSON SHA-256: `1f679a2ba3692277de84b45073b89151595460cafe84c8fd12583719a77ad18e`
 
-The exact distribution by minimal depth is recorded in `receipt.json`.
+The exact distribution by minimal depth is recorded in `receipt.json`. The
+historical field named `independent_audit_sha256` matches the original JSON bytes.
+
+[Download the original JSON, gzip](https://github.com/DarthCeltic/MathCase/releases/download/dahan-theorem39-retained-runs-v1/dahan-300000-result.json.gz) · [Replay and digests](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-retained-runs-v1)
 
 ## Reproduce
 

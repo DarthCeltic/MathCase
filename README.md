@@ -74,6 +74,8 @@ The [public homepage](https://darthceltic.github.io/mathcase/) offers both **Mak
 
 ## Public math results and reproduction
 
+[Browse the datasets](DATASETS.md) for original downloads, SHA-256 digests, and replay instructions.
+
 See the [research roadmap](docs/MATHCASE_RESEARCH_ROADMAP.md) for the current demonstrated scope, open limits, and next measurable milestones.
 
 ### What MathCase has demonstrated so far
