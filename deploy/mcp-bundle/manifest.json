@@ -1,0 +1,60 @@
+{
+  "manifest_version": "0.3",
+  "name": "mathcase-fractions",
+  "display_name": "MathCase Fractions",
+  "version": "1.0.0",
+  "description": "Check Egyptian-fraction identities and replay the exact result on the MathCase board.",
+  "author": {
+    "name": "Ryan (DarthCeltic)",
+    "url": "https://github.com/DarthCeltic"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DarthCeltic/MathCase"
+  },
+  "homepage": "https://darthceltic.github.io/mathcase/",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "python",
+    "entry_point": "mathcase/connect/fraction_server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${__dirname}",
+        "run",
+        "--no-project",
+        "--with-requirements",
+        "requirements-mcp.txt",
+        "python",
+        "-B",
+        "-m",
+        "mathcase.connect.fraction_server"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "mathcase_find_fraction_case",
+      "description": "Find the public unit-fractions case"
+    },
+    {
+      "name": "mathcase_get_fraction_evidence",
+      "description": "Read the claim, scope, and source links"
+    },
+    {
+      "name": "mathcase_check_fraction",
+      "description": "Check an identity and return an exact board receipt"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+"""Build the local MathCase MCP bundle and Registry metadata from HEAD."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import re
+import subprocess
+import tempfile
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY = "https://github.com/DarthCeltic/MathCase"
+BUNDLE = "mathcase-fractions.mcpb"
+REGISTRY_NAME = "io.github.darthceltic/mathcase-fractions"
+SOURCES = (
+    "CITATION.cff",
+    "LICENSE",
+    "NOTICE",
+    "SOURCE_NOTICE.md",
+    "mathcase/__init__.py",
+    "mathcase/connect/__init__.py",
+    "mathcase/connect/fraction_app.html",
+    "mathcase/connect/fraction_app.py",
+    "mathcase/connect/fraction_server.py",
+    "mathcase/connect/fractions.py",
+    "mathcase/connect/projection.py",
+    "requirements-mcp.txt",
+    "research/public-question-catalog-v1/catalog.json",
+)
+
+
+def git(*args: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(ROOT), *args])
+
+
+def json_bytes(value: dict) -> bytes:
+    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("utf-8")
+
+
+def build(output: Path) -> dict[str, str]:
+    if output.exists():
+        raise FileExistsError(f"Choose a new output directory: {output}")
+    revision = git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    manifest_bytes = git("show", f"{revision}:deploy/mcp-bundle/manifest.json")
+    manifest = json.loads(manifest_bytes)
+    version = manifest["version"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("The bundle version must use MAJOR.MINOR.PATCH")
+    tag = f"mathcase-fractions-v{version}"
+
+    buffer = io.BytesIO()
+    with ZipFile(buffer, "w", compression=ZIP_STORED) as archive:
+        files = {"manifest.json": manifest_bytes}
+        for name in SOURCES:
+            files[name] = git("show", f"{revision}:{name}")
+        if manifest["server"]["entry_point"] not in files:
+            raise ValueError("The bundle entry point is missing")
+        for name, data in sorted(files.items()):
+            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data)
+    bundle_data = buffer.getvalue()
+    bundle_hash = sha256(bundle_data).hexdigest()
+    server = {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": REGISTRY_NAME,
+        "title": manifest["display_name"],
+        "description": manifest["description"],
+        "version": version,
+        "repository": {"url": REPOSITORY, "source": "github"},
+        "websiteUrl": manifest["homepage"],
+        "packages": [
+            {
+                "registryType": "mcpb",
+                "identifier": f"{REPOSITORY}/releases/download/{tag}/{BUNDLE}",
+                "fileSha256": bundle_hash,
+                "transport": {"type": "stdio"},
+            }
+        ],
+    }
+    metadata = json_bytes(server)
+    checksums = f"{bundle_hash}  {BUNDLE}\n{sha256(metadata).hexdigest()}  server.json\n"
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".mathcase-mcp-", dir=output.parent) as temp:
+        staging = Path(temp) / "release"
+        staging.mkdir()
+        (staging / BUNDLE).write_bytes(bundle_data)
+        (staging / "server.json").write_bytes(metadata)
+        (staging / "SHA256SUMS").write_bytes(checksums.encode("ascii"))
+        staging.rename(output)
+    return {"revision": revision, "tag": tag, "bundle_sha256": bundle_hash, "output": str(output)}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new directory for the public artifacts")
+    args = parser.parse_args()
+    print(json.dumps(build(args.output.resolve()), indent=2))
+
+
+if __name__ == "__main__":
+    main()

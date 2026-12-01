@@ -27,6 +27,12 @@ checkout to compare all four live/raw asset pairs.
 
 For a negative control, replace `6575160` with `6575161`. The board will show that the two sides are unequal.
 
+## Download a local MCP bundle
+
+Use the [MathCase Fractions download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.0) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
+
+To serve MathCase over the network you administer, use the [Streamable HTTP container](../deploy/mcp-http/README.md). Clients connect to that host’s `/mcp` address. MathCase uses exact arithmetic locally in the MCP process, so the model and provider are choices made in the client.
+
 ## Connect your client
 
 Clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP dependency.
