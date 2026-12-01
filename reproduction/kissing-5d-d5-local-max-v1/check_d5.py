@@ -18,6 +18,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def source_digest() -> str:
+    """Hash canonical LF source bytes so Windows checkout EOLs do not drift."""
+    return hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def roots():
     out = []
     for i, j in combinations(range(5), 2):
@@ -74,7 +79,7 @@ def main():
         "local_extension": "NO_EXTRA_UNIT_VECTOR_CAN_BE_ADDED_TO_THIS_D5_CONFIGURATION",
         "certificate": certificate,
         "claim_boundary": "This is a local maximality proof for the D5 40-point configuration, not a global proof that tau(5)=40 or an upper bound of 42.",
-        "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "source_sha256": source_digest(),
     }
     (HERE / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS_D5_40_LOCAL_MAX", len(rs), len(pairs), max(pairs))

@@ -6,7 +6,7 @@
   "prime_mod_4": 1,
   "schema": "mathcase-hadamard-2396-legendre-gate-v1",
   "scope": "Arithmetic premise only; the source theorem's cyclotomic norm argument is not re-proved by this script, and unrestricted H_2396 existence remains open.",
-  "source_sha256": "004bcb2e6721b1c410c862dd98c13f38b2938dfcaab5889988c16e925107b559",
+  "source_sha256": "42b8dd14d831447fed45d04bc1f36d8749d367f28323bed63aa0580773e5be43",
   "status": "LEGENDRE_1197_EVEN_MULTIPLIER_ARITHMETIC_GATE_PASS",
   "tested_equation": "x^2+y^2=599",
   "tested_x_range": [

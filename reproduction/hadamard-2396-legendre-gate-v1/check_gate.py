@@ -11,6 +11,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def source_digest() -> str:
+    """Hash canonical LF source bytes so Windows checkout EOLs do not drift."""
+    return hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def is_prime(n: int) -> bool:
     if n < 2:
         return False
@@ -52,7 +57,7 @@ def main():
         "integer_solutions": sols,
         "tested_x_range": [-r - 1, r + 1],
         "scope": "Arithmetic premise only; the source theorem's cyclotomic norm argument is not re-proved by this script, and unrestricted H_2396 existence remains open.",
-        "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "source_sha256": source_digest(),
     }
     (HERE / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS_2396_LEGENDRE_ARITHMETIC_GATE", p, "mod4", p % 4, "solutions", len(sols))

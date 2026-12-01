@@ -301,7 +301,7 @@
     "value": 2
   },
   "schema": "mathcase-kissing-5d-d5-local-max-v1",
-  "source_sha256": "9ca02b9a1fff42b391bcb90ec385f5b35a6710c409295ab139855f00818b99de",
+  "source_sha256": "7977b8656de28dd53288a29b412133dab6f3f124f0354e5f2d26d16dd6315a81",
   "status": "D5_40_VERIFIED_LOCAL_MAXIMUM",
   "unordered_pair_checks": 780
 }
