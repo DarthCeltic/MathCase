@@ -22,13 +22,19 @@ the global conjecture `tau_5=40`.
 ## Replay
 
 ```text
-python -I -B check_antipodal.py --output antipodal-lp-receipt.json
+python -I -B check_antipodal.py
+python -I -B check_antipodal.py --output fresh-receipt.json
 python -I -B verify.py antipodal-lp-receipt.json
-python -I -B make_damage.py antipodal-lp-receipt.json damaged.json
-python -I -B verify.py damaged.json     # must exit 1
+python -I -B make_damage.py antipodal-lp-receipt.json fresh-damaged.json
+python -I -B verify.py fresh-damaged.json     # must exit 1
 python -I -B -O verify.py antipodal-lp-receipt.json
-python -I -B -O verify.py damaged.json  # must exit 1
+python -I -B -O verify.py fresh-damaged.json  # must exit 1
 ```
+
+Both producer commands are read-only unless a new `--output` path is passed.
+Fresh receipt and damage outputs use exclusive creation; existing files are
+never overwritten. The committed `antipodal-lp-receipt.json` and `damaged.json`
+remain stable replay inputs.
 
 All arithmetic is exact `Fraction` arithmetic and has no third-party
 dependency.  The existing D5 root local-maximality packet is the separate

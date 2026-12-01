@@ -16,7 +16,16 @@ def main() -> int:
     obj = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     obj["certificate"]["antipodal_bound_before_integrality"] = "41"
     obj["receipt_sha256"] = hashlib.sha256(check_antipodal.canonical_bytes(obj)).hexdigest()
-    Path(sys.argv[2]).write_bytes(check_antipodal.receipt_bytes(obj))
+    output = Path(sys.argv[2])
+    try:
+        with output.open("xb") as handle:
+            handle.write(check_antipodal.receipt_bytes(obj))
+    except FileExistsError:
+        print(f"REPLAY_FAILED: output exists: {output}")
+        return 2
+    except OSError as error:
+        print(f"REPLAY_FAILED: cannot write output: {error}")
+        return 2
     return 0
 
 

@@ -122,11 +122,25 @@ def build() -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output", type=Path, default=Path("antipodal-lp-receipt.json"))
+    ap.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="write a new receipt to this path; existing files are never overwritten",
+    )
     args = ap.parse_args()
     receipt = build()
     receipt["receipt_sha256"] = hashlib.sha256(canonical_bytes(receipt)).hexdigest()
-    args.output.write_bytes(receipt_bytes(receipt))
+    if args.output is not None:
+        try:
+            with args.output.open("xb") as handle:
+                handle.write(receipt_bytes(receipt))
+        except FileExistsError:
+            print(f"REPLAY_FAILED: output exists: {args.output}")
+            return 2
+        except OSError as error:
+            print(f"REPLAY_FAILED: cannot write output: {error}")
+            return 2
     print("PASS_ANTIPODAL_LP_REPLAY")
     print(json.dumps(receipt, sort_keys=True, indent=2))
     return 0

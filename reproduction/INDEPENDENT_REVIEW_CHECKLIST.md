@@ -189,9 +189,11 @@ own package directory in a clean checkout and keep the outputs separate.
   result-damaged.json` and require nonzero failure. The claim is only that no
   extra unit vector extends this fixed D5 configuration; it is not a global
   `tau(5)` upper bound.
-- **Antipodal 5D LP:** run `check_antipodal.py --output <new-receipt>.json`,
-  verify the new receipt in both Python modes, create a disposable damaged
-  receipt with `make_damage.py`, and require both damaged verifiers to fail.
+- **Antipodal 5D LP:** run `check_antipodal.py` and optionally
+  `check_antipodal.py --output <new-receipt>.json`, verify the committed or
+  new receipt in both Python modes, create a disposable damaged receipt with
+  `make_damage.py`, and require both damaged verifiers to fail. Both producer
+  outputs are exclusive and never overwrite the committed inputs.
   Check the exact `M <= 42` certificate and the equality obstruction
   `128/5`. This supports `M <= 40` only for the antipodal class and uses the
   stated Gegenbauer PSD fact; it does not prove the unrestricted kissing
