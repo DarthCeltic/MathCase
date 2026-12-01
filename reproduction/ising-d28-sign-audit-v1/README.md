@@ -8,13 +8,15 @@ proof of the combinatorial formulas.
 From this directory, run:
 
 ```text
-python -I -B check_sign.py --output receipt.json
-python -I -B -O check_sign.py --output optimized.json
+python -I -B check_sign.py
+python -I -B -O check_sign.py
 python -I -B check_sign.py --damage
 ```
 
-The first two commands exit 0 and produce byte-identical receipts. The damaged
-command exits 1. An existing `--output` path is refused rather than replaced.
+The first two commands exit 0 and print byte-identical receipts. The damaged
+command exits 1. To save a new receipt, pass a fresh path such as
+`--output NEW.json`; an existing `--output` path is refused rather than
+replaced.
 `SHA256SUMS` covers the source, receipts, and the captured negative controls;
 `existing-path.txt` records the overwrite refusal without embedding a local
 checkout path.
