@@ -1,0 +1,462 @@
+{
+  "boundary": {
+    "10": {
+      "both_uniform:16": 10,
+      "both_uniform:20": 640,
+      "both_uniform:22": 1120,
+      "both_uniform:24": 6120,
+      "both_uniform:26": 21760,
+      "both_uniform:28": 66640,
+      "both_uniform:30": 211520
+    },
+    "8": {
+      "both_uniform:16": 8,
+      "both_uniform:20": 512,
+      "both_uniform:22": 896,
+      "both_uniform:24": 4384,
+      "both_uniform:26": 14848,
+      "both_uniform:28": 42944,
+      "both_uniform:30": 124992,
+      "only_empty:30": 256,
+      "only_full:30": 256
+    }
+  },
+  "c8_exception": {
+    "both_uniform:30": 124992,
+    "only_empty:30": 256,
+    "only_full:30": 256
+  },
+  "cap": 30,
+  "composition_first_even_width": {
+    "26": 8,
+    "28": 8,
+    "30": 10
+  },
+  "damaged_control": "change one B30 formula coefficient or one C=10 boundary count and rerun; verifier must fail",
+  "rows": [
+    {
+      "circumference": 10,
+      "expanded_b26": 21760,
+      "expanded_b28": 66640,
+      "expanded_b30": 211521,
+      "formula_b26": 21760,
+      "formula_b28": 66640,
+      "formula_b30": 211520
+    },
+    {
+      "circumference": 12,
+      "expanded_b26": 29952,
+      "expanded_b28": 95904,
+      "expanded_b30": 323232,
+      "formula_b26": 29952,
+      "formula_b28": 95904,
+      "formula_b30": 323232
+    },
+    {
+      "circumference": 14,
+      "expanded_b26": 39424,
+      "expanded_b28": 130928,
+      "expanded_b30": 461664,
+      "formula_b26": 39424,
+      "formula_b28": 130928,
+      "formula_b30": 461664
+    },
+    {
+      "circumference": 16,
+      "expanded_b26": 50176,
+      "expanded_b28": 171904,
+      "expanded_b30": 628352,
+      "formula_b26": 50176,
+      "formula_b28": 171904,
+      "formula_b30": 628352
+    },
+    {
+      "circumference": 18,
+      "expanded_b26": 62208,
+      "expanded_b28": 219024,
+      "expanded_b30": 824832,
+      "formula_b26": 62208,
+      "formula_b28": 219024,
+      "formula_b30": 824832
+    },
+    {
+      "circumference": 20,
+      "expanded_b26": 75520,
+      "expanded_b28": 272480,
+      "expanded_b30": 1052640,
+      "formula_b26": 75520,
+      "formula_b28": 272480,
+      "formula_b30": 1052640
+    },
+    {
+      "circumference": 22,
+      "expanded_b26": 90112,
+      "expanded_b28": 332464,
+      "expanded_b30": 1313312,
+      "formula_b26": 90112,
+      "formula_b28": 332464,
+      "formula_b30": 1313312
+    },
+    {
+      "circumference": 24,
+      "expanded_b26": 105984,
+      "expanded_b28": 399168,
+      "expanded_b30": 1608384,
+      "formula_b26": 105984,
+      "formula_b28": 399168,
+      "formula_b30": 1608384
+    },
+    {
+      "circumference": 26,
+      "expanded_b26": 123136,
+      "expanded_b28": 472784,
+      "expanded_b30": 1939392,
+      "formula_b26": 123136,
+      "formula_b28": 472784,
+      "formula_b30": 1939392
+    },
+    {
+      "circumference": 28,
+      "expanded_b26": 141568,
+      "expanded_b28": 553504,
+      "expanded_b30": 2307872,
+      "formula_b26": 141568,
+      "formula_b28": 553504,
+      "formula_b30": 2307872
+    },
+    {
+      "circumference": 30,
+      "expanded_b26": 161280,
+      "expanded_b28": 641520,
+      "expanded_b30": 2715360,
+      "formula_b26": 161280,
+      "formula_b28": 641520,
+      "formula_b30": 2715360
+    },
+    {
+      "circumference": 32,
+      "expanded_b26": 182272,
+      "expanded_b28": 737024,
+      "expanded_b30": 3163392,
+      "formula_b26": 182272,
+      "formula_b28": 737024,
+      "formula_b30": 3163392
+    },
+    {
+      "circumference": 34,
+      "expanded_b26": 204544,
+      "expanded_b28": 840208,
+      "expanded_b30": 3653504,
+      "formula_b26": 204544,
+      "formula_b28": 840208,
+      "formula_b30": 3653504
+    },
+    {
+      "circumference": 36,
+      "expanded_b26": 228096,
+      "expanded_b28": 951264,
+      "expanded_b30": 4187232,
+      "formula_b26": 228096,
+      "formula_b28": 951264,
+      "formula_b30": 4187232
+    },
+    {
+      "circumference": 38,
+      "expanded_b26": 252928,
+      "expanded_b28": 1070384,
+      "expanded_b30": 4766112,
+      "formula_b26": 252928,
+      "formula_b28": 1070384,
+      "formula_b30": 4766112
+    },
+    {
+      "circumference": 40,
+      "expanded_b26": 279040,
+      "expanded_b28": 1197760,
+      "expanded_b30": 5391680,
+      "formula_b26": 279040,
+      "formula_b28": 1197760,
+      "formula_b30": 5391680
+    },
+    {
+      "circumference": 42,
+      "expanded_b26": 306432,
+      "expanded_b28": 1333584,
+      "expanded_b30": 6065472,
+      "formula_b26": 306432,
+      "formula_b28": 1333584,
+      "formula_b30": 6065472
+    },
+    {
+      "circumference": 44,
+      "expanded_b26": 335104,
+      "expanded_b28": 1478048,
+      "expanded_b30": 6789024,
+      "formula_b26": 335104,
+      "formula_b28": 1478048,
+      "formula_b30": 6789024
+    },
+    {
+      "circumference": 46,
+      "expanded_b26": 365056,
+      "expanded_b28": 1631344,
+      "expanded_b30": 7563872,
+      "formula_b26": 365056,
+      "formula_b28": 1631344,
+      "formula_b30": 7563872
+    },
+    {
+      "circumference": 48,
+      "expanded_b26": 396288,
+      "expanded_b28": 1793664,
+      "expanded_b30": 8391552,
+      "formula_b26": 396288,
+      "formula_b28": 1793664,
+      "formula_b30": 8391552
+    },
+    {
+      "circumference": 50,
+      "expanded_b26": 428800,
+      "expanded_b28": 1965200,
+      "expanded_b30": 9273600,
+      "formula_b26": 428800,
+      "formula_b28": 1965200,
+      "formula_b30": 9273600
+    },
+    {
+      "circumference": 52,
+      "expanded_b26": 462592,
+      "expanded_b28": 2146144,
+      "expanded_b30": 10211552,
+      "formula_b26": 462592,
+      "formula_b28": 2146144,
+      "formula_b30": 10211552
+    },
+    {
+      "circumference": 54,
+      "expanded_b26": 497664,
+      "expanded_b28": 2336688,
+      "expanded_b30": 11206944,
+      "formula_b26": 497664,
+      "formula_b28": 2336688,
+      "formula_b30": 11206944
+    },
+    {
+      "circumference": 56,
+      "expanded_b26": 534016,
+      "expanded_b28": 2537024,
+      "expanded_b30": 12261312,
+      "formula_b26": 534016,
+      "formula_b28": 2537024,
+      "formula_b30": 12261312
+    },
+    {
+      "circumference": 58,
+      "expanded_b26": 571648,
+      "expanded_b28": 2747344,
+      "expanded_b30": 13376192,
+      "formula_b26": 571648,
+      "formula_b28": 2747344,
+      "formula_b30": 13376192
+    },
+    {
+      "circumference": 60,
+      "expanded_b26": 610560,
+      "expanded_b28": 2967840,
+      "expanded_b30": 14553120,
+      "formula_b26": 610560,
+      "formula_b28": 2967840,
+      "formula_b30": 14553120
+    },
+    {
+      "circumference": 62,
+      "expanded_b26": 650752,
+      "expanded_b28": 3198704,
+      "expanded_b30": 15793632,
+      "formula_b26": 650752,
+      "formula_b28": 3198704,
+      "formula_b30": 15793632
+    },
+    {
+      "circumference": 64,
+      "expanded_b26": 692224,
+      "expanded_b28": 3440128,
+      "expanded_b30": 17099264,
+      "formula_b26": 692224,
+      "formula_b28": 3440128,
+      "formula_b30": 17099264
+    },
+    {
+      "circumference": 66,
+      "expanded_b26": 734976,
+      "expanded_b28": 3692304,
+      "expanded_b30": 18471552,
+      "formula_b26": 734976,
+      "formula_b28": 3692304,
+      "formula_b30": 18471552
+    },
+    {
+      "circumference": 68,
+      "expanded_b26": 779008,
+      "expanded_b28": 3955424,
+      "expanded_b30": 19912032,
+      "formula_b26": 779008,
+      "formula_b28": 3955424,
+      "formula_b30": 19912032
+    },
+    {
+      "circumference": 70,
+      "expanded_b26": 824320,
+      "expanded_b28": 4229680,
+      "expanded_b30": 21422240,
+      "formula_b26": 824320,
+      "formula_b28": 4229680,
+      "formula_b30": 21422240
+    },
+    {
+      "circumference": 72,
+      "expanded_b26": 870912,
+      "expanded_b28": 4515264,
+      "expanded_b30": 23003712,
+      "formula_b26": 870912,
+      "formula_b28": 4515264,
+      "formula_b30": 23003712
+    },
+    {
+      "circumference": 74,
+      "expanded_b26": 918784,
+      "expanded_b28": 4812368,
+      "expanded_b30": 24657984,
+      "formula_b26": 918784,
+      "formula_b28": 4812368,
+      "formula_b30": 24657984
+    },
+    {
+      "circumference": 76,
+      "expanded_b26": 967936,
+      "expanded_b28": 5121184,
+      "expanded_b30": 26386592,
+      "formula_b26": 967936,
+      "formula_b28": 5121184,
+      "formula_b30": 26386592
+    },
+    {
+      "circumference": 78,
+      "expanded_b26": 1018368,
+      "expanded_b28": 5441904,
+      "expanded_b30": 28191072,
+      "formula_b26": 1018368,
+      "formula_b28": 5441904,
+      "formula_b30": 28191072
+    },
+    {
+      "circumference": 80,
+      "expanded_b26": 1070080,
+      "expanded_b28": 5774720,
+      "expanded_b30": 30072960,
+      "formula_b26": 1070080,
+      "formula_b28": 5774720,
+      "formula_b30": 30072960
+    },
+    {
+      "circumference": 82,
+      "expanded_b26": 1123072,
+      "expanded_b28": 6119824,
+      "expanded_b30": 32033792,
+      "formula_b26": 1123072,
+      "formula_b28": 6119824,
+      "formula_b30": 32033792
+    },
+    {
+      "circumference": 84,
+      "expanded_b26": 1177344,
+      "expanded_b28": 6477408,
+      "expanded_b30": 34075104,
+      "formula_b26": 1177344,
+      "formula_b28": 6477408,
+      "formula_b30": 34075104
+    },
+    {
+      "circumference": 86,
+      "expanded_b26": 1232896,
+      "expanded_b28": 6847664,
+      "expanded_b30": 36198432,
+      "formula_b26": 1232896,
+      "formula_b28": 6847664,
+      "formula_b30": 36198432
+    },
+    {
+      "circumference": 88,
+      "expanded_b26": 1289728,
+      "expanded_b28": 7230784,
+      "expanded_b30": 38405312,
+      "formula_b26": 1289728,
+      "formula_b28": 7230784,
+      "formula_b30": 38405312
+    },
+    {
+      "circumference": 90,
+      "expanded_b26": 1347840,
+      "expanded_b28": 7626960,
+      "expanded_b30": 40697280,
+      "formula_b26": 1347840,
+      "formula_b28": 7626960,
+      "formula_b30": 40697280
+    },
+    {
+      "circumference": 92,
+      "expanded_b26": 1407232,
+      "expanded_b28": 8036384,
+      "expanded_b30": 43075872,
+      "formula_b26": 1407232,
+      "formula_b28": 8036384,
+      "formula_b30": 43075872
+    },
+    {
+      "circumference": 94,
+      "expanded_b26": 1467904,
+      "expanded_b28": 8459248,
+      "expanded_b30": 45542624,
+      "formula_b26": 1467904,
+      "formula_b28": 8459248,
+      "formula_b30": 45542624
+    },
+    {
+      "circumference": 96,
+      "expanded_b26": 1529856,
+      "expanded_b28": 8895744,
+      "expanded_b30": 48099072,
+      "formula_b26": 1529856,
+      "formula_b28": 8895744,
+      "formula_b30": 48099072
+    },
+    {
+      "circumference": 98,
+      "expanded_b26": 1593088,
+      "expanded_b28": 9346064,
+      "expanded_b30": 50746752,
+      "formula_b26": 1593088,
+      "formula_b28": 9346064,
+      "formula_b30": 50746752
+    },
+    {
+      "circumference": 100,
+      "expanded_b26": 1657600,
+      "expanded_b28": 9810400,
+      "expanded_b30": 53487200,
+      "formula_b26": 1657600,
+      "formula_b28": 9810400,
+      "formula_b30": 53487200
+    }
+  ],
+  "scope": "h=4, balanced labeled triangular torus; exact transfer at C=8,10; compressed templates and composition expansion for even C>=10",
+  "status": "PASS_CAP30_TWO_UNIFORM_CLOSURE_AND_B30",
+  "target_template_counts": {
+    "26": 6,
+    "28": 16,
+    "30": 23
+  },
+  "template_count": 56,
+  "template_weight": 28689,
+  "uniform_presence_bound": "all-mixed >=4C, exactly-one-uniform >=4*ceil(2C/3)+2; C>=12 is strict and C=10 is checked by exact transfer"
+}
