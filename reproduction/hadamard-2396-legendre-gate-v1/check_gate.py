@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import argparse
 from math import isqrt
 from pathlib import Path
 
@@ -27,7 +28,15 @@ def is_prime(n: int) -> bool:
     return True
 
 
-def main():
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="write a new receipt to this path; existing files are never overwritten",
+    )
+    args = parser.parse_args()
     p = 599
     if not is_prime(p):
         raise RuntimeError("599 is not prime")
@@ -59,9 +68,19 @@ def main():
         "scope": "Arithmetic premise only; the source theorem's cyclotomic norm argument is not re-proved by this script, and unrestricted H_2396 existence remains open.",
         "source_sha256": source_digest(),
     }
-    (HERE / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if args.output is not None:
+        try:
+            with args.output.open("xb") as handle:
+                handle.write((json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        except FileExistsError:
+            print(f"REPLAY_FAILED: output exists: {args.output}")
+            return 2
+        except OSError as error:
+            print(f"REPLAY_FAILED: cannot write output: {error}")
+            return 2
     print("PASS_2396_LEGENDRE_ARITHMETIC_GATE", p, "mod4", p % 4, "solutions", len(sols))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

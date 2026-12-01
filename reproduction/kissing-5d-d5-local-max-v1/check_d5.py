@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import argparse
 from itertools import combinations, product
 from pathlib import Path
 
@@ -38,7 +39,15 @@ def dot(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
-def main():
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="write a new receipt to this path; existing files are never overwritten",
+    )
+    args = parser.parse_args()
     rs = roots()
     if len(rs) != 40 or len({tuple(v) for v in rs}) != 40:
         raise RuntimeError("D5 root enumeration is not 40 distinct roots")
@@ -81,9 +90,19 @@ def main():
         "claim_boundary": "This is a local maximality proof for the D5 40-point configuration, not a global proof that tau(5)=40 or an upper bound of 42.",
         "source_sha256": source_digest(),
     }
-    (HERE / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if args.output is not None:
+        try:
+            with args.output.open("xb") as handle:
+                handle.write((json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        except FileExistsError:
+            print(f"REPLAY_FAILED: output exists: {args.output}")
+            return 2
+        except OSError as error:
+            print(f"REPLAY_FAILED: cannot write output: {error}")
+            return 2
     print("PASS_D5_40_LOCAL_MAX", len(rs), len(pairs), max(pairs))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

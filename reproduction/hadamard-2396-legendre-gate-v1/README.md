@@ -21,4 +21,8 @@ python -I -B verify.py
 python -I -B -O verify.py
 ```
 
+`check_gate.py` is read-only by default. Pass `--output <new-receipt>.json`
+only when you want a fresh receipt; it creates the path exclusively and never
+overwrites the committed `result.json`.
+
 Primary context: [Hadamard order 2396 partial proof](https://itsdavis.com/solved-conjectures/results/hadamard-2396/proof/), especially the length-1197 Legendre-pair hypotheses and even-multiplier argument. It explicitly labels unrestricted existence open and the arguments unrefereed. A recent order-4792 Goethals–Seidel construction is a distinct four-function route and does not settle 2396.

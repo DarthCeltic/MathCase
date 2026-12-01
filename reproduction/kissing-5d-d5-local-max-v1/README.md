@@ -37,6 +37,11 @@ python -I -B audit_independent.py result.json
 python -I -B -O audit_independent.py result.json
 ```
 
+`check_d5.py` is read-only by default. To emit a fresh receipt, pass a new
+path such as `--output fresh-receipt.json`; output creation is exclusive and
+an existing file is never overwritten. The committed `result.json` remains
+the stable replay input.
+
 Expected verifier output is `VERIFIED_D5_40_LOCAL_MAX 40 780`.
 The independent audit reports `AUDIT_PASS_D5_RECONSTRUCTION 40 780 1`;
 its damaged control exits 1 in both modes.
