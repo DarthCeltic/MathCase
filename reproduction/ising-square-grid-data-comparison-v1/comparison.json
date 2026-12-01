@@ -1,0 +1,48 @@
+{
+  "altered_reference_with_preserved_total": "REJECTED",
+  "archive_sha256": {
+    "4x4": "fc82efd4d89714b178e2fb6986383af459f622baf2e93ee3bc478d5cd5c46312",
+    "8x8": "8bdb3bbcf23448cc13039f45cf2ac60ea6410c1193394ed3b983d2dc2c339823"
+  },
+  "authors_data_page": "http://abel.math.umu.se/~klasm/Data/ising/",
+  "bivariate_paper": "https://doi.org/10.1016/j.dam.2009.02.021",
+  "comparison_4x4": {
+    "assignments_in_direct_enumeration": 65536,
+    "complete_energy_bins": 33,
+    "joint_direct_and_transfer": "MATCH",
+    "zero_field_marginal": "MATCH"
+  },
+  "comparison_8x8": {
+    "M_zero_log_concavity_margin": 67813376,
+    "bins_including_zeros": 13,
+    "energy_range": [
+      -128,
+      -104
+    ],
+    "selected_bins": [
+      {
+        "M_zero": 37504,
+        "all_magnetizations": 145408,
+        "cut_edges": 116,
+        "energy": -104
+      },
+      {
+        "M_zero": 2048,
+        "all_magnetizations": 17920,
+        "cut_edges": 118,
+        "energy": -108
+      },
+      {
+        "M_zero": 1920,
+        "all_magnetizations": 4672,
+        "cut_edges": 120,
+        "energy": -112
+      }
+    ],
+    "zero_field_log_concavity_margin": 358219776,
+    "zero_field_marginal": "MATCH"
+  },
+  "scope": "Finite coefficient comparison for 4x4 and the low-energy range of 8x8",
+  "status": "PASS_FINITE_ISING_SOURCE_COMPARISON",
+  "zero_field_paper": "https://doi.org/10.1103/PhysRevE.69.046104"
+}
