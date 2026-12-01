@@ -78,6 +78,11 @@ The [public homepage](https://darthceltic.github.io/mathcase/) offers both **Mak
 
 See the [research roadmap](docs/MATHCASE_RESEARCH_ROADMAP.md) for the current demonstrated scope, open limits, and next measurable milestones.
 
+For a cross-track overview, applications, primary-source map, and explicit
+non-claims, read the [public research atlas](docs/MATHCASE-RESEARCH-ATLAS-2026-12.md)
+and its [application matrix](docs/MATHCASE-APPLICATIONS-2026-12.md), plus the
+companion [methods paper and source](paper/mathcase-research-atlas-v1/README.md).
+
 ### What MathCase has demonstrated so far
 
 MathCase can state a precise mathematical question, test its checker against

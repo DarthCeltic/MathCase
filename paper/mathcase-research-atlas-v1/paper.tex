@@ -1,0 +1,304 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlength{\emergencystretch}{3em}
+\title{MathCase: A Public Evidence Atlas for AI-Assisted Mathematical Verification}
+\author{Ryan J. Gurganious (MathCase)}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+MathCase is a public workbench for turning a mathematical question into an
+inspectable claim, a pinned computation or proof, a failure control, and a
+replayable receipt.  This note reports a public snapshot rather than claiming
+one unified mathematical theorem.  At commit
+\href{https://github.com/DarthCeltic/MathCase/tree/6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c}{6a89dd5}
+the repository contains 77 reproduction packages spanning formal Lean checks,
+exact finite enumeration, independent transfer calculations, source replays,
+bounded searches, and model-neutral tool interfaces.  We describe an evidence
+taxonomy, give representative results in Ising enumeration, Collatz parity
+descent, graph induced-edge statistics, Egyptian fractions, geometry, topology,
+and spherical/design gates, and map each to practical uses.  The central
+contribution is provenance discipline: source bytes, inputs, outputs, theorem
+targets, environment facts, and deliberate negative controls are separated and
+hash-bound.  The note also records what is not established: no global Collatz
+or Erdős--Straus proof, no unrestricted five-dimensional kissing bound, no
+Hadamard order-2396 existence result, and no general thermodynamic-limit claim.
+The focused fixed-density Ising theorem is published separately as
+\href{https://aixiv.online/abs/2611.03408}{aiXiv:2611.03408}.
+\end{abstract}
+
+\section{Motivation and scope}
+
+AI-assisted mathematical work has a reproducibility problem with two distinct
+failure modes.  A computation may be correct but impossible for a reader to
+recreate, or a successful checker may be described in language broader than the
+proposition it actually proves.  MathCase treats these as separate engineering
+problems.  A public result must identify the exact input, source, theorem or
+algorithm, output, environment, and an altered-input or negative control when
+one is meaningful.  This follows the reproducible-computation and FAIR
+principles of \cite{sandve2013,wilkinson2016}, but applies them to mathematical
+claims and AI-assisted exploration.
+
+The note is an atlas, not a claim that every package contains new mathematics.
+The public catalog deliberately includes known theorems, finite controls,
+exploratory misses, and software demonstrations so a reader can distinguish
+those categories without relying on a score or a model's confidence.
+
+\section{Public snapshot and evidence model}
+
+The snapshot is the immutable Git tree at
+\href{https://github.com/DarthCeltic/MathCase/tree/6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c}{6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c}.
+The reproduction root contains 77 versioned directories.  They are grouped in
+the public roadmap into Collatz and parity arithmetic, finite graph and
+coloring problems, Egyptian fractions, geometry, topology, spherical and
+Hadamard gates, and statistical mechanics.  The count is a software inventory,
+not a count of theorem statements or independent results.
+
+We use six evidence classes:
+\begin{enumerate}
+  \item kernel or formal replay, with a pinned source, exact target, axiom
+        report, and receipt;
+  \item exact finite computation, by exhaustive enumeration or exact transfer;
+  \item independent recomputation, in a second implementation or arithmetic
+        route;
+  \item source or archival replay of a published criterion or table;
+  \item bounded search, whose outcome is explicitly `UNKNOWN' or
+        `NO\_WITNESS' outside the searched class; and
+  \item product and protocol checks, such as a board, CLI, notebook, or MCP
+        round trip.
+\end{enumerate}
+
+Receipts bind bytes rather than meaning.  A matching hash shows which files
+were checked; it does not by itself show that an English summary faithfully
+states a Lean proposition, that a finite cap is an asymptotic theorem, or that
+an antecedent result is novel.  Public package READMEs retain failed setup
+runs and scope warnings instead of rewriting them as successes.
+
+\section{Representative mathematical cases}
+
+\subsection{Fixed-density Ising counts}
+
+The companion paper \cite{mathcaseising} proves an all-positive failure of a
+fixed-cardinality boundary-count log-concavity pattern on every even square
+torus with both periods at least six.  It works with the boundary histogram
+\(A_k(b)\) at fixed number of marked sites and proves explicit inequalities near
+the checkerboard boundary.  This is a finite-lattice combinatorial theorem;
+it is not a thermodynamic-limit statement.  The public transfer packages count
+joint energy and magnetization tables on small square and triangular tori and
+compare independent implementations.  Their correct prior-art context is the
+fixed-magnetization density-of-states literature of Hwang et al.
+\cite{hwang2007,hwang2008}, the square-lattice expansion of Meissner et al.
+\cite{meissner2023}, and discrete-torus isoperimetry \cite{carlson2002}.
+
+The practical use is concrete: these tables are regression fixtures for
+transfer-matrix code and finite-size statistical-mechanics studies.  A claimed
+log-concavity theorem can be tested against an exact, adversarial slice before
+one spends effort on an infinite-volume argument.
+
+\subsection{Collatz parity and first descent}
+
+The public Lean cases state conditional first-drop results.  For example, the
+23/14 package proves that a start \(n\ge 3\) whose first 23 accelerated inputs
+contain at most 14 odd inputs is below its start by ordinary step at most 37;
+the exact residue count is 7,507,638 of \(2^{23}\).  The 13/22 case is a
+separate theorem covering 3,593,934 of \(2^{22}\) residue classes.  The M20
+package proves the same affine inequality for 2,652 listed progressions.
+
+These are useful proof-assistant and compiler-replay benchmarks: the statement,
+source, axiom set, and residue census can be inspected independently.  They do
+not prove convergence of every Collatz orbit.  Terras's stopping-time framework
+and Tao's almost-all result provide the surrounding mathematical context
+\cite{terras1976,tao2019}; MathCase's finite counts are not a replacement for
+those theorems.
+
+\subsection{Graphs, short cycles, and induced-edge statistics}
+
+For a regular triangle-free graph, the public four-cycle package derives the
+four-mark boundary coefficients from degree and square counts, checks the
+general-degree inequalities, and supplies a 64-vertex connected cubic witness
+whose every fixed-cardinality row is log-concave.  A separate 1,268-vertex
+degree-4 construction sits just below the sufficient square-count threshold.
+The package also includes a \(k=24\) finite correction and explicit altered
+histogram rejection.
+
+The local counting mechanism is close to the forest-embedding invariance of
+Kirkpatrick and Corneil \cite{kirkpatrick1981}; the random-regular context is
+related to short-cycle laws of McKay, Wormald, and Wysocka
+\cite{mckay2004}.  MathCase does not claim a new graph-polynomial identity in
+the general case.  The practical use is as a motif and graph-generator test:
+fixed-cardinality induced-edge histograms expose short-cycle structure that
+degree sequences alone miss.
+
+\subsection{Number theory, geometry, topology, and design gates}
+
+The Egyptian-fraction packages replay a published Dahan criterion on finite
+sets of primes, including a million-row exact audit and an independently
+checked public release asset.  The result is finite evidence, not a proof of
+the Erd\H{o}s--Straus conjecture.  The midpoint packages give a normalized
+worked example and a general coordinate Lean theorem; the homology packages
+compare exact rank and Smith-normal-form calculations on named meshes and cell
+models.  The D5 and antipodal 5D packages check a fixed configuration and a
+restricted LP gate, while the Hadamard package checks a cited multiplier
+obstruction.  None settles the unrestricted 5D kissing number or the existence
+of a Hadamard matrix of order 2396.
+
+The common application is certificate engineering: a researcher can rerun a
+small exact gate, inspect a deliberate failure, and decide whether a larger
+construction is worth pursuing without mistaking a restricted obstruction for
+a global theorem.  The public \href{https://github.com/DarthCeltic/MathCase/blob/6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c/reproduction/CASE_CATALOG.md}{case catalog}
+gives the exact scope of each package.
+
+\section{Real-world applications}
+
+The atlas supports five practical workflows.
+
+\begin{description}
+  \item[Scientific simulation.] Exact Ising tables serve as finite-size
+        regression fixtures and as adversarial examples for statistical claims.
+  \item[Formal-methods engineering.] Lean replays, axiom reports, and
+        source-bound receipts make compiler, dependency, and statement changes
+        visible.  A fresh public clone can distinguish a theorem replay from a
+        warm-cache or owner-local check.
+  \item[Graph analytics.] Induced-edge and short-cycle histograms diagnose
+        graph generators, motif counters, and regular-network sampling.
+  \item[Open computational research.] Hash-bound inputs and negative controls
+        implement a practical version of reproducible and FAIR stewardship,
+        including explicit exclusion of uncleared data.
+  \item[Human--agent interfaces.] The local and registry MCP tools expose only
+        bounded, public checks.  The official protocol defines tool and resource
+        boundaries; MathCase adds receipts and board links rather than letting a
+        model's prose substitute for evidence \cite{mcp2025}.
+\end{description}
+
+These are application pathways, not claims that MathCase has been deployed in
+a laboratory, classroom, or production network.  A deployment claim would
+require a named user, independent run, and operational measurements.
+
+\section{Literature and attribution}
+
+The atlas intentionally credits established methods.  Reproducible-computation
+practice follows Sandve et al. and the FAIR principles.  The Ising comparison
+uses the exact joint-density-of-states papers and discrete-torus isoperimetry;
+the graph comparison uses forest embeddings and short-cycle statistics; the
+Collatz context uses Terras and Tao; the Schur benchmark is Heule, Kullmann,
+and Marek \cite{heule2018}.  The public package READMEs contain the more local
+source comparisons, page references, and negative results.
+
+The focused Ising result is already on aiXiv.  aiXiv's publication guide
+requires a normal paper, a public repository, explicit AI-use disclosure,
+source and license information, and a reproducible command \cite{aixivguide}.
+This companion note follows that format.  It does not attach private
+coordination, credentials, or uncleared raw sessions to the public repository.
+Recent audits of formal-mathematics benchmarks make the same distinction from
+another direction: a kernel-accepted proof can still be paired with a faulty
+informal statement, missing hypothesis, or evaluation harness
+\cite{ammanamanchi2026}.  MathCase therefore treats theorem-target review and
+negative controls as first-class evidence rather than inferring semantic
+correctness from compilation alone.
+
+\section{Limits and review queue}
+
+The following boundaries are part of the result, not footnotes:
+\begin{itemize}
+  \item no package proves global Collatz convergence or the full
+        Erd\H{o}s--Straus conjecture;
+  \item no bounded Weak-Schur or C7 search is an impossibility theorem;
+  \item no D5 local-maximality or antipodal LP gate is \(\tau_5=40\), and no
+        Hadamard gate proves \(H_{2396}\) exists;
+  \item finite Ising histograms do not imply a thermodynamic-limit law; and
+  \item most mathematical packages still need independent human proof and
+        priority review.
+\end{itemize}
+
+The next useful evidence is therefore not another undifferentiated sweep.  It
+is an outside replay of one pinned package, a specialist check of one proof
+lemma, or a genuinely new theorem that changes a stated boundary.  The public
+repository's collaboration issue and independent-review checklist provide the
+route for such reports.
+
+\section{Reproduction}
+
+From a fresh clone of the pinned commit, the public catalog can be listed with
+\texttt{python scripts/run\_public\_case.py list}.  Representative commands
+are:
+{\scriptsize
+\begin{verbatim}
+python -B scripts/run_public_case.py ising-fixed-density-python
+python -B scripts/run_public_case.py geometry-midpoint-general
+python -B scripts/run_public_case.py dahan-theorem39-1000000
+\end{verbatim}
+}
+The third command is a finite million-row audit; its README gives the
+hash-bound compact route and the public compressed release asset.  Every
+command writes a fresh receipt and stops on a failed control.  The exact
+four-cycle and all-slices replays are documented in
+\texttt{reproduction/ising-first-cycle-cubic-archive-v1/}.
+
+\section{Conclusion}
+
+MathCase's durable contribution is a public boundary between a mathematical
+claim and the evidence that actually supports it.  The repository contains
+useful finite theorems, exact tables, source replays, and open searches; the
+atlas makes their practical uses and their non-claims legible.  The focused
+fixed-density Ising theorem is already a citable result.  The companion atlas
+is a reproducibility and application note, and its open review queue is part of
+its scientific content.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+\bibitem{sandve2013} G. K. Sandve, A. Nekrutenko, J. Taylor, and E. Hovig,
+  ``Ten Simple Rules for Reproducible Computational Research,'' PLoS Comput.
+  Biol. 9 (2013), e1003285. DOI: \href{https://doi.org/10.1371/journal.pcbi.1003285}{10.1371/journal.pcbi.1003285}.
+\bibitem{wilkinson2016} M. D. Wilkinson et al., ``The FAIR Guiding Principles
+  for scientific data management and stewardship,'' Sci. Data 3 (2016),
+  160018. DOI: \href{https://doi.org/10.1038/sdata.2016.18}{10.1038/sdata.2016.18}.
+\bibitem{hwang2007} C.-O. Hwang, S.-Y. Kim, D. Kang, and J. M. Kim,
+  ``Ising antiferromagnets in a nonzero uniform magnetic field,'' JSTAT
+  (2007), L05001. DOI: \href{https://doi.org/10.1088/1742-5468/2007/05/L05001}{10.1088/1742-5468/2007/05/L05001}.
+\bibitem{hwang2008} C.-O. Hwang, J. M. Kim, D. Kang, and S.-Y. Kim,
+  ``Thermodynamic Properties of the Triangular-Lattice Ising Antiferromagnet
+  in a Uniform Magnetic Field,'' JKPS 52 (2008), S203--S208.
+  \href{https://clabs.gist.ac.kr/~chwang/Papers/JKPS_CHwang2008.pdf}{public PDF}.
+\bibitem{meissner2023} K. A. Meissner et al., ``Ising Model with a Magnetic
+  Field,'' J. Stat. Phys. 190 (2023), 152. DOI:
+  \href{https://doi.org/10.1007/s10955-023-03161-z}{10.1007/s10955-023-03161-z}.
+\bibitem{carlson2002} T. A. Carlson, ``The edge-isoperimetric problem for
+  discrete tori,'' Discrete Math. 254 (2002), 33--49. DOI:
+  \href{https://doi.org/10.1016/S0012-365X(01)00432-0}{10.1016/S0012-365X(01)00432-0}.
+\bibitem{kirkpatrick1981} D. G. Kirkpatrick and D. G. Corneil, ``Forest
+  embeddings in regular graphs of large girth,'' JCTB 30 (1981), 45--60.
+  DOI: \href{https://doi.org/10.1016/0095-8956(81)90090-3}{10.1016/0095-8956(81)90090-3}.
+\bibitem{mckay2004} B. D. McKay, N. C. Wormald, and B. Wysocka, ``Short
+  cycles in random regular graphs,'' Electron. J. Combin. 11 (2004), R66.
+  \href{https://users.monash.edu.au/~nwormald/papers/girth.pdf}{public PDF}.
+\bibitem{terras1976} R. Terras, ``A stopping time problem on the positive
+  integers,'' Acta Arith. 30 (1976).
+  \href{https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/all/30/3/101028/a-stopping-time-problem-on-the-positive-integers}{journal page}.
+\bibitem{tao2019} T. Tao, ``Almost all orbits of the Collatz map attain
+  almost bounded values,'' 2019.
+  \href{https://terrytao.wordpress.com/2019/09/10/almost-all-collatz-orbits-attain-almost-bounded-values/}{public note}.
+\bibitem{heule2018} M. J. H. Heule, O. Kullmann, and V. W. Marek, ``Solving
+  and Verifying the Schur Number Five,'' AAAI 32 (2018), 6598--6606.
+  \href{https://arxiv.org/abs/1711.08076}{arXiv:1711.08076}.
+\bibitem{mcp2025} Model Context Protocol authors, ``Model Context Protocol
+  specification: server tools,'' 2025.
+  \href{https://modelcontextprotocol.io/specification/2025-06-18/server/tools}{specification}.
+\bibitem{aixivguide} aiXiv, ``Publication guide,'' 2026.
+  \href{https://aixiv.online/guide}{aixiv.online/guide}.
+\bibitem{ammanamanchi2026} P. S. Ammanamanchi, S. Bhat, and S. Biderman,
+  ``Faults in Our Formal Benchmarking: Dataset Defects and Evaluation Failures
+  in Lean Theorem Proving,'' Proc. ICML 306 (2026), 2431--2462.
+  \href{https://proceedings.mlr.press/v306/ammanamanchi26a.html}{PMLR page}.
+\bibitem{mathcase} R. J. Gurganious, ``MathCase public repository,
+  snapshot 6a89dd5,'' 2026.
+  \href{https://github.com/DarthCeltic/MathCase/tree/6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c}{GitHub}.
+\bibitem{mathcaseising} R. J. Gurganious, ``Failure of boundary-count
+  log-concavity at fixed density on discrete tori,'' aiXiv:2611.03408, 2026.
+  \href{https://aixiv.online/abs/2611.03408}{aiXiv record}.
+\end{thebibliography}
+
+\end{document}
