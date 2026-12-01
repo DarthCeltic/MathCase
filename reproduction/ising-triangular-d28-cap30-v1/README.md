@@ -22,6 +22,11 @@ checks the finite rows `C=46..66`, including the exact negative `C=66` row:
 
 [`ising-d28-transition-v1`](../ising-d28-transition-v1/README.md)
 
+The [independent algebra-only sign audit](../ising-d28-sign-audit-v1/README.md)
+expands these three released formulas without importing the CAP30 producer. It
+checks every even `C=10..64` directly and proves the polynomial tail from
+`C=66`; it does not re-enumerate boards or establish the formulas.
+
 ## Reproduce
 
 Run from this directory with Python 3.10+ and no network or credentials:
