@@ -11,7 +11,7 @@ from mathcase.connect import fractions, projection
 from mathcase.connect.fraction_app import build_fraction_app
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,

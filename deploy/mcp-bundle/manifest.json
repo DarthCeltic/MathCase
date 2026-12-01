@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "mathcase-fractions",
   "display_name": "MathCase Fractions",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Check Egyptian-fraction identities and replay the exact result on the MathCase board.",
   "author": {
     "name": "Ryan (DarthCeltic)",

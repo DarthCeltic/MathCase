@@ -29,4 +29,4 @@ Before sharing the URL, run the three-tool sequence above from another network a
 
 ## MCP Registry
 
-The intended GitHub-owned Registry name is `io.github.darthceltic/mathcase-fractions`, with source repository `https://github.com/DarthCeltic/MathCase` and server version `1.0.0`. Once the public HTTPS endpoint passes the check above, use the official server schema and a `remotes` entry with type `streamable-http` and that verified URL. An installed `mcp-publisher validate` can check `server.json` before owner publication. [Official remote server metadata guide](https://modelcontextprotocol.io/registry/remote-servers)
+The GitHub-owned Registry name is `io.github.DarthCeltic/mathcase-fractions`. MathCase also ships a [local MCP bundle](../mcp-bundle/README.md) under that name. Once the public HTTPS endpoint passes the check above, use the official server schema and a `remotes` entry with type `streamable-http` and that verified URL. An installed `mcp-publisher validate` can check `server.json` before owner publication. [Official remote server metadata guide](https://modelcontextprotocol.io/registry/remote-servers)

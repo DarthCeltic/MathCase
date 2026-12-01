@@ -15,7 +15,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = "https://github.com/DarthCeltic/MathCase"
 BUNDLE = "mathcase-fractions.mcpb"
-REGISTRY_NAME = "io.github.darthceltic/mathcase-fractions"
+REGISTRY_NAME = "io.github.DarthCeltic/mathcase-fractions"
 SOURCES = (
     "CITATION.cff",
     "LICENSE",

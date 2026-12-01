@@ -65,9 +65,16 @@ jobs:
       - name: Build the self-hosted image and check a receipt
         run: |
           docker build -f deploy/mcp-http/Dockerfile -t mathcase-fractions-smoke .
-          container="$(docker run --rm -d -p 127.0.0.1:17860:7860 mathcase-fractions-smoke)"
-          trap 'docker stop "$container" >/dev/null' EXIT
-          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused \
+          container="$(docker run -d -p 127.0.0.1:17860:7860 mathcase-fractions-smoke)"
+          cleanup() {
+            if [ "$?" -ne 0 ]; then
+              docker logs "$container" >&2 || true
+            fi
+            docker rm -f "$container" >/dev/null || true
+          }
+          trap cleanup EXIT
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors \
+            --max-time 3 --retry-max-time 30 \
             http://127.0.0.1:17860/healthz
           python3 -B - <<'PY'
           import json
