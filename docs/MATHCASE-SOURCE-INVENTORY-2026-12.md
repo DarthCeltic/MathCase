@@ -49,6 +49,20 @@ replays; it does not copy third-party tables or code unless the terms permit it.
 | [Model Context Protocol server-tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) | Normative tool discovery/call boundary for model-connected tools | MathCase's bounded fraction and midpoint tools, schemas, receipts, and failure modes | Official specification link |
 | [aiXiv publication guide](https://aixiv.online/guide) | Paper, public repository, disclosure, license, and replay requirements | Current MathCase paper/repository publication route | Official guide link |
 
+## Adjacent AI-mathematics and adversarial-review work
+
+These are methodological neighbors, not claims about MathCase's mathematical
+results.  They reinforce the need to distinguish formal acceptance from a
+faithful statement and to report human review honestly.
+
+| Source | Relevant lesson | MathCase use |
+|---|---|---|
+| [FormalProofBench (Ravi et al., 2026)](https://arxiv.org/abs/2603.26996) | Formal proof generation should be measured with explicit tool-use, failure, cost, and latency records | Supports the atlas evidence classes and replay metadata |
+| [QED open-source proof system (An et al., 2026)](https://arxiv.org/abs/2604.24021) | Research-level AI proving has failure modes including citation hallucination, problem modification, and single-model bottlenecks | Motivates source-first review and independent controls |
+| [Towards Autonomous Mathematics Research (Feng et al., 2026)](https://arxiv.org/abs/2602.10177) | Discovery pipelines need a generator/verifier/reviser split and explicit novelty levels | Closest process comparison; MathCase is narrower and evidence-first |
+| [Measuring Progress in Reasoning Toward Mathematical Discovery (Wang et al., 2026)](https://arxiv.org/abs/2603.15617) | Automatically verifiable open-problem benchmarks make candidate answers cheap to check | Supports the public-collaborator and outside-replay workflow |
+| [Adversarial Theorem Development (Atri, 2026)](https://zenodo.org/records/21906799) | Structured attacks can find statement and proof weaknesses before publication | Matches MathCase's altered-input and specialist-review queue |
+
 ## Practical conclusion
 
 The literature supports several real uses for MathCase artifacts: exact finite
