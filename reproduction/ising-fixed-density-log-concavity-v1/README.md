@@ -1,6 +1,6 @@
 # Failure of boundary-count log-concavity at fixed density on discrete tori
 
-**Ryan (DarthCeltic) · MathCase · version 1 · 29 November 2026**
+**Ryan (DarthCeltic) · MathCase replay package v1 · 29 November 2026**
 
 Mark half the squares on an even wrapped rectangle. Count how many arrangements
 have each possible boundary length. On every such rectangle with both sides
@@ -13,7 +13,12 @@ The paper derives all three counts when both sides are at least eight.
 A stripe argument gives a boundary gap at any fixed rational marked fraction
 along a suitable family of growing rectangles.
 
-[aiXiv preprint 2611.03408](https://aixiv.online/abs/2611.03408) · [Version 1 PDF](https://aixiv.online/pdf/2611.03408v1) · [Local PDF](paper.pdf) · [LaTeX source](paper.tex) · [Version citation](CITATION.cff)
+[aiXiv record 2611.03408](https://aixiv.online/abs/2611.03408) · [Current v2 PDF](https://aixiv.online/pdf/2611.03408v2) · [Archived v1 PDF](https://aixiv.online/pdf/2611.03408v1) · [Local v1 PDF](paper.pdf) · [LaTeX source](paper.tex) · [Version citation](CITATION.cff)
+
+This repository directory preserves the v1 proof/replay bytes. The aiXiv
+article has since been revised to v2; the revision adds source comparison and
+the linked finite triangular example without changing the square-lattice
+theorem stated above. Use `metadata.json` for both immutable source hashes.
 
 ## Reproduce
 

@@ -43,7 +43,13 @@
     "url": "https://aixiv.online/abs/2611.03408",
     "version_1_pdf": "https://aixiv.online/pdf/2611.03408v1",
     "version_1_utc": "2026-11-29T22:08:09.000Z",
-    "version_1_latex_sha256": "3c466697910ae3bcd9a2dfe1227802586833cd29068123c4d0f9725352ec32be"
+    "version_1_latex_sha256": "3c466697910ae3bcd9a2dfe1227802586833cd29068123c4d0f9725352ec32be",
+    "current_version": 2,
+    "version_2_pdf": "https://aixiv.online/pdf/2611.03408v2",
+    "version_2_utc": "2026-11-30T04:09:19.000Z",
+    "version_2_latex_sha256": "7feb2d64fdf74a7f5cd7d2bd5f67c1a960070ade0f3051e3b956fa9831f3854d",
+    "version_2_mathcase_commit": "8506e16998c6a6574950c0c43818133426d93a64",
+    "version_2_note": "The v2 source adds Hwang et al. (2007) context, clarifies the square examples, and links a finite 4x5 triangular computation; the square theorem statements are retained."
   },
   "external_python_replay": {
     "report": "https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216",
