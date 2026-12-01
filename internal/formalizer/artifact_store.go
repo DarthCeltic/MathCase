@@ -365,7 +365,7 @@ func (a DurableArtifact) validateProviderRouteAuthorization(result Result) error
 	binding := ProviderRouteBinding{
 		ProviderID: result.ProviderID, AccountProfile: receipt.AccountProfile,
 		ProtocolID: result.ProviderProtocolID,
-		Endpoint: result.ProviderEndpoint, ModelID: result.RunReceipt.Model,
+		Endpoint:   result.ProviderEndpoint, ModelID: result.RunReceipt.Model,
 		CallCeilingMicros: receipt.CallCeilingMicros, MaxOutputTokens: receipt.MaxOutputTokens,
 		Price: budget.Price{Known: true, InputPerMillionMicros: receipt.InputPriceMicrosPerMillionTokens,
 			OutputPerMillionMicros: receipt.OutputPriceMicrosPerMillionTokens},

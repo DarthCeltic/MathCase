@@ -163,7 +163,7 @@ func validateProviderRouteTarget(record ProviderRouteAuthorizationRecord, reques
 func (a ProviderRouteAuthorization) Receipt(binding ProviderRouteBinding) ProviderRouteAuthorizationReceipt {
 	return ProviderRouteAuthorizationReceipt{
 		AuthorizationID: a.Record.AuthorizationID, Path: a.Path, SHA256: a.SHA256,
-		AccountProfile: binding.AccountProfile,
+		AccountProfile:    binding.AccountProfile,
 		CallCeilingMicros: binding.CallCeilingMicros, MaxOutputTokens: binding.MaxOutputTokens,
 		InputPriceMicrosPerMillionTokens:  binding.Price.InputPerMillionMicros,
 		OutputPriceMicrosPerMillionTokens: binding.Price.OutputPerMillionMicros,
