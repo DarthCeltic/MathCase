@@ -18,6 +18,12 @@ Pick a check you can repeat from public files. A failed run is worth reporting t
 
 The [fixed-density Ising package](ising-fixed-density-log-concavity-v1/README.md) shows both receipts and the written proof. [TheoremOS reported a successful outside replay of the Python checks](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). Its suggestion for a separate Lean receipt is part of the [release guidance](../CONTRIBUTING.md#evidence-for-a-lean-backed-release).
 
+### Geometry and construction gates
+
+- [D5 5D kissing audit](kissing-5d-d5-local-max-v1/README.md) reconstructs all 40 roots, checks all 780 pairs, and proves that no single extra unit vector extends that fixed configuration. The unrestricted 5D kissing number remains open.
+- [Antipodal 5D LP certificate](kissing-5d-antipodal-lp-v1/README.md) replays the exact rational bound `M <= 40` for antipodal kissing configurations, including the `M=42` integrality obstruction. It is a restricted-class result, not the global bound.
+- [Hadamard order-2396 arithmetic gate](hadamard-2396-legendre-gate-v1/README.md) checks the `x^2+y^2=599` obstruction under the cited length-1197 Legendre-pair and involution hypotheses. It does not settle unrestricted existence of `H_2396`.
+
 To [report a replay](https://github.com/DarthCeltic/MathCase/issues/new?title=Independent%20replay), give the case, commit from `git rev-parse HEAD`, OS, tool versions, command and outcome. For a failure, the first failing stage and its diagnostic are especially helpful. Small summaries or public log links are sufficient. A comparison of the two outputs, or a discrepancy you can reproduce, gives readers something concrete to follow.
 
 Mathematicians can also [review a statement](https://github.com/DarthCeltic/MathCase/issues/new?template=mathematical-review.yml). Identify the declaration and the plain-language sentence you compared. Say whether the hypotheses, conclusion, step convention and literature attribution agree. A literature reference, a counterexample or a suggested correction is welcome. A mathematical review can be recorded independently of a software run.

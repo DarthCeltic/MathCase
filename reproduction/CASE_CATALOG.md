@@ -2,6 +2,9 @@
 
 The [right-triangle midpoint identity](coordinate-right-triangle-midpoint-v1/README.md) gives a worked geometry example and a bounded Lean replay path. The website's [case index](https://darthceltic.github.io/mathcase/cases.html) groups demonstrations by what a visitor can actually do: inspect saved evidence, run exact arithmetic, or replay a local Lean check. Opening the saved reader does not start a new proof or model call. The featured Lean result is the bounded 23/14 first-drop theorem below; source audits and exploratory runs are listed separately as diagnostics.
 
+The geometry/construction gates below are reproducible restricted results. They
+are not substitutes for the open unrestricted kissing or Hadamard questions.
+
 ## Find the exact claim
 
 | Question | Checked statement | Evidence |
@@ -9,6 +12,9 @@ The [right-triangle midpoint identity](coordinate-right-triangle-midpoint-v1/REA
 | Why is the midpoint of a right triangle's longest side equally far from all three corners? | [`midpoint_perpendicular_equidistant`](coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean) states the coordinate claim for perpendicular sides. | [Lean replay and integer controls](coordinate-right-triangle-midpoint-general-v1/README.md) |
 | For which starting conditions can we guarantee an early drop in Collatz? | [`at_most_fourteen_of_twenty_three_descend`](collatz-parity-envelopes-2026-11-v1/AtMostFourteen23.lean) gives a drop under the stated 23-step parity condition. | [Bounded Lean theorem and its scope](collatz-parity-envelopes-2026-11-v1/README.md) |
 | Can the numbers 1 through 208 be split into five groups so no two different numbers in a group add to a third in that group? | [Exact finite question and input rules](../research/frontier-2026-11/weak-schur-5/WEAK_SCHUR.md) | [Try the reusable candidate checker](weak-schur-5-candidate-checker-v1/README.md) on any proposed assignment; [direct checks and bounded searches](../research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29/README.md) remain open. |
+| Can the standard 40-point D5 kissing configuration be extended by one vector? | The 40 integer roots have normalized pairwise inner products at most 1/2, and the exact sorted-coordinate inequality rules out one extra unit vector. | [D5 reconstruction and local-maximality replay](kissing-5d-d5-local-max-v1/README.md); this is not a global `tau_5` upper bound. |
+| What is known for antipodal 5D kissing configurations? | The exact Boyvalenkov/Anstreicher LP certificate gives `M <= 42`, and equality forces the impossible count `128/5`, hence `M <= 40` in the antipodal class. | [Rational certificate replay](kissing-5d-antipodal-lp-v1/README.md); the standard Gegenbauer PSD fact is stated as the equality input. |
+| What does the cited order-2396 Legendre-pair route rule out? | Under its length-1197 abelian-group, normalized-row, and involution hypotheses, it reaches `x^2+y^2=599`, which has no integer solution. | [Arithmetic gate replay](hadamard-2396-legendre-gate-v1/README.md); unrestricted `H_2396` existence remains open. |
 
 ## One-command local launcher
 

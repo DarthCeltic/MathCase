@@ -1,0 +1,16 @@
+{
+  "factorization": "2396=4*599; 1197=9*7*19",
+  "integer_solutions": [],
+  "order": 2396,
+  "prime": 599,
+  "prime_mod_4": 3,
+  "schema": "mathcase-hadamard-2396-legendre-gate-v1",
+  "scope": "Arithmetic premise only; the source theorem's cyclotomic norm argument is not re-proved by this script, and unrestricted H_2396 existence remains open.",
+  "source_sha256": "ff9f6c30626e886ce53d3626299dd8c3614967d550fa87453fb6efbfff284e3a",
+  "status": "LEGENDRE_1197_EVEN_MULTIPLIER_ARITHMETIC_GATE_PASS",
+  "tested_equation": "x^2+y^2=599",
+  "tested_x_range": [
+    -25,
+    25
+  ]
+}
