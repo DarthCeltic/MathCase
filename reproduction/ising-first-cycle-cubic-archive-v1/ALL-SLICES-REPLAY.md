@@ -14,3 +14,5 @@ python -I -B check_all_slices.py --independent
 
 The saved full receipt is `all-slices-receipt.json`. A changed receipt passed with `--expect` is rejected before acceptance; the all-slices result is a finite reproduction, not a classification of all cubic graphs.
 
+To bind the saved receipt exactly, run `python -I -B check_all_slices.py --expect all-slices-receipt.json`.
+
