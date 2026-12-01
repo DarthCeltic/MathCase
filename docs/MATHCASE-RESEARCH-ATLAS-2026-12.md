@@ -144,7 +144,8 @@ asset.  For a compact review, use the [independent-review checklist](../reproduc
 ## Publication status
 
 The fixed-density Ising result is already published as aiXiv:2611.03408.  This
-atlas paper is a companion methods/reproducibility note, not a replacement for
-that focused mathematical paper.  A later version should add independent
-human reports and any corrected source comparisons; until then, the status of
-each result remains the status printed in its package README.
+atlas paper is the companion methods/reproducibility note, now public as
+[aiXiv:2612.00663](https://aixiv.online/abs/2612.00663), not a replacement for
+the focused mathematical paper.  Its aiXiv check is still running; independent
+human reports and priority review remain open, and each result retains the
+status printed in its package README.

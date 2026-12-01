@@ -82,6 +82,8 @@ For a cross-track overview, applications, primary-source map, and explicit
 non-claims, read the [public research atlas](docs/MATHCASE-RESEARCH-ATLAS-2026-12.md)
 and its [application matrix](docs/MATHCASE-APPLICATIONS-2026-12.md), plus the
 companion [methods paper and source](paper/mathcase-research-atlas-v1/README.md).
+The companion paper is now public as [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
+(public-safe source and PDF; private agent sessions were not attached).
 
 ### What MathCase has demonstrated so far
 
