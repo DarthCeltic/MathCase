@@ -8,6 +8,12 @@
 - [Catalog fields and usage](https://github.com/DarthCeltic/MathCase/tree/main/research/public-question-catalog-v1): field meanings and citation guidance.
 - [Open collaborator call](https://github.com/DarthCeltic/MathCase/issues/68): review the Ising argument, reproduce a check, or help with Lean and Collatz.
 
+## Connect MathCase tools
+
+- [MathCase Fractions MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.0.1)
+- [Local MCP bundle and checksums](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.1)
+- [Connect a client or self-host the fraction service](https://github.com/DarthCeltic/MathCase/blob/main/docs/mathcase-mcp-fractions.md)
+
 ## Research
 
 - [aiXiv:2611.03408](https://aixiv.online/abs/2611.03408): fixed-density Ising preprint, with versioned source and PDF.
