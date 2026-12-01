@@ -20,7 +20,10 @@ matches the served bytes (SHA-256
 `1b65c94598e0f03f1eb6cbaa0294f24607096009c1ed790406b94919b8cf8023`). The
 supporting board assets are pinned in the same commit. Reproduce the board
 layer from that Pages commit; reproduce the exact arithmetic and receipt from
-this MathCase repository.
+this MathCase repository. The machine-readable pin is
+[`mathcase-pages-provenance-v1.json`](mathcase-pages-provenance-v1.json); run
+`python -I -B scripts/verify_mathcase_pages_provenance.py` from a clean
+checkout to compare all four live/raw asset pairs.
 
 For a negative control, replace `6575160` with `6575161`. The board will show that the two sides are unequal.
 

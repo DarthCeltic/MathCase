@@ -1,0 +1,37 @@
+{
+  "schema": "mathcase-pages-provenance-v1",
+  "pages_repository": "https://github.com/DarthCeltic/DarthCeltic.github.io",
+  "pages_commit": "0d5fa719d4379f6408bf880f4f154cf6fe881fc9",
+  "deployed_base": "https://darthceltic.github.io/mathcase/",
+  "verification": "Binary GET comparison of the deployed URL and immutable raw GitHub URL",
+  "assets": [
+    {
+      "path": "mathcase/visitor/index.html",
+      "live_url": "https://darthceltic.github.io/mathcase/visitor/index.html",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/index.html",
+      "bytes": 17814,
+      "sha256": "fa2a7792022a04d2058e2176f66df7bf1463ea8fea0de70bb132f38c9e1e1c03"
+    },
+    {
+      "path": "mathcase/visitor/fraction-receipt.js",
+      "live_url": "https://darthceltic.github.io/mathcase/visitor/fraction-receipt.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/fraction-receipt.js",
+      "bytes": 2452,
+      "sha256": "1b65c94598e0f03f1eb6cbaa0294f24607096009c1ed790406b94919b8cf8023"
+    },
+    {
+      "path": "mathcase/board-view.js",
+      "live_url": "https://darthceltic.github.io/mathcase/board-view.js?v=20261130-board",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/board-view.js",
+      "bytes": 1097,
+      "sha256": "862073e282cd7dbfa8d0d0bde1733aa28cd2a12da4772f9501c443c00be44a9b"
+    },
+    {
+      "path": "mathcase/board-view.css",
+      "live_url": "https://darthceltic.github.io/mathcase/board-view.css?v=20261130-board",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/board-view.css",
+      "bytes": 981,
+      "sha256": "85b41e53ead9152631e2f8d0625ce2dd326ed0a93386c02d17cfa10f29239295"
+    }
+  ]
+}
