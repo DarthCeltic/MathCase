@@ -48,6 +48,11 @@ the URL fragment. The board verifies that fingerprint and recomputes the stored
 result on load. You can also use **Load a result receipt** for a downloaded JSON
 file; after loading, **Check this case** recomputes the arithmetic.
 
+The deployed midpoint HTML and JavaScript are pinned in the
+[Pages provenance manifest](mathcase-pages-provenance-v1.json), currently at
+Pages commit `ab06b5ceb04f77129b41b4b329fd7231e9119239`. Run its no-key binary
+GET check from a clean checkout before relying on a copied board asset.
+
 ## Local setup
 
 Use the same local stdio entry from the fraction guide:
