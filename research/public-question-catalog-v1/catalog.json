@@ -269,6 +269,11 @@
           "url": "https://github.com/DarthCeltic/MathCase/tree/8d7a967e5e6b5ca220418d0cdb062473abbeee4e/reproduction/ising-triangular-c66-boundary-v1"
         },
         {
+          "label": "Replay the C=64 to C=66 sign transition",
+          "why": "An independent C++ transfer recomputes all rows C=46 through C=66: D28 is positive through C=64 and negative at C=66. This is finite evidence, not an all-width theorem.",
+          "url": "https://github.com/DarthCeltic/MathCase/tree/012d96d3bb56c1b5c28d809d68b5881597c66db3/reproduction/ising-d28-transition-v1"
+        },
+        {
           "label": "Review how the proof counts the smallest boundary deficits",
           "why": "Checking that the listed shapes exhaust the possibilities tests the part on which the general inequality depends.",
           "url": "https://github.com/DarthCeltic/MathCase/issues/68"
