@@ -160,7 +160,7 @@ An [optional Collatz descent appendix](docs/collatz-descent.md) includes agent-a
 
 The CLI is also available directly with `go run ./cmd/mathcase`. Use `go run ./cmd/mathcase solve-provider -h` to inspect the BYOK command. Provider dispatch is a separate explicit action and requires user-supplied authorization, item-level input clearance, price ceilings, a pinned Lean verification environment, and an API key in an environment variable. No key, grant, provider profile, corpus, or private run archive is included here. A route can use an OpenAI-compatible endpoint such as Nebius when the user supplies its exact endpoint, model, key variable, authorization, and clearance. Dispatch was not used for this release check.
 
-The optional [MathCase MCP fraction demo](docs/mathcase-mcp-fractions.md) runs a local exact check and returns a receipt that reopens on [Your board](https://darthceltic.github.io/mathcase/visitor/). The setup guide includes configurations for Codex, Antigravity, and Kiro.
+The optional [MathCase MCP fraction demo](docs/mathcase-mcp-fractions.md) runs a local exact check and returns a receipt that reopens on [Your board](https://darthceltic.github.io/mathcase/visitor/). The same local connector now has a [coordinate-midpoint demo](docs/mathcase-mcp-midpoint.md), backed by the public midpoint board and an exact integer receipt; its hosted endpoint and installable fraction bundle remain fraction-only. The setup guide includes configurations for Codex, Antigravity, and Kiro.
 
 ### Optional Tavily search (BYOK)
 

@@ -1,4 +1,8 @@
-# Check a fraction in your MCP client
+# Check a fraction or midpoint case in your MCP client
+
+For the local-only coordinate midpoint family, see the separate
+[midpoint MCP guide](mathcase-mcp-midpoint.md). The hosted endpoint and the
+installable fraction bundle remain fraction-only.
 
 [Open the worked example on your board](https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ).
 

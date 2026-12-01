@@ -1,0 +1,61 @@
+# Check a coordinate-midpoint case in your MCP client
+
+The local MathCase MCP connector now has a second, local-only family for the
+right-triangle midpoint question. It uses the same exact integer calculation as
+the public board at
+[`visitor/midpoint.html`](https://darthceltic.github.io/mathcase/visitor/midpoint.html).
+The family is not exposed by the hosted HTTP service or the installable fraction
+bundle yet; no endpoint is advertised for it.
+
+Ask a connected local client:
+
+> Find the MathCase right-triangle midpoint case, then check A=[0,0], B=[1,0], C=[0,2].
+
+The client can call `mathcase_find_midpoint_case`,
+`mathcase_get_midpoint_evidence`, and `mathcase_check_midpoint`. The last tool
+takes three two-item integer lists, with each coordinate in `[-1000000,1000000]`.
+For the worked input it returns `RIGHT_ANGLE_EQUAL_DISTANCES`, the exact dot
+product and doubled-midpoint squared distances, a receipt, and the board URL.
+
+Use this negative control:
+
+```json
+{"A":[0,0],"B":[1,0],"C":[1,2]}
+```
+
+It returns `NOT_RIGHT_ANGLE` with a distinct receipt. A shifted-origin example,
+`A=[7,-3], B=[8,-3], C=[7,-1]`, returns the same exact distances as the worked
+input. Invalid, non-integer, or out-of-range coordinates are refused with the
+stable code `MIDPOINT_INPUT_INVALID`.
+
+The receipt pins checker version `mathcase-coordinate-midpoint-case-v1`, the
+public theorem source
+[`GeometryGeneral.lean`](https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean),
+and source SHA-256
+`5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261`. The
+receipt says `exact integer arithmetic; no Lean process run`: it checks the
+supplied integer example and does not create a new formal proof for each input.
+
+The board can load a saved midpoint receipt through **Load a result receipt**;
+after loading, **Check this case** recomputes the arithmetic. The local tool's
+`board_url` is the board route itself because the current board does not encode
+midpoint receipts in a URL fragment.
+
+## Local setup
+
+Use the same local stdio entry from the fraction guide:
+
+```json
+{
+  "mcpServers": {
+    "mathcase": {
+      "command": "uv",
+      "args": ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-requirements", "requirements-mcp.txt", "python", "-B", "-m", "mathcase.connect.mcp_server"]
+    }
+  }
+}
+```
+
+The existing fraction tools and their hosted HTTP service are unchanged. This
+local midpoint addition is a product prototype until a separately reviewed
+receipt/import contract and a hosting decision exist.

@@ -67,6 +67,8 @@ def overview() -> dict[str, Any]:
             ],
         },
         "read_models": ["overview", "system_map", "r0b_receipt"],
+        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint"],
+        "hosted_tool_families": ["egyptian-fractions"],
         "connector_mode": "read_only",
         "actions_available": False,
     }
