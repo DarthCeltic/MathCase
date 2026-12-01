@@ -50,3 +50,54 @@ jobs:
           ./mcp-publisher validate mathcase-built/server.json
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish mathcase-built/server.json
+
+  verify-http:
+    if: github.repository == 'DarthCeltic/MathCase'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'refs/tags/${{ inputs.release_tag }}'
+          persist-credentials: false
+      - name: Build the self-hosted image and check a receipt
+        run: |
+          docker build -f deploy/mcp-http/Dockerfile -t mathcase-fractions-smoke .
+          container="$(docker run --rm -d -p 127.0.0.1:17860:7860 mathcase-fractions-smoke)"
+          trap 'docker stop "$container" >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused \
+            http://127.0.0.1:17860/healthz
+          python3 -B - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+
+          def send(method, params, request_id):
+              message = {"jsonrpc": "2.0", "method": method, "params": params}
+              if request_id is not None:
+                  message["id"] = request_id
+              request = Request(
+                  "http://127.0.0.1:17860/mcp",
+                  data=json.dumps(message).encode(),
+                  headers={
+                      "Content-Type": "application/json",
+                      "Accept": "application/json, text/event-stream",
+                      "MCP-Protocol-Version": "2025-11-25",
+                  },
+              )
+              with urlopen(request, timeout=8) as response:
+                  body = response.read()
+              return json.loads(body)["result"] if body else None
+
+          send("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+               "clientInfo": {"name": "mathcase-release", "version": "1"}}, 1)
+          send("notifications/initialized", {}, None)
+          result = send("tools/call", {"name": "mathcase_check_fraction", "arguments": {
+              "n": "157", "denominators": ["40", "2094", "6575160"]}}, 2)
+          data = result.get("structuredContent") or json.loads(result["content"][0]["text"])
+          expected = "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+          if data["data"]["receipt"]["receipt_sha256"] != expected:
+              raise SystemExit("The HTTP image returned a different receipt")
+          print("Verified the self-hosted HTTP image and its receipt")
+          PY
