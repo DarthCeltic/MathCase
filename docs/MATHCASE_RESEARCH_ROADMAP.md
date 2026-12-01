@@ -23,7 +23,7 @@ The statistical-physics inventory now also includes the [width-six 6×3 replay](
 
 ## External replay note
 
-Issue #68 records an external Linux replay of the square fixed-density package. That is software reproduction only;
+[Issue #68](https://github.com/DarthCeltic/MathCase/issues/68) records an external Linux replay of the square fixed-density package. That is software reproduction only;
 independent proof and priority review remain separate open gates.
 
 ## How to read a result
