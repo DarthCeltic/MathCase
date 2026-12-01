@@ -232,3 +232,25 @@ opposite/equal gap minima, completeness of the finite gap frontier, the labeled
 written argument, checked only by finite computation, or remains unresolved.
 An author-side replay is software evidence, not independent proof or priority
 review.
+
+## 15. Review the CAP30 algebra-only sign audit
+
+From a clean checkout, enter
+[`ising-d28-sign-audit-v1/`](ising-d28-sign-audit-v1/README.md). Run:
+
+```text
+python -I -B check_sign.py
+python -I -B -O check_sign.py
+python -I -B check_sign.py --damage
+python -I -B check_sign.py --output NEW.json
+```
+
+The first two commands must exit 0 with identical JSON. The damaged command
+must exit 1, and `NEW.json` must match the committed receipt. Reusing an
+existing output path must fail rather than overwrite it. The audit checks the
+displayed CAP30 formulas algebraically: every even `C=10..64` has positive
+`D28`, while the exact polynomial tail is negative for every even `C>=66`.
+It does not enumerate boards, prove the CAP30 formulas, validate the template
+closure, or establish an all-height or priority claim. Review those
+combinatorial assumptions separately in section 14 and the linked proof
+candidate.
