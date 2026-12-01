@@ -21,6 +21,11 @@ The [Case Desk](https://darthceltic.github.io/mathcase/) offers hands-on example
 
 The statistical-physics inventory now also includes the [width-six 6×3 replay](../reproduction/ising-width6-joint-density-v1/README.md) and [width-seven 7×3 replay](../reproduction/ising-width7-joint-density-v1/README.md). Width six agrees across direct enumeration, a 64-state transfer calculation, and a Gray-code walk on all 262,144 assignments; width seven agrees across Gray-code enumeration and an 8-state transfer on all 2,097,152 assignments. Their finite profile failures remain grid-specific observations, not general or thermodynamic-limit results.
 
+## External replay note
+
+Issue #68 records an external Linux replay of the square fixed-density package. That is software reproduction only;
+independent proof and priority review remain separate open gates.
+
 ## How to read a result
 
 - **Lean checked:** the pinned Lean compiler accepted the exact formal proposition. Read the English statement beside the symbols; a matching hash does not by itself prove that the two say the same thing.
