@@ -271,7 +271,7 @@
         {
           "label": "Replay the C=64 to C=66 sign transition",
           "why": "An independent C++ transfer recomputes all rows C=46 through C=66: D28 is positive through C=64 and negative at C=66. This is finite evidence, not an all-width theorem.",
-          "url": "https://github.com/DarthCeltic/MathCase/tree/012d96d3bb56c1b5c28d809d68b5881597c66db3/reproduction/ising-d28-transition-v1"
+          "url": "https://github.com/DarthCeltic/MathCase/tree/012d96dbc481355896f97548e0eefdbd745c62e7/reproduction/ising-d28-transition-v1"
         },
         {
           "label": "Review how the proof counts the smallest boundary deficits",
