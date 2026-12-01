@@ -1,6 +1,6 @@
-# The sharp four-cycle cutoff
+# The sharp four-cycle cutoff (four-vertex slice)
 
-Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of four-vertex subsets inducing \(j\) edges. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs. With exactly eleven four-cycles, the smallest order at which the whole row can pass is 64.
+Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of **four-vertex** subsets inducing \(j\) edges. This note concerns only the four-vertex marked-set slice. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs. With exactly eleven four-cycles, the smallest order at which this four-vertex row can pass is 64.
 
 ## How the published forest counts give the result
 
@@ -43,3 +43,11 @@ Exact enumeration gives \((A_0,A_1,A_2,A_3,A_4)=(469483,150676,14802,404,11)\). 
 Run the [checker](check_four_cycle_cutoff.py) with `python -I -B check_four_cycle_cutoff.py` from this directory. It enumerates the four-sets, compares each of the four forest counts with the published formula, and separately counts four-cycles by common-neighbor pairs. The saved output records both sharpness examples. The new one attains the first possible order for passing at eleven cycles.
 
 The forest counts are classical. The sharp log-concavity cutoff follows by the calculation above, and its sharpness uses a concrete graph. The 1981 article gives the forest enumeration and does not state the log-concavity threshold or either sharpness example. The earlier publication history of that consequence remains open. [Source notes](SOURCES.md)
+
+The general triangle-free d-regular four-vertex formulas, including the
+d=4, q=60 boundary witness, are in
+[GENERAL-DEGREE-FOUR-CYCLE.md](GENERAL-DEGREE-FOUR-CYCLE.md).  A separate
+finite construction passes every marked-set slice and is checked in
+[ALL-SLICES-REPLAY.md](ALL-SLICES-REPLAY.md); that does not extend the theorem
+to other graphs.  The original witness's k=24 low-cut row is reproduced in
+[K24-CUT-REPLAY.md](K24-CUT-REPLAY.md).

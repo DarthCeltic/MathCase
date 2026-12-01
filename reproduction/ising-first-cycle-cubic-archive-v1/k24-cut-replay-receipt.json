@@ -1,0 +1,81 @@
+{
+  "construction": {
+    "left_half": {
+      "inner_step": 1,
+      "m": 12
+    },
+    "marked_vertices": 24,
+    "removed_outer_edges": [
+      [
+        0,
+        1
+      ],
+      [
+        24,
+        25
+      ]
+    ],
+    "right_half": {
+      "inner_step": 3,
+      "m": 20
+    },
+    "splice_edges": [
+      [
+        0,
+        24
+      ],
+      [
+        1,
+        25
+      ]
+    ],
+    "vertices": 64
+  },
+  "low_histogram": {
+    "0": 0,
+    "2": 1,
+    "4": 2,
+    "6": 130,
+    "8": 1595
+  },
+  "method": "half-transfer with cardinality and two splice endpoint bits; inner-cycle wrap retained",
+  "scope": "exact cuts 0..8 for the 24-subset row; no all-slice claim",
+  "small_direct_control": {
+    "histogram": {
+      "10": 2208,
+      "12": 4196,
+      "14": 3848,
+      "16": 1650,
+      "18": 334,
+      "2": 2,
+      "20": 88,
+      "22": 2,
+      "24": 2,
+      "4": 4,
+      "6": 70,
+      "8": 466
+    },
+    "m": 4,
+    "total": 12870,
+    "transfer_low_histogram": {
+      "0": 0,
+      "1": 0,
+      "2": 2,
+      "3": 0,
+      "4": 4,
+      "5": 0,
+      "6": 70,
+      "7": 0,
+      "8": 466
+    }
+  },
+  "status": "PASS_K24_EXACT_LOW_CUT",
+  "target_counts": {
+    "cut_2": 1,
+    "cut_4": 2,
+    "cut_6": 130
+  },
+  "total_marked_subsets": 250649105469666120
+}
+
+
