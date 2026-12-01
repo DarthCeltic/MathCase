@@ -37,7 +37,7 @@ converted.
 
 The receipt pins checker version `mathcase-coordinate-midpoint-case-v1`, the
 public theorem source
-[`GeometryGeneral.lean`](https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean),
+[`GeometryGeneral.lean`](https://github.com/DarthCeltic/MathCase/blob/5c581a3d79b49eaba2ed40ed028b66c4d384eb1c/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean),
 and source SHA-256
 `5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261`. The
 receipt says `exact integer arithmetic; no Lean process run`: it checks the
