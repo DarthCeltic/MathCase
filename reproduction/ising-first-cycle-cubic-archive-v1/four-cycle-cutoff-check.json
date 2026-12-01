@@ -1,0 +1,56 @@
+{
+  "status": "PASS_EXACT_FOUR_CYCLE_COUNT_CHECK",
+  "rows": [
+    {
+      "graph": "hexagonal prism",
+      "vertices": 12,
+      "four_cycles": 6,
+      "induced_edges_0_through_4": [
+        48,
+        156,
+        225,
+        60,
+        6
+      ],
+      "margins_j_1_through_3": [
+        -13536,
+        -41265,
+        -2250
+      ]
+    },
+    {
+      "graph": "twelve-sided prism",
+      "vertices": 24,
+      "four_cycles": 12,
+      "induced_edges_0_through_4": [
+        4224,
+        4632,
+        1638,
+        120,
+        12
+      ],
+      "margins_j_1_through_3": [
+        -14536512,
+        -2127204,
+        5256
+      ]
+    },
+    {
+      "graph": "prism joined to three Heawood graphs",
+      "vertices": 66,
+      "four_cycles": 11,
+      "induced_edges_0_through_4": [
+        537812,
+        166672,
+        15807,
+        418,
+        11
+      ],
+      "margins_j_1_through_3": [
+        -19278361300,
+        -180192353,
+        -847
+      ]
+    }
+  ]
+}

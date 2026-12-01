@@ -13,6 +13,8 @@ For the four-triangle row, the square of the middle count exceeds the product of
 
 The [written derivation](PROOF.md) gives the difference between the first potentially cycle-sensitive induced-edge polynomials for two simple regular graphs of equal order and girth at least the marked-set size. It also gives a sufficient condition for cubic graphs of girth at least four. With four marked vertices, twelve or more four-cycles force strict failure at the three-induced-edge bin, with all three counts positive. The note credits published antecedents. The derivation and priority remain open to specialist review. [Two-page note](short-cycle-ising-note.pdf) · [Sources](SOURCES.md)
 
+A direct count proves that twelve four-cycles suffice, and a connected 66-vertex graph with eleven four-cycles shows that the cutoff is sharp. [Four-cycle proof, checkable example, and relation to the 1981 paper](FOUR-CYCLE-CUTOFF.md)
+
 ## Replay
 
 From this directory with Python 3.10 or later:
