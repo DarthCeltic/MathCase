@@ -16,7 +16,13 @@
         -13536,
         -41265,
         -2250
-      ]
+      ],
+      "partial_forest_subgraphs": {
+        "wedge_and_isolate": 324,
+        "two_disjoint_edges": 117,
+        "four_vertex_path": 72,
+        "claw": 12
+      }
     },
     {
       "graph": "twelve-sided prism",
@@ -33,7 +39,13 @@
         -14536512,
         -2127204,
         5256
-      ]
+      ],
+      "partial_forest_subgraphs": {
+        "wedge_and_isolate": 1512,
+        "two_disjoint_edges": 558,
+        "four_vertex_path": 144,
+        "claw": 24
+      }
     },
     {
       "graph": "prism joined to three Heawood graphs",
@@ -50,7 +62,36 @@
         -19278361300,
         -180192353,
         -847
-      ]
+      ],
+      "partial_forest_subgraphs": {
+        "wedge_and_isolate": 12474,
+        "two_disjoint_edges": 4653,
+        "four_vertex_path": 396,
+        "claw": 66
+      }
+    },
+    {
+      "graph": "prism joined to the generalized Petersen graph G(20,3)",
+      "vertices": 64,
+      "four_cycles": 11,
+      "induced_edges_0_through_4": [
+        469483,
+        150676,
+        14802,
+        404,
+        11
+      ],
+      "margins_j_1_through_3": [
+        -15753969610,
+        -158226100,
+        -394
+      ],
+      "partial_forest_subgraphs": {
+        "wedge_and_isolate": 11712,
+        "two_disjoint_edges": 4368,
+        "four_vertex_path": 384,
+        "claw": 64
+      }
     }
   ]
 }

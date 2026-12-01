@@ -1,35 +1,45 @@
-# Why twelve four-cycles are enough
+# The sharp four-cycle cutoff
 
-Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of four-vertex subsets inducing \(j\) edges. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs.
+Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of four-vertex subsets inducing \(j\) edges. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs. With exactly eleven four-cycles, the smallest order at which the whole row can pass is 64.
 
-## Count chosen edges
+## How the published forest counts give the result
 
-Set \(B_i=\sum_j\binom jiA_j\). This counts a four-set with \(i\) chosen edges, so it allows additional unchosen edges.
+Set \(B_i=\sum_j\binom ji A_j\). This counts a four-set and \(i\) chosen edges. Edges of the host graph outside the chosen set of edges are allowed. This is exactly the partial-embedding convention on pp. 47–48 of Kirkpatrick and Corneil. Theorem 6.3 on p. 57 applies when the host girth exceeds the sum of the diameters of the forest components. The largest sum in the table below is three, so girth four suffices. Sachs had already proved the count invariance under the same girth condition in Satz 2, p. 77. [Sachs (1964)](https://publi.math.unideb.hu/paper/2923) · [Kirkpatrick and Corneil (1981)](https://doi.org/10.1016/0095-8956(81)90090-3)
 
-- \(B_2=3n(n-4)+\binom{3n/2}{2}\). There are \(3n\) pairs of adjacent edges. Each pair has \(n-3\) choices for the extra vertex. Each disjoint pair of edges already uses four vertices.
-- \(B_3=7n\). Three edges on four vertices must form either a claw or a path. There are \(n\) claws. A directed path has \(n\cdot3\cdot2\cdot2\) choices. Triangle-freeness makes the four vertices distinct. Dividing by two gives \(6n\) undirected paths.
-- \(A_4=q\). A triangle-free graph on four vertices with four edges is a four-cycle and no larger induced edge count is possible.
+| Chosen forest | Sum of diameters | Degree factor at degree 3 | Automorphism order | Copies |
+| --- | ---: | ---: | ---: | ---: |
+| \(P_3\sqcup K_1\) | 2 | \(2/3\) | 2 | \(3n(n-3)\) |
+| \(K_2\sqcup K_2\) | 2 | \(1\) | 8 | \((9n^2-30n)/8\) |
+| \(P_4\) | 3 | \(4\) | 2 | \(6n\) |
+| \(K_{1,3}\) | 2 | \(2\) | 6 | \(n\) |
 
-Consequently
+For one tree the partial embedding factor is \(3n\). For two trees of orders \(b_1,b_2\), the closed embedding factor on p. 59 specializes to \(3n[3n-2(b_1+b_2-1)-b_1b_2]\). To count copies, multiply this factor by the degree factor in Theorem 6.3 and divide by the automorphism order. The partial two-tree display on p. 60 appears to omit the degree factor. For \(P_3\sqcup K_1\) on a 12-vertex cubic graph, using that display alone and dividing by the automorphism order gives 486. Theorem 6.3 and direct enumeration both give 324 after multiplying by \(2/3\). The degree factor is defined on p. 49. [Full 1981 article](https://doi.org/10.1016/0095-8956(81)90090-3)
+
+Sachs’s 1965 table on p. 22 already gives the counts of a wedge, two disjoint edges, a four-vertex path, and a claw. Its variables include the host edge count \(\ell=3n/2\). Multiply the wedge count \(2\ell\) by \(n-3\) to include the isolated vertex. The three other entries are \(\ell(\ell-5)/2\), \(4\ell\), and \(2\ell/3\), respectively. The table describes cubic graphs of sufficiently large girth on p. 24. Theorem 6.3 supplies the exact range used here. [Sachs (1965), pp. 22–24](https://publi.math.unideb.hu/paper/2949)
+
+Summing the first two rows gives \(B_2=3n(n-4)+\binom{3n/2}{2}\). Summing the last two gives \(B_3=7n\). A triangle-free four-set has at most four edges, and a four-edge set is a four-cycle, so \(A_4=q\). Thus
 \[
 A_3=7n-4q,\qquad A_2=\frac{33}{8}n^2-\frac{135}{4}n+6q.
 \]
-Every vertex is the center of an induced claw, so \(A_3\geq n\) and \(q\leq3n/2\). The margin is
+Every vertex is the center of a distinct induced claw, so \(A_3\geq n\) and \(q\leq3n/2\). The margin is
 \[
-A_2A_4-A_3^2=\left(\frac{33q}{8}-49\right)n^2+q\left(\frac{89n}{4}-10q\right).
+D(n,q)=A_2A_4-A_3^2
+=\left(\frac{33q}{8}-49\right)n^2+q\left(\frac{89n}{4}-10q\right).
 \]
-The first coefficient is positive for integer \(q\geq12\), and the second parenthesis is at least \(29n/4\).
+The first coefficient is positive for integer \(q\geq12\), and the second parenthesis is at least \(29n/4\). This yields the log-concavity failure.
 
-## Eleven four-cycles can pass
+## Eleven four-cycles and the minimum order
 
-Start with the 24-vertex prism \(C_{12}\square K_2\). It has twelve squares, and each rim edge belongs to one square. Join three disjoint copies of the 14-vertex Heawood graph to it by successive degree-preserving edge switches. A switch between two disjoint connected graphs removes one edge in each, then joins the four endpoints by two cross edges. Use one prism rim edge in the first switch. Use edges outside a spanning cycle in each Heawood copy, so the copies stay connected after the removals.
+For \(q=11\), \(8D(n,11)=-29n^2+1958n-9680\). The order of a cubic graph is even and \(11\leq3n/2\) requires \(n\geq8\). The quadratic is concave and \(D(8,11)=516\), \(D(62,11)=30\). Every order from 8 through 62 therefore fails at \(A_3\). At order 64 the margin is \(-394\).
 
-A cycle that uses the two cross edges would need a path between each pair of old endpoints. Those endpoints are nonadjacent after the deletions, so no triangle or four-cycle is added. The first switch removes one square. The other deleted edges belong to no squares. The final connected cubic graph has 66 vertices and eleven four-cycles.
+A connected example at order 64 is obtained by joining the 24-vertex prism \(C_{12}\square K_2\) to the 40-vertex generalized Petersen graph \(G(20,3)\) with an edge switch. The prism has twelve squares. In \(G(20,3)\), the outer and inner vertices form cycles with index steps 1 and 3 modulo 20, and their corresponding vertices are joined by a matching. A cycle of length at most four using that matching would have to use two matching edges and one edge in each layer. That would require the two index differences to agree up to sign modulo 20. Thus \(G(20,3)\) has neither a triangle nor a square.
 
-Exact enumeration gives \((A_0,A_1,A_2,A_3,A_4)=(537812,166672,15807,418,11)\). The three margins \(A_{j-1}A_{j+1}-A_j^2\) for \(j=1,2,3\) are all negative. At \(j=3\), the margin is \(-847\).
+Delete one rim edge in each graph and join the two pairs of endpoints across the components. The remaining subgraphs are connected through their other cycles and matching edges. The switch removes one square from the prism. A new cycle must use both cross edges and a path of length at least two in each component, so every new cycle has length at least six.
 
-Run the [independent checker](check_four_cycle_cutoff.py) with `python -I -B check_four_cycle_cutoff.py` from this directory. It enumerates the four-sets and separately counts four-cycles using common-neighbor pairs. [Saved output](four-cycle-cutoff-check.json)
+Exact enumeration gives \((A_0,A_1,A_2,A_3,A_4)=(469483,150676,14802,404,11)\). All three log-concavity margins are negative. The original 66-vertex prism–Heawood example remains in the saved output and also passes all three bins. [Recorded counts](four-cycle-cutoff-check.json)
 
-## Relation to the 1981 paper
+## Replay and scope
 
-Kirkpatrick and Corneil’s abstract describes a recurrence for partial forest embeddings in regular graphs of sufficient girth. That is the kind of count used for \(B_2\) and \(B_3\). Their abstract also gives a \((g-1)\)-subgraph regularity result, which at girth four concerns patterns with at most three vertices. The argument above obtains the needed four-vertex partial counts explicitly at girth four. The precise range of the paper’s recurrence and whether this log-concavity consequence is stated in print remain source questions. [Kirkpatrick and Corneil, *Forest embeddings in regular graphs of large girth* (1981)](https://doi.org/10.1016/0095-8956(81)90090-3)
+Run the [checker](check_four_cycle_cutoff.py) with `python -I -B check_four_cycle_cutoff.py` from this directory. It enumerates the four-sets, compares each of the four forest counts with the published formula, and separately counts four-cycles by common-neighbor pairs. The saved output records both sharpness examples. The new one attains the first possible order for passing at eleven cycles.
+
+The forest counts are classical. The sharp log-concavity cutoff follows by the calculation above, and its sharpness uses a concrete graph. The 1981 article gives the forest enumeration and does not state the log-concavity threshold or either sharpness example. The earlier publication history of that consequence remains open. [Source notes](SOURCES.md)

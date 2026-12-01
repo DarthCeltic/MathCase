@@ -21,7 +21,7 @@ The energy factor is a Laurent monomial. [Andrén and Markström (2009)](https:/
 
 ## Proof by counting chosen edges
 
-Kirkpatrick and Corneil established forest-embedding recurrences for large-girth regular graphs. The following partition argument gives the invariance in the range needed here. [Kirkpatrick and Corneil (1981)](https://doi.org/10.1016/0095-8956(81)90090-3)
+Sachs’s Satz 2 (1964, p. 77) gives the partial forest count invariance when the host girth exceeds the sum of the tree-component diameters. Kirkpatrick and Corneil’s Theorem 6.3 (1981, p. 57) gives the explicit recurrence for the same range. That sum is at most \(|E(F)|\le k-1\) for a forest \(F\) on at most \(k\) vertices. Hence the classical theorem applies at girth \(k\), and the chosen-edge expansion below gives (1) directly. The next two paragraphs also give a self-contained proof of the forest-count invariance. [Sachs (1964)](https://publi.math.unideb.hu/paper/2923) · [Kirkpatrick and Corneil (1981)](https://doi.org/10.1016/0095-8956(81)90090-3)
 
 For a forest \(F\) on at most \(k\) vertices, the number of injective homomorphisms \(F\to G\) depends only on \(F,n,d\). To see this, root every component and count all homomorphisms in root-to-leaf order. There are \(n\) choices per root and \(d\) choices for each child, giving \(n^{\#\text{components}(F)}d^{|E(F)|}\).
 
@@ -65,7 +65,7 @@ Here \(c\) counts \(k\)-cycles, and each row assumes girth at least \(k\).
 | 4 | \(33n^2/8-135n/4+6c\) | \(7n-4c\) | \(c\) |
 | 5 | \(23n^2/2-121n+10c\) | \(18n-5c\) | \(c\) |
 
-For \(k=3\) use the edge and wedge counts. At \(k=4\) the two-edge moment is \(3n(n-4)+\binom{3n/2}{2}\). At \(k=5\) a three-edge forest of order five is a singleton plus a four-vertex tree, or an edge plus a three-vertex path. A fixed three-vertex path meets seven edges of a cubic triangle-free graph, so the count is \(7n(n-4)+3n(3n/2-7)\). The connected tree moments in order four and five are \(7n\) and \(18n\). Substitute in (2).
+For \(k=3\) use the edge and wedge counts. At \(k=4\) the two-edge moment is \(3n(n-4)+\binom{3n/2}{2}\). At \(k=5\) a three-edge forest of order five is a singleton plus a four-vertex tree, or an edge plus a three-vertex path. A fixed three-vertex path meets seven edges of a cubic triangle-free graph, so the count is \(7n(n-4)+3n(3n/2-7)\). The connected tree moments in order four and five are \(7n\) and \(18n\). Substitute in (2). Sachs’s cubic forest table gives the underlying wedge, matching, path, claw, and five-vertex tree counts in terms of the host edge count \(\ell=3n/2\). The \(k=4\) and \(k=5\) bin formulas follow from those counts, the isolated vertices needed to complete a marked set, and the cycle correction. [Sachs (1965), p. 22](https://publi.math.unideb.hu/paper/2949) · [Four-cycle derivation and sharpness](FOUR-CYCLE-CUTOFF.md)
 
 For example, rows 3 and 18 in the same [26-vertex archive](http://abel.math.umu.se/~klasm/Data/cubicavoidcycle/cubic_no4_8_n26.g6) have equal order, degree, and girth three. The former has five triangles and three positive bins \((795,63,5)\), giving margin \(+6\). The latter has four triangles and bins \((792,66,4)\), giving margin \(-1,188\). The adjacent triple therefore behaves differently with girth held fixed. The exact replay also gives a connected bipartite pair of order twelve at girth four with margins \(-2,250\) and \(+554\).
 
@@ -80,4 +80,4 @@ The cubic three-mark margin at \(c=5\) is \(-3n^2/2+45n-150\). It is \(+6\) at \
 
 ## Scope of review
 
-The proof is a written derivation. [The checker](verify.py) verifies finite examples and the archived inputs, with independent direct enumeration. The reference question concerns the resulting top-bin threshold. The first-cycle identity is included with its derivation and the relevant standard counting sources. Priority and outside specialist review remain open. See [source context](SOURCES.md).
+The proof is a written derivation. [The checker](verify.py) verifies finite examples and the archived inputs, with independent direct enumeration. The reference question concerns the resulting top-bin threshold. The first-cycle identity follows from the classical partial forest count. The bibliography question concerns the explicit sharp log-concavity consequence and minimum-order passing example. Priority and outside specialist review remain open. See [source context](SOURCES.md).
