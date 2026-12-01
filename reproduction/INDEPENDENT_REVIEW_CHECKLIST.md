@@ -177,3 +177,31 @@ negative results as carefully as positive ones.
   hashes, and whether the check was author-run or unaffiliated. A second run
   inside MathCase is not outside reproduction; report proof or priority review
   separately from software replay.
+
+## 13. Review the scoped spherical and Hadamard packets
+
+These three packets are deliberately different questions. Run each from its
+own package directory in a clean checkout and keep the outputs separate.
+
+- **D5 local maximality:** run `check_d5.py`, `verify.py`, and
+  `audit_independent.py result.json` in normal and optimized Python. Verify
+  the 40 roots and 780 unordered pairs, then run `verify.py
+  result-damaged.json` and require nonzero failure. The claim is only that no
+  extra unit vector extends this fixed D5 configuration; it is not a global
+  `tau(5)` upper bound.
+- **Antipodal 5D LP:** run `check_antipodal.py --output <new-receipt>.json`,
+  verify the new receipt in both Python modes, create a disposable damaged
+  receipt with `make_damage.py`, and require both damaged verifiers to fail.
+  Check the exact `M <= 42` certificate and the equality obstruction
+  `128/5`. This supports `M <= 40` only for the antipodal class and uses the
+  stated Gegenbauer PSD fact; it does not prove the unrestricted kissing
+  number.
+- **Hadamard order 2396 gate:** run `check_gate.py`, `verify.py`, and both
+  optimized counterparts. Confirm that the only computed obstruction is the
+  finite equation `x^2+y^2=599` under the cited length-1197 Legendre-pair and
+  involution hypotheses. This is not an unrestricted Hadamard nonexistence
+  result.
+
+Record the exact commit, package SHA256SUMS, Python version, platform, command,
+exit code, and fresh receipt hashes. A same-host replay is author-run evidence;
+outside proof review and priority review remain separate gates.
