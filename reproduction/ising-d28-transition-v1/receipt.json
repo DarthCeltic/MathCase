@@ -1,0 +1,38 @@
+{
+  "schema": "mathcase-ising-d28-transition-audit-v1",
+  "status": "PASS_D28_PREBOUNDARY_EXACT_SWEEP",
+  "graph": "4xC periodic triangular torus; right, down, and down-right bonds",
+  "composition": "half filling: 2C marked sites",
+  "cuts": [26, 28, 30, 32],
+  "sign_convention": "D28 = B26*B30 - B28^2; positive means a dip at cut 28",
+  "new_python_sweep": {
+    "widths": [46, 48, 50, 52, 54, 56, 58, 60, 62, 64],
+    "elapsed_seconds": 1838.024337053299,
+    "engine": "direct physical-edge cyclic transfer over 16 four-bit column masks",
+    "rows": [
+      {"C": 46, "B26": 365056, "B28": 1631344, "B30": 7563872, "B32": 44882844, "D28": 99953610496, "D30": 16007198629952},
+      {"C": 48, "B26": 396288, "B28": 1793664, "B30": 8391552, "B32": 50729880, "D28": 108240814080, "D30": 20574214511616},
+      {"C": 50, "B26": 428800, "B28": 1965200, "B30": 9273600, "B32": 57061600, "D28": 114508640000, "D30": 26137799360000},
+      {"C": 52, "B26": 462592, "B28": 2146144, "B30": 10211552, "B32": 63897210, "D28": 117848194048, "D30": 32856819609536},
+      {"C": 54, "B26": 497664, "B28": 2336688, "B30": 11206944, "B32": 71255916, "D28": 117181769472, "D30": 40907250027072},
+      {"C": 56, "B26": 534016, "B28": 2537024, "B30": 12261312, "B32": 79156924, "D28": 111246012416, "D30": 50483243992832},
+      {"C": 58, "B26": 571648, "B28": 2747344, "B30": 13376192, "B32": 87619440, "D28": 98574350080, "D30": 61798230346496},
+      {"C": 60, "B26": 610560, "B28": 2967840, "B30": 14553120, "B32": 96662670, "D28": 77478681600, "D30": 75086036798400},
+      {"C": 62, "B26": 650752, "B28": 3198704, "B30": 15793632, "B32": 106305820, "D28": 46030331648, "D30": 90602039905856},
+      {"C": 64, "B26": 692224, "B28": 3440128, "B30": 17099264, "B32": 116568096, "D28": 2040266752, "D30": 108624341614592}
+    ]
+  },
+  "sealed_c66": {
+    "source_packet": "independently recomputed by check_transition.cpp in this package",
+    "C": 66,
+    "B26": 734976,
+    "B28": 3692304,
+    "B30": 18471552,
+    "B32": 127468704,
+    "D28": -56961425664,
+    "D30": 129454972365312
+  },
+  "claim_boundary": "Exact finite transfer rows C=46,48,...,64 are positive at D28, and the independently sealed exact C=66 row is negative. Together with the previously sealed direct rows through C=44, this locates the first observed sign change at the 64/66 boundary. It is not an all-width theorem or priority claim.",
+  "damaged_control": "verify_receipt.py rejects a changed D28 or row count"
+}
+

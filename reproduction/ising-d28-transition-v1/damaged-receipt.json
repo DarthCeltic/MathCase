@@ -1,0 +1,7 @@
+{
+  "schema": "mathcase-ising-d28-transition-audit-v1",
+  "status": "PASS_D28_PREBOUNDARY_EXACT_SWEEP",
+  "new_python_sweep": {"rows": [{"C": 64, "B26": 692224, "B28": 3440128, "B30": 17099265, "B32": 116568096, "D28": 2040266752}]},
+  "sealed_c66": {"C": 66, "D28": -56961425664}
+}
+
