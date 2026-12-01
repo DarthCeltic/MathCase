@@ -136,7 +136,7 @@
     "failures/README.md": "be11be16e909b0e4dff04888fd8f1ad583016f8fd7d4328b519944cf3e002929",
     "failures/LeanResidueSmoke_incorrect_residue_recurrence.lean": "acbc0507301f7d7af2b60587c356a65217c86a8f72308969251496738507a031",
     "failures/LeanResidueSmoke_incorrect_inverse_and_timeout.lean": "c47c60e3f4298d122cac568cf0e2867e595562f59e0ba24f7e3474e2c27790b8",
-    "failures/test_envelope_naive_assumption_failed.py": "2bb9d110e8a8a0b79c685341df5bc3412c8f2c43c8f949bd69189a16dfc903a5"
+    "failures/test_envelope_naive_assumption_failed.py": "944d7df177c7f7f0cf6b4d15d940e03a9be324fd0aec3f68f1c8616119f538b3"
   },
   "output_sha256": {
     "python-envelope.json": "00e99464ee9c5f816c51f8332ed3aea2f2776897c2d2082b8068ca7e58194ebd",

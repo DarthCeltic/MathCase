@@ -5137,7 +5137,7 @@
   {
     "path": "tools/serve_pinned_collatz_replay.py",
     "bytes": 18883,
-    "sha256": "b7cbeec66c225dc85518f12daed7ae86d300cefb8b90c0e6abe90539928866c9"
+    "sha256": "ed0e7a602ece9022132b70b16087a06c57b4958bb89c3c63d44fb0fa425c76e5"
   },
   {
     "path": "tools/verify_m20_composition_bundle.py",
