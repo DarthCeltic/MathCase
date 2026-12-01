@@ -2,6 +2,8 @@
 
 **MathCase has a public, inspectable record of finite mathematics checks. It has not solved Collatz or Erdős–Straus.**
 
+For short arguments explaining why the core results hold, see [Why MathCase's checked results are true](RESULTS_EXPLAINED.md).
+
 ## Four additional parity-conditioned first drops
 
 For every natural start `n ≥ 3`, if at most 14 of the first 23 accelerated Collatz inputs are odd, the ordinary sequence is below `n` at step `23+h`, at most step 37. Lean counted exactly **7,507,638 of 8,388,608** residue classes modulo `2^23` and checked the combined count-and-descent statement. The descent theorem reports `[propext, Quot.sound]`; the count and combined theorem report `[Classical.choice, propext, Quot.sound]`. No `sorryAx` was reported. Ryan's M0 YES is bound to packet SHA-256 `cab441ca8079f71a6c9dbaadcea53a8e38cc8d4e9ee68f18f874f6bf39fb66bb`; the exact source, receipt, and replay instructions are in the [23/14 package](../reproduction/collatz-parity-envelopes-2026-11-v1/README.md). The review reply was reported at Nov 23, 21:57 ET; its hash-bound local record was generated at 23:53 ET.

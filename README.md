@@ -12,6 +12,27 @@ MathCase lets you test a mathematical claim, inspect a proof that Lean checked, 
 
 [Open MathCase and start a case](https://darthceltic.github.io/mathcase/visitor/) · [Explore saved proofs](https://darthceltic.github.io/mathcase/#case-desk) · [Open in GitHub Codespaces](https://codespaces.new/DarthCeltic/MathCase?quickstart=1) · [Download the source ZIP](https://github.com/DarthCeltic/MathCase/archive/refs/heads/main.zip)
 
+## How MathCase works
+
+```mermaid
+flowchart LR
+    Q[Question] --> S[Exact Lean statement]
+    S --> P[Proposer: model or person]
+    P --> L[Isolated Lean kernel + axiom audit]
+    L -- rejected: error fed back --> P
+    L -- accepted --> R[Hash-bound receipt]
+    R --> E[Readable explanation]
+    R --> D[Reuse as a checked dependency]
+```
+
+1. **Pin the statement.** A question becomes an exact Lean proposition, and a person confirms that it says what the question means.
+2. **Propose.** A model, a search, or a person supplies a candidate proof. Until it is checked, it is only a proposal.
+3. **Check.** Lean compiles the candidate with a pinned toolchain, and the axiom report is audited. `sorry` and unexpected axioms are rejected.
+4. **Record.** Source bytes, compiler output, and the verdict are saved by SHA-256, and each attempt links to its parent. Failed attempts are kept.
+5. **Explain and reuse.** A checked result gets a plain-language explanation, and its compiled proof can be imported by later proofs.
+
+In the saved prime-divisibility case, NVIDIA Nemotron 3.5 Lightning, served through Nebius Token Factory, proposed a proof that Lean rejected. MathCase returned Lean's exact error, and the corrected proof passed and was reused in a proof that √2 is irrational. The two calls cost $0.00066. **[Why each checked result is true →](docs/RESULTS_EXPLAINED.md)**
+
 ## Work with MathCase
 
 To suggest a question, reproduce a result, or review a proof, use [MathCase collaboration issue #68](https://github.com/DarthCeltic/MathCase/issues/68). For project or hiring questions, use the [portfolio contact page](https://darthceltic.github.io/#contact). Include the command, platform, exit code, and receipt with a reproduction report so another person can check the same bytes.
@@ -154,7 +175,7 @@ python -I -B -m unittest discover -s tests -t . -p 'test_*.py' -v
 python -I -B -O -m unittest discover -s tests -t . -p 'test_*.py' -v
 ```
 
-Both commands should report 45 passing tests. The suite uses only local
+Both commands should run 65 tests and pass. Four MCP transport tests are skipped unless `requirements-mcp.txt` is installed. The suite uses only local
 fixtures and rejects malformed receipts; it does not call a model provider,
 Tavily, Lean, or any paid service. The `-O` run is a second control with
 assertions removed.
