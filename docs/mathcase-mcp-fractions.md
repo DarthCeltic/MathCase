@@ -11,11 +11,11 @@ Open the returned link. Your board checks the fingerprint and repeats the intege
 ### Board source and deployment pin
 
 The board is served by the companion public Pages repository
-[`DarthCeltic/DarthCeltic.github.io`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0d5fa719d4379f6408bf880f4f154cf6fe881fc9), not by this Python checkout. At Pages commit `0d5fa719d4379f6408bf880f4f154cf6fe881fc9`, the deployed
-[`visitor/index.html`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/index.html)
+[`DarthCeltic/DarthCeltic.github.io`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/2e89b023d85931d3572e7c5ea612356cbc828dd0), not by this Python checkout. At Pages commit `2e89b023d85931d3572e7c5ea612356cbc828dd0`, the deployed
+[`visitor/index.html`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/2e89b023d85931d3572e7c5ea612356cbc828dd0/mathcase/visitor/index.html)
 matches the served bytes (SHA-256
 `fa2a7792022a04d2058e2176f66df7bf1463ea8fea0de70bb132f38c9e1e1c03`) and
-[`visitor/fraction-receipt.js`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/fraction-receipt.js)
+[`visitor/fraction-receipt.js`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/2e89b023d85931d3572e7c5ea612356cbc828dd0/mathcase/visitor/fraction-receipt.js)
 matches the served bytes (SHA-256
 `1b65c94598e0f03f1eb6cbaa0294f24607096009c1ed790406b94919b8cf8023`). The
 supporting board assets are pinned in the same commit. Reproduce the board
