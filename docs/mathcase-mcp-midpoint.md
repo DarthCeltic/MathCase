@@ -28,6 +28,13 @@ It returns `NOT_RIGHT_ANGLE` with a distinct receipt. A shifted-origin example,
 input. Invalid, non-integer, or out-of-range coordinates are refused with the
 stable code `MIDPOINT_INPUT_INVALID`.
 
+The connector keeps each raw coordinate value at the pinned MCP SDK boundary:
+the generated schema still advertises a two-item integer array, while the
+checker—not Pydantic's coercion—decides whether each supplied value is an
+actual integer coordinate. JSON-text containers such as `"[0,0]"`, booleans,
+numeric strings, and floats are therefore refused rather than silently
+converted.
+
 The receipt pins checker version `mathcase-coordinate-midpoint-case-v1`, the
 public theorem source
 [`GeometryGeneral.lean`](https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean),
@@ -36,10 +43,10 @@ and source SHA-256
 receipt says `exact integer arithmetic; no Lean process run`: it checks the
 supplied integer example and does not create a new formal proof for each input.
 
-The board can load a saved midpoint receipt through **Load a result receipt**;
-after loading, **Check this case** recomputes the arithmetic. The local tool's
-`board_url` is the board route itself because the current board does not encode
-midpoint receipts in a URL fragment.
+The local tool's `board_url` is a share link containing the compact receipt in
+the URL fragment. The board verifies that fingerprint and recomputes the stored
+result on load. You can also use **Load a result receipt** for a downloaded JSON
+file; after loading, **Check this case** recomputes the arithmetic.
 
 ## Local setup
 

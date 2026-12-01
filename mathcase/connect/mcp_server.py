@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
+from pydantic import SkipValidation, WithJsonSchema
 
 from mathcase.application import MathCaseApplication
 from mathcase.connect.fraction_app import build_fraction_app
@@ -38,6 +39,20 @@ READ_ONLY = ToolAnnotations(
     idempotent_hint=True,
     open_world_hint=False,
 )
+
+# The pinned MCP SDK pre-parses JSON-looking strings whenever an argument's
+# annotation is not literally ``str``.  Keep the annotation's runtime shape
+# as ``str`` for that one SDK decision, then use SkipValidation so the actual
+# wire value reaches midpoint._point unchanged.  WithJsonSchema preserves the
+# public contract as a two-item integer array; the checker performs the strict
+# runtime validation and rejects strings, booleans, floats, and other shapes.
+PointArgument = Annotated[
+    str,
+    SkipValidation(),
+    WithJsonSchema(
+        {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
+    ),
+]
 
 
 def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
@@ -125,7 +140,11 @@ def mathcase_get_midpoint_evidence(case_id: str) -> dict[str, Any]:
 
 @mcp.tool(annotations=READ_ONLY)
 @_guard
-def mathcase_check_midpoint(A: list[int], B: list[int], C: list[int]) -> dict[str, Any]:
+def mathcase_check_midpoint(
+    A: PointArgument,
+    B: PointArgument,
+    C: PointArgument,
+) -> dict[str, Any]:
     """Check an integer-coordinate midpoint case exactly and return its board link.
 
     Pass three two-item integer lists, for example A=[0,0], B=[1,0], C=[0,2].

@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import base64
+from importlib.util import find_spec
+import sys
 import unittest
 
 from mathcase.connect import midpoint, projection
@@ -21,7 +24,10 @@ class MidpointMCPTests(unittest.TestCase):
         ).hexdigest()
         self.assertEqual(digest, expected)
         self.assertEqual(receipt["theorem"]["source_sha256"], midpoint.SOURCE_SHA256)
-        self.assertEqual(result["board_url"], midpoint.BOARD_URL)
+        self.assertTrue(result["board_url"].startswith(midpoint.BOARD_URL + "#midpoint-receipt="))
+        token = result["board_url"].split("=", 1)[1]
+        linked = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+        self.assertEqual(linked, receipt)
 
     def test_changed_condition_is_false_and_has_a_new_receipt(self):
         right = midpoint.check_midpoint([0, 0], [1, 0], [0, 2])["data"]
@@ -65,6 +71,52 @@ class MidpointMCPTests(unittest.TestCase):
         )
         with self.assertRaises(projection.ConnectRefusal):
             midpoint.get_evidence("unlisted-case")
+
+
+@unittest.skipUnless(find_spec("mcp") is not None, "requires the pinned requirements-mcp.txt dependency")
+class MidpointMCPWireTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stdio_preserves_raw_coordinate_types_at_the_tool_boundary(self):
+        from mcp import Client, StdioServerParameters
+
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["-B", "-m", "mathcase.connect.mcp_server"],
+        )
+
+        async with Client(params, read_timeout_seconds=5) as client:
+            tools = await client.list_tools()
+            midpoint_tool = next(tool for tool in tools.tools if tool.name == "mathcase_check_midpoint")
+            for name in ("A", "B", "C"):
+                with self.subTest(schema=name):
+                    self.assertEqual(
+                        midpoint_tool.input_schema["properties"][name],
+                        {
+                            "items": {"type": "integer"},
+                            "maxItems": 2,
+                            "minItems": 2,
+                            "title": name,
+                            "type": "array",
+                        },
+                    )
+            valid = await client.call_tool(
+                "mathcase_check_midpoint", {"A": [0, 0], "B": [1, 0], "C": [0, 2]}
+            )
+            self.assertFalse(valid.is_error)
+            self.assertEqual(valid.structured_content["data"]["status"], "RIGHT_ANGLE_EQUAL_DISTANCES")
+
+            for bad in (
+                {"A": [True, 0], "B": [1, 0], "C": [0, 2]},
+                {"A": [0, 0], "B": [1, 0], "C": ["0", 2]},
+                {"A": [0, 0], "B": [1, 0], "C": [0.0, 2]},
+                # The pinned SDK must not turn a JSON-text container into a
+                # coordinate list before the checker sees it.
+                {"A": "[0,0]", "B": [1, 0], "C": [0, 2]},
+            ):
+                with self.subTest(bad=bad):
+                    refused = await client.call_tool("mathcase_check_midpoint", bad)
+                    self.assertFalse(refused.is_error)
+                    self.assertTrue(refused.structured_content["refused"])
+                    self.assertEqual(refused.structured_content["code"], "MIDPOINT_INPUT_INVALID")
 
 
 if __name__ == "__main__":

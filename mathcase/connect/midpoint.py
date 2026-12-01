@@ -7,6 +7,7 @@ input is a new proof of the general real-coordinate theorem.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -109,6 +110,13 @@ def _canonical(value: dict[str, Any]) -> bytes:
     )
 
 
+def _board_url(receipt: dict[str, Any]) -> str:
+    token = base64.urlsafe_b64encode(
+        json.dumps(receipt, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).rstrip(b"=").decode("ascii")
+    return BOARD_URL + "#midpoint-receipt=" + token
+
+
 def _receipt_for(A: tuple[int, int], B: tuple[int, int], C: tuple[int, int]) -> dict[str, Any]:
     ax, ay = A
     bx, by = B
@@ -167,7 +175,7 @@ def check_midpoint(A: list[int], B: list[int], C: list[int]) -> dict[str, Any]:
             "computed": receipt["computed"],
             "scope": SCOPE,
             "receipt": receipt,
-            "board_url": BOARD_URL,
+            "board_url": _board_url(receipt),
             "receipt_replay": "Save the receipt, then load it on the midpoint board; Check this case recomputes the arithmetic.",
         },
         sources=[SOURCE_URL, CATALOG_URL],
