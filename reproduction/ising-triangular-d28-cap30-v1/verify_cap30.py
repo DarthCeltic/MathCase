@@ -5,7 +5,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+# `python -I` intentionally removes the working directory from `sys.path`.
+# Add this package directory explicitly so the documented clean-checkout
+# command can import the sibling audit module without relying on environment
+# state.
+PACKAGE_DIR = Path(__file__).resolve().parent
+if str(PACKAGE_DIR) not in sys.path:
+    sys.path.insert(0, str(PACKAGE_DIR))
 
 import audit_cap30_complete as audit
 
