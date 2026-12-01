@@ -8,6 +8,20 @@ Ask your client to check this claim and return the tool's **Open on your board**
 
 Open the returned link. Your board checks the fingerprint and repeats the integer calculation before opening the result as a separate claim. Select **See the exact calculation** to inspect the two integer products. The same receipt can be downloaded and reopened using **Open a fraction receipt**.
 
+### Board source and deployment pin
+
+The board is served by the companion public Pages repository
+[`DarthCeltic/DarthCeltic.github.io`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0d5fa719d4379f6408bf880f4f154cf6fe881fc9), not by this Python checkout. At Pages commit `0d5fa719d4379f6408bf880f4f154cf6fe881fc9`, the deployed
+[`visitor/index.html`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/index.html)
+matches the served bytes (SHA-256
+`fa2a7792022a04d2058e2176f66df7bf1463ea8fea0de70bb132f38c9e1e1c03`) and
+[`visitor/fraction-receipt.js`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/0d5fa719d4379f6408bf880f4f154cf6fe881fc9/mathcase/visitor/fraction-receipt.js)
+matches the served bytes (SHA-256
+`1b65c94598e0f03f1eb6cbaa0294f24607096009c1ed790406b94919b8cf8023`). The
+supporting board assets are pinned in the same commit. Reproduce the board
+layer from that Pages commit; reproduce the exact arithmetic and receipt from
+this MathCase repository.
+
 For a negative control, replace `6575160` with `6575161`. The board will show that the two sides are unequal.
 
 ## Connect your client
