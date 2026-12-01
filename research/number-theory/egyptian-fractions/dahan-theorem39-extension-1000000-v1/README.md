@@ -8,6 +8,10 @@ reconstruction, and Egyptian-fraction identity audit.
 This is a finite replay of a published criterion. It is not an asymptotic
 bound, a proof of the Erdős–Straus conjecture, or a novelty or priority claim.
 
+[Download the saved data and replay the audit](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-million-v1).
+Share your replay result or first failing step in the
+[independent verification issue](https://github.com/DarthCeltic/MathCase/issues/70).
+
 ## Primary source and model boundary
 
 The criterion being replayed is Benjamin Dahan, “Sieve dimension and search
@@ -37,10 +41,10 @@ changes the known status of Erdős–Straus.
 - compact `receipt.json` SHA-256: `f679a14992cdcaea140eaaff3fcd389fffaf408a2692c8dffa6c8a175a96d4f7`
 - external calls and spend: `0` and `$0`
 
-The 134 MB generated row file is not duplicated in Git. The compact receipt
-binds its SHA-256, counts, depth distribution, source commit, and independent
-audit result. The original generated file and logs remain in the private run
-folder for restoration if a reviewer needs the full rows.
+The 15.1 MB release download restores the byte-identical 133,933,602-byte
+JSON. The release gives both file digests. The compact receipt binds the
+original JSON digest, counts, depth distribution, source commit, and audit
+result.
 
 The independent auditor checks the observed record count and the first and last
 `n` values before checking each row. A header that claims one million successes
@@ -55,22 +59,25 @@ copy; the control uses explicit failures rather than Python `assert`, so the
 same rejection remains active under `python -O`. It does not replace the full
 million-row replay.
 
-For a restored archive, `audit_exact_sieve.py` provides a second checker whose
-prime list comes from an exact sieve rather than trial division or a bounded
-probable-prime helper:
+## Replay the saved dataset
+
+Use the [release instructions](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-million-v1)
+to download and extract the original JSON. Place it at the root of the checkout.
+The exact sieve checks every eligible prime and the corresponding witness:
 
 ```powershell
-python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/audit_exact_sieve.py full-result.json
+python -I -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/audit_exact_sieve.py dahan-million-result.json
 python -B research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/test_audit_exact_sieve.py
 ```
 
-The exact-sieve controls accept the known prefix and reject a damaged witness.
-The full archived replay was independently checked with this route in 8.960384
-seconds. The older four-base fast-primality helper is not the release checker:
+Expect `status: PASS` for 1,000,000 witnesses through `n = 141724897`. The focused
+controls accept the known prefix and reject a damaged witness.
+MathCase's earlier exact-sieve replay took 8.960384 seconds. The older four-base
+fast-primality helper is not the release checker:
 it accepts the composite `3215031751` outside this archive's range, so it is
 kept only as historical optimization evidence.
 
-## Reproduce
+## Regenerate the dataset
 
 From a MathCase checkout:
 
