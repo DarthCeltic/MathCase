@@ -9,6 +9,7 @@
 !mathcase/connect/
 !mathcase/connect/__init__.py
 !mathcase/connect/fractions.py
+!mathcase/connect/pipeline.py
 !mathcase/connect/projection.py
 !mathcase/connect/fraction_server.py
 !mathcase/connect/fraction_app.py

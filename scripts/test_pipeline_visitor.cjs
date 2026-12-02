@@ -1,0 +1,25 @@
+const assert = require("node:assert/strict");
+const { readFile } = require("node:fs/promises");
+const { webcrypto } = require("node:crypto");
+const path = require("node:path");
+const vm = require("node:vm");
+
+(async () => {
+  const source = await readFile(path.join(__dirname, "..", "visitor", "pipeline.js"), "utf8");
+  const context = vm.createContext({ window: {}, crypto: webcrypto, TextEncoder, BigInt });
+  vm.runInContext(source, context, { filename: "visitor/pipeline.js" });
+  const api = context.window.MathCasePipeline;
+  assert.ok(api);
+  const good = await api.start("What is 2 + 2?");
+  assert.equal(good.deterministicVerdict, "DETERMINISTIC_CHECKED_TRUE");
+  assert.equal(good.formalTarget, "(2 + 2 : Nat) = 4");
+  assert.match(good.leanSource, /norm_num/);
+  assert.match(good.claimSha256, /^[0-9a-f]{64}$/);
+  const falseClaim = await api.start("2 + 2 = 5");
+  assert.equal(falseClaim.deterministicVerdict, "DETERMINISTIC_CHECKED_FALSE");
+  const general = await api.start("Every prime divides a square");
+  assert.equal(general.status, "NEEDS_FORMALIZATION_REVIEW");
+  assert.equal(general.formalTarget, "");
+  console.log("pipeline visitor checks passed");
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+

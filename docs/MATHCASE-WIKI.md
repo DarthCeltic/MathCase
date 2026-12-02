@@ -28,7 +28,7 @@ The public site offers three useful doors:
 2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
-The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The current public registry package is usable; an external HTTPS deployment and an unaffiliated operational study are still open gates.
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend the owner's credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The current public registry package is usable; a Registry release containing pipeline version 1.1.0 and an external HTTPS deployment remain owner-controlled release gates.
 
 ### Evidence discipline
 
@@ -63,7 +63,7 @@ The repository contains many more packages than can be summarized in one page. T
 
 #### Ising and finite statistical mechanics
 
-- **Fixed-density square tori:** a focused paper and executable finite checks show a half-filled boundary-count log-concavity failure on even square tori with both sides at least six. The exact classification, prior-art comparison, proof review, and priority remain separate questions.
+- **Fixed-density square tori:** a focused paper and executable finite count checks show a half-filled boundary-count log-concavity failure on even square tori with both sides at least six. This is an Ising result/count check, not a Lean proof. The exact classification, prior-art comparison, proof review, and priority remain separate questions.
 - **Triangular fixed-height tori:** pinned transfer/replay packages cover fixed heights and state their sufficient circumference ranges. The narrow-width and all-height arguments are proof candidates pending specialist review.
 - **Square/triangular transfer fixtures:** small exact rows and independent implementations make useful regression inputs for transfer matrices, density-of-states code, and adversarial log-concavity tests.
 - **Historical comparison:** selected published energy/magnetization tables are linked and compared without copying third-party archives.
@@ -105,6 +105,27 @@ Real-world use: cheap exact filters before expensive searches, certificate regre
 - The Case Desk makes the question, working math, result, and evidence visible in one flow.
 
 Real-world use: model-neutral tool evaluation, receipt-aware agent workflows, education, and reproducibility training.
+
+#### Plain-text pipeline (new)
+
+The visitor workbench and MCP connector now share a deliberately conservative
+plain-text pipeline. A user can write a sentence, choose **Start MathCase
+pipeline**, and receive a teaching explanation, a proposed exact target, and a
+Lean source candidate when the sentence is unambiguously small arithmetic. The
+browser path stays local; it does not send the sentence to a provider. The MCP
+tools `mathcase_start_pipeline`, `mathcase_continue_pipeline`, and
+`mathcase_pipeline_status` expose the same model-neutral flow to any compatible
+AI client.
+
+The pipeline records an event log so a user can attach a result, report a
+debugging issue, request an explanation, or revise the claim and continue. A
+receipt binds the claim, iteration, formalization status, and candidate source.
+The session store is intentionally bounded and in-memory; export the returned
+JSON when durable evidence is needed. No provider calls or paid credits are
+used. General English is never silently converted into Lean: unsupported or
+ambiguous wording is labeled `NEEDS_FORMALIZATION_REVIEW` with questions that
+teach the next step. A generated source becomes a proof only after the pinned
+Lean checker produces its own receipt.
 
 ## What is verified versus still open
 

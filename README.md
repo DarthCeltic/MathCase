@@ -39,7 +39,9 @@ To suggest a question, reproduce a result, or review a proof, use [MathCase coll
 
 ## Work on your own proof
 
-Open the [visitor workbench](https://darthceltic.github.io/mathcase/visitor/) and start with the worked 4-and-2 counterexample. It saves your cases in this browser. If you only have a plain-language idea, **Copy for my AI** now prepares a review prompt asking for an interpretation, assumptions, an exact Lean proposition, and draft source; review that translation before filling the technical fields. Choose **Open Lean editor below** to load the source, plus an exact-target check when you have filled in its proposition and theorem name, into the embedded public Lean editor. Press the editor's own **Run** control to see Lean's output on the same page. A collapsed **Prefer a separate window?** option is available if you want it. The public editor chooses its own Lean/Mathlib version, which may differ from MathCase's pinned Lean 4.33.1 local checker, and it does not create a MathCase receipt. You can also copy the case for your own model, download the Lean file, or export the full case packet.
+Open the [visitor workbench](https://darthceltic.github.io/mathcase/visitor/) and start with the worked 4-and-2 counterexample. It saves your cases in this browser. If you have a plain-language idea, use **Start MathCase pipeline** first: the browser performs a bounded local interpretation, teaches back what it understood, and generates a Lean candidate for the small exact-arithmetic language it can identify. It never sends your words to a provider or spends credits. General English stays a visible review queue with questions about variables, assumptions, and the exact conclusion; it is never silently turned into a proof. **Copy for my AI** remains available when you want another model to propose an interpretation, and you should review that translation before filling the technical fields. Choose **Open Lean editor below** to load the source, plus an exact-target check when you have filled in its proposition and theorem name, into the embedded public Lean editor. Press the editor's own **Run** control to see Lean's output on the same page. A collapsed **Prefer a separate window?** option is available if you want it. The public editor chooses its own Lean/Mathlib version, which may differ from MathCase's pinned Lean 4.33.1 local checker, and it does not create a MathCase receipt. You can also copy the case for your own model, download the Lean file, or export the full case packet.
+
+For the same model-neutral route from an AI client, use the three MCP pipeline tools documented in [the plain-text pipeline guide](docs/mathcase-mcp-pipeline.md). They accept a bounded claim, return a teaching explanation and candidate target when safe, and let a user or AI attach a result, report a debugging issue, request an explanation, or revise the claim. The connector makes zero provider calls, uses zero paid credits, and writes no files unless the caller explicitly saves the returned packet.
 
 If the embedded editor says **No connection to Lean** or stays on **Updating…**, the online checker has not checked the proof. **Reconnect from draft** reloads the code currently in the workbench; copy any edits from the embedded editor back first. If the hosted worker still cannot connect, use the pinned local-check instructions below the editor. The online editor follows its own release, so its Lean/Mathlib version can differ from MathCase’s pinned Lean 4.33.1 check.
 
@@ -125,9 +127,24 @@ For every start `n ≥ 3`, if at most 14 of its first 23 accelerated Collatz ste
 
 The package now includes a separate 23/14-only source runner and a recorded pass from an anonymous public clone at MathCase commit `343e9e9`. From the repository root, with Lean 4.33.1 available, use the normal case action:
 
-```sh
-python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean PATH_TO_LEAN_4_33_1
+PowerShell (from the repository root, with the official 4.33.1 `lean.exe` on
+`PATH`):
+
+```powershell
+$Lean = (Get-Command lean -ErrorAction Stop).Source
+python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean $Lean
 ```
+
+On macOS or Linux, the equivalent is:
+
+```sh
+python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(command -v lean)"
+```
+
+The recorded executable is Lean 4.33.1, commit
+`819816b2e0a3bf405af45ae5c7af2491d8f5bee6`; the package receipt contains the
+full executable and output digests. These commands do not install Lean or
+download dependencies.
 
 A fresh public checkout passed this command on Windows in 14.251 seconds using the official Lean 4.33.1 distribution. See the [recorded run](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) and the [plain-language worked example](https://darthceltic.github.io/mathcase/work.html#collatz-23-of-14).
 

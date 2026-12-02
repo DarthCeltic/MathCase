@@ -1,6 +1,9 @@
-# MathCase fraction tools over Streamable HTTP
+# MathCase tools over Streamable HTTP
 
-This endpoint gives a compatible MCP client three read-only tools for finding the public unit-fraction case, reading its evidence and checking a supplied identity. A caller can open the returned board link to replay the same receipt. The check covers the supplied identity with three distinct positive denominators.
+This endpoint gives a compatible MCP client the three exact fraction tools plus
+three bounded plain-text pipeline tools. Fraction results link to a board
+receipt. Pipeline calls are local and model-neutral: no provider key, network
+call, or paid credit is used, and ambiguous claims remain in review.
 
 ## Run locally
 
@@ -19,7 +22,12 @@ For source development, install the pinned MCP SDK with `python -m pip install -
 python -B -m unittest discover -s tests -p 'test_fraction_mcp*.py' -v
 ```
 
-The HTTP tests use a real loopback socket. They cover 2025-11-25 initialization, 2026-07-28 client discovery, the three tools, receipt parity with stdio, and rejection of unsupported tools, invalid arguments, unlisted origins and requests over 8 KiB. The transport returns JSON and keeps no protocol sessions. It answers standalone stream requests with HTTP 405.
+The HTTP tests use a real loopback socket. They cover 2025-11-25 initialization,
+2026-07-28 client discovery, all six tools, fraction receipt parity with stdio,
+pipeline continuation, and rejection of unsupported tools, invalid arguments,
+unlisted origins and requests over 8 KiB. The transport returns JSON and keeps
+no protocol sessions; pipeline sessions are bounded in process memory. It
+answers standalone stream requests with HTTP 405.
 
 ## Host and verify
 

@@ -67,10 +67,16 @@ def overview() -> dict[str, Any]:
             ],
         },
         "read_models": ["overview", "system_map", "r0b_receipt"],
-        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint"],
-        "hosted_tool_families": ["egyptian-fractions"],
-        "connector_mode": "read_only",
-        "actions_available": False,
+        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "plain-text-pipeline"],
+        "hosted_tool_families": ["egyptian-fractions", "plain-text-pipeline"],
+        "connector_mode": "bounded_local_actions_and_read_models",
+        "actions_available": True,
+        "action_limits": {
+            "provider_calls": 0,
+            "paid_credits": 0,
+            "filesystem_writes": "none through MCP",
+            "pipeline_session": "bounded in-memory event log; export returned receipt for persistence",
+        },
     }
 
 

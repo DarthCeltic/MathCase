@@ -1,0 +1,326 @@
+"""A bounded, model-neutral plain-text to Lean pipeline.
+
+This module is intentionally conservative.  It can formalize a small, exact
+arithmetic language locally (numerals, ``+``, ``*``, ``^`` and equality).  Any
+other sentence becomes a reviewable interpretation request instead of being
+silently translated into a proposition.  The in-memory continuation store is
+for an interactive MCP session; callers should export the returned event log
+if they need durable evidence.
+"""
+
+from __future__ import annotations
+
+import ast
+import base64
+import hashlib
+import json
+import re
+import uuid
+from typing import Any
+
+from mathcase.connect import projection
+
+
+SCHEMA = "mathcase-plain-pipeline-v1"
+MAX_CLAIM_CHARS = 4_000
+MAX_EVENT_CHARS = 4_000
+MAX_SESSIONS = 256
+BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
+SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
+LEAN_IMPORT = "import Mathlib"
+_EQUALITY = re.compile(
+    r"^\s*(?P<lhs>[0-9][0-9\s()+*^]*)\s*(?:=|equals|is\s+equal\s+to)\s*"
+    r"(?P<rhs>[0-9][0-9\s()+*^]*)\s*[.!?]?\s*$",
+    re.IGNORECASE,
+)
+_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*^]*)\s*[?!.]?\s*$", re.IGNORECASE)
+_SESSIONS: dict[str, dict[str, Any]] = {}
+
+
+def _canonical(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _sha(value: Any) -> str:
+    return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def _refusal(code: str, why: str) -> projection.ConnectRefusal:
+    return projection.ConnectRefusal(code, why)
+
+
+def _validate_text(value: Any, *, name: str, limit: int) -> str:
+    if not isinstance(value, str):
+        raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must be text.")
+    normalized = value.strip()
+    if not normalized:
+        raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must not be empty.")
+    if len(normalized) > limit:
+        raise _refusal("PIPELINE_INPUT_INVALID", f"{name} is limited to {limit} characters.")
+    if any(ord(char) < 32 and char not in "\n\t" for char in normalized):
+        raise _refusal("PIPELINE_INPUT_INVALID", f"{name} contains an unsupported control character.")
+    return normalized
+
+
+def _safe_integer_expression(text: str) -> tuple[str, int] | None:
+    """Parse and evaluate the deliberately tiny arithmetic grammar."""
+    compact = re.sub(r"\s+", "", text)
+    if not compact or len(compact) > 240 or not re.fullmatch(r"[0-9()+*^]+", compact):
+        return None
+    python_text = compact.replace("^", "**")
+    try:
+        tree = ast.parse(python_text, mode="eval")
+    except SyntaxError:
+        return None
+
+    def visit(node: ast.AST) -> int:
+        if isinstance(node, ast.Expression):
+            return visit(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+            if node.value < 0 or node.value > 10**100:
+                raise ValueError("number-limit")
+            return node.value
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mult, ast.Pow)):
+            left, right = visit(node.left), visit(node.right)
+            if isinstance(node.op, ast.Add):
+                result = left + right
+            elif isinstance(node.op, ast.Mult):
+                result = left * right
+            else:
+                if right > 100 or (left not in (0, 1) and len(str(left)) * max(right, 1) > 100):
+                    raise ValueError("power-limit")
+                result = left**right
+            if result > 10**100:
+                raise ValueError("result-limit")
+            return result
+        raise ValueError("unsupported-expression")
+
+    try:
+        value = visit(tree)
+    except ValueError:
+        return None
+    lean = compact.replace("^", " ^ ")
+    lean = re.sub(r"\s*([+*])\s*", r" \1 ", lean)
+    return lean, value
+
+
+def _decode_claim(claim: str) -> dict[str, Any]:
+    cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)\s+", "", claim, flags=re.IGNORECASE)
+    match = _EQUALITY.fullmatch(cleaned)
+    if not match:
+        question = _EXPRESSION_QUESTION.fullmatch(claim)
+        if question:
+            expression = _safe_integer_expression(question.group("expr"))
+            if expression is not None:
+                match = _EQUALITY.fullmatch(f"{question.group('expr')} = {expression[1]}")
+    if not match:
+        return {
+            "kind": "review",
+            "formalization_status": "NEEDS_REVIEW",
+            "deterministic_verdict": "NOT_INTERPRETED",
+            "formal_target": "",
+            "lean_source": "",
+            "teaching": (
+                "I did not find a unique safe proposition in this sentence. "
+                "Before Lean can check it, decide what the objects are, state the "
+                "assumptions, and say exactly what should be proved."
+            ),
+            "questions": [
+                "What are the variables and their domains?",
+                "Which assumptions are required?",
+                "What exact conclusion should Lean check?",
+            ],
+        }
+    left = _safe_integer_expression(match.group("lhs"))
+    right = _safe_integer_expression(match.group("rhs"))
+    if left is None or right is None:
+        return {
+            "kind": "review",
+            "formalization_status": "NEEDS_REVIEW",
+            "deterministic_verdict": "NOT_INTERPRETED",
+            "formal_target": "",
+            "lean_source": "",
+            "teaching": (
+                "I recognized an equality shape, but one side is outside the "
+                "small exact arithmetic language. I left it untouched so a model "
+                "or person cannot silently change its meaning."
+            ),
+            "questions": ["Rewrite the claim with explicit definitions and assumptions."],
+        }
+    left_lean, left_value = left
+    right_lean, right_value = right
+    target = f"({left_lean} : Nat) = {right_lean}"
+    verdict = "DETERMINISTIC_CHECKED_TRUE" if left_value == right_value else "DETERMINISTIC_CHECKED_FALSE"
+    proof_hint = "norm_num" if verdict.endswith("TRUE") else "-- norm_num should reject this false target"
+    source = f"{LEAN_IMPORT}\n\ntheorem mathcase_pipeline_claim : {target} := by\n  {proof_hint}\n"
+    teaching = (
+        f"I parsed both sides as natural-number arithmetic and evaluated them exactly: "
+        f"left = {left_value}, right = {right_value}. "
+        "That is a deterministic pre-check, not yet a Lean kernel receipt. "
+        "The generated source is a candidate for the pinned Lean checker."
+    )
+    return {
+        "kind": "arithmetic",
+        "formalization_status": "READY_FOR_LEAN_CHECK",
+        "deterministic_verdict": verdict,
+        "formal_target": target,
+        "lean_source": source,
+        "teaching": teaching,
+        "questions": [
+            "Does the natural-number interpretation match what you meant?",
+            "If it is true, run the generated source in the pinned Lean environment.",
+        ],
+    }
+
+
+def _receipt(state: dict[str, Any]) -> dict[str, Any]:
+    core = {
+        "schema": SCHEMA,
+        "pipeline_id": state["pipeline_id"],
+        "iteration": state["iteration"],
+        "claim_sha256": _sha(state["claim"]),
+        "status": state["status"],
+        "formalization_status": state["formalization"]["formalization_status"],
+        "deterministic_verdict": state["formalization"]["deterministic_verdict"],
+    }
+    if state["formalization"]["formal_target"]:
+        core["formal_target_sha256"] = _sha(state["formalization"]["formal_target"])
+        core["lean_source_sha256"] = _sha(state["formalization"]["lean_source"])
+    return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
+
+
+def _board_url(state: dict[str, Any]) -> str:
+    compact = {
+        "pipeline_id": state["pipeline_id"],
+        "claim": state["claim"],
+        "formalization": state["formalization"],
+    }
+    token = base64.urlsafe_b64encode(_canonical(compact)).rstrip(b"=").decode("ascii")
+    if len(token) > 7_000:
+        return f"{BOARD_URL}?pipeline-id={state['pipeline_id']}#pipeline"
+    return f"{BOARD_URL}#pipeline={token}"
+
+
+def _public_state(state: dict[str, Any]) -> dict[str, Any]:
+    state["receipt"] = _receipt(state)
+    return {
+        "pipeline": state,
+        "next_actions": [
+            "accept_formalization",
+            "run_check",
+            "add_result",
+            "report_issue",
+            "revise_claim",
+            "request_explanation",
+        ],
+        "cost_policy": {
+            "provider_calls": 0,
+            "paid_credits_used": 0,
+            "network_calls": 0,
+            "note": "This public pipeline is local and model-neutral. A connected AI may propose text, but MathCase does not call a provider or spend credits here.",
+        },
+        "board_url": _board_url(state),
+        "source": SOURCE_URL,
+    }
+
+
+def _envelope(state: dict[str, Any]) -> dict[str, Any]:
+    return projection.envelope(
+        _public_state(state),
+        sources=[SOURCE_URL],
+        untrusted=["pipeline.claim", "pipeline.events", "pipeline.formalization.lean_source"],
+    )
+
+
+def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
+    claim = _validate_text(claim, name="claim", limit=MAX_CLAIM_CHARS)
+    if title:
+        title = _validate_text(title, name="title", limit=200)
+    pipeline_id = str(uuid.uuid4())
+    formalization = _decode_claim(claim)
+    state: dict[str, Any] = {
+        "schema": SCHEMA,
+        "pipeline_id": pipeline_id,
+        "title": title or "MathCase pipeline",
+        "claim": claim,
+        "iteration": 0,
+        "status": "READY_FOR_LEAN_CHECK" if formalization["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW",
+        "formalization": formalization,
+        "events": [
+            {
+                "type": "intake",
+                "iteration": 0,
+                "claim": claim,
+                "claim_sha256": _sha(claim),
+            }
+        ],
+        "issues": [],
+        "results": [],
+        "receipt": None,
+    }
+    if len(_SESSIONS) >= MAX_SESSIONS:
+        _SESSIONS.pop(next(iter(_SESSIONS)))
+    _SESSIONS[pipeline_id] = state
+    return _envelope(state)
+
+
+def pipeline_status(pipeline_id: str) -> dict[str, Any]:
+    if not isinstance(pipeline_id, str) or not re.fullmatch(r"[0-9a-f-]{36}", pipeline_id):
+        raise _refusal("PIPELINE_ID_INVALID", "Use the pipeline_id returned by start_pipeline.")
+    state = _SESSIONS.get(pipeline_id)
+    if state is None:
+        raise _refusal("PIPELINE_NOT_FOUND", "This in-memory pipeline session is no longer available; start again with the exported claim.")
+    return _envelope(state)
+
+
+def continue_pipeline(
+    pipeline_id: str,
+    action: str,
+    note: str = "",
+    revision: str = "",
+) -> dict[str, Any]:
+    state_result = pipeline_status(pipeline_id)
+    state = _SESSIONS[pipeline_id]
+    allowed = {"accept_formalization", "run_check", "add_result", "report_issue", "revise_claim", "request_explanation"}
+    if action not in allowed:
+        raise _refusal("PIPELINE_ACTION_INVALID", f"Choose one of: {', '.join(sorted(allowed))}.")
+    if note:
+        note = _validate_text(note, name="note", limit=MAX_EVENT_CHARS)
+    if revision:
+        revision = _validate_text(revision, name="revision", limit=MAX_CLAIM_CHARS)
+    event: dict[str, Any] = {"type": action, "iteration": state["iteration"]}
+    if note:
+        event["note"] = note
+        event["note_sha256"] = _sha(note)
+    if action == "revise_claim":
+        if not revision:
+            raise _refusal("PIPELINE_REVISION_REQUIRED", "Provide revision text when revising a claim.")
+        state["iteration"] += 1
+        state["claim"] = revision
+        state["formalization"] = _decode_claim(revision)
+        state["status"] = "READY_FOR_LEAN_CHECK" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
+        event["iteration"] = state["iteration"]
+        event["claim"] = revision
+        event["claim_sha256"] = _sha(revision)
+    elif action == "accept_formalization":
+        if state["formalization"]["formalization_status"] != "READY_FOR_LEAN_CHECK":
+            raise _refusal("PIPELINE_FORMALIZATION_UNAVAILABLE", "There is no conservative formalization to accept yet.")
+        state["status"] = "FORMALIZATION_ACCEPTED"
+    elif action == "run_check":
+        state["status"] = "CHECK_READY_LOCAL_ONLY" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
+        event["check_boundary"] = "The deterministic pre-check ran locally; no Lean process or provider was started by MCP."
+    elif action == "add_result":
+        if not note:
+            raise _refusal("PIPELINE_RESULT_REQUIRED", "Provide a short result or observation in note.")
+        state["results"].append({"text": note, "sha256": _sha(note), "iteration": state["iteration"]})
+        state["status"] = "USER_RESULT_ATTACHED"
+    elif action == "report_issue":
+        if not note:
+            raise _refusal("PIPELINE_ISSUE_REQUIRED", "Describe the issue in note.")
+        state["issues"].append({"text": note, "sha256": _sha(note), "iteration": state["iteration"]})
+        state["status"] = "DEBUG_REVIEW"
+    elif action == "request_explanation":
+        state["status"] = "EXPLANATION_READY"
+    state["events"].append(event)
+    return _envelope(state)
+

@@ -1,8 +1,9 @@
 # Check a fraction or midpoint case in your MCP client
 
 For the local-only coordinate midpoint family, see the separate
-[midpoint MCP guide](mathcase-mcp-midpoint.md). The hosted endpoint and the
-installable fraction bundle remain fraction-only.
+[midpoint MCP guide](mathcase-mcp-midpoint.md). The same connector now also
+exposes the [plain-text pipeline](mathcase-mcp-pipeline.md); its automatic
+formalizer is conservative and uses no provider credits.
 
 [Open the worked example on your board](https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ).
 
@@ -33,7 +34,7 @@ For a negative control, replace `6575160` with `6575161`. The board will show th
 
 ## Download a local MCP bundle
 
-Find **MathCase Fractions** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.0.1).
+Find **MathCase Fractions** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.0.1). That published 1.0.1 bundle is the exact-fractions release; the source tree and locally built 1.1.0 bundle add the no-credit pipeline described below.
 
 Use the [MathCase Fractions download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.1) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
 
@@ -77,5 +78,14 @@ args = ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-req
 - `mathcase_find_fraction_case(question)` matches a fraction question to the public case ID `egyptian-fractions`.
 - `mathcase_get_fraction_evidence(case_id)` returns the case statement, scope, a known example and pinned catalog and citation links.
 - `mathcase_check_fraction(n, denominators)` takes decimal strings up to 80 digits. It accepts `n >= 2` and three distinct positive denominators, sorts the denominators, and returns `IDENTITY_VERIFIED` or `IDENTITY_FALSE` for that supplied equality.
+
+The six-tool source surface also includes `mathcase_start_pipeline`,
+`mathcase_continue_pipeline`, and `mathcase_pipeline_status`. Those tools do
+not call a model. They return a deterministic arithmetic candidate or a
+`NEEDS_FORMALIZATION_REVIEW` teaching stage, then let a user attach a result,
+report a debugging issue, request an explanation, or revise the claim. The
+MCP HTTP source and local bundle are updated to version 1.1.0; the already
+published Registry version remains 1.0.1 until the owner attaches and publishes
+the new release assets.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.

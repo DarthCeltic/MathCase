@@ -9,6 +9,7 @@
   <title>My cases · MathCase</title>
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="workbench.css">
+  <script defer src="pipeline.js"></script>
   <script defer src="workbench.js"></script>
 </head>
 <body>
@@ -67,6 +68,46 @@
       <input type="file" accept=".lean" id="source-file" hidden>
     </aside>
     <article class="sheet" aria-label="Case editor">
+      <section class="pipeline-panel" aria-labelledby="pipeline-heading">
+        <div class="pipeline-head">
+          <div>
+            <p class="pipeline-kicker">Paul Erdős mode · local first</p>
+            <h2 id="pipeline-heading">Start with the problem in your words</h2>
+            <p>MathCase teaches back what it understood, makes a conservative Lean candidate when it can, and keeps a visible trail of your results and debugging notes. This browser path uses no provider and no paid credits.</p>
+          </div>
+          <button id="pipeline-run" class="primary" type="button">Start MathCase pipeline</button>
+        </div>
+        <label for="pipeline-claim">What would you like to investigate?</label>
+        <textarea id="pipeline-claim" rows="2" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
+        <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
+        <div id="pipeline-result" class="pipeline-result" hidden>
+          <h3 id="pipeline-result-title">Pipeline result</h3>
+          <p id="pipeline-teaching"></p>
+          <dl class="pipeline-summary">
+            <dt>Stage</dt><dd id="pipeline-stage"></dd>
+            <dt>Deterministic check</dt><dd id="pipeline-verdict"></dd>
+            <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
+          </dl>
+          <details id="pipeline-lean-details">
+            <summary>Lean candidate and exact target</summary>
+            <pre id="pipeline-target"></pre>
+            <pre id="pipeline-source"></pre>
+            <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean candidate</button>
+            <button id="pipeline-open-lean" class="secondary" type="button">Open in Lean editor</button>
+          </details>
+          <details>
+            <summary>Keep going: add a result or report a problem</summary>
+            <textarea id="pipeline-note" rows="2" placeholder="What did you try, learn, or debug?"></textarea>
+            <div class="pipeline-actions">
+              <button id="pipeline-add-result" class="secondary" type="button">Add result</button>
+              <button id="pipeline-report-issue" class="secondary" type="button">Report issue</button>
+              <button id="pipeline-explain" class="secondary" type="button">Explain the next step</button>
+            </div>
+            <p id="pipeline-events" class="pipeline-events"></p>
+          </details>
+          <p class="pipeline-boundary">A generated target is a proposal until the pinned Lean checker produces a receipt. General English remains a human/model interpretation step; MathCase never silently changes your claim.</p>
+        </div>
+      </section>
       <div class="paper">
         <div class="label-row">
           <label for="case-title">Case title</label>

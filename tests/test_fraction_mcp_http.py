@@ -22,7 +22,11 @@ PUBLIC_TOOLS = {
     "mathcase_find_fraction_case",
     "mathcase_get_fraction_evidence",
     "mathcase_check_fraction",
+    "mathcase_start_pipeline",
+    "mathcase_continue_pipeline",
+    "mathcase_pipeline_status",
 }
+PIPELINE_ACTION_TOOLS = {"mathcase_start_pipeline", "mathcase_continue_pipeline"}
 INPUT = {"n": "157", "denominators": ["6575160", "40", "2094"]}
 LEGACY_VERSION = "2025-11-25"
 PROXY_HOST = "mathcase.audit.example"
@@ -92,10 +96,10 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual({tool["name"] for tool in response["result"]["tools"]}, PUBLIC_TOOLS)
         for tool in response["result"]["tools"]:
-            self.assertTrue(tool["annotations"]["readOnlyHint"])
+            self.assertEqual(tool["annotations"]["readOnlyHint"], tool["name"] not in PIPELINE_ACTION_TOOLS)
             self.assertFalse(tool["annotations"]["openWorldHint"])
 
-    def test_current_sdk_runs_three_tools_and_matches_stdio_receipt(self):
+    def test_current_sdk_runs_fraction_and_pipeline_tools(self):
         async def check():
             url = f"http://127.0.0.1:{self.port}/mcp"
             async with Client(url, read_timeout_seconds=4) as client:
@@ -126,6 +130,20 @@ class FractionHTTPTests(unittest.TestCase):
                     result.structured_content["data"]["receipt"]["receipt_sha256"],
                 )
 
+                started = await client.call_tool("mathcase_start_pipeline", {"claim": "2 + 2 = 4"})
+                self.assertFalse(started.is_error)
+                pipeline_data = started.structured_content["data"]["pipeline"]
+                self.assertEqual(pipeline_data["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
+                continued = await client.call_tool(
+                    "mathcase_continue_pipeline",
+                    {"pipeline_id": pipeline_data["pipeline_id"], "action": "add_result", "note": "checked"},
+                )
+                self.assertEqual(continued.structured_content["data"]["pipeline"]["status"], "USER_RESULT_ATTACHED")
+                status = await client.call_tool(
+                    "mathcase_pipeline_status", {"pipeline_id": pipeline_data["pipeline_id"]},
+                )
+                self.assertEqual(status.structured_content, continued.structured_content)
+
             stdio = StdioServerParameters(
                 command=sys.executable,
                 args=["-B", "-m", "mathcase.connect.mcp_server"],
@@ -134,6 +152,13 @@ class FractionHTTPTests(unittest.TestCase):
                 local = await client.call_tool("mathcase_check_fraction", INPUT)
                 self.assertFalse(local.is_error)
                 self.assertEqual(local.structured_content, result.structured_content)
+                local_pipeline = await client.call_tool(
+                    "mathcase_start_pipeline", {"claim": "Every prime divides a square"}
+                )
+                self.assertEqual(
+                    local_pipeline.structured_content["data"]["pipeline"]["status"],
+                    "NEEDS_FORMALIZATION_REVIEW",
+                )
 
         anyio.run(check)
 
@@ -167,6 +192,8 @@ class FractionHTTPTests(unittest.TestCase):
             ("mathcase_check_fraction", {"n": "157", "denominators": ["40", "40", "42"]}, "FRACTION_INPUT_INVALID"),
             ("mathcase_check_fraction", {"n": "157", "denominators": ["40", "41"]}, "FRACTION_INPUT_INVALID"),
             ("mathcase_check_fraction", {"n": "157", "denominators": ["40", "41", "1" * 81]}, "FRACTION_INPUT_INVALID"),
+            ("mathcase_start_pipeline", {"claim": "x" * 4001}, "PIPELINE_INPUT_INVALID"),
+            ("mathcase_continue_pipeline", {"pipeline_id": "00000000-0000-0000-0000-000000000000", "action": "run_check"}, "PIPELINE_NOT_FOUND"),
         ]
         for name, arguments, code in cases:
             with self.subTest(name=name, code=code):

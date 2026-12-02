@@ -7,14 +7,17 @@ The runner compiles the pinned prime-divisibility parent source and then the squ
 Install Lean/Lake 4.33.1, Python 3 and Git. First setup fetches the official pinned Mathlib commit and its cache; it needs network access and several gigabytes of disk:
 
 ```sh
-python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ../mathcase-mathlib-4.33.1 --output reproduction/prime-sqrt2-source-replay-v1/runs/replay.json
+python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap mathcase-mathlib-4.33.1 --output reproduction/prime-sqrt2-source-replay-v1/runs/replay.json
 ```
 
 After the pinned Mathlib checkout and cache exist, the local-only command is:
 
 ```sh
-python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib ../mathcase-mathlib-4.33.1 --output reproduction/prime-sqrt2-source-replay-v1/runs/replay.json
+python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib mathcase-mathlib-4.33.1 --output reproduction/prime-sqrt2-source-replay-v1/runs/replay.json
 ```
+
+Both commands are run from the repository root; the relative paths above are
+deliberate so the first bootstrap and later local replay use the same folder.
 
 The runner binds both source files to their recorded SHA-256 values and verifies the Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474` plus every dependency revision from its manifest. It does not use precompiled MathCase objects. Build output and the new JSON receipt are written only to temporary/local paths.
 

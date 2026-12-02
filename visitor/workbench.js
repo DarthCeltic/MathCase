@@ -172,6 +172,7 @@ function openCase(id) {
   updateActions();
   compareReceipt();
   compareTarget();
+  renderPipeline(item.pipeline || null);
   report();
 }
 
@@ -194,6 +195,138 @@ function addCase(item) {
   save(item);
   openCase(item.id);
   elements["case-title"].focus();
+}
+
+function renderPipeline(state) {
+  if (!elements["pipeline-result"]) return;
+  elements["pipeline-result"].hidden = !state;
+  if (!state) {
+    elements["pipeline-status"].textContent = "Write a problem in plain words, then start the local pipeline.";
+    elements["pipeline-claim"].value = "";
+    return;
+  }
+  elements["pipeline-claim"].value = state.claim || "";
+  elements["pipeline-stage"].textContent = state.status || "Review";
+  elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
+  elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
+  elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
+  elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
+  elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
+  elements["pipeline-lean-details"].hidden = !state.formalTarget;
+  const events = Array.isArray(state.events) ? state.events : [];
+  elements["pipeline-events"].textContent = events.length
+    ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
+    : "No continuation events yet.";
+  elements["pipeline-status"].textContent = state.status === "READY_FOR_LEAN_CHECK"
+    ? "The local pre-check found a concrete arithmetic target. Review it, then open Lean or add your own result."
+    : "This claim is saved as a reviewable starting point. Add an interpretation, result, or issue to keep going.";
+}
+
+async function startLocalPipeline() {
+  const claim = elements["pipeline-claim"].value.trim();
+  if (!claim) {
+    elements["pipeline-status"].textContent = "Write the problem first, in your own words.";
+    elements["pipeline-claim"].focus();
+    return;
+  }
+  const button = elements["pipeline-run"];
+  button.disabled = true;
+  elements["pipeline-status"].textContent = "Reading the claim locally…";
+  try {
+    const state = await window.MathCasePipeline.start(claim);
+    let destination = active();
+    if (destination.statement.trim() && destination.statement.trim() !== claim) {
+      destination = newCase("", "", "", "PipelineClaim.lean");
+      save(destination);
+      activeId = destination.id;
+      renderCases();
+    }
+    const changes = {
+      title: destination.title.trim() || "Pipeline: " + claim.slice(0, 56),
+      statement: claim,
+      pipeline: state,
+      filename: destination.filename || "PipelineClaim.lean"
+    };
+    if (state.status === "READY_FOR_LEAN_CHECK") {
+      changes.formalTarget = state.formalTarget;
+      changes.theoremName = "mathcase_pipeline_claim";
+      changes.source = state.leanSource;
+    } else {
+      changes.formalTarget = "";
+      changes.theoremName = "";
+      changes.source = "";
+    }
+    updateCase(destination.id, changes);
+    openCase(destination.id);
+    renderPipeline(state);
+  } catch (error) {
+    elements["pipeline-status"].textContent = error?.message || "The local pipeline could not start.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function appendPipelineEvent(type) {
+  const item = active();
+  const current = item?.pipeline;
+  if (!current) {
+    elements["pipeline-status"].textContent = "Start a pipeline before adding a result or issue.";
+    return;
+  }
+  const note = elements["pipeline-note"].value.trim();
+  if ((type === "add_result" || type === "report_issue") && !note) {
+    elements["pipeline-note"].focus();
+    elements["pipeline-status"].textContent = "Write the result or issue first.";
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(current));
+  const event = { type, iteration: next.iteration || 0 };
+  if (note) {
+    event.note = note;
+    event.noteSha256 = await window.MathCasePipeline.digest(note);
+  }
+  next.events = Array.isArray(next.events) ? next.events : [];
+  next.events.push(event);
+  next.status = type === "add_result" ? "USER_RESULT_ATTACHED"
+    : type === "report_issue" ? "DEBUG_REVIEW" : "EXPLANATION_READY";
+  updateCase(activeId, { pipeline: next });
+  elements["pipeline-note"].value = "";
+  renderPipeline(next);
+}
+
+function decodePipelineShare() {
+  const prefix = "#pipeline=";
+  if (!location.hash.startsWith(prefix)) return null;
+  const token = location.hash.slice(prefix.length).replace(/-/gu, "+").replace(/_/gu, "/");
+  if (!token || token.length > 12000) return null;
+  try {
+    const padded = token + "=".repeat((4 - token.length % 4) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    if (!parsed || typeof parsed.claim !== "string" || parsed.claim.length > 4000) return null;
+    const formalization = parsed.formalization && typeof parsed.formalization === "object"
+      ? parsed.formalization : {};
+    const formalTarget = formalization.formal_target || formalization.formalTarget || "";
+    const leanSource = formalization.lean_source || formalization.leanSource || "";
+    const state = {
+      schema: parsed.schema || "mathcase-plain-pipeline-v1",
+      pipelineId: parsed.pipeline_id || parsed.pipelineId || "shared",
+      claim: parsed.claim,
+      status: formalization.formalization_status === "READY_FOR_LEAN_CHECK" || formalTarget
+        ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW",
+      deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
+      formalTarget,
+      leanSource,
+      teaching: formalization.teaching || "Review the interpretation before continuing.",
+      questions: Array.isArray(formalization.questions) ? formalization.questions : [],
+      events: [{ type: "shared_link_opened", iteration: 0 }],
+      claimSha256: ""
+    };
+    return state;
+  } catch {
+    return null;
+  }
 }
 
 function receiptFields(data) {
@@ -372,6 +505,26 @@ function restore() {
     }
     selection = localStorage.getItem(selectionKey);
   } catch { /* Save reports when the browser restricts storage. */ }
+  const shared = decodePipelineShare();
+  if (shared) {
+    const title = "Pipeline: " + shared.claim.slice(0, 56);
+    const item = newCase(title, shared.claim, shared.leanSource,
+      "PipelineClaim.lean", shared.formalTarget, shared.formalTarget ? "mathcase_pipeline_claim" : "");
+    item.pipeline = shared;
+    save(item);
+    history.replaceState(null, "", location.pathname + "#case-title");
+    openCase(item.id);
+    void window.MathCasePipeline.digest(shared.claim).then((digest) => {
+      const current = active();
+      if (current?.id === item.id && current.pipeline === shared) {
+        shared.claimSha256 = digest;
+        updateCase(item.id, { pipeline: shared });
+        renderPipeline(shared);
+      }
+    }).catch(() => { /* The case remains usable without a browser digest. */ });
+    elements["case-title"].scrollIntoView({ block: "start" });
+    return;
+  }
   const starterID = new URLSearchParams(location.search).get("starter");
   if (Object.hasOwn(starters, starterID)) {
     const starter = starters[starterID];
@@ -486,6 +639,7 @@ elements["export-case"].addEventListener("click", () => {
     theorem_name: item.theoremName || "",
     source: item.source,
     filename: filename(item),
+    pipeline: item.pipeline || null,
     receipt: item.receipt || null,
     exported_at_utc: new Date().toISOString()
   };
@@ -512,6 +666,7 @@ elements["case-file"].addEventListener("change", async () => {
       typeof packet.filename === "string" ? packet.filename : "ImportedCase.lean", packet.formal_target,
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
     item.receipt = normalizeStoredReceipt(packet.receipt);
+    item.pipeline = packet.pipeline && typeof packet.pipeline === "object" ? packet.pipeline : null;
     addCase(item);
     report("Imported as a new local case. Nothing in the file was executed.");
   } catch {
@@ -606,6 +761,24 @@ elements["copy-ai"].addEventListener("click", async () => {
   await copyPrompt(text);
 });
 elements["copy-edited"].addEventListener("click", () => copyPrompt(elements["ai-prompt"].value));
+
+elements["pipeline-run"].addEventListener("click", startLocalPipeline);
+elements["pipeline-add-result"].addEventListener("click", () => appendPipelineEvent("add_result"));
+elements["pipeline-report-issue"].addEventListener("click", () => appendPipelineEvent("report_issue"));
+elements["pipeline-explain"].addEventListener("click", () => appendPipelineEvent("request_explanation"));
+elements["pipeline-copy-source"].addEventListener("click", async () => {
+  const source = elements["pipeline-source"].textContent;
+  if (!source || source.startsWith("No Lean")) return;
+  try {
+    await navigator.clipboard.writeText(source);
+    elements["pipeline-status"].textContent = "Lean candidate copied. It is not a receipt until the pinned checker accepts it.";
+  } catch {
+    elements["pipeline-status"].textContent = "Copy was unavailable; select the Lean candidate above.";
+  }
+});
+elements["pipeline-open-lean"].addEventListener("click", () => {
+  if (active()?.source) loadEditor();
+});
 
 elements["import-receipt"].addEventListener("click", () => elements["receipt-file"].click());
 elements["receipt-file"].addEventListener("change", async () => {

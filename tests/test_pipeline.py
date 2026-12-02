@@ -1,0 +1,68 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+from mathcase.connect import pipeline, projection
+
+
+class PipelineTests(unittest.TestCase):
+    def test_true_arithmetic_generates_candidate_and_no_provider_cost(self):
+        result = pipeline.start_pipeline("What is 2 + 2 = 4?")
+        data = result["data"]
+        state = data["pipeline"]
+        self.assertEqual(state["status"], "READY_FOR_LEAN_CHECK")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
+        self.assertEqual(state["formalization"]["formal_target"], "(2 + 2 : Nat) = 4")
+        self.assertIn("norm_num", state["formalization"]["lean_source"])
+        self.assertEqual(data["cost_policy"]["paid_credits_used"], 0)
+        self.assertEqual(data["cost_policy"]["provider_calls"], 0)
+        self.assertEqual(len(state["receipt"]["receipt_sha256"]), 64)
+
+    def test_false_arithmetic_is_explained_and_not_claimed(self):
+        state = pipeline.start_pipeline("2 + 2 equals 5")["data"]["pipeline"]
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
+        self.assertIn("reject", state["formalization"]["lean_source"])
+
+    def test_general_sentence_stays_reviewable(self):
+        state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
+        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertEqual(state["formalization"]["formal_target"], "")
+        self.assertTrue(state["formalization"]["questions"])
+
+    def test_continuation_records_results_issues_and_revision(self):
+        state = pipeline.start_pipeline("2 + 2 = 4")["data"]["pipeline"]
+        pid = state["pipeline_id"]
+        result = pipeline.continue_pipeline(pid, "add_result", note="A person checked the arithmetic.")
+        self.assertEqual(result["data"]["pipeline"]["status"], "USER_RESULT_ATTACHED")
+        result = pipeline.continue_pipeline(pid, "report_issue", note="Explain the Nat assumption.")
+        self.assertEqual(result["data"]["pipeline"]["status"], "DEBUG_REVIEW")
+        result = pipeline.continue_pipeline(pid, "revise_claim", revision="3 * 3 = 9")
+        revised = result["data"]["pipeline"]
+        self.assertEqual(revised["iteration"], 1)
+        self.assertEqual(revised["formalization"]["formal_target"], "(3 * 3 : Nat) = 9")
+        self.assertEqual(len(revised["events"]), 4)
+
+    def test_limits_and_unknown_session_are_fail_closed(self):
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.start_pipeline("x" * 4001)
+        self.assertEqual(refused.exception.code, "PIPELINE_INPUT_INVALID")
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.pipeline_status("00000000-0000-0000-0000-000000000000")
+        self.assertEqual(refused.exception.code, "PIPELINE_NOT_FOUND")
+
+    def test_cli_start_and_output_collision(self):
+        root = Path(__file__).resolve().parents[1]
+        first = subprocess.run(
+            [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli", "start", "2 + 2 = 4"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(first.returncode, 0)
+        payload = json.loads(first.stdout)
+        self.assertEqual(payload["data"]["pipeline"]["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
+
+
+if __name__ == "__main__":
+    unittest.main()
+

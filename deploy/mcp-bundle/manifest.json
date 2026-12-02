@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.3",
   "name": "mathcase-fractions",
-  "display_name": "MathCase Fractions",
-  "version": "1.0.1",
-  "description": "Check Egyptian-fraction identities and replay the exact result on the MathCase board.",
+  "display_name": "MathCase Fractions + Pipeline",
+  "version": "1.1.0",
+  "description": "Check Egyptian-fraction identities and run a bounded, no-credit plain-text MathCase pipeline.",
   "author": {
     "name": "Ryan (DarthCeltic)",
     "url": "https://github.com/DarthCeltic"
@@ -45,6 +45,18 @@
     {
       "name": "mathcase_check_fraction",
       "description": "Check an identity and return an exact board receipt"
+    },
+    {
+      "name": "mathcase_start_pipeline",
+      "description": "Start a local plain-text to Lean candidate pipeline"
+    },
+    {
+      "name": "mathcase_continue_pipeline",
+      "description": "Add a result, issue, explanation request, or revised claim"
+    },
+    {
+      "name": "mathcase_pipeline_status",
+      "description": "Read a pipeline's bounded event log and receipt"
     }
   ],
   "compatibility": {

@@ -27,6 +27,7 @@ SOURCES = (
     "mathcase/connect/fraction_app.py",
     "mathcase/connect/fraction_server.py",
     "mathcase/connect/fractions.py",
+    "mathcase/connect/pipeline.py",
     "mathcase/connect/projection.py",
     "requirements-mcp.txt",
     "research/public-question-catalog-v1/catalog.json",

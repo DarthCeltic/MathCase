@@ -9,7 +9,7 @@ RUN python -m pip install --no-cache-dir -r requirements-mcp.txt
 
 COPY LICENSE NOTICE SOURCE_NOTICE.md CITATION.cff ./
 COPY mathcase/__init__.py mathcase/
-COPY mathcase/connect/__init__.py mathcase/connect/fractions.py mathcase/connect/projection.py mathcase/connect/mcp_http.py mathcase/connect/fraction_server.py mathcase/connect/fraction_app.py mathcase/connect/fraction_app.html mathcase/connect/
+COPY mathcase/connect/__init__.py mathcase/connect/fractions.py mathcase/connect/pipeline.py mathcase/connect/projection.py mathcase/connect/mcp_http.py mathcase/connect/fraction_server.py mathcase/connect/fraction_app.py mathcase/connect/fraction_app.html mathcase/connect/
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 
 EXPOSE 7860
