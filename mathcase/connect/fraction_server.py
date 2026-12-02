@@ -1,0 +1,168 @@
+"""Public MCP tools shared by the stdio bundle, source connector and HTTP adapter."""
+
+import functools
+from collections.abc import Callable
+from typing import Annotated, Any
+
+from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import SkipValidation, WithJsonSchema
+
+from mathcase.connect import fractions, midpoint, pipeline, receipt_tools, projection as P
+from mathcase.connect.fraction_app import build_fraction_app
+from mathcase.connect.tool_results import (
+    ArithmeticCheck, Evidence, FractionCheck, Matches, MidpointCheck, PipelineState, ReceiptReplay, Result,
+)
+
+
+VERSION = "1.2.0"
+READ_ONLY = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=False,
+)
+PIPELINE_ACTION = ToolAnnotations(
+    read_only_hint=False,
+    destructive_hint=False,
+    idempotent_hint=False,
+    open_world_hint=False,
+)
+
+# The pinned MCP SDK pre-parses JSON-looking strings whenever an argument's
+# annotation is not literally ``str``.  Keep the annotation's runtime shape
+# as ``str`` for that one SDK decision, then use SkipValidation so the actual
+# wire value reaches midpoint._point unchanged.  WithJsonSchema preserves the
+# public contract as a two-item integer array; the checker performs the strict
+# runtime validation and rejects strings, booleans, floats, and other shapes.
+PointArgument = Annotated[
+    str,
+    SkipValidation(),
+    WithJsonSchema(
+        {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
+    ),
+]
+
+
+def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Return policy refusals as structured tool results, not server crashes."""
+
+    @functools.wraps(function)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return function(*args, **kwargs)
+        except P.ConnectRefusal as refusal:
+            return {"contract": P.CONTRACT, **refusal.as_dict()}
+
+    return wrapped
+
+
+@_guard
+def mathcase_find_fraction_case(question: str) -> Result[Matches]:
+    """Find the matching catalog case for a unit-fraction question. Example: question="Check 4/157".
+    Use the returned case_id for evidence or use mathcase_check_fraction when denominators are known."""
+    return fractions.find_case(question)
+
+
+@_guard
+def mathcase_get_fraction_evidence(case_id: str) -> Result[Evidence]:
+    """Fetch the scope, example and citation before explaining what a fraction check establishes.
+    Example: case_id="egyptian-fractions"."""
+    return fractions.get_evidence(case_id)
+
+
+@_guard
+def mathcase_check_fraction(n: str, denominators: list[str]) -> Result[FractionCheck]:
+    """Test a supplied equality 4/n = 1/x + 1/y + 1/z using exact integer cross-products.
+    Example: n="157", denominators=["40","2094","6575160"]. Supply positive decimal strings,
+    n >= 2, and three distinct denominators. Return the verdict and the board_url unchanged."""
+    return fractions.check_fraction(n, denominators)
+
+
+@_guard
+def mathcase_start_pipeline(claim: str, title: str = "") -> Result[PipelineState]:
+    """Turn a plain-text claim into a candidate Lean target or questions for human review.
+    Example: claim="What is 2 + 2?". Save data.pipeline.pipeline_id to continue in this server
+    session. The result records a deterministic pre-check; this tool does not run Lean."""
+    return pipeline.start_pipeline(claim, title)
+
+
+@_guard
+def mathcase_continue_pipeline(pipeline_id: str, action: str, note: str = "", revision: str = "") -> Result[PipelineState]:
+    """Continue this session's existing run using its returned pipeline_id and a listed next action.
+    Example: action="request_explanation". Use note for add_result/report_issue, revision for revise_claim.
+    A result supplied by a caller is recorded as their observation."""
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision)
+
+
+@_guard
+def mathcase_pipeline_status(pipeline_id: str) -> Result[PipelineState]:
+    """Read the current status, event log, receipt and next actions for the pipeline_id from
+    mathcase_start_pipeline. Example: pass the same data.pipeline.pipeline_id after a revision."""
+    return pipeline.pipeline_status(pipeline_id)
+
+
+@_guard
+def mathcase_find_midpoint_case(question: str) -> Result[Matches]:
+    """Find a worked case for a right-triangle midpoint question. Example: question="midpoint of the hypotenuse".
+    Use the returned case_id to request the general theorem and scope."""
+    return midpoint.find_case(question)
+
+
+@_guard
+def mathcase_get_midpoint_evidence(case_id: str) -> Result[Evidence]:
+    """Get the theorem source, coordinate example and scope for the midpoint case.
+    Example: case_id="right-triangle-midpoint"."""
+    return midpoint.get_evidence(case_id)
+
+
+@_guard
+def mathcase_check_midpoint(A: PointArgument, B: PointArgument, C: PointArgument) -> Result[MidpointCheck]:
+    """Check perpendicular vectors at A and three midpoint distances with exact integer arithmetic.
+    Example: A=[0,0], B=[1,0], C=[0,2]. Supply coordinates in [-1000000,1000000].
+    Give the returned board_url to reopen this particular receipt."""
+    return midpoint.check_midpoint(A, B, C)
+
+
+@_guard
+def mathcase_check_arithmetic(claim: str) -> Result[ArithmeticCheck]:
+    """Evaluate a closed equality of signed rational numbers and return a portable arithmetic receipt.
+    Example: claim="(7/12 + 5/18) * 36 = 31". Use integers, +, -, *, /, ^ and parentheses.
+    Use the pipeline for word problems or proof candidates. This check does not run Lean."""
+    return receipt_tools.check_arithmetic(claim)
+
+
+@_guard
+def mathcase_verify_arithmetic_receipt(receipt: dict[str, Any]) -> Result[ReceiptReplay]:
+    """Recompute a saved arithmetic check, including its verdict and SHA-256.
+    Example: pass the entire data.receipt object from mathcase_check_arithmetic.
+    A receipt with a changed count, claim, verdict or digest is refused."""
+    return receipt_tools.verify_arithmetic_receipt(receipt)
+
+
+def create_server(*, include_local: bool = False, name: str = "mathcase-fractions", version: str = VERSION) -> MCPServer:
+    """Serve the legacy HTTP surface or the expanded local checks."""
+    server = MCPServer(
+        name=name, title="MathCase", version=version,
+        instructions=(
+            "Report the verdict with its stated scope. Return board_url unchanged when present. "
+            "Relay the code and why for a refusal. Pipeline results are candidates or review notes. "
+            "These tools make no provider calls and do not run Lean."
+        ),
+        extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
+    )
+    read_only = [mathcase_find_fraction_case, mathcase_get_fraction_evidence, mathcase_pipeline_status]
+    if include_local:
+        read_only.extend([
+            mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,
+            mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt,
+        ])
+    for tool in read_only:
+        server.tool(annotations=READ_ONLY)(tool)
+    for tool in (mathcase_start_pipeline, mathcase_continue_pipeline):
+        server.tool(annotations=PIPELINE_ACTION)(tool)
+    return server
+
+
+if __name__ == "__main__":
+    create_server(include_local=True).run("stdio")

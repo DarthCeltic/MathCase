@@ -1,0 +1,14 @@
+cff-version: "1.2.0"
+message: "If you use MathCase or build on a result in this repository, cite the version you consulted."
+title: "MathCase"
+type: software
+authors:
+  - name: "Ryan (DarthCeltic)"
+repository-code: "https://github.com/DarthCeltic/MathCase"
+url: "https://darthceltic.github.io/mathcase/"
+license: Apache-2.0
+keywords:
+  - reproducible mathematics
+  - proof verification
+  - Lean
+  - exact computation

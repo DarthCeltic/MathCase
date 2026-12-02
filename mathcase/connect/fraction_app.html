@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a fraction · MathCase</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f7f5ef;
+      --field: #fff;
+      --text: #242b29;
+      --muted: #515c55;
+      --border: #b6beb6;
+      --accent: #22584a;
+      --accent-text: #fff;
+      --positive: #1e5c4b;
+      --negative: #8b3822;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #1d2524;
+      --field: #141b1a;
+      --text: #f0f1e9;
+      --muted: #b8c5bc;
+      --border: #62736b;
+      --accent: #b9e7cf;
+      --accent-text: #172b22;
+      --positive: #b9e7cf;
+      --negative: #ffbdad;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--text); font: 1rem/1.4 system-ui, sans-serif; }
+    main { padding: 1rem; background: var(--background); border-radius: 12px; }
+    h1 { margin: 0 0 .25rem; font-size: 1.15rem; }
+    .equation { margin: .15rem 0 .85rem; font: 1.23rem/1.4 Georgia, serif; }
+    .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+    label { display: grid; gap: .25rem; min-width: 0; color: var(--muted); font-size: .83rem; }
+    input, button {
+      min-height: 44px; border: 1px solid var(--border); border-radius: 7px;
+      padding: .48rem .56rem; font: inherit;
+    }
+    input { width: 100%; color: var(--text); background: var(--field); font-variant-numeric: tabular-nums; }
+    button { color: var(--text); background: var(--field); font-weight: 650; cursor: pointer; }
+    #check { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+    button:disabled { cursor: default; opacity: .6; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    #status { margin: .65rem 0 0; font-size: .94rem; }
+    #status[data-kind="verified"] { color: var(--positive); }
+    #status[data-kind="false"], #status[data-kind="error"] { color: var(--negative); }
+    details { margin-top: .55rem; color: var(--muted); font-size: .84rem; }
+    summary { display: list-item; min-height: 36px; padding: .45rem 0; cursor: pointer; font-weight: 600; }
+    dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .65rem; margin: 0 0 .6rem; }
+    dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+    @media (max-width: 340px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <main id="card">
+    <h1>Check a fraction</h1>
+    <p class="equation">4/n = 1/x + 1/y + 1/z</p>
+    <section id="checker" aria-label="Fraction inputs">
+      <div class="fields">
+        <label for="n">Target n<input id="n" inputmode="numeric" value="157" required></label>
+        <label for="x">Denominator x<input id="x" inputmode="numeric" value="40" required></label>
+        <label for="y">Denominator y<input id="y" inputmode="numeric" value="2094" required></label>
+        <label for="z">Denominator z<input id="z" inputmode="numeric" value="6575160" required></label>
+      </div>
+      <div class="actions">
+        <button id="check" type="button" disabled>Check equality</button>
+        <button id="open-board" type="button" hidden>Open on your board</button>
+      </div>
+    </section>
+    <p id="status" role="status">Connecting to the checker…</p>
+    <details id="evidence" hidden>
+      <summary>Exact calculation and board link</summary>
+      <dl>
+        <dt>4xyz</dt><dd id="left"></dd>
+        <dt>n(xy + xz + yz)</dt><dd id="right"></dd>
+      </dl>
+      <p id="link-help" hidden>Copy the link to open the board in your browser.</p>
+      <label for="board-url">Board link<input id="board-url" readonly></label>
+    </details>
+  </main>
+  <script>
+    "use strict";
+
+    const TOOL = "mathcase_check_fraction";
+    const PROTOCOL = "2026-01-26";
+    const DECIMAL = /^[1-9][0-9]{0,79}$/u;
+    const BOARD_LINK = /^https:\/\/darthceltic\.github\.io\/mathcase\/visitor\/#fraction-receipt=[A-Za-z0-9_-]+$/u;
+
+    const host = window.parent;
+    const checker = document.getElementById("checker");
+    const fields = ["n", "x", "y", "z"].map((id) => document.getElementById(id));
+    const check = document.getElementById("check");
+    const openBoard = document.getElementById("open-board");
+    const status = document.getElementById("status");
+    const evidence = document.getElementById("evidence");
+    const boardUrl = document.getElementById("board-url");
+    const linkHelp = document.getElementById("link-help");
+
+    let hostOrigin = "*";
+    let capabilities = null;
+    let nextId = 1;
+    const pending = new Map();
+    let userEdited = false;
+    let initialArguments = false;
+    let checking = false;
+    let opening = false;
+    let resizeObserver;
+
+    function inputs() {
+      return { n: fields[0].value, denominators: fields.slice(1).map((field) => field.value) };
+    }
+
+    function haveInputs(args) {
+      return typeof args?.n === "string" && args.n.length <= 80 &&
+        Array.isArray(args.denominators) && args.denominators.length === 3 &&
+        args.denominators.every((value) => typeof value === "string" && value.length <= 80);
+    }
+
+    function setInputs(args) {
+      const values = [args.n, ...args.denominators];
+      fields.forEach((field, index) => { field.value = values[index]; });
+    }
+
+    function sameInputs(left, right) {
+      if (!haveInputs(right) || left.n !== right.n) return false;
+      const expected = [...right.denominators].sort();
+      return [...left.denominators].sort().every((value, index) => value === expected[index]);
+    }
+
+    function setStatus(message, kind = "") {
+      status.dataset.kind = kind;
+      status.textContent = message;
+    }
+
+    function clearEvidence() {
+      openBoard.hidden = true;
+      evidence.hidden = true;
+      evidence.open = false;
+      boardUrl.value = "";
+      linkHelp.hidden = true;
+    }
+
+    function readyMessage() {
+      return capabilities?.serverTools
+        ? "Check the example or enter your own numbers."
+        : "Run the fraction check in your MCP client.";
+    }
+
+    function resultEnvelope(result) {
+      if (result?.structuredContent) return result.structuredContent;
+      if (!Array.isArray(result?.content)) return null;
+      const text = result.content.find((block) => block?.type === "text")?.text;
+      try { return JSON.parse(text); } catch { return null; }
+    }
+
+    function showResult(result, useReceiptInputs = false) {
+      const envelope = resultEnvelope(result);
+      const data = envelope?.data;
+      if (result?.isError || !data) {
+        clearEvidence();
+        setStatus(envelope?.refused && typeof envelope.why === "string"
+          ? envelope.why : "The checker did not return a result.", "error");
+        return;
+      }
+
+      const receipt = data.receipt;
+      const verified = data.verdict === "IDENTITY_VERIFIED";
+      const left = data.cross_products?.left;
+      const right = data.cross_products?.right;
+      const valid = receipt?.schema === "mathcase-fraction-identity-v1" &&
+        haveInputs(receipt) && receipt.verdict === data.verdict &&
+        (verified || data.verdict === "IDENTITY_FALSE") &&
+        typeof left === "string" && typeof right === "string" &&
+        verified === (left === right) &&
+        typeof data.board_url === "string" && BOARD_LINK.test(data.board_url);
+
+      if (!valid) {
+        clearEvidence();
+        setStatus("The checker returned an incomplete result.", "error");
+        return;
+      }
+      if (useReceiptInputs) setInputs(receipt);
+      if (!sameInputs(inputs(), receipt)) return;
+
+      document.getElementById("left").textContent = left;
+      document.getElementById("right").textContent = right;
+      boardUrl.value = data.board_url;
+      openBoard.hidden = false;
+      evidence.hidden = false;
+      setStatus(verified ? "Verified. Both sides are equal." : "False. The two sides differ.",
+        verified ? "verified" : "false");
+    }
+
+    function post(message) {
+      host.postMessage({ jsonrpc: "2.0", ...message }, hostOrigin);
+    }
+
+    function request(method, params) {
+      const id = nextId++;
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error("The host did not respond."));
+        }, 10000);
+        pending.set(id, { resolve, reject, timeout });
+        post({ id, method, params });
+      });
+    }
+
+    function applyTheme(context) {
+      if (context?.theme === "dark" || context?.theme === "light") {
+        document.documentElement.dataset.theme = context.theme;
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      if (event.source !== host || message?.jsonrpc !== "2.0" ||
+          (hostOrigin !== "*" && event.origin !== hostOrigin)) return;
+
+      const reply = pending.get(message.id);
+      if (reply && !message.method) {
+        if (!capabilities && event.origin !== "null") hostOrigin = event.origin;
+        clearTimeout(reply.timeout);
+        pending.delete(message.id);
+        if (message.error) reply.reject(new Error("The host rejected the request."));
+        else reply.resolve(message.result);
+        return;
+      }
+      if (!capabilities) return;
+
+      switch (message.method) {
+        case "ui/notifications/tool-input":
+          if (!userEdited && haveInputs(message.params?.arguments)) {
+            initialArguments = true;
+            setInputs(message.params.arguments);
+            clearEvidence();
+          }
+          break;
+        case "ui/notifications/tool-result":
+          if (!userEdited) showResult(message.params, !initialArguments);
+          break;
+        case "ui/notifications/tool-cancelled":
+          if (!userEdited) setStatus("The initial check was cancelled.", "error");
+          break;
+        case "ui/notifications/host-context-changed":
+          applyTheme(message.params);
+          break;
+        case "ping":
+        case "ui/resource-teardown":
+          if (message.method === "ui/resource-teardown") resizeObserver?.disconnect();
+          post({ id: message.id, result: {} });
+          break;
+      }
+    });
+
+    checker.addEventListener("input", () => {
+      userEdited = true;
+      clearEvidence();
+      setStatus(readyMessage());
+    });
+
+    async function checkEquality() {
+      if (!capabilities?.serverTools || checking) return;
+      userEdited = true;
+      clearEvidence();
+      const args = inputs();
+      if (args.n === "1" || ![args.n, ...args.denominators].every((value) => DECIMAL.test(value))) {
+        setStatus("Use n of at least 2 and positive whole numbers up to 80 digits.", "error");
+        return;
+      }
+      if (new Set(args.denominators).size !== 3) {
+        setStatus("Use three different denominators.", "error");
+        return;
+      }
+
+      checking = true;
+      check.disabled = true;
+      setStatus("Checking…");
+      try {
+        const response = await request("tools/call", { name: TOOL, arguments: args });
+        if (sameInputs(inputs(), args)) showResult(response);
+      } catch {
+        if (sameInputs(inputs(), args)) setStatus("The check could not finish. Try again.", "error");
+      } finally {
+        check.disabled = false;
+        checking = false;
+      }
+    }
+
+    // MCP app sandboxes can block native form submission.
+    check.addEventListener("click", checkEquality);
+    for (const field of fields) {
+      field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.isComposing) {
+          event.preventDefault();
+          checkEquality();
+        }
+      });
+    }
+
+    openBoard.addEventListener("click", async () => {
+      const url = boardUrl.value;
+      if (!url || opening) return;
+      opening = true;
+      openBoard.disabled = true;
+      try {
+        if (!capabilities.openLinks) throw new Error("Board opening requires host support.");
+        const result = await request("ui/open-link", { url });
+        if (result?.isError) throw new Error("The host declined to open the board.");
+      } catch {
+        if (boardUrl.value === url) {
+          linkHelp.hidden = false;
+          evidence.open = true;
+          boardUrl.focus();
+          boardUrl.select();
+        }
+      } finally {
+        openBoard.disabled = false;
+        opening = false;
+      }
+    });
+
+    async function connect() {
+      if (host === window) {
+        setStatus("Open this card from an MCP Apps client.", "error");
+        return;
+      }
+      try {
+        const result = await request("ui/initialize", {
+          protocolVersion: PROTOCOL,
+          appInfo: { name: "MathCase fraction check", version: "1.0.0" },
+          appCapabilities: { availableDisplayModes: ["inline"] },
+        });
+        if (result?.protocolVersion !== PROTOCOL || !result.hostCapabilities) {
+          throw new Error("The host does not support this version of MCP Apps.");
+        }
+        capabilities = result.hostCapabilities;
+        applyTheme(result.hostContext);
+        check.disabled = !capabilities.serverTools;
+        setStatus(readyMessage());
+        post({ method: "ui/notifications/initialized" });
+        resizeObserver = new ResizeObserver(([entry]) => {
+          const height = entry.target.offsetHeight;
+          post({ method: "ui/notifications/size-changed", params: { height } });
+        });
+        resizeObserver.observe(document.getElementById("card"));
+      } catch {
+        setStatus("The inline checker is unavailable in this host.", "error");
+      }
+    }
+
+    connect();
+  </script>
+</body>
+</html>
