@@ -10,7 +10,7 @@ from threading import Lock
 from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mathcase.connect import fraction_server, projection
@@ -52,9 +52,9 @@ def _serialize_pipeline(tool):
 
 
 def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
-    """Build one HTTP application with the six core tools or the extended bundle tools."""
-    if toolset not in {"core", "extended"}:
-        raise ValueError("MATHCASE_MCP_TOOLSET must be core or extended.")
+    """Serve the public catalog or an explicitly selected compatibility surface."""
+    if toolset not in {"core", "extended", "legacy-extended"}:
+        raise ValueError("MATHCASE_MCP_TOOLSET must be core, extended or legacy-extended.")
     if public_host and not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?", public_host):
         raise ValueError("MATHCASE_MCP_PUBLIC_HOST must be a hostname with an optional port.")
 
@@ -66,7 +66,8 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         allowed_hosts.append(public_host)
         allowed_origins.append(f"https://{public_host}")
 
-    mcp = fraction_server.create_server(include_local=toolset == "extended")
+    mcp = fraction_server.create_server(include_local=toolset != "core", compact=toolset == "extended",
+                                        public_origin=f"https://{public_host}" if public_host else "")
     for tool, annotations in (
         (fraction_server.mathcase_start_pipeline, fraction_server.PIPELINE_ACTION),
         (fraction_server.mathcase_continue_pipeline, fraction_server.PIPELINE_ACTION),
@@ -78,6 +79,14 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok"})
+
+    @mcp.custom_route(fraction_server.ICON_ROUTE, methods=["GET", "HEAD"])
+    async def connector_icon(_request: Request) -> FileResponse:
+        return FileResponse(fraction_server.BRAND_DIR / "mathcase-icon-256.png", media_type="image/png")
+
+    @mcp.custom_route("/favicon.ico", methods=["GET", "HEAD"])
+    async def favicon(_request: Request) -> FileResponse:
+        return FileResponse(fraction_server.BRAND_DIR / "favicon.ico", media_type="image/x-icon")
 
     security = TransportSecuritySettings(
         allowed_hosts=allowed_hosts,
@@ -114,5 +123,5 @@ class _PostOnlyMCP:
 
 app = create_app(
     os.environ.get("MATHCASE_MCP_PUBLIC_HOST", ""),
-    toolset=os.environ.get("MATHCASE_MCP_TOOLSET", "core"),
+    toolset=os.environ.get("MATHCASE_MCP_TOOLSET", "extended"),
 )

@@ -1,0 +1,103 @@
+"""Discover and run supported checks without exposing new MCP tools for each case."""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from mathcase import case
+from mathcase.connect import fractions, midpoint, projection, receipt_tools
+
+
+ARITHMETIC = "rational-arithmetic"
+LINEAR = "linear-integer-implication"
+TITLES = {
+    fractions.CASE_ID: "Check a unit-fraction identity",
+    midpoint.CASE_ID: "Check a right triangle's midpoint",
+    ARITHMETIC: "Check an exact rational equality",
+    LINEAR: "Prove an integer linear implication or find a counterexample",
+}
+
+
+def find_case(question: str = "") -> dict:
+    if not isinstance(question, str) or len(question) > 500:
+        raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
+    query = question.strip().casefold()
+    if query:
+        candidates = []
+        for module in (fractions, midpoint):
+            if module.find_case(query)["data"]["matches"]:
+                candidates.append(module.CASE_ID)
+        if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
+            candidates.append(ARITHMETIC)
+        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
+            candidates.append(LINEAR)
+    else:
+        candidates = list(TITLES)
+    matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
+    return projection.envelope({"matches": matches}, sources=[])
+
+
+def _unsupported() -> projection.ConnectRefusal:
+    return projection.ConnectRefusal("CASE_UNSUPPORTED", "Use mathcase_find_case to list supported case IDs.")
+
+
+def get_evidence(case_id: str) -> dict:
+    if case_id == fractions.CASE_ID:
+        return fractions.get_evidence(case_id)
+    if case_id == midpoint.CASE_ID:
+        return midpoint.get_evidence(case_id)
+    if case_id == LINEAR:
+        from mathcase.connect import linear_smt
+        return linear_smt.evidence()
+    if case_id != ARITHMETIC:
+        raise _unsupported()
+    return projection.envelope({
+        "case_id": ARITHMETIC, "scope": "Closed equalities of exact rational expressions.",
+        "example_input": {"claim": "(7/12 + 5/18) * 36 = 31"},
+        "citation": receipt_tools.SOURCE,
+    }, sources=[receipt_tools.SOURCE])
+
+
+def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
+    if not isinstance(inputs, dict):
+        raise projection.ConnectRefusal("CASE_INPUT_INVALID", "Supply inputs as a JSON object.")
+    if case_id in case.CASES:
+        # Use the packet checker as the single input validator for these two cases.
+        result, packet = case.check_and_capture(case_id, inputs)
+        result["data"]["case_packet"] = packet
+        return result
+    if case_id == ARITHMETIC:
+        if inputs.keys() != {"claim"}:
+            raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
+        return receipt_tools.check_arithmetic(inputs["claim"])
+    if case_id == LINEAR:
+        from mathcase.connect import linear_smt
+        return linear_smt.check(inputs)
+    raise _unsupported()
+
+
+def replay(packet: dict[str, Any]) -> dict:
+    if not isinstance(packet, dict):
+        raise projection.ConnectRefusal("REPLAY_INVALID", "Supply the whole receipt or case packet.")
+    schema = packet.get("schema", packet.get("schema_version"))
+    if schema == case.SCHEMA:
+        return case.verify_case(packet)
+    if schema == receipt_tools.SCHEMA:
+        return receipt_tools.verify_arithmetic_receipt(packet)
+    if schema == fractions.SCHEMA:
+        inputs = {key: packet.get(key) for key in ("n", "denominators")}
+        result = check_case(fractions.CASE_ID, inputs)
+    elif schema == midpoint.SCHEMA:
+        result = check_case(midpoint.CASE_ID, packet.get("input"))
+    elif schema == "mathcase-formal-affine-int-v1":
+        from mathcase.connect import linear_smt
+        return linear_smt.replay(packet)
+    else:
+        raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", "This receipt schema has no registered verifier.")
+    fresh = result["data"]["receipt"]
+    if json.dumps(packet, sort_keys=True) != json.dumps(fresh, sort_keys=True):
+        raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved receipt differs from exact recomputation.")
+    return projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh,
+                                "board_url": result["data"]["board_url"]}, sources=result["sources"])

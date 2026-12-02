@@ -54,10 +54,15 @@ def _evaluate(case_id: object, inputs: object) -> tuple[dict, dict, str]:
     return result, expected, "mathcase/connect/" + source.name
 
 
+def check_and_capture(case_id: str, inputs: object) -> tuple[dict, dict]:
+    """Return the checked result and its portable packet from the same computation."""
+    result, expectation, _ = _evaluate(case_id, inputs)
+    return result, {"schema": SCHEMA, "case_id": case_id, "input": inputs, "expected": expectation}
+
+
 def create_case(case_id: str, inputs: object) -> dict:
     """Run an allowed checker once and capture the expectation for future replays."""
-    _, expectation, _ = _evaluate(case_id, inputs)
-    return {"schema": SCHEMA, "case_id": case_id, "input": inputs, "expected": expectation}
+    return check_and_capture(case_id, inputs)[1]
 
 
 def verify_case(packet: object) -> dict:

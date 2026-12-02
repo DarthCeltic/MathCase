@@ -14,12 +14,12 @@ import functools
 from collections.abc import Callable
 from typing import Annotated, Any
 
-from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import SkipValidation, WithJsonSchema
 
 from mathcase.application import MathCaseApplication
 from mathcase.connect.fraction_app import build_fraction_app
+from mathcase.connect.fraction_server import CATALOG_TOOLS, VERSION, WEBSITE, CatalogServer, server_icon
 from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
 from mathcase.connect import fractions, midpoint, pipeline
 from mathcase.connect import projection as P
@@ -91,13 +91,18 @@ def mathcase_check_fraction(n: str, denominators: list[str]) -> dict[str, Any]:
     return fractions.check_fraction(n, denominators)
 
 
-mcp = MCPServer(
+mcp = CatalogServer(
     name="mathcase",
     title="MathCase",
+    website_url=WEBSITE,
+    icons=[server_icon()],
     instructions=INSTRUCTIONS,
-    version=P.CONTRACT,
+    version=VERSION,
     extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
 )
+
+for catalog_tool in CATALOG_TOOLS:
+    mcp.tool(annotations=READ_ONLY)(catalog_tool)
 
 mcp.tool(annotations=READ_ONLY)(mathcase_check_arithmetic)
 mcp.tool(annotations=READ_ONLY)(mathcase_verify_arithmetic_receipt)

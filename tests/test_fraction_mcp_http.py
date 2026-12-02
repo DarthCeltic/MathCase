@@ -97,6 +97,11 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(response["result"]["protocolVersion"], LEGACY_VERSION)
         self.assertEqual(response["result"]["serverInfo"]["name"], "mathcase-fractions")
+        self.assertEqual(response["result"]["serverInfo"]["icons"], [{
+            "src": f"https://{PROXY_HOST}/mathcase-icon.png",
+            "mimeType": "image/png",
+            "sizes": ["256x256"],
+        }])
         self.assertNotIn("mcp-session-id", {name.lower() for name in headers})
         self.assertEqual(self.rpc("notifications/initialized", notification=True)[0], 202)
         status, _headers, response = self.rpc("tools/list")
@@ -111,6 +116,7 @@ class FractionHTTPTests(unittest.TestCase):
             url = f"http://127.0.0.1:{self.port}/mcp"
             async with Client(url, read_timeout_seconds=4) as client:
                 self.assertEqual(str(client.protocol_version), "2026-07-28")
+                self.assertEqual(client.server_info.icons[0].src, f"https://{PROXY_HOST}/mathcase-icon.png")
                 self.assertEqual({tool.name for tool in (await client.list_tools()).tools}, self.expected_tools)
                 question = "Can you check three unit fractions for 4/157?"
                 discovery = await client.call_tool("mathcase_find_fraction_case", {"question": question})
@@ -267,6 +273,18 @@ class FractionHTTPTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_app("*.example.com")
 
+    def test_connector_artwork_is_served_as_public_images(self):
+        brand_dir = Path(__file__).resolve().parents[1] / "assets" / "mathcase-branding-kit"
+        for route, filename, mime in (
+            ("/mathcase-icon.png", "mathcase-icon-256.png", "image/png"),
+            ("/favicon.ico", "favicon.ico", "image/x-icon"),
+        ):
+            with self.subTest(route=route):
+                status, headers, body = self.request("GET", route)
+                self.assertEqual(status, 200)
+                self.assertEqual(dict(headers)["content-type"], mime)
+                self.assertEqual(body, (brand_dir / filename).read_bytes())
+
     def test_health_without_sse_or_session(self):
         status, _headers, body = self.request("GET", "/healthz")
         self.assertEqual(status, 200)
@@ -278,7 +296,7 @@ class FractionHTTPTests(unittest.TestCase):
 
 
 class ExtendedHTTPTests(FractionHTTPTests):
-    toolset = "extended"
+    toolset = "legacy-extended"
     expected_tools = PUBLIC_TOOLS | {
         "mathcase_find_midpoint_case", "mathcase_get_midpoint_evidence", "mathcase_check_midpoint",
         "mathcase_check_arithmetic", "mathcase_verify_arithmetic_receipt", "mathcase_verify_case",
