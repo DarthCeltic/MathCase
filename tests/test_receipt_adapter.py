@@ -3,6 +3,7 @@ import json
 from copy import deepcopy
 from importlib.util import find_spec
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -107,6 +108,21 @@ class ReceiptAdapterTests(unittest.TestCase):
         packet = fixture("right-triangle-midpoint")
         packet["native"]["receipt"]["computed"]["equal_squared_distances"] = 1
         self.refused("ADAPTER_NATIVE_MISMATCH", packet)
+
+    @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
+    def test_git_and_original_windows_checker_bytes_are_registered(self):
+        packet = fixture(catalog.LINEAR)
+        with tempfile.TemporaryDirectory() as directory, patch.object(receipt_adapter, "REPO_ROOT", Path(directory)):
+            for newline in (b"\n", b"\r\n"):
+                for source in packet["provenance"]["checker_sources"]:
+                    relative = source["path"]
+                    path = Path(directory) / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    text = (EXAMPLES.parents[1] / relative).read_bytes().replace(b"\r\n", b"\n")
+                    path.write_bytes(text.replace(b"\n", newline))
+                self.assertEqual(catalog.replay(packet)["data"]["status"], "ADAPTER_REPLAY_MATCH")
+            path.write_bytes(path.read_bytes() + b"# unexpected changes")
+            self.refused("ADAPTER_CHECKER_MISMATCH", packet)
 
     @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
     def test_valid_alternate_and_historical_solver_witnesses(self):

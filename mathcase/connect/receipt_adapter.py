@@ -16,6 +16,13 @@ VERSION = "1.0.0"
 SOURCE_COMMIT = "d1a00267a5808e759f9895021b7cda6c55a8e454"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# The original Windows packet pins CRLF checker files. The same revision's
+# immutable Git blobs have LF endings and are used by bundles and containers.
+_GIT_SOURCE_DIGESTS = {
+    "mathcase/connect/linear_smt.py": "4d8a1b75357296477d336913b70b071c814a498bb6b47b1eb92fc5aa39578164",
+    "mathcase/connect/formal_verifier.py": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
+}
+
 
 @dataclass(frozen=True)
 class _Binding:
@@ -105,7 +112,7 @@ def _check_sources(binding: _Binding) -> None:
             actual = hashlib.sha256((REPO_ROOT / relative).read_bytes()).hexdigest()
         except OSError as error:
             raise projection.ConnectRefusal("ADAPTER_CHECKER_UNAVAILABLE", "Cannot fingerprint the installed checker.") from error
-        if actual != digest:
+        if actual != digest and actual != _GIT_SOURCE_DIGESTS.get(relative):
             raise projection.ConnectRefusal("ADAPTER_CHECKER_MISMATCH", "The installed checker differs from the registered source.")
 
 

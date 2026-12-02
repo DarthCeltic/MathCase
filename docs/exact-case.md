@@ -52,7 +52,9 @@ the case supports a board. The older exact-case packets and native receipt
 schemas still replay as before.
 
 The adapter binds the exact typed input, original legacy payload, saved
-native result and registered source revision. The legacy payload SHA-256
+native result and registered source revision. The two solver source files
+have explicit fingerprints for the original Windows checkout and the same
+revision's LF Git blobs. The legacy payload SHA-256
 covers compact, sorted UTF-8 JSON plus one trailing newline. The checker
 recomputes the result from the same input. Fraction, midpoint and rational
 arithmetic receipts require exact agreement. Linear integer implications
