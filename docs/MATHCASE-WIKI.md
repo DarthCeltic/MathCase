@@ -213,21 +213,21 @@ The project treats these as real gates. A passing owner-local computation does n
 
 ### Smallest useful route
 
-Use the fixed-density Ising package linked from [issue #68](https://github.com/DarthCeltic/MathCase/issues/68). From its directory:
+Use the fixed-density Ising package linked from [issue #68](https://github.com/DarthCeltic/MathCase/issues/68). From the repository root:
 
 ```sh
-python -I -B verify.py --verify receipt.json
-python -I -B -O verify.py --verify receipt.json
+python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json
+python -I -B -O reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json
 ```
 
 Expected output is `PASS_EXACT_FINITE_CHECKS`. Change one saved 8-by-8 `B10` count from 2048 to 2049 and the checker should exit nonzero with an exact recomputation mismatch.
 
 ### Public proof/replay route
 
-The triangular fixed-height package has a self-contained replay:
+The triangular fixed-height package has a self-contained replay from the repository root:
 
 ```sh
-python -I -B replay.py
+python -I -B reproduction/ising-triangular-fixed-height-v1/replay.py
 ```
 
 The expected status is `PASS_FIXED_HEIGHT_PUBLIC_REPLAY`; its one-count mutation must fail. Challenge the uniform-run classification, cross-seam diagonal accounting, labeled-board multiplicity, and stated cutoff.
