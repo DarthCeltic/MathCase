@@ -1,0 +1,173 @@
+{
+  "utc": "2026-12-02T15:30:04.931263+00:00",
+  "status": "PASS_PUBLIC_HTTPS_ELEVEN",
+  "requests": [
+    {
+      "method": "initialize",
+      "http": 200,
+      "request_id": "86b8386de94146daac0dceaac9751a15",
+      "elapsed_ms": 179
+    },
+    {
+      "method": "notifications/initialized",
+      "http": 202,
+      "request_id": "73e816a2997a4eb3ab3d107ce45aea12",
+      "elapsed_ms": 171
+    },
+    {
+      "method": "tools/list",
+      "http": 200,
+      "request_id": "99adbcc13fd04dea8ffa4995bda0f581",
+      "elapsed_ms": 196
+    },
+    {
+      "method": "mathcase_find_fraction_case",
+      "http": 200,
+      "request_id": "057dadf48e22490fb603bd3996a7818b",
+      "elapsed_ms": 162
+    },
+    {
+      "method": "mathcase_get_fraction_evidence",
+      "http": 200,
+      "request_id": "131a549384564257b294364188e3db74",
+      "elapsed_ms": 197
+    },
+    {
+      "method": "mathcase_check_fraction",
+      "http": 200,
+      "request_id": "a06b015141344c3080cf36cfe18cf446",
+      "elapsed_ms": 189
+    },
+    {
+      "method": "mathcase_check_fraction",
+      "http": 200,
+      "request_id": "78e6cf1894794ef28bba3272edf00991",
+      "elapsed_ms": 180
+    },
+    {
+      "method": "mathcase_start_pipeline",
+      "http": 200,
+      "request_id": "ea79faaec8254ca7a3f6618cd519cdf2",
+      "elapsed_ms": 201
+    },
+    {
+      "method": "mathcase_continue_pipeline",
+      "http": 200,
+      "request_id": "b8ffaa46c9c844729d8e15793d352677",
+      "elapsed_ms": 151
+    },
+    {
+      "method": "mathcase_pipeline_status",
+      "http": 200,
+      "request_id": "78b787f3def84aaba4859ea534e9ef89",
+      "elapsed_ms": 179
+    },
+    {
+      "method": "mathcase_find_midpoint_case",
+      "http": 200,
+      "request_id": "78eb6e76413b4e11b8242192666c41a1",
+      "elapsed_ms": 172
+    },
+    {
+      "method": "mathcase_get_midpoint_evidence",
+      "http": 200,
+      "request_id": "d1b0e8afdac1476799692800e4e4c883",
+      "elapsed_ms": 168
+    },
+    {
+      "method": "mathcase_check_midpoint",
+      "http": 200,
+      "request_id": "c535362b23564988ab6cc825691f0714",
+      "elapsed_ms": 195
+    },
+    {
+      "method": "mathcase_check_midpoint",
+      "http": 200,
+      "request_id": "d50904292e0640d89cafde32ae25e59d",
+      "elapsed_ms": 164
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "dddddfa5c9aa4e3995c657f14d14160b",
+      "elapsed_ms": 189
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "21d6dcf008ad4649a2509aad1ae1cd2a",
+      "elapsed_ms": 251
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "aa4d0df0490147289f2dbc96fb651c8b",
+      "elapsed_ms": 168
+    },
+    {
+      "method": "mathcase_verify_arithmetic_receipt",
+      "http": 200,
+      "request_id": "c8540638eefa41cfb464985d6aa392fd",
+      "elapsed_ms": 170
+    },
+    {
+      "method": "mathcase_verify_arithmetic_receipt",
+      "http": 200,
+      "request_id": "a1a364ad1d2c4c2da5a45718211b5625",
+      "elapsed_ms": 159
+    }
+  ],
+  "boards": [
+    {
+      "status": "IDENTITY_VERIFIED",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+    },
+    {
+      "status": "IDENTITY_FALSE",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfRkFMU0UiLCJyZWNlaXB0X3NoYTI1NiI6IjJmYjFlMmUxYmY1OGE5NDQ0ZGU3Yjk4YzdiZDg1ZDFlZWY1MDUzN2EwNDEzZGQyODg1ODE3NjlmMTBiYzUxNmUifQ",
+      "receipt_sha256": "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e"
+    },
+    {
+      "status": "RIGHT_ANGLE_EQUAL_DISTANCES",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/midpoint.html#midpoint-receipt=eyJzY2hlbWFfdmVyc2lvbiI6Im1hdGhjYXNlLWNvb3JkaW5hdGUtbWlkcG9pbnQtcmVjZWlwdC12MSIsImNoZWNrZXJfdmVyc2lvbiI6Im1hdGhjYXNlLWNvb3JkaW5hdGUtbWlkcG9pbnQtY2FzZS12MSIsInRoZW9yZW0iOnsic291cmNlX3VybCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9EYXJ0aENlbHRpYy9NYXRoQ2FzZS9ibG9iLzk0ZDFmMmNiOWM3NzY4ZGYzMWUwNzY2ZjVlZjk4NmNkNWIyNzBkYTkvcmVwcm9kdWN0aW9uL2Nvb3JkaW5hdGUtcmlnaHQtdHJpYW5nbGUtbWlkcG9pbnQtZ2VuZXJhbC12MS9HZW9tZXRyeUdlbmVyYWwubGVhbiIsInNvdXJjZV9zaGEyNTYiOiI1YzY4MWYzNDg1N2Q1MWUzOGUyM2Y4ZGU4NmFlZWEyOWEzOGViNjg1YzIwYTVkNjkyZDA5ZmYzMmNmOGUwMjYxIiwic2NvcGUiOiJnZW5lcmFsIHJlYWwtY29vcmRpbmF0ZSB0aGVvcmVtOyB0aGlzIHBhZ2UgZXZhbHVhdGVzIGludGVnZXItY29vcmRpbmF0ZSBleGFtcGxlcyBleGFjdGx5In0sImlucHV0Ijp7IkEiOlswLDBdLCJCIjpbMSwwXSwiQyI6WzAsMl19LCJjb21wdXRlZCI6eyJkb3RfcHJvZHVjdCI6IjAiLCJtaWRwb2ludF90d2ljZSI6WyIxIiwiMiJdLCJmb3VyX3NxdWFyZWRfZGlzdGFuY2VzIjpbIjUiLCI1IiwiNSJdLCJlcXVhbF9zcXVhcmVkX2Rpc3RhbmNlcyI6dHJ1ZSwicmVzaWR1YWxfaWRlbnRpdHkiOiIwIn0sInN0YXR1cyI6IlJJR0hUX0FOR0xFX0VRVUFMX0RJU1RBTkNFUyIsInZlcmlmaWNhdGlvbl9raW5kIjoiZXhhY3QgaW50ZWdlciBhcml0aG1ldGljOyBubyBMZWFuIHByb2Nlc3MgcnVuIiwicmVjZWlwdF9zaGEyNTYiOiIyMmIxZGRmYThiZWE2MmQyMmIzMzJmZjhmMzNlNjcwNDgxNjgxMmEyYTg0NjNjYTg4OGY5YWZkNDY3MjM5YmNmIn0",
+      "receipt_sha256": "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
+    }
+  ],
+  "endpoint": "https://mathcase-mcp.onrender.com/mcp",
+  "server": {
+    "name": "mathcase-fractions",
+    "title": "MathCase",
+    "version": "1.2.0"
+  },
+  "protocol": "2025-11-25",
+  "tool_names": [
+    "mathcase_check_arithmetic",
+    "mathcase_check_fraction",
+    "mathcase_check_midpoint",
+    "mathcase_continue_pipeline",
+    "mathcase_find_fraction_case",
+    "mathcase_find_midpoint_case",
+    "mathcase_get_fraction_evidence",
+    "mathcase_get_midpoint_evidence",
+    "mathcase_pipeline_status",
+    "mathcase_start_pipeline",
+    "mathcase_verify_arithmetic_receipt"
+  ],
+  "arithmetic_receipt": {
+    "schema": "mathcase-rational-equality-v1",
+    "claim": "(7/12 + 5/18) * 36 = 31",
+    "left": "31",
+    "right": "31",
+    "verdict": "ARITHMETIC_TRUE",
+    "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347"
+  },
+  "unauthenticated_diagnostics_http": 401,
+  "board_pages_http": {
+    "/mathcase/visitor/": 200,
+    "/mathcase/visitor/midpoint.html": 200
+  },
+  "runtime_commit": "cc986b5fadebc4763543a9349e8c03b53190a5ea",
+  "pipeline_receipt_sha256": "55950b9660a653b9404d3bfabe1215d04012b6ba412420f0a3477a42ef58b7e2",
+  "full_local_run_file_sha256": "898f30c355c1247312900eb5322f905f7417820b991ec40a219b8ff2bad01516"
+}

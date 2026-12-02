@@ -1,0 +1,48 @@
+{
+  "status": "PASS_HOSTED_MCP_RECEIPTS_ON_SIGNED_OUT_BOARD",
+  "checked_utc": "2026-12-02T15:31:00.922982+00:00",
+  "endpoint": "https://mathcase-mcp.onrender.com/mcp",
+  "server": {
+    "name": "mathcase-fractions",
+    "title": "MathCase",
+    "version": "1.2.0"
+  },
+  "runtime_tool_count": 11,
+  "browser": "installed Chrome 158.0.8127.36 (headless)",
+  "viewport": [
+    1366,
+    900
+  ],
+  "browser_contexts": "one fresh context per returned URL, independent of existing profiles",
+  "test_note": "The board consumes its incoming receipt fragment and replaces it with #board after import. The initial URL-retention assertion was corrected to check the same document and the actual displayed digest, verdict, and products.",
+  "checks": [
+    {
+      "tool_verdict": "IDENTITY_VERIFIED",
+      "incoming_tool_board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ",
+      "url_after_import": "https://darthceltic.github.io/mathcase/visitor/#board",
+      "tool_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "board_http": 200,
+      "board_verdict": "Verified. Both sides are equal.",
+      "board_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "board_cross_products": "After cross-multiplying: 2202941606400 = 2202941606400",
+      "board_equation": "4/157 = 1/40 + 1/2094 + 1/6575160",
+      "details_visible": true,
+      "isolated_context_initial_cookies": 0,
+      "page_errors": []
+    },
+    {
+      "tool_verdict": "IDENTITY_FALSE",
+      "incoming_tool_board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfRkFMU0UiLCJyZWNlaXB0X3NoYTI1NiI6IjJmYjFlMmUxYmY1OGE5NDQ0ZGU3Yjk4YzdiZDg1ZDFlZWY1MDUzN2EwNDEzZGQyODg1ODE3NjlmMTBiYzUxNmUifQ",
+      "url_after_import": "https://darthceltic.github.io/mathcase/visitor/#board",
+      "tool_sha256": "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e",
+      "board_http": 200,
+      "board_verdict": "Does not match. The two sides are unequal.",
+      "board_sha256": "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e",
+      "board_cross_products": "After cross-multiplying: 2202941941440 ≠ 2202941941438",
+      "board_equation": "4/157 = 1/40 + 1/2094 + 1/6575161",
+      "details_visible": true,
+      "isolated_context_initial_cookies": 0,
+      "page_errors": []
+    }
+  ]
+}
