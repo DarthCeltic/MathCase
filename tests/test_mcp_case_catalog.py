@@ -170,6 +170,37 @@ class CatalogTests(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("mcp") and find_spec("z3"), "Install requirements-mcp.txt for protocol checks.")
 class NativeCompatibilityTests(unittest.TestCase):
+    def test_public_and_source_connectors_describe_each_catalog_argument(self):
+        import anyio
+        from mcp import Client, StdioServerParameters
+
+        async def read_schemas(module):
+            transport = StdioServerParameters(
+                command=sys.executable, cwd=ROOT, args=["-B", "-m", f"mathcase.connect.{module}"],
+            )
+            async with Client(transport) as client:
+                listing = await client.list_tools()
+                for name, args, code in (
+                    ("mathcase_check_case", {"case_id": "rational-arithmetic", "inputs": "{}"}, "CASE_INPUT_INVALID"),
+                    ("mathcase_replay", {"packet": "{}"}, "REPLAY_INVALID"),
+                ):
+                    result = await client.call_tool(name, args)
+                    self.assertEqual(result.structured_content["code"], code)
+                return {tool.name: tool.input_schema for tool in listing.tools}
+
+        async def compare():
+            compact = await read_schemas("fraction_server")
+            source = await read_schemas("mcp_server")
+            self.assertEqual(len(compact), 8)
+            self.assertEqual(sum(len(schema["properties"]) for schema in compact.values()), 16)
+            for name, schema in compact.items():
+                self.assertEqual(source[name], schema, name)
+                for field, definition in schema["properties"].items():
+                    with self.subTest(tool=name, field=field):
+                        self.assertTrue(definition.get("description", "").strip())
+
+        anyio.run(compare)
+
     def test_saved_prompts_call_legacy_aliases_in_a_native_mcp_client(self):
         import anyio
         from mcp import Client, StdioServerParameters

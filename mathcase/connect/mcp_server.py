@@ -18,6 +18,7 @@ from mcp.types import ToolAnnotations
 from pydantic import SkipValidation, WithJsonSchema
 
 from mathcase.application import MathCaseApplication
+from mathcase.connect import fraction_server as public
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.fraction_server import CATALOG_TOOLS, VERSION, WEBSITE, CatalogServer, server_icon
 from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
@@ -80,7 +81,7 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
 
 
 @_guard
-def mathcase_check_fraction(n: str, denominators: list[str]) -> dict[str, Any]:
+def mathcase_check_fraction(n: public.TargetDenominator, denominators: public.UnitDenominators) -> dict[str, Any]:
     """Check whether 4/n equals the sum of three supplied unit fractions.
 
     Use n >= 2 and three distinct positive denominators. Pass all numbers as
@@ -177,7 +178,7 @@ def mathcase_check_midpoint(
 
 @mcp.tool(annotations=PIPELINE_ACTION)
 @_guard
-def mathcase_start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
+def mathcase_start_pipeline(claim: public.PipelineClaim, title: public.PipelineTitle = "") -> dict[str, Any]:
     """Start a local, reviewable MathCase run from one plain-language claim.
 
     The connector performs no provider call and spends no paid credits.  It
@@ -192,11 +193,11 @@ def mathcase_start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
 @mcp.tool(annotations=PIPELINE_ACTION)
 @_guard
 def mathcase_continue_pipeline(
-    pipeline_id: str = "",
-    action: str = "",
-    note: str = "",
-    revision: str = "",
-    checkpoint: dict[str, Any] | None = None,
+    pipeline_id: public.PipelineId = "",
+    action: public.PipelineAction = "",
+    note: public.PipelineNote = "",
+    revision: public.PipelineRevision = "",
+    checkpoint: public.PipelineCheckpoint = None,
 ) -> dict[str, Any]:
     """Continue from data.checkpoint on any server, or from pipeline_id in the same process."""
     return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
@@ -204,7 +205,7 @@ def mathcase_continue_pipeline(
 
 @mcp.tool(annotations=READ_ONLY)
 @_guard
-def mathcase_pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+def mathcase_pipeline_status(pipeline_id: public.PipelineId = "", checkpoint: public.PipelineCheckpoint = None) -> dict[str, Any]:
     """Replay a portable checkpoint, or read the current in-memory pipeline_id."""
     return pipeline.pipeline_status(pipeline_id, checkpoint)
 
