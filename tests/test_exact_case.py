@@ -96,8 +96,8 @@ class ExactCaseWireTests(unittest.IsolatedAsyncioTestCase):
         async with Client(params, read_timeout_seconds=10) as client:
             listing = await client.list_tools()
             names = {tool.name for tool in listing.tools}
-            self.assertEqual(len(names), 15)
-            self.assertTrue({"mathcase_verify_case", "mathcase_check_arithmetic", "mathcase_verify_arithmetic_receipt"} <= names)
+            self.assertEqual(len(names), 11)
+            self.assertTrue({"mathcase_replay", "mathcase_check_case", "mathcase_find_case", "mathcase_get_evidence"} <= names)
             for path in (FRACTION, MIDPOINT):
                 packet = json.loads(path.read_bytes())
                 result = await client.call_tool("mathcase_verify_case", {"packet": packet})

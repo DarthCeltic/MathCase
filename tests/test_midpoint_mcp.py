@@ -85,19 +85,12 @@ class MidpointMCPWireTests(unittest.IsolatedAsyncioTestCase):
 
         async with Client(params, read_timeout_seconds=5) as client:
             tools = await client.list_tools()
-            midpoint_tool = next(tool for tool in tools.tools if tool.name == "mathcase_check_midpoint")
+            self.assertIn("mathcase_check_case", {tool.name for tool in tools.tools})
+            evidence = await client.call_tool("mathcase_get_evidence", {"case_id": midpoint.CASE_ID})
+            properties = evidence.structured_content["data"]["input_schema"]["properties"]
             for name in ("A", "B", "C"):
-                with self.subTest(schema=name):
-                    self.assertEqual(
-                        midpoint_tool.input_schema["properties"][name],
-                        {
-                            "items": {"type": "integer"},
-                            "maxItems": 2,
-                            "minItems": 2,
-                            "title": name,
-                            "type": "array",
-                        },
-                    )
+                self.assertEqual(properties[name], {"type": "array", "items": {"type": "integer"},
+                                                    "minItems": 2, "maxItems": 2})
             valid = await client.call_tool(
                 "mathcase_check_midpoint", {"A": [0, 0], "B": [1, 0], "C": [0, 2]}
             )

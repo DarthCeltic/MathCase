@@ -2,8 +2,8 @@
   "manifest_version": "0.4",
   "name": "mathcase-fractions",
   "display_name": "MathCase Exact Checks + Pipeline",
-  "version": "1.2.0",
-  "description": "Check fractions, midpoints and rational equalities, replay exact cases, or start a proof candidate.",
+  "version": "1.3.0",
+  "description": "Check fractions, geometry, arithmetic and linear integer implications. Replay exact results.",
   "author": {
     "name": "Ryan (DarthCeltic)",
     "url": "https://github.com/DarthCeltic"
@@ -13,6 +13,7 @@
     "url": "https://github.com/DarthCeltic/MathCase"
   },
   "homepage": "https://darthceltic.github.io/mathcase/",
+  "icon": "assets/mathcase-branding-kit/mathcase-icon-256.png",
   "license": "Apache-2.0",
   "server": {
     "type": "uv",
@@ -24,12 +25,20 @@
   },
   "tools": [
     {
-      "name": "mathcase_find_fraction_case",
-      "description": "Find the Egyptian fraction case, e.g. ask about 4/157."
+      "name": "mathcase_find_case",
+      "description": "Find a supported check by question or list all four case IDs."
     },
     {
-      "name": "mathcase_get_fraction_evidence",
-      "description": "Retrieve the scope and citation for case_id=\"egyptian-fractions\"."
+      "name": "mathcase_get_evidence",
+      "description": "Read a case's scope, example and sources before checking your input."
+    },
+    {
+      "name": "mathcase_check_case",
+      "description": "Run a supported checker with its case ID and inputs to get the exact result and receipt."
+    },
+    {
+      "name": "mathcase_replay",
+      "description": "Pass a saved receipt or exact-case packet to recompute it and check for changed values."
     },
     {
       "name": "mathcase_check_fraction",
@@ -45,31 +54,7 @@
     },
     {
       "name": "mathcase_pipeline_status",
-      "description": "Read the current in-memory event log and receipt for a returned pipeline_id."
-    },
-    {
-      "name": "mathcase_find_midpoint_case",
-      "description": "Find the coordinate-midpoint case, e.g. ask about the midpoint of a hypotenuse."
-    },
-    {
-      "name": "mathcase_get_midpoint_evidence",
-      "description": "Retrieve the scope, example and theorem citation for case_id=\"right-triangle-midpoint\"."
-    },
-    {
-      "name": "mathcase_check_midpoint",
-      "description": "Evaluate perpendicularity and midpoint distances, e.g. A=[0,0], B=[1,0], C=[0,2]. Open the returned receipt on the board."
-    },
-    {
-      "name": "mathcase_check_arithmetic",
-      "description": "Check an exact signed rational equality, e.g. \"(7/12 + 5/18) * 36 = 31\". Return both values and a replayable receipt."
-    },
-    {
-      "name": "mathcase_verify_arithmetic_receipt",
-      "description": "Recompute the claim in a saved data.receipt from mathcase_check_arithmetic; return a mismatch for altered data."
-    },
-    {
-      "name": "mathcase_verify_case",
-      "description": "Replay a mathcase-exact-case-v1 packet. Pass its full JSON object as packet to recompute the checker fingerprint, verdict and receipt."
+      "description": "Read the current recorded state, actions and receipt of a pipeline."
     }
   ],
   "compatibility": {

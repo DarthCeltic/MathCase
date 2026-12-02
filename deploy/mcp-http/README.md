@@ -1,8 +1,6 @@
 # MathCase tools over Streamable HTTP
 
-The default HTTP server exposes three fraction tools and three plain-text pipeline tools. The public deployment uses the extended twelve-tool set with coordinate midpoints, rational arithmetic, receipt replay and the shared case verifier. Fraction results link to a board
-receipt. Pipeline calls are local and model-neutral: no provider key, network
-call, or paid credit is used, and ambiguous claims remain in review.
+The hosted and self-hosted service defaults to the eight-tool catalog. Four shared operations find, describe, check and replay cases. The service also exposes the fraction board and three pipeline tools. Cases cover fractions, coordinate midpoints, rational equalities and bounded affine-integer implications. Z3 checks each submitted implication on demand. Older client prompts can still call the 1.2 names directly. Explicit `core` and `legacy-extended` profiles retain their older discovery lists.
 
 ## Run locally
 
@@ -35,7 +33,7 @@ answers standalone stream requests with HTTP 405.
 
 Deploy the image to an HTTPS container host using internal port 7860 and `GET /healthz` for the health check. Set `MATHCASE_MCP_PUBLIC_HOST` to the exact public hostname, with a port only when the proxy sends one in `Host`. The app enforces that value along with loopback values. Put ingress rate limits and request timeouts at the host. The container runs without credentials and copies only the public catalog, checker, adapter and license files. The visitor uses only the HTTPS endpoint in an MCP client.
 
-Run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp` to verify the public deployment. The script exercises all twelve tools and checks altered inputs. For your own extended deployment, substitute its URL. Set `MATHCASE_MCP_TOOLSET=extended` on the service. The health endpoint reports process availability. The verifier tests the math and transport together.
+Run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp` to verify the public deployment. The script exercises the catalog, the interactive card, three pipeline tools and legacy calls, including changed-input and rehashed-receipt controls. For your own extended deployment, substitute its URL. Set `MATHCASE_MCP_TOOLSET=extended` on the service. The health endpoint reports process availability. The verifier tests the math and transport together.
 
 ## Operator diagnostics
 

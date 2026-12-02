@@ -29,6 +29,7 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 | --- | --- | --- |
 | A budget, rate or quantity decision | Translate the assumptions into closed rational equalities, check each one and compare alternatives. | Each equality has a replayable JSON receipt. [Worked ordering decision](../examples/kit-order/README.md) |
 | A fraction identity or coordinate triangle | Run the dedicated checker and try a changed input. | Original board URL, verdict and [versioned case packet](exact-case.md) |
+| A bounded linear implication about integers | Run Z3 on typed premises and the negated conclusion. | Solver version, exact claim and a replayable verdict. A failed implication includes a counterexample. |
 | A research claim or external Lean proof | Prepare a case, identify the exact statement, and consult the relevant source or published replay. Larger Lean checks require a compatible runner. | The pipeline records its review status. A proof receipt requires an actual compiler run for the named target. |
 | An underspecified question | Keep the original wording and identify the information needed to proceed. | Open assumptions and questions. Add the missing information in the next turn. |
 
@@ -40,7 +41,22 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-Its twelve tools cover fractions, coordinate midpoints, rational arithmetic, two forms of replay, and preparing a candidate Lean statement. The [shared case verifier](exact-case.md) recomputes a saved fraction or midpoint result. The hosted preview has no Lean compiler. Save pipeline receipts before the free service restarts.
+Version 1.3.0 advertises eight tools. Four work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
+
+| Case ID | Question the checker answers |
+| --- | --- |
+| `egyptian-fractions` | Do these three unit fractions sum to 4/n? |
+| `right-triangle-midpoint` | For these integer coordinates, is the angle at A right and is the midpoint of BC equidistant from A, B and C? |
+| `rational-arithmetic` | Are these two closed rational expressions equal? |
+| `linear-integer-implication` | For all integers in the specified bounds, do these linear assumptions imply the proposed inequality or equality? |
+
+Try this in a connected chat.
+
+> Use MathCase to find the linear integer case. Run its evidence example with x and y between 0 and 10. Given x ≤ y, check whether 2x ≤ 2y always holds. Then require 2x < 2y instead. Give me the two solver results and the counterexample. Replay the saved receipt.
+
+The first claim holds. The changed claim fails for x = y, and any such pair in bounds is a counterexample. Z3 runs on the submitted data each time. It checks feasibility first and reports infeasible premises and timeouts separately. The hosted checker accepts up to eight bounded integer variables and sixteen affine premises. External Lean proofs still require the appropriate Lean toolchain.
+
+To continue a pipeline in another chat or on a restarted server, save the latest `data.checkpoint` privately and pass it as `checkpoint` to `mathcase_pipeline_status` or `mathcase_continue_pipeline`. It contains your claim and edits. The server reconstructs the work and checks the digests. A `pipeline_id` alone is a shortcut on the same running server. [Checkpoint format and limits](mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart).
 
 The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) exercises all twelve tools across 23 requests against [the deployed revision](https://github.com/DarthCeltic/MathCase/tree/7f1c2b0dc3a17061c198805417f180a6338162e7). The [browser record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/fraction-boards.json) checks both fraction board verdicts. The [earlier eleven-tool protocol record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/hosted-tools.json) documents the previous build. A successful connection or a correct answer alone does not demonstrate a native tool invocation. For a client check, keep the two tool results, original board URLs and elapsed time.
 
@@ -49,7 +65,7 @@ The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) ex
 From the [repository](../deploy/mcp-http/README.md), run the standalone verifier with Python 3.11 or newer.
 
 ```sh
-python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp
+python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.0
 ```
 
-The expected status is `PASS_PUBLIC_HTTPS_TWELVE`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+The expected status is `PASS_PUBLIC_HTTPS_CATALOG_EIGHT`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)

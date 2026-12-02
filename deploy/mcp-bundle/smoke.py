@@ -13,6 +13,14 @@ from zipfile import ZipFile
 FRACTION_DIGEST = "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
 ALTERED_FRACTION_DIGEST = "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e"
 MIDPOINT_DIGEST = "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
+CATALOG_TOOLS = {"mathcase_" + name for name in (
+    "find_case", "get_evidence", "check_case", "replay", "check_fraction",
+    "start_pipeline", "continue_pipeline", "pipeline_status",
+)}
+COMPATIBILITY_TOOLS = {"mathcase_" + name for name in (
+    "find_fraction_case", "get_fraction_evidence", "find_midpoint_case", "get_midpoint_evidence",
+    "check_midpoint", "check_arithmetic", "verify_arithmetic_receipt", "verify_case",
+)}
 
 
 def match(label, actual, expected):
@@ -26,6 +34,46 @@ def check_board(data, route, digest):
     decoded = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
     match("decoded board receipt", decoded, data["receipt"])
     match("known receipt", decoded["receipt_sha256"], digest)
+
+
+async def exercise_catalog(tool):
+    linear_id = "linear-integer-implication"
+    supported = (await tool("find_case"))["data"]["matches"]
+    match("supported cases", {entry["case_id"] for entry in supported}, {
+        "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", linear_id,
+    })
+    for entry in supported:
+        case_id = entry["case_id"]
+        info = (await tool("get_evidence", case_id=case_id))["data"]
+        match("catalog evidence", info["case_id"], case_id)
+    example = (await tool("get_evidence", case_id=linear_id))["data"]["example_input"]
+    yes = (await tool("check_case", case_id=linear_id, inputs=example))["data"]
+    match("integer implication", yes["verdict"], "TRUE")
+    solver = yes["receipt"]["solver"]
+    match("integer solver package", solver["package"], "z3-solver==4.15.4.0")
+    match("integer solver replay", (await tool("replay", packet=yes["receipt"]))["data"]["verdict"],
+          "RECEIPT_VERIFIED")
+
+    stricter = {**example, "conclusion": {**example["conclusion"], "constant": -1}}
+    no = (await tool("check_case", case_id=linear_id, inputs=stricter))["data"]
+    match("refuted implication", no["verdict"], "FALSE")
+    receipt = no["receipt"]
+    witness = receipt["counterexample"]
+    # The premise says x <= y and the strengthened conclusion says 2x - 2y <= -1.
+    match("counterexample to the strengthened conclusion", 0 <= witness["x"] == witness["y"] <= 10, True)
+    match("counterexample replay", (await tool("replay", packet=receipt))["data"]["verdict"],
+          "RECEIPT_VERIFIED")
+
+    damaged = {**receipt, "counterexample": {**witness, "x": 11}}
+    del damaged["receipt_sha256"]
+    encoded = json.dumps(damaged, ensure_ascii=True, sort_keys=True, separators=(",", ":")) + "\n"
+    damaged["receipt_sha256"] = sha256(encoded.encode("utf-8")).hexdigest()
+    refusal = await tool("replay", packet=damaged)
+    match("damaged and rehashed counterexample", (refusal.get("refused"), refusal.get("code")),
+          (True, "REPLAY_MISMATCH"))
+    return {"engine": solver["engine"], "version": solver["version"], "true": yes["verdict"],
+            "changed_conclusion": no["verdict"], "counterexample": witness,
+            "rehashed_bad_witness": refusal["code"]}
 
 
 async def probe(process, manifest, install):
@@ -66,6 +114,14 @@ async def probe(process, manifest, install):
         "clientInfo": {"name": "mathcase-bundle-smoke", "version": "1"},
     })
     match("initialized package version", initialized["serverInfo"]["version"], manifest["version"])
+    icon = initialized["serverInfo"]["icons"][0]
+    match("stdio icon format", (icon["mimeType"], icon["sizes"]), ("image/png", ["64x64"]))
+    source, encoded = icon["src"].split(",", 1)
+    match("offline stdio icon", source, "data:image/png;base64")
+    match("stdio icon artwork", base64.b64decode(encoded, validate=True),
+          (install / "assets/mathcase-branding-kit/mathcase-icon-64.png").read_bytes())
+    match("bundle icon artwork", sha256((install / manifest["icon"]).read_bytes()).hexdigest(),
+          "70c288fd9f8cfeaf2b04584c7e4640532f97f8790f86e737c897633286e4f963")
     await rpc("notifications/initialized", {}, notification=True)
     listed = (await rpc("tools/list", {}))["tools"]
     names = [item["name"] for item in listed]
@@ -96,6 +152,13 @@ async def probe(process, manifest, install):
         match("continuation", continued["data"]["pipeline"]["status"], "USER_RESULT_ATTACHED")
         status = await tool("pipeline_status", pipeline_id=started["pipeline_id"])
         match("saved pipeline state", status, continued)
+        if version >= (1, 3, 0):
+            checkpoint = continued["data"]["checkpoint"]
+            restored = await tool("pipeline_status", checkpoint=checkpoint)
+            match("portable pipeline checkpoint", restored, continued)
+            edited = {**checkpoint, "original_claim": "2 + 2 = 5"}
+            refused = await tool("pipeline_status", checkpoint=edited)
+            match("altered checkpoint", refused.get("code"), "PIPELINE_CHECKPOINT_MISMATCH")
 
     if version >= (1, 2, 0):
         for entry in listed:
@@ -145,8 +208,14 @@ async def probe(process, manifest, install):
                 "changed_expected_code": rejected["code"],
             })
 
-    match("every tool exercised", sorted(called), sorted(names))
-    return sorted(called), case_replays
+    compatibility = set()
+    solver_result = None
+    if version >= (1, 3, 0):
+        match("compact discovery", set(names), CATALOG_TOOLS)
+        compatibility = COMPATIBILITY_TOOLS
+        solver_result = await exercise_catalog(tool)
+    match("every tool exercised", called, set(names) | compatibility)
+    return sorted(names), sorted(compatibility), case_replays, solver_result
 
 
 async def exercise(bundle, install):
@@ -159,7 +228,7 @@ async def exercise(bundle, install):
         *command, cwd=install.parent, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
     )
     try:
-        tools, case_replays = await asyncio.wait_for(probe(process, manifest, install), timeout=180)
+        tools, aliases, case_replays, solver_result = await asyncio.wait_for(probe(process, manifest, install), timeout=180)
     finally:
         # Close the server's input before stopping its uv parent. Otherwise a
         # failed check can leave the child holding the install directory open.
@@ -172,7 +241,8 @@ async def exercise(bundle, install):
     match("server exit", process.returncode, 0)
     print(json.dumps({
         "version": manifest["version"], "bundle_sha256": sha256(bundle.read_bytes()).hexdigest(),
-        "tools_exercised": tools, "case_replays": case_replays, "status": "PASS_ARTIFACT_STDIO",
+        "tools_exercised": tools, "compatibility_tools_exercised": aliases, "case_replays": case_replays,
+        "integer_solver": solver_result, "status": "PASS_ARTIFACT_STDIO",
     }, indent=2))
 
 

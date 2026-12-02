@@ -47,7 +47,13 @@ def get_evidence(case_id: str) -> dict:
     if case_id == fractions.CASE_ID:
         return fractions.get_evidence(case_id)
     if case_id == midpoint.CASE_ID:
-        return midpoint.get_evidence(case_id)
+        result = midpoint.get_evidence(case_id)
+        coordinate = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}
+        result["data"]["input_schema"] = {
+            "type": "object", "properties": {key: coordinate for key in ("A", "B", "C")},
+            "required": ["A", "B", "C"], "additionalProperties": False,
+        }
+        return result
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return linear_smt.evidence()

@@ -1,6 +1,6 @@
 # MathCase
 
-[![MathCase Fractions + Pipeline MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
+[![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
 MathCase lets you test a mathematical claim, change an input, and give someone the evidence to check your answer.
 
@@ -8,13 +8,13 @@ MathCase lets you test a mathematical claim, change an input, and give someone t
 
 ## Try MathCase in your AI client
 
-Choose the connection your client supports.
+The same four tools find a case, describe its assumptions, run its checker and replay the result. Choose the connection your client supports.
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
-| Hosted preview | 12 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. [Client instructions and public test record](docs/hosted-mcp.md) |
-| Download 1.2.0 | 12 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.2.0/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
-| Source checkout | 15 | The [local stdio connector](docs/mathcase-mcp-fractions.md) also provides project and saved-evidence lookup. |
+| Hosted preview | 8 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. [Client instructions and public test record](docs/hosted-mcp.md) |
+| Download 1.3.0 | 8 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.3.0/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Source checkout | 11 | The [local stdio connector](docs/mathcase-mcp-fractions.md) also provides project and saved-evidence lookup. |
 
 In a new connected chat, ask the following question.
 
@@ -22,7 +22,9 @@ In a new connected chat, ask the following question.
 
 The first receipt says `IDENTITY_VERIFIED`. Both integer products equal 2,202,941,606,400. The second says `IDENTITY_FALSE`. Open either board link to see the inputs and repeat the comparison. Send the link to someone else to replay.
 
-To replay someone else’s saved fraction or midpoint case, use the same [versioned case file](docs/exact-case.md) in Python or send it to the MCP tool `mathcase_verify_case`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
+Ask “If two integer orders are between 0 and 10 units and the first is no larger than the second, could twice the first exceed twice the second?” MathCase can run the translated implication in Z3 and check a changed version that has a counterexample. Save a pipeline checkpoint to carry work into another chat. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
+
+To replay someone else’s saved fraction or midpoint case, pass the same [versioned case file](docs/exact-case.md) to Python or to the MCP tool `mathcase_replay`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
 **[Bring your own problem](docs/hosted-mcp.md#bring-your-own-problem).** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer.
 

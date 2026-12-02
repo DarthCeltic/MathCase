@@ -34,7 +34,7 @@ INSTRUCTIONS = (
     "arithmetic locally and preserves caller files. The plain-text pipeline "
     "makes no provider calls, spends no paid credits, and leaves ambiguous "
     "claims in a human-review stage. Its continuation events are bounded and "
-    "in-memory; export the returned receipt/event log for durable evidence."
+    "portable. Save data.checkpoint to resume after a restart. The typed integer case uses live Z3."
 )
 
 application = MathCaseApplication()

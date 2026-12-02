@@ -4,6 +4,11 @@
 !NOTICE
 !SOURCE_NOTICE.md
 !CITATION.cff
+!assets/
+!assets/mathcase-branding-kit/
+!assets/mathcase-branding-kit/favicon.ico
+!assets/mathcase-branding-kit/mathcase-icon-64.png
+!assets/mathcase-branding-kit/mathcase-icon-256.png
 !deploy/
 !deploy/mcp-http/
 !deploy/mcp-http/logging.json
@@ -13,6 +18,9 @@
 !mathcase/case.py
 !mathcase/connect/
 !mathcase/connect/__init__.py
+!mathcase/connect/catalog.py
+!mathcase/connect/formal_verifier.py
+!mathcase/connect/linear_smt.py
 !mathcase/connect/fractions.py
 !mathcase/connect/pipeline.py
 !mathcase/connect/projection.py

@@ -1,7 +1,8 @@
-"""Check the twelve-tool MathCase deployment. Requires only Python 3.11+."""
+"""Verify the MathCase 1.3 catalog or historical twelve-tool HTTP deployment."""
 
 import argparse
 import base64
+from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
 import http.client
@@ -26,6 +27,10 @@ TOOLS = {
     "verify_arithmetic_receipt",
     "verify_case",
 }
+CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
+CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
+LINEAR = "linear-integer-implication"
+CASE_IDS = {"egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", LINEAR}
 
 
 def expect(label, actual, wanted):
@@ -51,7 +56,91 @@ def request(url, method, path, body=None, headers=None):
         connection.close()
 
 
-def verify(target, receipt, allow_loopback):
+def verify_icons(url, server, loopback):
+    images = {
+        "/mathcase-icon.png": "70c288fd9f8cfeaf2b04584c7e4640532f97f8790f86e737c897633286e4f963",
+        "/favicon.ico": "ef72188e44cc92b27000f1c56c5a82e14dd6d1067a6858ea43833cf436669510",
+    }
+    for path, digest in images.items():
+        status, data, _ = request(url, "GET", path)
+        expect(path, status, 200)
+        expect(path + " bytes", hashlib.sha256(data).hexdigest(), digest)
+    icons = server["icons"]
+    expect("server icon count", len(icons), 1)
+    icon = icons[0]
+    expect("icon media type", icon.get("mimeType"), "image/png")
+    if loopback and icon["src"].startswith("data:image/png;base64,"):
+        payload = base64.b64decode(icon["src"].partition(",")[2], validate=True)
+        expect("offline icon", hashlib.sha256(payload).hexdigest(),
+               "de3627e90a4fa1b16725ff999a68fb3be3b2319c5c31b79d1332d05ed8502068")
+    else:
+        expect("advertised icon", icon["src"], f"https://{url.netloc}/mathcase-icon.png")
+    return images
+
+
+def catalog_replays(tool):
+    matches = tool("find_case")["data"]["matches"]
+    expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(CASE_IDS))
+    examples = {}
+    for case_id in sorted(CASE_IDS):
+        data = tool("get_evidence", case_id=case_id)["data"]
+        expect("catalog evidence identity", data["case_id"], case_id)
+        examples[case_id] = data["example_input"]
+    results = {}
+    for case_id, wanted in (
+        ("egyptian-fractions", "IDENTITY_VERIFIED"), ("right-triangle-midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
+        ("rational-arithmetic", "ARITHMETIC_TRUE"), (LINEAR, "TRUE"),
+    ):
+        data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
+        native = data["receipt"]
+        expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
+        replay = tool("replay", packet=native)["data"]
+        expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
+        results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
+
+    claim = examples[LINEAR]
+    expect("Z3 integer bounds", claim["variables"], [
+        {"name": n, "type": "Int", "lower": 0, "upper": 10} for n in ("x", "y")])
+    expect("Z3 premise", claim["premises"], [
+        {"type": "affine_integer_inequality", "coefficients": {"x":1,"y":-1}, "relation":"<=", "constant":0}])
+    expect("Z3 conclusion", claim["conclusion"], {
+        "type": "affine_integer_inequality", "coefficients": {"x":2,"y":-2}, "relation":"<=", "constant":0})
+    false = deepcopy(claim)
+    false["conclusion"]["constant"] = -1
+    failed = tool("check_case", case_id=LINEAR, inputs=false)["data"]
+    expect("strengthened implication", failed["verdict"], "FALSE")
+    cert = failed["receipt"]
+    model = cert["counterexample"]
+    x, y = model["x"], model["y"]
+    expect("typed counterexample", type(x) is int and type(y) is int, True)
+    expect("counterexample meets bounds and premise", 0 <= x <= y <= 10, True)
+    expect("counterexample falsifies strengthened conclusion", 2*x-2*y > -1, True)
+    expect("solver engine", cert["solver"]["engine"], "z3")
+    expect("counterexample replay", tool("replay", packet=cert)["data"]["verdict"], "RECEIPT_VERIFIED")
+    edited = {**cert, "verdict":"TRUE"}
+    # Rehash the edited output so this checks semantic replay as well as byte integrity.
+    def formal_digest(record):
+        fields = {k: v for k, v in record.items() if k != "receipt_sha256"}
+        return hashlib.sha256((json.dumps(fields, separators=(",", ":"), sort_keys=True) + "\n").encode()).hexdigest()
+
+    expect("independent Z3 receipt digest", formal_digest(cert), cert["receipt_sha256"])
+    edited["receipt_sha256"] = formal_digest(edited)
+    rejection = tool("replay", packet=edited)
+    expect("rehashed false verdict refused", rejection.get("refused"), True)
+    expect("semantic replay refusal", rejection.get("code"), "REPLAY_MISMATCH")
+    vacuous = deepcopy(claim)
+    vacuous["premises"] = [{"type":"affine_integer_inequality", "coefficients":{"x":1},
+                            "relation":"<", "constant":0}]
+    empty = tool("check_case", case_id=LINEAR, inputs=vacuous)["data"]
+    expect("inconsistent premise", empty["verdict"], "VACUOUS_PREMISES_UNSAT")
+    results[LINEAR].update(counterexample=model, solver=cert["solver"],
+                           changed_receipt_sha256=cert["receipt_sha256"],
+                           changed_verdict=failed["verdict"], vacuous=empty["verdict"],
+                           altered_receipt_code=rejection["code"])
+    return results
+
+
+def verify(target, receipt, allow_loopback, expect_version=None):
     url = urlsplit(target)
     loopback = url.scheme == "http" and url.hostname in {
         "localhost",
@@ -126,13 +215,17 @@ def verify(target, receipt, allow_loopback):
     )
     expect("negotiated protocol", init["protocolVersion"], PROTOCOL)
     receipt["server"] = init["serverInfo"]
+    if expect_version:
+        expect("server version", init["serverInfo"].get("version"), expect_version)
     receipt["protocol"] = init["protocolVersion"]
     rpc("notifications/initialized", {}, True)
     listed = rpc("tools/list", {})["tools"]
+    catalog = any(t["name"] == "mathcase_find_case" for t in listed)
+    surface = CATALOG_SURFACE if catalog else TOOLS
     expect(
         "complete discovery",
         sorted(t["name"] for t in listed),
-        sorted("mathcase_" + n for n in TOOLS),
+        sorted("mathcase_" + n for n in surface),
     )
     for t in listed:
         expect(
@@ -141,6 +234,10 @@ def verify(target, receipt, allow_loopback):
             "object",
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
+    if catalog:
+        expect("catalog release", receipt["server"].get("version"), "1.3.0")
+        receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
+        receipt["catalog_replays"] = catalog_replays(tool)
 
     def check_board(data, route, fragment, digest):
         link = urlsplit(data["board_url"])
@@ -218,6 +315,19 @@ def verify(target, receipt, allow_loopback):
         next_step,
     )
     receipt["pipeline_receipt"] = next_step["data"]["pipeline"]["receipt"]
+    if catalog:
+        cp = next_step["data"]["checkpoint"]
+        expect("portable pipeline status", tool("pipeline_status", checkpoint=cp)["data"], next_step["data"])
+        branch = tool("continue_pipeline", checkpoint=cp, action="revise_claim", revision="2+2=5")["data"]
+        expect("revised branch precheck", branch["pipeline"]["formalization"]["deterministic_verdict"],
+               "DETERMINISTIC_CHECKED_FALSE")
+        expect("resumed portable branch", tool("pipeline_status", checkpoint=branch["checkpoint"])["data"], branch)
+        bad = {**branch["checkpoint"], "title":"Changed checkpoint"}
+        expect("altered checkpoint", tool("pipeline_status", checkpoint=bad).get("code"), "PIPELINE_CHECKPOINT_MISMATCH")
+        receipt["portable_pipeline"] = {"schema":cp["schema"], "initial_sha256":cp["checkpoint_sha256"],
+                                        "revised_sha256":branch["checkpoint"]["checkpoint_sha256"],
+                                        "changed_verdict":"DETERMINISTIC_CHECKED_FALSE",
+                                        "altered_checkpoint_code":"PIPELINE_CHECKPOINT_MISMATCH"}
 
     case = tool(
         "find_midpoint_case", question="Check the midpoint of a right triangle"
@@ -307,7 +417,7 @@ def verify(target, receipt, allow_loopback):
             "receipt_sha256": native_hash, "altered_receipt_code": rejection["code"],
         })
 
-    expect("called tools", sorted(called), sorted(TOOLS))
+    expect("called tools", sorted(called), sorted(TOOLS | (CATALOG if catalog else set())))
 
     status, _, _ = request(url, "GET", "/diagnostics")
     receipt["unauthenticated_diagnostics_http"] = status
@@ -320,14 +430,14 @@ def verify(target, receipt, allow_loopback):
             expect("board page " + link.path, status, 200)
             pages[link.path] = status
     receipt["board_pages_http"] = pages
-    receipt["status"] = (
-        "PASS_LOOPBACK_TWELVE" if loopback else "PASS_PUBLIC_HTTPS_TWELVE"
-    )
+    prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
+    receipt["status"] = prefix + ("CATALOG_EIGHT" if catalog else "TWELVE")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("endpoint", help="Assigned HTTPS origin or /mcp URL")
+    parser.add_argument("--expect-version", help="Fail on a different server version during rollout")
     parser.add_argument(
         "--allow-loopback",
         action="store_true",
@@ -341,7 +451,7 @@ def main():
         "boards": [],
     }
     try:
-        verify(args.endpoint, receipt, args.allow_loopback)
+        verify(args.endpoint, receipt, args.allow_loopback, args.expect_version)
     except (
         ValueError,
         KeyError,
