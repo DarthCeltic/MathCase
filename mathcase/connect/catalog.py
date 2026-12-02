@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, midpoint, projection, receipt_tools
+from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools
 
 
 ARITHMETIC = "rational-arithmetic"
@@ -17,6 +17,7 @@ TITLES = {
     midpoint.CASE_ID: "Check a right triangle's midpoint",
     ARITHMETIC: "Check an exact rational equality",
     LINEAR: "Prove an integer linear implication or find a counterexample",
+    kit_order.CASE_ID: "Find the minimum whole-pack order for usable kits",
 }
 
 
@@ -33,6 +34,8 @@ def find_case(question: str = "") -> dict:
             candidates.append(ARITHMETIC)
         if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
             candidates.append(LINEAR)
+        if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
+            candidates.append(kit_order.CASE_ID)
     else:
         candidates = list(TITLES)
     matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
@@ -57,6 +60,8 @@ def get_evidence(case_id: str) -> dict:
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return linear_smt.evidence()
+    if case_id == kit_order.CASE_ID:
+        return kit_order.evidence()
     if case_id != ARITHMETIC:
         raise _unsupported()
     return projection.envelope({
@@ -81,6 +86,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return linear_smt.check(inputs)
+    if case_id == kit_order.CASE_ID:
+        return kit_order.check(inputs)
     raise _unsupported()
 
 
@@ -88,6 +95,10 @@ def replay(packet: dict[str, Any]) -> dict:
     if not isinstance(packet, dict):
         raise projection.ConnectRefusal("REPLAY_INVALID", "Supply the whole receipt or case packet.")
     schema = packet.get("schema", packet.get("schema_version"))
+    if schema == kit_order.SCHEMA:
+        return kit_order.replay(packet)
+    if schema == receipt_adapter.SCHEMA:
+        return receipt_adapter.verify_packet(packet, replay)
     if schema == case.SCHEMA:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:

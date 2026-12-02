@@ -4,7 +4,7 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-Version 1.3.2 advertises eight tools. Find, describe, check and replay four supported case types, including bounded affine-integer implications checked on demand by Z3. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/2b4d4fbe27544dcc7e54941efc41cbf29c1384ba/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
+Version 1.4.0 advertises eight tools across five cases. It retains the bounded Z3 checker and adds a fixed-loss kit-order check with an editable browser receipt. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/2b4d4fbe27544dcc7e54941efc41cbf29c1384ba/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
 
 ## Connect your client
 
@@ -28,7 +28,7 @@ The Render Blueprint provisions one free Docker web service, generates its diagn
 Run the following with Python 3.11 or later. It calls each of the eight advertised tools and their compatibility aliases, verifies the receipt fingerprints and checks the changed-input controls.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.2
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.4.0
 ```
 
 ## Operator diagnostics

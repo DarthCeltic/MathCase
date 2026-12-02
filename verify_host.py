@@ -1,4 +1,4 @@
-"""Verify the MathCase 1.3 catalog or historical twelve-tool HTTP deployment."""
+"""Verify the current MathCase catalog or a supported historical HTTP deployment."""
 
 import argparse
 import base64
@@ -78,11 +78,12 @@ def verify_icons(url, server, loopback):
     return images
 
 
-def catalog_replays(tool):
+def catalog_replays(tool, release):
+    case_ids = CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
-    expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(CASE_IDS))
+    expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
     examples = {}
-    for case_id in sorted(CASE_IDS):
+    for case_id in sorted(case_ids):
         data = tool("get_evidence", case_id=case_id)["data"]
         expect("catalog evidence identity", data["case_id"], case_id)
         examples[case_id] = data["example_input"]
@@ -236,8 +237,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
         release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2"}, True)
-        if release == "1.3.2":
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0"}, True)
+        if release in {"1.3.2", "1.4.0"}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -246,7 +247,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             expect("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
             receipt["input_descriptions"] = descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
-        receipt["catalog_replays"] = catalog_replays(tool)
+        receipt["catalog_replays"] = catalog_replays(tool, release)
 
     def check_board(data, route, fragment, digest):
         link = urlsplit(data["board_url"])
@@ -269,6 +270,34 @@ def verify(target, receipt, allow_loopback, expect_version=None):
                 "receipt_sha256": digest,
             }
         )
+
+    if catalog and release == "1.4.0":
+        kit_id = "kit-order"
+        original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
+        kit_records = []
+        for claim, minimum, digest in (
+            (original, 8, "0d9c82da3f4963409dab08f9aad1869525be14a833e4e9f62418883cac3707c9"),
+            ({**original, "target_kits": 130}, 9, "b1bc780cb0c169148679b23364e1df42b1d2b882d9842d07f663cce05de5ddf8"),
+        ):
+            answer = tool("check_case", case_id=kit_id, inputs=claim)["data"]
+            saved = answer["receipt"]
+            expect("whole-pack minimum", saved["result"]["minimum_packs"], minimum)
+            replayed = tool("replay", packet=saved)["data"]
+            expect("whole-pack replay", replayed["verdict"], "RECEIPT_VERIFIED")
+            expect("whole-pack replay receipt", replayed["receipt"], saved)
+            check_board(answer, "/mathcase/visitor/kit-order.html", "kit-order-receipt", digest)
+            kit_records.append(saved)
+        changed = deepcopy(kit_records[1])
+        changed["result"]["minimum_packs"] = 8
+        del changed["receipt_sha256"]
+        encoded = json.dumps(changed, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        changed["receipt_sha256"] = hashlib.sha256(encoded).hexdigest()
+        refusal = tool("replay", packet=changed)
+        expect("rehashed whole-pack result rejected", refusal.get("code"), "KIT_ORDER_RECEIPT_MISMATCH")
+        average = tool("check_case", case_id=kit_id, inputs={**original, "loss_assumption": "historical-average"})
+        expect("historical loss average rejected", average.get("code"), "KIT_ORDER_ASSUMPTION_REQUIRED")
+        receipt["kit_order"] = {"replays": kit_records, "altered_receipt_code": refusal["code"],
+                                "average_refusal_code": average["code"]}
 
     case = tool(
         "find_fraction_case", question="Can 4/157 be expressed as three unit fractions?"
@@ -434,6 +463,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     pages = {}
     for board in receipt["boards"]:
         link = urlsplit(board["board_url"])
+        if loopback and link.path == "/mathcase/visitor/kit-order.html":
+            continue  # The staged Pages route is exercised separately before deployment.
         if link.path not in pages:
             status, _, _ = request(link, "HEAD", link.path)
             expect("board page " + link.path, status, 200)
