@@ -16,4 +16,7 @@ This is evidence only about this bounded multi-ejection process initialized with
 
 Run `python -B verify.py`. This separately decodes base-7 words and checks all 67,161 unordered pairs for the returned 367-set and for every seed in the nine-entry starting pool. It also plants a known conflicting pair and verifies rejection. Result is in `independent-verification.json`.
 
+The verifier writes the receipt and its captured stdout as explicit UTF-8/LF
+bytes, so a clean replay has the same hashes on Windows and Unix-like hosts.
+
 The older published record and full details are preserved in the input files. This folder is a public research receipt, not a claim of a new bound.
