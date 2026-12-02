@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-Version 1.3.0 advertises eight tools. Four work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
+Version 1.3.1 advertises eight tools. Four work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -67,7 +67,7 @@ The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) ex
 From the [repository](../deploy/mcp-http/README.md), run the standalone verifier with Python 3.11 or newer.
 
 ```sh
-python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.0
+python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.1
 ```
 
 The expected status is `PASS_PUBLIC_HTTPS_CATALOG_EIGHT`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)

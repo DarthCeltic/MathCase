@@ -85,6 +85,32 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(formal_verifier.verify_receipt(altered))
                 self.refusal("REPLAY_MISMATCH", catalog.replay, altered)
 
+    def test_z3_version_spelling_is_portable_and_other_metadata_is_strict(self):
+        import z3
+        from mathcase.connect import formal_verifier
+
+        native = catalog.check_case(LINEAR, self.claim)["data"]["receipt"]
+        numeric = ".".join(str(part) for part in z3.get_version())
+        self.assertEqual(native["solver"]["version"], numeric)
+        for spelling in (numeric, "Z3 " + numeric):
+            with self.subTest(spelling=spelling):
+                saved = rehash({**native, "solver": {**native["solver"], "version": spelling}})
+                self.assertTrue(formal_verifier.verify_receipt(saved))
+                replay = catalog.replay(saved)["data"]
+                self.assertEqual(replay["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(replay["receipt"], saved)
+        for edits in (
+            {"version": "Z3 " + numeric + ".1"},
+            {"version": "fork " + numeric},
+            {"unspecified_option": "on"},
+            {"timeout_ms": True},
+            {"timeout_ms": float(native["solver"]["timeout_ms"])},
+        ):
+            with self.subTest(edits=edits):
+                changed = rehash({**native, "solver": {**native["solver"], **edits}})
+                self.assertTrue(formal_verifier.verify_receipt(changed))
+                self.refusal("REPLAY_MISMATCH", catalog.replay, changed)
+
     def test_vacuous_and_malformed_are_distinct(self):
         impossible = deepcopy(self.claim)
         impossible["premises"][0].update(coefficients={"x":1}, relation="<", constant=0)
