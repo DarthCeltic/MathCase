@@ -39,7 +39,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
 | MathCase source | [`1ff049d`](https://github.com/DarthCeltic/MathCase/tree/1ff049d) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, and public replay guides |
-| MathCase Pages | [`0706a84`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0706a84) | Visitor pipeline, compact board, smaller hero, and count-check wording |
+| MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | MCP Registry | [1.1.0 active](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) | Fraction, midpoint, and plain-text pipeline tools |
 
 These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.
