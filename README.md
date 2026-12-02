@@ -4,7 +4,7 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-The twelve tools cover Egyptian fractions, coordinate midpoints, exact rational arithmetic, arithmetic receipt replay, versioned fraction and midpoint case replay, and a three-step workflow for preparing a Lean candidate. A candidate still needs a separate Lean compiler check. The [downloadable MathCase distribution](https://github.com/DarthCeltic/MathCase/releases) has its own version history.
+Version 1.3.0 advertises eight tools. Find, describe, check and replay four supported case types, including bounded affine-integer implications checked on demand by Z3. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/a0334f7724e856571947e47f3a5f226feb9da015/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
 
 ## Connect your client
 
@@ -23,12 +23,12 @@ Paste this in the fresh chat to test the connection:
 
 ## Self-host and verify
 
-The Render Blueprint provisions one free Docker web service, generates its diagnostics token, and sets the extended toolset. Its health route is `/healthz`. Free instances can sleep. Pipeline sessions live in memory and expire on restart. Save the receipts you want to keep.
+The Render Blueprint provisions one free Docker web service, generates its diagnostics token, and sets the extended toolset. Its health route is `/healthz`. Free instances can sleep. An ID-only pipeline uses the process cache. Save its latest checkpoint to restore it after a restart.
 
-Run the following with Python 3.11 or later. It calls each of the twelve tools, verifies the receipt fingerprints and checks the changed-input controls.
+Run the following with Python 3.11 or later. It calls each of the eight advertised tools and their compatibility aliases, verifies the receipt fingerprints and checks the changed-input controls.
 
 ```sh
-python -I -B verify_preview.py https://mathcase-mcp.onrender.com/mcp
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.0
 ```
 
 ## Operator diagnostics

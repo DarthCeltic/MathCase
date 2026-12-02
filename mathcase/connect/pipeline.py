@@ -3,9 +3,8 @@
 This module is intentionally conservative.  It can formalize a small, exact
 arithmetic language locally (numerals, ``+``, ``*``, ``^`` and equality).  Any
 other sentence becomes a reviewable interpretation request instead of being
-silently translated into a proposition.  The in-memory continuation store is
-for an interactive MCP session; callers should export the returned event log
-if they need durable evidence.
+silently translated into a proposition. ID-only continuations use a bounded
+process-local cache. A caller can instead carry the checkpoint between calls.
 """
 
 from __future__ import annotations
@@ -16,6 +15,8 @@ import hashlib
 import json
 import re
 import uuid
+from copy import deepcopy
+from threading import RLock
 from typing import Any
 
 from mathcase.connect import projection
@@ -25,6 +26,12 @@ SCHEMA = "mathcase-plain-pipeline-v1"
 MAX_CLAIM_CHARS = 4_000
 MAX_EVENT_CHARS = 4_000
 MAX_SESSIONS = 256
+CHECKPOINT_SCHEMA = "mathcase-pipeline-checkpoint-v1"
+MAX_TRANSITIONS = 32
+MAX_CHECKPOINT_BYTES = 64 * 1024
+_SESSION_LOCK = RLock()
+_ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
+            "revise_claim", "request_explanation")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -250,16 +257,11 @@ def _board_url(state: dict[str, Any]) -> str:
 
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
+    checkpoint = _checkpoint(state)
     return {
         "pipeline": state,
-        "next_actions": [
-            "accept_formalization",
-            "run_check",
-            "add_result",
-            "report_issue",
-            "revise_claim",
-            "request_explanation",
-        ],
+        "checkpoint": checkpoint,
+        "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
         "cost_policy": {
             "provider_calls": 0,
             "paid_credits_used": 0,
@@ -267,7 +269,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             "note": "This public pipeline is local and model-neutral. A connected AI may propose text, but MathCase does not call a provider or spend credits here.",
         },
         "board_url": _board_url(state),
-        "sharing": "Return board_url verbatim. The board restores the claim and formalization. Save pipeline.receipt and events for the session record.",
+        "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
     }
 
@@ -276,17 +278,16 @@ def _envelope(state: dict[str, Any]) -> dict[str, Any]:
     return projection.envelope(
         _public_state(state),
         sources=[SOURCE_URL],
-        untrusted=["pipeline.claim", "pipeline.events", "pipeline.formalization.lean_source"],
+        untrusted=["pipeline.claim", "pipeline.events", "pipeline.formalization.lean_source", "checkpoint"],
     )
 
 
-def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
+def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
     claim = _validate_text(claim, name="claim", limit=MAX_CLAIM_CHARS)
     if title:
         title = _validate_text(title, name="title", limit=200)
-    pipeline_id = str(uuid.uuid4())
     formalization = _decorate(claim, _decode_claim(claim))
-    state: dict[str, Any] = {
+    return {
         "schema": SCHEMA,
         "pipeline_id": pipeline_id,
         "title": title or "MathCase pipeline",
@@ -306,32 +307,18 @@ def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
         "results": [],
         "receipt": None,
     }
-    if len(_SESSIONS) >= MAX_SESSIONS:
-        _SESSIONS.pop(next(iter(_SESSIONS)))
-    _SESSIONS[pipeline_id] = state
-    return _envelope(state)
 
 
-def pipeline_status(pipeline_id: str) -> dict[str, Any]:
-    if not isinstance(pipeline_id, str) or not re.fullmatch(r"[0-9a-f-]{36}", pipeline_id):
-        raise _refusal("PIPELINE_ID_INVALID", "Use the pipeline_id returned by start_pipeline.")
-    state = _SESSIONS.get(pipeline_id)
-    if state is None:
-        raise _refusal("PIPELINE_NOT_FOUND", "This in-memory pipeline session is no longer available; start again with the exported claim.")
-    return _envelope(state)
-
-
-def continue_pipeline(
-    pipeline_id: str,
+def _apply_action(
+    state: dict[str, Any],
     action: str,
     note: str = "",
     revision: str = "",
-) -> dict[str, Any]:
-    state_result = pipeline_status(pipeline_id)
-    state = _SESSIONS[pipeline_id]
-    allowed = {"accept_formalization", "run_check", "add_result", "report_issue", "revise_claim", "request_explanation"}
-    if action not in allowed:
-        raise _refusal("PIPELINE_ACTION_INVALID", f"Choose one of: {', '.join(sorted(allowed))}.")
+) -> None:
+    if len(state["events"]) > MAX_TRANSITIONS:
+        raise _refusal("PIPELINE_HISTORY_LIMIT", f"Each pipeline supports up to {MAX_TRANSITIONS} transitions.")
+    if action not in _ACTIONS:
+        raise _refusal("PIPELINE_ACTION_INVALID", f"Choose one of: {', '.join(_ACTIONS)}.")
     if note:
         note = _validate_text(note, name="note", limit=MAX_EVENT_CHARS)
     if revision:
@@ -370,5 +357,104 @@ def continue_pipeline(
     elif action == "request_explanation":
         state["status"] = "EXPLANATION_READY"
     state["events"].append(event)
-    return _envelope(state)
+
+
+def _checkpoint(state: dict[str, Any]) -> dict[str, Any]:
+    actions = []
+    for event in state["events"][1:]:
+        item = {"action": event["type"]}
+        if "note" in event:
+            item["note"] = event["note"]
+        if event["type"] == "revise_claim":
+            item["revision"] = event["claim"]
+        actions.append(item)
+    body = {
+        "schema": CHECKPOINT_SCHEMA,
+        "pipeline_id": state["pipeline_id"],
+        "title": state["title"],
+        "original_claim": state["events"][0]["claim"],
+        "actions": actions,
+        "state_sha256": _sha({"title": state["title"], "events": state["events"],
+                              "receipt": _receipt(state)}),
+    }
+    packet = {**body, "checkpoint_sha256": _sha(body)}
+    if len(_canonical(packet)) > MAX_CHECKPOINT_BYTES:
+        raise _refusal("PIPELINE_CHECKPOINT_LIMIT", "This history exceeds the 64 KiB portable checkpoint limit. Your previous checkpoint remains valid.")
+    return packet
+
+
+def _restore(packet: dict[str, Any]) -> dict[str, Any]:
+    invalid = "PIPELINE_CHECKPOINT_INVALID"
+    keys = {"schema", "pipeline_id", "title", "original_claim", "actions", "state_sha256", "checkpoint_sha256"}
+    if not isinstance(packet, dict) or packet.keys() != keys or packet["schema"] != CHECKPOINT_SCHEMA:
+        raise _refusal(invalid, "Expected a version 1 pipeline checkpoint.")
+    pipeline_id = packet["pipeline_id"]
+    if not isinstance(pipeline_id, str) or not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", pipeline_id):
+        raise _refusal(invalid, "Invalid checkpoint pipeline_id.")
+    for name, limit in (("original_claim", MAX_CLAIM_CHARS), ("title", 200)):
+        if not isinstance(packet[name], str) or not 1 <= len(packet[name]) <= limit:
+            raise _refusal(invalid, f"Invalid checkpoint {name}.")
+    for name in ("state_sha256", "checkpoint_sha256"):
+        if not isinstance(packet[name], str) or not re.fullmatch(r"[0-9a-f]{64}", packet[name]):
+            raise _refusal(invalid, f"Invalid checkpoint {name}.")
+    actions = packet["actions"]
+    if not isinstance(actions, list) or len(actions) > MAX_TRANSITIONS:
+        raise _refusal(invalid, "Invalid checkpoint transition list.")
+    for item in actions:
+        if not isinstance(item, dict) or not item.keys() <= {"action", "note", "revision"} or item.get("action") not in _ACTIONS:
+            raise _refusal(invalid, "Invalid checkpoint action.")
+        for name in item.keys() - {"action"}:
+            if not isinstance(item[name], str) or not 1 <= len(item[name]) <= MAX_EVENT_CHARS:
+                raise _refusal(invalid, f"Invalid checkpoint action {name}.")
+    if len(_canonical(packet)) > MAX_CHECKPOINT_BYTES:
+        raise _refusal("PIPELINE_CHECKPOINT_LIMIT", "Checkpoint exceeds the 64 KiB limit.")
+    if _sha({k: v for k, v in packet.items() if k != "checkpoint_sha256"}) != packet["checkpoint_sha256"]:
+        raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Checkpoint fingerprint differs from its contents.")
+    state = _initial_state(pipeline_id, packet["original_claim"], packet["title"])
+    for item in actions:
+        _apply_action(state, **item)
+    if _checkpoint(state) != packet:
+        raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
+    return state
+
+
+def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]:
+    if checkpoint is not None:
+        state = _restore(checkpoint)
+        if pipeline_id and pipeline_id != state["pipeline_id"]:
+            raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "The supplied pipeline_id and checkpoint belong to different runs.")
+        return state
+    if not isinstance(pipeline_id, str) or not re.fullmatch(r"[0-9a-f-]{36}", pipeline_id):
+        raise _refusal("PIPELINE_ID_INVALID", "Supply the pipeline_id or the checkpoint returned by start_pipeline.")
+    state = _SESSIONS.get(pipeline_id)
+    if state is None:
+        raise _refusal("PIPELINE_NOT_FOUND", "This server no longer has that run. Pass its saved checkpoint to resume.")
+    # Failed actions or abandoned copies must never mutate a committed cache entry.
+    return deepcopy(state)
+
+
+def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
+    state = _initial_state(str(uuid.uuid4()), claim, title)
+    result = _envelope(state)
+    with _SESSION_LOCK:
+        if len(_SESSIONS) >= MAX_SESSIONS:
+            _SESSIONS.pop(next(iter(_SESSIONS)))
+        _SESSIONS[state["pipeline_id"]] = deepcopy(state)
+    return result
+
+
+def pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+    with _SESSION_LOCK:
+        return _envelope(_load(pipeline_id, checkpoint))
+
+
+def continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", revision: str = "",
+                      checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+    with _SESSION_LOCK:
+        state = _load(pipeline_id, checkpoint)
+        _apply_action(state, action, note, revision)
+        result = _envelope(state)
+        if checkpoint is None:
+            _SESSIONS[pipeline_id] = deepcopy(state)
+        return result
 

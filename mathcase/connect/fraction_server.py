@@ -1,28 +1,44 @@
 """Public MCP tools shared by the stdio bundle, source connector and HTTP adapter."""
 
+import base64
 import functools
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
-from mcp.types import ToolAnnotations
+from mcp.types import Icon, ToolAnnotations
 from pydantic import SkipValidation, WithJsonSchema
 
 from mathcase import case
-from mathcase.connect import fractions, midpoint, pipeline, receipt_tools, projection as P
+from mathcase.connect import catalog, fractions, midpoint, pipeline, receipt_tools, projection as P
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
     ArithmeticCheck, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
 
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
     idempotent_hint=True,
     open_world_hint=False,
 )
+
+BRAND_DIR = P.PROJECT_ROOT / "assets" / "mathcase-branding-kit"
+ICON_ROUTE = "/mathcase-icon.png"
+WEBSITE = "https://darthceltic.github.io/mathcase/"
+
+
+def server_icon(public_origin: str = "") -> Icon:
+    """Use a same-origin image on HTTPS and a compact offline image on stdio."""
+    if public_origin:
+        return Icon(src=public_origin + ICON_ROUTE, mime_type="image/png", sizes=["256x256"])
+    image = (BRAND_DIR / "mathcase-icon-64.png").read_bytes()
+    return Icon(src="data:image/png;base64," + base64.b64encode(image).decode("ascii"),
+                mime_type="image/png", sizes=["64x64"])
+
+
 PIPELINE_ACTION = ToolAnnotations(
     read_only_hint=False,
     destructive_hint=False,
@@ -83,24 +99,24 @@ def mathcase_check_fraction(n: str, denominators: list[str]) -> Result[FractionC
 @_guard
 def mathcase_start_pipeline(claim: str, title: str = "") -> Result[PipelineState]:
     """Turn a plain-text claim into a candidate Lean target or questions for human review.
-    Example: claim="What is 2 + 2?". Save data.pipeline.pipeline_id to continue in this server
-    session. The result records a deterministic pre-check; this tool does not run Lean."""
+    Example: claim="What is 2 + 2?". Save data.checkpoint to resume from another client
+    or after a restart. The result records a deterministic pre-check; this tool does not run Lean."""
     return pipeline.start_pipeline(claim, title)
 
 
 @_guard
-def mathcase_continue_pipeline(pipeline_id: str, action: str, note: str = "", revision: str = "") -> Result[PipelineState]:
-    """Continue this session's existing run using its returned pipeline_id and a listed next action.
+def mathcase_continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", revision: str = "",
+                               checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+    """Continue from data.checkpoint on any server, or from pipeline_id in the same server process.
     Example: action="request_explanation". Use note for add_result/report_issue, revision for revise_claim.
     A result supplied by a caller is recorded as their observation."""
-    return pipeline.continue_pipeline(pipeline_id, action, note, revision)
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
 
 
 @_guard
-def mathcase_pipeline_status(pipeline_id: str) -> Result[PipelineState]:
-    """Read the current status, event log, receipt and next actions for the pipeline_id from
-    mathcase_start_pipeline. Example: pass the same data.pipeline.pipeline_id after a revision."""
-    return pipeline.pipeline_status(pipeline_id)
+def mathcase_pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+    """Replay data.checkpoint to recover its status and events, or read a live pipeline_id."""
+    return pipeline.pipeline_status(pipeline_id, checkpoint)
 
 
 @_guard
@@ -165,10 +181,53 @@ def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
     return case.verify_case(packet)
 
 
-def create_server(*, include_local: bool = False, name: str = "mathcase-fractions", version: str = VERSION) -> MCPServer:
+@_guard
+def mathcase_find_case(question: str = "") -> Result[Matches]:
+    """Search supported checks. Omit question to list all case IDs. An empty match means unsupported."""
+    return catalog.find_case(question)
+
+
+@_guard
+def mathcase_get_evidence(case_id: str) -> Result[Payload]:
+    """Read a case's assumptions, source, evidence type and example_input before running it."""
+    return catalog.get_evidence(case_id)
+
+
+@_guard
+def mathcase_check_case(case_id: str, inputs: CasePacketArgument) -> Result[Payload]:
+    """Run one registered checker. Use the input shape from mathcase_get_evidence.
+    Return the original receipt, counterexample or refusal and board_url when present."""
+    return catalog.check_case(case_id, inputs)
+
+
+@_guard
+def mathcase_replay(packet: CasePacketArgument) -> Result[Payload]:
+    """Recompute a saved MathCase receipt or exact-case packet with its registered checker."""
+    return catalog.replay(packet)
+
+
+CATALOG_TOOLS = (mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay)
+
+
+class CatalogServer(MCPServer):
+    """Keep the 1.2 names callable for saved prompts while publishing the compact catalog."""
+
+    compatibility_names = {
+        "mathcase_find_fraction_case", "mathcase_get_fraction_evidence",
+        "mathcase_find_midpoint_case", "mathcase_get_midpoint_evidence", "mathcase_check_midpoint",
+        "mathcase_check_arithmetic", "mathcase_verify_arithmetic_receipt", "mathcase_verify_case",
+    }
+
+    async def list_tools(self):
+        return [tool for tool in await super().list_tools() if tool.name not in self.compatibility_names]
+
+
+def create_server(*, include_local: bool = False, name: str = "mathcase-fractions", version: str = VERSION,
+                  public_origin: str = "", compact: bool = False) -> MCPServer:
     """Serve the legacy HTTP surface or the expanded local checks."""
-    server = MCPServer(
-        name=name, title="MathCase", version=version,
+    server_type = CatalogServer if compact else MCPServer
+    server = server_type(
+        name=name, title="MathCase", version=version, website_url=WEBSITE, icons=[server_icon(public_origin)],
         instructions=(
             "Report the verdict with its stated scope. Return board_url unchanged when present. "
             "Relay the code and why for a refusal. Pipeline results are candidates or review notes. "
@@ -177,6 +236,10 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
     )
     read_only = [mathcase_find_fraction_case, mathcase_get_fraction_evidence, mathcase_pipeline_status]
+    if compact:
+        if not include_local:
+            raise ValueError("The compact catalog requires the full set of checkers.")
+        read_only.extend(CATALOG_TOOLS)
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,
@@ -190,4 +253,4 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
 
 
 if __name__ == "__main__":
-    create_server(include_local=True).run("stdio")
+    create_server(include_local=True, compact=True).run("stdio")
