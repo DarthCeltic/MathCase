@@ -277,7 +277,7 @@ func validAttackabilityForecastArtifact(t *testing.T) AttackabilityForecastArtif
 		t.Fatal(err)
 	}
 	config := domain.AttackabilitySolverConfiguration{
-		SolverID: "mathcase-engine", SolverRevision: "engine-revision-1", SolverModelID: "gpt-6-astra",
+		SolverID: "mathcase-engine", SolverRevision: "engine-revision-1", SolverModelID: "test-model",
 		Toolchain: "lean-4.33.1", InputBundleSHA256: digestForTest(forecastInputBytes), ToolsetSHA256: strings.Repeat("d", 64),
 		TimeBudgetMillis: 60000, TokenBudget: 20000, AttemptBudget: 2,
 		RetrievalPolicySHA256: strings.Repeat("e", 64), AssistancePolicySHA256: strings.Repeat("f", 64),
@@ -295,7 +295,7 @@ func validAttackabilityForecastArtifact(t *testing.T) AttackabilityForecastArtif
 		Target: target,
 		Prediction: domain.AttackabilityPrediction{
 			Kind: domain.AttackabilityModelPrediction, Source: "MODEL_RUN", SourceRecordID: "synthetic-forecast-run-001",
-			PredictedAtUTC: predictedAt, ModelID: "gpt-6-astra", ModelIdentityCapturedAtUTC: &modelCaptured,
+			PredictedAtUTC: predictedAt, ModelID: "test-model", ModelIdentityCapturedAtUTC: &modelCaptured,
 			SuccessProbability: &probability, HorizonProofAttempts: config.AttemptBudget,
 			SolverConfiguration: &config, SolverConfigurationSHA256: configDigest,
 		},
@@ -309,7 +309,7 @@ func validAttackabilityForecastArtifact(t *testing.T) AttackabilityForecastArtif
 	configDigestCopy := configDigest
 	receipt := domain.AgentRunReceipt{
 		SchemaVersion: domain.AgentRunReceiptSchemaVersion2, ReceiptID: "synthetic-forecast-run-001", RecordedAtUTC: now,
-		Surface: "Delegated worker quota", Model: "gpt-6-astra", ModelIdentityCapturedAtUTC: &modelCaptured,
+		Surface: "Delegated worker quota", Model: "test-model", ModelIdentityCapturedAtUTC: &modelCaptured,
 		Target:  domain.AgentRunTarget{ProblemID: problemID, StatementID: statementID, CatalogSnapshotSHA256: snapshot.ContentSHA256, StatementSHA256: statementSHA},
 		Purpose: "attackability forecast", Verdict: "completed", InputClearance: []domain.AgentRunInputClearance{clearance},
 		LabelRecordIDs: []string{record.RecordID}, SolverConfigurationSHA256: &configDigestCopy,

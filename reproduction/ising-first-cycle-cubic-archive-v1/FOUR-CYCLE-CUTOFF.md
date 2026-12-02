@@ -1,6 +1,6 @@
 # The sharp four-cycle cutoff (four-vertex slice)
 
-Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of **four-vertex** subsets inducing \(j\) edges. This note concerns only the four-vertex marked-set slice. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs. With exactly eleven four-cycles, the smallest order at which this four-vertex row can pass is 64.
+Let \(G\) be a finite simple triangle-free cubic graph on \(n\) vertices. Write \(q\) for the number of unoriented four-cycles and \(A_j\) for the number of **four-vertex** subsets inducing \(j\) edges. This note concerns only the four-vertex marked-set slice. If \(q\geq12\), then \(A_3^2<A_2A_4\), with all three counts positive. Twelve is the smallest universal cutoff, even for connected graphs. With exactly eleven four-cycles, 64 is the smallest number of vertices for which the middle of these three bins is log-concave (A₃² ≥ A₂A₄). Throughout this note the margin is D = A₂A₄ − A₃². A positive margin means a dip at A₃. A zero or negative margin means log-concavity holds there.
 
 ## How the published forest counts give the result
 

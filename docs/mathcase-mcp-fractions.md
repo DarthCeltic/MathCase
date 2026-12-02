@@ -17,24 +17,13 @@ Open the returned link. Your board checks the fingerprint and repeats the intege
 
 ### Board source and deployment pin
 
-The board is served by the companion public Pages repository
-[`DarthCeltic/DarthCeltic.github.io`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/ab06b5ceb04f77129b41b4b329fd7231e9119239), not by this Python checkout. At Pages commit `ab06b5ceb04f77129b41b4b329fd7231e9119239`, the deployed
-[`visitor/index.html`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/ab06b5ceb04f77129b41b4b329fd7231e9119239/mathcase/visitor/index.html)
-matches the served bytes (SHA-256
-`fa2a7792022a04d2058e2176f66df7bf1463ea8fea0de70bb132f38c9e1e1c03`) and
-[`visitor/fraction-receipt.js`](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/ab06b5ceb04f77129b41b4b329fd7231e9119239/mathcase/visitor/fraction-receipt.js)
-matches the served bytes (SHA-256
-`1b65c94598e0f03f1eb6cbaa0294f24607096009c1ed790406b94919b8cf8023`). The
-supporting board assets are pinned in the same commit. Reproduce the board
-layer from that Pages commit; reproduce the exact arithmetic and receipt from
-this MathCase repository. The machine-readable pin is
-[`mathcase-pages-provenance-v1.json`](mathcase-pages-provenance-v1.json); run
-`python -I -B scripts/verify_mathcase_pages_provenance.py` from a clean
-checkout to compare all four live/raw asset pairs.
+The [deployment manifest](mathcase-pages-provenance-v1.json) records the Pages commit, byte counts, and SHA-256 digests of the fraction and midpoint board assets. From the repository root, run `python -I -B scripts/verify_mathcase_pages_provenance.py` to compare the live assets with the pinned Git source. A mismatch identifies the asset for review.
 
 For a negative control, replace `6575160` with `6575161`. The board will show that the two sides are unequal.
 
 ## Download a local MCP bundle
+
+Install Python 3.11 or newer and uv. On Windows run `winget install --id astral-sh.uv -e`, or use [the installation instructions for your platform](https://docs.astral.sh/uv/getting-started/installation/). Restart the MCP client after installing uv. The first local start needs internet access. For an install-free client connection use the [hosted preview](hosted-mcp.md).
 
 Find **MathCase Fractions + Pipeline** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0). The active 1.1.0 bundle includes the exact-fractions tools and the no-credit pipeline described below; the earlier 1.0.1 record remains available as a historical fraction-only release.
 
@@ -95,7 +84,7 @@ report a debugging issue, request an explanation, or revise the claim. The
 MCP HTTP source and local bundle are updated to version 1.1.0; the
 [public release assets](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0)
 are available now, and the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0)
-is active. No hosted HTTPS endpoint is advertised until it is reachable.
+is active. The [separate hosted preview](hosted-mcp.md) exposes eleven tools over HTTPS.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
 

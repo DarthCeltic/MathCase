@@ -16,8 +16,6 @@
 - **Lean:** checks the exact formal statement and proof under the recorded toolchain. The included static demo preserves the limited historical result; the local setup independently rebuilds the separate R0b core-only example.
 - **Tavily:** the site shows a bounded summary and six title-and-URL source locators from a separate historical search, without excerpts. The standalone public adapter can perform new, operator-initiated searches; it does not recreate that saved record or feed proof verification. Returned snippets are untrusted source leads, not proof or novelty evidence.
 
-## Excluded functionality and data
+## Working with saved and new cases
 
-The actual Case Desk source is included. Its public profile excludes the campaign browser/endpoints, private corpus, prize catalog, campaign results, unrelated machine-local records, and uncleared draft/dossier payloads. The source does not assert clearance for those materials. Public Case Desk writes, live provider dispatch, research, queue operations, and proof compilation are unavailable; the separate CLI and Tavily command retain their explicit operator-controlled routes.
-
-Provider dispatch is possible only when the operator supplies a problem, an owner authorization, item-level input clearance, a bounded cost policy, and a pinned Lean verifier. Keys belong in environment variables. Review each provider's current terms and the source-specific rights of any theorem before dispatching.
+The public Case Desk serves the three saved cases listed in [the public manifest](../public-case-desk.json). For new claims, use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) or the [hosted MCP](hosted-mcp.md). For a fresh local proof check, follow [the pinned checker instructions](LOCAL_DEVELOPMENT.md).

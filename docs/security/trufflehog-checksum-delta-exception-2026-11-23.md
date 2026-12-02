@@ -1,8 +1,8 @@
 # Narrow TruffleHog checksum exception — Nov 23, 2026
 
-A maintainer authorized a narrow exception for exactly **114 SHA-256 receipt and manifest matches** in seven events from a local Git-history delta scan. This documents that decision; it does not change the scanner or permit future detections.
+The exception covers exactly **114 SHA-256 receipt and manifest matches** in seven events from a local Git-history delta scan.
 
-The scanner exited **1** because it reported seven high-entropy events. A fresh local rerun preserved the raw output in the owner-local archive and reproduced the same seven events and 114 matches. The redacted, path-relative classification below contains no matched values or workstation paths. Every match was a 64-character hexadecimal value bound either to a checksum/manifest field in its triggering commit blob or to an exact added/removed line in that commit's diff.
+The scanner exited **1** because it reported seven high-entropy events. A second scan reproduced the same seven events and 114 matches. The redacted, path-relative classification below contains no matched values or workstation paths. Every match was a 64-character hexadecimal value bound either to a checksum/manifest field in its triggering commit blob or to an exact added/removed line in that commit's diff.
 
 | Commit | Public file | Matches | Binding source |
 |---|---|---:|---|

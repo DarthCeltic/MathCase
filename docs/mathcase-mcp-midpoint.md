@@ -49,9 +49,7 @@ result on load. You can also use **Load a result receipt** for a downloaded JSON
 file; after loading, **Check this case** recomputes the arithmetic.
 
 The deployed midpoint HTML and JavaScript are pinned in the
-[Pages provenance manifest](mathcase-pages-provenance-v1.json), currently at
-Pages commit `ab06b5ceb04f77129b41b4b329fd7231e9119239`. Run its no-key binary
-GET check from a clean checkout before relying on a copied board asset.
+[Pages provenance manifest](mathcase-pages-provenance-v1.json). Run `python -I -B scripts/verify_mathcase_pages_provenance.py` from the repository root to compare the live and pinned bytes before relying on a copied board asset.
 
 ## Local setup
 

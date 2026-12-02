@@ -1,0 +1,14 @@
+{
+  "schema_version": "mathcase-pantograph-plan-v1",
+  "problem_id": "nat-add-assoc",
+  "candidate_id": "r0b-pantograph",
+  "statement": "forall (n m k : Nat), (n + m) + k = n + (m + k)",
+  "tactics": [
+    "intro n m k",
+    "induction k",
+    "rfl",
+    "rename_i ih",
+    "simp only [Nat.add_succ]",
+    "rw [ih]"
+  ]
+}

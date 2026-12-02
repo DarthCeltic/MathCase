@@ -1,26 +1,7 @@
 # MathCase Research Atlas v1
 
-This folder contains the companion methods/reproducibility paper for the
-public MathCase snapshot at commit
-`6a89dd5b7b229de8aff51b0d781e44dcdbcdc51c`.
+The atlas describes the 77 reproduction directories present at [the paper's cited commit](https://github.com/DarthCeltic/MathCase/tree/88349f2a027d3ef0720001280ce6ec7033bcaf20/reproduction). Use the [current reproduction index](../../reproduction/README.md) for later additions. The [published paper](https://aixiv.online/abs/2612.00663) explains how to distinguish a finite replay, a formal proof, and an open review question.
 
-## Files
+[Read the PDF](mathcase-research-atlas-v1.pdf) · [LaTeX source](paper.tex) · [Bibliography](references.bib) · [Author and AI contributions](AI-STATEMENT.md) · [Verification notes](VERIFICATION.md)
 
-- `paper.tex` — source for the paper.
-- `references.bib` — machine-readable bibliography entries and stable URLs;
-  the source also embeds the rendered bibliography so a single-file compile is
-  reproducible.
-
-The paper is intentionally not a claim that the repository contains one
-unified theorem.  It describes the evidence classes, public application
-routes, prior-art boundaries, and a set of representative exact replays.
-
-## Local checks
-
-The source is self-contained and uses only standard LaTeX packages available
-to aiXiv's compiler.  Compile it with a LaTeX engine, then compare the source
-hash to the aiXiv priority record after submission.  The existing focused
-mathematical paper remains [aiXiv:2611.03408](https://aixiv.online/abs/2611.03408).
-
-No private sessions, workstation paths, credentials, or uncleared third-party
-data are part of this folder.
+The source includes the rendered bibliography for a single-file LaTeX build. The [focused Ising paper](https://aixiv.online/abs/2611.03408) has its own evidence and citation record. The separate [D5 and Hadamard verification request](https://github.com/DarthCeltic/MathCase/issues/69) identifies the finite checks and their mathematical scope.

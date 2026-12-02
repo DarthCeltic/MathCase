@@ -4,8 +4,6 @@ _Last updated: 2 December 2026. Public status is anchored to MathCase main and t
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
-GitHub's native Wiki feature is not enabled for this repository, so this page is the versioned, public-safe wiki. It is intentionally a map and status record, not a dump of private agent sessions, credentials, unpublished drafts, or coordination notes.
-
 ## Start here
 
 - **Try the product:** [MathCase on GitHub Pages](https://darthceltic.github.io/mathcase/)
@@ -28,7 +26,7 @@ The public site offers three useful doors:
 2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
-The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The source, [1.1.0 release bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0), and [active Registry metadata](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) are public; an external HTTPS deployment remains a separate gate until its endpoint is reachable and verified.
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The source, [1.1.0 release bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0), and [active Registry metadata](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) are public. The [hosted preview](hosted-mcp.md) offers eleven tools over Streamable HTTP.
 
 ### How a visitor starts a problem
 
@@ -202,12 +200,12 @@ Lean checker produces its own receipt.
 - Independent human mathematical review of the new Ising and graph arguments.
 - Independent outside replay of more than the already reported cases.
 - Priority/novelty review against the full relevant literature.
-- An externally reachable HTTPS MCP deployment and cross-network acceptance.
+- An unaided walkthrough of the hosted MCP connection in a fresh IDE session.
 - Measurements of latency, memory, user error, and scientific or classroom impact.
 - More public-safe coverage of everyday mathematics beyond the current worked examples.
 - Better separation of “source replay,” “finite computation,” “proof candidate,” and “new theorem” in every future package.
 
-The project treats these as real gates. A passing owner-local computation does not close them.
+An outside replay should identify the person or group, the input version, and which check they ran.
 
 ## How to reproduce something
 
@@ -256,14 +254,14 @@ Start with one bounded task rather than “review everything”:
 4. Compare the statement with its cited primary source.
 5. Report a pass, discrepancy, counterexample, or setup limitation on [issue #68](https://github.com/DarthCeltic/MathCase/issues/68).
 
-A useful report names the exact command and bytes. A useful mathematical review attacks a lemma, counts a boundary case independently, or identifies a prior theorem. Contributions can be credited by name with permission. No credentials, private sessions, or coordination notes belong in a public report.
+A useful report names the exact command and bytes. A useful mathematical review attacks a lemma, counts a boundary case independently, or identifies a prior theorem. Contributions can be credited by name with permission.
 
 ## Roadmap
 
 ### Now: make independent checking easy
 
 - Keep every public package runnable from a clean checkout.
-- Prefer a small first replay and a real negative control over another owner-local rerun.
+- Prefer a small first replay and a real negative control that a reader can run independently.
 - Improve the public source inventory and link each mathematical claim to its primary literature.
 - Collect independent human reports on the fixed-density Ising, triangular Ising, graph, and Dahan packages.
 - Keep the aiXiv methods paper and focused mathematical papers distinct.
@@ -274,7 +272,7 @@ A useful report names the exact command and bytes. A useful mathematical review 
 - Publish compact benchmark fixtures for transfer matrices, graph motif counters, Lean theorem-target audits, and receipt-aware agent tools.
 - Expand everyday math coverage: exact arithmetic/algebra first, then geometry/trigonometry, calculus, discrete math, and probability.
 - Add a small number of public-safe examples with explicit assumptions, changed-condition controls, and downloadable checks.
-- Complete an outside HTTPS MCP deployment only when the endpoint is actually reachable and tested.
+- Record a cold-start walkthrough in a fresh IDE session using the [public hosted endpoint](hosted-mcp.md).
 
 ### Later: research, not just infrastructure
 

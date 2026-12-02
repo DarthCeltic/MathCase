@@ -30,7 +30,7 @@ func validAttackabilityOutcome() AttackabilityOutcomeRecord {
 			Source:                     "MODEL_RUN",
 			SourceRecordID:             receiptID,
 			PredictedAtUTC:             now.Add(-30 * time.Second),
-			ModelID:                    "gpt-6-astra",
+			ModelID:                    "test-model",
 			ModelIdentityCapturedAtUTC: &modelCapturedAt,
 			SuccessProbability:         &successProbability,
 			HorizonProofAttempts:       2,
@@ -60,7 +60,7 @@ func validAttackabilitySolverConfiguration() AttackabilitySolverConfiguration {
 	return AttackabilitySolverConfiguration{
 		SolverID:               "mathcase-engine",
 		SolverRevision:         "engine-revision-1",
-		SolverModelID:          "gpt-6-astra",
+		SolverModelID:          "test-model",
 		Toolchain:              "lean-4.33.1",
 		InputBundleSHA256:      strings.Repeat("c", 64),
 		ToolsetSHA256:          strings.Repeat("d", 64),

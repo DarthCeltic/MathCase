@@ -14,7 +14,7 @@ func testAgentRunReceipt(problemID string) AgentRunReceipt {
 		ReceiptID:     "3c435a85-a892-4d13-971c-183b06f61f87",
 		RecordedAtUTC: time.Date(2026, time.October, 20, 18, 20, 31, 0, time.UTC),
 		Surface:       "Delegated worker quota",
-		Model:         "gpt-6-astra",
+		Model:         "test-model",
 		Target: AgentRunTarget{
 			ProblemID:             problemID,
 			CatalogSnapshotSHA256: strings.Repeat("f", 64),

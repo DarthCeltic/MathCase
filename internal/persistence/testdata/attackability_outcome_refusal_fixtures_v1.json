@@ -1,0 +1,12 @@
+{
+  "schema_version": "mathcase-attackability-outcome-refusal-fixtures-v1",
+  "evidence_class": "SYNTHETIC_EXPECTED_REFUSALS_ONLY",
+  "fixtures": [
+    {"case_id": "zero-formalizer-artifacts", "expected_error_contains": "exactly one formalizer artifact"},
+    {"case_id": "multiple-formalizer-artifacts", "expected_error_contains": "exactly one formalizer artifact"},
+    {"case_id": "hash-only-artifact", "expected_error_contains": "open durable artifact"},
+    {"case_id": "misbound-run-receipt", "expected_error_contains": "misbound"},
+    {"case_id": "revision-branching", "expected_error_contains": "revision branching is refused"},
+    {"case_id": "unsupported-proof-status", "expected_error_contains": "classified generation failure"}
+  ]
+}

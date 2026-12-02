@@ -479,7 +479,7 @@ func validGeneration(request Request) Generation {
 		ReceiptID:                  request.PlannedReceiptID,
 		RecordedAtUTC:              recordedAt,
 		Surface:                    "synthetic-test-surface",
-		Model:                      "gpt-6-astra",
+		Model:                      "test-model",
 		ModelIdentityCapturedAtUTC: &launchedAt,
 		Target: domain.AgentRunTarget{
 			ProblemID:             request.ProblemID,

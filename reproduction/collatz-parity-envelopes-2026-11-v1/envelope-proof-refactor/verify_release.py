@@ -136,7 +136,7 @@ def main() -> None:
     for rel, digest in entries.items():
         require(sha(HERE / rel) == digest, f"package hash mismatch: {rel}")
 
-    forbidden_paths = ("C:\\MathCase", "T:\\MathCase", "C:/MathCase", "T:/MathCase", "C:\\Users\\ryang", "T:\\RunArchive")
+    workstation_path = re.compile(r"[a-z]:[\\/](?:MathCase|Users[\\/]|RunArchive)", re.IGNORECASE)
     for path in HERE.rglob("*"):
         if not path.is_file() or path.name == "verify_release.py" or path.suffix.lower() in {".olean"}:
             continue
@@ -144,7 +144,7 @@ def main() -> None:
             body = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        require(not any(token.lower() in body.lower() for token in forbidden_paths), f"local workstation path in {path.relative_to(HERE)}")
+        require(workstation_path.search(body) is None, f"local workstation path in {path.relative_to(HERE)}")
 
     print("PASS: source pins, unchanged theorem statements, fresh Lean outputs, axiom audit, coefficient boundary, and package hashes")
 

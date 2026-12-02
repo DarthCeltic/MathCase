@@ -27,7 +27,7 @@ From a clean MathCase checkout:
 python -B reproduction/ising-width41-three-up-v1/verify_width41.py
 python -B -O reproduction/ising-width41-three-up-v1/verify_width41.py
 # Optional: write a new receipt without touching the committed receipt.
-python -B reproduction/ising-width41-three-up-v1/verify_width41.py --output T:\\width41-new-receipt.json
+python -B reproduction/ising-width41-three-up-v1/verify_width41.py --output ./width41-new-receipt.json
 ```
 
 The script imports the pinned transfer source from
