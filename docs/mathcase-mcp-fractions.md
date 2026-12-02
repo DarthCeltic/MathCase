@@ -79,7 +79,7 @@ args = ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-req
 - `mathcase_get_fraction_evidence(case_id)` returns the case statement, scope, a known example and pinned catalog and citation links.
 - `mathcase_check_fraction(n, denominators)` takes decimal strings up to 80 digits. It accepts `n >= 2` and three distinct positive denominators, sorts the denominators, and returns `IDENTITY_VERIFIED` or `IDENTITY_FALSE` for that supplied equality.
 
-The six-tool source surface also includes `mathcase_start_pipeline`,
+The 1.1.0 bundle also includes `mathcase_start_pipeline`,
 `mathcase_continue_pipeline`, and `mathcase_pipeline_status`. Those tools do
 not call a model. They return a deterministic arithmetic candidate or a
 `NEEDS_FORMALIZATION_REVIEW` teaching stage, then let a user attach a result,
@@ -90,3 +90,9 @@ are available now, and the [official Registry listing](https://registry.modelcon
 is active. No hosted HTTPS endpoint is advertised until it is reachable.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
+
+## Check a fresh installation
+
+1. Install the published 1.1.0 bundle and open a fresh MCP client session. Verify that it lists the three fraction tools and three pipeline tools.
+2. Ask the client to use `mathcase_check_fraction` for `n = 157` with denominators `40, 2094, 6575160`. Repeat with only the last denominator changed to `6575161`. The first call should return `IDENTITY_VERIFIED` and the second `IDENTITY_FALSE`.
+3. Open each returned board URL. Check that the board shows the same denominators and verdict the tool returned. To document a replay, record the bundle SHA-256, client and version, both receipt SHA-256 values, and the board outcomes.
