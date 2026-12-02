@@ -84,10 +84,16 @@
           <h3 id="pipeline-result-title">Pipeline result</h3>
           <p id="pipeline-teaching"></p>
           <dl class="pipeline-summary">
+            <dt>Problem category</dt><dd id="pipeline-category"></dd>
             <dt>Stage</dt><dd id="pipeline-stage"></dd>
             <dt>Deterministic check</dt><dd id="pipeline-verdict"></dd>
             <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
           </dl>
+          <details>
+            <summary>Breakdown for you and your AI</summary>
+            <ol id="pipeline-breakdown"></ol>
+            <p id="pipeline-ai-guidance" class="pipeline-events"></p>
+          </details>
           <details id="pipeline-lean-details">
             <summary>Lean candidate and exact target</summary>
             <pre id="pipeline-target"></pre>

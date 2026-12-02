@@ -35,6 +35,7 @@ button, input, textarea, select { font: inherit; }
 .pipeline-result pre { max-height: 14rem; overflow: auto; padding: .7rem; border-radius: 7px; background: #173c35; color: #eff8ed; white-space: pre-wrap; }
 .pipeline-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; }
 .pipeline-events { margin: .6rem 0 0; color: #4a6158; white-space: pre-wrap; }
+.pipeline-result ol { margin: .5rem 0; padding-left: 1.35rem; color: #4a6158; font-size: .9rem; line-height: 1.42; }
 .pipeline-boundary { margin: .65rem 0 0; font-size: .88rem; color: #4a6158; }
 @media (max-width: 700px) {
   .pipeline-head { display: block; }
@@ -85,7 +86,7 @@ h1, h2, h3, p { margin: 0; }
   gap: 12px;
 }
 .desk-welcome .eyebrow { color: var(--muted); font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.desk-welcome h1 { max-width: 28ch; font: 600 clamp(1.7rem, 3vw, 2.7rem)/1.12 var(--serif); letter-spacing: -.025em; }
+.desk-welcome h1 { max-width: 28ch; font: 600 clamp(1.55rem, 2.7vw, 2.4rem)/1.12 var(--serif); letter-spacing: -.025em; }
 .desk-welcome > p:not(.eyebrow) { max-width: 78ch; line-height: 1.5; }
 .guide-level-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; }
 .guide-level-row label { font-weight: 650; }

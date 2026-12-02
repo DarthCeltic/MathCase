@@ -85,6 +85,48 @@ window.MathCasePipeline = (() => {
     };
   }
 
+  function decorate(claim, state) {
+    const lowered = claim.toLocaleLowerCase();
+    let category = "open formalization";
+    let subcategory = "objects, assumptions, and conclusion";
+    if (state.status === "READY_FOR_LEAN_CHECK") {
+      category = "arithmetic";
+      subcategory = "closed exact arithmetic";
+    } else if (/(prime|divis|integer|divisor|number)/u.test(lowered)) {
+      category = "number theory";
+      subcategory = "definitions and divisibility";
+    } else if (/(triangle|angle|circle|distance|geometry)/u.test(lowered)) {
+      category = "geometry";
+      subcategory = "diagram, quantities, and invariants";
+    } else if (/(probability|chance|random|expected)/u.test(lowered)) {
+      category = "probability";
+      subcategory = "sample space and event";
+    } else if (/(graph|vertex|edge|coloring|path)/u.test(lowered)) {
+      category = "discrete mathematics";
+      subcategory = "objects, constraints, and finite search";
+    } else if (/(derivative|integral|limit|continuous)/u.test(lowered)) {
+      category = "calculus";
+      subcategory = "domain, hypotheses, and quantified conclusion";
+    }
+    state.problemCategory = category;
+    state.problemSubcategory = subcategory;
+    state.breakdown = [
+      "Capture the question in the user's own words",
+      `Classify it as ${category} (${subcategory})`,
+      "List objects, domains, assumptions, and the requested conclusion",
+      "Preserve the wording while proposing an exact target only when safe",
+      state.formalTarget ? "Run the pinned Lean checker and save a receipt" : "Choose an exact proposition before running Lean",
+      "Record a result, explanation request, or debugging issue and iterate"
+    ];
+    state.aiGuidance = {
+      role: "bounded proposer and teacher, never an authority",
+      mustPreserve: ["the original claim", "all assumptions", "the category label", "the user's corrections"],
+      mayDo: ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
+      mustNotDo: ["silently invent variables", "claim a Lean proof before a receipt", "call a provider through MathCase", "spend paid credits"]
+    };
+    return state;
+  }
+
   async function start(claim) {
     const text = String(claim || "").trim();
     if (!text || text.length > 4000) throw new Error("Write between 1 and 4000 characters.");
@@ -97,14 +139,14 @@ window.MathCasePipeline = (() => {
       }
     }
     if (!match) {
-      const state = review(text);
+      const state = decorate(text, review(text));
       state.claimSha256 = await digest(text);
       return state;
     }
     const left = parseArithmetic(match[1]);
     const right = parseArithmetic(match[2]);
     if (!left || !right) {
-      const state = review(text);
+      const state = decorate(text, review(text));
       state.teaching = "I recognized an equality shape, but one side is outside the small exact arithmetic language. I left it unchanged for review.";
       state.claimSha256 = await digest(text);
       return state;
@@ -112,7 +154,7 @@ window.MathCasePipeline = (() => {
     const target = `(${left.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")} : Nat) = ${right.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")}`;
     const trueClaim = left.value === right.value;
     const source = `import Mathlib\n\ntheorem mathcase_pipeline_claim : ${target} := by\n  ${trueClaim ? "norm_num" : "-- norm_num should reject this false target"}\n`;
-    const state = {
+    const state = decorate(text, {
       schema: "mathcase-plain-pipeline-v1",
       claim: text,
       status: "READY_FOR_LEAN_CHECK",
@@ -122,7 +164,7 @@ window.MathCasePipeline = (() => {
       teaching: `I parsed natural-number arithmetic and evaluated it exactly: left = ${left.value}, right = ${right.value}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,
       questions: ["Does the natural-number interpretation match what you meant?", "Run the generated source in the pinned Lean environment for a kernel receipt."],
       events: [{ type: "intake", claim: text }]
-    };
+    });
     state.claimSha256 = await digest(text);
     state.formalTargetSha256 = await digest(target);
     state.leanSourceSha256 = await digest(source);

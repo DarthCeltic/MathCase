@@ -1,6 +1,6 @@
 # MathCase public wiki
 
-_Last updated: 1 December 2026. Public status is anchored to MathCase main at `1f14f7f7d2382a9a313871dcf10aa6cf854bc8ce` and to the immutable package revisions linked below._
+_Last updated: 1 December 2026. Public status is anchored to MathCase main at `09a90238009fb249492e650a384078faa70d4ea1` and to the immutable package revisions linked below._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -116,6 +116,29 @@ browser path stays local; it does not send the sentence to a provider. The MCP
 tools `mathcase_start_pipeline`, `mathcase_continue_pipeline`, and
 `mathcase_pipeline_status` expose the same model-neutral flow to any compatible
 AI client.
+
+Every response also carries a problem category (arithmetic, number theory,
+geometry, probability, calculus, discrete mathematics, or open formalization),
+a six-step breakdown, and bounded AI guidance: preserve the user's wording and
+assumptions, ask clarifying questions, explain results, and never invent a
+formal proposition or claim a proof without a receipt.
+
+The categories are routing labels, not automatic theorem classifications:
+
+| Category | First questions the pipeline teaches | Useful first check |
+| --- | --- | --- |
+| Arithmetic | What numbers, operations, and equality are intended? | Exact integer evaluation; then a pinned Lean target |
+| Number theory | Which divisibility, primality, or modular assumptions are in scope? | Define the domain and test a small counterexample |
+| Geometry | Which points, lengths, angles, and diagram conventions are fixed? | State coordinates or a construction before proving |
+| Probability | What is the sample space, event, and probability model? | Enumerate a finite model or write the exact random variable |
+| Calculus | What is the domain, regularity assumption, and quantified limit statement? | Check hypotheses and a symbolic/local example |
+| Discrete mathematics | What are the vertices, edges, colors, or finite constraints? | Build a finite instance and preserve the exact constraints |
+| Open formalization | Which objects, assumptions, and conclusion are still missing? | Ask a clarifying question; do not invent a theorem |
+
+Each iteration keeps the original sentence, category, assumptions, proposed
+target, result, explanation request, and debugging note together. A compatible
+AI may help with questions or a candidate formalization, but the local pipeline
+does not call a model, send text to a provider, or spend credits.
 
 The pipeline records an event log so a user can attach a result, report a
 debugging issue, request an explanation, or revise the claim and continue. A

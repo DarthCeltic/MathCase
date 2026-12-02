@@ -37,6 +37,45 @@ _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)
 _SESSIONS: dict[str, dict[str, Any]] = {}
 
 
+def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
+    """Attach a small, model-neutral teaching and routing plan."""
+    lowered = claim.casefold()
+    if formalization.get("kind") == "arithmetic":
+        category, subcategory = "arithmetic", "closed exact arithmetic"
+    elif any(word in lowered for word in ("prime", "divides", "divisor", "integer", "number")):
+        category, subcategory = "number theory", "definitions and divisibility"
+    elif any(word in lowered for word in ("triangle", "angle", "circle", "distance", "geometry")):
+        category, subcategory = "geometry", "diagram, quantities, and invariants"
+    elif any(word in lowered for word in ("probability", "chance", "random", "expected")):
+        category, subcategory = "probability", "sample space and event"
+    elif any(word in lowered for word in ("graph", "vertex", "edge", "coloring", "path")):
+        category, subcategory = "discrete mathematics", "objects, constraints, and finite search"
+    elif any(word in lowered for word in ("derivative", "integral", "limit", "continuous")):
+        category, subcategory = "calculus", "domain, hypotheses, and quantified conclusion"
+    else:
+        category, subcategory = "open formalization", "objects, assumptions, and conclusion"
+    exact_stage = "Run the pinned Lean checker and save a receipt" if formalization.get("formal_target") else "Choose an exact proposition before running Lean"
+    return {
+        **formalization,
+        "problem_category": category,
+        "problem_subcategory": subcategory,
+        "breakdown": [
+            "Capture the question in the user's own words",
+            f"Classify it as {category} ({subcategory})",
+            "List objects, domains, assumptions, and the requested conclusion",
+            "Preserve the wording while proposing an exact target only when safe",
+            exact_stage,
+            "Record a result, explanation request, or debugging issue and iterate",
+        ],
+        "ai_guidance": {
+            "role": "bounded proposer and teacher, never an authority",
+            "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
+            "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
+            "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call a provider through MathCase", "spend paid credits"],
+        },
+    }
+
+
 def _canonical(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
@@ -237,7 +276,7 @@ def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
     if title:
         title = _validate_text(title, name="title", limit=200)
     pipeline_id = str(uuid.uuid4())
-    formalization = _decode_claim(claim)
+    formalization = _decorate(claim, _decode_claim(claim))
     state: dict[str, Any] = {
         "schema": SCHEMA,
         "pipeline_id": pipeline_id,
@@ -297,7 +336,7 @@ def continue_pipeline(
             raise _refusal("PIPELINE_REVISION_REQUIRED", "Provide revision text when revising a claim.")
         state["iteration"] += 1
         state["claim"] = revision
-        state["formalization"] = _decode_claim(revision)
+        state["formalization"] = _decorate(revision, _decode_claim(revision))
         state["status"] = "READY_FOR_LEAN_CHECK" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
         event["iteration"] = state["iteration"]
         event["claim"] = revision

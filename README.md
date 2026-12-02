@@ -108,7 +108,7 @@ non-claims, read the [public research atlas](docs/MATHCASE-RESEARCH-ATLAS-2026-1
 and its [application matrix](docs/MATHCASE-APPLICATIONS-2026-12.md), plus the
 companion [methods paper and source](paper/mathcase-research-atlas-v1/README.md).
 The companion paper is now public as [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
-(public-safe source and PDF; private agent sessions were not attached).
+(public-safe source and PDF; private session material was not attached).
 
 ### What MathCase has demonstrated so far
 
@@ -205,7 +205,7 @@ Requirements: Go 1.27 or later, Lean 4.33.1 via `elan`/`lake`, and PowerShell 7 
 
 This builds `bin/mathcase.exe` and runs the separate local R0b Lean proof with its axiom audit. It does not contact a model provider, Tavily, or any paid service.
 
-An [optional Collatz descent appendix](docs/collatz-descent.md) includes agent-authored Lean proofs covering 7,825 of 8,192 residue classes within 21 steps, a separate 96-step family, and a fresh DeepSeek proof that passed unchanged after receiving a checked worked example. It records all fifteen provider-call outcomes and $0.473748 in provider cost. These are partial descent results, not full Collatz convergence or a novelty claim, and are separate from the saved Case Desk story.
+An [optional Collatz descent appendix](docs/collatz-descent.md) includes recorded Lean formalizations covering 7,825 of 8,192 residue classes within 21 steps and a separate 96-step family. It preserves the historical provider-run accounting and its limits. These are partial descent results, not full Collatz convergence or a novelty claim, and are separate from the saved Case Desk story.
 
 The CLI is also available directly with `go run ./cmd/mathcase`. Use `go run ./cmd/mathcase solve-provider -h` to inspect the BYOK command. Provider dispatch is a separate explicit action and requires user-supplied authorization, item-level input clearance, price ceilings, a pinned Lean verification environment, and an API key in an environment variable. No key, grant, provider profile, corpus, or private run archive is included here. A route can use an OpenAI-compatible endpoint such as Nebius when the user supplies its exact endpoint, model, key variable, authorization, and clearance. Dispatch was not used for this release check.
 

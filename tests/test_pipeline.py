@@ -16,6 +16,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
         self.assertEqual(state["formalization"]["formal_target"], "(2 + 2 : Nat) = 4")
         self.assertIn("norm_num", state["formalization"]["lean_source"])
+        self.assertEqual(state["formalization"]["problem_category"], "arithmetic")
+        self.assertEqual(len(state["formalization"]["breakdown"]), 6)
+        self.assertIn("must_preserve", state["formalization"]["ai_guidance"])
         self.assertEqual(data["cost_policy"]["paid_credits_used"], 0)
         self.assertEqual(data["cost_policy"]["provider_calls"], 0)
         self.assertEqual(len(state["receipt"]["receipt_sha256"]), 64)
@@ -29,6 +32,8 @@ class PipelineTests(unittest.TestCase):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["formal_target"], "")
+        self.assertEqual(state["formalization"]["problem_category"], "number theory")
+        self.assertIn("ask clarifying questions", state["formalization"]["ai_guidance"]["may_do"])
         self.assertTrue(state["formalization"]["questions"])
 
     def test_continuation_records_results_issues_and_revision(self):

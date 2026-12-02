@@ -206,6 +206,9 @@ function renderPipeline(state) {
     return;
   }
   elements["pipeline-claim"].value = state.claim || "";
+  elements["pipeline-category"].textContent = state.problemCategory
+    ? state.problemCategory + (state.problemSubcategory ? " · " + state.problemSubcategory : "")
+    : "Not classified";
   elements["pipeline-stage"].textContent = state.status || "Review";
   elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
@@ -213,6 +216,14 @@ function renderPipeline(state) {
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
   elements["pipeline-lean-details"].hidden = !state.formalTarget;
+  const breakdown = Array.isArray(state.breakdown) ? state.breakdown : [];
+  elements["pipeline-breakdown"].replaceChildren(...breakdown.map((step) => {
+    const li = document.createElement("li"); li.textContent = step; return li;
+  }));
+  const ai = state.aiGuidance;
+  elements["pipeline-ai-guidance"].textContent = ai
+    ? `${ai.role}. Preserve: ${(ai.mustPreserve || []).join(", ")}. It may: ${(ai.mayDo || []).join(", ")}. It must not: ${(ai.mustNotDo || []).join(", ")}.`
+    : "Keep the original words and assumptions visible to any AI helping with the next step.";
   const events = Array.isArray(state.events) ? state.events : [];
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")

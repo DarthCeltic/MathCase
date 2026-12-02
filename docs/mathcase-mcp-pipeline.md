@@ -20,9 +20,12 @@ theorem mathcase_pipeline_claim : (2 + 2 : Nat) = 4 := by
   norm_num
 ```
 
-The result also explains that the integer pre-check is not a Lean receipt. A
-false equality receives a candidate expected to fail; it is not reported as a
-proof. A broad sentence such as “Every prime divides a square” returns
+The result also explains that the integer pre-check is not a Lean receipt. It
+classifies the question as arithmetic, number theory, geometry, probability,
+calculus, discrete mathematics, or open formalization, then gives a six-step
+breakdown and bounded guidance for any AI helping with the next step. A human
+can compare the target with the question before accepting it. A false equality
+receives a candidate expected to fail; it is not reported as a proof. A broad sentence such as “Every prime divides a square” returns
 `NEEDS_FORMALIZATION_REVIEW` and asks for domains, assumptions, and an exact
 conclusion. That is a safety feature, not a failed guess.
 
@@ -49,7 +52,7 @@ uv run --no-project --with-requirements requirements-mcp.txt \
 
 The three pipeline tools are available alongside the evidence and exact-check
 tools. A compatible AI may propose a revision or explain a result, but the
-connector itself does not call that AI and cannot spend the owner's credits.
+connector itself does not call that AI and cannot spend the user's paid credits.
 
 ## Offline replay
 
