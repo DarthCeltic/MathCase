@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
 from mcp.types import Icon, ToolAnnotations
-from pydantic import SkipValidation, WithJsonSchema
+from pydantic import Field, SkipValidation, WithJsonSchema
 
 from mathcase import case
 from mathcase.connect import catalog, fractions, midpoint, pipeline, receipt_tools, projection as P
@@ -17,7 +17,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -60,6 +60,36 @@ PointArgument = Annotated[
     ),
 ]
 
+TargetDenominator = Annotated[
+    str, Field(description="Denominator n in 4/n, written as a decimal string of up to 80 digits. Use n >= 2."),
+]
+UnitDenominators = Annotated[
+    list[str],
+    Field(description="Three distinct denominators x, y, z in 1/x + 1/y + 1/z, in any order. "
+                      "Use positive decimal strings of up to 80 digits each."),
+]
+CaseId = Annotated[str, Field(description="Case ID returned by mathcase_find_case, for example egyptian-fractions.")]
+SearchQuestion = Annotated[
+    str, Field(description="Search words or a question, up to 500 characters. Leave empty to list all cases."),
+]
+PipelineClaim = Annotated[str, Field(description="Mathematical claim or question in plain text, up to 4,000 characters.")]
+PipelineTitle = Annotated[str, Field(description="Optional display name for this run, up to 200 characters.")]
+PipelineId = Annotated[
+    str, Field(description="ID from data.pipeline.pipeline_id for a run in this server process. "
+                           "You can omit it when supplying checkpoint."),
+]
+PipelineAction = Annotated[
+    str, Field(description="Choose an action from data.next_actions in the last pipeline response, "
+                           "for example request_explanation."),
+]
+PipelineNote = Annotated[str, Field(description="Text to record for add_result or report_issue, up to 4,000 characters.")]
+PipelineRevision = Annotated[str, Field(description="Replacement claim text for revise_claim, up to 4,000 characters.")]
+PipelineCheckpoint = Annotated[
+    dict[str, Any] | None,
+    Field(description="Complete data.checkpoint object from the previous pipeline response. "
+                      "Supply it unchanged to resume on a different client or after a restart."),
+]
+
 
 def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
     """Return policy refusals as structured tool results, not server crashes."""
@@ -89,7 +119,7 @@ def mathcase_get_fraction_evidence(case_id: str) -> Result[Evidence]:
 
 
 @_guard
-def mathcase_check_fraction(n: str, denominators: list[str]) -> Result[FractionCheck]:
+def mathcase_check_fraction(n: TargetDenominator, denominators: UnitDenominators) -> Result[FractionCheck]:
     """Test a supplied equality 4/n = 1/x + 1/y + 1/z using exact integer cross-products.
     Example: n="157", denominators=["40","2094","6575160"]. Supply positive decimal strings,
     n >= 2, and three distinct denominators. Return the verdict and the board_url unchanged."""
@@ -97,7 +127,7 @@ def mathcase_check_fraction(n: str, denominators: list[str]) -> Result[FractionC
 
 
 @_guard
-def mathcase_start_pipeline(claim: str, title: str = "") -> Result[PipelineState]:
+def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> Result[PipelineState]:
     """Turn a plain-text claim into a candidate Lean target or questions for human review.
     Example: claim="What is 2 + 2?". Save data.checkpoint to resume from another client
     or after a restart. The result records a deterministic pre-check; this tool does not run Lean."""
@@ -105,8 +135,10 @@ def mathcase_start_pipeline(claim: str, title: str = "") -> Result[PipelineState
 
 
 @_guard
-def mathcase_continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", revision: str = "",
-                               checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+def mathcase_continue_pipeline(
+    pipeline_id: PipelineId = "", action: PipelineAction = "", note: PipelineNote = "",
+    revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None,
+) -> Result[PipelineState]:
     """Continue from data.checkpoint on any server, or from pipeline_id in the same server process.
     Example: action="request_explanation". Use note for add_result/report_issue, revision for revise_claim.
     A result supplied by a caller is recorded as their observation."""
@@ -114,7 +146,7 @@ def mathcase_continue_pipeline(pipeline_id: str = "", action: str = "", note: st
 
 
 @_guard
-def mathcase_pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+def mathcase_pipeline_status(pipeline_id: PipelineId = "", checkpoint: PipelineCheckpoint = None) -> Result[PipelineState]:
     """Replay data.checkpoint to recover its status and events, or read a live pipeline_id."""
     return pipeline.pipeline_status(pipeline_id, checkpoint)
 
@@ -158,6 +190,14 @@ def mathcase_verify_arithmetic_receipt(receipt: dict[str, Any]) -> Result[Receip
 
 
 CasePacketArgument = Annotated[str, SkipValidation(), WithJsonSchema({"type": "object"})]
+CaseInputs = Annotated[
+    CasePacketArgument, Field(description="JSON object containing the selected case's arguments. "
+                                          "Follow data.example_input from mathcase_get_evidence."),
+]
+ReplayPacket = Annotated[
+    CasePacketArgument, Field(description="Complete saved receipt or exact-case packet as a JSON object, "
+                                          "including its schema and digest."),
+]
 
 
 class CaseReplay(Payload):
@@ -182,26 +222,26 @@ def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
 
 
 @_guard
-def mathcase_find_case(question: str = "") -> Result[Matches]:
+def mathcase_find_case(question: SearchQuestion = "") -> Result[Matches]:
     """Search supported checks. Omit question to list all case IDs. An empty match means unsupported."""
     return catalog.find_case(question)
 
 
 @_guard
-def mathcase_get_evidence(case_id: str) -> Result[Payload]:
+def mathcase_get_evidence(case_id: CaseId) -> Result[Payload]:
     """Read a case's assumptions, source, evidence type and example_input before running it."""
     return catalog.get_evidence(case_id)
 
 
 @_guard
-def mathcase_check_case(case_id: str, inputs: CasePacketArgument) -> Result[Payload]:
+def mathcase_check_case(case_id: CaseId, inputs: CaseInputs) -> Result[Payload]:
     """Run one registered checker. Use the input shape from mathcase_get_evidence.
     Return the original receipt, counterexample or refusal and board_url when present."""
     return catalog.check_case(case_id, inputs)
 
 
 @_guard
-def mathcase_replay(packet: CasePacketArgument) -> Result[Payload]:
+def mathcase_replay(packet: ReplayPacket) -> Result[Payload]:
     """Recompute a saved MathCase receipt or exact-case packet with its registered checker."""
     return catalog.replay(packet)
 

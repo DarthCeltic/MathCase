@@ -235,7 +235,16 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
-        expect("catalog release", receipt["server"].get("version") in {"1.3.0", "1.3.1"}, True)
+        release = receipt["server"].get("version")
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2"}, True)
+        if release == "1.3.2":
+            descriptions = {
+                f"{entry['name']}.{arg}": field.get("description", "")
+                for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
+            }
+            expect("described tool arguments", len(descriptions), 16)
+            expect("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
+            receipt["input_descriptions"] = descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
         receipt["catalog_replays"] = catalog_replays(tool)
 
