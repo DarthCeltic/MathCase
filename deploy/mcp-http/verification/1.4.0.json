@@ -1,0 +1,523 @@
+{
+  "utc": "2026-12-02T23:09:01.454216+00:00",
+  "status": "PASS_PUBLIC_HTTPS_CATALOG_EIGHT",
+  "requests": [
+    {
+      "method": "initialize",
+      "http": 200,
+      "request_id": "54229851212849adac3fdd73968dffa4",
+      "elapsed_ms": 216
+    },
+    {
+      "method": "notifications/initialized",
+      "http": 202,
+      "request_id": "5260abe8884b490da7df9f501c52ea46",
+      "elapsed_ms": 186
+    },
+    {
+      "method": "tools/list",
+      "http": 200,
+      "request_id": "d382d20a8365434091f4bca45f37854f",
+      "elapsed_ms": 276
+    },
+    {
+      "method": "mathcase_find_case",
+      "http": 200,
+      "request_id": "3f2a338724d24e93b4e82ae1ad785633",
+      "elapsed_ms": 193
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "23fca3e339a549f4a91152711d633186",
+      "elapsed_ms": 169
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "3d2002e71d4944c694d2e73402b97c67",
+      "elapsed_ms": 191
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "5d5fc696406943dba735f08102dad974",
+      "elapsed_ms": 173
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "c794c98c245f47c9afd3df9facdd839c",
+      "elapsed_ms": 188
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "f4bd3666438e4530a4265ef179e6e5ed",
+      "elapsed_ms": 150
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "7350b05d6c3a461ebcecedf3f1a424c8",
+      "elapsed_ms": 200
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "9a926cd14c47441a99ef5557d0edd924",
+      "elapsed_ms": 160
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "a28b60334c2d4c709f36322df8292e2e",
+      "elapsed_ms": 170
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "2649316eacb74c59bb616723b8c8b943",
+      "elapsed_ms": 149
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "ed6016af5691403580d2d39598cc72ca",
+      "elapsed_ms": 139
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "ce9897b3178a426fa65645428ff64d27",
+      "elapsed_ms": 195
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "c3d75f3b362f4829af15200b5b5f33ce",
+      "elapsed_ms": 223
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "f3beef72b8c247e3a37348b76dcdabfa",
+      "elapsed_ms": 179
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "ab7efd2f50a54cfba2515e7474105818",
+      "elapsed_ms": 184
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "0599f12b2d6a41778f2c404397eae19b",
+      "elapsed_ms": 174
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "053584894c1e4dffab2516fc24c70a32",
+      "elapsed_ms": 180
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "f35c447024cb4949ad9503fdb6d81e9d",
+      "elapsed_ms": 187
+    },
+    {
+      "method": "mathcase_get_evidence",
+      "http": 200,
+      "request_id": "aa3d0143d0db4c469447b39d2b931afb",
+      "elapsed_ms": 155
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "da9ff15548dd4d3fae1a9ccde3056e18",
+      "elapsed_ms": 183
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "331f75fbcef14c27814e92c56ad4883b",
+      "elapsed_ms": 161
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "4c037ee5a6c445ef95f310b9cf83c04a",
+      "elapsed_ms": 154
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "d0969ddac64344ccb43d8823f76bed6d",
+      "elapsed_ms": 154
+    },
+    {
+      "method": "mathcase_replay",
+      "http": 200,
+      "request_id": "5dfe6cf5ac15410e98667f9c735884ac",
+      "elapsed_ms": 173
+    },
+    {
+      "method": "mathcase_check_case",
+      "http": 200,
+      "request_id": "22a5e1458d4847078594979af141b1b8",
+      "elapsed_ms": 207
+    },
+    {
+      "method": "mathcase_find_fraction_case",
+      "http": 200,
+      "request_id": "55f7a407a5d5495192fcb917a7ccd438",
+      "elapsed_ms": 210
+    },
+    {
+      "method": "mathcase_get_fraction_evidence",
+      "http": 200,
+      "request_id": "3607c74a0f794c56b269a424c4913592",
+      "elapsed_ms": 171
+    },
+    {
+      "method": "mathcase_check_fraction",
+      "http": 200,
+      "request_id": "b0a731200a3d4f2e8f6b54e9a74a5434",
+      "elapsed_ms": 144
+    },
+    {
+      "method": "mathcase_check_fraction",
+      "http": 200,
+      "request_id": "7ac9266aeafa4d89881f6724c68eff2a",
+      "elapsed_ms": 159
+    },
+    {
+      "method": "mathcase_start_pipeline",
+      "http": 200,
+      "request_id": "bcd33307aa354093a71f215d530e0d24",
+      "elapsed_ms": 177
+    },
+    {
+      "method": "mathcase_continue_pipeline",
+      "http": 200,
+      "request_id": "9469e36ef25b43049507d896fa0171ce",
+      "elapsed_ms": 179
+    },
+    {
+      "method": "mathcase_pipeline_status",
+      "http": 200,
+      "request_id": "79097f3ef2f04d329f531d1ee1038e3f",
+      "elapsed_ms": 185
+    },
+    {
+      "method": "mathcase_pipeline_status",
+      "http": 200,
+      "request_id": "6834e16512ac452f927a3570c0687303",
+      "elapsed_ms": 180
+    },
+    {
+      "method": "mathcase_continue_pipeline",
+      "http": 200,
+      "request_id": "8cfc074ad46f4e2a972cf4e73f1f6b78",
+      "elapsed_ms": 195
+    },
+    {
+      "method": "mathcase_pipeline_status",
+      "http": 200,
+      "request_id": "45f5d78d79a24d52921d9e4ce65ebfed",
+      "elapsed_ms": 175
+    },
+    {
+      "method": "mathcase_pipeline_status",
+      "http": 200,
+      "request_id": "c0fb412300884d378dac5bd487fae517",
+      "elapsed_ms": 274
+    },
+    {
+      "method": "mathcase_find_midpoint_case",
+      "http": 200,
+      "request_id": "96b2541049e1493187c02bc0c2b1b378",
+      "elapsed_ms": 184
+    },
+    {
+      "method": "mathcase_get_midpoint_evidence",
+      "http": 200,
+      "request_id": "2831b298ad384d32adddbcf1e08df6d6",
+      "elapsed_ms": 187
+    },
+    {
+      "method": "mathcase_check_midpoint",
+      "http": 200,
+      "request_id": "60328abfef9543af9813a112d7d01439",
+      "elapsed_ms": 200
+    },
+    {
+      "method": "mathcase_check_midpoint",
+      "http": 200,
+      "request_id": "60b43acbde8f45e5b64f8cf4dd3580dc",
+      "elapsed_ms": 176
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "cb4c6b76d34d402f9ff354bcb933ddcd",
+      "elapsed_ms": 166
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "3178db53f48246d988d52bb7af5ae167",
+      "elapsed_ms": 201
+    },
+    {
+      "method": "mathcase_check_arithmetic",
+      "http": 200,
+      "request_id": "90f95fa096964d4c8cf913607136e53f",
+      "elapsed_ms": 179
+    },
+    {
+      "method": "mathcase_verify_arithmetic_receipt",
+      "http": 200,
+      "request_id": "cb7f50da04014bc6bc09fcff03f41844",
+      "elapsed_ms": 192
+    },
+    {
+      "method": "mathcase_verify_arithmetic_receipt",
+      "http": 200,
+      "request_id": "adac61391a8e427bb5cebdb426941110",
+      "elapsed_ms": 188
+    },
+    {
+      "method": "mathcase_verify_case",
+      "http": 200,
+      "request_id": "06d45bb877574b70bec7dcf3a6c87209",
+      "elapsed_ms": 176
+    },
+    {
+      "method": "mathcase_verify_case",
+      "http": 200,
+      "request_id": "6e1fb7d623c54dd7b6027dba5711f22a",
+      "elapsed_ms": 174
+    },
+    {
+      "method": "mathcase_verify_case",
+      "http": 200,
+      "request_id": "59a4d3eedb234ce0912b5b315e6ab4b7",
+      "elapsed_ms": 170
+    },
+    {
+      "method": "mathcase_verify_case",
+      "http": 200,
+      "request_id": "10a1476dfa014d9094489bb9a37b4867",
+      "elapsed_ms": 171
+    }
+  ],
+  "boards": [
+    {
+      "status": "KIT_ORDER_VERIFIED",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/kit-order.html#kit-order-receipt=eyJpbnB1dHMiOnsia2l0c19wZXJfcGFjayI6MTgsImxvc3NfYXNzdW1wdGlvbiI6ImZpeGVkLXBlci1wYWNrIiwib25faGFuZF9raXRzIjo5LCJ0YXJnZXRfa2l0cyI6MTIwLCJ1bnVzYWJsZV9wZXJfcGFjayI6M30sInJlY2VpcHRfc2hhMjU2IjoiMGQ5YzgyZGEzZjQ5NjM0MDlkYWIwOGY5YWFkMTg2OTUyNWJlMTRhODMzZTRlOWY2MjQxODg4M2NhYzM3MDdjOSIsInJlc3VsdCI6eyJkZWZpY2l0X2tpdHMiOjExMSwibWluaW11bV9wYWNrcyI6OCwib25lX2Zld2VyX3Nob3J0ZmFsbF9raXRzIjo2LCJvbmVfZmV3ZXJfdG90YWxfdXNhYmxlX2tpdHMiOjExNCwic3VycGx1c19raXRzIjo5LCJ0b3RhbF91c2FibGVfa2l0cyI6MTI5LCJ1c2FibGVfa2l0c19wZXJfcGFjayI6MTV9LCJzY2hlbWEiOiJtYXRoY2FzZS1raXQtb3JkZXItcmVjZWlwdC12MSIsInZlcmRpY3QiOiJLSVRfT1JERVJfVkVSSUZJRUQifQ",
+      "receipt_sha256": "0d9c82da3f4963409dab08f9aad1869525be14a833e4e9f62418883cac3707c9"
+    },
+    {
+      "status": "KIT_ORDER_VERIFIED",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/kit-order.html#kit-order-receipt=eyJpbnB1dHMiOnsia2l0c19wZXJfcGFjayI6MTgsImxvc3NfYXNzdW1wdGlvbiI6ImZpeGVkLXBlci1wYWNrIiwib25faGFuZF9raXRzIjo5LCJ0YXJnZXRfa2l0cyI6MTMwLCJ1bnVzYWJsZV9wZXJfcGFjayI6M30sInJlY2VpcHRfc2hhMjU2IjoiYjFiYzc4MGNiMGMxNjkxNDg2NzliMjMzNjRlMWRmNDJiMWQyYjg4MmQ5ODQyZDA3ZjY2M2NjZTA1ZGU1ZGRmOCIsInJlc3VsdCI6eyJkZWZpY2l0X2tpdHMiOjEyMSwibWluaW11bV9wYWNrcyI6OSwib25lX2Zld2VyX3Nob3J0ZmFsbF9raXRzIjoxLCJvbmVfZmV3ZXJfdG90YWxfdXNhYmxlX2tpdHMiOjEyOSwic3VycGx1c19raXRzIjoxNCwidG90YWxfdXNhYmxlX2tpdHMiOjE0NCwidXNhYmxlX2tpdHNfcGVyX3BhY2siOjE1fSwic2NoZW1hIjoibWF0aGNhc2Uta2l0LW9yZGVyLXJlY2VpcHQtdjEiLCJ2ZXJkaWN0IjoiS0lUX09SREVSX1ZFUklGSUVEIn0",
+      "receipt_sha256": "b1bc780cb0c169148679b23364e1df42b1d2b882d9842d07f663cce05de5ddf8"
+    },
+    {
+      "status": "IDENTITY_VERIFIED",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+    },
+    {
+      "status": "IDENTITY_FALSE",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfRkFMU0UiLCJyZWNlaXB0X3NoYTI1NiI6IjJmYjFlMmUxYmY1OGE5NDQ0ZGU3Yjk4YzdiZDg1ZDFlZWY1MDUzN2EwNDEzZGQyODg1ODE3NjlmMTBiYzUxNmUifQ",
+      "receipt_sha256": "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e"
+    },
+    {
+      "status": "RIGHT_ANGLE_EQUAL_DISTANCES",
+      "board_url": "https://darthceltic.github.io/mathcase/visitor/midpoint.html#midpoint-receipt=eyJzY2hlbWFfdmVyc2lvbiI6Im1hdGhjYXNlLWNvb3JkaW5hdGUtbWlkcG9pbnQtcmVjZWlwdC12MSIsImNoZWNrZXJfdmVyc2lvbiI6Im1hdGhjYXNlLWNvb3JkaW5hdGUtbWlkcG9pbnQtY2FzZS12MSIsInRoZW9yZW0iOnsic291cmNlX3VybCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9EYXJ0aENlbHRpYy9NYXRoQ2FzZS9ibG9iLzk0ZDFmMmNiOWM3NzY4ZGYzMWUwNzY2ZjVlZjk4NmNkNWIyNzBkYTkvcmVwcm9kdWN0aW9uL2Nvb3JkaW5hdGUtcmlnaHQtdHJpYW5nbGUtbWlkcG9pbnQtZ2VuZXJhbC12MS9HZW9tZXRyeUdlbmVyYWwubGVhbiIsInNvdXJjZV9zaGEyNTYiOiI1YzY4MWYzNDg1N2Q1MWUzOGUyM2Y4ZGU4NmFlZWEyOWEzOGViNjg1YzIwYTVkNjkyZDA5ZmYzMmNmOGUwMjYxIiwic2NvcGUiOiJnZW5lcmFsIHJlYWwtY29vcmRpbmF0ZSB0aGVvcmVtOyB0aGlzIHBhZ2UgZXZhbHVhdGVzIGludGVnZXItY29vcmRpbmF0ZSBleGFtcGxlcyBleGFjdGx5In0sImlucHV0Ijp7IkEiOlswLDBdLCJCIjpbMSwwXSwiQyI6WzAsMl19LCJjb21wdXRlZCI6eyJkb3RfcHJvZHVjdCI6IjAiLCJtaWRwb2ludF90d2ljZSI6WyIxIiwiMiJdLCJmb3VyX3NxdWFyZWRfZGlzdGFuY2VzIjpbIjUiLCI1IiwiNSJdLCJlcXVhbF9zcXVhcmVkX2Rpc3RhbmNlcyI6dHJ1ZSwicmVzaWR1YWxfaWRlbnRpdHkiOiIwIn0sInN0YXR1cyI6IlJJR0hUX0FOR0xFX0VRVUFMX0RJU1RBTkNFUyIsInZlcmlmaWNhdGlvbl9raW5kIjoiZXhhY3QgaW50ZWdlciBhcml0aG1ldGljOyBubyBMZWFuIHByb2Nlc3MgcnVuIiwicmVjZWlwdF9zaGEyNTYiOiIyMmIxZGRmYThiZWE2MmQyMmIzMzJmZjhmMzNlNjcwNDgxNjgxMmEyYTg0NjNjYTg4OGY5YWZkNDY3MjM5YmNmIn0",
+      "receipt_sha256": "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
+    }
+  ],
+  "endpoint": "https://mathcase-mcp.onrender.com/mcp",
+  "server": {
+    "icons": [
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "256x256"
+        ],
+        "src": "https://mathcase-mcp.onrender.com/mathcase-icon.png"
+      }
+    ],
+    "name": "mathcase-fractions",
+    "title": "MathCase",
+    "version": "1.4.0",
+    "websiteUrl": "https://darthceltic.github.io/mathcase/"
+  },
+  "protocol": "2025-11-25",
+  "tool_names": [
+    "mathcase_check_case",
+    "mathcase_check_fraction",
+    "mathcase_continue_pipeline",
+    "mathcase_find_case",
+    "mathcase_get_evidence",
+    "mathcase_pipeline_status",
+    "mathcase_replay",
+    "mathcase_start_pipeline"
+  ],
+  "input_descriptions": {
+    "mathcase_check_fraction.n": "Denominator n in 4/n, written as a decimal string of up to 80 digits. Use n >= 2.",
+    "mathcase_check_fraction.denominators": "Three distinct denominators x, y, z in 1/x + 1/y + 1/z, in any order. Use positive decimal strings of up to 80 digits each.",
+    "mathcase_find_case.question": "Search words or a question, up to 500 characters. Leave empty to list all cases.",
+    "mathcase_get_evidence.case_id": "Case ID returned by mathcase_find_case, for example egyptian-fractions.",
+    "mathcase_check_case.case_id": "Case ID returned by mathcase_find_case, for example egyptian-fractions.",
+    "mathcase_check_case.inputs": "JSON object containing the selected case's arguments. Follow data.example_input from mathcase_get_evidence.",
+    "mathcase_replay.packet": "Complete saved receipt or exact-case packet as a JSON object, including its schema and digest.",
+    "mathcase_start_pipeline.claim": "Mathematical claim or question in plain text, up to 4,000 characters.",
+    "mathcase_start_pipeline.title": "Optional display name for this run, up to 200 characters.",
+    "mathcase_continue_pipeline.pipeline_id": "ID from data.pipeline.pipeline_id for a run in this server process. You can omit it when supplying checkpoint.",
+    "mathcase_continue_pipeline.action": "Choose an action from data.next_actions in the last pipeline response, for example request_explanation.",
+    "mathcase_continue_pipeline.note": "Text to record for add_result or report_issue, up to 4,000 characters.",
+    "mathcase_continue_pipeline.revision": "Replacement claim text for revise_claim, up to 4,000 characters.",
+    "mathcase_continue_pipeline.checkpoint": "Complete data.checkpoint object from the previous pipeline response. Supply it unchanged to resume on a different client or after a restart.",
+    "mathcase_pipeline_status.pipeline_id": "ID from data.pipeline.pipeline_id for a run in this server process. You can omit it when supplying checkpoint.",
+    "mathcase_pipeline_status.checkpoint": "Complete data.checkpoint object from the previous pipeline response. Supply it unchanged to resume on a different client or after a restart."
+  },
+  "icon_sha256": {
+    "/mathcase-icon.png": "70c288fd9f8cfeaf2b04584c7e4640532f97f8790f86e737c897633286e4f963",
+    "/favicon.ico": "ef72188e44cc92b27000f1c56c5a82e14dd6d1067a6858ea43833cf436669510"
+  },
+  "catalog_replays": {
+    "egyptian-fractions": {
+      "verdict": "IDENTITY_VERIFIED",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+    },
+    "right-triangle-midpoint": {
+      "verdict": "RIGHT_ANGLE_EQUAL_DISTANCES",
+      "receipt_sha256": "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
+    },
+    "rational-arithmetic": {
+      "verdict": "ARITHMETIC_TRUE",
+      "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347"
+    },
+    "linear-integer-implication": {
+      "verdict": "TRUE",
+      "receipt_sha256": "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a",
+      "counterexample": {
+        "x": 0,
+        "y": 0
+      },
+      "solver": {
+        "engine": "z3",
+        "package": "z3-solver==4.15.4.0",
+        "version": "4.15.4.0",
+        "timeout_ms": 1000
+      },
+      "changed_receipt_sha256": "58c599ed4eafe87fd1142ecd1f17626f791b9f7d94e0f41c5ff29342ea9da0f2",
+      "changed_verdict": "FALSE",
+      "vacuous": "VACUOUS_PREMISES_UNSAT",
+      "altered_receipt_code": "REPLAY_MISMATCH"
+    }
+  },
+  "kit_order": {
+    "replays": [
+      {
+        "schema": "mathcase-kit-order-receipt-v1",
+        "verdict": "KIT_ORDER_VERIFIED",
+        "inputs": {
+          "target_kits": 120,
+          "on_hand_kits": 9,
+          "kits_per_pack": 18,
+          "unusable_per_pack": 3,
+          "loss_assumption": "fixed-per-pack"
+        },
+        "result": {
+          "usable_kits_per_pack": 15,
+          "deficit_kits": 111,
+          "minimum_packs": 8,
+          "total_usable_kits": 129,
+          "surplus_kits": 9,
+          "one_fewer_total_usable_kits": 114,
+          "one_fewer_shortfall_kits": 6
+        },
+        "receipt_sha256": "0d9c82da3f4963409dab08f9aad1869525be14a833e4e9f62418883cac3707c9"
+      },
+      {
+        "schema": "mathcase-kit-order-receipt-v1",
+        "verdict": "KIT_ORDER_VERIFIED",
+        "inputs": {
+          "target_kits": 130,
+          "on_hand_kits": 9,
+          "kits_per_pack": 18,
+          "unusable_per_pack": 3,
+          "loss_assumption": "fixed-per-pack"
+        },
+        "result": {
+          "usable_kits_per_pack": 15,
+          "deficit_kits": 121,
+          "minimum_packs": 9,
+          "total_usable_kits": 144,
+          "surplus_kits": 14,
+          "one_fewer_total_usable_kits": 129,
+          "one_fewer_shortfall_kits": 1
+        },
+        "receipt_sha256": "b1bc780cb0c169148679b23364e1df42b1d2b882d9842d07f663cce05de5ddf8"
+      }
+    ],
+    "altered_receipt_code": "KIT_ORDER_RECEIPT_MISMATCH",
+    "average_refusal_code": "KIT_ORDER_ASSUMPTION_REQUIRED"
+  },
+  "pipeline_receipt": {
+    "schema": "mathcase-plain-pipeline-v1",
+    "pipeline_id": "10e061ae-fe2b-4a44-9958-1158a280d534",
+    "iteration": 0,
+    "claim_sha256": "02dec8d8f6634da7cd0b33365d5eda3f4cfc0d5293f61e7171eb3a192107c71f",
+    "status": "USER_RESULT_ATTACHED",
+    "formalization_status": "READY_FOR_LEAN_CHECK",
+    "deterministic_verdict": "DETERMINISTIC_CHECKED_TRUE",
+    "formal_target_sha256": "f7d298975378f3ecac1742bbc0da174d3dfe3469e40e5b70b5cbb82adf0b1946",
+    "lean_source_sha256": "9428278629b4d82fb8bfc369dc130ff76361ee25265b271a4d92fd82433a1147",
+    "receipt_sha256": "1586f44c704091b67ec54b830455aa83d73b945604f99bc1e5d05ac8de54ee70"
+  },
+  "portable_pipeline": {
+    "schema": "mathcase-pipeline-checkpoint-v1",
+    "initial_sha256": "71789712e24a8e0764ecc5dccb8eb9fa4dc625bea841b06c3c3a853d9af2f8e9",
+    "revised_sha256": "0bdc3a896e25c4e48d31032347e26b3209f2edb40dcfa459999eb6abb7d75dae",
+    "changed_verdict": "DETERMINISTIC_CHECKED_FALSE",
+    "altered_checkpoint_code": "PIPELINE_CHECKPOINT_MISMATCH"
+  },
+  "arithmetic_receipt": {
+    "schema": "mathcase-rational-equality-v1",
+    "claim": "(7/12 + 5/18) * 36 = 31",
+    "left": "31",
+    "right": "31",
+    "verdict": "ARITHMETIC_TRUE",
+    "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347"
+  },
+  "case_replays": [
+    {
+      "case_id": "egyptian-fractions",
+      "verdict": "IDENTITY_VERIFIED",
+      "case_sha256": "00ead8232efd6150cbfb50bd9927be8a2a22909c407169c67d3d29abe3ffb2cf",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "altered_receipt_code": "CASE_REPLAY_MISMATCH"
+    },
+    {
+      "case_id": "right-triangle-midpoint",
+      "verdict": "NOT_RIGHT_ANGLE",
+      "case_sha256": "b9be5ec473c6f39a1b502d09cfe1b9cf5e901431c702f85b394ca66d1caf82d1",
+      "receipt_sha256": "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
+      "altered_receipt_code": "CASE_REPLAY_MISMATCH"
+    }
+  ],
+  "unauthenticated_diagnostics_http": 401,
+  "board_pages_http": {
+    "/mathcase/visitor/kit-order.html": 200,
+    "/mathcase/visitor/": 200,
+    "/mathcase/visitor/midpoint.html": 200
+  }
+}

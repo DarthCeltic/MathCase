@@ -1,0 +1,58 @@
+{
+  "utc": "2026-12-02T23:09:03.971583+00:00",
+  "status": "PASS_HTTP_RECEIPT_ADAPTER_REPLAY",
+  "endpoint": "https://mathcase-mcp.onrender.com/mcp",
+  "server": {
+    "icons": [
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "256x256"
+        ],
+        "src": "https://mathcase-mcp.onrender.com/mathcase-icon.png"
+      }
+    ],
+    "name": "mathcase-fractions",
+    "title": "MathCase",
+    "version": "1.4.0",
+    "websiteUrl": "https://darthceltic.github.io/mathcase/"
+  },
+  "cases": [
+    {
+      "case_id": "egyptian-fractions",
+      "math_verdict": "IDENTITY_VERIFIED",
+      "native_receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "example_sha256": "5979b54a6c727aae2726cc454d659699d75d4b14becce09bc4ffbffe01a114c1",
+      "request_id": "c37120e49083436898c1741d0aae00a2",
+      "changed_provenance_code": "ADAPTER_PROVENANCE_MISMATCH",
+      "changed_provenance_request_id": "53142c0335cb451eb814c096b67779f1"
+    },
+    {
+      "case_id": "linear-integer-implication",
+      "math_verdict": "TRUE",
+      "native_receipt_sha256": "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a",
+      "example_sha256": "a422f5e409d017239fe253bc286968a95fc9cc9b78ac705b566ccddbeaddd29d",
+      "request_id": "9dc883b76b8045b3a8868b4914991f57",
+      "changed_provenance_code": "ADAPTER_PROVENANCE_MISMATCH",
+      "changed_provenance_request_id": "cff5f0b8641f436494c13c061d1a0fa6"
+    },
+    {
+      "case_id": "rational-arithmetic",
+      "math_verdict": "ARITHMETIC_TRUE",
+      "native_receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347",
+      "example_sha256": "bfd696effbc68baebdd88024207500f8c7bd5570b509d51132a018669c6fd349",
+      "request_id": "3ee9bd40fdd947d7a789d69414b8e596",
+      "changed_provenance_code": "ADAPTER_PROVENANCE_MISMATCH",
+      "changed_provenance_request_id": "e26264eb254b4f829a84e3953f66af3d"
+    },
+    {
+      "case_id": "right-triangle-midpoint",
+      "math_verdict": "RIGHT_ANGLE_EQUAL_DISTANCES",
+      "native_receipt_sha256": "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf",
+      "example_sha256": "10b656e25208a413ce3999ae45648642b4fd238e732e1a50a52dbf3e84a70a6f",
+      "request_id": "c8b53e3e1ccb45ac9f67d92548da30a2",
+      "changed_provenance_code": "ADAPTER_PROVENANCE_MISMATCH",
+      "changed_provenance_request_id": "15212557067c4105a7d04dfa14017efe"
+    }
+  ]
+}

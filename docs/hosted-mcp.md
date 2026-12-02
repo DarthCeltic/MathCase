@@ -64,6 +64,11 @@ Ask for the evidence for `kit-order`, confirm the fixed loss per pack, then call
 
 To continue a pipeline in another chat or on a restarted server, save the latest `data.checkpoint` privately and pass it as `checkpoint` to `mathcase_pipeline_status` or `mathcase_continue_pipeline`. It contains your claim and edits. The server reconstructs the work and checks the digests. A `pipeline_id` alone is a shortcut on the same running server. [Checkpoint format and limits](mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart).
 
+The [1.4.0 live protocol receipt](../deploy/mcp-http/verification/1.4.0.json)
+records 52 MCP requests against the [deployed revision](https://github.com/DarthCeltic/MathCase/tree/3ee61af255b5d1b8944333c12448889f45338837).
+It checks both kit-order receipts, refuses a rehashed wrong minimum and an average-only loss assumption, and reads back all three linked board routes.
+The [versioned receipt replay record](../deploy/mcp-http/verification/1.4.0-adapter.json) covers four archived examples and changed-provenance controls.
+
 The [1.3.2 live protocol receipt](../deploy/mcp-http/verification/1.3.2.json)
 records a successful run of the [verifier at revision 4da5374b](https://github.com/DarthCeltic/MathCase/blob/4da5374b01be0d3c2fd1d89e405d8573827fe9bb/deploy/mcp-http/verify_hosted.py)
 against the public endpoint. Its 44 MCP requests exercised the case catalog,
