@@ -38,7 +38,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`fc3b68f`](https://github.com/DarthCeltic/MathCase/tree/fc3b68fbac58be12e03759695a1e5568ef5a7b51) | Pipeline, MCP package, wiki, receipts, and public replay guides |
+| MathCase source | [`f84f835`](https://github.com/DarthCeltic/MathCase/tree/f84f835e5d17ead8af8b2d9436a999428117aae) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, and public replay guides |
 | MathCase Pages | [`0c69924`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0c6992448a51c9203fdcc5142f89a935125a3fee) | Visitor pipeline, compact board, smaller hero, roadmap links |
 | MCP Registry | [1.1.0 active](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) | Fraction, midpoint, and plain-text pipeline tools |
 
