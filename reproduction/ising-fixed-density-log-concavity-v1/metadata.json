@@ -35,7 +35,7 @@
   },
   "outside_review": "Open",
   "priority": "Open",
-  "ai_use": "OpenAI Codex agents assisted with discovery, checks, adversarial review, and drafting.",
+  "ai_use": "Automated tools assisted with discovery, exact checks, adversarial review, and drafting.",
   "preprint": {
     "archive": "aiXiv",
     "id": "2611.03408",
