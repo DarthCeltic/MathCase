@@ -99,24 +99,24 @@ def mathcase_check_fraction(n: str, denominators: list[str]) -> Result[FractionC
 @_guard
 def mathcase_start_pipeline(claim: str, title: str = "") -> Result[PipelineState]:
     """Turn a plain-text claim into a candidate Lean target or questions for human review.
-    Example: claim="What is 2 + 2?". Save data.pipeline.pipeline_id to continue in this server
-    session. The result records a deterministic pre-check; this tool does not run Lean."""
+    Example: claim="What is 2 + 2?". Save data.checkpoint to resume from another client
+    or after a restart. The result records a deterministic pre-check; this tool does not run Lean."""
     return pipeline.start_pipeline(claim, title)
 
 
 @_guard
-def mathcase_continue_pipeline(pipeline_id: str, action: str, note: str = "", revision: str = "") -> Result[PipelineState]:
-    """Continue this session's existing run using its returned pipeline_id and a listed next action.
+def mathcase_continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", revision: str = "",
+                               checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+    """Continue from data.checkpoint on any server, or from pipeline_id in the same server process.
     Example: action="request_explanation". Use note for add_result/report_issue, revision for revise_claim.
     A result supplied by a caller is recorded as their observation."""
-    return pipeline.continue_pipeline(pipeline_id, action, note, revision)
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
 
 
 @_guard
-def mathcase_pipeline_status(pipeline_id: str) -> Result[PipelineState]:
-    """Read the current status, event log, receipt and next actions for the pipeline_id from
-    mathcase_start_pipeline. Example: pass the same data.pipeline.pipeline_id after a revision."""
-    return pipeline.pipeline_status(pipeline_id)
+def mathcase_pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> Result[PipelineState]:
+    """Replay data.checkpoint to recover its status and events, or read a live pipeline_id."""
+    return pipeline.pipeline_status(pipeline_id, checkpoint)
 
 
 @_guard

@@ -184,7 +184,7 @@ def mathcase_start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
     recognizes only a small exact arithmetic language automatically; broader
     wording is returned as NEEDS_FORMALIZATION_REVIEW with teaching questions.
     The result includes a candidate Lean target/source when one is safe to
-    propose, an event log, a receipt, and the next continuation actions.
+    propose, an event log, a receipt, and data.checkpoint for portable resume.
     """
     return pipeline.start_pipeline(claim, title)
 
@@ -192,20 +192,21 @@ def mathcase_start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
 @mcp.tool(annotations=PIPELINE_ACTION)
 @_guard
 def mathcase_continue_pipeline(
-    pipeline_id: str,
-    action: str,
+    pipeline_id: str = "",
+    action: str = "",
     note: str = "",
     revision: str = "",
+    checkpoint: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Continue a local pipeline with an explanation, result, issue, or revision."""
-    return pipeline.continue_pipeline(pipeline_id, action, note, revision)
+    """Continue from data.checkpoint on any server, or from pipeline_id in the same process."""
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
 
 
 @mcp.tool(annotations=READ_ONLY)
 @_guard
-def mathcase_pipeline_status(pipeline_id: str) -> dict[str, Any]:
-    """Read the current in-memory pipeline state and its event-bound receipt."""
-    return pipeline.pipeline_status(pipeline_id)
+def mathcase_pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Replay a portable checkpoint, or read the current in-memory pipeline_id."""
+    return pipeline.pipeline_status(pipeline_id, checkpoint)
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ class MidpointCheck(Payload):
 
 class PipelineState(Payload):
     pipeline: dict[str, Any]
+    checkpoint: dict[str, Any]
     next_actions: list[str]
     cost_policy: dict[str, Any]
     board_url: str

@@ -24,8 +24,11 @@ python -B -m unittest discover -s tests -p 'test_fraction_mcp*.py' -v
 The HTTP tests use a real loopback socket. They cover 2025-11-25 initialization,
 2026-07-28 client discovery, the default and extended tool sets, fraction receipt parity with stdio,
 pipeline continuation, and rejection of unsupported tools, invalid arguments,
-unlisted origins and requests over 8 KiB. The transport returns JSON and keeps
-no protocol sessions; pipeline sessions are bounded in process memory. It
+unlisted origins and ordinary requests over 8 KiB. Pipeline status and
+continuation calls carrying a saved checkpoint allow an 80 KiB HTTP envelope
+around a checkpoint of up to 64 KiB. The transport returns JSON. ID-only runs
+use a bounded process cache. A [portable checkpoint](../../docs/mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart)
+works after a restart and across clients. The transport
 answers standalone stream requests with HTTP 405.
 
 ## Host and verify

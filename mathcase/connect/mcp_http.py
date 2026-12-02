@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from functools import wraps
+import json
 import os
 import re
 from threading import Lock
@@ -13,12 +14,14 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import fraction_server, projection
+from mathcase.connect import fraction_server, pipeline
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
 MAX_REQUEST_BYTES = 8 * 1024
-MAX_HTTP_TRANSITIONS = 32
+MAX_HTTP_TRANSITIONS = pipeline.MAX_TRANSITIONS
+# Room for the saved packet plus fresh tool arguments and JSON-RPC metadata.
+MAX_RESUME_REQUEST_BYTES = pipeline.MAX_CHECKPOINT_BYTES + MAX_REQUEST_BYTES * 2
 _PIPELINE_LOCK = Lock()
 
 
@@ -27,18 +30,6 @@ def _serialize_pipeline(tool):
     @wraps(tool)
     def guarded(**arguments):
         with _PIPELINE_LOCK:
-            if tool is fraction_server.mathcase_continue_pipeline:
-                current = fraction_server.mathcase_pipeline_status(arguments["pipeline_id"])
-                if current.get("refused"):
-                    return current
-                # Intake is the first event. Each successful continuation appends one.
-                if len(current["data"]["pipeline"]["events"]) >= MAX_HTTP_TRANSITIONS + 1:
-                    refusal = projection.ConnectRefusal(
-                        "PIPELINE_HISTORY_LIMIT",
-                        f"This HTTP pipeline has reached {MAX_HTTP_TRANSITIONS} transitions. "
-                        "Read its status and export the receipt, or start a new pipeline.",
-                    )
-                    return {"contract": projection.CONTRACT, **refusal.as_dict()}
             result = deepcopy(tool(**arguments))
             if "data" in result:
                 data = result["data"]
@@ -95,7 +86,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     http_app = mcp.streamable_http_app(
         json_response=True,
         stateless_http=True,
-        max_request_body_size=MAX_REQUEST_BYTES,
+        max_request_body_size=MAX_RESUME_REQUEST_BYTES,
         transport_security=security,
     )
     http_app.add_middleware(_PostOnlyMCP, security=security)
@@ -112,13 +103,49 @@ class _PostOnlyMCP:
         self.security = TransportSecurityMiddleware(security)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and scope["path"] == "/mcp" and scope["method"] != "POST":
-            response = await self.security.validate_request(Request(scope))
-            if response is None:
-                response = Response(status_code=405, headers={"Allow": "POST"})
+        if scope["type"] != "http" or scope["path"] != "/mcp":
+            await self.app(scope, receive, send)
+            return
+        post = scope["method"] == "POST"
+        request = Request(scope, receive)
+        response = await self.security.validate_request(request, is_post=post)
+        if response is not None or not post:
+            response = response or Response(status_code=405, headers={"Allow": "POST"})
             await response(scope, receive, send)
             return
-        await self.app(scope, receive, send)
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(chunk) > MAX_RESUME_REQUEST_BYTES - len(body):
+                await Response(status_code=413)(scope, receive, send)
+                return
+            body.extend(chunk)
+        if len(body) > MAX_REQUEST_BYTES and not _is_checkpoint_request(body):
+            await Response(status_code=413)(scope, receive, send)
+            return
+        replay_body = bytes(body)
+
+        async def replay_receive():
+            nonlocal replay_body
+            if replay_body is not None:
+                payload, replay_body = replay_body, None
+                return {"type": "http.request", "body": payload, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
+def _is_checkpoint_request(body: bytearray) -> bool:
+    try:
+        message = json.loads(body)
+    except (UnicodeError, ValueError, RecursionError):
+        return False
+    if not isinstance(message, dict) or message.get("method") != "tools/call":
+        return False
+    params = message.get("params")
+    if not isinstance(params, dict) or params.get("name") not in ("mathcase_continue_pipeline", "mathcase_pipeline_status"):
+        return False
+    arguments = params.get("arguments")
+    return isinstance(arguments, dict) and isinstance(arguments.get("checkpoint"), dict)
 
 
 app = create_app(

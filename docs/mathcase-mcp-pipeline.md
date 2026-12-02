@@ -37,9 +37,34 @@ conclusion. That is a safety feature, not a failed guess.
 - `request_explanation` asks for the teaching boundary again;
 - `revise_claim` starts the next iteration from new wording.
 
-`mathcase_pipeline_status` reads the current in-memory event log. The session
-store is deliberately bounded and is not a database. Export the JSON envelope,
-receipt, and events if another person or machine needs to continue the work.
+## Resume in a fresh chat or after a restart
+
+Save **`data.checkpoint`** as JSON, including its two SHA-256 fields. It contains
+your original wording, title, revisions and notes. Anyone with a copy can read
+and replay them. Keep private work on your device.
+
+1. Call `mathcase_start_pipeline` with `{"claim":"2+3=5"}` and save the returned checkpoint.
+2. In a different connected client, call `mathcase_pipeline_status` with
+   `checkpoint` set to that JSON object. The server rebuilds the pipeline and checks
+   both fingerprints. No account, database or surviving server process is required.
+3. Call `mathcase_continue_pipeline` with the same `checkpoint`,
+   `action="revise_claim"` and `revision="2+3=6"`. Save the **new** checkpoint.
+   Replaying the first one still gives the earlier result.
+
+The version 1 checkpoint can carry up to 32 transitions and 64 KiB of canonical
+JSON. An oversized edit receives a refusal and preserves the last good state.
+The optional `pipeline_id` argument still accesses the current server's cached
+run. A checkpoint-based continuation is a separate reproducible branch. Use
+its returned checkpoint again to resume that branch. If you supply both fields,
+their IDs must agree. Historical responses from before checkpoint support
+contain ordinary receipts and events.
+
+MathCase rebuilds each candidate and its deterministic arithmetic verdict from
+the original inputs. The digest detects edits relative to the saved record.
+Anyone can create a new valid history from different inputs. Authorship and
+private notes remain the caller's responsibility. A user-supplied observation
+remains attributed to the caller during replay. A Lean proof still needs a
+separate checker receipt.
 
 ## Connect over stdio
 
