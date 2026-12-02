@@ -21,6 +21,7 @@
 !mathcase/connect/catalog.py
 !mathcase/connect/formal_verifier.py
 !mathcase/connect/linear_smt.py
+!mathcase/connect/kit_order.py
 !mathcase/connect/fractions.py
 !mathcase/connect/pipeline.py
 !mathcase/connect/projection.py

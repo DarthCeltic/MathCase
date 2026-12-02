@@ -26,7 +26,7 @@ Ask “If two integer orders are between 0 and 10 units and the first is no larg
 
 To replay someone else’s saved fraction or midpoint case, pass the same [versioned case file](docs/exact-case.md) to Python or to the MCP tool `mathcase_replay`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
-**[Bring your own problem](docs/hosted-mcp.md#bring-your-own-problem).** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer.
+**[Bring your own problem](docs/hosted-mcp.md#bring-your-own-problem).** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer. [Try the editable kit-order board](https://darthceltic.github.io/mathcase/visitor/kit-order.html).
 
 ## Follow a proof
 

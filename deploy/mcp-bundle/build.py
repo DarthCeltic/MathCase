@@ -36,6 +36,7 @@ SOURCES = (
     "mathcase/connect/fraction_server.py",
     "mathcase/connect/fractions.py",
     "mathcase/connect/linear_smt.py",
+    "mathcase/connect/kit_order.py",
     "mathcase/connect/pipeline.py",
     "mathcase/connect/midpoint.py",
     "mathcase/connect/receipt_tools.py",

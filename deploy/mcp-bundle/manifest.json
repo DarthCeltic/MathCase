@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "mathcase-fractions",
   "display_name": "MathCase Exact Checks + Pipeline",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Check fractions, geometry, arithmetic and linear integer implications. Replay exact results.",
   "author": {
     "name": "Ryan (DarthCeltic)",

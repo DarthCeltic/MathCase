@@ -20,6 +20,7 @@ CASES = {
     "right-triangle-midpoint": ("right triangle midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
     "rational-arithmetic": ("exact rational equality", "ARITHMETIC_TRUE"),
     "linear-integer-implication": ("linear implication", "TRUE"),
+    "kit-order": ("how many packs of kits", "KIT_ORDER_VERIFIED"),
 }
 LINEAR = "linear-integer-implication"
 
@@ -53,7 +54,7 @@ class CatalogTests(unittest.TestCase):
             fn(*args)
         self.assertEqual(error.exception.code, code)
 
-    def test_four_cases_discover_run_replay_and_cite_their_sources(self):
+    def test_cases_discover_run_replay_and_cite_their_sources(self):
         rows = catalog.find_case()["data"]["matches"]
         self.assertCountEqual([r["case_id"] for r in rows], CASES)
         self.assertEqual({r["tool"] for r in rows}, {"mathcase_check_case"})

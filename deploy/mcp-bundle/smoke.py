@@ -38,14 +38,22 @@ def check_board(data, route, digest):
 
 async def exercise_catalog(tool):
     linear_id = "linear-integer-implication"
+    kit_id = "kit-order"
     supported = (await tool("find_case"))["data"]["matches"]
     match("supported cases", {entry["case_id"] for entry in supported}, {
-        "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", linear_id,
+        "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", linear_id, kit_id,
     })
     for entry in supported:
         case_id = entry["case_id"]
         info = (await tool("get_evidence", case_id=case_id))["data"]
         match("catalog evidence", info["case_id"], case_id)
+    kit = (await tool("get_evidence", case_id=kit_id))["data"]["example_input"]
+    order = (await tool("check_case", case_id=kit_id, inputs=kit))["data"]
+    match("whole-pack minimum", order["receipt"]["result"]["minimum_packs"], 8)
+    check_board(order, "kit-order.html#kit-order-receipt",
+                "0d9c82da3f4963409dab08f9aad1869525be14a833e4e9f62418883cac3707c9")
+    match("order replay", (await tool("replay", packet=order["receipt"]))["data"]["verdict"],
+          "RECEIPT_VERIFIED")
     example = (await tool("get_evidence", case_id=linear_id))["data"]["example_input"]
     yes = (await tool("check_case", case_id=linear_id, inputs=example))["data"]
     match("integer implication", yes["verdict"], "TRUE")
