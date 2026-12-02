@@ -1,6 +1,6 @@
 # Does the saved Collatz case help a model write the proof?
 
-Two fresh Codex agents each received one attempt to write a Lean predictor for an arbitrary affine family and prove its soundness. Both used the same configured model settings. Neither used tools, compiler feedback or test rows during generation. The control received the ordinary Collatz rule and iterator definitions. The second agent also received the interface to the saved MathCase affine-trace library and the coefficient updates used by its certificate generator.
+Two independent generated-response arms each received one attempt to write a Lean predictor for an arbitrary affine family and prove its soundness. Both used the same declared task settings. Neither arm received tools, compiler feedback, or test rows during generation. The control received the ordinary Collatz rule and iterator definitions. The second arm also received the interface to the saved MathCase affine-trace library and the coefficient updates used by its certificate generator.
 
 | Check | Control | With saved context |
 | --- | ---: | ---: |
@@ -9,7 +9,7 @@ Two fresh Codex agents each received one attempt to write a Lean predictor for a
 | Boundary cases including mixed parity and zero steps | 96 / 96 | 96 / 96 |
 | Lean proof of the exact soundness statement | Passed | Passed |
 
-Both agents returned byte-identical predictor definitions and different soundness proofs. Both proofs use only `propext` and `Quot.sound`. This comparison found no advantage on the task. One pair, a historically public table and a perfect control score cannot estimate the average effect of MathCase on harder problems. The exact backend snapshot, token usage and Codex credit cost were unavailable. There were no third-party inference API calls.
+Both arms returned byte-identical predictor definitions and different soundness proofs. Both proofs use only `propext` and `Quot.sound`. This comparison found no advantage on the task. One pair, a historically public table, and a perfect control score cannot estimate the average effect of MathCase on harder problems. The exact backend snapshot and token accounting were not part of the saved artifact. There were no third-party inference API calls.
 
 The same saved-response pilot was replayed from the public launcher on 2026-11-28. The path-free receipt is [`evidence/replay-2026-11-28.json`](evidence/replay-2026-11-28.json); it reproduces the table above and again finds no observed uplift. This is a reproducibility record, not a claim that library reuse improves a model.
 

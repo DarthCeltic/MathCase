@@ -1,6 +1,6 @@
 # MathCase public wiki
 
-_Last updated: 1 December 2026. Public status is anchored to MathCase main at `18ea5159b354d43b1e480fd2b9acd1b963ad360b` and to the immutable package revisions linked below._
+_Last updated: 2 December 2026. Public status is anchored to MathCase main and the immutable package revisions linked below; the exact source and Pages commits are recorded in the release table._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -32,14 +32,14 @@ The local Case Desk is deliberately provider-free. It reads saved public records
 
 ### How a visitor starts a problem
 
-Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type the question in **Put the problem in your words**, and select **Start the local pipeline**. MathCase keeps the original sentence, assigns a routing category, explains the next checks, and either proposes a small exact arithmetic target or opens a review card with the missing assumptions. From there the visitor can inspect the Lean candidate, open the board, add a result, report a bug, ask for an explanation, or revise the question. Nothing is sent to a provider and no paid credit is consumed. General English is deliberately not silently “corrected”: the user and a connected AI can refine the exact proposition before a pinned Lean checker is allowed to produce a proof receipt.
+Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type the question in **Put the problem in your words**, and pause for about 1.4 seconds—or press **Ctrl+Enter** or select **Start the local pipeline**. MathCase keeps the original sentence, assigns a routing category, explains the next checks, and either proposes a small exact arithmetic target or opens a review card with the missing assumptions. The answer, subject, assumptions, and candidate are shown beside the working board, so the visitor can inspect the Lean candidate, add a result, report a bug, ask for an explanation, or revise the question. Nothing is sent to a provider and no paid credit is consumed. General English is deliberately not silently “corrected”: the user and a connected AI can refine the exact proposition before a pinned Lean checker is allowed to produce a proof receipt.
 
 ### Latest public release state
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`f84f835`](https://github.com/DarthCeltic/MathCase/tree/f84f835e5d17ead8af8b2d9436a999428117aae) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, and public replay guides |
-| MathCase Pages | [`0c69924`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0c6992448a51c9203fdcc5142f89a935125a3fee) | Visitor pipeline, compact board, smaller hero, roadmap links |
+| MathCase source | [`0455baf`](https://github.com/DarthCeltic/MathCase/tree/0455baf14828f79c447b4242a3fee93dd5751e82) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, and public replay guides; this page is updated with the final docs commit after release readback |
+| MathCase Pages | [`e6f200b`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/e6f200b) | Visitor pipeline, compact board, smaller hero, roadmap links |
 | MCP Registry | [1.1.0 active](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) | Fraction, midpoint, and plain-text pipeline tools |
 
 These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.
@@ -58,6 +58,18 @@ Every public result belongs to one of these classes:
 | Product/protocol check | A board, CLI, notebook, MCP tool, or receipt round-trip works | Mathematical correctness beyond the checked input and schema |
 
 A meaningful package includes a pinned source revision, exact inputs, a receipt or manifest, a negative control when one is available, and a claim boundary. A failed setup, timeout, malformed input, or unsupported host is preserved as such rather than silently converted into a pass.
+
+The public source inventory is a focused, dated sweep of primary sources and
+official data/software pages, not a claim that every paper ever written has
+been exhaustively searched. Each comparison states what was actually read,
+what was reproduced, the reuse terms, and what remains a priority question.
+
+For exact environment anchors, the current Lean checks use core commit
+`819816b2e0a3bf405af45ae5c7af2491d8f5bee6`, Mathlib revision
+`0df444a360eaa60ab8c11dca51a86af692955474`, and image digest
+`sha256:ec3377f34aaf0b83502e6755d5403ca36382adb99e4c7ab1470d42a1ac5abdc7`.
+The public repository carries source and replay instructions; it does not
+pretend that a compiled image or package cache is bundled in Git.
 
 ## What MathCase has
 
@@ -81,6 +93,7 @@ The repository contains many more packages than can be summarized in one page. T
 - **Triangular fixed-height tori:** pinned transfer/replay packages cover fixed heights and state their sufficient circumference ranges. The narrow-width and all-height arguments are proof candidates pending specialist review.
 - **Square/triangular transfer fixtures:** small exact rows and independent implementations make useful regression inputs for transfer matrices, density-of-states code, and adversarial log-concavity tests.
 - **Historical comparison:** selected published energy/magnetization tables are linked and compared without copying third-party archives.
+- **Published table comparison:** the [square-grid comparison package](../reproduction/ising-square-grid-data-comparison-v1/README.md) reports an exact 4×4 all-energy match (33 bins) and a bounded 8×8 low-energy match (13 bins), keeping all-spin tables distinct from fixed-magnetization counts and crediting the original archive.
 
 Real-world use: regression tests for statistical-physics software, finite-size density-of-states benchmarks, and deliberate counterexamples to over-broad finite log-concavity assumptions. These are finite-lattice artifacts, not thermodynamic-limit claims.
 
@@ -90,6 +103,7 @@ Real-world use: regression tests for statistical-physics software, finite-size d
 - A connected 64-vertex cubic witness has eleven squares and passes every fixed-size row in the published all-slices check.
 - A degree-four construction supplies a finite sharpness/control example at order 1,268.
 - The public packages include direct edge accounting, graph hashes, and altered-histogram rejection.
+- The [C7 root-0 degree-eight package](../research/frontier/c7-rooted-degree8-v1/README.md) is a bounded exact search over connected deleted unions of at most eight base words, with eight outsiders and an exact degree-eight mask: 334,029 unions and 17 anchored pools, no gain. It is not a global 368-word impossibility result.
 
 Real-world use: motif counters, graph generators, regular-network samplers, and local-structure-sensitive regression tests. No finite witness is presented as a classification of all regular graphs.
 

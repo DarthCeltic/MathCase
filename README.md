@@ -57,10 +57,11 @@ From the visitor workbench, **Save the whole claim** downloads the packet and **
 
 If someone sends you a MathCase prime-envelope receipt, you can check the
 saved finite arithmetic without installing Lean or calling a model. From the
-repository root, run:
+repository root, replay the checked public fixture with this copy-paste
+command:
 
 ```text
-python -B research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py --verify PATH_TO_RECEIPT.json
+python -B research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py --verify research/number-theory/egyptian-fractions/prime-envelope-v1/fixtures/browser-v1-883-s3.json
 ```
 
 `REPLAY_MATCH` means the receipt's inputs, source version, digest, and recorded
@@ -162,7 +163,7 @@ Three newer frontier results are easy to miss from the front door: the [Weak Sch
 
 Additional source audits, small worked examples for upstream results, exploratory finite searches, and records whose independent replay remains open are collected in [Diagnostics and lab notes](docs/diagnostics/README.md). Their original source files, records, and URLs remain available. The proof library is an optional reference, not a substitute for replaying a theorem.
 
-The bounded [prime-denominator case](research/number-theory/egyptian-fractions/prime-envelope-v1/README.md) is also available through the normal launcher. Run `python -B scripts/run_public_case.py prime-envelope --prime 881 --offset 3` to create and verify a source-bound receipt; the result is exact arithmetic over the existing Lean-classified rule, not a fresh Lean proof for each input.
+The bounded [prime-denominator case](research/number-theory/egyptian-fractions/prime-envelope-v1/README.md) is also available through the normal launcher. From the repository root, run `python -B scripts/run_public_case.py prime-envelope --prime 881 --offset 3` to create and verify a source-bound receipt; the result is exact arithmetic over the existing Lean-classified rule, not a fresh Lean proof for each input.
 
 The 2,652-family M20 result and its replay status remain documented in [MathCase results and limits](docs/MATH_RESULTS.md) and the [reproduction index](reproduction/README.md). Two runner-bound full source replays completed on Nov. 26: a Linux-container run and a separate native Windows run, each compiling 363 modules and completing 23 axiom groups over 4,262 declarations. A Nov. 27 Windows attempt also preserves a status-publication failure and a run-local recovery of all 386 stages; it is supplemental evidence because it reused its own completed outputs. The native run matched all 363 Nov. 18 Phase 2 output hashes; its same-host artifact audit passed. A clean public-clone replay is also recorded in the [2026-11-28 receipt](reproduction/m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/README.md). The remaining open item is an actually independent reviewer run; the native replay was not recorded as OS-level network-isolated. See the [native Windows receipt](reproduction/m20-public-source-replay-v1/runs/2026-11-26-native-windows-r1/README.md) and [the preserved failure/recovery record](reproduction/m20-public-source-replay-v1/runs/2026-11-27-windows-recovery-r1/README.md).
 
