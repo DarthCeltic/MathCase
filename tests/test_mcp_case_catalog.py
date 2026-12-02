@@ -30,6 +30,19 @@ def rehash(receipt):
     return {**body, "receipt_sha256": hashlib.sha256(canonical.encode()).hexdigest()}
 
 
+class OverviewTests(unittest.TestCase):
+    def test_family_lists_and_checkpoint_guidance_match_available_tools(self):
+        from mathcase.application import MathCaseApplication
+
+        overview = MathCaseApplication().overview()["data"]
+        cases = {row["case_id"] for row in catalog.find_case()["data"]["matches"]}
+        for field in ("local_tool_families", "hosted_tool_families"):
+            self.assertCountEqual(overview[field], cases | {"plain-text-pipeline", "exact-case-replay"})
+        guidance = overview["action_limits"]["pipeline_session"]
+        self.assertIn("data.checkpoint", guidance)
+        self.assertIn("data.pipeline.receipt", guidance)
+
+
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
 class CatalogTests(unittest.TestCase):
     def setUp(self):

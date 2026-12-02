@@ -53,6 +53,10 @@ def envelope(
 
 def overview() -> dict[str, Any]:
     """Describe the integrated product and the connector's fixed read surface."""
+    # Case checkers import this module to build their result envelopes.
+    from mathcase.connect.catalog import TITLES
+
+    tool_families = [*TITLES, "plain-text-pipeline", "exact-case-replay"]
     return {
         "project": "MathCase",
         "scope": {
@@ -67,15 +71,18 @@ def overview() -> dict[str, Any]:
             ],
         },
         "read_models": ["overview", "system_map", "r0b_receipt"],
-        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "plain-text-pipeline", "rational-arithmetic", "exact-case-replay"],
-        "hosted_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "plain-text-pipeline", "rational-arithmetic", "exact-case-replay"],
+        "local_tool_families": tool_families,
+        "hosted_tool_families": tool_families.copy(),
         "connector_mode": "bounded_local_actions_and_read_models",
         "actions_available": True,
         "action_limits": {
             "provider_calls": 0,
             "paid_credits": 0,
             "filesystem_writes": "none through MCP",
-            "pipeline_session": "bounded in-memory event log; export returned receipt for persistence",
+            "pipeline_session": (
+                "Save data.checkpoint to resume on another client or after a server restart. "
+                "Keep data.pipeline.receipt as evidence of this pipeline state."
+            ),
         },
     }
 
