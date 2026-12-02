@@ -10,6 +10,18 @@ import (
 	"time"
 )
 
+// The filesystem can spell an existing path in multiple ways, including
+// Windows 8.3 names. Synthetic receipts and expected mounts use the resolved
+// spelling; the verifier itself still receives the configured path.
+func canonicalTestPath(t *testing.T, path string) string {
+	t.Helper()
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resolved
+}
+
 type testLeanSnapshot struct {
 	Manifest       LeanSnapshotManifest
 	ManifestPath   string

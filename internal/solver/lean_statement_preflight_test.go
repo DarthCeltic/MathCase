@@ -280,12 +280,13 @@ func TestLeanStatementReadinessRejectsChangedOrMismatchedEvidence(t *testing.T) 
 
 func TestLeanStatementReadinessStillRunsEachValidAndInvalidCandidate(t *testing.T) {
 	f := newStatementReadinessFixture(t)
-	executable, err := os.Executable()
+	configuredExecutable, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
+	executable := canonicalTestPath(t, configuredExecutable)
 	f.runtime.Docker = executable
-	f.verifier.DockerExecutable = executable
+	f.verifier.DockerExecutable = configuredExecutable
 	f.receipt.SandboxExecution.DockerExecutable = executable
 	f.receipt.SandboxExecution.CommandArgv[0] = executable
 	f.receipt.LeanVersionCheck.Execution.DockerExecutable = executable

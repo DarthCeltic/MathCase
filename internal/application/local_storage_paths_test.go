@@ -37,3 +37,19 @@ func TestResolveLocalStoragePathRequiresConfiguredPath(t *testing.T) {
 		t.Fatalf("resolveLocalStoragePath() = %q, want a required-path error", got)
 	}
 }
+
+func TestResolveLocalStoragePathUsesAbsoluteLocalPathAsGiven(t *testing.T) {
+	want := filepath.Join(t.TempDir(), "receipts")
+	got, err := resolveLocalStoragePath(t.TempDir(), want, "receipt")
+	if err != nil || got != want {
+		t.Fatalf("resolveLocalStoragePath() = %q, %v; want %q", got, err, want)
+	}
+}
+
+func TestResolveLocalStoragePathRejectsRelativePathOnNetworkRoot(t *testing.T) {
+	for _, root := range []string{`\\server\share`, "//server/share"} {
+		if got, err := resolveLocalStoragePath(root, "receipts", "receipt"); err == nil {
+			t.Fatalf("resolveLocalStoragePath(%q, receipts) = %q; want a local-filesystem error", root, got)
+		}
+	}
+}

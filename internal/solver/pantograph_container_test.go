@@ -294,16 +294,16 @@ func TestPantographSearchOverlaysPinnedRuntimePackageFromSelectedProject(t *test
 		!containsArg(args, "/mathcase/lean-project/.lake/packages:rw,noexec,nosuid,nodev,size=16m,mode=0755") {
 		t.Fatalf("composite Lake cache did not provide writable mountpoint parents for nested read-only binds: %#v", args)
 	}
-	if containsArg(args, "type=bind,source="+filepath.ToSlash(lakeCacheRoot)+",target=/mathcase/lean-project/.lake,readonly") {
+	if containsArg(args, "type=bind,source="+filepath.ToSlash(canonicalTestPath(t, lakeCacheRoot))+",target=/mathcase/lean-project/.lake,readonly") {
 		t.Fatalf("composite Lake cache still mounts the parent cache root and blocks nested mountpoint creation: %#v", args)
 	}
-	if !containsArg(args, "type=bind,source="+filepath.ToSlash(filepath.Join(lakeCacheRoot, "build"))+",target=/mathcase/lean-project/.lake/build,readonly") {
+	if !containsArg(args, "type=bind,source="+filepath.ToSlash(canonicalTestPath(t, filepath.Join(lakeCacheRoot, "build")))+",target=/mathcase/lean-project/.lake/build,readonly") {
 		t.Fatalf("composite Lake cache omitted the pinned project build root: %#v", args)
 	}
-	if !containsArg(args, "type=bind,source="+filepath.ToSlash(projectPlausible)+",target=/mathcase/lean-project/.lake/packages/plausible,readonly") {
+	if !containsArg(args, "type=bind,source="+filepath.ToSlash(canonicalTestPath(t, projectPlausible))+",target=/mathcase/lean-project/.lake/packages/plausible,readonly") {
 		t.Fatalf("Pantograph search args did not mount the selected project's pinned Plausible build root: %#v", args)
 	}
-	if !containsArg(args, "type=bind,source="+filepath.ToSlash(cachedAesop)+",target=/mathcase/lean-project/.lake/packages/aesop,readonly") {
+	if !containsArg(args, "type=bind,source="+filepath.ToSlash(canonicalTestPath(t, cachedAesop))+",target=/mathcase/lean-project/.lake/packages/aesop,readonly") {
 		t.Fatalf("Pantograph search args did not mount a package build root from the selected module cache: %#v", args)
 	}
 }

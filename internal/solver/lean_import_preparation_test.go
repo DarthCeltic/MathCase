@@ -110,10 +110,11 @@ func newImportPreparationFixture(t *testing.T) importPreparationFixture {
 	if err := os.WriteFile(filepath.Join(root, "scripts", "lean_runtime_warm.py"), worker, 0600); err != nil {
 		t.Fatal(err)
 	}
-	executable, err := os.Executable()
+	configuredExecutable, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
+	executable := canonicalTestPath(t, configuredExecutable)
 	runtime := leanSnapshotRuntime{Imports: manifest.AllowedImports, Docker: executable, Image: leanImportImage, Manifest: manifest, ManifestPath: base.ManifestPath, ManifestSHA256: leanImportSHA(data)}
 	now := time.Now().UTC()
 	zero := 0
@@ -160,7 +161,7 @@ func newImportPreparationFixture(t *testing.T) importPreparationFixture {
 			t.Fatal(err)
 		}
 	}
-	v := LeanVerifier{DockerExecutable: executable, SandboxImage: leanImportImage, SnapshotManifestPath: base.ManifestPath, Imports: receipt.Imports,
+	v := LeanVerifier{DockerExecutable: configuredExecutable, SandboxImage: leanImportImage, SnapshotManifestPath: base.ManifestPath, Imports: receipt.Imports,
 		ImportPreparationReceiptPath: filepath.Join(packet, "preparation.json"), importPreparationRoot: root, WorkspaceRoot: t.TempDir(), ReceiptRoot: t.TempDir(), Now: func() time.Time { return now }, Timeout: 10 * time.Second}
 	return importPreparationFixture{v: v, runtime: runtime, receipt: receipt, header: header, deps: deps, root: root, packet: packet, now: now}
 }
