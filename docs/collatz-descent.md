@@ -15,9 +15,9 @@ Each tier covers infinite families, but none proves eventual convergence. Refini
 
 A separate [recorded long-path formalization](../proofs/collatz/remaining-residues/LongPath27.lean) checks, for every natural `k`, that 96 steps send `2^59*k + 27` to `3^37*k + 23`, which is strictly smaller. Its [saved compile record](../proofs/collatz/remaining-residues/long-path-receipt.json) reports exit `0` and `[propext, Quot.sound]`. This is one class modulo `2^59`; it is not added to the 8,192-class count. Neither theorem is presented as novel mathematics.
 
-### Reusing a checked example in a new model proposal
+### Reusing a checked example in a bounded proposal
 
-A fresh **DeepSeek V4 Pro on Nebius Token Factory** call received the previously checked eleven-step proof as a disclosed worked example. For the different target `256k+39`, it returned a thirteen-step proof reaching `243k+38`, strictly below its start. MathCase's standard Lean check accepted the exact returned proof body with kernel and axiom-policy checks passed, using `[propext, Quot.sound]`. No agent edited the returned proof. Inspect the [exact generated source](../proofs/collatz/remaining-residues/ModelExample13.lean), [checker output](../proofs/collatz/remaining-residues/ModelExample13.stdout.txt), and [derived receipt summary](../proofs/collatz/remaining-residues/model-example-receipt.json). The original full receipt remains in the private evidence archive.
+A fresh **DeepSeek V4 Pro on Nebius Token Factory** call received the previously checked eleven-step proof as a disclosed worked example. For the different target `256k+39`, it returned a thirteen-step proof reaching `243k+38`, strictly below its start. MathCase's standard Lean check accepted the exact returned proof body with kernel and axiom-policy checks passed, using `[propext, Quot.sound]`. The returned proof was checked as recorded, without an unlogged edit. Inspect the [exact generated source](../proofs/collatz/remaining-residues/ModelExample13.lean), [checker output](../proofs/collatz/remaining-residues/ModelExample13.stdout.txt), and [derived receipt summary](../proofs/collatz/remaining-residues/model-example-receipt.json). The original full receipt remains in the private evidence archive.
 
 | Further call | Recorded outcome | Provider cost |
 | --- | --- | ---: |
@@ -40,7 +40,7 @@ These are known, restricted descent calculations. The theorem does **not** show 
 
 A separate [Lean file](../proofs/collatz/BoundedResidueDescent.lean) checks a stronger but still elementary partial descent result. Its theorem covers each `n ≥ 2` satisfying one of these residue conditions: even; `1 mod 4`; `3 mod 16`; `11` or `23 mod 32`; or `7`, `15`, or `59 mod 128`. For each such `n`, an iterate after **1 to 11 steps** is strictly smaller than `n`. A second theorem counts exactly **115 of the 128 residue classes** as eligible under those conditions.
 
-This count describes residue classes with a bounded first descent. It does not say that 115 of 128 Collatz trajectories converge, or that any uncovered class never descends. The source is agent-written, and no novelty or full-convergence claim is made. For context on substantially broader partial results, see [Terence Tao's discussion of almost all Collatz orbits](https://terrytao.wordpress.com/2019/09/10/almost-all-collatz-orbits-attain-almost-bounded-values/); the bounded descent result here is not a reproduction of that work.
+This count describes residue classes with a bounded first descent. It does not say that 115 of 128 Collatz trajectories converge, or that any uncovered class never descends. The source is a recorded local formalization, and no novelty or full-convergence claim is made. For context on substantially broader partial results, see [Terence Tao's discussion of almost all Collatz orbits](https://terrytao.wordpress.com/2019/09/10/almost-all-collatz-orbits-attain-almost-bounded-values/); the bounded descent result here is not a reproduction of that work.
 
 The extended source SHA-256 is `b7060b2b5c6589495f4cb75cf32fff6df2ad8f6687f9643e9c010066775284c5`. Its saved final Lean 4.33.1 compile exited `0`; the exact [stdout](../proofs/collatz/BoundedResidueDescent.stdout.txt) has SHA-256 `a9bf473f66a22db5aa8824432d42e5a7b8e1b697b91768b48d92da772a111509`. Lean reports `[propext, Quot.sound]` for `bounded_residue_descent` and no axioms for the 115-class count theorem. The exact [exit-code file](../proofs/collatz/BoundedResidueDescent.exit-code.txt) and [derived receipt metadata](../proofs/collatz/bounded-receipt.json) are included. This was a self-recorded local research compile in the same pinned environment described below, not a standard M4 receipt or a fresh build from this public checkout.
 
@@ -56,7 +56,7 @@ The recorded environment used Lean `leanprover/lean4:v4.33.1` and Mathlib revisi
 
 ## Today's bounded provider attempts
 
-The first research lanes made eight paid model calls through MathCase's separate provider route, costing **$0.003291** in total. These did not produce the independently agent-authored formalizations above, which were subsequently compiled in Lean.
+The first research lanes made eight paid model calls through MathCase's separate provider route, costing **$0.003291** in total. These did not produce the independently recorded formalizations above, which were subsequently compiled in Lean.
 
 | Provider model | Calls and target | Recorded result |
 | --- | --- | --- |
@@ -79,11 +79,11 @@ The later bounded window made four more paid calls on the `128k+7` eleven-step f
 
 Across both windows, **12 paid calls cost $0.300692**. The contexts and configurations differ, so these records are not a model ranking. No original model candidate in these first twelve calls passed Lean.
 
-### Model-proposed candidate, then agent repair
+### Candidate and recorded repair
 
 The rejected repair call supplied the arithmetic and parity lemmas `h1` through `h11` for `128k+7 → 81k+5` in eleven steps. A later repair retained those lemmas but fixed the final `Nat.rec` composition. The [original rejected checker source](../proofs/collatz/model-pro-repair/original-generated-source.lean), [exact unified diff](../proofs/collatz/model-pro-repair/original-to-agent-repaired.diff), and [repaired source](../proofs/collatz/model-pro-repair/agent-repaired-candidate.lean) make that boundary inspectable. This record is **MODEL_PROPOSED_REPAIRED**, not a provider-generated proof pass. The independent 115-of-128 formalization above was prepared separately.
 
-The repaired source SHA-256 is `74ce5e658521c51609cd521737641b5f1560b089a36df5d9829c8055b176e9f2`. Its saved pinned Lean compile exited `0`, with `[propext, Quot.sound]` reported; the [final stdout](../proofs/collatz/model-pro-repair/lean-repair-r5-stdout.txt), [exit-code file](../proofs/collatz/model-pro-repair/lean-repair-r5-exit-code.txt), and [derived lineage receipt](../proofs/collatz/model-pro-repair/receipt.json) are included. Compiler warnings about unused simplification arguments remain in the exact stdout. The original provider verdict stays `REJECTED`; this self-recorded agent repair is not a standard M4 result, a fresh public-checkout rebuild, or a novelty claim.
+The repaired source SHA-256 is `74ce5e658521c51609cd521737641b5f1560b089a36df5d9829c8055b176e9f2`. Its saved pinned Lean compile exited `0`, with `[propext, Quot.sound]` reported; the [final stdout](../proofs/collatz/model-pro-repair/lean-repair-r5-stdout.txt), [exit-code file](../proofs/collatz/model-pro-repair/lean-repair-r5-exit-code.txt), and [derived lineage receipt](../proofs/collatz/model-pro-repair/receipt.json) are included. Compiler warnings about unused simplification arguments remain in the exact stdout. The original provider verdict stays `REJECTED`; this self-recorded repair is not a standard M4 result, a fresh public-checkout rebuild, or a novelty claim.
 
 ## A reusable inequality behind parity-envelope cutoffs
 

@@ -30,6 +30,20 @@ The public site offers three useful doors:
 
 The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The source, [1.1.0 release bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0), and [active Registry metadata](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) are public; an external HTTPS deployment remains a separate gate until its endpoint is reachable and verified.
 
+### How a visitor starts a problem
+
+Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type the question in **Put the problem in your words**, and select **Start the local pipeline**. MathCase keeps the original sentence, assigns a routing category, explains the next checks, and either proposes a small exact arithmetic target or opens a review card with the missing assumptions. From there the visitor can inspect the Lean candidate, open the board, add a result, report a bug, ask for an explanation, or revise the question. Nothing is sent to a provider and no paid credit is consumed. General English is deliberately not silently “corrected”: the user and a connected AI can refine the exact proposition before a pinned Lean checker is allowed to produce a proof receipt.
+
+### Latest public release state
+
+| Surface | Verified revision | What is live |
+| --- | --- | --- |
+| MathCase source | [`fc3b68f`](https://github.com/DarthCeltic/MathCase/tree/fc3b68fbac58be12e03759695a1e5568ef5a7b51) | Pipeline, MCP package, wiki, receipts, and public replay guides |
+| MathCase Pages | [`0c69924`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/0c6992448a51c9203fdcc5142f89a935125a3fee) | Visitor pipeline, compact board, smaller hero, roadmap links |
+| MCP Registry | [1.1.0 active](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) | Fraction, midpoint, and plain-text pipeline tools |
+
+These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.
+
 ### Evidence discipline
 
 Every public result belongs to one of these classes:
