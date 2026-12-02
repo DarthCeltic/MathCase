@@ -63,6 +63,14 @@ The public source inventory is a focused, dated sweep of primary sources and
 official data/software pages, not a claim that every paper ever written has
 been exhaustively searched. Each comparison states what was actually read,
 what was reproduced, the reuse terms, and what remains a priority question.
+The current review also checked the [official MCP specification](https://modelcontextprotocol.io/specification/2025-11-25)
+(JSON-RPC, tools, resources, consent, and tool-safety boundaries),
+Kirkpatrick--Corneil's [forest-embedding theorem for regular graphs of large
+girth](https://www.sciencedirect.com/science/article/pii/0095895681900903),
+and the [fixed-density Ising paper](https://aixiv.online/abs/2611.03408).
+Those sources provide protocol rules or mathematical context; they do not by
+themselves establish MathCase priority. A literal all-papers search is not
+claimed.
 
 For exact environment anchors, the current Lean checks use core commit
 `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`, Mathlib revision
