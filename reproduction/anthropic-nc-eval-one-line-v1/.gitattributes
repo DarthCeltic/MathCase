@@ -1,0 +1,6 @@
+# Preserve recorded stdout and source hashes, including on Windows checkouts.
+*.lean -text
+cases/* -text
+evidence/* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+UPSTREAM-LICENSE -text
+UPSTREAM-NOTICE -text

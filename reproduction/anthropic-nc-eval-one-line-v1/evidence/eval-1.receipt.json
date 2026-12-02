@@ -1,0 +1,35 @@
+{
+  "schema_version": "mathcase-visitor-lean-check-v2",
+  "scope": "target_and_axioms",
+  "checked_at_utc": "2026-12-02T18:03:37.121780+00:00",
+  "source_name": "LowDegree.lean",
+  "source_bytes": 1869,
+  "source_sha256": "ae26842182c09a0154db023ecb736b11e86137632f5e852c0f192e3e1c28316b",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "command": [
+    "lean",
+    "-DwarningAsError=true",
+    "--stdin"
+  ],
+  "status": "target_accepted",
+  "exit_code": 0,
+  "stdout": "'MathCaseVisitorTarget_84373eed7d6da5cc' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "stderr": "",
+  "stdout_sha256": "58692b50c8c7e8693200198bfbc85411271a459c3fb0b6d088f2390b206c231c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope_note": "Lean checked the generated theorem against the exact formal target. A person must still review the English-to-Lean meaning; axioms are reported, not filtered.",
+  "packet_name": "eval-1.mathcase.json",
+  "packet_sha256": "83863a47bcd159370e564efb6878d9a748cb97946b60235e39ec24471c277ab1",
+  "statement_sha256": "bfb57874d807e111ca924781b7199c380f908ace3ef9b046cb73a5d79c501f22",
+  "formal_target_sha256": "24d3a732dc1e66f9c55d23fe111709ee8bbd8afcbff69d01901d8ffc6c0cd08a",
+  "theorem_name": "Nc.eval_one_line",
+  "generated_target_name": "MathCaseVisitorTarget_84373eed7d6da5cc",
+  "generated_input_sha256": "80ea346ef01b5d858df1a5e7721e46db9929ed763416478aaec6eb15c90045ff",
+  "axiom_audit_status": "reported",
+  "axiom_names": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

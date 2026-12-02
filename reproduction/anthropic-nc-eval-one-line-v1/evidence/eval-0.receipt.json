@@ -1,0 +1,36 @@
+{
+  "schema_version": "mathcase-visitor-lean-check-v2",
+  "scope": "target_and_axioms",
+  "checked_at_utc": "2026-12-02T18:03:57.255776+00:00",
+  "source_name": "LowDegree.lean",
+  "source_bytes": 1869,
+  "source_sha256": "ae26842182c09a0154db023ecb736b11e86137632f5e852c0f192e3e1c28316b",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "command": [
+    "lean",
+    "-DwarningAsError=true",
+    "--stdin"
+  ],
+  "status": "target_rejected",
+  "exit_code": 1,
+  "stdout": "<stdin>:58:8: error: Type mismatch\n  Nc.eval_one_line\nhas type\n  ∀ (u : ?m.18 → ?m.16) (p : MvPolynomial ?m.18 ?m.16), Polynomial.eval 1 ((Nc.line u) p) = (MvPolynomial.eval u) p\nbut is expected to have type\n  ∀ (u : σ✝ → F✝) (p : MvPolynomial σ✝ F✝), Polynomial.eval 0 ((Nc.line u) p) = (MvPolynomial.eval u) p\n'MathCaseVisitorTarget_0c1781507fd3bb4f' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+  "stderr": "",
+  "stdout_sha256": "962f625761181c023563c4b27c708dc838bb13f798f05d232374624802d4e635",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope_note": "Lean checked the generated theorem against the exact formal target. A person must still review the English-to-Lean meaning; axioms are reported, not filtered.",
+  "packet_name": "eval-0.mathcase.json",
+  "packet_sha256": "03a548d656fb587666a33912fe704debc95f54d7506f0224d4133ca252ddc8cc",
+  "statement_sha256": "ec693fd8c197cbd68ac5c6434ad5e989ee221ab454af957676035db09b4745a5",
+  "formal_target_sha256": "1104c9e8c22a308e661656577c8b8432f4f7000a3e29d0248e189879fd8af161",
+  "theorem_name": "Nc.eval_one_line",
+  "generated_target_name": "MathCaseVisitorTarget_0c1781507fd3bb4f",
+  "generated_input_sha256": "82c374b1dd717e04eb370c05db32e5210c30bb1d01a093d65328ec6ef51d252e",
+  "axiom_audit_status": "reported",
+  "axiom_names": [
+    "propext",
+    "sorryAx",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

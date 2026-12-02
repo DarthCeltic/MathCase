@@ -36,6 +36,7 @@ Ryan Gurganious built MathCase with AI-assisted development and proof search. Th
 
 | Question | What you can inspect |
 | --- | --- |
+| Can MathCase replay a theorem from another project? | Anthropic’s polynomial evaluation lemma, with the original statement accepted and a one-number change rejected. [Lean record and replay](reproduction/anthropic-nc-eval-one-line-v1/README.md) |
 | When do four-cycle counts force a dip? | The four-vertex slice in triangle-free cubic graphs, a 64-vertex sharpness witness, and the published counting antecedents. [Note and checker](reproduction/ising-first-cycle-cubic-archive-v1/FOUR-CYCLE-CUTOFF.md) |
 | What happens on an 8×8 Ising grid at half filling? | Exact counts, a replay command, and an [outside software replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). [Square-torus packet](reproduction/ising-fixed-density-log-concavity-v1/README.md) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |

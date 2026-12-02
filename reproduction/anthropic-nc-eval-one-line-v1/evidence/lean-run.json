@@ -1,0 +1,90 @@
+{
+  "upstream_commit": "11b6c7e3c927df2658f513b6b68ea7f8929c62c5",
+  "dependencies": {
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f"
+  },
+  "inputs": {
+    "Nc/LowDegree.lean": {
+      "git_blob": "67486500737d07db480c2d0deeb645437278cdfe",
+      "sha256": "ae26842182c09a0154db023ecb736b11e86137632f5e852c0f192e3e1c28316b"
+    },
+    "lake-manifest.json": {
+      "git_blob": "0972de51415ea79451b6403decd6dc76ddc2b89f",
+      "sha256": "e802752382ed2eddb4ed3b430caea1ebe13f9973225b349c234bb3cb289cb9a5"
+    },
+    "lakefile.toml": {
+      "git_blob": "ef336a9e1d61c55583aa566a238eec704b57559d",
+      "sha256": "48059b78ff6f9ebd6af5a5b289384190e3268cecc02e18845a7121e0c5dc9387"
+    },
+    "lean-toolchain": {
+      "git_blob": "a8afa7d1b02d96f0671eba854a8dc4b416beb473",
+      "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+    },
+    "LICENSE": {
+      "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "NOTICE": {
+      "git_blob": "19f7fc0dd9ecc46f2de6c35ec26c94b9816ffdda",
+      "sha256": "42b2fe65085baead3d52c97df1d951f82b3d6d7e14e2ac42692b37f31b236fd2"
+    },
+    "Exact.lean": {
+      "sha256": "e5ad354ec41726af63b7e1ef04cec9da22d40fa50e98ef471cfcefb039ed41f6"
+    },
+    "Changed.lean": {
+      "sha256": "909b60e27fc629677e308f8fe6bbf9fcafe6e20e2094a3220f3a3b304ca0c6e4"
+    }
+  },
+  "runs": {
+    "version": {
+      "args": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.101,
+      "stdout_sha256": "89c79d9c5b24343255f93bb0203ae89e6b8715c652def77008a34f37656c9c82",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "module": {
+      "args": [
+        "-DautoImplicit=false",
+        "-o",
+        "Nc/LowDegree.olean",
+        "Nc/LowDegree.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 908.367,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exact": {
+      "args": [
+        "-DautoImplicit=false",
+        "Exact.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 19.91,
+      "stdout_sha256": "28976cdece1955917e9db40ee6a4595148651513d7d0d8edf2cbb44628fdcb0f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "changed": {
+      "args": [
+        "-DautoImplicit=false",
+        "Changed.lean"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 20.643,
+      "stdout_sha256": "d309065f8125baeeb362b0eefb1f9f37d1654046c955d1e57e6aaf50ab072096",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "PASS_UPSTREAM_MODULE_EXACT_TARGET_AND_CHANGED_TARGET_REJECTION"
+}

@@ -1,0 +1,8 @@
+Changed.lean:8:2: error: Type mismatch
+  @Nc.eval_one_line
+has type
+  ∀ {F : Type ?u.23} [inst : Field F] {σ : Type ?u.22} (u : σ → F) (p : MvPolynomial σ F),
+    Polynomial.eval 1 ((Nc.line u) p) = (MvPolynomial.eval u) p
+but is expected to have type
+  ∀ {F : Type uF} [inst : Field F] {σ : Type uVar} (u : σ → F) (p : MvPolynomial σ F),
+    Polynomial.eval 0 ((Nc.line u) p) = (MvPolynomial.eval u) p
