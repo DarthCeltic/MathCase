@@ -1,84 +1,84 @@
 {
   "schema": "mathcase-pages-provenance-v1",
   "pages_repository": "https://github.com/DarthCeltic/DarthCeltic.github.io",
-  "pages_commit": "e6cc0c32429eda05b6f1a0c9830dc5557fe4490e",
+  "pages_commit": "6539d2c4ab03e3107f3ae2060d4cea5d784352bd",
   "deployed_base": "https://darthceltic.github.io/mathcase/",
   "verification": "Binary GET comparison of the deployed URL and immutable raw GitHub URL",
   "assets": [
     {
       "path": "mathcase/visitor/index.html",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/index.html",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/index.html",
-      "bytes": 28269,
-      "sha256": "9a34ebfdb8facaaa20f730c7232099940fec53d98a3477c38a38388a29999eff"
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/index.html",
+      "bytes": 28263,
+      "sha256": "d799b7695a01c0e63d751c3e6d56b607cbfa349b5b1879d8e7fe70bc0c6f5e7c"
     },
     {
       "path": "mathcase/visitor/fraction-receipt.js",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/fraction-receipt.js?v=20261202-share",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/fraction-receipt.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/fraction-receipt.js",
       "bytes": 3772,
       "sha256": "6324b0c33d13c619b922f36e042187db160af1468fa7dee2fe01867d4f1f3e72"
     },
     {
       "path": "mathcase/board-view.js",
       "live_url": "https://darthceltic.github.io/mathcase/board-view.js?v=20261130-board",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/board-view.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/board-view.js",
       "bytes": 1097,
       "sha256": "862073e282cd7dbfa8d0d0bde1733aa28cd2a12da4772f9501c443c00be44a9b"
     },
     {
       "path": "mathcase/board-view.css",
       "live_url": "https://darthceltic.github.io/mathcase/board-view.css?v=20261130-board",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/board-view.css",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/board-view.css",
       "bytes": 981,
       "sha256": "85b41e53ead9152631e2f8d0625ce2dd326ed0a93386c02d17cfa10f29239295"
     },
     {
       "path": "mathcase/visitor/midpoint.html",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/midpoint.html",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/midpoint.html",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/midpoint.html",
       "bytes": 8949,
       "sha256": "954dd5f5cb83bebe20c761d260ec270b3251ad3d04aa0ee928304f0e46860bf9"
     },
     {
       "path": "mathcase/visitor/midpoint-case.js",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/midpoint-case.js?v=d2a1666f91d4",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/midpoint-case.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/midpoint-case.js",
       "bytes": 11682,
       "sha256": "d2a1666f91d4badc9690ea6c017357bef4140197f0d3d7ad2bbcf3459bc2eb74"
     },
     {
       "path": "mathcase/visitor/workbench.css",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/workbench.css?v=20261202-lean-helper1",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/workbench.css",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/workbench.css",
       "bytes": 26565,
       "sha256": "ec50547612337652d6f9ddd372c4111905cc9aab53fbe9eb08554ff5fd1dbcaf"
     },
     {
       "path": "mathcase/visitor/lean-draft.js",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/lean-draft.js",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/lean-draft.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/lean-draft.js",
       "bytes": 1959,
       "sha256": "ffa0f64c7aa1cde78d888005ddcc26f361f4a610af717a5350d711a56c53bf05"
     },
     {
       "path": "mathcase/visitor/pipeline.js",
-      "live_url": "https://darthceltic.github.io/mathcase/visitor/pipeline.js?v=20261202-share",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/pipeline.js",
-      "bytes": 35692,
-      "sha256": "4feca966e7b4d67642e3ef67c68bc15c8b4ffff0df911d2cf5409f0289773e3a"
+      "live_url": "https://darthceltic.github.io/mathcase/visitor/pipeline.js?v=7dfb5d59",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/pipeline.js",
+      "bytes": 35937,
+      "sha256": "7dfb5d59d60472ac9e07557ed162a741165b64984b12b88f01e6a12b9b17ee7b"
     },
     {
       "path": "mathcase/visitor/workbench.js",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/workbench.js?v=20261202-share",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/workbench.js",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/workbench.js",
       "bytes": 67386,
       "sha256": "6c33f7a77c4c9cb72facc7885a653c764238058ecb9389a6b1307d52aade0293"
     },
     {
       "path": "mathcase/visitor/midpoint-case.css",
       "live_url": "https://darthceltic.github.io/mathcase/visitor/midpoint-case.css",
-      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/e6cc0c32429eda05b6f1a0c9830dc5557fe4490e/mathcase/visitor/midpoint-case.css",
+      "raw_url": "https://raw.githubusercontent.com/DarthCeltic/DarthCeltic.github.io/6539d2c4ab03e3107f3ae2060d4cea5d784352bd/mathcase/visitor/midpoint-case.css",
       "bytes": 5730,
       "sha256": "12dc7c6358bfd8019e09d9e9e382f20a9ce0b4c258947f81a2e84c52c39981ff"
     }
