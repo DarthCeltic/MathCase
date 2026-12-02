@@ -1,6 +1,6 @@
 # MathCase public wiki
 
-_Last updated: 1 December 2026. Public status is anchored to MathCase main at `09a90238009fb249492e650a384078faa70d4ea1` and to the immutable package revisions linked below._
+_Last updated: 1 December 2026. Public status is anchored to MathCase main at `1643685` and to the immutable package revisions linked below._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -268,3 +268,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 ## Changelog
 
 - **2026-12-01:** Public wiki page assembled from the atlas, applications matrix, source inventory, reproduction index, public package READMEs, and published paper. Native GitHub Wiki is not enabled; this page is the versioned substitute.
+- **2026-12-01:** The no-credit plain-text pipeline reached MathCase main and the active MCP Registry release: local arithmetic candidates, problem categories, six-step teaching breakdowns, user result/debug/explanation events, and explicit no-provider/no-paid-credit boundaries are now public. General English remains a review stage until an exact target is proposed and checked.
