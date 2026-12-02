@@ -145,6 +145,14 @@ async def probe(process, manifest, install):
         check_board(data, "#fraction-receipt", digest)
 
     version = tuple(map(int, manifest["version"].split(".")))
+    descriptions = {}
+    if version >= (1, 3, 2):
+        descriptions = {
+            f"{entry['name']}.{arg}": field.get("description", "")
+            for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
+        }
+        match("described tool arguments", len(descriptions), 16)
+        match("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
     if version >= (1, 1, 0):
         started = (await tool("start_pipeline", claim="2 + 2 = 4"))["data"]["pipeline"]
         match("pipeline precheck", started["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
@@ -215,7 +223,7 @@ async def probe(process, manifest, install):
         compatibility = COMPATIBILITY_TOOLS
         solver_result = await exercise_catalog(tool)
     match("every tool exercised", called, set(names) | compatibility)
-    return sorted(names), sorted(compatibility), case_replays, solver_result
+    return sorted(names), sorted(compatibility), case_replays, solver_result, descriptions
 
 
 async def exercise(bundle, install):
@@ -228,7 +236,9 @@ async def exercise(bundle, install):
         *command, cwd=install.parent, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
     )
     try:
-        tools, aliases, case_replays, solver_result = await asyncio.wait_for(probe(process, manifest, install), timeout=180)
+        tools, aliases, case_replays, solver_result, descriptions = await asyncio.wait_for(
+            probe(process, manifest, install), timeout=180
+        )
     finally:
         # Close the server's input before stopping its uv parent. Otherwise a
         # failed check can leave the child holding the install directory open.
@@ -242,7 +252,7 @@ async def exercise(bundle, install):
     print(json.dumps({
         "version": manifest["version"], "bundle_sha256": sha256(bundle.read_bytes()).hexdigest(),
         "tools_exercised": tools, "compatibility_tools_exercised": aliases, "case_replays": case_replays,
-        "integer_solver": solver_result, "status": "PASS_ARTIFACT_STDIO",
+        "integer_solver": solver_result, "input_descriptions": descriptions, "status": "PASS_ARTIFACT_STDIO",
     }, indent=2))
 
 
