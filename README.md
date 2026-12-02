@@ -1,6 +1,6 @@
 # MathCase hosted MCP preview
 
-Use MathCase from a client that supports Streamable HTTP. Connect to the service's HTTPS address with `/mcp` at the end. The public tools work without a MathCase account.
+Use MathCase from a client that supports Streamable HTTP. Set the server URL to `https://mathcase-mcp.onrender.com/mcp`. You can [wake the instance or check its health](https://mathcase-mcp.onrender.com/healthz) in a browser. The public tools work without a MathCase account.
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 

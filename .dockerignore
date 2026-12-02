@@ -7,6 +7,7 @@
 !deploy/
 !deploy/mcp-http/
 !deploy/mcp-http/logging.json
+!deploy/mcp-http/start-render.sh
 !mathcase/
 !mathcase/__init__.py
 !mathcase/connect/
