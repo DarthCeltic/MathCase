@@ -24,6 +24,8 @@ The first receipt says `IDENTITY_VERIFIED`. Both integer products equal 2,202,94
 
 To replay someone else’s saved fraction or midpoint case, use the same [versioned case file](docs/exact-case.md) in Python or send it to the MCP tool `mathcase_verify_case`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
+**Bring a practical question.** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer.
+
 ## Follow a proof
 
 Does 4 dividing a square mean 4 divides its root? Try 2. Its square is 4, yet 4 does not divide 2. The [saved case reader](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1) follows that counterexample, the corrected theorem about prime divisors, and its reuse in a proof about √2.

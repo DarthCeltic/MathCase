@@ -1,0 +1,8 @@
+{
+  "schema": "mathcase-rational-equality-v1",
+  "claim": "9 + 8 * 18 * (1 - 1/6) - 130 = -1",
+  "left": "-1",
+  "right": "-1",
+  "verdict": "ARITHMETIC_TRUE",
+  "receipt_sha256": "581f36fb11f2153db4220a588c2741c72d3198472f47d9247cc34f3d4c4a0678"
+}

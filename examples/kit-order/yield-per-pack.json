@@ -1,0 +1,8 @@
+{
+  "schema": "mathcase-rational-equality-v1",
+  "claim": "18 * (1 - 1/6) = 15",
+  "left": "15",
+  "right": "15",
+  "verdict": "ARITHMETIC_TRUE",
+  "receipt_sha256": "93931de4f9d50933a726958a1e6fac971357a5c98bd863a70665439e13d633ac"
+}
