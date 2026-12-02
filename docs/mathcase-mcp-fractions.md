@@ -34,7 +34,7 @@ For a negative control, replace `6575160` with `6575161`. The board will show th
 
 ## Download a local MCP bundle
 
-Find **MathCase Fractions** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.0.1). That published 1.0.1 bundle is the exact-fractions release; the source tree and locally built 1.1.0 bundle add the no-credit pipeline described below.
+Find **MathCase Fractions + Pipeline** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0). The active 1.1.0 bundle includes the exact-fractions tools and the no-credit pipeline described below; the earlier 1.0.1 record remains available as a historical fraction-only release.
 
 Use the [MathCase Fractions download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.1) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
 
@@ -86,8 +86,7 @@ not call a model. They return a deterministic arithmetic candidate or a
 report a debugging issue, request an explanation, or revise the claim. The
 MCP HTTP source and local bundle are updated to version 1.1.0; the
 [public release assets](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0)
-are available now. The official Registry listing remains 1.0.1 until its
-publisher metadata is updated, and no hosted HTTPS endpoint is advertised
-until it is reachable.
+are available now, and the [official Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0)
+is active. No hosted HTTPS endpoint is advertised until it is reachable.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
