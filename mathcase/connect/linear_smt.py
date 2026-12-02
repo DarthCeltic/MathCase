@@ -1,6 +1,7 @@
 """Connect typed linear-integer cases to a fresh Z3 check and a replayable result."""
 from __future__ import annotations
 
+import json
 from operator import eq, ge, gt, le, lt
 
 from mathcase.connect import formal_verifier as backend
@@ -58,9 +59,19 @@ def replay(packet: dict) -> dict:
         raise projection.ConnectRefusal("REPLAY_INCONCLUSIVE", "A solver returned an inconclusive result.")
     # Multiple assignments can witness the same result. Check supplied models
     # arithmetically so replay works across solver runs and processor types.
+    # Z3 4.15.4.0 wheels used two platform-specific display strings in 1.3.0.
+    # Validate the original receipt digest first, then compare the normalized metadata.
+    solver = packet.get("solver")
+    if not isinstance(solver, dict):
+        raise projection.ConnectRefusal("REPLAY_MISMATCH", "The receipt is missing solver metadata.")
+    solver = dict(solver)
+    if solver.get("version") == "Z3 " + fresh["solver"]["version"]:
+        solver["version"] = fresh["solver"]["version"]
+    if json.dumps(solver, sort_keys=True) != json.dumps(fresh["solver"], sort_keys=True):
+        raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved solver metadata does not match this verifier.")
     models = {"counterexample", "premise_model"}
     if packet.keys() != fresh.keys() or any(
-        packet[k] != fresh[k] for k in fresh if k not in models and k != "receipt_sha256"
+        packet[k] != fresh[k] for k in fresh if k not in models and k not in {"receipt_sha256", "solver"}
     ):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The current solver run disagrees with the saved receipt.")
     for key in models.intersection(fresh):

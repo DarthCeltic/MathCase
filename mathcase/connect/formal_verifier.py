@@ -192,7 +192,7 @@ def _solver_metadata(timeout_ms: int) -> dict[str, Any]:
     return {
         "engine": "z3",
         "package": SOLVER_PACKAGE,
-        "version": z3.get_full_version(),
+        "version": ".".join(map(str, z3.get_version())),
         "timeout_ms": timeout_ms,
     }
 

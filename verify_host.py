@@ -235,7 +235,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
-        expect("catalog release", receipt["server"].get("version"), "1.3.0")
+        expect("catalog release", receipt["server"].get("version") in {"1.3.0", "1.3.1"}, True)
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
         receipt["catalog_replays"] = catalog_replays(tool)
 
