@@ -17,6 +17,21 @@ Ask your client to do this in a new conversation.
 
 Open the first board and check that the verdict is `IDENTITY_VERIFIED`. The changed claim gives `IDENTITY_FALSE`. Each link contains the inputs, so its recipient can repeat the calculation. The hosted service receives the data you submit. Use the [local bundle](mathcase-mcp-fractions.md#download-a-local-mcp-bundle) for offline calculations after installation.
 
+## Bring your own problem
+
+Start with the decision you need to make or the statement you want to check. This prompt works in a connected chat. Replace the last sentence with your question.
+
+> Use MathCase on my problem. Tell me what I need to decide. Keep the given quantities and units visible. If a missing assumption would change the answer, ask me or show both interpretations. Translate the agreed interpretation into math. Run the available MathCase checks and give me the answer, the steps and the original receipts. Label estimates, assumptions and anything the tools could not verify. Show me one input I can change. My problem is …
+
+The connected AI proposes the interpretation. Check the units, the meaning of the inputs and which question each equation answers. A correct calculation can answer the wrong question. A link carrying a pipeline claim restores the question and its formalization. The full receipt and event list are separate fields in the tool response.
+
+| What you bring | What the client can do today | Evidence you can keep |
+| --- | --- | --- |
+| A budget, rate or quantity decision | Translate the assumptions into closed rational equalities, check each one and compare alternatives. | Each equality has a replayable JSON receipt. [Worked ordering decision](../examples/kit-order/README.md) |
+| A fraction identity or coordinate triangle | Run the dedicated checker and try a changed input. | Original board URL, verdict and [versioned case packet](exact-case.md) |
+| A research claim or external Lean proof | Prepare a case, identify the exact statement, and consult the relevant source or published replay. Larger Lean checks require a compatible runner. | The pipeline records its review status. A proof receipt requires an actual compiler run for the named target. |
+| An underspecified question | Keep the original wording and identify the information needed to proceed. | Open assumptions and questions. Add the missing information in the next turn. |
+
 ## Where the work runs
 
 The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.

@@ -24,7 +24,7 @@ The first receipt says `IDENTITY_VERIFIED`. Both integer products equal 2,202,94
 
 To replay someone else’s saved fraction or midpoint case, use the same [versioned case file](docs/exact-case.md) in Python or send it to the MCP tool `mathcase_verify_case`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
-**Bring a practical question.** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer.
+**[Bring your own problem](docs/hosted-mcp.md#bring-your-own-problem).** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer.
 
 ## Follow a proof
 
