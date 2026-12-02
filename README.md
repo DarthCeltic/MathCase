@@ -1,5 +1,7 @@
 # MathCase
 
+[![MathCase Fractions + Pipeline MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
+
 MathCase lets you test a mathematical claim, inspect a proof that Lean checked, and reuse it in a second problem.
 
 **[Public MathCase wiki](docs/MATHCASE-WIKI.md)** — current status, verified evidence, real-world applications, open gates, and roadmap.
