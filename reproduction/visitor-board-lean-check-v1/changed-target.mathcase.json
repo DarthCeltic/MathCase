@@ -1,0 +1,35 @@
+{
+  "schema_version": "mathcase-visitor-case-v2",
+  "title": "Lean check from the MathCase board",
+  "statement": "What is 2 + 2?",
+  "working_notes": "Does this mean what you intended?",
+  "formal_target": "(2 + 2 : Nat) = 5",
+  "theorem_name": "mathcase_pipeline_claim",
+  "filename": "MathCaseLeanCheck.lean",
+  "source": "import Mathlib.Tactic.NormNum\n\ntheorem mathcase_pipeline_claim : (2 + 2 : Nat) = 4 := by\n  norm_num\n\n#print axioms mathcase_pipeline_claim\n",
+  "receipt": null,
+  "local_lean_check": {
+    "helper_schema": "mathcase-lean-helper-v1",
+    "verdict": "LEAN_PROVED",
+    "proposed_target": "(2 + 2 : Nat) = 4",
+    "proposed_target_sha256": "89a5ff59f4bd738b2695eee565971003eb4e7d66f93d35069f5fd4814c6505d2",
+    "source_sha256": "614e90663492d237da563857485f1ff30e17d8f35b2ef8d79b583eaf7a36758c",
+    "lean_version": "Lean 4.33.1",
+    "lake_manifest_sha256": "0702fc0527cecaea12c25844a5e5f4fba288eaec450229a13d236656fbe92718",
+    "checked_at_utc": "2026-12-02T11:59:56Z",
+    "exit_code": 0,
+    "axioms": [
+      "propext"
+    ],
+    "checked_output": "'mathcase_pipeline_claim' depends on axioms: [propext]",
+    "seconds": 8,
+    "interpretation": {
+      "answer": null,
+      "steps": [],
+      "questions": [
+        "Does this mean what you intended?"
+      ]
+    }
+  },
+  "exported_at_utc": "2026-12-02T12:00:11.445Z"
+}

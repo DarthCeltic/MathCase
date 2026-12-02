@@ -1,0 +1,48 @@
+{
+  "schema_version": "mathcase-visitor-case-v2",
+  "title": "Lean check from the MathCase board",
+  "statement": "2 + 3 = 6",
+  "working_notes": "False\nLeft side: 5\nRight side: 6\nDoes the natural-number interpretation match what you meant?\nRun the generated source in the pinned Lean environment for a kernel receipt.",
+  "formal_target": "¬ ((2 + 3 : Nat) = 6)",
+  "theorem_name": "mathcase_pipeline_claim",
+  "filename": "MathCaseLeanCheck.lean",
+  "source": "import Mathlib.Tactic.NormNum\n\ntheorem mathcase_pipeline_claim : ¬ ((2 + 3 : Nat) = 6) := by\n  norm_num\n\n#print axioms mathcase_pipeline_claim\n",
+  "receipt": null,
+  "local_lean_check": {
+    "helper_schema": "mathcase-lean-helper-v1",
+    "verdict": "LEAN_DISPROVED",
+    "proposed_target": "(2 + 3 : Nat) = 6",
+    "proposed_target_sha256": "b26c69facec6e61ef06cc11bb625991f7858ebb9c41191b7ea2a6d1c2670df0e",
+    "source_sha256": "f1d7f33967d5efdeac158dd8f6bb36f7b6ecbc0f8a4814c22d0140f77ce8fb10",
+    "lean_version": "Lean 4.33.1",
+    "lake_manifest_sha256": "0702fc0527cecaea12c25844a5e5f4fba288eaec450229a13d236656fbe92718",
+    "checked_at_utc": "2026-12-02T12:00:58Z",
+    "exit_code": 0,
+    "axioms": [
+      "propext"
+    ],
+    "checked_output": "'mathcase_pipeline_claim' depends on axioms: [propext]",
+    "seconds": 8,
+    "interpretation": {
+      "answer": {
+        "headline": "False",
+        "rows": [
+          [
+            "Left side",
+            "5"
+          ],
+          [
+            "Right side",
+            "6"
+          ]
+        ]
+      },
+      "steps": [],
+      "questions": [
+        "Does the natural-number interpretation match what you meant?",
+        "Run the generated source in the pinned Lean environment for a kernel receipt."
+      ]
+    }
+  },
+  "exported_at_utc": "2026-12-02T12:01:06.613Z"
+}

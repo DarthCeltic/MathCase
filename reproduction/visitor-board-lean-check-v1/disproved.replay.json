@@ -1,0 +1,35 @@
+{
+  "schema_version": "mathcase-visitor-lean-check-v2",
+  "scope": "target_and_axioms",
+  "checked_at_utc": "2026-12-02T12:01:54.127794+00:00",
+  "source_name": "MathCaseLeanCheck.lean",
+  "source_bytes": 144,
+  "source_sha256": "f1d7f33967d5efdeac158dd8f6bb36f7b6ecbc0f8a4814c22d0140f77ce8fb10",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "command": [
+    "lake",
+    "env",
+    "lean",
+    "-DwarningAsError=true",
+    "--stdin"
+  ],
+  "status": "target_accepted",
+  "exit_code": 0,
+  "stdout": "'mathcase_pipeline_claim' depends on axioms: [propext]\n'MathCaseVisitorTarget_32ef3323dbc6fd62' depends on axioms: [propext]\n",
+  "stderr": "",
+  "stdout_sha256": "27f2c8778b9332b972a8a52005cff4f3557a82905011271d465365d3d2629902",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope_note": "Lean checked the generated theorem against the exact formal target. A person must still review the English-to-Lean meaning; axioms are reported, not filtered.",
+  "packet_name": "disproved.mathcase.json",
+  "packet_sha256": "53eada846575ae733ba5797bb023e5a7c0a4e1f8b91d1e58b114996c34b1c6d3",
+  "statement_sha256": "ecba76a69d296e7ad19200daa042a89869d2ee14309b21012a787cd6a954440b",
+  "formal_target_sha256": "21de851aa45c7a429d4429ba7e1764a45847b1bf1aec47e6c4dfdd72115e282b",
+  "theorem_name": "mathcase_pipeline_claim",
+  "generated_target_name": "MathCaseVisitorTarget_32ef3323dbc6fd62",
+  "generated_input_sha256": "979627cc428152e0055a1d8333087472d3f221e861d1b3fef6f0dab538f3e305",
+  "axiom_audit_status": "reported",
+  "axiom_names": [
+    "propext"
+  ]
+}
