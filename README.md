@@ -2,6 +2,8 @@
 
 MathCase lets you test a mathematical claim, inspect a proof that Lean checked, and reuse it in a second problem.
 
+**[Public MathCase wiki](docs/MATHCASE-WIKI.md)** — current status, verified evidence, real-world applications, open gates, and roadmap.
+
 **Devpost judges** · [Open the proof walkthrough](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1) · [Watch the 2:57 demo](https://www.youtube.com/watch?v=-zTEJr35Q2k) · [View the Devpost submission](https://devpost.com/software/mathcase)
 
 **[Try the six-dot puzzle](https://darthceltic.github.io/mathcase/)** in your browser. Color the lines red or blue and see whether three dots form a triangle of one color. For a proof example, [open the saved attempt Lean rejected and the correction it accepted](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-prime-divisibility-r1).
@@ -9,6 +11,27 @@ MathCase lets you test a mathematical claim, inspect a proof that Lean checked, 
 [Browse all cases](https://darthceltic.github.io/mathcase/cases.html) for more puzzles, checked proofs, and instructions for repeating the checks. The [aiXiv subject map](research/subjects/README.md) matches 155 listed categories to MathCase cases, supporting artifacts, and proposals; its evidence labels describe MathCase work, not aiXiv submissions.
 
 [Open MathCase and start a case](https://darthceltic.github.io/mathcase/visitor/) · [Explore saved proofs](https://darthceltic.github.io/mathcase/#case-desk) · [Open in GitHub Codespaces](https://codespaces.new/DarthCeltic/MathCase?quickstart=1) · [Download the source ZIP](https://github.com/DarthCeltic/MathCase/archive/refs/heads/main.zip)
+
+## How MathCase works
+
+```mermaid
+flowchart LR
+    Q[Question] --> S[Exact Lean statement]
+    S --> P[Proposer: model or person]
+    P --> L[Isolated Lean kernel + axiom audit]
+    L -- rejected: error fed back --> P
+    L -- accepted --> R[Hash-bound receipt]
+    R --> E[Readable explanation]
+    R --> D[Reuse as a checked dependency]
+```
+
+1. **Pin the statement.** A question becomes an exact Lean proposition, and a person confirms that it says what the question means.
+2. **Propose.** A model, a search, or a person supplies a candidate proof. Until it is checked, it is only a proposal.
+3. **Check.** Lean compiles the candidate with a pinned toolchain, and the axiom report is audited. `sorry` and unexpected axioms are rejected.
+4. **Record.** Source bytes, compiler output, and the verdict are saved by SHA-256, and each attempt links to its parent. Failed attempts are kept.
+5. **Explain and reuse.** A checked result gets a plain-language explanation, and its compiled proof can be imported by later proofs.
+
+In the saved prime-divisibility case, NVIDIA Nemotron 3.5 Lightning, served through Nebius Token Factory, proposed a proof that Lean rejected. MathCase returned Lean's exact error, and the corrected proof passed and was reused in a proof that √2 is irrational. The two calls cost $0.00066. **[Why each checked result is true →](docs/RESULTS_EXPLAINED.md)**
 
 ## Work with MathCase
 
@@ -78,6 +101,13 @@ The [public homepage](https://darthceltic.github.io/mathcase/) offers both **Mak
 
 See the [research roadmap](docs/MATHCASE_RESEARCH_ROADMAP.md) for the current demonstrated scope, open limits, and next measurable milestones.
 
+For a cross-track overview, applications, primary-source map, and explicit
+non-claims, read the [public research atlas](docs/MATHCASE-RESEARCH-ATLAS-2026-12.md)
+and its [application matrix](docs/MATHCASE-APPLICATIONS-2026-12.md), plus the
+companion [methods paper and source](paper/mathcase-research-atlas-v1/README.md).
+The companion paper is now public as [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
+(public-safe source and PDF; private agent sessions were not attached).
+
 ### What MathCase has demonstrated so far
 
 MathCase can state a precise mathematical question, test its checker against
@@ -145,7 +175,7 @@ python -I -B -m unittest discover -s tests -t . -p 'test_*.py' -v
 python -I -B -O -m unittest discover -s tests -t . -p 'test_*.py' -v
 ```
 
-Both commands should report 45 passing tests. The suite uses only local
+Both commands should run 65 tests and pass. Four MCP transport tests are skipped unless `requirements-mcp.txt` is installed. The suite uses only local
 fixtures and rejects malformed receipts; it does not call a model provider,
 Tavily, Lean, or any paid service. The `-O` run is a second control with
 assertions removed.

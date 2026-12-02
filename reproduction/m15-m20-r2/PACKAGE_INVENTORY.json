@@ -596,13 +596,13 @@
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/m20-composition-v1/manifest.json",
-    "bytes": 29092,
-    "sha256": "33ad88e1b0f2a775841acb18fd5e80a0dd2b074cfdc75ded8732f4f99125ec71"
+    "bytes": 29093,
+    "sha256": "a734ec05a3b7fae8c78377cfbba86e752aca6f7c2341948112231ec9e2875a14"
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/m20-composition-v1/manifest.sha256",
     "bytes": 80,
-    "sha256": "33eb4d6d35603a53d2673122fdcc526ac2a368aae922014254be08bbb13ef0f9"
+    "sha256": "deb55215ac6e74bd467b38609e3ae11b384f84e8ce6f13fbe3f8694e7eaf1cd5"
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/m20-composition-v1/outputs/final-stderr.txt",
@@ -616,8 +616,8 @@
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/m20-composition-v1/owner-m0-review.json",
-    "bytes": 836,
-    "sha256": "9bd49114278761baae93b381799ce10924bef9eae0455a592842697f47e216af"
+    "bytes": 1192,
+    "sha256": "43864c7c2fcba322c420c0bcdd4a6e1b5c3533193c90b2911ca841e86b3429f4"
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/m20-composition-v1/source-index.md",
@@ -1311,13 +1311,13 @@
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/manifest.json",
-    "bytes": 135340,
-    "sha256": "ca2cb0e41329922daf13f4396ed35210b4a6162da37cff7dce5aa01ab45d412b"
+    "bytes": 135341,
+    "sha256": "af20413171aab024b5e646f15a40b54dcf20fb0f4ea91c4f6792df49a8bcc0f5"
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/manifest.sha256",
     "bytes": 80,
-    "sha256": "64de255a0c409d835335f0f92ddea03f8b9216995979110f7ea7de5ed1054f80"
+    "sha256": "f5d6768547996764f86a2e3a71173e452ce8a618b28d716e0fb91782cbaa0afe"
   },
   {
     "path": "evidence/collatz/m15-m20-pinned-replay/manifest.tsv",
@@ -5137,7 +5137,7 @@
   {
     "path": "tools/serve_pinned_collatz_replay.py",
     "bytes": 18883,
-    "sha256": "ed0e7a602ece9022132b70b16087a06c57b4958bb89c3c63d44fb0fa425c76e5"
+    "sha256": "271fea5144ab25f357a5f662e27d3d07e2c8a737faebf2025e97364d841f143c"
   },
   {
     "path": "tools/verify_m20_composition_bundle.py",

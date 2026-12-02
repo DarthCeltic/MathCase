@@ -1,0 +1,226 @@
+# MathCase public wiki
+
+_Last updated: 1 December 2026. Public status is anchored to MathCase main at `1f14f7f7d2382a9a313871dcf10aa6cf854bc8ce` and to the immutable package revisions linked below._
+
+> MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
+
+GitHub's native Wiki feature is not enabled for this repository, so this page is the versioned, public-safe wiki. It is intentionally a map and status record, not a dump of private agent sessions, credentials, unpublished drafts, or coordination notes.
+
+## Start here
+
+- **Try the product:** [MathCase on GitHub Pages](https://darthceltic.github.io/mathcase/)
+- **Read the cases:** [public case explorer](https://darthceltic.github.io/mathcase/cases.html)
+- **Run the local reader:** `python -B scripts/start_public_case_desk.py`
+- **Read the evidence map:** [research atlas](MATHCASE-RESEARCH-ATLAS-2026-12.md)
+- **See practical uses:** [applications matrix](MATHCASE-APPLICATIONS-2026-12.md)
+- **Inspect primary sources:** [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md)
+- **Read the methods paper:** [MathCase: A Public Evidence Atlas](../paper/mathcase-research-atlas-v1/README.md) · [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
+- **Reproduce or challenge a result:** [collaboration issue #68](https://github.com/DarthCeltic/MathCase/issues/68)
+- **Cite the software:** [CITATION.cff](../CITATION.cff)
+
+## Where we are now
+
+### Product
+
+The public site offers three useful doors:
+
+1. **Try an activity.** The six-dot Ramsey activity gives a concrete coloring task and a finite verdict.
+2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
+3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
+
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The current public registry package is usable; an external HTTPS deployment and an unaffiliated operational study are still open gates.
+
+### Evidence discipline
+
+Every public result belongs to one of these classes:
+
+| Class | Meaning | What it does **not** mean |
+| --- | --- | --- |
+| Lean/formal check | A pinned theorem target compiled and its axiom/dependency surface was recorded | That the English summary is automatically faithful |
+| Exact finite computation | A stated finite input set was enumerated or transferred exactly, with hashes and controls | A theorem about all sizes, all integers, or a limiting model |
+| Source replay | MathCase reproduced a published criterion or table and identified the source | Independent proof, novelty, or priority |
+| Proof candidate | A written argument plus exact checks exists and is ready for specialist attack | Accepted mathematics or a priority claim |
+| Exploratory search | A bounded search returned a witness, miss, or `UNKNOWN` with its cap | Impossibility, optimality, or a global nonexistence result |
+| Product/protocol check | A board, CLI, notebook, MCP tool, or receipt round-trip works | Mathematical correctness beyond the checked input and schema |
+
+A meaningful package includes a pinned source revision, exact inputs, a receipt or manifest, a negative control when one is available, and a claim boundary. A failed setup, timeout, malformed input, or unsupported host is preserved as such rather than silently converted into a pass.
+
+## What MathCase has
+
+### Public product and evidence plumbing
+
+- A browser Case Desk and visitor workbench with saved public examples.
+- Public case catalog and reproduction index.
+- Lean 4.33.1 checks with named targets and printed axiom reports.
+- Python and C++ finite checkers with normal and optimized-mode replays.
+- SHA-256 manifests, immutable source pins, damaged-input controls, and clean-clone instructions.
+- Fraction and midpoint MCP tools with strict raw-wire validation, CLI/notebook paths, and registry metadata.
+- A public research atlas, applications matrix, source inventory, and independent-review checklist.
+
+### Mathematical and computational packages
+
+The repository contains many more packages than can be summarized in one page. The [reproduction index](../reproduction/README.md), [case catalog](../reproduction/CASE_CATALOG.md), and [research frontier index](../research/frontier-2026-11/README.md) are the authoritative inventory. The main public tracks are:
+
+#### Ising and finite statistical mechanics
+
+- **Fixed-density square tori:** a focused paper and executable finite checks show a half-filled boundary-count log-concavity failure on even square tori with both sides at least six. The exact classification, prior-art comparison, proof review, and priority remain separate questions.
+- **Triangular fixed-height tori:** pinned transfer/replay packages cover fixed heights and state their sufficient circumference ranges. The narrow-width and all-height arguments are proof candidates pending specialist review.
+- **Square/triangular transfer fixtures:** small exact rows and independent implementations make useful regression inputs for transfer matrices, density-of-states code, and adversarial log-concavity tests.
+- **Historical comparison:** selected published energy/magnetization tables are linked and compared without copying third-party archives.
+
+Real-world use: regression tests for statistical-physics software, finite-size density-of-states benchmarks, and deliberate counterexamples to over-broad finite log-concavity assumptions. These are finite-lattice artifacts, not thermodynamic-limit claims.
+
+#### Graphs, cycles, and induced-edge statistics
+
+- Four-cycle formulas relate early fixed-cardinality induced-edge rows to short-cycle data in regular triangle-free graphs.
+- A connected 64-vertex cubic witness has eleven squares and passes every fixed-size row in the published all-slices check.
+- A degree-four construction supplies a finite sharpness/control example at order 1,268.
+- The public packages include direct edge accounting, graph hashes, and altered-histogram rejection.
+
+Real-world use: motif counters, graph generators, regular-network samplers, and local-structure-sensitive regression tests. No finite witness is presented as a classification of all regular graphs.
+
+#### Collatz and formal theorem engineering
+
+- The public 23/14 and 13/22 packages are bounded, parity-conditioned first-drop statements with Lean and arithmetic routes.
+- The M20 and related bridge packages bind finite residue or progression data to their recorded endpoints.
+- The envelope/frontier audits and parity bridges are finite controls; they do not prove convergence or a universal descent theorem.
+- The public clone replay records compiler/toolchain assumptions and distinguishes source replay from an independent stranger run.
+
+Real-world use: proof-assistant build tests, theorem-target/English-statement audits, axiom-surface checks, and reproducible benchmark design.
+
+#### Number theory and certificate filters
+
+- The Dahan Theorem 3.9 package now has a public million-row release asset and an exact-sieve checker.
+- Weak Schur and coloring packages preserve finite near-misses and altered-input controls.
+- Hadamard, spherical, and antipodal packages check restricted arithmetic/LP gates.
+- Egyptian-fraction packages provide exact filters for stated finite criteria.
+
+Real-world use: cheap exact filters before expensive searches, certificate regression, and transparent separation of a published criterion from a new theorem. None of these packages is a global proof merely because a finite receipt passes.
+
+#### AI-assisted mathematics and interfaces
+
+- The MCP tools expose bounded public fraction/midpoint checks with schemas, receipts, and fail-closed invalid-input handling.
+- CLI and notebook examples exercise the same arithmetic outside a model chat.
+- The registry bundle and local Docker/loopback tests verify packaging; HTTPS hosting and external client acceptance remain separate until actually observed.
+- The Case Desk makes the question, working math, result, and evidence visible in one flow.
+
+Real-world use: model-neutral tool evaluation, receipt-aware agent workflows, education, and reproducibility training.
+
+## What is verified versus still open
+
+### Verified public strengths
+
+- Public source pins and clean-clone replays exist for the main released packages.
+- Authentic and damaged receipts are tested for representative cases.
+- Finite arithmetic, graph, Ising, coloring, geometry, and formal-methods examples have explicit scope labels.
+- The registry package, MCP schemas, and local protocol checks are public.
+- Primary-source links and rights/handling notes are collected in the [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md).
+- The methods paper is public on aiXiv with repository, PDF, source, and manifest links.
+
+### Open gates
+
+- Independent human mathematical review of the new Ising and graph arguments.
+- Independent outside replay of more than the already reported cases.
+- Priority/novelty review against the full relevant literature.
+- An externally reachable HTTPS MCP deployment and cross-network acceptance.
+- Measurements of latency, memory, user error, and scientific or classroom impact.
+- More public-safe coverage of everyday mathematics beyond the current worked examples.
+- Better separation of “source replay,” “finite computation,” “proof candidate,” and “new theorem” in every future package.
+
+The project treats these as real gates. A passing owner-local computation does not close them.
+
+## How to reproduce something
+
+### Smallest useful route
+
+Use the fixed-density Ising package linked from [issue #68](https://github.com/DarthCeltic/MathCase/issues/68). From its directory:
+
+```sh
+python -I -B verify.py --verify receipt.json
+python -I -B -O verify.py --verify receipt.json
+```
+
+Expected output is `PASS_EXACT_FINITE_CHECKS`. Change one saved 8-by-8 `B10` count from 2048 to 2049 and the checker should exit nonzero with an exact recomputation mismatch.
+
+### Public proof/replay route
+
+The triangular fixed-height package has a self-contained replay:
+
+```sh
+python -I -B replay.py
+```
+
+The expected status is `PASS_FIXED_HEIGHT_PUBLIC_REPLAY`; its one-count mutation must fail. Challenge the uniform-run classification, cross-seam diagonal accounting, labeled-board multiplicity, and stated cutoff.
+
+### Local product route
+
+From a clean checkout:
+
+```sh
+python -B scripts/start_public_case_desk.py
+```
+
+Then open `http://127.0.0.1:55135/ui/prototype/index.html`. No provider key or paid call is required for the saved public cases.
+
+### Broader review route
+
+Use the [independent-review checklist](../reproduction/INDEPENDENT_REVIEW_CHECKLIST.md). It names the commands, controls, hashes, and claim boundaries for the main public cases. The full [research atlas](MATHCASE-RESEARCH-ATLAS-2026-12.md) explains why each result is classified as it is.
+
+## How to contribute
+
+Start with one bounded task rather than “review everything”:
+
+1. Reproduce a small package from an immutable commit.
+2. Save stdout, stderr, exit code, platform, tool version, and receipt digest.
+3. Change one input or receipt field and confirm fail-closed behavior.
+4. Compare the statement with its cited primary source.
+5. Report a pass, discrepancy, counterexample, or setup limitation on [issue #68](https://github.com/DarthCeltic/MathCase/issues/68).
+
+A useful report names the exact command and bytes. A useful mathematical review attacks a lemma, counts a boundary case independently, or identifies a prior theorem. Contributions can be credited by name with permission. No credentials, private sessions, or coordination notes belong in a public report.
+
+## Roadmap
+
+### Now: make independent checking easy
+
+- Keep every public package runnable from a clean checkout.
+- Prefer a small first replay and a real negative control over another owner-local rerun.
+- Improve the public source inventory and link each mathematical claim to its primary literature.
+- Collect independent human reports on the fixed-density Ising, triangular Ising, graph, and Dahan packages.
+- Keep the aiXiv methods paper and focused mathematical papers distinct.
+
+### Next: turn artifacts into useful benchmarks
+
+- Add measured runtime, memory, and portability data for representative packages.
+- Publish compact benchmark fixtures for transfer matrices, graph motif counters, Lean theorem-target audits, and receipt-aware agent tools.
+- Expand everyday math coverage: exact arithmetic/algebra first, then geometry/trigonometry, calculus, discrete math, and probability.
+- Add a small number of public-safe examples with explicit assumptions, changed-condition controls, and downloadable checks.
+- Complete an outside HTTPS MCP deployment only when the endpoint is actually reachable and tested.
+
+### Later: research, not just infrastructure
+
+- Subject the Ising and graph proof candidates to specialist review before making priority language stronger.
+- Pursue new fixed-density results only when they change the mathematical picture, not merely the width cap.
+- Compare additional lattices and graph families using independent implementations and exact source attribution.
+- Build a reproducible classroom or lab study measuring whether receipts and claim labels improve review quality.
+- Track accepted, rejected, and unresolved claims in a dated changelog so the public history remains legible.
+
+## Status vocabulary
+
+Use these words literally:
+
+- **Checked:** a specified checker accepted the specified bytes.
+- **Replayed:** a published source or result was run again.
+- **Exact finite:** all inputs in a stated finite set were covered.
+- **Bounded miss:** a search cap ended without a witness.
+- **Unknown:** the evidence does not decide the broader question.
+- **Proof candidate:** a written argument is available for review.
+- **Open:** independent proof, priority, deployment, or adoption has not yet closed.
+- **Not claimed:** MathCase is deliberately not asserting the stronger theorem.
+
+## Public licenses and attribution
+
+MathCase source is Apache-2.0 where marked; the website and public explanatory materials retain their stated Creative Commons terms. Third-party papers, tables, archives, and code remain under their own terms. MathCase links to primary sources and records reuse restrictions rather than silently mirroring material. See [NOTICE](../NOTICE), [SOURCE_NOTICE.md](../SOURCE_NOTICE.md), and the [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md).
+
+## Changelog
+
+- **2026-12-01:** Public wiki page assembled from the atlas, applications matrix, source inventory, reproduction index, public package READMEs, and published paper. Native GitHub Wiki is not enabled; this page is the versioned substitute.

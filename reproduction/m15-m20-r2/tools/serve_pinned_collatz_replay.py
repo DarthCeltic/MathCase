@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 REPLAY_ROOT = PACKAGE_ROOT / "evidence" / "collatz" / "m15-m20-pinned-replay"
-EXPECTED_MANIFEST_SHA256 = "ca2cb0e41329922daf13f4396ed35210b4a6162da37cff7dce5aa01ab45d412b"
+EXPECTED_MANIFEST_SHA256 = "af20413171aab024b5e646f15a40b54dcf20fb0f4ea91c4f6792df49a8bcc0f5"
 EXPECTED_REPOSITORY = "DarthCeltic/MathCase-internal"
 EXPECTED_RUN_ID = "mathcase-collatz-m15-m20-replay-20261113"
 PUBLIC_GRAPH_ROOT = PACKAGE_ROOT / "evidence" / "knowledge-graph" / "public-slice-v1"
