@@ -13,7 +13,7 @@ The same four tools find a case, describe its assumptions, run its checker and r
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 8 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. [Client instructions and public test record](docs/hosted-mcp.md) |
-| Download 1.3.2 | 8 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.3.2/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Download 1.4.0 | 8 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.4.0/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 11 | The [local stdio connector](docs/mathcase-mcp-fractions.md) also provides project and saved-evidence lookup. |
 
 In a new connected chat, ask the following question.

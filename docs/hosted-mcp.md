@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-Version 1.3.2 advertises eight tools. Its discovery response describes all sixteen arguments, including which fields accept a JSON object and how to resume a pipeline from a checkpoint. Four tools work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
+Version 1.4.0 advertises eight tools across five case families. Its discovery response describes all sixteen arguments, including which fields accept a JSON object and how to resume a pipeline from a checkpoint. Four tools work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -55,6 +55,12 @@ Try this in a connected chat.
 > Use MathCase to find the linear integer case. Run its evidence example with x and y between 0 and 10. Given x ≤ y, check whether 2x ≤ 2y always holds. Then require 2x < 2y instead. Give me the two solver results and the counterexample. Replay the saved receipt.
 
 The first claim holds. The changed claim fails for x = y, and any such pair in bounds is a counterexample. Z3 runs on the submitted data each time. It checks feasibility first and reports infeasible premises and timeouts separately. The hosted checker accepts up to eight bounded integer variables and sixteen affine premises. External Lean proofs still require the appropriate Lean toolchain.
+
+## Check a minimum order
+
+Ask for the evidence for `kit-order`, confirm the fixed loss per pack, then call `mathcase_check_case` with the exact counts. The result shows the minimum and compares one pack fewer. Open its board link to replay, change an input, and share the new result. [Worked case](../examples/kit-order/README.md)
+
+## Resume a pipeline
 
 To continue a pipeline in another chat or on a restarted server, save the latest `data.checkpoint` privately and pass it as `checkpoint` to `mathcase_pipeline_status` or `mathcase_continue_pipeline`. It contains your claim and edits. The server reconstructs the work and checks the digests. A `pipeline_id` alone is a shortcut on the same running server. [Checkpoint format and limits](mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart).
 
@@ -74,7 +80,7 @@ The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) ex
 From the [repository](../deploy/mcp-http/README.md), run the standalone verifier with Python 3.11 or newer.
 
 ```sh
-python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.3.2
+python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.4.0
 ```
 
 The expected status is `PASS_PUBLIC_HTTPS_CATALOG_EIGHT`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
