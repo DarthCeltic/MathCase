@@ -36,7 +36,7 @@ For a negative control, replace `6575160` with `6575161`. The board will show th
 
 Find **MathCase Fractions + Pipeline** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0). The active 1.1.0 bundle includes the exact-fractions tools and the no-credit pipeline described below; the earlier 1.0.1 record remains available as a historical fraction-only release.
 
-Use the [MathCase Fractions download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.1) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
+Use the [MathCase Fractions + Pipeline download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
 
 To serve MathCase over the network you administer, use the [Streamable HTTP container](../deploy/mcp-http/README.md). Clients connect to that host’s `/mcp` address. MathCase uses exact arithmetic locally in the MCP process, so the model and provider are choices made in the client.
 
