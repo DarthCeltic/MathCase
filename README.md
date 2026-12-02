@@ -14,6 +14,14 @@ MathCase lets you test a mathematical claim, inspect a proof that Lean checked, 
 
 [Open MathCase and start a case](https://darthceltic.github.io/mathcase/visitor/) · [Explore saved proofs](https://darthceltic.github.io/mathcase/#case-desk) · [Open in GitHub Codespaces](https://codespaces.new/DarthCeltic/MathCase?quickstart=1) · [Download the source ZIP](https://github.com/DarthCeltic/MathCase/archive/refs/heads/main.zip)
 
+## Try MathCase in your AI client
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later. Check that `uv --version` works, then restart your client. The first launch needs internet access to fetch the Python dependencies.
+2. Open the [1.1.0 MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.1.0/mathcase-fractions.mcpb) in a bundle-capable client, or follow the [stdio setup for the same download](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle). A fresh session should see six tools.
+3. Ask **“Use mathcase_check_fraction to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Give me the verdict, receipt SHA-256, and board link.”**
+
+The receipt says `IDENTITY_VERIFIED`. On the board both integer products equal `2202941606400`. Change the last denominator to `6575161` and the verdict becomes `IDENTITY_FALSE`. Each board link replays the inputs in your browser.
+
 ## How MathCase works
 
 ```mermaid

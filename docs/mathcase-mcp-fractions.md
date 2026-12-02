@@ -1,5 +1,7 @@
 # Check a fraction or midpoint case in your MCP client
 
+**Installing the published 1.1.0 bundle?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later before opening the bundle. Restart your client so it can find `uv`. If it reports that the command is missing (`ENOENT` on some clients), check `uv --version` in a new terminal and use the absolute path to the executable in a stdio configuration. Allow internet access for the first dependency download.
+
 For the local-only coordinate midpoint family, see the separate
 [midpoint MCP guide](mathcase-mcp-midpoint.md). The same connector now also
 exposes the [plain-text pipeline](mathcase-mcp-pipeline.md); its automatic
@@ -38,13 +40,19 @@ Find **MathCase Fractions + Pipeline** in clients that index the [official MCP R
 
 Use the [MathCase Fractions + Pipeline download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
 
+For a client that takes a command and arguments, extract the `.mcpb` as a ZIP. In its stdio settings, set the command to `uv` (or its absolute path) and enter the arguments below, replacing `C:/path/to/extracted-bundle` with the directory containing `manifest.json`. Keep each array element as one argument, including paths with spaces.
+
+```json
+["--directory", "C:/path/to/extracted-bundle", "run", "--no-project", "--with-requirements", "requirements-mcp.txt", "python", "-B", "-m", "mathcase.connect.fraction_server"]
+```
+
 To serve MathCase over the network you administer, use the [Streamable HTTP container](../deploy/mcp-http/README.md). Clients connect to that host’s `/mcp` address. MathCase uses exact arithmetic locally in the MCP process, so the model and provider are choices made in the client.
 
 ## Connect your client
 
-Clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP dependency.
+These examples launch the broader source connector. To test the published six-tool bundle, use its extracted directory and launch arguments above in the same client settings. For the source connector, clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP dependency.
 
-For **Antigravity**, open MCP Servers, select Manage MCP Servers, then View raw config. Add the following entry to `mcpServers`. Antigravity IDE also supports a workspace configuration at `.agents/mcp_config.json`. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
+For **Antigravity IDE**, use an enabled workspace plugin containing `.agents/plugins/mathcase/plugin.json` (for example, `{"name":"mathcase"}`) and `.agents/plugins/mathcase/mcp_config.json`, or add the entry through **Manage MCP Servers → View raw config**. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
 
 If Antigravity does not discover a workspace entry after reload, use **View
 raw config** in the user-level MCP settings, add the same `mathcase` entry,
