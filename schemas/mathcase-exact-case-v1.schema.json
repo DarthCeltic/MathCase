@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MathCase exact case v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "case_id",
+    "input",
+    "expected"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mathcase-exact-case-v1"
+    },
+    "case_id": {
+      "enum": [
+        "egyptian-fractions",
+        "right-triangle-midpoint"
+      ]
+    },
+    "input": {
+      "type": "object"
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "receipt_sha256",
+        "checker_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "checker_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "positiveDecimal": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,79}$"
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": -1000000,
+        "maximum": 1000000
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "case_id": {
+            "const": "egyptian-fractions"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "denominators"
+            ],
+            "properties": {
+              "n": {
+                "$ref": "#/$defs/positiveDecimal",
+                "not": {
+                  "const": "1"
+                }
+              },
+              "denominators": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/positiveDecimal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "case_id": {
+            "const": "right-triangle-midpoint"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "A",
+              "B",
+              "C"
+            ],
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/point"
+              },
+              "B": {
+                "$ref": "#/$defs/point"
+              },
+              "C": {
+                "$ref": "#/$defs/point"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import tempfile
+import tomllib
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
@@ -21,16 +22,23 @@ SOURCES = (
     "LICENSE",
     "NOTICE",
     "SOURCE_NOTICE.md",
+    "examples/exact-case-v1/fraction-157-true.json",
+    "examples/exact-case-v1/midpoint-oblique.json",
     "mathcase/__init__.py",
+    "mathcase/case.py",
     "mathcase/connect/__init__.py",
     "mathcase/connect/fraction_app.html",
     "mathcase/connect/fraction_app.py",
     "mathcase/connect/fraction_server.py",
     "mathcase/connect/fractions.py",
     "mathcase/connect/pipeline.py",
+    "mathcase/connect/midpoint.py",
+    "mathcase/connect/receipt_tools.py",
+    "mathcase/connect/tool_results.py",
     "mathcase/connect/projection.py",
     "requirements-mcp.txt",
     "research/public-question-catalog-v1/catalog.json",
+    "schemas/mathcase-exact-case-v1.schema.json",
 )
 
 
@@ -55,9 +63,18 @@ def build(output: Path) -> dict[str, str]:
 
     buffer = io.BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_STORED) as archive:
-        files = {"manifest.json": manifest_bytes}
+        files = {
+            "manifest.json": manifest_bytes,
+            "server.py": git("show", f"{revision}:deploy/mcp-bundle/server.py"),
+            "pyproject.toml": git("show", f"{revision}:deploy/mcp-bundle/pyproject.toml"),
+        }
         for name in SOURCES:
             files[name] = git("show", f"{revision}:{name}")
+        project = tomllib.loads(files["pyproject.toml"].decode("utf-8"))["project"]
+        requirements = files["requirements-mcp.txt"].decode("utf-8").splitlines()
+        pins = [line.strip() for line in requirements if line.strip() and not line.lstrip().startswith("#")]
+        if project["version"] != version or project["dependencies"] != pins:
+            raise ValueError("The runtime project and release pins must agree")
         if manifest["server"]["entry_point"] not in files:
             raise ValueError("The bundle entry point is missing")
         for name, data in sorted(files.items()):
@@ -75,6 +92,7 @@ def build(output: Path) -> dict[str, str]:
         "version": version,
         "repository": {"url": REPOSITORY, "source": "github"},
         "websiteUrl": manifest["homepage"],
+        "remotes": [{"type": "streamable-http", "url": "https://mathcase-mcp.onrender.com/mcp"}],
         "packages": [
             {
                 "registryType": "mcpb",

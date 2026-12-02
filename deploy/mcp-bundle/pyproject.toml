@@ -1,0 +1,9 @@
+[project]
+name = "mathcase-fractions"
+version = "1.2.0"
+description = "MathCase exact checks and plain-text pipeline"
+requires-python = ">=3.11"
+dependencies = ["mcp==2.2.0"]
+
+[tool.uv]
+package = false

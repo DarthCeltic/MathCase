@@ -1,0 +1,184 @@
+"""Exercise a built MathCase MCPB in an empty directory over JSON-RPC stdio."""
+
+import argparse
+import asyncio
+import base64
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
+from zipfile import ZipFile
+
+
+FRACTION_DIGEST = "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02"
+ALTERED_FRACTION_DIGEST = "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e"
+MIDPOINT_DIGEST = "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
+
+
+def match(label, actual, expected):
+    if actual != expected:
+        raise ValueError(f"{label}: expected {expected!r}, received {actual!r}")
+
+
+def check_board(data, route, digest):
+    base, token = data["board_url"].split("=", 1)
+    match("board destination", base, "https://darthceltic.github.io/mathcase/visitor/" + route)
+    decoded = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+    match("decoded board receipt", decoded, data["receipt"])
+    match("known receipt", decoded["receipt_sha256"], digest)
+
+
+async def probe(process, manifest, install):
+    request_id = 0
+    called = set()
+    case_replays = []
+
+    async def rpc(method, params, *, notification=False):
+        nonlocal request_id
+        message = {"jsonrpc": "2.0", "method": method, "params": params}
+        if not notification:
+            request_id += 1
+            message["id"] = request_id
+        process.stdin.write((json.dumps(message) + "\n").encode())
+        await process.stdin.drain()
+        if notification:
+            return
+        while line := await process.stdout.readline():
+            reply = json.loads(line)
+            if "id" not in reply and "method" in reply:
+                continue
+            match("RPC reply id", reply.get("id"), request_id)
+            if "error" in reply:
+                raise ValueError(f"{method}: {reply['error']}")
+            return reply["result"]
+        raise RuntimeError(f"server closed stdout during {method}; see server stderr")
+
+    async def tool(name, **arguments):
+        full_name = "mathcase_" + name
+        result = await rpc("tools/call", {"name": full_name, "arguments": arguments})
+        if result.get("isError"):
+            raise ValueError(f"{full_name}: {result['content']}")
+        called.add(full_name)
+        return result["structuredContent"]
+
+    initialized = await rpc("initialize", {
+        "protocolVersion": "2025-11-25", "capabilities": {},
+        "clientInfo": {"name": "mathcase-bundle-smoke", "version": "1"},
+    })
+    match("initialized package version", initialized["serverInfo"]["version"], manifest["version"])
+    await rpc("notifications/initialized", {}, notification=True)
+    listed = (await rpc("tools/list", {}))["tools"]
+    names = [item["name"] for item in listed]
+    match("manifest tools", sorted(names), sorted(item["name"] for item in manifest["tools"]))
+    match("unique tool names", len(names), len(set(names)))
+
+    async def read_evidence(family, question, expected_id):
+        found = await tool(f"find_{family}_case", question=question)
+        case_id = found["data"]["matches"][0]["case_id"]
+        match(f"{family} discovery", case_id, expected_id)
+        evidence = await tool(f"get_{family}_evidence", case_id=case_id)
+        match(f"{family} evidence", evidence["data"]["case_id"], case_id)
+
+    await read_evidence("fraction", "Is 4/157 a sum of three unit fractions?", "egyptian-fractions")
+    for last, verdict, digest in (
+        ("6575160", "IDENTITY_VERIFIED", FRACTION_DIGEST),
+        ("6575161", "IDENTITY_FALSE", ALTERED_FRACTION_DIGEST),
+    ):
+        data = (await tool("check_fraction", n="157", denominators=["40", "2094", last]))["data"]
+        match("fraction verdict", data["verdict"], verdict)
+        check_board(data, "#fraction-receipt", digest)
+
+    version = tuple(map(int, manifest["version"].split(".")))
+    if version >= (1, 1, 0):
+        started = (await tool("start_pipeline", claim="2 + 2 = 4"))["data"]["pipeline"]
+        match("pipeline precheck", started["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
+        continued = await tool("continue_pipeline", pipeline_id=started["pipeline_id"], action="add_result", note="checked")
+        match("continuation", continued["data"]["pipeline"]["status"], "USER_RESULT_ATTACHED")
+        status = await tool("pipeline_status", pipeline_id=started["pipeline_id"])
+        match("saved pipeline state", status, continued)
+
+    if version >= (1, 2, 0):
+        for entry in listed:
+            schema = entry.get("outputSchema", {})
+            match(f"{entry['name']} output schema", schema.get("type"), "object")
+        await read_evidence("midpoint", "Check a right triangle midpoint", "right-triangle-midpoint")
+        right = (await tool("check_midpoint", A=[0, 0], B=[1, 0], C=[0, 2]))["data"]
+        match("midpoint verdict", right["status"], "RIGHT_ANGLE_EQUAL_DISTANCES")
+        check_board(right, "midpoint.html#midpoint-receipt", MIDPOINT_DIGEST)
+        wrong = (await tool("check_midpoint", A=[0, 0], B=[1, 0], C=[1, 2]))["data"]
+        match("changed angle", wrong["status"], "NOT_RIGHT_ANGLE")
+
+        arithmetic = (await tool("check_arithmetic", claim="(7/12 + 5/18) * 36 = 31"))["data"]
+        match("rational arithmetic", arithmetic["verdict"], "ARITHMETIC_TRUE")
+        wrong = (await tool("check_arithmetic", claim="(7/12 + 5/18) * 36 = 32"))["data"]
+        match("changed equality", wrong["verdict"], "ARITHMETIC_FALSE")
+        negative = (await tool("check_arithmetic", claim="3 - 5 = -2"))["data"]
+        match("negative integers", negative["verdict"], "ARITHMETIC_TRUE")
+        undefined = await tool("check_arithmetic", claim="1/0 = 0")
+        match("undefined division", undefined.get("code"), "ARITHMETIC_DIVISION_BY_ZERO")
+        unsupported = await tool("check_arithmetic", claim="x = 5")
+        match("out-of-scope equality", unsupported.get("code"), "ARITHMETIC_INPUT_INVALID")
+        receipt = arithmetic["receipt"]
+        verified = await tool("verify_arithmetic_receipt", receipt=receipt)
+        match("arithmetic replay", verified["data"]["verdict"], "RECEIPT_VERIFIED")
+        damaged = {**receipt, "verdict": "ARITHMETIC_FALSE"}
+        rejected = await tool("verify_arithmetic_receipt", receipt=damaged)
+        match("damaged receipt", rejected.get("code"), "ARITHMETIC_RECEIPT_MISMATCH")
+        match("damaged receipt refusal", rejected.get("refused"), True)
+
+        for filename in ("fraction-157-true.json", "midpoint-oblique.json"):
+            packet = json.loads((install / "examples" / "exact-case-v1" / filename).read_bytes())
+            result = (await tool("verify_case", packet=packet))["data"]
+            expected = packet["expected"]
+            match("packet replay", result["status"], "REPLAY_MATCH")
+            match("packet case", result["case_id"], packet["case_id"])
+            match("packet verdict", result["verdict"], expected["verdict"])
+            match("packet checker", result["checker"]["sha256"], expected["checker_sha256"])
+            match("packet receipt", result["receipt"]["receipt_sha256"], expected["receipt_sha256"])
+            altered = {**packet, "expected": {**expected, "verdict": "WRONG_EXPECTATION"}}
+            rejected = await tool("verify_case", packet=altered)
+            match("altered packet", rejected.get("code"), "CASE_REPLAY_MISMATCH")
+            match("altered packet refusal", rejected.get("refused"), True)
+            case_replays.append({
+                "case_id": result["case_id"], "case_sha256": result["case_sha256"],
+                "verdict": result["verdict"], "receipt_sha256": result["receipt"]["receipt_sha256"],
+                "changed_expected_code": rejected["code"],
+            })
+
+    match("every tool exercised", sorted(called), sorted(names))
+    return sorted(called), case_replays
+
+
+async def exercise(bundle, install):
+    with ZipFile(bundle) as archive:
+        archive.extractall(install)
+    manifest = json.loads((install / "manifest.json").read_bytes())
+    config = manifest["server"]["mcp_config"]
+    command = [value.replace("${__dirname}", str(install)) for value in (config["command"], *config["args"])]
+    process = await asyncio.create_subprocess_exec(
+        *command, cwd=install.parent, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+    )
+    try:
+        tools, case_replays = await asyncio.wait_for(probe(process, manifest, install), timeout=180)
+    finally:
+        # Close the server's input before stopping its uv parent. Otherwise a
+        # failed check can leave the child holding the install directory open.
+        process.stdin.close()
+        try:
+            await asyncio.wait_for(process.wait(), timeout=10)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+    match("server exit", process.returncode, 0)
+    print(json.dumps({
+        "version": manifest["version"], "bundle_sha256": sha256(bundle.read_bytes()).hexdigest(),
+        "tools_exercised": tools, "case_replays": case_replays, "status": "PASS_ARTIFACT_STDIO",
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle", type=Path, help="built MathCase .mcpb")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="mathcase-bundle-check-") as temp:
+        asyncio.run(exercise(args.bundle.resolve(), Path(temp) / "installed bundle"))

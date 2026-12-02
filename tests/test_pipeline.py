@@ -1,3 +1,4 @@
+import base64
 import json
 import subprocess
 import sys
@@ -35,6 +36,28 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["problem_category"], "number theory")
         self.assertIn("ask clarifying questions", state["formalization"]["ai_guidance"]["may_do"])
         self.assertTrue(state["formalization"]["questions"])
+
+    def test_open_research_claims_retain_scope_on_the_board(self):
+        claims = (
+            ("An algorithm for integral and module lattice problems", "lattice mathematics"),
+            ("All nontrivial zeros of the Riemann zeta function have real part 1/2", "number theory"),
+            ("Evaluate the definite integral of sin(x)", "calculus"),
+        )
+        for claim, category in claims:
+            with self.subTest(claim=claim):
+                run = pipeline.start_pipeline(claim)["data"]["pipeline"]
+                data = pipeline.continue_pipeline(run["pipeline_id"], "request_explanation")["data"]
+                state = data["pipeline"]
+                self.assertEqual(state["formalization"]["problem_category"], category)
+                self.assertEqual(state["receipt"]["deterministic_verdict"], "NOT_INTERPRETED")
+                self.assertEqual(state["status"], "EXPLANATION_READY")
+                token = data["board_url"].split("#pipeline=", 1)[1]
+                board = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+                self.assertLess(len(data["board_url"]), 1500)
+                self.assertEqual(board["claim"], claim)
+                self.assertEqual(board["pipeline_id"], state["pipeline_id"])
+                self.assertEqual(board["formalization"]["formal_target"], "")
+                self.assertEqual(board["formalization"]["questions"], state["formalization"]["questions"])
 
     def test_continuation_records_results_issues_and_revision(self):
         state = pipeline.start_pipeline("2 + 2 = 4")["data"]["pipeline"]

@@ -1,9 +1,9 @@
 {
-  "manifest_version": "0.3",
+  "manifest_version": "0.4",
   "name": "mathcase-fractions",
-  "display_name": "MathCase Fractions + Pipeline",
-  "version": "1.1.0",
-  "description": "Check Egyptian-fraction identities and run a bounded, no-credit plain-text MathCase pipeline.",
+  "display_name": "MathCase Exact Checks + Pipeline",
+  "version": "1.2.0",
+  "description": "Check fractions, midpoints and rational equalities, replay exact cases, or start a proof candidate.",
   "author": {
     "name": "Ryan (DarthCeltic)",
     "url": "https://github.com/DarthCeltic"
@@ -15,48 +15,61 @@
   "homepage": "https://darthceltic.github.io/mathcase/",
   "license": "Apache-2.0",
   "server": {
-    "type": "python",
-    "entry_point": "mathcase/connect/fraction_server.py",
+    "type": "uv",
+    "entry_point": "server.py",
     "mcp_config": {
       "command": "uv",
-      "args": [
-        "--directory",
-        "${__dirname}",
-        "run",
-        "--no-project",
-        "--with-requirements",
-        "requirements-mcp.txt",
-        "python",
-        "-B",
-        "-m",
-        "mathcase.connect.fraction_server"
-      ]
+      "args": ["run", "--project", "${__dirname}", "${__dirname}/server.py"]
     }
   },
   "tools": [
     {
       "name": "mathcase_find_fraction_case",
-      "description": "Find the public unit-fractions case"
+      "description": "Find the Egyptian fraction case, e.g. ask about 4/157."
     },
     {
       "name": "mathcase_get_fraction_evidence",
-      "description": "Read the claim, scope, and source links"
+      "description": "Retrieve the scope and citation for case_id=\"egyptian-fractions\"."
     },
     {
       "name": "mathcase_check_fraction",
-      "description": "Check an identity and return an exact board receipt"
+      "description": "Check 4/n against three unit fractions, e.g. n=\"157\", denominators=[\"40\",\"2094\",\"6575160\"]. Return the exact receipt and board link."
     },
     {
       "name": "mathcase_start_pipeline",
-      "description": "Start a local plain-text to Lean candidate pipeline"
+      "description": "Start a proof candidate from a claim, e.g. \"What is 2 + 2?\". Broad claims go to human review."
     },
     {
       "name": "mathcase_continue_pipeline",
-      "description": "Add a result, issue, explanation request, or revised claim"
+      "description": "Continue a returned pipeline_id with a listed action, e.g. request_explanation."
     },
     {
       "name": "mathcase_pipeline_status",
-      "description": "Read a pipeline's bounded event log and receipt"
+      "description": "Read the current in-memory event log and receipt for a returned pipeline_id."
+    },
+    {
+      "name": "mathcase_find_midpoint_case",
+      "description": "Find the coordinate-midpoint case, e.g. ask about the midpoint of a hypotenuse."
+    },
+    {
+      "name": "mathcase_get_midpoint_evidence",
+      "description": "Retrieve the scope, example and theorem citation for case_id=\"right-triangle-midpoint\"."
+    },
+    {
+      "name": "mathcase_check_midpoint",
+      "description": "Evaluate perpendicularity and midpoint distances, e.g. A=[0,0], B=[1,0], C=[0,2]. Open the returned receipt on the board."
+    },
+    {
+      "name": "mathcase_check_arithmetic",
+      "description": "Check an exact signed rational equality, e.g. \"(7/12 + 5/18) * 36 = 31\". Return both values and a replayable receipt."
+    },
+    {
+      "name": "mathcase_verify_arithmetic_receipt",
+      "description": "Recompute the claim in a saved data.receipt from mathcase_check_arithmetic; return a mismatch for altered data."
+    },
+    {
+      "name": "mathcase_verify_case",
+      "description": "Replay a mathcase-exact-case-v1 packet. Pass its full JSON object as packet to recompute the checker fingerprint, verdict and receipt."
     }
   ],
   "compatibility": {

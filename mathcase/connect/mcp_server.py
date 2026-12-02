@@ -20,6 +20,7 @@ from pydantic import SkipValidation, WithJsonSchema
 
 from mathcase.application import MathCaseApplication
 from mathcase.connect.fraction_app import build_fraction_app
+from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
 from mathcase.connect import fractions, midpoint, pipeline
 from mathcase.connect import projection as P
 
@@ -97,6 +98,10 @@ mcp = MCPServer(
     version=P.CONTRACT,
     extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
 )
+
+mcp.tool(annotations=READ_ONLY)(mathcase_check_arithmetic)
+mcp.tool(annotations=READ_ONLY)(mathcase_verify_arithmetic_receipt)
+mcp.tool(annotations=READ_ONLY)(mathcase_verify_case)
 
 
 @mcp.tool(annotations=READ_ONLY)

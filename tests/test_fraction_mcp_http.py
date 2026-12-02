@@ -1,6 +1,8 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from importlib.util import find_spec
+from pathlib import Path
 import socket
 import sys
 from threading import Thread
@@ -15,7 +17,7 @@ from mcp import Client, StdioServerParameters
 import uvicorn
 
 from mathcase.connect import fractions
-from mathcase.connect.mcp_http import MAX_REQUEST_BYTES, create_app
+from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
 PUBLIC_TOOLS = {
@@ -38,13 +40,18 @@ REQUEST_HEADERS = {
 
 
 class FractionHTTPTests(unittest.TestCase):
+    toolset = "core"
+    expected_tools = PUBLIC_TOOLS
+    rpc_headers = REQUEST_HEADERS
+
     @classmethod
     def setUpClass(cls):
         listener = socket.socket()
         listener.bind(("127.0.0.1", 0))
         cls.port = listener.getsockname()[1]
         cls.addClassCleanup(listener.close)
-        server = uvicorn.Server(uvicorn.Config(create_app(PROXY_HOST), log_level="critical"))
+        app = create_app(PROXY_HOST, toolset=cls.toolset) if cls.toolset != "core" else create_app(PROXY_HOST)
+        server = uvicorn.Server(uvicorn.Config(app, log_level="critical"))
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
 
@@ -77,7 +84,7 @@ class FractionHTTPTests(unittest.TestCase):
         if params is not None:
             message["params"] = params
         status, headers, body = self.request(
-            "POST", body=json.dumps(message), headers=REQUEST_HEADERS,
+            "POST", body=json.dumps(message), headers=self.rpc_headers,
         )
         return status, dict(headers), json.loads(body) if body else None
 
@@ -94,7 +101,7 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(self.rpc("notifications/initialized", notification=True)[0], 202)
         status, _headers, response = self.rpc("tools/list")
         self.assertEqual(status, 200)
-        self.assertEqual({tool["name"] for tool in response["result"]["tools"]}, PUBLIC_TOOLS)
+        self.assertEqual({tool["name"] for tool in response["result"]["tools"]}, self.expected_tools)
         for tool in response["result"]["tools"]:
             self.assertEqual(tool["annotations"]["readOnlyHint"], tool["name"] not in PIPELINE_ACTION_TOOLS)
             self.assertFalse(tool["annotations"]["openWorldHint"])
@@ -104,7 +111,7 @@ class FractionHTTPTests(unittest.TestCase):
             url = f"http://127.0.0.1:{self.port}/mcp"
             async with Client(url, read_timeout_seconds=4) as client:
                 self.assertEqual(str(client.protocol_version), "2026-07-28")
-                self.assertEqual({tool.name for tool in (await client.list_tools()).tools}, PUBLIC_TOOLS)
+                self.assertEqual({tool.name for tool in (await client.list_tools()).tools}, self.expected_tools)
                 question = "Can you check three unit fractions for 4/157?"
                 discovery = await client.call_tool("mathcase_find_fraction_case", {"question": question})
                 self.assertEqual(discovery.structured_content, fractions.find_case(question))
@@ -213,6 +220,31 @@ class FractionHTTPTests(unittest.TestCase):
                 _status, _headers, response = self.rpc("tools/call", {"name": name, "arguments": arguments})
                 self.assertTrue("error" in response or response["result"].get("isError"))
 
+    def test_concurrent_http_history_boundary_and_status(self):
+        def call(name, **arguments):
+            status, _, answer = self.rpc("tools/call", {"name": "mathcase_" + name, "arguments": arguments})
+            self.assertEqual(status, 200)
+            return answer["result"]["structuredContent"]
+
+        started = call("start_pipeline", claim="2 + 2 = 4")
+        run_id = started["data"]["pipeline"]["pipeline_id"]
+        for _ in range(MAX_HTTP_TRANSITIONS - 1):
+            self.assertIn("data", call("continue_pipeline", pipeline_id=run_id, action="request_explanation"))
+        self.assertEqual(call("continue_pipeline", pipeline_id=run_id, action="add_result")["code"], "PIPELINE_RESULT_REQUIRED")
+        def add_note(index):
+            return call("continue_pipeline", pipeline_id=run_id, action="add_result", note=f"review {index}")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(add_note, range(4)))
+        self.assertEqual(sum("data" in result for result in results), 1)
+        self.assertEqual([r["code"] for r in results if r.get("refused")], ["PIPELINE_HISTORY_LIMIT"] * 3)
+        snapshot = call("pipeline_status", pipeline_id=run_id)
+        self.assertEqual(snapshot["data"]["http_transitions_remaining"], 0)
+        self.assertEqual(snapshot["data"]["next_actions"], [])
+        self.assertEqual(len(snapshot["data"]["pipeline"]["events"]), MAX_HTTP_TRANSITIONS + 1)
+        self.assertEqual(len(snapshot["data"]["pipeline"]["results"]), 1)
+        self.assertEqual(call("continue_pipeline", pipeline_id=run_id, action="report_issue", note="extra")["code"], "PIPELINE_HISTORY_LIMIT")
+        self.assertEqual(call("pipeline_status", pipeline_id=run_id), snapshot)
+
     def test_request_size_capped_with_length_or_chunked(self):
         request = b'{"jsonrpc":"2.0","method":"ping","id":1}'
         padded = request + b" " * (MAX_REQUEST_BYTES - len(request))
@@ -243,6 +275,47 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(status, 405)
         self.assertEqual(dict(headers)["allow"], "POST")
         self.assertEqual(self.request("GET", headers={"Origin": "https://unlisted.example"})[0], 403)
+
+
+class ExtendedHTTPTests(FractionHTTPTests):
+    toolset = "extended"
+    expected_tools = PUBLIC_TOOLS | {
+        "mathcase_find_midpoint_case", "mathcase_get_midpoint_evidence", "mathcase_check_midpoint",
+        "mathcase_check_arithmetic", "mathcase_verify_arithmetic_receipt", "mathcase_verify_case",
+    }
+    rpc_headers = REQUEST_HEADERS | {"Host": PROXY_HOST, "Origin": f"https://{PROXY_HOST}"}
+
+    def test_invalid_toolset_does_not_enable_tools(self):
+        with self.assertRaisesRegex(ValueError, "MATHCASE_MCP_TOOLSET"):
+            create_app(PROXY_HOST, toolset="typo")
+
+    def test_extended_exact_checks_through_proxy_headers(self):
+        def call(name, **arguments):
+            status, _, response = self.rpc("tools/call", {"name": "mathcase_" + name, "arguments": arguments})
+            self.assertEqual(status, 200)
+            self.assertFalse(response["result"].get("isError"))
+            return response["result"]["structuredContent"]
+
+        match = call("find_midpoint_case", question="Check the midpoint of a right triangle")
+        case_id = match["data"]["matches"][0]["case_id"]
+        self.assertEqual(call("get_midpoint_evidence", case_id=case_id)["data"]["case_id"], "right-triangle-midpoint")
+        triangle = call("check_midpoint", A=[0, 0], B=[1, 0], C=[0, 2])["data"]
+        self.assertEqual(triangle["status"], "RIGHT_ANGLE_EQUAL_DISTANCES")
+        self.assertEqual(triangle["receipt"]["receipt_sha256"], "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf")
+        self.assertEqual(call("check_midpoint", A=[0, 0], B=[1, 0], C=[1, 2])["data"]["status"], "NOT_RIGHT_ANGLE")
+        exact = call("check_arithmetic", claim="(7/12 + 5/18) * 36 = 31")["data"]
+        self.assertEqual(exact["verdict"], "ARITHMETIC_TRUE")
+        self.assertEqual(call("check_arithmetic", claim="1/0 = 0")["code"], "ARITHMETIC_DIVISION_BY_ZERO")
+        receipt = exact["receipt"]
+        self.assertEqual(call("verify_arithmetic_receipt", receipt=receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+        self.assertEqual(call("verify_arithmetic_receipt", receipt={**receipt, "right": "32"})["code"], "ARITHMETIC_RECEIPT_MISMATCH")
+        packet_file = Path(__file__).resolve().parents[1] / "examples" / "exact-case-v1" / "midpoint-oblique.json"
+        packet = json.loads(packet_file.read_bytes())
+        replay = call("verify_case", packet=packet)["data"]
+        self.assertEqual((replay["status"], replay["verdict"]), ("REPLAY_MATCH", "NOT_RIGHT_ANGLE"))
+        self.assertEqual(replay["receipt"]["receipt_sha256"], packet["expected"]["receipt_sha256"])
+        packet["expected"]["receipt_sha256"] = "0" * 64
+        self.assertEqual(call("verify_case", packet=packet)["code"], "CASE_REPLAY_MISMATCH")
 
 
 if __name__ == "__main__":

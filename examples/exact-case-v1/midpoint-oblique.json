@@ -1,0 +1,23 @@
+{
+  "schema": "mathcase-exact-case-v1",
+  "case_id": "right-triangle-midpoint",
+  "input": {
+    "A": [
+      0,
+      0
+    ],
+    "B": [
+      1,
+      0
+    ],
+    "C": [
+      1,
+      2
+    ]
+  },
+  "expected": {
+    "verdict": "NOT_RIGHT_ANGLE",
+    "receipt_sha256": "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
+    "checker_sha256": "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c"
+  }
+}

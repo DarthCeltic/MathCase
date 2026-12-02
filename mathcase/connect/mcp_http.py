@@ -1,23 +1,60 @@
-"""Serve the public MathCase fraction tools through Streamable HTTP."""
+"""Serve a selected MathCase tool set through Streamable HTTP."""
 
 from __future__ import annotations
 
+from copy import deepcopy
+from functools import wraps
 import os
 import re
+from threading import Lock
 from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect.fraction_server import create_server
+from mathcase.connect import fraction_server, projection
+from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
 MAX_REQUEST_BYTES = 8 * 1024
+MAX_HTTP_TRANSITIONS = 32
+_PIPELINE_LOCK = Lock()
 
 
-def create_app(public_host: str = "") -> Starlette:
-    """Create a fresh, stateless server with three public, read-only tools."""
+def _serialize_pipeline(tool):
+    """Check the history quota and freeze each HTTP response inside the same lock."""
+    @wraps(tool)
+    def guarded(**arguments):
+        with _PIPELINE_LOCK:
+            if tool is fraction_server.mathcase_continue_pipeline:
+                current = fraction_server.mathcase_pipeline_status(arguments["pipeline_id"])
+                if current.get("refused"):
+                    return current
+                # Intake is the first event. Each successful continuation appends one.
+                if len(current["data"]["pipeline"]["events"]) >= MAX_HTTP_TRANSITIONS + 1:
+                    refusal = projection.ConnectRefusal(
+                        "PIPELINE_HISTORY_LIMIT",
+                        f"This HTTP pipeline has reached {MAX_HTTP_TRANSITIONS} transitions. "
+                        "Read its status and export the receipt, or start a new pipeline.",
+                    )
+                    return {"contract": projection.CONTRACT, **refusal.as_dict()}
+            result = deepcopy(tool(**arguments))
+            if "data" in result:
+                data = result["data"]
+                used = len(data["pipeline"]["events"]) - 1
+                data["http_transitions_remaining"] = MAX_HTTP_TRANSITIONS - used
+                if used == MAX_HTTP_TRANSITIONS:
+                    data["next_actions"] = []
+            return result
+
+    return guarded
+
+
+def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
+    """Build one HTTP application with the six core tools or the extended bundle tools."""
+    if toolset not in {"core", "extended"}:
+        raise ValueError("MATHCASE_MCP_TOOLSET must be core or extended.")
     if public_host and not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?", public_host):
         raise ValueError("MATHCASE_MCP_PUBLIC_HOST must be a hostname with an optional port.")
 
@@ -29,7 +66,14 @@ def create_app(public_host: str = "") -> Starlette:
         allowed_hosts.append(public_host)
         allowed_origins.append(f"https://{public_host}")
 
-    mcp = create_server()
+    mcp = fraction_server.create_server(include_local=toolset == "extended")
+    for tool, annotations in (
+        (fraction_server.mathcase_start_pipeline, fraction_server.PIPELINE_ACTION),
+        (fraction_server.mathcase_continue_pipeline, fraction_server.PIPELINE_ACTION),
+        (fraction_server.mathcase_pipeline_status, fraction_server.READ_ONLY),
+    ):
+        mcp.remove_tool(tool.__name__)
+        mcp.tool(annotations=annotations)(_serialize_pipeline(tool))
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:
@@ -46,6 +90,8 @@ def create_app(public_host: str = "") -> Starlette:
         transport_security=security,
     )
     http_app.add_middleware(_PostOnlyMCP, security=security)
+    http_app.add_middleware(HTTPDiagnostics, security=security, toolset=toolset,
+                            token=os.environ.get("MATHCASE_DEBUG_TOKEN", ""))
     return http_app
 
 
@@ -66,4 +112,7 @@ class _PostOnlyMCP:
         await self.app(scope, receive, send)
 
 
-app = create_app(os.environ.get("MATHCASE_MCP_PUBLIC_HOST", ""))
+app = create_app(
+    os.environ.get("MATHCASE_MCP_PUBLIC_HOST", ""),
+    toolset=os.environ.get("MATHCASE_MCP_TOOLSET", "core"),
+)

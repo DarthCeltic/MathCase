@@ -1,13 +1,8 @@
 # Check a coordinate-midpoint case in your MCP client
 
-The local MathCase MCP connector now has a second, local-only family for the
-right-triangle midpoint question. It uses the same exact integer calculation as
-the public board at
-[`visitor/midpoint.html`](https://darthceltic.github.io/mathcase/visitor/midpoint.html).
-The family is not exposed by the hosted HTTP service or the installable fraction
-bundle yet; no endpoint is advertised for it.
+Use the coordinate-midpoint tools on the [hosted service](hosted-mcp.md), in the [1.2.0 local bundle](../deploy/mcp-bundle/README.md), or in the source connector. The [public board](https://darthceltic.github.io/mathcase/visitor/midpoint.html) replays the same integer calculation.
 
-Ask a connected local client:
+Try this in a connected chat.
 
 > Find the MathCase right-triangle midpoint case, then check A=[0,0], B=[1,0], C=[0,2].
 
@@ -66,6 +61,4 @@ Use the same local stdio entry from the fraction guide:
 }
 ```
 
-The existing fraction tools and their hosted HTTP service are unchanged. This
-local midpoint addition is a product prototype until a separately reviewed
-receipt/import contract and a hosting decision exist.
+See [case replay](exact-case.md) for a saved triangle whose right-angle condition fails.

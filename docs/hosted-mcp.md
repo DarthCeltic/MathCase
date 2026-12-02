@@ -4,6 +4,8 @@ Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp
 
 | Client | Add the server |
 | --- | --- |
+| Grok in Chrome | Open [Connectors](https://grok.com/connectors), select **New Connector → Custom**, and enter the server URL. Business or Enterprise teams may need an admin to enable it. [Grok setup](https://docs.x.ai/grok/connectors) |
+| Gemini web app in Chrome | Open **Settings → Connected Apps → Custom apps** at gemini.google.com. Enter the URL and select **Next**. In chat, type @ and choose the app. Google lists US availability in English for personal accounts with History on, age 18+. [Gemini setup](https://support.google.com/gemini/answer/17209137?hl=en) |
 | Claude Code | Run `claude mcp add --transport http --scope user mathcase_preview https://mathcase-mcp.onrender.com/mcp`. Start a new conversation and check `/mcp`. |
 | Kiro | Add `"mathcase_preview": {"url": "https://mathcase-mcp.onrender.com/mcp"}` under `mcpServers` in the user MCP config. |
 | Antigravity | Add `"mathcase_preview": {"serverUrl": "https://mathcase-mcp.onrender.com/mcp"}` under `mcpServers` in the server manager's raw config. Refresh the server list. |
@@ -17,14 +19,16 @@ Open the first board and check that the verdict is `IDENTITY_VERIFIED`. The chan
 
 ## What the service checks
 
-Its eleven tools cover fractions, coordinate midpoints, exact rational arithmetic, receipt replay, and preparing a candidate Lean statement. To compile a Lean candidate, use a compatible local toolchain. Save any pipeline receipts you need before the free service restarts.
+Its twelve tools cover fractions, coordinate midpoints, rational arithmetic, two forms of replay, and preparing a candidate Lean statement. The [shared case verifier](exact-case.md) recomputes a saved fraction or midpoint result. The hosted preview has no Lean compiler. Save pipeline receipts before the free service restarts.
 
-The [public protocol test record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/hosted-tools.json) gives the serving revision, discovered tools and results across 19 calls. The [browser record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/fraction-boards.json) checks both board verdicts. The protocol test exercises an MCP client directly. The table above gives setup instructions for each IDE.
+The [browser record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/fraction-boards.json) checks both fraction board verdicts. The [earlier eleven-tool protocol record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/hosted-tools.json) documents the previous build. A successful connection or a correct answer alone does not demonstrate a native tool invocation. For a client check, keep the two tool results, original board URLs and elapsed time.
 
-For self-hosting and diagnostics, see the [pinned preview source and Render blueprint](https://github.com/DarthCeltic/MathCase/tree/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc). Download the [standalone verification script](https://raw.githubusercontent.com/DarthCeltic/MathCase/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verify_preview.py) and run it with Python 3.11 or newer.
+## Reproduce the public service check
+
+From the [repository](../deploy/mcp-http/README.md), run the standalone verifier with Python 3.11 or newer.
 
 ```sh
-python -I -B verify_preview.py https://mathcase-mcp.onrender.com/mcp
+python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp
 ```
 
-Expected final status is `PASS_PUBLIC_HTTPS_ELEVEN`. If a call fails, record the client, tool name, time, and request ID so a maintainer can trace the error. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+The expected status is `PASS_PUBLIC_HTTPS_TWELVE`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)

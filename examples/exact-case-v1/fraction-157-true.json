@@ -1,0 +1,17 @@
+{
+  "schema": "mathcase-exact-case-v1",
+  "case_id": "egyptian-fractions",
+  "input": {
+    "n": "157",
+    "denominators": [
+      "40",
+      "2094",
+      "6575160"
+    ]
+  },
+  "expected": {
+    "verdict": "IDENTITY_VERIFIED",
+    "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+    "checker_sha256": "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6"
+  }
+}
