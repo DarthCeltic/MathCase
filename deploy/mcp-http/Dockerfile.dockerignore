@@ -28,6 +28,7 @@
 !mathcase/connect/fraction_server.py
 !mathcase/connect/tool_results.py
 !mathcase/connect/midpoint.py
+!mathcase/connect/receipt_adapter.py
 !mathcase/connect/receipt_tools.py
 !mathcase/connect/fraction_app.py
 !mathcase/connect/fraction_app.html

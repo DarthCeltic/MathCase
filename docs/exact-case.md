@@ -40,3 +40,23 @@ The creation command prints a case packet. Use a shell that writes redirected UT
 Connect to the [source stdio connector](mathcase-mcp-fractions.md#connect-your-client). Call `mathcase_verify_case` with one `packet` object containing the full JSON from either example. The tool accepts only the supported case fields. The CLI and MCP use the same verifier. Ask the client to return the replay status, mathematical verdict, `case_sha256`, and original board link.
 
 The [JSON Schema](../schemas/mathcase-exact-case-v1.schema.json) describes both inputs. Fraction checks accept a target denominator and three distinct positive decimal strings, each at most 80 digits. Midpoint checks accept three points with integer coordinates in [−1,000,000, 1,000,000] and evaluate perpendicularity and squared distances. Each replay concerns those supplied inputs. The digest identifies content; authorship and an independently reviewed proof need separate evidence.
+
+## Replay a versioned receipt adapter packet
+
+The source connector’s generic `mathcase_replay` tool also accepts a
+`mathcase-receipt-adapter-v1` packet. Use one of the
+[example packets](../examples/receipt-adapter-v1) as the `packet` argument.
+A successful response has `data.status = ADAPTER_REPLAY_MATCH`, the
+mathematical verdict, the original native receipt and its board URL when
+the case supports a board. The older exact-case packets and native receipt
+schemas still replay as before.
+
+The adapter binds the exact typed input, original legacy payload, saved
+native result and registered source revision. The legacy payload SHA-256
+covers compact, sorted UTF-8 JSON plus one trailing newline. The checker
+recomputes the result from the same input. Fraction, midpoint and rational
+arithmetic receipts require exact agreement. Linear integer implications
+can use a different valid model or counterexample. The replay checks each
+supplied assignment and preserves the documented Windows Z3 version
+spelling. An inconclusive solver run stays inconclusive. The HTTP service
+applies its ordinary request size limit. Use local stdio for larger packets.

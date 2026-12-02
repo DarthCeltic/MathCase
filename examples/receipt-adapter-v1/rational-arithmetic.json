@@ -1,0 +1,50 @@
+{
+  "adapter_version": "1.0.0",
+  "case_id": "rational-arithmetic",
+  "case_version": "mathcase-rational-equality-v1",
+  "checker_id": "mathcase.connect.receipt_tools.check_arithmetic",
+  "input": {
+    "claim": "(7/12 + 5/18) * 36 = 31"
+  },
+  "legacy": {
+    "payload": {
+      "claim": "(7/12 + 5/18) * 36 = 31",
+      "left": "31",
+      "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347",
+      "right": "31",
+      "schema": "mathcase-rational-equality-v1",
+      "verdict": "ARITHMETIC_TRUE"
+    },
+    "payload_sha256": "f4714d8e2e93409f411c1a3d3340c4566da81740fbfef8141bf9b82c8f0b617f",
+    "schema": "mathcase-rational-equality-v1"
+  },
+  "native": {
+    "board_url": null,
+    "receipt": {
+      "claim": "(7/12 + 5/18) * 36 = 31",
+      "left": "31",
+      "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347",
+      "right": "31",
+      "schema": "mathcase-rational-equality-v1",
+      "verdict": "ARITHMETIC_TRUE"
+    },
+    "sources": [
+      "mathcase/connect/receipt_tools.py"
+    ],
+    "verdict": "ARITHMETIC_TRUE"
+  },
+  "provenance": {
+    "checker_sources": [
+      {
+        "path": "mathcase/connect/receipt_tools.py",
+        "sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639"
+      }
+    ],
+    "comparison_mode": "exact",
+    "source_commit": "d1a00267a5808e759f9895021b7cda6c55a8e454",
+    "source_urls": [
+      "mathcase/connect/receipt_tools.py"
+    ]
+  },
+  "schema": "mathcase-receipt-adapter-v1"
+}

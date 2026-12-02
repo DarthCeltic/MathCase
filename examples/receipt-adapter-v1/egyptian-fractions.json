@@ -1,0 +1,61 @@
+{
+  "adapter_version": "1.0.0",
+  "case_id": "egyptian-fractions",
+  "case_version": "mathcase-fraction-identity-v1",
+  "checker_id": "mathcase.connect.fractions.check_fraction",
+  "input": {
+    "denominators": [
+      "40",
+      "2094",
+      "6575160"
+    ],
+    "n": "157"
+  },
+  "legacy": {
+    "payload": {
+      "denominators": [
+        "40",
+        "2094",
+        "6575160"
+      ],
+      "n": "157",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "schema": "mathcase-fraction-identity-v1",
+      "verdict": "IDENTITY_VERIFIED"
+    },
+    "payload_sha256": "cda360d535eeca6d79d7fdef61119759a7c04a3c05b2d1e565bc671118d1f97d",
+    "schema": "mathcase-fraction-identity-v1"
+  },
+  "native": {
+    "board_url": "https://darthceltic.github.io/mathcase/visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ",
+    "receipt": {
+      "denominators": [
+        "40",
+        "2094",
+        "6575160"
+      ],
+      "n": "157",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "schema": "mathcase-fraction-identity-v1",
+      "verdict": "IDENTITY_VERIFIED"
+    },
+    "sources": [
+      "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json"
+    ],
+    "verdict": "IDENTITY_VERIFIED"
+  },
+  "provenance": {
+    "checker_sources": [
+      {
+        "path": "mathcase/connect/fractions.py",
+        "sha256": "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6"
+      }
+    ],
+    "comparison_mode": "exact",
+    "source_commit": "d1a00267a5808e759f9895021b7cda6c55a8e454",
+    "source_urls": [
+      "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json"
+    ]
+  },
+  "schema": "mathcase-receipt-adapter-v1"
+}

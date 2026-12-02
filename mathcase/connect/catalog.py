@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_tools
+from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools
 
 
 ARITHMETIC = "rational-arithmetic"
@@ -97,6 +97,8 @@ def replay(packet: dict[str, Any]) -> dict:
     schema = packet.get("schema", packet.get("schema_version"))
     if schema == kit_order.SCHEMA:
         return kit_order.replay(packet)
+    if schema == receipt_adapter.SCHEMA:
+        return receipt_adapter.verify_packet(packet, replay)
     if schema == case.SCHEMA:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:

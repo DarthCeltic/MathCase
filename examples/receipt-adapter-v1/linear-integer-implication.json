@@ -1,0 +1,178 @@
+{
+  "adapter_version": "1.0.0",
+  "case_id": "linear-integer-implication",
+  "case_version": "mathcase-formal-affine-int-v1",
+  "checker_id": "mathcase.connect.linear_smt.check",
+  "input": {
+    "conclusion": {
+      "coefficients": {
+        "x": 2,
+        "y": -2
+      },
+      "constant": 0,
+      "relation": "<=",
+      "type": "affine_integer_inequality"
+    },
+    "kind": "universally_quantified_affine_integer_inequality",
+    "premises": [
+      {
+        "coefficients": {
+          "x": 1,
+          "y": -1
+        },
+        "constant": 0,
+        "relation": "<=",
+        "type": "affine_integer_inequality"
+      }
+    ],
+    "variables": [
+      {
+        "lower": 0,
+        "name": "x",
+        "type": "Int",
+        "upper": 10
+      },
+      {
+        "lower": 0,
+        "name": "y",
+        "type": "Int",
+        "upper": 10
+      }
+    ]
+  },
+  "legacy": {
+    "payload": {
+      "normalized_claim": {
+        "conclusion": {
+          "coefficients": {
+            "x": 2,
+            "y": -2
+          },
+          "constant": 0,
+          "relation": "<=",
+          "type": "affine_integer_inequality"
+        },
+        "kind": "universally_quantified_affine_integer_inequality",
+        "premises": [
+          {
+            "coefficients": {
+              "x": 1,
+              "y": -1
+            },
+            "constant": 0,
+            "relation": "<=",
+            "type": "affine_integer_inequality"
+          }
+        ],
+        "variables": [
+          {
+            "lower": 0,
+            "name": "x",
+            "type": "Int",
+            "upper": 10
+          },
+          {
+            "lower": 0,
+            "name": "y",
+            "type": "Int",
+            "upper": 10
+          }
+        ]
+      },
+      "premise_model": {
+        "x": 0,
+        "y": 0
+      },
+      "premises_status": "sat",
+      "receipt_sha256": "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a",
+      "schema": "mathcase-formal-affine-int-v1",
+      "solver": {
+        "engine": "z3",
+        "package": "z3-solver==4.15.4.0",
+        "timeout_ms": 1000,
+        "version": "4.15.4.0"
+      },
+      "verdict": "TRUE"
+    },
+    "payload_sha256": "158e2d94f70f0695cce20c5b9ca9651cac6a4dd78ec099d9791b4ed8c2ceeb89",
+    "schema": "mathcase-formal-affine-int-v1"
+  },
+  "native": {
+    "board_url": null,
+    "receipt": {
+      "normalized_claim": {
+        "conclusion": {
+          "coefficients": {
+            "x": 2,
+            "y": -2
+          },
+          "constant": 0,
+          "relation": "<=",
+          "type": "affine_integer_inequality"
+        },
+        "kind": "universally_quantified_affine_integer_inequality",
+        "premises": [
+          {
+            "coefficients": {
+              "x": 1,
+              "y": -1
+            },
+            "constant": 0,
+            "relation": "<=",
+            "type": "affine_integer_inequality"
+          }
+        ],
+        "variables": [
+          {
+            "lower": 0,
+            "name": "x",
+            "type": "Int",
+            "upper": 10
+          },
+          {
+            "lower": 0,
+            "name": "y",
+            "type": "Int",
+            "upper": 10
+          }
+        ]
+      },
+      "premise_model": {
+        "x": 0,
+        "y": 0
+      },
+      "premises_status": "sat",
+      "receipt_sha256": "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a",
+      "schema": "mathcase-formal-affine-int-v1",
+      "solver": {
+        "engine": "z3",
+        "package": "z3-solver==4.15.4.0",
+        "timeout_ms": 1000,
+        "version": "4.15.4.0"
+      },
+      "verdict": "TRUE"
+    },
+    "sources": [
+      "mathcase/connect/formal_verifier.py"
+    ],
+    "verdict": "TRUE"
+  },
+  "provenance": {
+    "checker_sources": [
+      {
+        "path": "mathcase/connect/linear_smt.py",
+        "sha256": "516396770bbb1220a295d0720a894ec266c66560eec22eaf23e2a30f34f7bba5"
+      },
+      {
+        "path": "mathcase/connect/formal_verifier.py",
+        "sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594"
+      }
+    ],
+    "comparison_mode": "linear-valid-witness",
+    "source_commit": "d1a00267a5808e759f9895021b7cda6c55a8e454",
+    "source_urls": [
+      "mathcase/connect/formal_verifier.py"
+    ]
+  },
+  "schema": "mathcase-receipt-adapter-v1"
+}

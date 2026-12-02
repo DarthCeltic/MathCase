@@ -39,6 +39,7 @@ SOURCES = (
     "mathcase/connect/kit_order.py",
     "mathcase/connect/pipeline.py",
     "mathcase/connect/midpoint.py",
+    "mathcase/connect/receipt_adapter.py",
     "mathcase/connect/receipt_tools.py",
     "mathcase/connect/tool_results.py",
     "mathcase/connect/projection.py",
