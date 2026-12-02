@@ -84,8 +84,10 @@ The six-tool source surface also includes `mathcase_start_pipeline`,
 not call a model. They return a deterministic arithmetic candidate or a
 `NEEDS_FORMALIZATION_REVIEW` teaching stage, then let a user attach a result,
 report a debugging issue, request an explanation, or revise the claim. The
-MCP HTTP source and local bundle are updated to version 1.1.0; the already
-published Registry version remains 1.0.1 until the owner attaches and publishes
-the new release assets.
+MCP HTTP source and local bundle are updated to version 1.1.0; the
+[public release assets](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0)
+are available now. The official Registry listing remains 1.0.1 until its
+publisher metadata is updated, and no hosted HTTPS endpoint is advertised
+until it is reachable.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
