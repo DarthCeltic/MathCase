@@ -1,4 +1,4 @@
-"""Check the eleven-tool MathCase deployment. Requires only Python 3.11+."""
+"""Check the twelve-tool MathCase deployment. Requires only Python 3.11+."""
 
 import argparse
 import base64
@@ -24,6 +24,7 @@ TOOLS = {
     "check_midpoint",
     "check_arithmetic",
     "verify_arithmetic_receipt",
+    "verify_case",
 }
 
 
@@ -273,6 +274,39 @@ def verify(target, receipt, allow_loopback):
         "ARITHMETIC_RECEIPT_MISMATCH",
     )
     receipt["arithmetic_receipt"] = saved
+
+    # Fixed expectations match the public exact-case-v1 fixtures, so the
+    # deployment cannot supply both sides of its own comparison.
+    receipt["case_replays"] = []
+    for case_id, inputs, verdict, native_hash, checker_hash in (
+        (
+            "egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]},
+            "IDENTITY_VERIFIED", "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+            "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6",
+        ),
+        (
+            "right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]},
+            "NOT_RIGHT_ANGLE", "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
+            "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c",
+        ),
+    ):
+        expected = {"verdict": verdict, "receipt_sha256": native_hash, "checker_sha256": checker_hash}
+        packet = {"schema": "mathcase-exact-case-v1", "case_id": case_id, "input": inputs, "expected": expected}
+        canonical = json.dumps(packet, separators=(",", ":"), sort_keys=True).encode()
+        case_hash = hashlib.sha256(canonical).hexdigest()
+        data = tool("verify_case", packet=packet)["data"]
+        expect("case replay", (data["status"], data["case_id"], data["verdict"]), ("REPLAY_MATCH", case_id, verdict))
+        expect("case fingerprint", data["case_sha256"], case_hash)
+        expect("checker fingerprint", data["checker"]["sha256"], checker_hash)
+        expect("native receipt", data["receipt"]["receipt_sha256"], native_hash)
+        damaged = {**packet, "expected": {**expected, "receipt_sha256": "0" * 64}}
+        rejection = tool("verify_case", packet=damaged)
+        expect("altered case refusal", rejection.get("code"), "CASE_REPLAY_MISMATCH")
+        receipt["case_replays"].append({
+            "case_id": case_id, "verdict": verdict, "case_sha256": case_hash,
+            "receipt_sha256": native_hash, "altered_receipt_code": rejection["code"],
+        })
+
     expect("called tools", sorted(called), sorted(TOOLS))
 
     status, _, _ = request(url, "GET", "/diagnostics")
@@ -287,7 +321,7 @@ def verify(target, receipt, allow_loopback):
             pages[link.path] = status
     receipt["board_pages_http"] = pages
     receipt["status"] = (
-        "PASS_LOOPBACK_ELEVEN" if loopback else "PASS_PUBLIC_HTTPS_ELEVEN"
+        "PASS_LOOPBACK_TWELVE" if loopback else "PASS_PUBLIC_HTTPS_TWELVE"
     )
 
 

@@ -10,6 +10,7 @@
 !deploy/mcp-http/start-render.sh
 !mathcase/
 !mathcase/__init__.py
+!mathcase/case.py
 !mathcase/connect/
 !mathcase/connect/__init__.py
 !mathcase/connect/fractions.py

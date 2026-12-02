@@ -67,8 +67,8 @@ def overview() -> dict[str, Any]:
             ],
         },
         "read_models": ["overview", "system_map", "r0b_receipt"],
-        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "exact-rational-arithmetic", "plain-text-pipeline"],
-        "hosted_tool_families": ["egyptian-fractions", "plain-text-pipeline"],
+        "local_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "plain-text-pipeline", "rational-arithmetic", "exact-case-replay"],
+        "hosted_tool_families": ["egyptian-fractions", "right-triangle-midpoint", "plain-text-pipeline", "rational-arithmetic", "exact-case-replay"],
         "connector_mode": "bounded_local_actions_and_read_models",
         "actions_available": True,
         "action_limits": {

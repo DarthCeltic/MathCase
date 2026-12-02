@@ -52,7 +52,7 @@ def _serialize_pipeline(tool):
 
 
 def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
-    """Build one HTTP application with the six core tools or all eleven bundle tools."""
+    """Build one HTTP application with the six core tools or the extended bundle tools."""
     if toolset not in {"core", "extended"}:
         raise ValueError("MATHCASE_MCP_TOOLSET must be core or extended.")
     if public_host and not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?", public_host):

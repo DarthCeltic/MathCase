@@ -42,6 +42,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     lowered = claim.casefold()
     if formalization.get("kind") == "arithmetic":
         category, subcategory = "arithmetic", "closed exact arithmetic"
+    elif re.search(r"\b(?:integral|module) lattices?\b|\blattice[- ]based\b", lowered):
+        category, subcategory = "lattice mathematics", "lattice family, parameters, and hypotheses"
+    elif "riemann zeta" in lowered or "riemann hypothesis" in lowered:
+        category, subcategory = "number theory", "analytic functions and their zeros"
     elif any(word in lowered for word in ("prime", "divides", "divisor", "integer", "number")):
         category, subcategory = "number theory", "definitions and divisibility"
     elif any(word in lowered for word in ("triangle", "angle", "circle", "distance", "geometry")):
@@ -229,10 +233,14 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def _board_url(state: dict[str, Any]) -> str:
+    # The browser restores these six fields. The complete teaching plan and
+    # session history stay in the MCP response, outside the share URL.
+    formalization = state["formalization"]
+    board_fields = ("formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions")
     compact = {
         "pipeline_id": state["pipeline_id"],
         "claim": state["claim"],
-        "formalization": state["formalization"],
+        "formalization": {key: formalization[key] for key in board_fields if key in formalization},
     }
     token = base64.urlsafe_b64encode(_canonical(compact)).rstrip(b"=").decode("ascii")
     if len(token) > 7_000:
@@ -259,6 +267,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             "note": "This public pipeline is local and model-neutral. A connected AI may propose text, but MathCase does not call a provider or spend credits here.",
         },
         "board_url": _board_url(state),
+        "sharing": "Return board_url verbatim. The board restores the claim and formalization. Save pipeline.receipt and events for the session record.",
         "source": SOURCE_URL,
     }
 

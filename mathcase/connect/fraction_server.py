@@ -2,16 +2,17 @@
 
 import functools
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import SkipValidation, WithJsonSchema
 
+from mathcase import case
 from mathcase.connect import fractions, midpoint, pipeline, receipt_tools, projection as P
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
-    ArithmeticCheck, Evidence, FractionCheck, Matches, MidpointCheck, PipelineState, ReceiptReplay, Result,
+    ArithmeticCheck, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
 
 
@@ -140,6 +141,30 @@ def mathcase_verify_arithmetic_receipt(receipt: dict[str, Any]) -> Result[Receip
     return receipt_tools.verify_arithmetic_receipt(receipt)
 
 
+CasePacketArgument = Annotated[str, SkipValidation(), WithJsonSchema({"type": "object"})]
+
+
+class CaseReplay(Payload):
+    status: Literal["REPLAY_MATCH"]
+    case_id: str
+    case_sha256: str
+    verdict: str
+    scope: str
+    checker: dict[str, str]
+    receipt: dict[str, Any]
+    board_url: str
+
+
+@_guard
+def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
+    """Replay a mathcase-exact-case-v1 JSON object for fractions or coordinate midpoints.
+
+    Pass the complete object, including its expected verdict and receipt/checker
+    digests. Returns REPLAY_MATCH and the original board link on exact agreement.
+    """
+    return case.verify_case(packet)
+
+
 def create_server(*, include_local: bool = False, name: str = "mathcase-fractions", version: str = VERSION) -> MCPServer:
     """Serve the legacy HTTP surface or the expanded local checks."""
     server = MCPServer(
@@ -155,7 +180,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,
-            mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt,
+            mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case,
         ])
     for tool in read_only:
         server.tool(annotations=READ_ONLY)(tool)
