@@ -10,8 +10,8 @@
 
 ## Connect MathCase tools
 
-- [MathCase Fractions MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.0.1)
-- [Local MCP bundle and checksums](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.0.1)
+- [MathCase Fractions + Pipeline MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0)
+- [Active local MCP bundle and checksums](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0)
 - [Connect a client or self-host the fraction service](https://github.com/DarthCeltic/MathCase/blob/main/docs/mathcase-mcp-fractions.md)
 
 ## Research
