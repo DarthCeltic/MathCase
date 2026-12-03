@@ -10,7 +10,7 @@ This index is derived from the 81 tracked `reproduction/` package directories. `
 
 ## Audit totals
 
-- Exact tracked-file duplicate groups: **73** (725 files, 652 extras). Historical evidence is retained.
+- Exact tracked-file duplicate groups: **74** (727 files, 653 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
 - Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.

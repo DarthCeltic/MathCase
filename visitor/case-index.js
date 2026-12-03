@@ -1138,7 +1138,7 @@ window.MathCaseRegistryIndex = {
           "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited.",
           "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
           "repository": "DarthCeltic/MathCase",
-          "revision": "839fdde23132312bf064f407a1caea774bf77b74"
+          "revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5"
         },
         "toolchain": {
           "dependencies": [],
@@ -2923,7 +2923,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "b23edf8bb39564722f64b5c073358557c116e8ab77ccdd533071febf59da96c6",
+  "registry_sha256": "fc55495d201fe60a59d72d461e3c45ce4eb2802869847aef864818ff7e2e4aff",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
