@@ -1092,6 +1092,21 @@ priority claim follows. The package index now discovers **21** current
 manifests; the remaining **60** registry rows stay in their existing evidence
 classes until migrated honestly.
 
+## Milestone 66 — integer CW surface-homology package contract
+
+The integer cellular companion to the finite F2 surface case now has a
+portable `mathcase-package-v1` contract. It binds four explicit one-vertex,
+one-face models (sphere, real projective plane, torus, and Klein bottle), the
+models file, primary and independent arithmetic checkers, focused tests, and
+the saved receipts. Normal and optimized primary/independent runs pass all
+model checks and wrong-model or invalid-symbol controls; package integrity and
+a copied-package mutation control also pass. The evidence class is
+`historical_saved_receipt`: checker output should be directed to a scratch
+receipt path so archived evidence is not overwritten. This is exact arithmetic
+for four listed CW models, not a general topology prover or a new theorem. The
+package index now discovers **23** current manifests; the remaining **58**
+registry rows stay in their existing evidence classes until migrated honestly.
+
 ## Milestone 65 — finite F2 surface-homology package contract
 
 The existing three-surface F2 homology computation now has a portable
