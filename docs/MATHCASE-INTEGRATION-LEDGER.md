@@ -803,3 +803,16 @@ note is `c093312`). `go test ./...`, `go vet ./...`, registry/index checks, and
 whitespace checks are green. The package migration is intentionally incomplete:
 the remaining registry/bridge records stay in their existing evidence classes
 until each current path, receipt, and checker is rebound deliberately.
+
+## Milestone 45 — generated registry synchronized with current package manifests
+
+Adding a `mathcase-package-v1` file changes the generated registry's package
+input inventory. The committed `reproduction/CASE_REGISTRY.json` was therefore
+regenerated from the current bytes; it now binds the three manifests above as
+inputs without changing any historical receipt or checker output. The
+registry still reports **81 packages**, **25 runnable**, **56 documented**, and
+**0 true orphans**. The separate package index remains intentionally narrow:
+exactly **3** current package manifests, each `PASS_INTEGRITY` with checker
+execution explicit opt-in. `python scripts/build_case_registry.py --check`,
+`go run ./cmd/mathcase package-index --root .`, `go test ./...`, `go vet ./...`,
+and `git diff --check` all pass on this local branch.

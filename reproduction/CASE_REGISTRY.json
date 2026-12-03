@@ -1144,6 +1144,7 @@
         "inputs": [
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/ATTEMPT-BINDING.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/attempt-v1-failed/failure-summary.json",
+          "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/mathcase-package.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/public-case-route-replay.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/repair-2026-11-28.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/statement.txt"
@@ -4056,6 +4057,7 @@
         "evidence": [],
         "inputs": [
           "reproduction/matrix-exponent-2x2-v1/attempt-02-summary.json",
+          "reproduction/matrix-exponent-2x2-v1/mathcase-package.json",
           "reproduction/matrix-exponent-2x2-v1/source-audit.json",
           "reproduction/matrix-exponent-2x2-v1/worked-example.json"
         ],
@@ -4309,7 +4311,8 @@
         ],
         "evidence": [],
         "inputs": [
-          "reproduction/ramsey-r66-paley101-v1/graph-certificate.json"
+          "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
+          "reproduction/ramsey-r66-paley101-v1/mathcase-package.json"
         ],
         "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
         "receipt_format": {
