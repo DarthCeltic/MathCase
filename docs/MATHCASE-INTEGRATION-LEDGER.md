@@ -829,3 +829,14 @@ The package remains a saved Lean-kernel/evidence record: the checker does not
 pretend to be an independent stranger build, and the two historical timeout
 records remain visible. The package index now discovers **4** current
 manifests; the remaining registry/bridge rows are still not promoted.
+
+## Milestone 47 — parity-envelope package contract
+
+The saved parity-envelope release now has a package-v1 contract. Its checker
+revalidates the nested release hashes, pinned 23/14 target, Lean output and
+axiom record, preserved exploratory receipts, and the original setup failure;
+it does not silently turn the three exploratory companions into reviewed
+theorems. Hash-only verification returns `PASS_INTEGRITY`; the nested release
+checker returns `PASS`; changing `STATEMENTS.md` in a copied package is
+rejected by the manifest. The package index now discovers **5** current
+manifests, with the same explicit checker opt-in boundary.
