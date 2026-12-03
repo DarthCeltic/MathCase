@@ -43,7 +43,7 @@ checker. The current integration checkpoint is deliberately explicit:
 | --- | --- | --- |
 | 1. Pin the question | Original wording, category, assumptions/domain, exact target, clarification status, claim tree and portable checkpoint are preserved. | A durable clarification queue and registry-backed assumptions editor for non-arithmetic questions. |
 | 2. Propose | The pipeline, MCP, CLI and board expose the same bounded interpretation and case-selection path; after clarification the pipeline and provider-free board can propose up to five status-aware catalog matches without executing one. An unambiguous single suggestion can now be accepted through `accept_case`; multiple matches still require an explicit reviewed ID. Connector examples cover arithmetic, probability, calculus and units-aware orbital modeling. | Richer semantic matching and an explicit no-match explanation remain open; acceptance never executes a checker or turns an archive into a live route. |
-| 3. Check | Lean, exact Python/C++, Z3, graph, Ising, Collatz, Dahan and Ramsey checks exist; 29 package adapters carry selected results through one replay envelope. The pinned prime/√2 parent and child now compile and pass their exact-target audit from an existing Mathlib 4.33.1 cache, with the removed-primality control rejected. | One retained runnable package (prime/√2) still lacks a shared live adapter because hosted execution cannot assume its Mathlib cache; 38 package-replay entries remain package-local. |
+| 3. Check | Lean, exact Python/C++, Z3, graph, Ising, Collatz, Dahan and Ramsey checks exist; 29 package adapters carry selected results through one replay envelope. The pinned prime/√2 parent and child now have a strict generic package-native receipt replay that binds source bytes, revisions, compiled hashes, axioms and the removed-primality control without changing historical receipt bytes. | One retained runnable package (prime/√2) still lacks a shared live adapter: the new route verifies saved native receipts only, while fresh Lean/Mathlib compilation remains package-local. 38 package-replay entries remain package-local. |
 | 4. Record | Receipts, manifests, source pins, failures, timeouts, claim trees, exported checkpoints and changed-input controls are present. | A hosted durable cross-device case store and a real second-device walkthrough. |
 | 5. Explain and reuse | Saved cases, activities, Explore, evidence cards, teaching copy, board import and checked-step reuse work for the flagship surfaces. | A short explanation card, changed-input action and exact replay link for every retained package. |
 
@@ -54,7 +54,8 @@ checker. The current integration checkpoint is deliberately explicit:
   package-local dispositions.
 - **29** shared replay adapters exist: **24 runnable/live** and **5
   documented/package-replay**. The registry still has **1 runnable package
-  outside that bridge**, **38 package-replay packages outside it**, and **11
+  outside that live/shared bridge (prime/√2 now has a package-native saved-receipt
+  verifier)**, **38 package-replay packages outside it**, and **11
   explain-only entries**.
 - The registry has **47 cataloged**, **50 indexed**, and **25 runner-wired**
   entries. Every package has a README or equivalent except one
@@ -111,7 +112,7 @@ receipt; reopening the link never runs a checker.
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `616eb364` (not released; runtime parent `e05b383f`) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries and twenty-nine replay adapters (24 live, 5 package-replay) |
+| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `3e3459e3` (not released; runtime parent `e05b383f`) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, twenty-nine replay adapters (24 live, 5 package-replay), and a strict saved-receipt verifier for prime/√2 |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 54 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
