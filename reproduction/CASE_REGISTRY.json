@@ -3476,7 +3476,8 @@
         "evidence": [],
         "inputs": [
           "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
-          "reproduction/ising-width6-joint-density-v1/independent-check.json"
+          "reproduction/ising-width6-joint-density-v1/independent-check.json",
+          "reproduction/ising-width6-joint-density-v1/mathcase-package.json"
         ],
         "readme": "reproduction/ising-width6-joint-density-v1/README.md",
         "receipt_format": {

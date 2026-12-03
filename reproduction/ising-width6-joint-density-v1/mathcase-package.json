@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width6-joint-density-v1",
+  "version": "v1",
+  "statement": "On the periodic 6x3 square-lattice torus, direct enumeration of all 262144 labeled spin assignments agrees with an independent 64-state transfer and a Gray-code walk for the joint histogram; the fixed-up-spin even-bond screen is recorded separately.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "b4c6209c4890bcaee06f8f90575929797f7b143378b3a35c325807715db01421"},
+    {"path": "check_width6.py", "sha256": "95eca344a1fd93de3a87b99319a11bd1a27f2c5ea579848f923fd70da404e1b7"},
+    {"path": "independent_gray_crosscheck.py", "sha256": "006d859f38266cd6f766406345546475951d6f2fab5ba2a47f28ce48fbc46a01"},
+    {"path": "SHA256SUMS", "sha256": "dffbf859ff2410cc98eb6dcfb52c45a5a3af919da23bb104c83c00c2b43403e7"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "check_width6.py", "--max-seconds", "120", "--output", "verification/mathcase-package-run/receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "3833917f66cedc96dae35d66802a2351637ee21cc4e07331e1403a0049a9bcb6"},
+    {"path": "independent-check.json", "sha256": "11141bfe5e14c4a8142ecc21be861f574f94210e2e25a7742333727d985e7f54"},
+    {"path": "independent-check-r2.json", "sha256": "d16d5f501a837f3573909f3ab42efded03b46c04786e2ec8b6b5ba13c1277989"}
+  ]
+}

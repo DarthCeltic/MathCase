@@ -864,6 +864,21 @@ verification returns `PASS_INTEGRITY`; the recorded-replay checker returns
 The result remains the known finite lower bound, not an exact Ramsey number or
 a new theorem. The package index now discovers **7** current manifests.
 The generated registry remains at **81** package directories (**25 runnable**,
-**56 documented**, **0 true orphans**); **74** are still outside the portable
+**56 documented**, **0 true orphans**); **73** are still outside the portable
 package-v1 index and retain their existing CASE_REGISTRY/bridge or archive
 status.
+
+## Milestone 50 — periodic 6x3 Ising package contract
+
+The existing periodic 6x3 Ising finite computation now has a portable
+`mathcase-package-v1` contract. It binds the README, primary exact checker,
+independent Gray-code checker, original SHA256SUMS and the preserved primary
+and independent receipts. Hash-only verification returns `PASS_INTEGRITY`;
+the opt-in primary checker returns `PASS` in about two seconds and writes its
+fresh receipt outside the bound evidence set. The saved independent replay
+records the all-262144-assignment cross-check and rejects a deliberately
+incremented histogram. Changing the README in a copied package exits nonzero
+on the manifest mismatch. This is one finite 6x3 torus and a separate
+fixed-up-spin screen, not a general Ising theorem or thermodynamic claim.
+The package index now discovers **8** current manifests; the remaining **73**
+registry rows stay in their existing evidence classes until migrated.
