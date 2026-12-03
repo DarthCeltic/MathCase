@@ -274,6 +274,20 @@ class RegisteredReplayTests(unittest.TestCase):
             catalog.check_case(package_id, {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
+    def test_coordinate_midpoint_package_replay_is_not_advertised_live(self):
+        package_id = "coordinate-right-triangle-midpoint-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(row["package_replay_only"])
+        self.assertFalse(registered_replay.is_live(package_id))
+        self.assertEqual(
+            next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+            "package-replay",
+        )
+        with self.assertRaises(ConnectRefusal) as error:
+            catalog.check_case(package_id, {"action": "run"})
+        self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

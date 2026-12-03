@@ -886,6 +886,46 @@ window.MathCaseRegistryIndex = {
       "title": "Why is a right triangle's hypotenuse midpoint equally far from its corners?"
     },
     {
+      "bridge": {
+        "claim_boundary": "Package-file and saved Lean replay identity for the normalized coordinate midpoint theorem; no fresh Lean compilation or general Euclidean formalization in this bridge.",
+        "command": [
+          "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the pinned source, manifest and saved replay evidence.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-replay",
+          "native_receipts": [
+            "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
+            "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json"
+          ],
+          "schema": "mathcase-coordinate-midpoint-package-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded replay; no fresh compile in this bridge)"
+          ],
+          "runtime": "Recorded Lean 4.33.1; Python 3.10+ package verifier"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -895,18 +935,22 @@ window.MathCaseRegistryIndex = {
       ],
       "evidence_files": [],
       "id": "coordinate-right-triangle-midpoint-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/coordinate-right-triangle-midpoint-v1",
       "purpose": "For a right triangle with corners A = (0,0), B = (a,0), and C = (0,b), where a and b are positive, the midpoint of the longest side BC is equally far from A, B, and C. Take A = (0,0), B = (6,0), and C = (0,8). The midpoint of BC is M = (3,4). So all three distances are 5. The...",
       "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "package-replay",
+        "native_receipts": [
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-coordinate-midpoint-package-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-v1",
       "status": "runnable",
       "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"

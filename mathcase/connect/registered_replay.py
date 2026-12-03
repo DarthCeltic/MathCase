@@ -34,12 +34,6 @@ _PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
 # checker.  A command with a required output file receives a fresh path at run
 # time and the path is never placed in the portable packet.
 FLAGSHIPS: dict[str, dict[str, Any]] = {
-    "coordinate-right-triangle-midpoint-v1": {
-        "title": "Pinned coordinate midpoint package identity",
-        "category": "geometry",
-        "command": ["reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"],
-        "claim_boundary": "Package-file and saved Lean replay identity; no fresh Lean compilation in this bridge.",
-    },
     "ising-fixed-density-log-concavity-v1": {
         "title": "Finite fixed-density Ising count replay",
         "category": "research-physics",
@@ -374,6 +368,7 @@ def is_live(package_id: str) -> bool:
         row is not None
         and entry is not None
         and entry.get("status") == "runnable"
+        and not row.get("package_replay_only")
         and not row.get("saved_native_receipt")
     )
 
