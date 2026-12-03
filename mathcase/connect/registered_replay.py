@@ -221,16 +221,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "command": ["reproduction/hadamard-2396-legendre-gate-v1/verify.py"],
         "claim_boundary": "Finite arithmetic obstruction under the cited Legendre-pair hypotheses.",
     },
-    "ising-first-cycle-cubic-archive-v1": {
-        "title": "Cubic short-cycle induced-edge replay",
-        "category": "discrete-research",
-        "command": [
-            "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
-            "--expect",
-            "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
-        ],
-        "claim_boundary": "Pinned finite cubic archive and four-vertex slice; no unrestricted graph theorem.",
-    },
     "anthropic-nc-eval-one-line-v1": {
         "title": "External Lean theorem record",
         "category": "formal-research",

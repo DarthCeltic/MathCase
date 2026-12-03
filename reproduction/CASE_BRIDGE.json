@@ -155,6 +155,46 @@
         "dependencies": []
       },
       "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification."
+    },
+    {
+      "package_id": "ising-first-cycle-cubic-archive-v1",
+      "title": "Cubic short-cycle induced-edge replay",
+      "category": "discrete-research",
+      "command": [
+        "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
+        "--expect",
+        "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the package checker replays pinned cubic graph controls and compares its saved receipt. Full archive retrieval remains package-local and network-bound."
+      },
+      "receipt_format": {
+        "schema": "mathcase-first-girth-cut-counts-v1",
+        "native_receipt": "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-first-cycle-cubic-archive-v1/verify.py --expect reproduction/ising-first-cycle-cubic-archive-v1/receipt.json"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea4",
+        "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; package README governs external archive provenance"
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "Pinned finite cubic archive and four-vertex/selected-slice checks under the stated graph assumptions; no unrestricted graph theorem, all-order claim, or new priority claim."
     }
   ]
 }

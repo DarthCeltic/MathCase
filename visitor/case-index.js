@@ -1039,6 +1039,43 @@ window.MathCaseRegistryIndex = {
       "title": "Finite D28 sign transition on 4-by-C triangular tori"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned finite cubic archive and four-vertex/selected-slice checks under the stated graph assumptions; no unrestricted graph theorem, all-order claim, or new priority claim.",
+        "command": [
+          "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
+          "--expect",
+          "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "proof-candidate",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package checker replays pinned cubic graph controls and compares its saved receipt. Full archive retrieval remains package-local and network-bound.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
+          "schema": "mathcase-first-girth-cut-counts-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-first-cycle-cubic-archive-v1/verify.py --expect reproduction/ising-first-cycle-cubic-archive-v1/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; package README governs external archive provenance",
+          "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea4"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -1054,14 +1091,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "Ryan (DarthCeltic) \u00b7 MathCase \u00b7 Research note prepared with AI assistance Two cubic graphs from Klas Markstr\u00f6m\u2019s archive have the same order, degree, and girth. Their three-vertex counts give opposite answers to one log-concavity test. Each count records how many three-vertex...",
       "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json",
-          ".md"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
+        "schema": "mathcase-first-girth-cut-counts-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-first-cycle-cubic-archive-v1/verify.py --expect reproduction/ising-first-cycle-cubic-archive-v1/receipt.json"
+        ]
       },
-      "replay_command": "python -I -B reproduction/ising-first-cycle-cubic-archive-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/ising-first-cycle-cubic-archive-v1/verify.py --expect reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-first-cycle-cubic-archive-v1",
       "status": "documented",
       "title": "The first cycles and induced-edge counts in regular graphs"

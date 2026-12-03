@@ -66,6 +66,17 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(row["stdout_normalization"], ["checked_utc"])
         self.assertIn("no proof compilation", row["claim_boundary"])
 
+    def test_ising_first_cycle_route_is_record_driven(self):
+        package_id = "ising-first-cycle-cubic-archive-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-first-girth-cut-counts-v1")
+        self.assertEqual(row["source"]["revision"], "5579b4738e39c7d9d6334a0f153bc6340434cea4")
+        self.assertIn("four-vertex", row["claim_boundary"])
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {
