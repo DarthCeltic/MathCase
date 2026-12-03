@@ -1076,3 +1076,18 @@ run. The retained finite values are `D28=-56,961,425,664` and
 claim follows. The package index now discovers **20** current manifests; the
 remaining **61** registry rows stay in their existing evidence classes until
 migrated honestly.
+
+## Milestone 64 — CAP=30 D28 proof-candidate package contract
+
+The existing CAP=30 proof-candidate audit now has a portable
+`mathcase-package-v1` contract. Its saved exact receipt covers the C=8/C=10
+boundary classes, compressed gap enumeration at cuts 26/28/30, composition
+validity, and formula expansion through even C=100; the verifier accepts the
+authentic receipt and rejects the damaged one in normal and optimized mode.
+The audit itself also passes in both modes. The package remains
+`historical_saved_receipt`: it records a finite proof candidate whose opposite
+and equal-gap arguments, labeled run count, and specialist review are still
+open. No accepted theorem, all-height result, thermodynamic claim, novelty, or
+priority claim follows. The package index now discovers **21** current
+manifests; the remaining **60** registry rows stay in their existing evidence
+classes until migrated honestly.

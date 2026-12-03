@@ -3086,7 +3086,9 @@
           "reproduction/ising-triangular-d28-cap30-v1/audit_cap30_complete.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/ising-triangular-d28-cap30-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/ising-triangular-d28-cap30-v1/README.md",
         "receipt_format": {
           "extensions": [

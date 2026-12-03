@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-triangular-d28-cap30-v1",
+  "version": "v1",
+  "statement": "The CAP=30 proof-candidate audit checks the finite C=8/C=10 boundary classes, compressed gap enumeration at cuts 26,28,30, composition validity, and formula expansion through even C=100 for the half-filled 4xC triangular torus. It is bounded evidence for this candidate, not an accepted theorem or priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "e4e82e8bf0e3714001bb64ddf99b02e3d22a670ecc5279ef53d4f4246721378c"},
+    {"path": "PROOF-CANDIDATE.md", "sha256": "7d46e2ad481832eab1fcc9c06619b48b6c1402e9b7ee2dd85b8842397bc89055"},
+    {"path": "audit_cap30_complete.py", "sha256": "fc4b48782c2e24f1920b0711fad3b540f07bcd83793f9ea96b6844d6cf0baae0"},
+    {"path": "verify_cap30.py", "sha256": "6311eff7bd7758918efaaa3357d6bca6f065ca86829ab2d9abf3e4ed67662fd8"},
+    {"path": "SHA256SUMS", "sha256": "17ecfb1ea10ffe41e687d540bb4b8b8d6b7c13d4bcb2c50578f83c9b8146b1b8"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_cap30.py", "--verify", "receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "0ab0882a53c2bac8fbd32bb39bac8f4a5a341a129c2ab6e6de0b00f4109dc2c8"},
+    {"path": "damaged-receipt.json", "sha256": "fbbd0f85a107e671dd69be375c0273d803b29da075f553c663e9e6fdb2f32d3c"}
+  ]
+}
