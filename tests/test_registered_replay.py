@@ -32,6 +32,18 @@ class RegisteredReplayTests(unittest.TestCase):
             catalog.check_case(package_id, {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
+    def test_documented_flagships_stay_package_replay(self):
+        documented = [
+            row["package_id"]
+            for row in registered_replay.summary()
+            if row["status"] != "runnable"
+        ]
+        self.assertGreaterEqual(len(documented), 1)
+        for package_id in documented:
+            row = next(item for item in registered_replay.summary() if item["package_id"] == package_id)
+            self.assertEqual(row["availability"], "package-replay")
+            self.assertFalse(registered_replay.is_live(package_id))
+
     def test_second_wave_commands_bind_inputs_and_claim_limits(self):
         for package_id in (
             "ramsey-r66-paley101-v1",

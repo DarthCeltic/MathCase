@@ -409,7 +409,13 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
 def is_live(package_id: str) -> bool:
     """Return whether the bridge may present this package as a live checker."""
     row = FLAGSHIPS.get(package_id)
-    return bool(row is not None and not row.get("saved_native_receipt"))
+    entry = registry.get(package_id)
+    return bool(
+        row is not None
+        and entry is not None
+        and entry.get("status") == "runnable"
+        and not row.get("saved_native_receipt")
+    )
 
 
 def _canonical(value: object) -> bytes:
