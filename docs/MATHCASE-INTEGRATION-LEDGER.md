@@ -48,7 +48,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `3542731b` (with the preceding
+The current local integration spine is `e05b383f` (with the preceding
 registry, bridge, CLI/MCP parity, clarification, and evidence-boundary
 commits in its history). Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
