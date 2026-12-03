@@ -1011,7 +1011,9 @@
           "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/sample_crosscheck.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/README.md",
         "receipt_format": {
           "extensions": [

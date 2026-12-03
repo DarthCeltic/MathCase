@@ -1197,3 +1197,18 @@ checker intentionally performs source identity checks rather than a theorem
 verification. The package index now discovers **29** current manifests; the
 remaining **52** registry rows stay in their existing evidence classes until
 their inputs and checker boundaries are migrated honestly.
+
+## Milestone 72 — finite 14-of-23 residue arithmetic package
+
+The existing 14-of-23 Collatz residue control now has a portable
+`mathcase-package-v1` contract. Its saved receipt binds the exact vector scan
+over every residue modulo `2^23` and three progression representatives, with
+the binomial qualifying count, shifted parity invariance, and ordinary-endpoint
+control. The dependency-free verifier passes in normal and optimized mode;
+the damaged receipt is rejected in both modes, and the scalar sample
+cross-check covers 8,423 residues and 25,269 representatives. The package is
+`historical_saved_receipt`: this remains finite arithmetic evidence, not a Lean
+proof, a progression theorem, or a global Collatz claim. The package index now
+discovers **30** current manifests; the remaining **51** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.

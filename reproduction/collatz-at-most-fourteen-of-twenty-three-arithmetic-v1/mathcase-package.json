@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+  "version": "v1",
+  "statement": "For every residue modulo 2^23, three selected progression representatives pass the finite 14-of-23 parity-filter arithmetic and endpoint control. This is exact finite residue evidence only: it is not a Lean proof, a convergence proof, or a claim about every member of a progression.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "b332a97090a3debfcd3f023f689e0d5ab2c1226e2d7d90f91a27935ae3bd8fca"},
+    {"path": "check_all_residues.py", "sha256": "cc79a10915dfb88d89477d01799085bfec915f6b461b18c6f64fe6c9ff98748d"},
+    {"path": "verify_receipt.py", "sha256": "1868ca9e30aeaf9b994c9a999074c7a8e9472a4b29cecfb98100c0e60c9e278f"},
+    {"path": "sample_crosscheck.py", "sha256": "c1791accc6afded4516386b03ad74bbaed4eb0bd4b2dd7c4db7f685d3380bc63"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_receipt.py", "receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "fea0d1bcba05420fe94f072d55df03a1e4cb269d53a72077813332e8159506ed"},
+    {"path": "damaged-receipt.json", "sha256": "8ba341ae985d499703dba02accaec362127b6bdeaa78921fc02935fe142a8ad6"},
+    {"path": "sample-receipt.json", "sha256": "2267016a4851359bd33cd8a7068ec5982723631a03f8be0f5882b8820e654a23"}
+  ]
+}
