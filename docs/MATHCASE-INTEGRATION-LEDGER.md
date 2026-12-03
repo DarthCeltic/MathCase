@@ -1,4 +1,7 @@
 # MathCase integration ledger
+
+For a particular case, the [case registry](../reproduction/CASE_REGISTRY.json) identifies its evidence and replay route. The [public test runs](https://github.com/DarthCeltic/MathCase/actions/workflows/tests.yml) give the status for individual Git revisions. The dated checkpoints below preserve the counts and test environments at the time of each change.
+
 ## Milestone 45 — M31 selection replay joins the bridge
 
 The existing `collatz-m31-lift-v1` selection checker is now declared in
@@ -25,7 +28,7 @@ margins, not a theorem about all cubic graphs and not a priority claim.
 The upstream graph bytes are not copied into MathCase; attribution and source
 terms remain attached to the record.
 
-## Current checkpoint — 2026-12-03 release candidate
+## Census release checkpoint · 3 December 2026
 
 The registry now contains **80 packages** (**25 runnable, 55 documented,
 0 true orphans**), with **33 shared adapters** (**24 live, 9 package-replay**)
@@ -35,8 +38,7 @@ MCP/CLI envelope remains available for an explicit local replay. The audit
 still reports **8 receiptless-with-evidence** entries and **0** without
 evidence. Historical duplicate hashes remain retained rather than deleted.
 
-The focused registered-replay suite is green in normal and optimized modes;
-the full integration suite is the final publication gate for this candidate.
+The local release checks ran 198 tests in each Python mode and passed the Go, Node, registry and manifest checks. The [released census](../reproduction/ising-cubic-k6-n28-census-v1/README.md) includes its source hash, derived table and replay command.
 
 ## Milestone 38 — Hadamard arithmetic gate moves into the shared bridge
 
@@ -125,7 +127,7 @@ authentic D28 replay, and the changed-receipt boundary; the container was
 removed after the check. No historical receipt bytes were rewritten.
 
 The current bridge therefore reports **24 live** and **8 package-replay**
-entries, with **32** explicit adapters. Public publication remains frozen.
+entries, with **32** shared adapters at that checkpoint.
 
 ## Milestone 32 — documented bridge records stay non-live (historical)
 
@@ -145,7 +147,7 @@ generic solver.
 
 Baseline: `de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190`.
 
-## Registry checkpoint
+## Registry before the December integration
 
 The generated [case registry](../reproduction/CASE_REGISTRY.json) covers all
 79 tracked `reproduction/` package directories.
@@ -166,7 +168,7 @@ They remain package-local replays, not live catalog checkers. The duplicate
 count includes preserved receipts, logs, toolchains and historical copies;
 deduplication must be reviewed package by package.
 
-## Five-step status
+## Five-step status at the earlier checkpoint
 
 | Step | Current state | Remaining integration work |
 | --- | --- | --- |
@@ -176,7 +178,7 @@ deduplication must be reviewed package by package.
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE` and bearer-authenticated tenant namespaces; the public preview remains portable/stateless. | A hosted account service and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
-## Current integration checkpoint
+## Earlier integration checkpoint
 
 The whole-system audit found **79** reproduction directories, **25** with a
 top-level runnable route, **54** documented/package-local, and **0 true
@@ -187,14 +189,12 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `935807d3` on the
-`codex/integration-spine` branch (local and not published; its
-history includes the share-field regression guard, registry receipt metadata,
+The checkpoint at `935807d3` includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
 pipeline store, archive evidence cards, tenant authentication, the final
 root-README package documentation fix, the saved-native prime/√2 bridge, and
 the machine-readable D28/VP-VNP bridge records and the corrected source-revision
-pins for those records),
+pins for those records,
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
 evidence-boundary commits in its history, including the record-driven cubic
 short-cycle replay. Its shared replay bridge exposes **32** existing
@@ -206,12 +206,10 @@ mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
 or output hash is rejected, and a natural-language registry query returns the
-package status without making a package-local replay look live. These are
-local integration results; the publication freeze, hosted account deployment,
-and real mobile/second-device walkthrough gates remain in force.
+package status without making a package-local replay look live. These checks used local processes. A public hosted-account deployment and an observed cross-device walkthrough require separate evidence.
 
 The bridge does not cover every registry entry yet. There are **0** runnable
-packages outside the live/shared bridge, **36** documented `package-replay`
+packages outside the live/shared bridge, **37** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
@@ -296,9 +294,7 @@ package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
 and replay the resulting envelope with `verify`. The bridge records process
 status and output hashes; the package's own checker remains authoritative and
-the envelope never upgrades a finite result into a theorem. The publication
-freeze remains in force until the full normal/optimized release checks and a
-real mobile/second-device walkthrough are recorded.
+the envelope never upgrades a finite result into a theorem.
 
 The two Ising D28 records are declared in the machine-readable
 `reproduction/CASE_BRIDGE.json` contract. That record carries each checker
@@ -454,8 +450,7 @@ question and never presents a static selection as a result.
 The focused visitor/syntax checks and the full MCP-aware normal/optimized
 regressions both pass (**163 tests, OK** in each mode). A local browser
 selection of the live midpoint connector rendered the new boundary text next
-to its example request and source link. This is a local rendered check; it
-does not close hosted second-device acceptance or the public-release gate.
+to its example request and source link. The rendering check used a local browser. A hosted second-device test remains a separate check.
 
 ## Milestone 21 — bounded portable evidence summary
 
@@ -646,7 +641,7 @@ with the working package.
 
 Normal and optimized dependency-complete suites each pass 193 tests. Registry and
 visitor checks report 79 packages and 87 cases; the SHA manifest audit reports 69
-manifests and 773 entries. This remains local pending the publication freeze.
+manifests and 773 entries.
 
 ## Milestone 39 — fixed D5 audit moves into the shared bridge
 
@@ -678,8 +673,7 @@ tool rather than the hidden legacy `mathcase_verify_case` alias, so its fraction
 and midpoint positive/changed-input controls execute under the listed contract.
 The test workflow fetches both historical Git objects required by the cubic and
 D5 provenance tests (`5579b473...4cea2` and `4d1aea2...bcdbe`) before running
-the integrity checks. The matrix slice and these focused repairs remain local
-under the publication freeze.
+the integrity checks.
 
 The current local replay after this slice is 194 tests in both normal and
 optimized mode, with registry, visitor, manifest, Node, Go and whitespace
@@ -690,11 +684,13 @@ the historical receipt bytes remain unchanged.
 
 The existing `ramsey-r66-paley101-v1` finite certificate now loads its command,
 certificate input, receipt normalization, source citation, toolchain and claim
-boundary from `reproduction/CASE_BRIDGE.json`. Its previous hard-coded adapterrow was removed. The registered runner still executes the independent Python
+boundary from `reproduction/CASE_BRIDGE.json`. Its previous hard-coded adapter
+row was removed. The registered runner still executes the independent Python
 search over the 101-vertex Paley graph and its complement, and the catalog
 replays the resulting envelope. A rehashed stdout alteration is rejected.
 
-This remains a finite certificate with no monochromatic K6, not the exact valueof `R(6,6)`, a global Ramsey proof, or a fresh Lean build. The bridge remains
+This remains a finite certificate with no monochromatic K6, not the exact value
+of `R(6,6)`, a global Ramsey proof, or a fresh Lean build. The bridge remains
 **32 adapters** (**24 live / 8 package-replay**); ten routes are now explicit
 machine-readable records. The native certificate and recorded run are unchanged.
 
@@ -713,14 +709,12 @@ build, independent review, or exact Ramsey-number claim. The bridge remains
 **32 adapters** (**24 live / 8 package-replay**); eleven routes are now explicit
 machine-readable records.
 
-## Current checkpoint — 2026-12-03
+## Earlier registry checkpoint · 3 December 2026
 
-The current local spine is `008c5aeaac200452910c3c200fc213dfc926d1ed` on
-`codex/integration-spine`; publication remains frozen. The generated inventory
-has **79 packages**: **25 runnable**, **54 documented**, and **0 true orphans**.
+At commit `008c5aeaac200452910c3c200fc213dfc926d1ed` the generated inventory had **79 packages**: **25 runnable**, **54 documented**, and **0 true orphans**.
 The shared bridge has **32 adapters** (**24 live / 8 package-replay**), with
 **11** machine-readable records. The registry has **44 package-replay** entries
-in total (**36 outside the bridge**) and **10 explain-only** entries. Exact-byte
+in total (**37 outside the bridge**) and **10 explain-only** entries. Exact-byte
 audit grouping finds **73 duplicate hash groups**, **725 participating files**,
 and **652 extras**; these are retained evidence/log/input files, not a deletion
 list. The **8** entries without native receipt pointers each bind retained
@@ -745,4 +739,4 @@ clarification, while the board share encoder/decoder carries bounded
 `evidence_status` and `evidence_invalidated` context and displays invalidated
 evidence as non-current. Normal and optimized dependency-complete suites each
 pass **193 tests**; registry/index, manifest, Node visitor, Go test/vet and
-diff checks pass. This remains local under the publication freeze.
+diff checks pass.

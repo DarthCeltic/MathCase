@@ -1,6 +1,6 @@
 # MathCase public wiki
 
-_Last updated: 3 December 2026. Public status is anchored to the public baseline; the local integration spine is listed separately until its release gate is approved._
+_Updated 3 December 2026. The registry describes the source checkout. The [hosted connection guide](hosted-mcp.md) describes the deployed service._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -51,63 +51,20 @@ checker. The current integration checkpoint is deliberately explicit:
 | --- | --- | --- |
 | 1. Pin the question | Original wording, category, assumptions/domain, exact target, clarification status, claim tree and portable checkpoint are preserved. | A durable clarification queue and registry-backed assumptions editor for non-arithmetic questions. |
 | 2. Propose | The pipeline, MCP, CLI and board expose the same bounded interpretation and case-selection path; after clarification the pipeline and provider-free board can propose up to five status-aware catalog matches without executing one. An unambiguous single suggestion can now be accepted through `accept_case`; multiple matches still require an explicit reviewed ID. A `NO_MATCH` result now explains that the claim remains open and asks for a revised assumption, target, or checker. Connector examples cover arithmetic, probability, calculus and units-aware orbital modeling. | Richer semantic matching and domain-specific disambiguation remain open; acceptance never executes a checker or turns an archive into a live route. |
-| 3. Check | Lean, exact Python/C++, Z3, graph, Ising, Collatz, Dahan and Ramsey checks exist; 32 package adapters carry selected results through one replay envelope. The pinned prime/√2 parent and child now have a strict saved-native package-replay adapter that binds source bytes, revisions, compiled hashes, axioms and the removed-primality control without changing historical receipt bytes. The finite Ising D28 transition, algebra-only sign audit, and fixed D5 local-maximality audit are also available as package-replay routes with explicit claim boundaries. | The prime/√2 route remains package-replay only: fresh Lean/Mathlib compilation is still package-local, and 36 other package-replay entries remain package-local. |
+| 3. Check | Lean, exact Python/C++, Z3, graph, Ising, Collatz, Dahan and Ramsey checks exist; registered package adapters carry selected results through one replay envelope. The pinned prime/√2 parent and child now have a strict saved-native package-replay adapter that binds source bytes, revisions, compiled hashes, axioms and the removed-primality control without changing historical receipt bytes. The finite Ising D28 transition, algebra-only sign audit, and fixed D5 local-maximality audit are also available as package-replay routes with explicit claim boundaries. | The prime/√2 route remains package-replay only: fresh Lean/Mathlib compilation is still package-local, and the registry identifies additional packages with their own replay commands. |
 | 4. Record | Receipts, manifests, source pins, failures, timeouts, claim trees, exported checkpoints and changed-input controls are present. | A hosted durable cross-device case store and a real second-device walkthrough. |
 | 5. Explain and reuse | Saved cases, activities, Explore, evidence cards, teaching copy, board import and checked-step reuse work for the flagship surfaces. | A short explanation card, changed-input action and exact replay link for every retained package. |
 
-### Inventory numbers, not impressions
+### Case coverage
 
-- **79** reproduction packages are tracked: **25 runnable**, **54 documented**;
-  **0 true zero-reference orphans**. The four former omissions have explicit
-  package-local dispositions.
-- **32** shared replay adapters exist: **24 runnable/live** and **8
-  documented/package-replay**. The registry has **0 runnable packages
-  outside that live/shared bridge**, **36 package-replay packages outside it**, and **10
-  explain-only entries**.
-- The registry has **47 cataloged**, **50 indexed**, and **25 runner-wired**
-  entries. Every package has a README or equivalent except one
-  (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
-- Exact-byte grouping finds **73 duplicate hash groups**, **725 participating
-  files**, and **652 extras**. These are preserved evidence, logs, manifests,
-  toolchains and copied inputs—not a deletion list.
-- The current bridge metadata has a default command for **15** package entries;
-  the rest point readers to package-local README instructions. **71** entries
-  expose native receipt pointers; **8** do not. Those eight now expose explicit
-  retained evidence pointers in the machine-readable registry (audit outputs,
-  atlases, inventories, source checks, formulas, or search records), so the
-  audited count is **8 receiptless-with-evidence / 0 receiptless-without-evidence**.
-  These are adapter/documentation boundaries, not evidence that the underlying
-  work is absent.
+In [the six-mark census release](https://github.com/DarthCeltic/MathCase/tree/839fdde23132312bf064f407a1caea774bf77b74), the registry lists 80 reproduction packages. Of the 33 shared adapters, 24 run live checks and 9 replay package evidence. Another 37 packages have a package-local replay and 10 provide an explanation. The [generated inventory](CASE_REGISTRY.md) describes the checkout you are reading.
 
-MathCase therefore has the five stages for selected cases, not a general
-English-to-theorem engine or “all normal math.” Unsupported questions stop at
-clarification; finite misses, timeouts and open claims remain open. The next
-work is consolidation: adapters, replay links, explanation cards, durable
-resume and acceptance measurement—not another pile of independent cases.
+### Two checks a reviewer can inspect
 
-## Coverage of the supplied AI-lab math-people page
+- **Check a published lemma.** Anthropic’s polynomial evaluation lemma has a one-number control. Set the evaluation point to 1 and Lean accepts the supplied proof. Set it to 0 and Lean reports a type mismatch. The package includes both declarations, the upstream dependency pins and the recorded output. [Read the lemma and replay](../reproduction/anthropic-nc-eval-one-line-v1/README.md)
+- **Check a finite count.** On the half-filled 8×8 square torus, a combinatorial count and a cyclic row transfer give 37,504, 2,048 and 1,920 configurations at boundary lengths 116, 118 and 120. A third party also reported rerunning the published Python verifier. The paper’s general argument is available for specialist review. [Square-torus proof and computation](../reproduction/ising-fixed-density-log-concavity-v1/README.md) · [Outside replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216)
 
-The supplied **1 December 2026** field guide names 12 people across OpenAI,
-Anthropic, Google DeepMind and Meta FAIR. MathCase can be useful around those
-claims, but it should not imply that it has independently reproduced the labs'
-headline results:
-
-| Page subject | What MathCase can do now | What it cannot honestly claim |
-| --- | --- | --- |
-| Bubeck / Ryu | Preserve a source-backed question, classify it, and route a finite or formal artifact when one is supplied. | No Navier–Stokes, matrix-exponent or synthetic-data result is implemented as a MathCase checker. |
-| Alpöge / Furman | Run the pinned Riemann source/statement audit and preserve the Anthropic Lean-record context. | No RH/GRH proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
-| Peng | Replay the small pinned `Nc.eval_one_line` Lean target and its changed-target rejection. | No 13-million-line FLT formalization replay; no claim that the upstream redo is available or independently rebuilt. |
-| Kohli / Hubert / Tsoukalas / Chaudhuri | Reuse the same graph, Lean, receipt and changed-input infrastructure for a supplied public artifact. | No AlphaProof Nexus/AlphaProof Code run, cost claim, or independent reproduction of the named papers. |
-| Rammal / Munos / Moalla | Explain the formal-math benchmark question and accept a pinned finite artifact through the registry when one exists. | No ATLAS, AutoformBot, h1, PutnamBench or IMO benchmark is currently wired as a MathCase checker. |
-
-In other words, the page gives MathCase **reusable verification patterns**, not
-12 completed integrations. The nearest public capabilities are exact finite
-computation, pinned Lean/source replay, graph certificates, receipt tamper
-rejection, and evidence cards. Each new lab result still needs its own public
-input, checker, source/license review, changed-input control and claim-boundary
-entry before it becomes a live case. This matrix is a routing aid, not a
-literature or priority survey.
-The board also accepts a full connector envelope or native receipt from that same MCP/CLI path and stores it in the exported case packet with its original receipt digest and imported-file digest. It labels the result as shared evidence and says that the static board did not recompute it; the matching replay command remains the authority. A mismatched selected case is refused rather than silently attaching the result to another question.
+The board can reopen a compatible connector receipt and bind its digest to a saved case. The receipt identifies the checker and inputs so a reviewer can run the computation separately. An import for a different selected case is rejected.
 
 ### How a visitor starts a problem
 
@@ -448,4 +405,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-03:** The existing `collatz-m31-lift-v1` selection replay now travels through the machine-readable bridge. It checks the pinned 3,860-candidate membership table against the 860 selected progression families; the finite representative-family scope and separate Lean rebuild limitation remain explicit.
 - **2026-12-03:** The six-mark order-28 cubic census is now a public derived-data packet and bridge route. Its NumPy checker fetches and hashes the original 251-row graph archive, recomputes all 94,561,740 six-subset pairs, and rejects a changed derived table; 32 rows have a positive cut-6 margin. The graph bytes remain at the cited upstream host, and no general theorem or priority claim is made.
 - **2026-12-03:** Current local integration checkpoint: 80 packages (25 runnable, 55 documented, 0 true orphans), 33 shared adapters (24 live, 9 package-replay), 13 explicit bridge records, 8 receiptless-with-evidence entries and 0 receiptless-without-evidence. The six-mark census is intentionally package-replay rather than a top-level live action.
-- **2026-12-03:** Current local audit checkpoint `008c5aea` reports 79 packages (25 runnable, 54 documented, 0 true orphans), 32 shared adapters (24 live, 8 package-replay), 44 package-replay entries total with 36 still package-local, 10 explain-only entries, 73 duplicate hash groups across 725 files (652 extras retained), and 8 receiptless-with-evidence entries with none receiptless without evidence. Normal and optimized suites each pass 196 tests; publication remains frozen.
+- **2026-12-03:** The earlier `008c5aea` checkpoint recorded 79 packages (25 runnable, 54 documented, 0 true orphans), 32 shared adapters (24 live, 8 package-replay), 44 documented package-replay entries, including 37 outside the shared bridge, 10 explain-only entries, 73 duplicate hash groups across 725 files (652 extras retained), and 8 receiptless-with-evidence entries with none receiptless without evidence. Normal and optimized suites each ran 196 tests at that revision.
