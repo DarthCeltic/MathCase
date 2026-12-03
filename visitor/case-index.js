@@ -112,7 +112,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-seventeen-of-twenty-seven-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "purpose": "For every natural number n >= 26,018, if at most 17 of its first 27 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 44. Review status: the Lean replay and arithmetic audit are recorded, but no separate M0 statement review...",
       "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",

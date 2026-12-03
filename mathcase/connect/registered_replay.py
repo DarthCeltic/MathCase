@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -87,6 +89,24 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         },
         "stdout_normalization": ["census.elapsed_seconds", "census_sha256"],
         "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence.",
+    },
+    "collatz-at-most-seventeen-of-twenty-seven-v1": {
+        "title": "Lean and arithmetic audit for at most seventeen odd inputs",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
+            "{output}/run",
+        ],
+        "requires_pinned_lean": True,
+        "output_ignore": ["run/manifest.json"],
+        "output_normalization": {
+            "run/receipt.json": [
+                "started_utc",
+                "finished_utc",
+                "module_results.*.elapsed_seconds",
+            ],
+        },
+        "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence.",
     },
     "kissing-5d-d5-local-max-v1": {
         "title": "Fixed 5D 40-vector nonextendibility check",
@@ -421,6 +441,38 @@ def _command(package_id: str, output_dir: Path) -> list[str]:
     return [sys.executable, "-B", *command]
 
 
+def _resolve_pinned_lean() -> Path | None:
+    """Resolve the already-installed pinned Lean binary without downloading it."""
+    explicit = os.environ.get("MATHCASE_LEAN")
+    if explicit:
+        candidate = Path(explicit).expanduser()
+        if candidate.is_file():
+            return candidate.resolve()
+    elan = shutil.which("elan")
+    if elan:
+        try:
+            completed = subprocess.run(
+                [elan, "which", "lean"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            completed = None
+        if completed and completed.returncode == 0:
+            candidate = Path(completed.stdout.strip()).expanduser()
+            if candidate.is_file():
+                return candidate.resolve()
+    direct = shutil.which("lean")
+    if direct:
+        candidate = Path(direct)
+        if candidate.is_file():
+            return candidate.resolve()
+    return None
+
+
 def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
     row = describe(package_id)
     entry = row["registry"]
@@ -429,12 +481,23 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix=f"mathcase-{package_id}-") as raw_dir:
         output_dir = Path(raw_dir)
         command = _command(package_id, output_dir)
+        environment = None
+        if row.get("requires_pinned_lean"):
+            lean = _resolve_pinned_lean()
+            if lean is None:
+                raise projection.ConnectRefusal(
+                    "REGISTERED_RUNTIME_MISSING",
+                    "The pinned Lean 4.33.1 binary is not installed; no download was attempted.",
+                )
+            environment = os.environ.copy()
+            environment["PATH"] = str(lean.parent) + os.pathsep + environment.get("PATH", "")
         started = time.perf_counter()
         try:
             completed = subprocess.run(
                 command,
                 cwd=ROOT,
                 capture_output=True,
+                env=environment,
                 timeout=timeout_seconds,
                 check=False,
             )
@@ -455,9 +518,12 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
             stderr = _normalize(exc.stderr or b"", output_dir)
         elapsed = round(time.perf_counter() - started, 6)
         output_files = []
+        ignored_outputs = set(row.get("output_ignore", []))
         for path in sorted(output_dir.rglob("*")):
             if path.is_file():
                 name = path.relative_to(output_dir).as_posix()
+                if name in ignored_outputs:
+                    continue
                 stable, normalization = _stable_output_bytes(package_id, name, path.read_bytes())
                 output = {"name": name, "sha256": _digest(stable)}
                 if normalization is not None:
