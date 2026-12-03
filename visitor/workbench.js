@@ -600,8 +600,8 @@ function catalogReceiptFields(packet, fallbackCaseId = "") {
       typeof receipt.receipt_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(receipt.receipt_sha256)) {
     throw new Error("The shared result must contain a native receipt schema and SHA-256 digest.");
   }
-  const caseId = typeof data.case_id === "string" ? data.case_id
-    : (typeof receipt.case_id === "string" ? receipt.case_id : fallbackCaseId);
+  const declaredCaseId = typeof data.case_id === "string" ? data.case_id
+    : (typeof receipt.case_id === "string" ? receipt.case_id : "");
   const verdict = typeof data.verdict === "string" ? data.verdict
     : (typeof receipt.verdict === "string" ? receipt.verdict
       : (typeof receipt.status === "string" ? receipt.status : ""));
@@ -612,7 +612,9 @@ function catalogReceiptFields(packet, fallbackCaseId = "") {
   return {
     schema_version: "mathcase-visitor-catalog-receipt-v1",
     contract,
-    case_id: caseId,
+    case_id: declaredCaseId,
+    selected_case_context: !declaredCaseId && fallbackCaseId ? fallbackCaseId : "",
+    case_id_declared: Boolean(declaredCaseId),
     verdict,
     receipt_schema: receipt.schema,
     receipt_sha256: receipt.receipt_sha256.toLowerCase(),
@@ -729,7 +731,9 @@ function renderCatalogReceipt(receipt) {
   elements["catalog-receipt-json"].textContent = receipt.raw_json || JSON.stringify(receipt.envelope, null, 2);
   elements["catalog-receipt-status"].textContent = mismatch
     ? `Imported result is for ${receipt.case_id}, but this board selected ${selected.caseId}. Select the matching case before sharing it.`
-    : "Imported shared-check result preserved. This static board did not recompute it; replay the exact receipt with the shared CLI or MCP before treating it as verified.";
+    : receipt.case_id_declared
+      ? "Imported shared-check result preserved. This static board did not recompute it; replay the exact receipt with the shared CLI or MCP before treating it as verified."
+      : "Imported native receipt preserved without a declared case ID. This static board did not bind it to the selected case; replay the exact receipt and inspect its schema before sharing.";
   elements["catalog-receipt-status"].classList.toggle("error", Boolean(mismatch));
 }
 

@@ -48,7 +48,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `eb060dd5` (adapter implementation
+The local integration spine is `6ceb21a3` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
 **22** existing packages across arithmetic, geometry, discrete mathematics,
 research physics, number theory and formal research: seventeen runnable/live
@@ -60,6 +60,14 @@ width-six output hash is rejected, and a natural-language registry query now
 returns the package status without making a package-local replay look live.
 These are local integration results; the publication freeze and real
 mobile/second-device walkthrough gate remain in force.
+
+The bridge does not cover every registry entry yet. There are **8** runnable
+packages outside the bridge, **38** documented `package-replay` entries outside
+it, and **11** `explain-only` entries. The registry also records **14** entries
+with a concrete default replay command and **68** with receipt pointers; the
+remaining entries point to package-local README instructions or preserve
+source/context without a single default receipt. This is the honest adapter
+backlog, not a new orphan count.
 
 ## Coverage boundary
 

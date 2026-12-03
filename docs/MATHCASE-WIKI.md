@@ -28,7 +28,69 @@ The public site offers three useful doors:
 2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
-The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. A question can be routed to a registry case with an explicit `select_case` action: MathCase records the selected title, scope and availability in the claim tree and portable receipt, while package-local archives remain review/replay paths rather than live checkers. The static visitor now searches the generated registry-bound `visitor/case-index.js`, which contains the 79 package entries plus eight clearly marked live connector entries, and preserves the original question when a case is selected. For a live entry it prepares a copyable MCP/CLI request and says plainly that the static page has not run a backend; for an archive it opens the pinned replay path. The local integration spine at `eb060dd5` routes twenty-two package replays through the shared catalog/MCP/CLI envelope: seventeen runnable packages are live bounded routes and five documented packages remain package-replay only. This is verified locally but is not yet presented as a deployed public release. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. A question can be routed to a registry case with an explicit `select_case` action: MathCase records the selected title, scope and availability in the claim tree and portable receipt, while package-local archives remain review/replay paths rather than live checkers. The static visitor now searches the generated registry-bound `visitor/case-index.js`, which contains the 79 package entries plus eight clearly marked live connector entries, and preserves the original question when a case is selected. For a live entry it prepares a copyable MCP/CLI request and says plainly that the static page has not run a backend; for an archive it opens the pinned replay path. The local integration spine at `6ceb21a3` routes twenty-two package replays through the shared catalog/MCP/CLI envelope: seventeen runnable packages are live bounded routes and five documented packages remain package-replay only. This is verified locally but is not yet presented as a deployed public release. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
+
+## Whole-system audit: the five-step loop
+
+The registry is the inventory, not a promise that every directory is a live
+checker. The current integration checkpoint is deliberately explicit:
+
+| Step | Working today | Still needed to call it system-wide |
+| --- | --- | --- |
+| 1. Pin the question | Original wording, category, assumptions/domain, exact target, clarification status, claim tree and portable checkpoint are preserved. | A durable clarification queue and registry-backed assumptions editor for non-arithmetic questions. |
+| 2. Propose | The pipeline, MCP, CLI and board expose the same bounded interpretation and case-selection path; connector examples cover arithmetic, probability, calculus and units-aware orbital modeling. | Automatic selection of a matching retained checker after clarification, with an explicit no-match refusal. |
+| 3. Check | Lean, exact Python/C++, Z3, graph, Ising, Collatz, Dahan and Ramsey checks exist; 22 package adapters carry selected results through one replay envelope. | Eight remaining top-level runnable packages still lack an adapter; 38 package-replay entries remain package-local. |
+| 4. Record | Receipts, manifests, source pins, failures, timeouts, claim trees, exported checkpoints and changed-input controls are present. | A hosted durable cross-device case store and a real second-device walkthrough. |
+| 5. Explain and reuse | Saved cases, activities, Explore, evidence cards, teaching copy, board import and checked-step reuse work for the flagship surfaces. | A short explanation card, changed-input action and exact replay link for every retained package. |
+
+### Inventory numbers, not impressions
+
+- **79** reproduction packages are tracked: **25 runnable**, **54 documented**;
+  **0 true zero-reference orphans**. The four former omissions have explicit
+  package-local dispositions.
+- **22** shared replay adapters exist: **17 runnable/live** and **5
+  documented/package-replay**. The registry still has **8 runnable packages
+  outside that bridge**, **38 package-replay packages outside it**, and **11
+  explain-only entries**.
+- The registry has **47 cataloged**, **50 indexed**, and **25 runner-wired**
+  entries. Every package has a README or equivalent except one
+  (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
+- Exact-byte grouping finds **73 duplicate hash groups**, **725 participating
+  files**, and **652 extras**. These are preserved evidence, logs, manifests,
+  toolchains and copied inputs—not a deletion list.
+- The current bridge metadata has a default command for **14** package entries;
+  the rest point readers to package-local README instructions. **68** entries
+  expose receipt pointers; **11** do not. These are the next documentation
+  clean-up counts, not evidence that the underlying work is absent.
+
+MathCase therefore has the five stages for selected cases, not a general
+English-to-theorem engine or “all normal math.” Unsupported questions stop at
+clarification; finite misses, timeouts and open claims remain open. The next
+work is consolidation: adapters, replay links, explanation cards, durable
+resume and acceptance measurement—not another pile of independent cases.
+
+## Coverage of the supplied AI-lab math-people page
+
+The supplied **1 December 2026** field guide names 12 people across OpenAI,
+Anthropic, Google DeepMind and Meta FAIR. MathCase can be useful around those
+claims, but it should not imply that it has independently reproduced the labs'
+headline results:
+
+| Page subject | What MathCase can do now | What it cannot honestly claim |
+| --- | --- | --- |
+| Bubeck / Ryu | Preserve a source-backed question, classify it, and route a finite or formal artifact when one is supplied. | No Navier–Stokes, matrix-exponent or synthetic-data result is implemented as a MathCase checker. |
+| Alpöge / Furman | Run the pinned Riemann source/statement audit and preserve the Anthropic Lean-record context. | No RH/GRH proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
+| Peng | Replay the small pinned `Nc.eval_one_line` Lean target and its changed-target rejection. | No 13-million-line FLT formalization replay; no claim that the upstream redo is available or independently rebuilt. |
+| Kohli / Hubert / Tsoukalas / Chaudhuri | Reuse the same graph, Lean, receipt and changed-input infrastructure for a supplied public artifact. | No AlphaProof Nexus/AlphaProof Code run, cost claim, or independent reproduction of the named papers. |
+| Rammal / Munos / Moalla | Explain the formal-math benchmark question and accept a pinned finite artifact through the registry when one exists. | No ATLAS, AutoformBot, h1, PutnamBench or IMO benchmark is currently wired as a MathCase checker. |
+
+In other words, the page gives MathCase **reusable verification patterns**, not
+12 completed integrations. The nearest public capabilities are exact finite
+computation, pinned Lean/source replay, graph certificates, receipt tamper
+rejection, and evidence cards. Each new lab result still needs its own public
+input, checker, source/license review, changed-input control and claim-boundary
+entry before it becomes a live case. This matrix is a routing aid, not a
+literature or priority survey.
 The board also accepts a full connector envelope or native receipt from that same MCP/CLI path and stores it in the exported case packet with its original receipt digest and imported-file digest. It labels the result as shared evidence and says that the static board did not recompute it; the matching replay command remains the authority. A mismatched selected case is refused rather than silently attaching the result to another question.
 
 ### How a visitor starts a problem
@@ -39,7 +101,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `eb060dd5` (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, and twenty-two replay adapters (17 live, 5 package-replay) |
+| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `6ceb21a3` (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, shared catalog-result import and twenty-two replay adapters (17 live, 5 package-replay) |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 54 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |

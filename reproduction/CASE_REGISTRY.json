@@ -3174,6 +3174,7 @@
         "documentation": [
           "reproduction/README.md",
           "DATASETS.md",
+          "docs/MATHCASE-WIKI.md",
           "docs/MATHCASE_RESEARCH_ROADMAP.md"
         ],
         "entrypoints": [
