@@ -396,6 +396,16 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertIn("7 through 40", row["claim_boundary"])
         self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-width10-transfer-formula-v1")
 
+    def test_collatz_parity_release_is_record_driven(self):
+        package_id = "collatz-parity-envelopes-2026-11-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["stderr_sha256"], registered_replay._digest(b""))
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

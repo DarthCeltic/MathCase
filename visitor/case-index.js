@@ -775,6 +775,46 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz actual-state parity bridge through J = 25"
     },
     {
+      "bridge": {
+        "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and recorded exploratory companions; not a fresh Lean compile, independent review or global Collatz convergence claim.",
+        "command": [
+          "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the verifier checks the pinned four-target release, source statements, saved Lean outputs and package hashes.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/receipt-23-14.json",
+            "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/summary.json"
+          ],
+          "schema": "mathcase-collatz-parity-envelope-release-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; pinned Lean sources and their terms remain authoritative.",
+          "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea2"
+        },
+        "toolchain": {
+          "dependencies": [
+            "The reviewed 23/14 source replay and three exploratory target records remain distinct"
+          ],
+          "runtime": "Python 3 package verifier; saved Lean 4.33.1 outputs are checked, not rebuilt by this command"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -789,13 +829,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "Lean checked four different conditions under which the Collatz sequence falls below its start. Only 23/14 has a human-reviewed statement; the other three remain exploratory. None proves the Collatz conjecture. Install Lean 4.33.1 and make its lean executable available on your...",
       "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/receipt-23-14.json",
+          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/summary.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-collatz-parity-envelope-release-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-envelopes-2026-11-v1",
       "status": "runnable",
       "title": "Collatz parity envelopes: bounded first drops"

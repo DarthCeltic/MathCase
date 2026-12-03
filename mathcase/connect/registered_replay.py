@@ -140,14 +140,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         },
         "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence.",
     },
-    "collatz-parity-envelopes-2026-11-v1": {
-        "title": "Pinned parity-envelope release verifier",
-        "category": "number-theory",
-        "command": [
-            "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py",
-        ],
-        "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
-    },
     "collatz-affine-family-replay-v1": {
         "title": "Collatz affine-family Lean replay",
         "category": "number-theory",
