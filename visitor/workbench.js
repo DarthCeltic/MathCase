@@ -337,6 +337,7 @@ function renderPipeline(state) {
   }
   const actionPanel = elements["selected-case-action"];
   const actionCopy = elements["selected-case-action-copy"];
+  const boundary = elements["selected-case-boundary"];
   const exampleBlock = elements["selected-case-example"];
   const replayBlock = elements["selected-case-replay"];
   const inputButton = elements["selected-case-copy-input"];
@@ -353,6 +354,14 @@ function renderPipeline(state) {
     const command = selected?.cliCommand || selected?.cli_command || "";
     const replay = selected?.replayCommand || selected?.replay_command || "";
     actionPanel.hidden = !selected;
+    if (boundary) {
+      boundary.hidden = !selected;
+      boundary.textContent = selected?.availability === "live"
+        ? "Changed-input boundary: alter one bounded input, run the shared checker, and compare the new receipt. This board never executes the checker itself."
+        : selected
+          ? "Changed-input boundary: follow the package's documented negative control. This card is replay-only and does not execute package code."
+          : "";
+    }
     inputButton.hidden = !example;
     commandButton.hidden = !command;
     exampleBlock.hidden = !example;
