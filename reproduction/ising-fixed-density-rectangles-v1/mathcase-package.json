@@ -1,0 +1,39 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-fixed-density-rectangles-v1",
+  "version": "v1",
+  "statement": "Saved finite half-filled rectangular Ising-torus transfer receipts for 6x8, 6x10, 8x6, 8x10, and 10x8 pass the pinned verifier, including the stated low-boundary formulas, strict inequalities, and transpose checks. The C++ generator, independent Python transfer, and damaged receipt are preserved; this is not a general theorem or a fresh thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "6d2d776911e109cd100c354bbec0d078b6929e4974bb10fa3381a9f45a769835"},
+    {"path": "INDEPENDENT_REVIEW.md", "sha256": "e8db43da47674de020f11d873ffb671e27423e3e4c19795c98ba9f9acb4e5015"},
+    {"path": "PUBLIC-STAGING-MANIFEST.md", "sha256": "bf522a634bd17cbd21cb2568a3f9940db6982659748e2de82a0b5fa32fe9734f"},
+    {"path": "low_boundary_transfer_rect.cpp", "sha256": "da51cc1566919a5e64e2e639052746f66d84584506eee0052ee8c937d984f05f"},
+    {"path": "independent_transfer.py", "sha256": "5dacd97e8f7b0bf4386bba9dd16a779cec93efac2fd488a7e269ddcb444e3132"},
+    {"path": "verify_rect_transfer.py", "sha256": "17612e3d22d579bf1b3a268588d5da65e40ab409157aed053dc2ecb5838de37b"},
+    {"path": "SHA256SUMS", "sha256": "96e79b6c4f67ae81a10832ebeff1323015a6566cd7cfec5a4fd8def385de10ab"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_rect_transfer.py", "--output", "mathcase-package-check.json", "rect6x8.json", "rect6x10.json", "rect8x6.json", "rect8x10.json", "rect10x8.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "rect6x8.json", "sha256": "56800933d6bb9632dc5ed0daec271f3068c11ff137df23d77012db4d418643c7"},
+    {"path": "rect6x10.json", "sha256": "0a763f8bc47222b512b6f541a555e71e0d7acc01033c13bf697ea940623be027"},
+    {"path": "rect8x6.json", "sha256": "87725ffa1c2cca18b73f795605f276937e6d3f4ca95e7007f8a62e9a6c4396d5"},
+    {"path": "rect8x10.json", "sha256": "3c6a49faf1a4458508acc604f9e2136c8a73e56655db963d4f1767bce7a80c05"},
+    {"path": "rect10x8.json", "sha256": "e6c7f9686599a911401140c899e5a8e9d2350b8e9be249631ea0bd002ea748b7"},
+    {"path": "rect6x8-damaged.json", "sha256": "3fa707b06cfac46b3a57783e261a467121474f903c526fa840674ee7482da244"},
+    {"path": "verify-normal.json", "sha256": "9b8c5f82bf0cc43191f6a054c7b45913139883d5df04098d33904fcecf824e5f"},
+    {"path": "verify-optimized.json", "sha256": "9b8c5f82bf0cc43191f6a054c7b45913139883d5df04098d33904fcecf824e5f"},
+    {"path": "verify-damaged.json", "sha256": "5a38b434986135cc2c999f6032ed7a03fa9fb2f213f5bd055e37b358cc08dfef"},
+    {"path": "independent-receipt.json", "sha256": "9b852fc83d5a7a6738c1a7ad10784ea7d79ee7b6b7ceffe9c604a48a2ceef7bb"},
+    {"path": "rect6x8-python.json", "sha256": "cbb81f0f794c9d59919c94cd63baa932cb6776515e44dd47202e3452293223bd"},
+    {"path": "rect6x10-python.json", "sha256": "23187c6bac67d8a74a4d2a9e05ee786d881e1f3a88561e5b6045ac67e96f08f0"},
+    {"path": "rect8x6-python.json", "sha256": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475"},
+    {"path": "rect8x6-python-optimized.json", "sha256": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475"}
+  ]
+}

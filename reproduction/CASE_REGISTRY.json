@@ -2761,6 +2761,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-fixed-density-rectangles-v1/mathcase-package.json",
           "reproduction/ising-fixed-density-rectangles-v1/rect10x8.json",
           "reproduction/ising-fixed-density-rectangles-v1/rect6x10-python.json",
           "reproduction/ising-fixed-density-rectangles-v1/rect6x10.json",

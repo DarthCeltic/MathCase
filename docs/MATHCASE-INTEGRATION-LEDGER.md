@@ -953,3 +953,19 @@ fresh Lean build. This is finite fixed-density evidence, not a general
 thermodynamic theorem or priority claim. The package index now discovers
 **12** current manifests; the remaining **69** registry rows stay in their
 existing evidence classes until migrated.
+
+## Milestone 56 — rectangular fixed-density Ising replay contract
+
+The existing rectangular half-filled Ising control now has a portable
+`mathcase-package-v1` contract. It binds the C++ transfer source, independent
+Python transfer, review/staging notes, source sums, five saved rectangle
+receipts, both normal/optimized verifier receipts, the damaged receipt, and
+the independent 6x8/6x10/8x6 outputs. Hash-only verification returns
+`PASS_INTEGRITY`; the opt-in Python verifier returns `PASS` with 56/56
+conditions. A damaged 6x8 receipt is rejected. The package is labeled
+`historical_saved_receipt`: its portable checker replays saved outputs rather
+than claiming a fresh C++ compilation. The finite scope is 6x8, 6x10, 8x6,
+8x10, and 10x8 half-filled rectangular tori; no general theorem,
+thermodynamic claim, or priority claim is made. The package index now
+discovers **13** current manifests; the remaining **68** registry rows stay
+in their existing evidence classes until migrated.
