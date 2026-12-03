@@ -1,6 +1,6 @@
 # MathCase public wiki
 
-_Last updated: 2 December 2026. Public status is anchored to MathCase main and the immutable package revisions linked below; the exact source and Pages commits are recorded in the release table._
+_Last updated: 3 December 2026. Public status is anchored to the public baseline; the local integration spine is listed separately until its release gate is approved._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -28,7 +28,7 @@ The public site offers three useful doors:
 2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
-The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. The local integration spine additionally routes eighteen existing package replays through the shared catalog/MCP/CLI envelope; this is verified locally but is not yet presented as a deployed public release. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
 
 ### How a visitor starts a problem
 
@@ -38,7 +38,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`9ec94ad`](https://github.com/DarthCeltic/MathCase/tree/9ec94ad) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, paper cleanup, and public replay guides |
+| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `4423841d` (not released) | Public baseline remains unchanged; local spine adds registry-backed flagship routing, portable checkpoints, and eighteen replay adapters |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 54 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
