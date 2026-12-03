@@ -112,7 +112,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-seventeen-of-twenty-seven-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "purpose": "For every natural number n >= 26,018, if at most 17 of its first 27 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 44. Review status: the Lean replay and arithmetic audit are recorded, but no separate M0 statement review...",
       "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
@@ -130,7 +130,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-thirteen-of-twenty-one-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "purpose": "For every natural number n >= 3, if at most 13 of the first 21 accelerated Collatz inputs are odd, then the ordinary Collatz value after 21 + h steps is smaller than n, where h is the number of odd inputs. The endpoint is between ordinary steps 21 and 34. The condition selects...",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
@@ -149,7 +149,7 @@ window.MathCaseRegistryIndex = {
         "product/protocol"
       ],
       "id": "collatz-at-most-thirteen-of-twenty-two-v2",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "purpose": "For every natural number n \u2265 3, if at most 13 of its first 22 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 35. More precisely, let h be the number of odd inputs among the first 22 applications of text",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
@@ -166,7 +166,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-twelve-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-at-most-twelve-v1",
       "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
       "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
@@ -271,7 +271,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-m31-lift-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-m31-lift-v1",
       "purpose": "For each of 860 listed starting-number patterns, Lean checked that every number in that pattern becomes smaller after a stated finite number of ordinary Collatz steps. Each pattern has the form r + 2^d k, for every natural number k. The package lists the residue r, step count...",
       "readme": "reproduction/collatz-m31-lift-v1/README.md",
@@ -435,7 +435,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-parity-envelopes-2026-11-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-parity-envelopes-2026-11-v1",
       "purpose": "Lean checked four different conditions under which the Collatz sequence falls below its start. Only 23/14 has a human-reviewed statement; the other three remain exploratory. None proves the Collatz conjecture. Install Lean 4.33.1 and make its lean executable available on your...",
       "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
@@ -453,7 +453,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-six-of-ten-lean-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/collatz-six-of-ten-lean-v1",
       "purpose": "This package proves a bounded first-drop theorem. Using the definitions in the existing [WordBound.lean](../collatz-parity-envelopes-2026-11-v1/WordBound.lean), for every natural n \u2265 3, if at most six of the first ten accelerated Collatz inputs are odd, then text ordinaryIter...",
       "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
@@ -1203,7 +1203,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "prime-sqrt2-source-replay-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/prime-sqrt2-source-replay-v1",
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",

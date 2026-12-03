@@ -13,9 +13,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from mathcase.connect.registered_replay import FLAGSHIPS
+
+
 REGISTRY = ROOT / "reproduction" / "CASE_REGISTRY.json"
 OUTPUT = ROOT / "visitor" / "case-index.js"
 SCHEMA = "mathcase-visitor-case-index-v1"
@@ -33,7 +37,10 @@ def build() -> bytes:
                 "title": row["title"],
                 "status": row["status"],
                 "capability": row["capability"],
-                "live_checker": row["status"] == "runnable" and row["runner_wired"],
+                # Registry runnable means a package-local/top-level runner
+                # exists.  A visitor may call it live only when the shared
+                # adapter also names it; this keeps the board honest.
+                "live_checker": row["id"] in FLAGSHIPS and row["status"] == "runnable",
                 "purpose": row["purpose"],
                 "path": row["path"],
                 "source_url": (

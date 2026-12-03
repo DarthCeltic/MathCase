@@ -40,6 +40,7 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         self.assertTrue(text.startswith("window.MathCaseRegistryIndex = "))
         payload = json.loads(text.split(" = ", 1)[1].rstrip(";\n"))
         registry = json.loads(raw.decode("utf-8"))
+        from mathcase.connect.registered_replay import FLAGSHIPS
         self.assertEqual(payload["schema"], "mathcase-visitor-case-index-v1")
         self.assertEqual(payload["registry_schema"], registry["schema"])
         self.assertEqual(payload["source_revision"], registry["source_revision"])
@@ -48,7 +49,7 @@ class PublicReleaseArtifactTests(unittest.TestCase):
                          {row["id"] for row in registry["entries"]})
         expected_live = {
             row["id"] for row in registry["entries"]
-            if row["status"] == "runnable" and row["runner_wired"]
+            if row["id"] in FLAGSHIPS and row["status"] == "runnable"
         }
         actual_live = {row["id"] for row in payload["entries"] if row["live_checker"]}
         self.assertEqual(actual_live, expected_live)
