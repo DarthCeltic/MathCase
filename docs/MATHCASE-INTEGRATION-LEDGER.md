@@ -33,9 +33,29 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists. | One versioned adapter/replay contract for the retained package classes; preserve native receipts and legacy bytes. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; eighteen existing package adapters now share one replay envelope. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
+
+## Current integration checkpoint
+
+The whole-system audit found **79** reproduction directories, **25** with a
+top-level runnable route, **54** documented/package-local, and **0 true
+zero-reference orphans** after the four former omissions received explicit
+catalog dispositions. Exact-byte deduplication found **73 hash groups** across
+**725 files** (**652 extras** beyond one representative); these include
+receipts, logs, toolchains and historical inputs, so they are not safe bulk
+deletion targets. One retained package lacks a literal root README but has an
+`ORIGINAL_REPLAY.md` entry.
+
+The local integration spine is `34c471f2`. Its shared replay bridge exposes
+**18** existing packages across arithmetic, geometry, discrete mathematics,
+research physics, number theory and formal research. The current clean checks
+are: Python normal/optimized **124 tests, 21 skipped, OK**; focused bridge
+**6/6, OK**; registry check **79 packages**; Go tests (normal and no-opt) and
+`go vet` **OK**. A changed width-six output hash is rejected. These are local
+integration results; the publication freeze and real mobile/second-device
+walkthrough gate remain in force.
 
 ## Coverage boundary
 
@@ -83,10 +103,14 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The two added width-five/width-ten Ising adapters declare their native
-runtime-only JSON fields explicitly (timings and output paths) and hash a
-canonical projection; counts, formulas, controls, and source pins remain
-bound. Historical native receipt bytes are not rewritten.
+The current bridge has eighteen explicit adapters: the original arithmetic,
+geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
+the general coordinate-midpoint package; and finite Ising width-six through
+width-nine checks. The width-five/ten, width-six through width-nine, and
+bounded Collatz adapters declare only their native runtime-only JSON fields
+(timings, output paths, and self-excluded runtime digests) and hash a
+canonical projection. Counts, formulas, controls, source pins, and claim
+boundaries remain bound. Historical native receipt bytes are not rewritten.
 
 The plain-text pipeline can now be carried between processes without relying
 on its in-memory session ID. Save a start or continuation envelope, then pass
