@@ -67,7 +67,12 @@ def _registry_cases() -> list[dict[str, Any]]:
             "status": row["status"],
             "capability": row["capability"],
             "runner_wired": row["runner_wired"],
-            "live_checker": False,
+            "live_checker": row["id"] in registered_replay.FLAGSHIPS,
+            "checker_surface": (
+                "mathcase_check_case with inputs {action: run}"
+                if row["id"] in registered_replay.FLAGSHIPS
+                else "package-local replay"
+            ),
             "replay_command": row["pointers"].get("replay_command", ""),
         }
         for row in registry.entries()
@@ -167,8 +172,12 @@ def _package_evidence(case_id: str) -> dict:
             "evidence_class": package["evidence_class"],
             "path": package["path"],
             "pointers": package["pointers"],
-            "live_checker": False,
-            "action": "Read the package README and run its pinned replay command; this inventory entry is not a live check_case route.",
+            "live_checker": case_id in registered_replay.FLAGSHIPS,
+            "action": (
+                "Call mathcase_check_case with inputs {action: run}, then pass data.receipt to mathcase_replay."
+                if case_id in registered_replay.FLAGSHIPS
+                else "Read the package README and run its pinned replay command; this inventory entry is not a live check_case route."
+            ),
         },
         sources=["reproduction/CASE_REGISTRY.json"],
     )
@@ -199,6 +208,24 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return orbital.check(inputs)
     package = registry.get(case_id)
     if package is not None:
+        if case_id in registered_replay.FLAGSHIPS:
+            if inputs != {"action": "run"}:
+                raise projection.ConnectRefusal(
+                    "REGISTERED_INPUT_INVALID",
+                    "Registered package checks require exactly {\"action\": \"run\"}; package-native inputs are documented separately.",
+                )
+            receipt = registered_replay.run(case_id)
+            return projection.envelope(
+                {
+                    "case_id": case_id,
+                    "status": receipt["status"],
+                    "verdict": "REGISTERED_REPLAY_PASS" if receipt["status"] == "PASS" else receipt["status"],
+                    "receipt": receipt,
+                    "board_url": None,
+                    "claim_boundary": receipt["claim_boundary"],
+                },
+                sources=[f"reproduction/{case_id}/README.md"],
+            )
         raise projection.ConnectRefusal(
             "PACKAGE_NOT_LIVE",
             f"{case_id} is {package['status']} ({package['capability']}); run its package-local replay command instead of check_case.",

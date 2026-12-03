@@ -117,6 +117,19 @@ class CatalogTests(unittest.TestCase):
         self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
         self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
 
+    def test_registered_flagship_uses_the_same_catalog_check_and_replay_path(self):
+        package_id = "matrix-exponent-2x2-v1"
+        rows = catalog.find_case()["data"]["registry_cases"]
+        row = next(item for item in rows if item["package_id"] == package_id)
+        self.assertTrue(row["live_checker"])
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertTrue(evidence["live_checker"])
+        checked = catalog.check_case(package_id, {"action": "run"})["data"]
+        self.assertEqual(checked["verdict"], "REGISTERED_REPLAY_PASS")
+        replayed = catalog.replay(checked["receipt"])["data"]
+        self.assertEqual(replayed["status"], "REGISTERED_REPLAY_MATCH")
+        self.refusal("REGISTERED_INPUT_INVALID", catalog.check_case, package_id, {})
+
     def test_changed_implication_witness_rechecked_even_if_rehashed(self):
         from mathcase.connect import formal_verifier
 
