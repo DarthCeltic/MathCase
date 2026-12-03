@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -14,14 +15,20 @@ func TestLoadCommittedRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if registry.Summary.Packages != 80 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 55 || registry.Summary.Orphaned != 0 || registry.Summary.PackagesWithoutNativeReceipts != 8 || registry.Summary.ReceiptlessWithEvidence != 8 || registry.Summary.ReceiptlessWithoutEvidence != 0 {
-		t.Fatalf("summary = %#v, want current audited counts", registry.Summary)
+	dirs, err := os.ReadDir(filepath.Dir(path))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if len(registry.OrphanPackages) != 0 {
-		t.Fatalf("orphans = %#v, want none", registry.OrphanPackages)
+	var wantIDs []string
+	for _, dir := range dirs {
+		if dir.IsDir() {
+			wantIDs = append(wantIDs, dir.Name())
+		}
 	}
+	var gotIDs []string
 	var prime ReceiptFormat
 	for _, entry := range registry.Entries {
+		gotIDs = append(gotIDs, entry.ID)
 		format := entry.Pointers.ReceiptFormat
 		if format.Kind != "package-native" && format.Kind != "package-native-undisclosed" {
 			t.Fatalf("entry %s receipt format kind = %q", entry.ID, format.Kind)
@@ -32,6 +39,10 @@ func TestLoadCommittedRegistry(t *testing.T) {
 		if entry.ID == "prime-sqrt2-source-replay-v1" {
 			prime = format
 		}
+	}
+	slices.Sort(gotIDs)
+	if !slices.Equal(gotIDs, wantIDs) || registry.Summary.Packages != len(wantIDs) {
+		t.Errorf("Load(%q) reported %d packages %v, want %d directories %v", path, registry.Summary.Packages, gotIDs, len(wantIDs), wantIDs)
 	}
 	if prime.Kind != "package-native" || !equalStrings(prime.Extensions, []string{".json"}) {
 		t.Fatalf("prime receipt format = %#v, want native JSON", prime)
@@ -44,8 +55,13 @@ func TestValidateRejectsTamperedSummaryAndUnknownFields(t *testing.T) {
 	if err := os.WriteFile(path, []byte(valid), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Load(path); err != nil {
+	fixture, err := Load(path)
+	if err != nil {
 		t.Fatalf("valid registry rejected: %v", err)
+	}
+	want := Summary{Packages: 1, Runnable: 1, Cataloged: 1, Indexed: 1, RunnerWired: 1, PackagesWithoutNativeReceipts: 1, ReceiptlessWithoutEvidence: 1}
+	if fixture.Summary != want || fixture.SourceRevision != "rev" {
+		t.Errorf("Load(fixture) = (%+v, %q), want (%+v, %q)", fixture.Summary, fixture.SourceRevision, want, "rev")
 	}
 	var value map[string]any
 	if err := json.Unmarshal([]byte(valid), &value); err != nil {

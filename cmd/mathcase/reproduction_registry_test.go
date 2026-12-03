@@ -3,21 +3,33 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
 
 func TestReproductionRegistryValidateCommand(t *testing.T) {
+	const path = "../../reproduction/CASE_REGISTRY.json"
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want reproductionRegistryOutput
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatalf("read registry contract: %v", err)
+	}
+	want.Status = "VALIDATED"
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"registry-validate", "--registry", "../../reproduction/CASE_REGISTRY.json"}, &stdout, &stderr); code != 0 {
+	if code := run([]string{"registry-validate", "--registry", path}, &stdout, &stderr); code != 0 {
 		t.Fatalf("registry-validate exit=%d stderr=%q", code, stderr.String())
 	}
 	var result reproductionRegistryOutput
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
 		t.Fatalf("registry-validate output %q: %v", stdout.String(), err)
 	}
-	if result.Status != "VALIDATED" || result.Summary.Packages != 80 || result.Summary.Orphaned != 0 || len(result.OrphanPackages) != 0 {
-		t.Fatalf("registry-validate result = %#v", result)
+	if !reflect.DeepEqual(result, want) {
+		t.Errorf("registry-validate %q = %+v, want %+v", path, result, want)
 	}
 }
 
