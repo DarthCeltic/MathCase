@@ -194,6 +194,32 @@ def _package_evidence(case_id: str) -> dict:
         raise _unsupported()
     row = _registry_case(package)
     live = row["live_checker"]
+    readme = package["pointers"].get("readme", "")
+    replay_command = package["pointers"].get("replay_command", "")
+    if live:
+        changed_input = {
+            "available": True,
+            "mode": "live-checker",
+            "instruction": (
+                "Change one declared input in a disposable request, run the bounded checker again, "
+                "and replay the new receipt. Keep the original receipt unchanged."
+            ),
+        }
+    elif row["availability"] == "package-replay":
+        changed_input = {
+            "available": False,
+            "mode": "package-local",
+            "instruction": (
+                "This catalog does not expose a changed-input action. If the package README permits it, "
+                "use a disposable copy and its pinned command; do not present the archive as a live check."
+            ),
+        }
+    else:
+        changed_input = {
+            "available": False,
+            "mode": "explain-only",
+            "instruction": "No checker action is exposed; inspect the source pointers and leave the claim open.",
+        }
     return projection.envelope(
         {
             "case_id": case_id,
@@ -222,6 +248,13 @@ def _package_evidence(case_id: str) -> dict:
                     "evidence_class": package["evidence_class"],
                     "replay_command": package["pointers"].get("replay_command", ""),
                 },
+                "replay": {
+                    "availability": row["availability"],
+                    "readme_path": readme,
+                    "command": replay_command,
+                    "receipt_paths": list(package["pointers"].get("receipts", [])),
+                },
+                "changed_input": changed_input,
             },
             "action": (
                 "Call mathcase_check_case with inputs {action: run}, then pass data.receipt to mathcase_replay."

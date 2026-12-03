@@ -136,6 +136,16 @@ class CatalogTests(unittest.TestCase):
         self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
         self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
 
+    def test_registry_evidence_card_exposes_replay_and_changed_input_boundary(self):
+        archive = catalog.get_evidence("anthropic-nc-eval-one-line-v1")["data"]["presentation"]
+        self.assertEqual(archive["replay"]["readme_path"], "reproduction/anthropic-nc-eval-one-line-v1/README.md")
+        self.assertFalse(archive["changed_input"]["available"])
+        self.assertEqual(archive["changed_input"]["mode"], "package-local")
+        live = catalog.get_evidence("matrix-exponent-2x2-v1")["data"]["presentation"]
+        self.assertTrue(live["changed_input"]["available"])
+        self.assertEqual(live["changed_input"]["mode"], "live-checker")
+        self.assertIn("Change one declared input", live["changed_input"]["instruction"])
+
     def test_documented_adapter_stays_package_replay(self):
         evidence = catalog.get_evidence("anthropic-nc-eval-one-line-v1")["data"]
         self.assertEqual(evidence["availability"], "package-replay")
