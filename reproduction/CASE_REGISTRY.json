@@ -4386,6 +4386,7 @@
           "reproduction/riemann-source-audit-v1/source-check.json"
         ],
         "inputs": [
+          "reproduction/riemann-source-audit-v1/mathcase-package.json",
           "reproduction/riemann-source-audit-v1/source-check.json"
         ],
         "readme": "reproduction/riemann-source-audit-v1/README.md",

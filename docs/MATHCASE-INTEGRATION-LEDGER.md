@@ -1183,3 +1183,17 @@ kissing number, construct a 41-vector code, or make a priority claim. The
 portable package index now discovers **28** current manifests; the remaining
 **53** registry rows stay in their existing evidence classes until their inputs
 and checker boundaries are migrated honestly.
+
+## Milestone 71 — pinned Riemann-source audit package
+
+The external Riemann-hypothesis source audit now has a portable package
+contract. Its checker fetches four immutable, commit-pinned Mathlib/community
+files and compares their exact lengths and SHA-256 digests; it explicitly
+reports that it did not replay the proof or elaborate the statement. Normal
+and optimized source checks pass, and the three offline unit controls reject
+mutated, truncated, and unavailable references. The package is
+`historical_saved_receipt` with a bounded-computation scope because the
+checker intentionally performs source identity checks rather than a theorem
+verification. The package index now discovers **29** current manifests; the
+remaining **52** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.

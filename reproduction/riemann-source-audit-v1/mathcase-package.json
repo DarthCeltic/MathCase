@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "riemann-source-audit-v1",
+  "version": "v1",
+  "statement": "The MathCase source audit checks four immutable, commit-pinned files associated with the external Riemann-hypothesis formalization and records their byte identities. It does not replay the proof, elaborate the statement, or establish the Riemann hypothesis.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "836757f9a89f3a102e857d49c148692f487fb5a1be85bd958ac32e9a84d23319"},
+    {"path": "check_sources.py", "sha256": "ee0134abedbf86a57b23a0b6cf6e82a7190f0b1776429b340ca674cd08ac1515"},
+    {"path": "test_check_sources.py", "sha256": "7420b0b460366ff40b5b48a384e10b5b73b0f451250c437fbc15497435b6083f"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "check_sources.py"],
+    "runtime": "Python + pinned HTTPS source fetches",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "source-check.json", "sha256": "b59d24b4878f4409dac9eab6c2d6dbfb480de181e755b25b5f9a63243c47e846"}
+  ]
+}
