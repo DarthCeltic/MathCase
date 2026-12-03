@@ -34,16 +34,6 @@ _PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
 # checker.  A command with a required output file receives a fresh path at run
 # time and the path is never placed in the portable packet.
 FLAGSHIPS: dict[str, dict[str, Any]] = {
-    "prime-sqrt2-source-replay-v1": {
-        "title": "Saved prime-divisibility and square-root-of-two replay",
-        "category": "number-theory",
-        "command": [
-            "saved-native-replay",
-            "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
-        ],
-        "saved_native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
-        "claim_boundary": prime_sqrt2.CLAIM_BOUNDARY,
-    },
     "coordinate-right-triangle-midpoint-v1": {
         "title": "Pinned coordinate midpoint package identity",
         "category": "geometry",

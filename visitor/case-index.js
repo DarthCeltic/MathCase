@@ -2201,6 +2201,44 @@ window.MathCaseRegistryIndex = {
       "title": "Local intersection multiplicities of binomial plane curves"
     },
     {
+      "bridge": {
+        "claim_boundary": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter.",
+        "command": [
+          "saved-native-replay",
+          "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the adapter replays the pinned native receipt and its recorded source, dependency and negative-control bindings.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "saved-native-receipt",
+          "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+          "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; the pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded; no fresh compile in this adapter)"
+          ],
+          "runtime": "Recorded Lean 4.33.1; Python 3.10+ adapter"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -2215,13 +2253,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "saved-native-receipt",
+        "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+        ]
       },
-      "replay_command": "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json --stage-timeout 600",
+      "replay_command": "saved-native-replay reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/prime-sqrt2-source-replay-v1",
       "status": "runnable",
       "title": "Replay the public prime lemma and its square-root-of-two child"

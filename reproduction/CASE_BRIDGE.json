@@ -2,6 +2,48 @@
   "schema": "mathcase-case-bridge-v1",
   "entries": [
     {
+      "package_id": "prime-sqrt2-source-replay-v1",
+      "title": "Saved prime-divisibility and square-root-of-two replay",
+      "category": "number-theory",
+      "command": [
+        "saved-native-replay",
+        "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the adapter replays the pinned native receipt and its recorded source, dependency and negative-control bindings."
+      },
+      "receipt_format": {
+        "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+        "kind": "saved-native-receipt",
+        "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        "verification_command": [
+          "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+        ]
+      },
+      "saved_native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a",
+        "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; the pinned Lean/Mathlib sources and upstream terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Recorded Lean 4.33.1; Python 3.10+ adapter",
+        "dependencies": [
+          "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded; no fresh compile in this adapter)"
+        ]
+      },
+      "claim_boundary": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

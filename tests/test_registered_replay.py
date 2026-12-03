@@ -258,6 +258,11 @@ class RegisteredReplayTests(unittest.TestCase):
 
     def test_prime_saved_native_receipt_stays_package_replay(self):
         package_id = "prime-sqrt2-source-replay-v1"
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(
+            registered_replay.describe(package_id)["receipt_format"]["schema"],
+            "mathcase-public-prime-sqrt2-source-replay-v1",
+        )
         packet = registered_replay.run(package_id)
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(packet["replay_mode"], "saved-native-receipt")
