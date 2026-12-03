@@ -28,6 +28,8 @@ catalog/MCP `check_case` route still refuses package IDs with
 
 ## Find the exact claim
 
+| What changes when six vertices are marked in the same cubic archive? | The derived order-28 census finds 32 of 251 named rows with a positive cut-6 adjacent-bin margin, after checking all 94,561,740 graph/subset pairs. | [Portable derived-table replay and source recipe](ising-cubic-k6-n28-census-v1/README.md); this is finite archive evidence, not a theorem about all cubic graphs. |
+
 | Question | Checked statement | Evidence |
 | --- | --- | --- |
 | Why is the midpoint of a right triangle's longest side equally far from all three corners? | [`midpoint_perpendicular_equidistant`](coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean) states the coordinate claim for perpendicular sides. | [Lean replay and integer controls](coordinate-right-triangle-midpoint-general-v1/README.md) |

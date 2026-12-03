@@ -1,4 +1,5 @@
 import json
+import importlib.util
 import os
 import subprocess
 import tempfile
@@ -17,12 +18,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 32)
+        self.assertEqual(len(rows), 33)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 32)
+        self.assertEqual(len(registered_replay.summary()), 33)
 
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
@@ -311,6 +312,27 @@ class RegisteredReplayTests(unittest.TestCase):
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["availability"], "live")
         self.assertTrue(evidence["live_checker"])
+
+    def test_cubic_six_mark_census_is_record_driven_and_finite(self):
+        package_id = "ising-cubic-k6-n28-census-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-cubic-k6-n28-census-v1")
+        self.assertEqual(row["source"]["revision"], "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13")
+        packet = registered_replay.run(package_id)
+        # This archived derived-data replay intentionally declares NumPy as a
+        # package dependency.  The MCP test environment is dependency-light;
+        # in that environment a truthful subprocess failure is still a
+        # record-driven, non-live package replay rather than a false PASS.
+        if importlib.util.find_spec("numpy") is None:
+            self.assertEqual(packet["status"], "FAIL")
+            self.assertEqual(packet["exit_code"], 1)
+        else:
+            self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
 
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")

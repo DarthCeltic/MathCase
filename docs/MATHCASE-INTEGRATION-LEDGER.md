@@ -12,6 +12,32 @@ claim. A changed envelope is still rejected by the common replay gate.
 This is a consolidation of the existing M31 evidence, not a new trajectory
 search or theorem.
 
+## Milestone 46 — six-mark cubic census is replayable from the bridge
+
+The owner-audited derived table for all 251 order-28 cubic graph rows now has
+its own portable checker and explicit bridge record. The checker fetches the
+pinned graph6 input from the original host, verifies its hash, recomputes all
+94,561,740 six-subset pairs with NumPy, and compares the committed derived
+table and summary. A changed table fails at the pinned table hash before any
+result is accepted. The route is finite derived evidence: 32 positive cut-6
+margins, not a theorem about all cubic graphs and not a priority claim.
+
+The upstream graph bytes are not copied into MathCase; attribution and source
+terms remain attached to the record.
+
+## Current checkpoint — 2026-12-03 release candidate
+
+The registry now contains **80 packages** (**25 runnable, 55 documented,
+0 true orphans**), with **33 shared adapters** (**24 live, 9 package-replay**)
+and **13 explicit bridge records**. The six-mark census is intentionally
+package-replay because it is not wired into the top-level runner; its common
+MCP/CLI envelope remains available for an explicit local replay. The audit
+still reports **8 receiptless-with-evidence** entries and **0** without
+evidence. Historical duplicate hashes remain retained rather than deleted.
+
+The focused registered-replay suite is green in normal and optimized modes;
+the full integration suite is the final publication gate for this candidate.
+
 ## Milestone 38 — Hadamard arithmetic gate moves into the shared bridge
 
 The existing `hadamard-2396-legendre-gate-v1` package is now declared in

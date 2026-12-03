@@ -1,0 +1,12 @@
+{
+  "cuts": [6],
+  "max_margin": [41, 6, 14684],
+  "positive_rows": 32,
+  "positive_triples": 32,
+  "rows": 251,
+  "source_sha256": "b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
+  "status": "PASS_ALL_251_INDEPENDENT_NUMPY_PAIR_COUNTS",
+  "subsets_per_row": 376740,
+  "table_sha256": "5a8cadee6111758a784297a748d2fce526123713453f4d1d022a2e9363d6b56f",
+  "total": 94561740
+}

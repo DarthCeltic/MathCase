@@ -2404,6 +2404,47 @@
       "capability": "package-replay",
       "cataloged": true,
       "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ising-cubic-k6-n28-census-v1",
+      "indexed": false,
+      "path": "reproduction/ising-cubic-k6-n28-census-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
+        "entrypoints": [
+          "reproduction/ising-cubic-k6-n28-census-v1/verify.py"
+        ],
+        "evidence": [],
+        "inputs": [
+          "reproduction/ising-cubic-k6-n28-census-v1/derived-table.tsv"
+        ],
+        "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/ising-cubic-k6-n28-census-v1/result.json"
+        ],
+        "replay_command": "python -I -B reproduction/ising-cubic-k6-n28-census-v1/verify.py  # read the package README for required options"
+      },
+      "purpose": "This packet publishes a derived table, not the upstream graph archive. It counts the edges crossing from every six-vertex subset to its complement in each of the 251 order-28 cubic graph6 rows at",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Six-mark census on 251 order-28 cubic graphs"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": true,
+      "evidence_class": [
         "exact-finite-computation",
         "source-replay",
         "bounded-search",
@@ -4512,11 +4553,11 @@
     "runnable": "A top-level public runner names this package."
   },
   "summary": {
-    "cataloged": 47,
-    "documented": 54,
+    "cataloged": 48,
+    "documented": 55,
     "indexed": 50,
     "orphaned": 0,
-    "packages": 79,
+    "packages": 80,
     "packages_without_native_receipts": 8,
     "packages_without_root_readme": 0,
     "receiptless_with_evidence": 8,

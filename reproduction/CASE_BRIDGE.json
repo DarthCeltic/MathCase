@@ -486,6 +486,49 @@
         "recorded_lean": "Lean 4.33.1 source replay is documented separately and is not rerun by this bridge command."
       },
       "claim_boundary": "Finite saved-data verification of 3,860 candidate rows and 860 selected progression families; not every starting number, not global Collatz convergence, and not a fresh Lean compile."
+    },
+    {
+      "package_id": "ising-cubic-k6-n28-census-v1",
+      "title": "Six-mark census on 251 order-28 cubic graphs",
+      "category": "discrete-graph-enumeration",
+      "command": [
+        "reproduction/ising-cubic-k6-n28-census-v1/verify.py",
+        "--expect",
+        "reproduction/ising-cubic-k6-n28-census-v1/result.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker fetches the pinned upstream graph6 rows and verifies the derived six-subset table."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-cubic-k6-n28-census-v1",
+        "kind": "derived-table-replay",
+        "native_receipt": "reproduction/ising-cubic-k6-n28-census-v1/result.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "derived-data",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "Klas Markström cubic graph archive",
+        "revision": "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
+        "url": "http://abel.math.umu.se/~klasm/Data/cubicavoidcycle/cubic_no4_8_n28.g6",
+        "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
+        "license": "The upstream archive is fetched from its original host under its stated terms; MathCase redistributes only derived counts and replay code."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": [
+          "numpy"
+        ]
+      },
+      "claim_boundary": "Finite derived census of all six-vertex subsets in the named 251-row archive; not all cubic graphs, not an unrestricted log-concavity theorem, and not a priority claim."
     }
   ]
 }

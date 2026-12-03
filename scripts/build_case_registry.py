@@ -399,7 +399,7 @@ def render_markdown(registry: dict) -> str:
         "",
         f"Generated from `{registry['source_revision']}` by `scripts/build_case_registry.py`.",
         "",
-        "This index is derived from the 79 tracked `reproduction/` package directories. "
+        f"This index is derived from the {summary['packages']} tracked `reproduction/` package directories. "
         "`runnable` means a top-level public runner exists; `documented` means the package "
         "is indexed or referenced and may have a package-local replay; `orphaned` means "
         "no selected index or runner points to it. Historical evidence is not deleted by this registry.",

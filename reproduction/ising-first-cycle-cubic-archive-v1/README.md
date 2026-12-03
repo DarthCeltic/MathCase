@@ -19,6 +19,12 @@ cutoff is sharp. The exact margin proves 64 is the first possible passing order
 at eleven cycles. [Four-cycle proof, checkable example, and relation to the
 1981 paper](FOUR-CYCLE-CUTOFF.md)
 
+The derived [six-mark order-28 census](../ising-cubic-k6-n28-census-v1/README.md) applies the
+same induced-edge convention to all 251 rows of the cited order-28 archive.
+It finds 32 positive cut-6 margins, each with all three bins positive. The
+table is derived evidence only; the upstream graph6 bytes remain at the
+original host and the source terms and priority question remain open.
+
 The same finite witness has a compact exact (k=24) cut replay:
 [K24-CUT-REPLAY.md](K24-CUT-REPLAY.md).  A separate 64-vertex construction
 passes every marked-set slice in an exact all-slices replay:

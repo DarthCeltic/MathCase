@@ -1044,6 +1044,73 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "claim_boundary": "Finite derived census of all six-vertex subsets in the named 251-row archive; not all cubic graphs, not an unrestricted log-concavity theorem, and not a priority claim.",
+        "command": [
+          "reproduction/ising-cubic-k6-n28-census-v1/verify.py",
+          "--expect",
+          "reproduction/ising-cubic-k6-n28-census-v1/result.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "derived-data",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker fetches the pinned upstream graph6 rows and verifies the derived six-subset table.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "derived-table-replay",
+          "native_receipt": "reproduction/ising-cubic-k6-n28-census-v1/result.json",
+          "schema": "mathcase-ising-cubic-k6-n28-census-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json"
+          ]
+        },
+        "source": {
+          "license": "The upstream archive is fetched from its original host under its stated terms; MathCase redistributes only derived counts and replay code.",
+          "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
+          "repository": "Klas Markstr\u00f6m cubic graph archive",
+          "revision": "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
+          "url": "http://abel.math.umu.se/~klasm/Data/cubicavoidcycle/cubic_no4_8_n28.g6"
+        },
+        "toolchain": {
+          "dependencies": [
+            "numpy"
+          ],
+          "runtime": "Python 3.10+"
+        }
+      },
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "evidence_files": [],
+      "id": "ising-cubic-k6-n28-census-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-cubic-k6-n28-census-v1",
+      "purpose": "This packet publishes a derived table, not the upstream graph archive. It counts the edges crossing from every six-vertex subset to its complement in each of the 251 order-28 cubic graph6 rows at",
+      "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
+      "receipt_format": {
+        "kind": "derived-table-replay",
+        "native_receipt": "reproduction/ising-cubic-k6-n28-census-v1/result.json",
+        "schema": "mathcase-ising-cubic-k6-n28-census-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json"
+        ]
+      },
+      "replay_command": "reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cubic-k6-n28-census-v1",
+      "status": "documented",
+      "title": "Six-mark census on 251 order-28 cubic graphs"
+    },
+    {
+      "bridge": {
         "claim_boundary": "Algebra-only consequence of the released CAP30 formulas; no board enumeration, all-width theorem, or thermodynamic claim.",
         "command": [
           "reproduction/ising-d28-sign-audit-v1/check_sign.py"
@@ -2794,7 +2861,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "41e279527031b0152a0c4519ab88c29e895f23c07f182f34aa5d8526695dd930",
+  "registry_sha256": "b1aa28e237c03f8439aa6fc046c69b2e48f70570f0f8049630477c2a8e1547a1",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
