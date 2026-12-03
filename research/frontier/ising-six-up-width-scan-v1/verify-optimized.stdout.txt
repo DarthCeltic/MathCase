@@ -1,0 +1,1 @@
+{'status': 'PASS_INDEPENDENT_SIX_UP_WIDTH_READBACK', 'transfer_rows': 375, 'direct_controls': 9, 'all_margins_and_controls': True}
