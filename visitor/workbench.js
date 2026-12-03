@@ -584,6 +584,8 @@ function decodePipelineShare() {
       exactTarget: formalization.exact_target || formalization.exactTarget || "",
       clarificationStatus: formalization.clarification_status || formalization.clarificationStatus || "",
       clarification,
+      caseSuggestions: Array.isArray(formalization.case_suggestions)
+        ? formalization.case_suggestions : [],
       teaching: formalization.teaching || "Review the interpretation before continuing.",
       questions: Array.isArray(formalization.questions) ? formalization.questions : [],
       events: [{ type: "shared_link_opened", iteration: 0 }],

@@ -352,6 +352,7 @@ def _board_url(state: dict[str, Any]) -> str:
     board_fields = (
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
+        "case_suggestions",
     )
     compact = {
         "pipeline_id": state["pipeline_id"],
