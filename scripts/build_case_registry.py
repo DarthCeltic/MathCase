@@ -363,7 +363,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="fail if committed outputs differ")
     args = parser.parse_args()
     effective_revision = args.source_revision
-    if args.check and effective_revision is None and args.output.is_file():
+    if effective_revision is None and args.output.is_file():
         try:
             effective_revision = json.loads(args.output.read_text(encoding="utf-8")).get("source_revision")
         except (OSError, json.JSONDecodeError):
