@@ -1226,3 +1226,17 @@ convergence theorem, or a global Collatz result. The package index now
 discovers **31** current manifests; the remaining **50** registry rows stay in
 their existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 74 — twelve-of-twenty Lean parity package
+
+The existing twelve-of-twenty Collatz target now has a portable
+`mathcase-package-v1` contract. It binds the README, verifier, and four pinned
+Lean 4.33.1 modules proving the exact residue count and the associated
+parity-conditioned strict 32-step descent. The package checker passes through
+the shared verifier and the direct normal and optimized runs produce the same
+receipt (`47bffda67288f09fd520e4251b52fe62fa1307fe3c353fbe6c04b0ffcf95fe58`);
+the built-in off-by-one count control is rejected. This is a finite
+kernel-checked, parity-conditioned result, not a global Collatz theorem. The
+package index now discovers **32** current manifests; the remaining **49**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.

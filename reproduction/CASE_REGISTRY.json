@@ -1638,7 +1638,6 @@
         },
         "receipts": [
           "reproduction/collatz-parity-bridge-v1/receipt.json",
-          "reproduction/collatz-parity-bridge-v1/verification/mathcase-package-run/verification.json",
           "reproduction/collatz-parity-bridge-v1/verification.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -2017,6 +2016,7 @@
         "inputs": [
           "reproduction/collatz-twelve-of-twenty-v1/census.json",
           "reproduction/collatz-twelve-of-twenty-v1/inputs/m20-pairs.tsv",
+          "reproduction/collatz-twelve-of-twenty-v1/mathcase-package.json",
           "reproduction/collatz-twelve-of-twenty-v1/runs/census-replay-2026-11-23.json",
           "reproduction/collatz-twelve-of-twenty-v1/runs/count-replay-2026-11-23.json",
           "reproduction/collatz-twelve-of-twenty-v1/runs/word-replay-2026-11-23.json",

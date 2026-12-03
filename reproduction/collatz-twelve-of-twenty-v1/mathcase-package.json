@@ -1,0 +1,26 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-twelve-of-twenty-v1",
+  "version": "v1",
+  "statement": "The pinned Lean 4.33.1 modules prove that exactly 12 odd accelerated inputs in the first 20 steps give a strict 32-step ordinary descent for every residue progression, including the exact residue count. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "496ad6b1fba631fba513d8447fd7ae2cfc880d43d2fb68644789707358ad6cad"},
+    {"path": "verify_count.py", "sha256": "95e0800e4f487e246b7828bfb4c0f9343318f4ccd0cce1f2d6998d65e9737dc2"},
+    {"path": "WordBound.lean", "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"},
+    {"path": "WordOffset.lean", "sha256": "d84a922be5fc82b30ed4217cfea9ed0f78821367403edd4e14ab01d601f0a65f"},
+    {"path": "WordResidue.lean", "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"},
+    {"path": "CountWords.lean", "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_count.py", "--output", "mathcase-package-check.json"],
+    "runtime": "Python + Lean",
+    "version": "Lean 4.33.1",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "2bcfbfe6e537162fd842c5eddb5fdd44732233e141feccc9d959e7ed6d8b150d"},
+    {"path": "count-receipt.json", "sha256": "47bffda67288f09fd520e4251b52fe62fa1307fe3c353fbe6c04b0ffcf95fe58"}
+  ]
+}
