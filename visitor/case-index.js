@@ -945,7 +945,7 @@ window.MathCaseRegistryIndex = {
           "license": "Apache-2.0 repository license where marked; package README governs provenance",
           "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
           "repository": "DarthCeltic/MathCase",
-          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+          "revision": "6f4668a6"
         },
         "toolchain": {
           "dependencies": [],
@@ -1006,7 +1006,7 @@ window.MathCaseRegistryIndex = {
           "license": "Apache-2.0 repository license where marked; package README governs provenance",
           "readme": "reproduction/ising-d28-transition-v1/README.md",
           "repository": "DarthCeltic/MathCase",
-          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+          "revision": "2813f9fe"
         },
         "toolchain": {
           "dependencies": [],

@@ -45,7 +45,7 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertTrue(registered_replay.BRIDGE_RECORD_PATH.is_file())
         self.assertEqual(row["input_schema"]["type"], "object")
         self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-d28-sign-audit-v1")
-        self.assertEqual(row["source"]["revision"], "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190")
+        self.assertEqual(row["source"]["revision"], "6f4668a6")
         self.assertEqual(row["toolchain"]["dependencies"], [])
 
     def test_second_compatible_case_can_be_added_by_record_only(self):
