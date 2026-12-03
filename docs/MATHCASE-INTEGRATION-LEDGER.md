@@ -50,10 +50,11 @@ deletion targets. One retained package lacks a literal root README but has an
 
 The local integration spine is `12eb9e09` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
-**18** existing packages across arithmetic, geometry, discrete mathematics,
-research physics, number theory and formal research. The current clean checks
-are: dependency-complete Python normal/optimized **150 tests, OK**; the
-dependency-light suite **127 tests, 22 skipped, OK**; registry check **79
+**22** existing packages across arithmetic, geometry, discrete mathematics,
+research physics, number theory and formal research: seventeen runnable/live
+routes and five documented package-replay routes. The current clean checks
+are: dependency-complete Python normal/optimized **154 tests, OK**; the
+dependency-light suite **131 tests, 23 skipped, OK**; registry check **79
 packages**; Go tests (normal and no-opt) and `go vet` **OK**. A changed
 width-six output hash is rejected, and a natural-language registry query now
 returns the package status without making a package-local replay look live.
@@ -122,11 +123,12 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has eighteen explicit adapters: the original arithmetic,
+The current bridge has twenty-two explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
-the general coordinate-midpoint package; and finite Ising width-six through
-width-nine checks. The width-five/ten, width-six through width-nine, and
-bounded Collatz adapters declare only their native runtime-only JSON fields
+the general coordinate-midpoint package; finite Ising width-six through
+width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
+audits; and the twelve-of-twenty Collatz replay. The width-five/ten, width-six
+through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a
 canonical projection. Counts, formulas, controls, source pins, and claim
 boundaries remain bound. Historical native receipt bytes are not rewritten.
@@ -152,7 +154,7 @@ The generic catalog has the same terminal entry point as the MCP tools:
 and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
 the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
 nonzero with a structured refusal for invalid JSON or a changed receipt.
-For one of the eighteen bridged packages, use the explicit bounded action
+For one of the twenty-two bridged packages, use the explicit bounded action
 `python -B scripts/mathcase_case_cli.py check matrix-exponent-2x2-v1 --inputs '{"action":"run"}'`;
 then replay the returned `data.receipt` with the same command. Package-local
 entries outside the bridge remain explain/replay-only and refuse as
