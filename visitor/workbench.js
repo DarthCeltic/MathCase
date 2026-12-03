@@ -227,6 +227,7 @@ function selectionFromRegistryEntry(entry) {
     status: entry.status,
     capability: entry.capability,
     purpose: entry.purpose,
+    evidenceClass: entry.evidence_class || [],
     sourceUrl: entry.source_url,
     kind: entry.kind || "package",
     exampleInput: entry.example_input || null,
@@ -341,6 +342,8 @@ function renderPipeline(state) {
   }
   const actionPanel = elements["selected-case-action"];
   const actionCopy = elements["selected-case-action-copy"];
+  const purpose = elements["selected-case-purpose"];
+  const evidence = elements["selected-case-evidence"];
   const boundary = elements["selected-case-boundary"];
   const receiptFormat = elements["selected-case-receipt-format"];
   const exampleBlock = elements["selected-case-example"];
@@ -371,6 +374,15 @@ function renderPipeline(state) {
     const command = selected?.cliCommand || selected?.cli_command || "";
     const replay = selected?.replayCommand || selected?.replay_command || "";
     actionPanel.hidden = !selected;
+    if (purpose) {
+      purpose.hidden = !selected || !selected.purpose;
+      purpose.textContent = selected?.purpose ? `Why this route: ${selected.purpose}` : "";
+    }
+    if (evidence) {
+      const classes = selected?.evidenceClass || selected?.evidence_class || [];
+      evidence.hidden = !selected || !classes.length;
+      evidence.textContent = classes.length ? `Evidence class: ${classes.join(", ")}.` : "";
+    }
     if (boundary) {
       boundary.hidden = !selected;
       boundary.textContent = selected?.availability === "live"
