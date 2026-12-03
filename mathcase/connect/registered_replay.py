@@ -148,30 +148,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
     },
-    "ising-width5-joint-density-v1": {
-        "title": "Periodic width-five Ising finite check",
-        "category": "research-physics",
-        "command": [
-            "reproduction/ising-width5-joint-density-v1/check_width5.py",
-            "--max-seconds",
-            "180",
-            "--output",
-            "{output}/receipt.json",
-        ],
-        "output_normalization": {
-            "receipt.json": [
-                "receipt",
-                "runtime_seconds",
-                "results.*.direct_seconds",
-                "results.*.transfer_seconds",
-            ],
-        },
-        "stdout_normalization": [
-            "receipt",
-            "runtime_seconds",
-        ],
-        "claim_boundary": "Two finite 5-by-L tori with direct/transfer agreement and a damaged transfer rejection; no thermodynamic-limit theorem.",
-    },
     "ising-width10-transfer-v1": {
         "title": "Periodic three-row Ising transfer formula screen",
         "category": "research-physics",
