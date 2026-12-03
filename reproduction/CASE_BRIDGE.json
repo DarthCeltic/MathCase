@@ -435,6 +435,60 @@
       "claim_boundary": "One exact finite 8x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim."
     },
     {
+      "package_id": "ising-width9-joint-density-v1",
+      "title": "Periodic width-nine Ising finite check",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-width9-joint-density-v1/check_width9x3.py",
+        "--max-seconds",
+        "180",
+        "--output",
+        "{output}/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker enumerates the fixed 9x3 torus and compares direct, transfer and damaged controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-9x3-joint-density-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width9-joint-density-v1/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-width9-joint-density-v1/check_width9x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "output",
+          "timing_seconds.*",
+          "receipt_sha256_self_excluded"
+        ]
+      },
+      "stdout_normalization": [
+        "output",
+        "timing_seconds.*"
+      ],
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/ising-width9-joint-density-v1/README.md",
+        "license": "Apache-2.0 repository license."
+      },
+      "toolchain": {
+        "runtime": "Python 3 standard library; no network or solver",
+        "dependencies": [
+          "Exact Gray-code enumeration and closed-walk transfer are package-local"
+        ]
+      },
+      "claim_boundary": "One exact finite 9x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",
