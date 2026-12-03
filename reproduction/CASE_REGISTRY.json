@@ -3445,7 +3445,7 @@
         ],
         "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
         "receipts": [],
-        "replay_command": "See the package README; no single default replay command is inferred."
+        "replay_command": "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json --stage-timeout 600"
       },
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "runner_wired": true,

@@ -1207,7 +1207,7 @@ window.MathCaseRegistryIndex = {
       "path": "reproduction/prime-sqrt2-source-replay-v1",
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json --stage-timeout 600",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/prime-sqrt2-source-replay-v1",
       "status": "runnable",
       "title": "Replay the public prime lemma and its square-root-of-two child"
@@ -1619,7 +1619,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "c9bfa566af54f1cedbfae126d021673a9f9d258a6242b56e604223622bd65149",
+  "registry_sha256": "e6929d28f7dde9fa92c97a86efb5572f83033c1dec23816ef281d722dd141cab",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

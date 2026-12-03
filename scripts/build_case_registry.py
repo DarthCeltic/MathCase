@@ -189,6 +189,12 @@ def _evidence_classes(text: str) -> list[str]:
 
 
 def _replay_command(package_id: str, entrypoints: list[str]) -> str:
+    if package_id == "prime-sqrt2-source-replay-v1":
+        return (
+            "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py "
+            "--mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json "
+            "--stage-timeout 600"
+        )
     relative = [path for path in entrypoints if path.casefold().endswith("replay.py")]
     if not relative:
         relative = [path for path in entrypoints if path.casefold().endswith("verify.py")]
