@@ -51,6 +51,15 @@ The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
 as a general theorem or priority claim.
 
+The portable `mathcase-package-v1` migration is intentionally incremental. On
+the current spine, `go run ./cmd/mathcase package-index --root .` discovers
+three current manifests (the Paley finite graph certificate, the 2x2 matrix
+worked example, and the 13-of-22 Collatz Lean replay). Each passes
+`PASS_INTEGRITY`; executing a recorded checker remains an explicit opt-in.
+The other registry rows are not silently promoted by this index: they remain
+CASE_REGISTRY/bridge records until their current bytes and checker boundaries
+are migrated deliberately.
+
 The registry is the inventory, not a promise that every directory is a live
 checker. The current integration checkpoint is deliberately explicit:
 
