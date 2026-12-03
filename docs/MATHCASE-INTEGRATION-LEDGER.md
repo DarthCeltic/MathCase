@@ -1052,12 +1052,27 @@ migrated honestly.
 The saved 4xC triangular-torus D28 transition packet now has a portable
 `mathcase-package-v1` contract. Its pinned independent C++ producer source and
 captured receipt cover positive rows at `C=46,48,...,64` and the sealed negative
-`C=66` row. The portable Python verifier rechecks every captured row and the
-sign transition in normal and optimized mode; the deliberate damaged receipt
-is rejected with exit 1. Hash-only package verification returns
-`PASS_INTEGRITY`, while the package deliberately labels its checker as a
-saved-receipt replay rather than a fresh C++ run. This locates a finite 64/66
-boundary only; it is not an all-width theorem, a proof of the transfer formulas,
-or a priority claim. The package index now discovers **19** current manifests;
-the remaining **62** registry rows stay in their existing evidence classes
-until migrated honestly.
+`C=66` row. The package binds the fail-closed Python verifier and the captured
+damaged-receipt control, but the fresh C=66 recomputation is intentionally an
+explicit opt-in: on this host it exceeded the short replay budget, so no fresh
+normal/optimized run is claimed here. Hash-only package verification returns
+`PASS_INTEGRITY`, and the evidence class is `historical_saved_receipt` rather
+than a fresh producer result. This locates a finite 64/66 boundary only; it is
+not an all-width theorem, a proof of the transfer formulas, or a priority claim.
+The package index now discovers **19** current manifests; the remaining **62**
+registry rows stay in their existing evidence classes until migrated honestly.
+
+## Milestone 63 — 4x66 triangular boundary receipt contract
+
+The existing 4x66 triangular-torus boundary packet now has a portable
+`mathcase-package-v1` contract. It binds the saved half-filled receipt, the
+physical-edge producer and independent verifier sources, the literature note,
+and the altered-`B30` receipt. Hash-only verification returns
+`PASS_INTEGRITY`. The portable checker remains explicit opt-in and is labeled
+`historical_saved_receipt`: its fresh transfer recomputation exceeded the short
+local replay budget, so this migration does not claim a new normal/optimized
+run. The retained finite values are `D28=-56,961,425,664` and
+`D30=129,454,972,365,312`; no all-width, thermodynamic, novelty, or priority
+claim follows. The package index now discovers **20** current manifests; the
+remaining **61** registry rows stay in their existing evidence classes until
+migrated honestly.

@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-triangular-c66-boundary-v1",
+  "version": "v1",
+  "statement": "The saved 4x66 half-filled triangular-torus receipt records B26=734976, B28=3692304, B30=18471552, B32=127468704, D28=-56961425664, and D30=129454972365312, with a captured changed-B30 control. The package preserves the independent verifier and producer source but does not claim a fresh C=66 run in the portable gate. This is one finite boundary case, not an all-width theorem or priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "bff65a19d72ff929b4d3be4c05faf6d656b976726f6acfe4c070355a266a8bce"},
+    {"path": "LITERATURE.md", "sha256": "5165a95983162bb93eeb30b2098c1273ae8b8bc28560d36bae4bb87d2d27128c"},
+    {"path": "audit_nextbins_c66_boundary.py", "sha256": "537b10f1042a69e9f1a2f9fb8a86eefcdf567d93d41ad8ff57e83c0d8ffdcc81"},
+    {"path": "verify_nextbins_c66_boundary.py", "sha256": "8bbbce967f95cf2db4434c116625be3310ce222a52e8a14c52e5f7f01d394436"},
+    {"path": "SHA256SUMS", "sha256": "dfcd2bb07d360502e1f786476fcfab76760acb34fff38cb76e0a56669ab46d40"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_nextbins_c66_boundary.py", "c66-boundary-receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "c66-boundary-receipt.json", "sha256": "1fa04e39e7b9bd7ee79bce64172e093587dffb35ecf7b7d33ab22d0a9313e7f1"},
+    {"path": "c66-boundary-damaged.json", "sha256": "f562e67d5693ce5fe057ad49f50c07dd1f81ab3d09264640b7da3dfc3d7003d9"}
+  ]
+}
