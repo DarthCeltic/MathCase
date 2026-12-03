@@ -99,6 +99,15 @@
             <dt>Selected case</dt><dd><span id="pipeline-selected-case"></span> <a id="pipeline-selected-case-link" class="registry-link" hidden target="_blank" rel="noreferrer">Open package</a></dd>
             <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
           </dl>
+          <section id="selected-case-action" class="selected-case-action" hidden aria-labelledby="selected-case-action-title">
+            <h4 id="selected-case-action-title">Next check</h4>
+            <p id="selected-case-action-copy"></p>
+            <pre id="selected-case-example" hidden></pre>
+            <div class="pipeline-actions">
+              <button id="selected-case-copy-input" class="secondary" type="button" hidden>Copy example inputs</button>
+              <button id="selected-case-copy-command" class="secondary" type="button" hidden>Copy CLI command</button>
+            </div>
+          </section>
           <details>
             <summary>Breakdown for you and your AI</summary>
             <ol id="pipeline-breakdown"></ol>

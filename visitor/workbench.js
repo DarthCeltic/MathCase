@@ -197,7 +197,13 @@ function selectRegistryCase(entry) {
     status: entry.status,
     capability: entry.capability,
     purpose: entry.purpose,
-    sourceUrl: entry.source_url
+    sourceUrl: entry.source_url,
+    kind: entry.kind || "package",
+    exampleInput: entry.example_input || null,
+    inputSchema: entry.input_schema || null,
+    cliCommand: entry.cli_command || `python -B scripts/mathcase_case_cli.py check ${entry.id} --inputs '{"action":"run"}'`,
+    replayCommand: entry.replay_command || "",
+    boardUrl: entry.board_url || ""
   };
   current.status = entry.live_checker ? "CASE_SELECTED_LIVE" : "CASE_SELECTED_REVIEW";
   current.deterministicVerdict = "NOT_RUN";
@@ -322,6 +328,34 @@ function renderPipeline(state) {
     const href = selected?.sourceUrl || selected?.source_url || "";
     selectedLink.hidden = !href;
     if (href) selectedLink.href = href;
+  }
+  const actionPanel = elements["selected-case-action"];
+  const actionCopy = elements["selected-case-action-copy"];
+  const exampleBlock = elements["selected-case-example"];
+  const inputButton = elements["selected-case-copy-input"];
+  const commandButton = elements["selected-case-copy-command"];
+  if (actionPanel && actionCopy && exampleBlock && inputButton && commandButton) {
+    const example = selected?.exampleInput || selected?.example_input || null;
+    const command = selected?.cliCommand || selected?.cli_command || "";
+    actionPanel.hidden = !selected;
+    inputButton.hidden = !example;
+    commandButton.hidden = !command;
+    exampleBlock.hidden = !example;
+    exampleBlock.textContent = example ? JSON.stringify(example, null, 2) : "";
+    if (selected) {
+      if (selected.availability === "live" && example) {
+        actionCopy.textContent = "The static board prepared a bounded live connector. Copy the example request into the shared MCP or CLI checker; this page does not silently execute a backend. Change one input and replay the returned receipt.\n\n" +
+          (selected.kind === "connector-only" ? "Connector source: " + (selected.sourceUrl || "the selected catalog module") : "Package action: the shared runner uses {action: run}.");
+      } else if (selected.availability === "live") {
+        actionCopy.textContent = "This package has a shared bounded runner. Copy the CLI action, or call mathcase_check_case with {action: run}; the static board records your selection but does not claim a result until that checker runs.";
+      } else {
+        actionCopy.textContent = "This is a package replay or explanation entry. Open its pinned source and run the documented command; the board will not present archive evidence as a live checker.";
+      }
+    } else {
+      actionCopy.textContent = "";
+    }
+    inputButton.dataset.copyValue = example ? JSON.stringify({case_id: selected.caseId || selected.case_id, inputs: example}, null, 2) : "";
+    commandButton.dataset.copyValue = command;
   }
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
@@ -903,6 +937,19 @@ elements["pipeline-copy-source"].addEventListener("click", async () => {
 elements["pipeline-open-lean"].addEventListener("click", () => {
   if (active()?.source) loadEditor();
 });
+
+async function copySelectedCaseValue(button, label) {
+  const value = button?.dataset.copyValue || "";
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    elements["pipeline-status"].textContent = `${label} copied. Run it through the shared checker, then save the returned receipt.`;
+  } catch {
+    elements["pipeline-status"].textContent = `Copy was unavailable; select the ${label.toLowerCase()} shown above.`;
+  }
+}
+elements["selected-case-copy-input"]?.addEventListener("click", (event) => copySelectedCaseValue(event.currentTarget, "Example inputs"));
+elements["selected-case-copy-command"]?.addEventListener("click", (event) => copySelectedCaseValue(event.currentTarget, "CLI command"));
 
 elements["import-receipt"].addEventListener("click", () => elements["receipt-file"].click());
 elements["receipt-file"].addEventListener("change", async () => {

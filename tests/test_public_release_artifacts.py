@@ -45,14 +45,22 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         self.assertEqual(payload["registry_schema"], registry["schema"])
         self.assertEqual(payload["source_revision"], registry["source_revision"])
         self.assertEqual(payload["registry_sha256"], hashlib.sha256(raw).hexdigest())
+        from build_visitor_case_index import CONNECTOR_CASES
+        self.assertEqual(len(payload["entries"]), len(registry["entries"]) + len(CONNECTOR_CASES))
         self.assertEqual({row["id"] for row in payload["entries"]},
-                         {row["id"] for row in registry["entries"]})
+                         {row["id"] for row in registry["entries"]} | set(CONNECTOR_CASES))
         expected_live = {
             row["id"] for row in registry["entries"]
             if row["id"] in FLAGSHIPS and row["status"] == "runnable"
         }
+        expected_live |= set(CONNECTOR_CASES)
         actual_live = {row["id"] for row in payload["entries"] if row["live_checker"]}
         self.assertEqual(actual_live, expected_live)
+        connector_rows = {row["id"]: row for row in payload["entries"] if row.get("kind") == "connector-only"}
+        self.assertEqual(set(connector_rows), set(CONNECTOR_CASES))
+        for row in connector_rows.values():
+            self.assertTrue(row["example_input"])
+            self.assertIn("mathcase_case_cli.py check", row["cli_command"])
 
     def test_ramsey_bundle_bindings(self):
         result=validate(ROOT/'reproduction/ramsey-r55-lean-v1')

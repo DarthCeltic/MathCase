@@ -48,7 +48,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `dba8d286` (adapter implementation
+The local integration spine is `eb060dd5` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
 **22** existing packages across arithmetic, geometry, discrete mathematics,
 research physics, number theory and formal research: seventeen runnable/live
@@ -112,7 +112,11 @@ selection points to the bounded checker action; a `package-replay` or
 pretended to have run. The static visitor now loads the generated
 `visitor/case-index.js` derivative, which is bound to the registry bytes and
 offers the same status-aware search without copying checker logic or hiding
-package provenance. Verify the derivative with
+package provenance. It contains the 79 package entries plus eight explicitly
+marked live connector entries (fractions, midpoint, arithmetic, linear SMT,
+kit-order, probability, calculus and orbital). Selecting one preserves the
+question and exposes a copyable MCP/CLI request; a static page never claims
+that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
 The shared replay bridge now allowlists twenty-two
@@ -178,3 +182,15 @@ and fail closed on changed inputs. The registry remains the source of truth
 for the 79 retained reproduction directories; these three entries are
 explicitly connector-only until a standalone package, source pin, and
 package-level replay are warranted.
+
+## Milestone 16 — connector cases visible in the board
+
+The generated visitor index now contains the 79 registry packages plus eight
+connector-only live entries: fractions, midpoint, rational arithmetic, linear
+integer implication, kit-order, finite probability, polynomial derivative and
+orbital escape-speed. A selection keeps the visitor's original wording and
+shows one exact example input plus a copyable MCP/CLI request. The static board
+does not claim to have executed a backend; the returned receipt must come from
+the shared catalog checker and can then be replayed with the same generic
+`mathcase_replay`/CLI path. This closes the discoverability seam for the first
+coverage-extension cases while preserving the 79-package registry counts.

@@ -1368,6 +1368,233 @@ window.MathCaseRegistryIndex = {
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/weak-schur-positive-anchors-v1",
       "status": "documented",
       "title": "Positive anchors for two old Weak Schur color classes"
+    },
+    {
+      "capability": "live-connector",
+      "category": "number theory",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check egyptian-fractions --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "denominators": [
+          "40",
+          "2094",
+          "6575160"
+        ],
+        "n": "157"
+      },
+      "id": "egyptian-fractions",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/fractions.py",
+      "purpose": "Exact equality for one supplied 4/n unit-fraction identity under the stated denominator scope.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/fractions.py",
+      "status": "connector-only",
+      "title": "Check a unit-fraction identity"
+    },
+    {
+      "capability": "live-connector",
+      "category": "geometry",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check right-triangle-midpoint --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "A": [
+          0,
+          0
+        ],
+        "B": [
+          1,
+          0
+        ],
+        "C": [
+          0,
+          2
+        ]
+      },
+      "id": "right-triangle-midpoint",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/midpoint.py",
+      "purpose": "Exact integer-coordinate check for the midpoint relation under the right-triangle assumptions.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/midpoint.py",
+      "status": "connector-only",
+      "title": "Check a right triangle's midpoint"
+    },
+    {
+      "capability": "live-connector",
+      "category": "arithmetic",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check rational-arithmetic --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "claim": "(7/12 + 5/18) * 36 = 31"
+      },
+      "id": "rational-arithmetic",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/receipt_tools.py",
+      "purpose": "Exact equality of a closed rational expression; no Lean or provider process is started by this connector.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/receipt_tools.py",
+      "status": "connector-only",
+      "title": "Check an exact rational equality"
+    },
+    {
+      "capability": "live-connector",
+      "category": "formal arithmetic",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check linear-integer-implication --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "conclusion": {
+          "a": 1,
+          "b": 0,
+          "relation": "ge",
+          "rhs": 0
+        },
+        "premises": [
+          {
+            "a": 1,
+            "b": 0,
+            "relation": "ge",
+            "rhs": 0
+          }
+        ]
+      },
+      "id": "linear-integer-implication",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/linear_smt.py",
+      "purpose": "Bounded typed integer-inequality check with satisfiable premises and an explicit counterexample when false.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/linear_smt.py",
+      "status": "connector-only",
+      "title": "Prove an integer linear implication or find a counterexample"
+    },
+    {
+      "capability": "live-connector",
+      "category": "everyday arithmetic",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check kit-order --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "kits_per_pack": 18,
+        "loss_assumption": "fixed-per-pack",
+        "on_hand_kits": 9,
+        "target_kits": 120,
+        "unusable_per_pack": 3
+      },
+      "id": "kit-order",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/kit_order.py",
+      "purpose": "Exact finite pack-order calculation under the stated usable-yield assumptions.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/kit_order.py",
+      "status": "connector-only",
+      "title": "Find the minimum whole-pack order for usable kits"
+    },
+    {
+      "capability": "live-connector",
+      "category": "probability",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check finite-binomial-probability --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "expected_denominator": "8",
+        "expected_numerator": "3",
+        "k": 2,
+        "n": 4
+      },
+      "id": "finite-binomial-probability",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/probability.py",
+      "purpose": "Exact C(n,k)/2^n probability for independent fair Bernoulli trials; not an empirical-frequency claim.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/probability.py",
+      "status": "connector-only",
+      "title": "Check an exact fair-trial probability"
+    },
+    {
+      "capability": "live-connector",
+      "category": "calculus",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check polynomial-derivative --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "expected": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "x": {
+          "denominator": 1,
+          "numerator": 2
+        }
+      },
+      "id": "polynomial-derivative",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/calculus.py",
+      "purpose": "Exact derivative of a finite integer-coefficient polynomial at a rational point.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/calculus.py",
+      "status": "connector-only",
+      "title": "Check an exact derivative of a polynomial"
+    },
+    {
+      "capability": "live-connector",
+      "category": "physical model",
+      "cli_command": "python -B scripts/mathcase_case_cli.py check orbital-escape-speed-squared --inputs-file case-inputs.json",
+      "evidence_class": [
+        "exact-finite-computation",
+        "connector-receipt"
+      ],
+      "example_input": {
+        "expected_denominator": "35",
+        "expected_numerator": "3986004418",
+        "mu_m3_s2": "398600441800000",
+        "radius_m": "7000000"
+      },
+      "id": "orbital-escape-speed-squared",
+      "kind": "connector-only",
+      "live_checker": true,
+      "path": "mathcase/connect/orbital.py",
+      "purpose": "Exact v^2 = 2 mu/r calculation in SI units under a stated two-body model; not a measured trajectory prediction.",
+      "readme": null,
+      "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/orbital.py",
+      "status": "connector-only",
+      "title": "Check a units-aware orbital model relation"
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
