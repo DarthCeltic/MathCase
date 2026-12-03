@@ -83,7 +83,25 @@ CONNECTOR_EXAMPLES = {
     "egyptian-fractions": {"n": "157", "denominators": ["40", "2094", "6575160"]},
     "right-triangle-midpoint": {"A": [0, 0], "B": [1, 0], "C": [0, 2]},
     "rational-arithmetic": {"claim": "(7/12 + 5/18) * 36 = 31"},
-    "linear-integer-implication": {"premises": [{"a": 1, "b": 0, "relation": "ge", "rhs": 0}], "conclusion": {"a": 1, "b": 0, "relation": "ge", "rhs": 0}},
+    "linear-integer-implication": {
+        "kind": "universally_quantified_affine_integer_inequality",
+        "variables": [
+            {"name": "x", "type": "Int", "lower": 0, "upper": 10},
+            {"name": "y", "type": "Int", "lower": 0, "upper": 10},
+        ],
+        "premises": [{
+            "type": "affine_integer_inequality",
+            "coefficients": {"x": 1, "y": -1},
+            "relation": "<=",
+            "constant": 0,
+        }],
+        "conclusion": {
+            "type": "affine_integer_inequality",
+            "coefficients": {"x": 2, "y": -2},
+            "relation": "<=",
+            "constant": 0,
+        },
+    },
     "kit-order": {"target_kits": 120, "on_hand_kits": 9, "kits_per_pack": 18, "unusable_per_pack": 3, "loss_assumption": "fixed-per-pack"},
     "finite-binomial-probability": {"n": 4, "k": 2, "expected_numerator": "3", "expected_denominator": "8"},
     "polynomial-derivative": {"coefficients": [1, 0, 1], "x": {"numerator": 2, "denominator": 1}, "expected": {"numerator": 4, "denominator": 1}},

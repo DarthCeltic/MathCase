@@ -213,6 +213,9 @@ pre { background: #eeeee4; color: var(--ink); border-left: 2px solid #83958b; fo
 code { font: inherit; }
 .receipt h3 { font: 600 1.1rem/1.4 var(--serif); }
 .receipt details, .receipt p { margin-top: 5px; }
+.catalog-receipt { background: #f5f8ef; border-top-color: #9eb8aa; }
+.catalog-receipt dd { white-space: pre-line; }
+#catalog-receipt-json { max-height: 18rem; overflow: auto; }
 dt { color: var(--muted); font-size: .86rem; font-weight: 600; }
 dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; }
 .feedback:empty { display: none; }

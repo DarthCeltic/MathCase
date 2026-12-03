@@ -58,12 +58,13 @@ function readCase(value) {
   item.formalTarget = typeof item.formalTarget === "string" ? item.formalTarget : "";
   item.theoremName = typeof item.theoremName === "string" ? item.theoremName : "";
   item.receipt = normalizeStoredReceipt(item.receipt);
+  item.catalogReceipt = normalizeStoredCatalogReceipt(item.catalogReceipt);
   return item;
 }
 
 function newCase(title = "", statement = "", source = "", filename = "", formalTarget = "", theoremName = "") {
   const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
-  return { id, title, statement, formalTarget, theoremName, source, filename, receipt: null };
+  return { id, title, statement, formalTarget, theoremName, source, filename, receipt: null, catalogReceipt: null };
 }
 
 function save(item) {
@@ -279,6 +280,7 @@ function openCase(id) {
   renderCases();
   updateActions();
   compareReceipt();
+  renderCatalogReceipt(item.catalogReceipt);
   compareTarget();
   renderPipeline(item.pipeline || null);
   report();
@@ -576,6 +578,66 @@ function normalizeStoredReceipt(data) {
   return null;
 }
 
+function catalogReceiptFields(packet, fallbackCaseId = "") {
+  if (!packet || typeof packet !== "object" || Array.isArray(packet)) {
+    throw new Error("Choose a JSON catalog result.");
+  }
+  let data = packet;
+  let receipt = packet;
+  let sources = [];
+  let contract = "native-receipt";
+  if (packet.contract === "mathcase-connect-v1") {
+    if (!packet.data || typeof packet.data !== "object" || Array.isArray(packet.data)) {
+      throw new Error("The connector envelope is missing its data object.");
+    }
+    data = packet.data;
+    receipt = data.receipt;
+    sources = Array.isArray(packet.sources) ? packet.sources.filter((value) => typeof value === "string") : [];
+    contract = packet.contract;
+  }
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt) ||
+      typeof receipt.schema !== "string" || !/^[0-9a-zA-Z._-]{1,160}$/.test(receipt.schema) ||
+      typeof receipt.receipt_sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(receipt.receipt_sha256)) {
+    throw new Error("The shared result must contain a native receipt schema and SHA-256 digest.");
+  }
+  const caseId = typeof data.case_id === "string" ? data.case_id
+    : (typeof receipt.case_id === "string" ? receipt.case_id : fallbackCaseId);
+  const verdict = typeof data.verdict === "string" ? data.verdict
+    : (typeof receipt.verdict === "string" ? receipt.verdict
+      : (typeof receipt.status === "string" ? receipt.status : ""));
+  if (!verdict) throw new Error("The shared result is missing its verdict or status.");
+  const boardUrl = typeof data.board_url === "string" ? data.board_url : "";
+  const scope = typeof data.scope === "string" ? data.scope
+    : (typeof receipt.scope === "string" ? receipt.scope : "");
+  return {
+    schema_version: "mathcase-visitor-catalog-receipt-v1",
+    contract,
+    case_id: caseId,
+    verdict,
+    receipt_schema: receipt.schema,
+    receipt_sha256: receipt.receipt_sha256.toLowerCase(),
+    board_url: boardUrl,
+    sources,
+    scope,
+    envelope: packet
+  };
+}
+
+function normalizeStoredCatalogReceipt(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  if (data.schema_version === "mathcase-visitor-catalog-receipt-v1" && data.envelope) {
+    try {
+      const normalized = catalogReceiptFields(data.envelope, typeof data.case_id === "string" ? data.case_id : "");
+      normalized.imported_file_sha256 = typeof data.imported_file_sha256 === "string" && /^[0-9a-f]{64}$/i.test(data.imported_file_sha256)
+        ? data.imported_file_sha256.toLowerCase() : "";
+      normalized.raw_json = typeof data.raw_json === "string" && data.raw_json.length <= maxCaseBytes
+        ? data.raw_json : "";
+      return normalized;
+    } catch { return null; }
+  }
+  try { return catalogReceiptFields(data); } catch { return null; }
+}
+
 async function sourceDigest(source) {
   const bytes = new TextEncoder().encode(source);
   return byteDigest(bytes);
@@ -647,6 +709,28 @@ async function compareReceipt() {
     elements["source-hash"].textContent = "Unavailable";
     elements["receipt-status"].textContent = "Digest comparison is unavailable. Open MathCase on HTTPS or localhost to compare the file.";
   }
+}
+
+function renderCatalogReceipt(receipt) {
+  const panel = elements["catalog-receipt-panel"];
+  if (!panel) return;
+  panel.hidden = !receipt;
+  if (!receipt) return;
+  const selected = active()?.pipeline?.selectedCase;
+  const mismatch = selected?.caseId && receipt.case_id && selected.caseId !== receipt.case_id;
+  elements["catalog-receipt-case"].textContent = receipt.case_id || "Not declared by this native receipt";
+  elements["catalog-receipt-verdict"].textContent = receipt.verdict;
+  elements["catalog-receipt-schema"].textContent = receipt.receipt_schema;
+  elements["catalog-receipt-digest"].textContent = receipt.receipt_sha256;
+  elements["catalog-receipt-file-hash"].textContent = receipt.imported_file_sha256 || "Not retained";
+  elements["catalog-receipt-board"].textContent = receipt.board_url || "No board link declared";
+  elements["catalog-receipt-sources"].textContent = receipt.sources.length ? receipt.sources.join("\n") : "No source list declared";
+  elements["catalog-receipt-scope"].textContent = receipt.scope || "No scope declared";
+  elements["catalog-receipt-json"].textContent = receipt.raw_json || JSON.stringify(receipt.envelope, null, 2);
+  elements["catalog-receipt-status"].textContent = mismatch
+    ? `Imported result is for ${receipt.case_id}, but this board selected ${selected.caseId}. Select the matching case before sharing it.`
+    : "Imported shared-check result preserved. This static board did not recompute it; replay the exact receipt with the shared CLI or MCP before treating it as verified.";
+  elements["catalog-receipt-status"].classList.toggle("error", Boolean(mismatch));
 }
 
 function restore() {
@@ -798,6 +882,7 @@ elements["export-case"].addEventListener("click", () => {
     filename: filename(item),
     pipeline: item.pipeline || null,
     receipt: item.receipt || null,
+    catalog_receipt: item.catalogReceipt || null,
     exported_at_utc: new Date().toISOString()
   };
   downloadText(filename(item).replace(/\.lean$/i, "") + ".mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
@@ -823,6 +908,7 @@ elements["case-file"].addEventListener("change", async () => {
       typeof packet.filename === "string" ? packet.filename : "ImportedCase.lean", packet.formal_target,
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
     item.receipt = normalizeStoredReceipt(packet.receipt);
+    item.catalogReceipt = normalizeStoredCatalogReceipt(packet.catalog_receipt);
     item.pipeline = packet.pipeline && typeof packet.pipeline === "object" ? packet.pipeline : null;
     addCase(item);
     report("Imported as a new local case. Nothing in the file was executed.");
@@ -974,6 +1060,43 @@ elements["receipt-file"].addEventListener("change", async () => {
   }
 });
 
+elements["import-catalog-receipt"]?.addEventListener("click", () => elements["catalog-receipt-file"].click());
+elements["catalog-receipt-file"]?.addEventListener("change", async () => {
+  const id = activeId;
+  const file = elements["catalog-receipt-file"].files[0];
+  elements["catalog-receipt-file"].value = "";
+  if (!file) return;
+  if (file.size > maxCaseBytes) {
+    elements["catalog-receipt-import-status"].textContent = "Shared receipt import is limited to 4 MiB.";
+    elements["catalog-receipt-import-status"].classList.add("error");
+    return;
+  }
+  try {
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const rawText = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+    const fallbackCaseId = active()?.pipeline?.selectedCase?.caseId || "";
+    const catalogReceipt = catalogReceiptFields(JSON.parse(rawText), fallbackCaseId);
+    catalogReceipt.imported_file_sha256 = await byteDigest(raw);
+    catalogReceipt.raw_json = rawText;
+    const selectedCaseId = active()?.pipeline?.selectedCase?.caseId || "";
+    if (selectedCaseId && catalogReceipt.case_id && selectedCaseId !== catalogReceipt.case_id) {
+      throw new Error(`This result is for ${catalogReceipt.case_id}; select that case before importing it.`);
+    }
+    updateCase(id, { catalogReceipt });
+    if (id === activeId) {
+      elements["catalog-receipt-import-status"].textContent = "Shared result imported and preserved in this case packet.";
+      elements["catalog-receipt-import-status"].classList.remove("error");
+      renderCatalogReceipt(catalogReceipt);
+    }
+  } catch (error) {
+    if (id === activeId) {
+      elements["catalog-receipt-import-status"].textContent = error instanceof Error
+        ? error.message : "Choose a valid MathCase MCP or CLI JSON result.";
+      elements["catalog-receipt-import-status"].classList.add("error");
+    }
+  }
+});
+
 window.addEventListener("storage", (event) => {
   if (!event.key?.startsWith(prefix) || !event.newValue) return;
   let item;
@@ -988,6 +1111,7 @@ window.addEventListener("storage", (event) => {
     }
     updateActions();
     compareReceipt();
+    renderCatalogReceipt(item.catalogReceipt);
     compareTarget();
   }
   renderCases();

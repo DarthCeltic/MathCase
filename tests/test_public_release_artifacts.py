@@ -88,6 +88,9 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         for label in ('Save the whole claim', 'Load checker receipt'):
             self.assertIn(label, html)
             self.assertIn(label, readme)
+        self.assertIn('id="import-catalog-receipt"', html)
+        self.assertIn('id="catalog-receipt-panel"', html)
+        self.assertIn('static board does not silently recompute', html)
         self.assertNotIn('Export full case', html)
         self.assertNotIn('Import checker receipt', html)
 

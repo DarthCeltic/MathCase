@@ -209,6 +209,13 @@
           <button id="import-receipt" class="secondary" type="button">Load checker receipt</button>
           <input type="file" accept=".json,application/json" id="receipt-file" hidden>
         </details>
+        <details id="catalog-receipt-import">
+          <summary>Import a shared MCP or CLI result</summary>
+          <p>Load either the full <code>mathcase-connect-v1</code> envelope or its native receipt. MathCase preserves the bytes and shows the declared result; this static board does not silently recompute a catalog checker. Replay it with the shared CLI or MCP before treating it as verified.</p>
+          <button id="import-catalog-receipt" class="secondary" type="button">Import shared result</button>
+          <input type="file" accept=".json,application/json" id="catalog-receipt-file" hidden>
+          <p id="catalog-receipt-import-status" class="feedback" role="status"></p>
+        </details>
         <div class="receipt" id="receipt-panel" hidden>
           <h3>Visitor-supplied checker receipt</h3>
           <p id="receipt-status" role="status"></p>
@@ -230,6 +237,27 @@
               <dt>Current exact proposition SHA-256</dt><dd id="target-hash-current"></dd>
               <dt>Current plain claim SHA-256</dt><dd id="statement-hash-current"></dd>
             </dl>
+          </details>
+        </div>
+        <div class="receipt catalog-receipt" id="catalog-receipt-panel" hidden>
+          <h3>Shared catalog result</h3>
+          <p id="catalog-receipt-status" role="status"></p>
+          <details>
+            <summary>Declared scope and provenance</summary>
+            <dl>
+              <dt>Case</dt><dd id="catalog-receipt-case"></dd>
+              <dt>Verdict</dt><dd id="catalog-receipt-verdict"></dd>
+              <dt>Receipt schema</dt><dd id="catalog-receipt-schema"></dd>
+              <dt>Receipt SHA-256</dt><dd id="catalog-receipt-digest"></dd>
+              <dt>Imported file SHA-256</dt><dd id="catalog-receipt-file-hash"></dd>
+              <dt>Board / share link</dt><dd id="catalog-receipt-board"></dd>
+              <dt>Sources</dt><dd id="catalog-receipt-sources"></dd>
+              <dt>Scope</dt><dd id="catalog-receipt-scope"></dd>
+            </dl>
+          </details>
+          <details>
+            <summary>Exact imported envelope</summary>
+            <pre id="catalog-receipt-json"></pre>
           </details>
         </div>
         <p id="feedback" class="feedback" role="status"></p>

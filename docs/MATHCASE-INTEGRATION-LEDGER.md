@@ -194,3 +194,16 @@ does not claim to have executed a backend; the returned receipt must come from
 the shared catalog checker and can then be replayed with the same generic
 `mathcase_replay`/CLI path. This closes the discoverability seam for the first
 coverage-extension cases while preserving the 79-package registry counts.
+
+## Milestone 17 — shared catalog results return to the board
+
+The visitor now accepts either a full `mathcase-connect-v1` envelope or a
+native catalog receipt produced by the MCP/CLI checker. It preserves the
+receipt schema, declared verdict, exact receipt digest, sources, scope, board
+link, original imported JSON text, and imported-file digest inside the exported case packet. The board
+labels this as an imported shared-check result and explicitly says that the
+static page did not recompute it; a reader can replay the same bytes through
+`scripts/mathcase_case_cli.py replay` or `mathcase_replay`. A selected case
+must match the imported case ID when both are declared. This closes the
+MCP/CLI/board handoff without rewriting native receipt bytes or pretending an
+archive is a live checker.

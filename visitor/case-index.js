@@ -1461,17 +1461,38 @@ window.MathCaseRegistryIndex = {
       ],
       "example_input": {
         "conclusion": {
-          "a": 1,
-          "b": 0,
-          "relation": "ge",
-          "rhs": 0
+          "coefficients": {
+            "x": 2,
+            "y": -2
+          },
+          "constant": 0,
+          "relation": "<=",
+          "type": "affine_integer_inequality"
         },
+        "kind": "universally_quantified_affine_integer_inequality",
         "premises": [
           {
-            "a": 1,
-            "b": 0,
-            "relation": "ge",
-            "rhs": 0
+            "coefficients": {
+              "x": 1,
+              "y": -1
+            },
+            "constant": 0,
+            "relation": "<=",
+            "type": "affine_integer_inequality"
+          }
+        ],
+        "variables": [
+          {
+            "lower": 0,
+            "name": "x",
+            "type": "Int",
+            "upper": 10
+          },
+          {
+            "lower": 0,
+            "name": "y",
+            "type": "Int",
+            "upper": 10
           }
         ]
       },
