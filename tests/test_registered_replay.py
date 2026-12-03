@@ -313,6 +313,18 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["exit_code"], 0)
         self.assertIn("finite", packet["claim_boundary"])
 
+    def test_m20_bridge_is_record_driven_and_finite(self):
+        package_id = "collatz-m20-twelve-of-twenty-bridge-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-m20-twelve-of-twenty-finite-bridge-v1")
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertIn("2,652", packet["claim_boundary"])
+        self.assertEqual(registered_replay.verify(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

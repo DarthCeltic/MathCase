@@ -34,16 +34,6 @@ _PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
 # checker.  A command with a required output file receives a fresh path at run
 # time and the path is never placed in the portable packet.
 FLAGSHIPS: dict[str, dict[str, Any]] = {
-    "collatz-m20-twelve-of-twenty-bridge-v1": {
-        "title": "M20 rows against the 12-of-20 bridge",
-        "category": "number-theory",
-        "command": [
-            "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
-            "--output",
-            "{output}/bridge.json",
-        ],
-        "claim_boundary": "Finite audit of the saved 2,652 rows against a separate checked rule; not convergence.",
-    },
     "collatz-at-most-twelve-v1": {
         "title": "Lean and exhaustive census for at most twelve odd inputs",
         "category": "number-theory",

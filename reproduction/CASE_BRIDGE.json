@@ -173,6 +173,62 @@
       "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim."
     },
     {
+      "package_id": "collatz-m20-twelve-of-twenty-bridge-v1",
+      "title": "M20 rows against the 12-of-20 bridge",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
+        "--output",
+        "{output}/bridge.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker audits the pinned 2,652 rows, composition sources, saved Lean receipt and wrong-endpoint control."
+      },
+      "receipt_format": {
+        "schema": "mathcase-m20-twelve-of-twenty-finite-bridge-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output PATH_TO_OUTPUT/bridge.json"
+        ],
+        "native_receipt": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json",
+        "output_normalization": [
+          "created_utc",
+          "wall_seconds"
+        ]
+      },
+      "output_normalization": {
+        "bridge.json": [
+          "created_utc",
+          "wall_seconds"
+        ]
+      },
+      "stdout_normalization": [
+        "created_utc",
+        "wall_seconds"
+      ],
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
+        "license": "Apache-2.0 repository license; referenced Lean and composition source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ exact finite bridge checker",
+        "dependencies": [
+          "Recorded Lean 4.33.1 receipt is checked by hash; this bridge does not run Lean"
+        ]
+      },
+      "claim_boundary": "Finite audit of the saved 2,652 rows against the separately checked 12-of-20 rule and Lean receipt; not a new Lean run, global Collatz convergence, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

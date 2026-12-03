@@ -408,6 +408,49 @@ window.MathCaseRegistryIndex = {
       "title": "How the M20 families overlap with the 23/14 filter"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite audit of the saved 2,652 rows against the separately checked 12-of-20 rule and Lean receipt; not a new Lean run, global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
+          "--output",
+          "{output}/bridge.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker audits the pinned 2,652 rows, composition sources, saved Lean receipt and wrong-endpoint control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json",
+          "output_normalization": [
+            "created_utc",
+            "wall_seconds"
+          ],
+          "schema": "mathcase-m20-twelve-of-twenty-finite-bridge-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output PATH_TO_OUTPUT/bridge.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; referenced Lean and composition source terms remain authoritative.",
+          "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Recorded Lean 4.33.1 receipt is checked by hash; this bridge does not run Lean"
+          ],
+          "runtime": "Python 3.10+ exact finite bridge checker"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -422,13 +465,18 @@ window.MathCaseRegistryIndex = {
       "purpose": "Every one of the 2,652 published Collatz rows has exactly 12 odd inputs in its first 20 accelerated steps. Its listed endpoint also matches two direct calculations: 20 accelerated steps and 32 ordinary steps. The existing Lean theorem proves the corresponding decrease for ever...",
       "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json",
+        "output_normalization": [
+          "created_utc",
+          "wall_seconds"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-m20-twelve-of-twenty-finite-bridge-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output PATH_TO_OUTPUT/bridge.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output {output}/bridge.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
       "status": "runnable",
       "title": "The 2,652 listed families fit one broader checked rule"
