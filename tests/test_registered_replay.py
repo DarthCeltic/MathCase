@@ -25,6 +25,14 @@ class RegisteredReplayTests(unittest.TestCase):
             self.assertTrue(row["claim_boundary"])
         self.assertEqual(len(registered_replay.summary()), 34)
 
+    def test_every_runnable_registry_entry_is_record_driven(self):
+        runnable = {
+            entry["id"]
+            for entry in registered_replay.registry.entries()
+            if entry["status"] == "runnable"
+        }
+        self.assertEqual(runnable, set(registered_replay.BRIDGE_RECORDS) & runnable)
+
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
         packet = registered_replay.run(package_id)
