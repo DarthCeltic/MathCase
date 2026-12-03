@@ -131,7 +131,9 @@
       },
       "receipt_format": {
         "schema": "mathcase-riemann-source-audit-v1",
-        "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+        "kind": "package-evidence-json",
+        "native_receipt": null,
+        "evidence_path": "reproduction/riemann-source-audit-v1/source-check.json",
         "verification_command": [
           "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"
         ]

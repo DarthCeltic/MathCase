@@ -1965,7 +1965,9 @@ window.MathCaseRegistryIndex = {
           "type": "object"
         },
         "receipt_format": {
-          "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+          "evidence_path": "reproduction/riemann-source-audit-v1/source-check.json",
+          "kind": "package-evidence-json",
+          "native_receipt": null,
           "schema": "mathcase-riemann-source-audit-v1",
           "verification_command": [
             "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"
@@ -1997,7 +1999,9 @@ window.MathCaseRegistryIndex = {
       "purpose": "Every nontrivial zero of the Riemann zeta function has real part one half. Levent Alp\u00f6ge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published their verification the next day. The community checked both the formal statement's cor...",
       "readme": "reproduction/riemann-source-audit-v1/README.md",
       "receipt_format": {
-        "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+        "evidence_path": "reproduction/riemann-source-audit-v1/source-check.json",
+        "kind": "package-evidence-json",
+        "native_receipt": null,
         "schema": "mathcase-riemann-source-audit-v1",
         "verification_command": [
           "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"

@@ -61,6 +61,8 @@ class RegisteredReplayTests(unittest.TestCase):
         row = registered_replay.describe("riemann-source-audit-v1")
         self.assertIn("riemann-source-audit-v1", registered_replay.BRIDGE_RECORDS)
         self.assertEqual(row["receipt_format"]["schema"], "mathcase-riemann-source-audit-v1")
+        self.assertEqual(row["receipt_format"]["kind"], "package-evidence-json")
+        self.assertIsNone(row["receipt_format"]["native_receipt"])
         self.assertEqual(row["stdout_normalization"], ["checked_utc"])
         self.assertIn("no proof compilation", row["claim_boundary"])
 
