@@ -199,6 +199,19 @@ ambiguous wording is labeled `NEEDS_FORMALIZATION_REVIEW` with questions that
 teach the next step. A generated source becomes a proof only after the pinned
 Lean checker produces its own receipt.
 
+For a process-independent handoff, the same checkpoint can be saved and
+reopened by the provider-free CLI:
+
+```sh
+python -B -m mathcase.connect.pipeline_cli start "What is 2+3?" --output case.json
+python -B -m mathcase.connect.pipeline_cli continue accept_formalization --checkpoint-file case.json --output next.json
+python -B -m mathcase.connect.pipeline_cli status --checkpoint-file next.json
+```
+
+The file is hashed and replayed on load, so a changed claim or title is
+refused. This is portable evidence exchange; a hosted durable account store
+is still an open integration gate.
+
 ## What is verified versus still open
 
 ### Verified public strengths

@@ -34,8 +34,8 @@ deduplication must be reviewed package by package.
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
 | 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists. | One versioned adapter/replay contract for the retained package classes; preserve native receipts and legacy bytes. |
-| 4. Record | Receipts, manifests, source pins, failures and board packets are established. | Finish the versioned `mathcase-receipt-v1` bridge and durable cross-device case/reuse links. |
-| 5. Explain/reuse | Saved reader, activities, board, MCP evidence and teaching copy are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
+| 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
+| 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
 
 ## Coverage boundary
 
@@ -82,6 +82,20 @@ status and output hashes; the package's own checker remains authoritative and
 the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
+
+The plain-text pipeline can now be carried between processes without relying
+on its in-memory session ID. Save a start or continuation envelope, then pass
+that file to a fresh process:
+
+```sh
+python -B -m mathcase.connect.pipeline_cli start "What is 2+3?" --output case.json
+python -B -m mathcase.connect.pipeline_cli continue accept_formalization --checkpoint-file case.json --output next.json
+python -B -m mathcase.connect.pipeline_cli status --checkpoint-file next.json
+```
+
+The checkpoint is independently hashed and replayed; a changed claim or title
+is refused. This is a portable file handoff, not yet a hosted account-backed
+case store.
 
 The generic catalog has the same terminal entry point as the MCP tools:
 `python -B scripts/mathcase_case_cli.py find`,

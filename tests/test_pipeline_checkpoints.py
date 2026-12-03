@@ -8,6 +8,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from urllib.request import urlopen
@@ -17,6 +18,52 @@ from mathcase.connect.projection import ConnectRefusal
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class PipelineCliPortableFileTests(unittest.TestCase):
+    def test_saved_checkpoint_reopens_across_processes_and_rejects_mutation(self):
+        with tempfile.TemporaryDirectory(prefix="mathcase-pipeline-cli-") as temporary:
+            folder = Path(temporary)
+            start_path = folder / "start.json"
+            step_path = folder / "step.json"
+            bad_path = folder / "bad.json"
+            start = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "start", "What is 2+3?", "--output", str(start_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(start.returncode, 0, start.stdout + start.stderr)
+            self.assertTrue(start_path.is_file())
+            continued = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "continue", "accept_formalization", "--checkpoint-file", str(start_path),
+                 "--output", str(step_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(continued.returncode, 0, continued.stdout + continued.stderr)
+            resumed = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "status", "--checkpoint-file", str(step_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+            state = json.loads(resumed.stdout)
+            self.assertEqual(state["data"]["checkpoint"]["schema"], p.CHECKPOINT_SCHEMA)
+            self.assertEqual(state["data"]["checkpoint"]["actions"], [
+                {"action": "accept_formalization"},
+            ])
+
+            bad = json.loads(step_path.read_text(encoding="utf-8"))
+            bad["data"]["checkpoint"]["title"] = "Changed on another device"
+            bad_path.write_text(json.dumps(bad, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+            rejected = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "status", "--checkpoint-file", str(bad_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(rejected.returncode, 2)
+            refusal = json.loads(rejected.stdout)
+            self.assertEqual(refusal["code"], "PIPELINE_CHECKPOINT_MISMATCH")
 
 
 class CheckpointTests(unittest.TestCase):
