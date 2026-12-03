@@ -14,12 +14,11 @@ func TestLoadCommittedRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if registry.Summary.Packages != 79 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 50 || registry.Summary.Orphaned != 4 {
+	if registry.Summary.Packages != 79 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 54 || registry.Summary.Orphaned != 0 {
 		t.Fatalf("summary = %#v, want current audited counts", registry.Summary)
 	}
-	want := []string{"collatz-coefficient-cutoff-v1", "collatz-m20-23-14-cross-analysis-v1", "ising-d28-transition-v1", "visitor-board-lean-check-v1"}
-	if !equalStrings(registry.OrphanPackages, want) {
-		t.Fatalf("orphans = %#v, want %#v", registry.OrphanPackages, want)
+	if len(registry.OrphanPackages) != 0 {
+		t.Fatalf("orphans = %#v, want none", registry.OrphanPackages)
 	}
 }
 

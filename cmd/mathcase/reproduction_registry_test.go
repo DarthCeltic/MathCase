@@ -16,7 +16,7 @@ func TestReproductionRegistryValidateCommand(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
 		t.Fatalf("registry-validate output %q: %v", stdout.String(), err)
 	}
-	if result.Status != "VALIDATED" || result.Summary.Packages != 79 || result.Summary.Orphaned != 4 || len(result.OrphanPackages) != 4 {
+	if result.Status != "VALIDATED" || result.Summary.Packages != 79 || result.Summary.Orphaned != 0 || len(result.OrphanPackages) != 0 {
 		t.Fatalf("registry-validate result = %#v", result)
 	}
 }

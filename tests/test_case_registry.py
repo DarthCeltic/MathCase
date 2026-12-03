@@ -13,20 +13,12 @@ class CaseRegistryTests(unittest.TestCase):
     def test_production_package_counts_and_orphans_are_bound(self):
         summary = registry.summary()
         self.assertEqual(summary["packages"], 79)
-        self.assertEqual(summary["cataloged"], 43)
+        self.assertEqual(summary["cataloged"], 47)
         self.assertEqual(summary["indexed"], 50)
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
-        self.assertEqual(summary["orphaned"], 4)
-        self.assertEqual(
-            {row["id"] for row in registry.entries(status="orphaned")},
-            {
-                "collatz-coefficient-cutoff-v1",
-                "collatz-m20-23-14-cross-analysis-v1",
-                "ising-d28-transition-v1",
-                "visitor-board-lean-check-v1",
-            },
-        )
+        self.assertEqual(summary["orphaned"], 0)
+        self.assertEqual(registry.entries(status="orphaned"), [])
 
     def test_pointers_are_inside_the_checkout(self):
         root = registry.PROJECT_ROOT
