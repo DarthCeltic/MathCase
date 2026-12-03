@@ -49,9 +49,10 @@ deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
 The current local integration spine is `64d0cf1d` (runtime parent
-`e05b383f`; the latest child also adds the share-field regression guard), with the preceding
-registry, bridge, CLI/MCP parity, clarification, and evidence-boundary
-commits in its history). Its shared replay bridge exposes **29** existing
+`e05b383f`; its history includes the share-field regression guard, registry
+receipt metadata, the prime/√2 package-replay adapter, and Go reader parity),
+with the preceding registry, bridge, CLI/MCP parity, clarification, and
+evidence-boundary commits in its history. Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and five documented package-replay routes. The current clean checks are the
