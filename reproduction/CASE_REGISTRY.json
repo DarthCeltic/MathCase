@@ -3518,7 +3518,9 @@
           "reproduction/ising-width7-joint-density-v1/check_width7x3.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/ising-width7-joint-density-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/ising-width7-joint-density-v1/README.md",
         "receipt_format": {
           "extensions": [

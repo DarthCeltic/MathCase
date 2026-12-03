@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width7-joint-density-v1",
+  "version": "v1",
+  "statement": "On the periodic 7x3 square-lattice torus, Gray-code enumeration of all 2097152 labeled spin assignments agrees with an independent eight-state column transfer for the joint histogram; the omitted-vertical-bond transfer is rejected.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "694c5ea21d5354989e68144ddd5dd6c19fade771d124d0dbb0d85c2ff56f6bb5"},
+    {"path": "check_width7x3.py", "sha256": "dff286db36b474150413ade639e5e2a36b2c70dd105d56b247c692d783b398b1"},
+    {"path": "SHA256SUMS", "sha256": "39500d88a6220d0692eaf0e54d9885e24d7d837ddfb4618e67490dd351800d3d"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "check_width7x3.py", "--max-seconds", "180", "--output", "verification/mathcase-package-run/receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "c90fa7d353b8d88faeb29598a372acd458432dac00b1e3221090045693309904"}
+  ]
+}
