@@ -334,24 +334,35 @@ function renderPipeline(state) {
   const actionPanel = elements["selected-case-action"];
   const actionCopy = elements["selected-case-action-copy"];
   const exampleBlock = elements["selected-case-example"];
+  const replayBlock = elements["selected-case-replay"];
   const inputButton = elements["selected-case-copy-input"];
   const commandButton = elements["selected-case-copy-command"];
+  const replayButton = elements["selected-case-copy-replay"];
   if (actionPanel && actionCopy && exampleBlock && inputButton && commandButton) {
     const example = selected?.exampleInput || selected?.example_input || null;
     const command = selected?.cliCommand || selected?.cli_command || "";
+    const replay = selected?.replayCommand || selected?.replay_command || "";
     actionPanel.hidden = !selected;
     inputButton.hidden = !example;
     commandButton.hidden = !command;
     exampleBlock.hidden = !example;
     exampleBlock.textContent = example ? JSON.stringify(example, null, 2) : "";
+    if (replayBlock) {
+      replayBlock.hidden = !replay;
+      replayBlock.textContent = replay;
+    }
+    if (replayButton) {
+      replayButton.hidden = !replay;
+      replayButton.dataset.copyValue = replay;
+    }
     if (selected) {
       if (selected.availability === "live" && example) {
         actionCopy.textContent = "The static board prepared a bounded live connector. Copy the example request into the shared MCP or CLI checker; this page does not silently execute a backend. Change one input and replay the returned receipt.\n\n" +
           (selected.kind === "connector-only" ? "Connector source: " + (selected.sourceUrl || "the selected catalog module") : "Package action: the shared runner uses {action: run}.");
       } else if (selected.availability === "live") {
-        actionCopy.textContent = "This package has a shared bounded runner. Copy the CLI action, or call mathcase_check_case with {action: run}; the static board records your selection but does not claim a result until that checker runs.";
+        actionCopy.textContent = "This package has a shared bounded runner. Copy the CLI action, or call mathcase_check_case with {action: run}; the static board records your selection but does not claim a result until that checker runs. Change one input, rerun, and compare the new receipt.";
       } else {
-        actionCopy.textContent = "This is a package replay or explanation entry. Open its pinned source and run the documented command; the board will not present archive evidence as a live checker.";
+        actionCopy.textContent = "This is a package replay or explanation entry. Open its pinned source and run the documented command; the board will not present archive evidence as a live checker. Use the package's changed-input control when you need a negative test.";
       }
     } else {
       actionCopy.textContent = "";
@@ -1150,6 +1161,7 @@ async function copySelectedCaseValue(button, label) {
 }
 elements["selected-case-copy-input"]?.addEventListener("click", (event) => copySelectedCaseValue(event.currentTarget, "Example inputs"));
 elements["selected-case-copy-command"]?.addEventListener("click", (event) => copySelectedCaseValue(event.currentTarget, "CLI command"));
+elements["selected-case-copy-replay"]?.addEventListener("click", (event) => copySelectedCaseValue(event.currentTarget, "Replay command"));
 
 elements["import-receipt"].addEventListener("click", () => elements["receipt-file"].click());
 elements["receipt-file"].addEventListener("change", async () => {

@@ -55,6 +55,7 @@ button, input, textarea, select { font: inherit; }
 .selected-case-action h4 { margin: 0 0 .25rem; font: 700 1rem/1.3 var(--serif); }
 .selected-case-action p { margin: 0; white-space: pre-line; color: #304a40; font-size: .92rem; line-height: 1.45; }
 .selected-case-action pre { margin: .55rem 0 0; max-height: 10rem; }
+.selected-case-action pre + pre { border-top: 1px solid #c7d7ca; padding-top: .55rem; }
 .pipeline-result pre { max-height: 14rem; overflow: auto; padding: .7rem; border-radius: 7px; background: #173c35; color: #eff8ed; white-space: pre-wrap; }
 .pipeline-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; }
 .pipeline-events { margin: .6rem 0 0; color: #4a6158; white-space: pre-wrap; }

@@ -6,6 +6,8 @@ const vm = require("node:vm");
 
 (async () => {
   const source = await readFile(path.join(__dirname, "..", "visitor", "pipeline.js"), "utf8");
+  const workbench = await readFile(path.join(__dirname, "..", "visitor", "workbench.js"), "utf8");
+  const html = await readFile(path.join(__dirname, "..", "visitor", "index.html"), "utf8");
   const context = vm.createContext({
     window: { MathCaseRegistryIndex: { entries: [
       { id: "right-triangle-midpoint", title: "Check a right triangle's midpoint", purpose: "integer-coordinate triangle", live_checker: true, capability: "live-connector" },
@@ -27,6 +29,10 @@ const vm = require("node:vm");
   assert.equal(general.formalTarget, "");
   assert.equal((await api.start("Can the triangle midpoint be checked?"))
     .caseSuggestions[0].caseId, "right-triangle-midpoint");
+  assert.match(html, /id="selected-case-replay"/);
+  assert.match(html, /id="selected-case-copy-replay"/);
+  assert.match(workbench, /replayCommand \|\| selected\?\.replay_command/);
+  assert.match(workbench, /Use the package's changed-input control/);
   console.log("pipeline visitor checks passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 
