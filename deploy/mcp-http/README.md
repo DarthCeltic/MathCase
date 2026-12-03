@@ -29,6 +29,23 @@ use a bounded process cache. A [portable checkpoint](../../docs/mathcase-mcp-pip
 works after a restart and across clients. The transport
 answers standalone stream requests with HTTP 405.
 
+For a self-hosted operator that needs ID-only pipeline recovery, mount a
+private volume and set `MATHCASE_PIPELINE_STORE` explicitly:
+
+```sh
+docker volume create mathcase-pipeline
+docker run --rm -e MATHCASE_MCP_TOOLSET=extended \
+  -e MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline \
+  -v mathcase-pipeline:/var/lib/mathcase/pipeline \
+  -p 127.0.0.1:7860:7860 mathcase-fractions-mcp
+```
+
+The store keeps only the current hash-checked checkpoint for each bounded
+pipeline ID and is local operator state, not authentication, tenant isolation,
+backup, or a safe public multi-user database. Keep it disabled on the public
+credential-free service until an authenticated tenant boundary exists. Portable
+checkpoints remain the recommended cross-client interchange.
+
 ## Host and verify
 
 Deploy the image to an HTTPS container host using internal port 7860 and `GET /healthz` for the health check. Set `MATHCASE_MCP_PUBLIC_HOST` to the exact public hostname, with a port only when the proxy sends one in `Host`. The app enforces that value along with loopback values. Put ingress rate limits and request timeouts at the host. The container runs without credentials and copies only the public catalog, checker, adapter and license files. The visitor uses only the HTTPS endpoint in an MCP client.
