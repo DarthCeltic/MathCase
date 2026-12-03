@@ -76,6 +76,7 @@ python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file case.json 
   --output clarified.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
   select_case --note matrix-exponent-2x2-v1 --output selected.json
+# If clarified.json contains exactly one catalog suggestion, this accepts it:
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
   accept_case --output accepted.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file selected.json \
