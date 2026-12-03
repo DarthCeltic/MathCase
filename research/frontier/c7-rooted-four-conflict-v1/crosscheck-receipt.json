@@ -1,0 +1,27 @@
+{
+  "compared_roots": 367,
+  "connected_unions": 5309644,
+  "continued_python_roots": [
+    4,
+    5,
+    19,
+    35
+  ],
+  "degree_four_unions": 2593288,
+  "eligible_by_degree": [
+    8,
+    254,
+    1505,
+    3039
+  ],
+  "first_python_roots": 363,
+  "input_sha256": {
+    "all-roots-final.jsonl": "2f4087b239e72125d5b00551267f5f614e5e65c15e42db941d362feceb87b7dd",
+    "base_c7.json": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+    "python-four-closure.json": "d00d487a18c4ae61ea18bd8654fd8b64564220804117a35f3b4f0ab7df1efb56",
+    "python-initial.json": "c31c4428e951849d8b8094980b883723f171933bc1a45a83b06452a098ee80bf"
+  },
+  "pools_of_at_least_eight": 370360,
+  "scope": "Pinned 367-word seed, seven connected removals, eight compatible additions with at least one degree-four outsider and no outsider above degree four.",
+  "status": "PASS_EXACT_FOUR_CONFLICT_ROOT_COMPARISON"
+}

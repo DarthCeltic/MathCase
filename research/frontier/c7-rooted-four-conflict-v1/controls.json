@@ -1,0 +1,9 @@
+{
+  "authentic_normal": 0,
+  "authentic_optimized": 0,
+  "damaged_normal": 1,
+  "damaged_optimized": 1,
+  "mutation": "increment the root-zero and aggregate union counts together",
+  "receipt_sha256": "afd52e48b92242b99865b86c7d82c6d002e5495280d160b9aa14df93758c7920",
+  "status": "PASS_AUTHENTIC_AND_TAMPERED"
+}
