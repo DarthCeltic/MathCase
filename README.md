@@ -1,6 +1,6 @@
 # MathCase
 
-I tested MathCase by changing one number in a claim and giving Lean the same proof both times. In a lemma from Anthropic's `formal-math` project, a polynomial is evaluated along a line at parameter **1**. Lean 4.33.1 accepted the original claim and rejected the same proof at **0**. For the polynomial *p(x) = x* on the line from 0 to 1, the changed claim would say *0 = 1*. MathCase saves the exact target, the compiler's verdict and its diagnostic so someone else can inspect the decision. [Original lemma](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Nc/LowDegree.lean#L43) · [Accepted receipt](https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json) · [Rejected receipt](https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json)
+The identity `4/157 = 1/40 + 1/2094 + 1/6575160` is exact. Change only the last denominator to `6575161`, and the residual is `1/43232735600760`. Python's default `math.isclose` accepts both comparisons. MathCase checks them by exact integer cross-multiplication in the [fraction checker](mathcase/connect/fractions.py), with focused examples in [its tests](tests/test_fraction_mcp.py).
 
 I'm **Ryan J. Gurganious**, a student changing careers and looking for fully remote work in AI evaluation, verification tooling or research software engineering. I design MathCase and choose the changes a checker should catch. AI agents help me write code, formalize claims and draft documentation. [Email me](mailto:darthceltic1985@gmail.com) · [Portfolio](https://darthceltic.github.io/) · [About MathCase](https://darthceltic.github.io/mathcase/about.html)
 
@@ -20,7 +20,7 @@ In a new connected chat, ask the following question.
 
 > Call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Give me the verdict and board link. Change the last denominator to `"6575161"` and call the same tool again.
 
-The first receipt says `IDENTITY_VERIFIED`. Both integer products equal 2,202,941,606,400. The second says `IDENTITY_FALSE`. Open either board link to see the inputs and repeat the comparison. Send the link to someone else to replay.
+Open each returned board link to inspect its receipt and let someone else replay the comparison.
 
 Ask “If two integer orders are between 0 and 10 units and the first is no larger than the second, could twice the first exceed twice the second?” MathCase can run the translated implication in Z3 and check a changed version that has a counterexample. Save a pipeline checkpoint to carry work into another chat. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
 
@@ -32,13 +32,14 @@ To replay someone else’s saved fraction or midpoint case, pass the same [versi
 
 Does 4 dividing a square mean 4 divides its root? Try 2. Its square is 4, yet 4 does not divide 2. The [saved case reader](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1) follows that counterexample, the corrected theorem about prime divisors, and its reuse in a proof about √2.
 
-The prime-divisibility case is a scaffolded proof repair. The first prompt included the relevant Mathlib signature and a suggested proof. The case preserves the model's first attempt, Lean's rejection and the accepted correction. [Original model request](docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json) · [Proof walkthrough](docs/RESULTS_EXPLAINED.md) · [2:57 demo](https://www.youtube.com/watch?v=-zTEJr35Q2k) · [Devpost judges](https://devpost.com/software/mathcase)
+The prime-divisibility case is a scaffolded proof repair. The first prompt included the relevant Mathlib signature and a suggested proof. The case preserves the model's first attempt, Lean's rejection and the accepted correction. [Original model request](docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json) · [Proof walkthrough](docs/RESULTS_EXPLAINED.md) · [2:57 demo](https://www.youtube.com/watch?v=-zTEJr35Q2k)
+
+For a separate formal check, see the [saved Anthropic proof comparison](reproduction/anthropic-nc-eval-one-line-v1/README.md).
 
 ## Reproduce a result
 
 | Question | What you can inspect |
 | --- | --- |
-| Can MathCase replay a theorem from another project? | Anthropic’s polynomial evaluation lemma, with the original statement accepted and a one-number change rejected. [Lean record and replay](reproduction/anthropic-nc-eval-one-line-v1/README.md) |
 | When do four-cycle counts force a dip? | The four-vertex slice in triangle-free cubic graphs, a 64-vertex sharpness witness, and the published counting antecedents. [Note and checker](reproduction/ising-first-cycle-cubic-archive-v1/FOUR-CYCLE-CUTOFF.md) |
 | What happens on an 8×8 Ising grid at half filling? | At boundary lengths 116, 118 and 120, a separate row transfer counts 37,504, 2,048 and 1,920 arrangements. [One-command recount and altered-count check](docs/ising-8x8-replay.md) · [Flagship receipt](reproduction/ising-fixed-density-log-concavity-v1/receipt.json) · [Outside replay of the flagship Python checker](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |
