@@ -34,7 +34,7 @@ deduplication must be reviewed package by package.
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one. | Route more retained packages through the registry without pretending that category labels or keyword suggestions are formalization. |
 | 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-nine package adapters now share one replay envelope, with twenty-four runnable/live routes and five documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
-| 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
+| 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can now opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE`; the default remains portable/stateless. | An authenticated, tenant-scoped hosted account store and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
 ## Current integration checkpoint
@@ -48,21 +48,23 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `64d0cf1d` (runtime parent
+The current local integration spine is `d91dc6ca` (runtime parent
 `e05b383f`; its history includes the share-field regression guard, registry
-receipt metadata, the prime/√2 package-replay adapter, and Go reader parity),
+receipt metadata, the prime/√2 package-replay adapter, Go reader parity, and
+the opt-in durable pipeline store),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
 evidence-boundary commits in its history. Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and five documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **166 tests, 24 skipped, OK** in each
+Python normal and optimized suites at **169 tests, 24 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
-visitor checks **OK**; and Go tests plus `go vet` **OK**. A changed receipt
+visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
+hosted restart test with the opt-in store **OK**. A changed receipt
 or output hash is rejected, and a natural-language registry query returns the
 package status without making a package-local replay look live. These are
-local integration results; the publication freeze and real mobile/second-
-device walkthrough gate remain in force.
+local integration results; the publication freeze, authenticated hosted
+durability, and real mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There is **1** runnable
 package outside the live/shared bridge (the prime/√2 saved-receipt replay), **38** documented
