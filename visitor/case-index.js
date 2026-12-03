@@ -166,7 +166,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-twelve-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-at-most-twelve-v1",
       "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
       "readme": "reproduction/collatz-at-most-twelve-v1/README.md",

@@ -33,7 +33,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-two package adapters now share one replay envelope, with seventeen runnable/live routes and five documented package-replay routes. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-three package adapters now share one replay envelope, with eighteen runnable/live routes and five documented package-replay routes. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
 
@@ -48,10 +48,10 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `6ceb21a3` (adapter implementation
+The local integration spine is `4056fbeb` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
-**22** existing packages across arithmetic, geometry, discrete mathematics,
-research physics, number theory and formal research: seventeen runnable/live
+**23** existing packages across arithmetic, geometry, discrete mathematics,
+research physics, number theory and formal research: eighteen runnable/live
 routes and five documented package-replay routes. The current clean checks
 are: dependency-complete Python normal/optimized **154 tests, OK**; the
 dependency-light suite **131 tests, 23 skipped, OK**; registry check **79
@@ -61,7 +61,7 @@ returns the package status without making a package-local replay look live.
 These are local integration results; the publication freeze and real
 mobile/second-device walkthrough gate remain in force.
 
-The bridge does not cover every registry entry yet. There are **8** runnable
+The bridge does not cover every registry entry yet. There are **7** runnable
 packages outside the bridge, **38** documented `package-replay` entries outside
 it, and **11** `explain-only` entries. The registry also records **14** entries
 with a concrete default replay command and **68** with receipt pointers; the
@@ -127,8 +127,8 @@ question and exposes a copyable MCP/CLI request; a static page never claims
 that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
-The shared replay bridge now allowlists twenty-two
-existing flagship packages: seventeen runnable/live routes and five documented
+The shared replay bridge now allowlists twenty-three
+existing flagship packages: eighteen runnable/live routes and five documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -138,11 +138,12 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has twenty-two explicit adapters: the original arithmetic,
+The current bridge has twenty-three explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
 the general coordinate-midpoint package; finite Ising width-six through
 width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
-audits; and the twelve-of-twenty Collatz replay. The width-five/ten, width-six
+audits; the twelve-of-twenty Collatz replay; and the at-most-twelve Collatz
+replay. The width-five/ten, width-six
 through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a
 canonical projection. Counts, formulas, controls, source pins, and claim
@@ -169,7 +170,7 @@ The generic catalog has the same terminal entry point as the MCP tools:
 and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
 the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
 nonzero with a structured refusal for invalid JSON or a changed receipt.
-For one of the twenty-two bridged packages, use the explicit bounded action
+For one of the twenty-three bridged packages, use the explicit bounded action
 `python -B scripts/mathcase_case_cli.py check matrix-exponent-2x2-v1 --inputs '{"action":"run"}'`;
 then replay the returned `data.receipt` with the same command. Package-local
 entries outside the bridge remain explain/replay-only and refuse as

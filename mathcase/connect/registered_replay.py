@@ -74,6 +74,20 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Finite audit of the saved 2,652 rows against a separate checked rule; not convergence.",
     },
+    "collatz-at-most-twelve-v1": {
+        "title": "Lean and exhaustive census for at most twelve odd inputs",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {
+            "receipt.json": ["census.elapsed_seconds", "census_sha256"],
+        },
+        "stdout_normalization": ["census.elapsed_seconds", "census_sha256"],
+        "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence.",
+    },
     "kissing-5d-d5-local-max-v1": {
         "title": "Fixed 5D 40-vector nonextendibility check",
         "category": "geometry-research",
