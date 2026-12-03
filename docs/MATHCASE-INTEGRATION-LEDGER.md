@@ -313,3 +313,20 @@ field pairs that must survive a browser reopen: `formalization_status` maps
 from local `status`, and `deterministic_verdict` maps from local
 `deterministicVerdict`. This prevents a checked stage or verdict from being
 downgraded when a fresh tab consumes a locally produced share state.
+
+## Milestone 22 — receipt contracts travel with case discovery
+
+The generated visitor case index now carries each retained package's declared
+`receipt_format` beside its status, evidence class, and replay pointer. The
+eight connector-only entries use an explicit `connector-native` contract. When
+someone selects a route on the board, the case card shows the contract kind and
+the package/checker verification instruction before any command is copied.
+This makes the distinction between a live bounded route and a package replay
+visible at the point of choice; it does not execute a checker or turn a static
+archive into a live service.
+
+The focused visitor checks, generated-index check, and the current MCP-aware
+normal/optimized suites pass (**166 tests, 24 skipped** in each mode). The
+remaining gates are unchanged: hosted durable storage and a genuine
+second-device walkthrough, richer semantic routing, and a fresh Mathlib cache
+for the prime/√2 package.

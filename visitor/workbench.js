@@ -231,6 +231,7 @@ function selectionFromRegistryEntry(entry) {
     kind: entry.kind || "package",
     exampleInput: entry.example_input || null,
     inputSchema: entry.input_schema || null,
+    receiptFormat: entry.receipt_format || null,
     cliCommand: entry.cli_command || `python -B scripts/mathcase_case_cli.py check ${entry.id} --inputs '{"action":"run"}'`,
     replayCommand: entry.replay_command || "",
     boardUrl: entry.board_url || ""
@@ -341,6 +342,7 @@ function renderPipeline(state) {
   const actionPanel = elements["selected-case-action"];
   const actionCopy = elements["selected-case-action-copy"];
   const boundary = elements["selected-case-boundary"];
+  const receiptFormat = elements["selected-case-receipt-format"];
   const exampleBlock = elements["selected-case-example"];
   const replayBlock = elements["selected-case-replay"];
   const inputButton = elements["selected-case-copy-input"];
@@ -376,6 +378,13 @@ function renderPipeline(state) {
         : selected
           ? "Changed-input boundary: follow the package's documented negative control. This card is replay-only and does not execute package code."
           : "";
+    }
+    if (receiptFormat) {
+      const format = selected?.receiptFormat || selected?.receipt_format || null;
+      receiptFormat.hidden = !selected || !format;
+      receiptFormat.textContent = format
+        ? `Receipt contract: ${format.kind || "declared"}. ${format.verification || "Replay the returned receipt with the package or shared checker."}`
+        : "";
     }
     inputButton.hidden = !example;
     commandButton.hidden = !command;

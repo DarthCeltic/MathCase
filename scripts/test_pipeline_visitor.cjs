@@ -8,6 +8,12 @@ const vm = require("node:vm");
   const source = await readFile(path.join(__dirname, "..", "visitor", "pipeline.js"), "utf8");
   const workbench = await readFile(path.join(__dirname, "..", "visitor", "workbench.js"), "utf8");
   const html = await readFile(path.join(__dirname, "..", "visitor", "index.html"), "utf8");
+  const indexSource = await readFile(path.join(__dirname, "..", "visitor", "case-index.js"), "utf8");
+  const indexContext = vm.createContext({ window: {} });
+  vm.runInContext(indexSource, indexContext, { filename: "visitor/case-index.js" });
+  const indexEntries = indexContext.window.MathCaseRegistryIndex.entries;
+  assert.equal(indexEntries.length, 87);
+  assert.equal(indexEntries.filter((entry) => entry.receipt_format).length, 87);
   const context = vm.createContext({
     window: { MathCaseRegistryIndex: { entries: [
       { id: "right-triangle-midpoint", title: "Check a right triangle's midpoint", purpose: "integer-coordinate triangle", live_checker: true, capability: "live-connector" },
@@ -35,8 +41,11 @@ const vm = require("node:vm");
   assert.match(html, /id="pipeline-share-evidence"/);
   assert.match(html, /id="pipeline-suggestion-status"/);
   assert.match(html, /id="selected-case-boundary"/);
+  assert.match(html, /id="selected-case-receipt-format"/);
   assert.match(workbench, /replayCommand \|\| selected\?\.replay_command/);
   assert.match(workbench, /Changed-input boundary/);
+  assert.match(workbench, /Receipt contract:/);
+  assert.match(workbench, /receiptFormat: entry\.receipt_format/);
   assert.match(workbench, /Open it on another device to resume the claim/);
   assert.match(workbench, /No bounded catalog route matched this clarification/);
   assert.match(workbench, /Use the package's changed-input control/);

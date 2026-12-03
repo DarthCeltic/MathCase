@@ -133,6 +133,10 @@ def build() -> bytes:
                 ),
                 "readme": pointers.get("readme"),
                 "replay_command": pointers.get("replay_command"),
+                # Keep the receipt contract next to the status and replay
+                # pointer.  The visitor must be able to tell a package-native
+                # archive from a live route before opening it.
+                "receipt_format": pointers.get("receipt_format"),
                 "evidence_class": row["evidence_class"],
             }
         )
@@ -157,6 +161,11 @@ def build() -> bytes:
                 "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
                 "cli_command": "python -B scripts/mathcase_case_cli.py check " + case_id + " --inputs-file case-inputs.json",
                 "example_input": CONNECTOR_EXAMPLES[case_id],
+                "receipt_format": {
+                    "kind": "connector-native",
+                    "extensions": [".json"],
+                    "verification": "Run the bounded shared checker, then replay its returned native receipt.",
+                },
                 "evidence_class": ["exact-finite-computation", "connector-receipt"],
             }
         )
