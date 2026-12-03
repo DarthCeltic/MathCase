@@ -134,6 +134,11 @@ The generic catalog has the same terminal entry point as the MCP tools:
 and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
 the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
 nonzero with a structured refusal for invalid JSON or a changed receipt.
+For one of the eighteen bridged packages, use the explicit bounded action
+`python -B scripts/mathcase_case_cli.py check matrix-exponent-2x2-v1 --inputs '{"action":"run"}'`;
+then replay the returned `data.receipt` with the same command. Package-local
+entries outside the bridge remain explain/replay-only and refuse as
+`PACKAGE_NOT_LIVE`.
 
 The transport contract is [mathcase-registered-replay-v1](../schemas/mathcase-registered-replay-v1.schema.json).
 It is deliberately an envelope, not a replacement for package-native receipts:
