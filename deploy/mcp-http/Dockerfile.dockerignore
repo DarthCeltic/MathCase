@@ -46,3 +46,12 @@
 !research/public-question-catalog-v1/catalog.json
 !reproduction/
 !reproduction/CASE_REGISTRY.json
+!reproduction/prime-sqrt2-source-replay-v1/
+!reproduction/prime-sqrt2-source-replay-v1/README.md
+!reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json
+!proofs/
+!proofs/first-rung/
+!proofs/first-rung/evidence/
+!proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
+!proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean
+!proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean

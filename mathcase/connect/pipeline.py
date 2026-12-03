@@ -206,7 +206,7 @@ def _select_case(case_id: str) -> dict[str, Any]:
             "path": path,
             "next_action": "Run the matching native mathcase_check_* tool with its declared inputs, then preserve the receipt.",
         }
-    live = normalized in registered_replay.FLAGSHIPS and package["status"] == "runnable"
+    live = registered_replay.is_live(normalized) and package["status"] == "runnable"
     availability = "live" if live else (
         "package-replay"
         if normalized in registered_replay.FLAGSHIPS or package["status"] == "runnable"

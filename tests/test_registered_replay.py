@@ -12,12 +12,25 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 29)
+        self.assertEqual(len(rows), 30)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 29)
+        self.assertEqual(len(registered_replay.summary()), 30)
+
+    def test_prime_saved_native_receipt_stays_package_replay(self):
+        package_id = "prime-sqrt2-source-replay-v1"
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["replay_mode"], "saved-native-receipt")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
+        with self.assertRaises(ConnectRefusal) as error:
+            catalog.check_case(package_id, {"action": "run"})
+        self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
     def test_second_wave_commands_bind_inputs_and_claim_limits(self):
         for package_id in (

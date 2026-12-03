@@ -70,7 +70,7 @@ def _registry_cases() -> list[dict[str, Any]]:
 def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
     """Keep the list response bounded; full pointers belong to get_evidence."""
     package_id = row["id"]
-    live = package_id in registered_replay.FLAGSHIPS and row["status"] == "runnable"
+    live = registered_replay.is_live(package_id) and row["status"] == "runnable"
     if live:
         availability = "live"
         tool = "mathcase_check_case"
@@ -108,7 +108,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
     # live.  The registry status is the release gate; documented packages may
     # still be replayed through the envelope, but remain package-replay in the
     # user-facing catalog until their runnable status is restored.
-    live = package_id in registered_replay.FLAGSHIPS and row["status"] == "runnable"
+    live = registered_replay.is_live(package_id) and row["status"] == "runnable"
     if live:
         availability = "live"
         tool = "mathcase_check_case"
@@ -332,7 +332,7 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return orbital.check(inputs)
     package = registry.get(case_id)
     if package is not None:
-        if case_id in registered_replay.FLAGSHIPS and package["status"] == "runnable":
+        if registered_replay.is_live(case_id) and package["status"] == "runnable":
             if inputs != {"action": "run"}:
                 raise projection.ConnectRefusal(
                     "REGISTERED_INPUT_INVALID",

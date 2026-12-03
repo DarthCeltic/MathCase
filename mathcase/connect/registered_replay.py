@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mathcase.connect import projection, registry
+from mathcase.connect import prime_sqrt2, projection, registry
 
 
 SCHEMA = "mathcase-registered-replay-v1"
@@ -34,6 +34,16 @@ _PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
 # checker.  A command with a required output file receives a fresh path at run
 # time and the path is never placed in the portable packet.
 FLAGSHIPS: dict[str, dict[str, Any]] = {
+    "prime-sqrt2-source-replay-v1": {
+        "title": "Saved prime-divisibility and square-root-of-two replay",
+        "category": "number-theory",
+        "command": [
+            "saved-native-replay",
+            "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        ],
+        "saved_native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        "claim_boundary": prime_sqrt2.CLAIM_BOUNDARY,
+    },
     "matrix-exponent-2x2-v1": {
         "title": "Ordinary versus Strassen 2x2 multiplication",
         "category": "arithmetic",
@@ -396,6 +406,12 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
 }
 
 
+def is_live(package_id: str) -> bool:
+    """Return whether the bridge may present this package as a live checker."""
+    row = FLAGSHIPS.get(package_id)
+    return bool(row is not None and not row.get("saved_native_receipt"))
+
+
 def _canonical(value: object) -> bytes:
     try:
         return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
@@ -516,6 +532,8 @@ def summary() -> list[dict[str, Any]]:
             "category": row["category"],
             "claim_boundary": row["claim_boundary"],
             "status": registry.get(package_id)["status"],
+            "availability": "live" if is_live(package_id) else "package-replay",
+            "replay_mode": "saved-native-receipt" if row.get("saved_native_receipt") else "subprocess",
             "replay_schema": SCHEMA,
         }
         for package_id, row in sorted(FLAGSHIPS.items())
@@ -570,11 +588,47 @@ def _resolve_pinned_lean() -> Path | None:
     return None
 
 
+def _run_saved_native(package_id: str, row: dict[str, Any]) -> dict[str, Any]:
+    """Wrap a strict package-native receipt without claiming a fresh compile."""
+    receipt_name = row.get("saved_native_receipt")
+    if not isinstance(receipt_name, str) or not receipt_name:
+        raise projection.ConnectRefusal("REGISTERED_REPLAY_INVALID", "The saved-native descriptor is incomplete.")
+    path = (ROOT / receipt_name).resolve()
+    try:
+        path.relative_to(ROOT.resolve())
+        raw = path.read_bytes()
+        native = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise projection.ConnectRefusal("REGISTERED_RUNTIME_MISSING", "The saved native receipt is unavailable.") from exc
+    # The native module remains authoritative: it binds source bytes, revisions,
+    # compiled hashes, axioms, and the recorded negative control.
+    prime_sqrt2.replay(native)
+    core = {
+        "schema": SCHEMA,
+        "adapter_version": VERSION,
+        "package_id": package_id,
+        "source_revision": registry.summary()["source_revision"],
+        "command": row["command"],
+        "status": "PASS",
+        "exit_code": 0,
+        "stdout_sha256": _digest(_canonical(native)),
+        "stderr_sha256": _digest(b""),
+        "output_files": [{"name": receipt_name, "sha256": _digest(raw)}],
+        "evidence_class": registry.get(package_id)["evidence_class"],
+        "claim_boundary": row["claim_boundary"],
+        "replay_mode": "saved-native-receipt",
+        "elapsed_seconds": 0.0,
+    }
+    return {**core, "receipt_sha256": _digest(_canonical(core))}
+
+
 def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
     row = describe(package_id)
     entry = row["registry"]
     if entry["status"] == "orphaned":
         raise projection.ConnectRefusal("REGISTERED_CASE_NOT_RUNNABLE", "An orphaned package cannot be presented as a live checker.")
+    if row.get("saved_native_receipt"):
+        return _run_saved_native(package_id, row)
     with tempfile.TemporaryDirectory(prefix=f"mathcase-{package_id}-") as raw_dir:
         output_dir = Path(raw_dir)
         environment = None

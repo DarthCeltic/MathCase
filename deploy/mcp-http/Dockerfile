@@ -16,6 +16,8 @@ COPY mathcase/connect/catalog.py mathcase/connect/formal_verifier.py mathcase/co
 COPY mathcase/connect/__init__.py mathcase/connect/fractions.py mathcase/connect/pipeline.py mathcase/connect/projection.py mathcase/connect/mcp_http.py mathcase/connect/http_diagnostics.py mathcase/connect/fraction_server.py mathcase/connect/tool_results.py mathcase/connect/midpoint.py mathcase/connect/receipt_tools.py mathcase/connect/fraction_app.py mathcase/connect/fraction_app.html mathcase/connect/
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 COPY reproduction/CASE_REGISTRY.json reproduction/
+COPY reproduction/prime-sqrt2-source-replay-v1/README.md reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json reproduction/prime-sqrt2-source-replay-v1/
+COPY proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
 
 # Empty Docker volumes inherit this directory's ownership.  Keep the bounded
 # file-backed store writable by the non-root service user on first mount.

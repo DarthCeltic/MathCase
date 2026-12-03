@@ -33,7 +33,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one. | Route more retained packages through the registry without pretending that category labels or keyword suggestions are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-nine package adapters now share one replay envelope, with twenty-four runnable/live routes and five documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty package adapters now share one replay envelope, with twenty-four runnable/live routes and six documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE` and bearer-authenticated tenant namespaces; the public preview remains portable/stateless. | A hosted account service and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
@@ -48,17 +48,17 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `b133be94` (its history includes the
+The current local integration spine is `b41727e2` (its history includes the
 share-field regression guard, registry receipt metadata, the prime/√2
 package-replay adapter, Go reader parity, the opt-in durable pipeline store,
 archive evidence cards, tenant authentication, and the final root-README
-package documentation fix),
+package documentation fix, and the saved-native prime/√2 bridge),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
-evidence-boundary commits in its history. Its shared replay bridge exposes **29** existing
+evidence-boundary commits in its history. Its shared replay bridge exposes **30** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
-and five documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **170 tests, 24 skipped, OK** in each
+and six documented package-replay routes. The current clean checks are the
+Python normal and optimized suites at **149 tests, 26 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
@@ -67,9 +67,9 @@ package status without making a package-local replay look live. These are
 local integration results; the publication freeze, hosted account deployment,
 and real mobile/second-device walkthrough gates remain in force.
 
-The bridge does not cover every registry entry yet. There is **1** runnable
-package outside the live/shared bridge (the prime/√2 saved-receipt replay), **39** documented
-`package-replay` entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
+The bridge does not cover every registry entry yet. There are **0** runnable
+packages outside the live/shared bridge, **38** documented `package-replay`
+entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
 evidence: the registry now binds explicit retained evidence files for the
@@ -146,8 +146,8 @@ question and exposes a copyable MCP/CLI request; a static page never claims
 that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
-The shared replay bridge now allowlists twenty-nine
-existing flagship packages: twenty-four runnable/live routes and five documented
+The shared replay bridge now allowlists thirty
+existing flagship packages: twenty-four runnable/live routes and six documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -157,13 +157,15 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has twenty-nine explicit adapters: the original arithmetic,
+The current bridge has thirty explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
 the general coordinate-midpoint package; finite Ising width-six through
 width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
 audits; the twelve-of-twenty, M31-selection, at-most-twelve,
 at-most-seventeen, at-most-thirteen-of-twenty-one, at-most-thirteen-of-twenty-two,
-six-of-ten and parity-envelope Collatz replays. The width-five/ten, width-six
+six-of-ten and parity-envelope Collatz replays, plus a saved-native prime/√2
+receipt adapter that revalidates its pinned source and dependency metadata
+without compiling Mathlib. The width-five/ten, width-six
 through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a
 canonical projection. Counts, formulas, controls, source pins, and claim
@@ -197,7 +199,7 @@ The generic catalog has the same terminal entry point as the MCP tools:
 and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
 the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
 nonzero with a structured refusal for invalid JSON or a changed receipt.
-For one of the twenty-nine bridged packages, use the explicit bounded action
+For one of the thirty bridged packages, use the explicit bounded action
 `python -B scripts/mathcase_case_cli.py check matrix-exponent-2x2-v1 --inputs '{"action":"run"}'`;
 then replay the returned `data.receipt` with the same command. Package-local
 entries outside the bridge remain explain/replay-only and refuse as
@@ -465,3 +467,18 @@ surface, including probability, calculus, and orbital checks, and still tests
 changed receipts and the unauthenticated operator-diagnostics boundary. This
 extends the private deployment check; it does not change the public Render
 configuration.
+
+## Milestone 31 — saved-native prime/√2 bridge
+
+The one runnable registry package that was still outside the shared bridge,
+`prime-sqrt2-source-replay-v1`, now has a registered package-replay adapter.
+The adapter calls the existing strict native receipt verifier; it does not
+compile Lean or download Mathlib. Its envelope records the native receipt
+path, source revision, claim boundary, and `saved-native-receipt` mode, while
+the catalog and visitor continue to label it `package-replay`, not `live`.
+
+The authentic envelope replays successfully through the generic CLI and
+catalog, and a changed output-file hash with a recomputed envelope digest is
+refused. The source package and two pinned proof files are included in the
+private operator image so this read-only replay remains available there; a
+fresh Mathlib compilation and a public second-device walkthrough remain open.

@@ -17,7 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from mathcase.connect.registered_replay import FLAGSHIPS
+from mathcase.connect.registered_replay import is_live
 
 
 REGISTRY = ROOT / "reproduction" / "CASE_REGISTRY.json"
@@ -124,7 +124,7 @@ def build() -> bytes:
                 # Registry runnable means a package-local/top-level runner
                 # exists.  A visitor may call it live only when the shared
                 # adapter also names it; this keeps the board honest.
-                "live_checker": row["id"] in FLAGSHIPS and row["status"] == "runnable",
+                "live_checker": is_live(row["id"]) and row["status"] == "runnable",
                 "purpose": row["purpose"],
                 "path": row["path"],
                 "source_url": (
