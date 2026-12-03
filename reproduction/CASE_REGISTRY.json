@@ -820,7 +820,8 @@
         "entrypoints": [
           "reproduction/collatz-23-14-monotone-envelope-v1/check_basis.py",
           "reproduction/collatz-23-14-monotone-envelope-v1/check_small.py",
-          "reproduction/collatz-23-14-monotone-envelope-v1/check_small_crosscheck.py"
+          "reproduction/collatz-23-14-monotone-envelope-v1/check_small_crosscheck.py",
+          "reproduction/collatz-23-14-monotone-envelope-v1/mathcase-package-check.py"
         ],
         "evidence": [
           "reproduction/collatz-23-14-monotone-envelope-v1/basis-run.json",
@@ -829,6 +830,7 @@
         ],
         "inputs": [
           "reproduction/collatz-23-14-monotone-envelope-v1/basis-run.json",
+          "reproduction/collatz-23-14-monotone-envelope-v1/mathcase-package.json",
           "reproduction/collatz-23-14-monotone-envelope-v1/SHA256SUMS.txt",
           "reproduction/collatz-23-14-monotone-envelope-v1/small-audit.json",
           "reproduction/collatz-23-14-monotone-envelope-v1/small-crosscheck.json"

@@ -1321,3 +1321,19 @@ is this one saved lemma and control, not a 13-million-line formalization or a
 general proof assistant. The package index now discovers **37** current
 manifests; the remaining **44** registry rows stay in their existing evidence
 classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 80 — 23/14 monotone-envelope arithmetic package
+
+The existing 23/14 monotone-envelope control now has a portable
+`mathcase-package-v1` contract. It binds the derivation note, three
+stdlib-only arithmetic checkers, the package-local aggregator, the historical
+receipts, and the original file-sum record. Normal and optimized aggregator
+runs pass: the large-start increment and endpoint constants are exact, all 674
+starts in `3 <= n < 677` are audited, 548 qualify for the filter, and the
+independent ordinary-step cross-check reports no mismatches. A copied README
+mutation is rejected by its bound SHA. The evidence class remains
+`historical_saved_receipt`: this is a finite control for the existing bounded
+argument, not a new theorem, convergence claim, density result, or Lean
+formalization. The package index now discovers **38** current manifests; the
+remaining **43** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.
