@@ -330,3 +330,14 @@ normal/optimized suites pass (**166 tests, 24 skipped** in each mode). The
 remaining gates are unchanged: hosted durable storage and a genuine
 second-device walkthrough, richer semantic routing, and a fresh Mathlib cache
 for the prime/√2 package.
+
+## Milestone 23 — fresh-context share resume
+
+Using the current worktree served on a temporary localhost port, a clean second
+browser tab opened the copied pipeline fragment without the first tab's case
+selection. It reconstructed the original claim, arithmetic category, proposed
+target, teaching text, and claim digest. The same tab then selected the midpoint
+connector and displayed its `connector-native` receipt contract and changed-input
+boundary. This proves the fragment-based handoff in a fresh browser context;
+it is not being promoted to hosted second-device acceptance or durable account
+storage.
