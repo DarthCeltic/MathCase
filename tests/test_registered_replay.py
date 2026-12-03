@@ -12,12 +12,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 25)
+        self.assertEqual(len(rows), 26)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 25)
+        self.assertEqual(len(registered_replay.summary()), 26)
 
     def test_second_wave_commands_bind_inputs_and_claim_limits(self):
         for package_id in (
@@ -27,6 +27,7 @@ class RegisteredReplayTests(unittest.TestCase):
             "collatz-twelve-of-twenty-v1",
             "collatz-m31-lift-v1",
             "collatz-at-most-seventeen-of-twenty-seven-v1",
+            "collatz-at-most-thirteen-of-twenty-one-v1",
         ):
             with self.subTest(package_id=package_id):
                 row = registered_replay.describe(package_id)

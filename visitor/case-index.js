@@ -130,7 +130,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-at-most-thirteen-of-twenty-one-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "purpose": "For every natural number n >= 3, if at most 13 of the first 21 accelerated Collatz inputs are odd, then the ordinary Collatz value after 21 + h steps is smaller than n, where h is the number of odd inputs. The endpoint is between ordinary steps 21 and 34. The condition selects...",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",

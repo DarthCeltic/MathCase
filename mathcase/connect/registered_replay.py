@@ -108,6 +108,31 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         },
         "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence.",
     },
+    "collatz-at-most-thirteen-of-twenty-one-v1": {
+        "title": "Lean and exhaustive census for at most thirteen odd inputs",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
+            "--lean",
+            "lean",
+            "--output",
+            "{output}/receipt.json",
+            "--evidence-dir",
+            "{output}/evidence",
+        ],
+        "requires_pinned_lean": True,
+        "output_normalization": {
+            "receipt.json": [
+                "census.elapsed_seconds",
+                "lean_stages.*.elapsed_seconds",
+            ],
+        },
+        "stdout_normalization": [
+            "census.elapsed_seconds",
+            "lean_stages.*.elapsed_seconds",
+        ],
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence.",
+    },
     "kissing-5d-d5-local-max-v1": {
         "title": "Fixed 5D 40-vector nonextendibility check",
         "category": "geometry-research",
