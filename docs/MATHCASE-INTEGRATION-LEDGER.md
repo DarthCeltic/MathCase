@@ -48,23 +48,23 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `d91dc6ca` (runtime parent
-`e05b383f`; its history includes the share-field regression guard, registry
-receipt metadata, the prime/√2 package-replay adapter, Go reader parity, and
-the opt-in durable pipeline store),
+The current local integration spine is `a3a60d62` (its history includes the
+share-field regression guard, registry receipt metadata, the prime/√2
+package-replay adapter, Go reader parity, the opt-in durable pipeline store,
+archive evidence cards, and tenant authentication),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
 evidence-boundary commits in its history. Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and five documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **169 tests, 24 skipped, OK** in each
+Python normal and optimized suites at **170 tests, 24 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
 or output hash is rejected, and a natural-language registry query returns the
 package status without making a package-local replay look live. These are
-local integration results; the publication freeze, authenticated hosted
-durability, and real mobile/second-device walkthrough gates remain in force.
+local integration results; the publication freeze, hosted account deployment,
+and real mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There is **1** runnable
 package outside the live/shared bridge (the prime/√2 saved-receipt replay), **38** documented
