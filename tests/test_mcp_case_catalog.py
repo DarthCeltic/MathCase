@@ -21,6 +21,9 @@ CASES = {
     "rational-arithmetic": ("exact rational equality", "ARITHMETIC_TRUE"),
     "linear-integer-implication": ("linear implication", "TRUE"),
     "kit-order": ("how many packs of kits", "KIT_ORDER_VERIFIED"),
+    "finite-binomial-probability": ("probability of exactly two heads", "PROBABILITY_VERIFIED"),
+    "polynomial-derivative": ("differentiate a polynomial", "DERIVATIVE_VERIFIED"),
+    "orbital-escape-speed-squared": ("orbital escape velocity", "MODEL_RELATION_VERIFIED"),
 }
 LINEAR = "linear-integer-implication"
 
@@ -78,6 +81,33 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(catalog.find_case("unicorn choreography")["data"]["matches"], [])
         self.refusal("CASE_UNSUPPORTED", catalog.get_evidence, "made-up")
         self.refusal("REPLAY_UNSUPPORTED", catalog.replay, {"schema":"made-up"})
+
+    def test_extended_cases_reject_changed_inputs_and_receipt_bytes(self):
+        examples = {
+            "finite-binomial-probability": {
+                "n": 4, "k": 2, "expected_numerator": "3", "expected_denominator": "8",
+            },
+            "polynomial-derivative": {
+                "coefficients": [1, 0, 1], "x": {"numerator": 2, "denominator": 1},
+                "expected": {"numerator": 4, "denominator": 1},
+            },
+            "orbital-escape-speed-squared": {
+                "mu_m3_s2": "398600441800000", "radius_m": "7000000",
+                "expected_numerator": "3986004418", "expected_denominator": "35",
+            },
+        }
+        for case_id, inputs in examples.items():
+            with self.subTest(case_id=case_id):
+                receipt = catalog.check_case(case_id, inputs)["data"]["receipt"]
+                damaged = deepcopy(receipt)
+                if case_id == "finite-binomial-probability":
+                    damaged["input"]["k"] = 1
+                elif case_id == "polynomial-derivative":
+                    damaged["input"]["coefficients"][0] = 2
+                else:
+                    damaged["input"]["radius_m"] = "7000001"
+                self.refusal("REPLAY_MISMATCH", catalog.replay, damaged)
+                self.refusal("REPLAY_MISMATCH", catalog.replay, {**receipt, "receipt_sha256": "0" * 64})
 
     def test_changed_implication_witness_rechecked_even_if_rehashed(self):
         from mathcase.connect import formal_verifier

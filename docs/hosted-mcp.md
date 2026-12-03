@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-Version 1.4.0 advertises eight tools across five case families. Its discovery response describes all sixteen arguments, including which fields accept a JSON object and how to resume a pipeline from a checkpoint. Four tools work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
+Version 1.4.0 advertises eight tools across the case catalog and pipeline. Its discovery response describes all sixteen arguments, including which fields accept a JSON object and how to resume a pipeline from a checkpoint. Four tools work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases; the list includes the retained package-backed cases and the connector-only probability, polynomial-derivative, and orbital model examples. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
 
 | Case ID | Question the checker answers |
 | --- | --- |

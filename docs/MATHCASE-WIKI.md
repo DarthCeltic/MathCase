@@ -136,7 +136,7 @@ Real-world use: cheap exact filters before expensive searches, certificate regre
 
 #### AI-assisted mathematics and interfaces
 
-- The MCP tools expose bounded public fraction/midpoint checks with schemas, receipts, and fail-closed invalid-input handling.
+- The MCP tools expose bounded fraction/midpoint checks plus the generic catalog, which now includes exact probability, polynomial-derivative, and units-aware orbital examples with schemas, receipts, and fail-closed invalid-input handling.
 - CLI and notebook examples exercise the same arithmetic outside a model chat.
 - The registry bundle and local Docker/loopback tests verify packaging; HTTPS hosting and external client acceptance remain separate until actually observed.
 - The Case Desk makes the question, working math, result, and evidence visible in one flow.
@@ -160,7 +160,10 @@ a six-step breakdown, and bounded AI guidance: preserve the user's wording and
 assumptions, ask clarifying questions, explain results, and never invent a
 formal proposition or claim a proof without a receipt.
 
-The categories are routing labels, not automatic theorem classifications:
+The categories are routing labels, not automatic theorem classifications. The
+catalog now has one deliberately narrow exact/model-backed example for the
+three former gap categories; its connector-only status is visible in the
+evidence response and does not change the 79-package reproduction registry:
 
 | Category | First questions the pipeline teaches | Useful first check |
 | --- | --- | --- |
@@ -171,6 +174,15 @@ The categories are routing labels, not automatic theorem classifications:
 | Calculus | What is the domain, regularity assumption, and quantified limit statement? | Check hypotheses and a symbolic/local example |
 | Discrete mathematics | What are the vertices, edges, colors, or finite constraints? | Build a finite instance and preserve the exact constraints |
 | Open formalization | Which objects, assumptions, and conclusion are still missing? | Ask a clarifying question; do not invent a theorem |
+
+The new examples are `finite-binomial-probability`,
+`polynomial-derivative`, and `orbital-escape-speed-squared`. Each preserves
+the input, states assumptions/domain, returns an exact receipt, and rejects a
+changed input or receipt. The probability case is an exact fair Bernoulli
+calculation; the calculus case evaluates a finite polynomial derivative over
+rational numbers; the orbital case computes `v^2 = 2 mu/r` under a stated
+two-body SI model. None claims a general solver, an empirical law, or a
+measured-world prediction.
 
 Each iteration keeps the original sentence, category, assumptions, proposed
 target, result, explanation request, and debugging note together. A compatible

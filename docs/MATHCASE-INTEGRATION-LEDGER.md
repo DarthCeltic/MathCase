@@ -43,9 +43,9 @@ historical copies; deduplication must be reviewed package by package.
 | Number theory | Follow prime, Egyptian-fraction, Collatz and source-replay cases. | Coverage is selected and bounded, not all number theory. |
 | Geometry | Run midpoint/right-triangle cases and saved Lean records. | No general geometry engine. |
 | Discrete mathematics | Run Ramsey, graph, Ising and finite combinatorial packages. | Each package has its own scope until adapted. |
-| Probability | See a routing/category prompt. | No retained probability checker is connected to the common path yet. |
-| Calculus | See a routing/category prompt and clarify the question. | No retained calculus checker is connected to the common path yet. |
-| Physical/orbital models | Inspect Ising/statistical-physics evidence with explicit finite scope. | No units-aware orbital/physical prediction case is connected yet. |
+| Probability | Run an exact fair-Bernoulli binomial case through the generic catalog, receipt replay, and MCP/CLI/board route. | This is a finite probability model, not an empirical-frequency or arbitrary-distribution engine. |
+| Calculus | Run an exact derivative of a finite integer-coefficient polynomial at a rational point through the generic route. | This is a bounded rational calculation, not a symbolic/general calculus engine or proof of a new theorem. |
+| Physical/orbital models | Run an exact two-body escape-speed-squared relation with SI units and explicit assumptions. | The result is an exact model calculation, not a prediction of a measured trajectory or a physical-world certification. |
 | Open research | Preserve partial progress, counterexamples, timeouts and `UNKNOWN`. | A miss is never promoted to impossibility or a theorem. |
 
 ## Acceptance path
@@ -75,9 +75,26 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
+The generic catalog has the same terminal entry point as the MCP tools:
+`python -B scripts/mathcase_case_cli.py find`,
+`python -B scripts/mathcase_case_cli.py evidence <case-id>`,
+`python -B scripts/mathcase_case_cli.py check <case-id> --inputs '<json>'`,
+and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
+the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
+nonzero with a structured refusal for invalid JSON or a changed receipt.
+
 The transport contract is [mathcase-registered-replay-v1](../schemas/mathcase-registered-replay-v1.schema.json).
 It is deliberately an envelope, not a replacement for package-native receipts:
 old receipt bytes remain unchanged, the adapter version is explicit, and a
 changed result must fail the replay comparison. The Go validator and Python
 bridge therefore share the inventory/contract boundary while keeping their
 runtime-specific checkers and historical compatibility paths intact.
+
+The first coverage-extension cases are connector-only catalog entries rather
+than retroactively invented reproduction packages:
+`finite-binomial-probability`, `polynomial-derivative`, and
+`orbital-escape-speed-squared`. Their native receipts are versioned, exact,
+and fail closed on changed inputs. The registry remains the source of truth
+for the 79 retained reproduction directories; these three entries are
+explicitly connector-only until a standalone package, source pin, and
+package-level replay are warranted.

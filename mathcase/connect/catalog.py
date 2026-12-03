@@ -7,7 +7,19 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools, registered_replay, registry
+from mathcase.connect import (
+    calculus,
+    fractions,
+    kit_order,
+    midpoint,
+    orbital,
+    probability,
+    projection,
+    receipt_adapter,
+    receipt_tools,
+    registered_replay,
+    registry,
+)
 
 
 ARITHMETIC = "rational-arithmetic"
@@ -18,6 +30,9 @@ TITLES = {
     ARITHMETIC: "Check an exact rational equality",
     LINEAR: "Prove an integer linear implication or find a counterexample",
     kit_order.CASE_ID: "Find the minimum whole-pack order for usable kits",
+    probability.CASE_ID: "Check an exact fair-trial probability",
+    calculus.CASE_ID: "Check an exact derivative of a polynomial",
+    orbital.CASE_ID: "Check a units-aware orbital model relation",
 }
 
 
@@ -49,7 +64,7 @@ def find_case(question: str = "") -> dict:
     query = question.strip().casefold()
     if query:
         candidates = []
-        for module in (fractions, midpoint):
+        for module in (fractions, midpoint, probability, calculus, orbital):
             if module.find_case(query)["data"]["matches"]:
                 candidates.append(module.CASE_ID)
         if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
@@ -83,6 +98,15 @@ def get_evidence(case_id: str) -> dict:
             "type": "object", "properties": {key: coordinate for key in ("A", "B", "C")},
             "required": ["A", "B", "C"], "additionalProperties": False,
         }
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
+    if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID):
+        module = {
+            probability.CASE_ID: probability,
+            calculus.CASE_ID: calculus,
+            orbital.CASE_ID: orbital,
+        }[case_id]
+        result = module.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
         return result
     if case_id == LINEAR:
@@ -122,6 +146,12 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return linear_smt.check(inputs)
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
+    if case_id == probability.CASE_ID:
+        return probability.check(inputs)
+    if case_id == calculus.CASE_ID:
+        return calculus.check(inputs)
+    if case_id == orbital.CASE_ID:
+        return orbital.check(inputs)
     raise _unsupported()
 
 
@@ -139,6 +169,12 @@ def replay(packet: dict[str, Any]) -> dict:
         return receipt_tools.verify_arithmetic_receipt(packet)
     if schema == registered_replay.SCHEMA:
         return registered_replay.verify(packet)
+    if schema == probability.SCHEMA:
+        return probability.replay(packet)
+    if schema == calculus.SCHEMA:
+        return calculus.replay(packet)
+    if schema == orbital.SCHEMA:
+        return orbital.replay(packet)
     if schema == fractions.SCHEMA:
         inputs = {key: packet.get(key) for key in ("n", "denominators")}
         result = check_case(fractions.CASE_ID, inputs)
