@@ -293,22 +293,19 @@
         ],
         "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
         "output_normalization": [
-          "timing_seconds.*",
-          "python",
-          "wall_cap_seconds"
+          "receipt",
+          "timing_seconds.*"
         ]
       },
       "output_normalization": {
         "receipt.json": [
-          "timing_seconds.*",
-          "python",
-          "wall_cap_seconds"
+          "receipt",
+          "timing_seconds.*"
         ]
       },
       "stdout_normalization": [
-        "timing_seconds.*",
         "receipt",
-        "python"
+        "timing_seconds.*"
       ],
       "evidence_class": [
         "exact-finite-computation",

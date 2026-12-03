@@ -1994,9 +1994,8 @@ window.MathCaseRegistryIndex = {
           "kind": "subprocess",
           "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
           "output_normalization": [
-            "timing_seconds.*",
-            "python",
-            "wall_cap_seconds"
+            "receipt",
+            "timing_seconds.*"
           ],
           "schema": "mathcase-ising-6x3-joint-density-v1",
           "verification_command": [
@@ -2032,9 +2031,8 @@ window.MathCaseRegistryIndex = {
         "kind": "subprocess",
         "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
         "output_normalization": [
-          "timing_seconds.*",
-          "python",
-          "wall_cap_seconds"
+          "receipt",
+          "timing_seconds.*"
         ],
         "schema": "mathcase-ising-6x3-joint-density-v1",
         "verification_command": [
