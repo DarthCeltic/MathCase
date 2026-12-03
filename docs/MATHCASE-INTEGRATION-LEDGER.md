@@ -393,3 +393,14 @@ optimized full suites (**169 tests, 24 skipped, OK** each), Node visitor
 checks, Go tests, Go vet, and manifest/diff checks all pass locally. This
 closes the inventory ambiguity; it does not make an evidence-only package a
 live checker.
+
+## Milestone 27 — archive evidence cards on the board
+
+The visitor index now carries the registry's explicit retained-evidence paths,
+and the selected-case card renders them in a collapsed **Retained evidence
+files** section. Archive/package-replay entries therefore expose the exact
+files a researcher should inspect alongside the README and replay command,
+while the card still says that the static board did not execute a checker.
+Live connectors keep their existing input/CLI/MCP actions and changed-input
+boundary. This is a presentation and provenance connection, not a new checker
+or a claim that archive evidence is live.

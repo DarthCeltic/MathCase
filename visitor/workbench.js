@@ -233,6 +233,7 @@ function selectionFromRegistryEntry(entry) {
     exampleInput: entry.example_input || null,
     inputSchema: entry.input_schema || null,
     receiptFormat: entry.receipt_format || null,
+    evidenceFiles: entry.evidence_files || [],
     cliCommand: entry.cli_command || `python -B scripts/mathcase_case_cli.py check ${entry.id} --inputs '{"action":"run"}'`,
     replayCommand: entry.replay_command || "",
     boardUrl: entry.board_url || ""
@@ -346,6 +347,8 @@ function renderPipeline(state) {
   const evidence = elements["selected-case-evidence"];
   const boundary = elements["selected-case-boundary"];
   const receiptFormat = elements["selected-case-receipt-format"];
+  const evidenceFilesPanel = elements["selected-case-evidence-files"];
+  const evidenceFilesList = elements["selected-case-evidence-list"];
   const exampleBlock = elements["selected-case-example"];
   const replayBlock = elements["selected-case-replay"];
   const inputButton = elements["selected-case-copy-input"];
@@ -397,6 +400,17 @@ function renderPipeline(state) {
       receiptFormat.textContent = format
         ? `Receipt contract: ${format.kind || "declared"}. ${format.verification || "Replay the returned receipt with the package or shared checker."}`
         : "";
+    }
+    if (evidenceFilesPanel && evidenceFilesList) {
+      const files = Array.isArray(selected?.evidenceFiles)
+        ? selected.evidenceFiles.filter((file) => typeof file === "string" && file)
+        : [];
+      evidenceFilesPanel.hidden = !selected || files.length === 0;
+      evidenceFilesList.replaceChildren(...files.map((file) => {
+        const item = document.createElement("li");
+        item.textContent = file;
+        return item;
+      }));
     }
     inputButton.hidden = !example;
     commandButton.hidden = !command;
