@@ -133,6 +133,8 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(evidence["live_checker"])
         self.assertEqual(evidence["availability"], "explain-only")
         self.assertEqual(len(evidence["presentation"]["guided_path"]), 4)
+        self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
+        self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
 
     def test_documented_adapter_stays_package_replay(self):
         evidence = catalog.get_evidence("anthropic-nc-eval-one-line-v1")["data"]
@@ -141,8 +143,6 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ConnectRefusal) as error:
             catalog.check_case("anthropic-nc-eval-one-line-v1", {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
-        self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
-        self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
 
     def test_registered_flagship_uses_the_same_catalog_check_and_replay_path(self):
         package_id = "matrix-exponent-2x2-v1"

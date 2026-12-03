@@ -78,7 +78,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "live"
         tool = "mathcase_check_case"
         checker_surface = "mathcase_check_case with inputs {action: run}"
-    elif row["status"] == "runnable":
+    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable":
         availability = "package-replay"
         tool = "mathcase_get_evidence"
         checker_surface = "package-local replay; not a live catalog checker"
