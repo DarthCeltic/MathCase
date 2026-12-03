@@ -11,7 +11,7 @@ operational gaps, see [MathCase applications](MATHCASE-APPLICATIONS-2026-12.md).
 **Snapshot.** The index is anchored to MathCase commit
 [`88349f2`](https://github.com/DarthCeltic/MathCase/tree/88349f2), which includes
 the public atlas and paper itself.
-The repository contains 77 versioned directories under `reproduction/`,
+The repository contains 79 versioned directories under `reproduction/`,
 covering Collatz, Ising and statistical mechanics, finite graph/coloring
 problems, Egyptian fractions, geometry, topology, spherical/Hadamard gates,
 and source-audit examples.  The directory count is an inventory count, not a
@@ -24,6 +24,11 @@ count of theorems or independent mathematical discoveries.
 - The [four-cycle graph package](../reproduction/ising-first-cycle-cubic-archive-v1/README.md) contains the public elementary four-vertex slice proof, the 64-vertex all-slices witness, a 1,268-vertex degree-4 sharpness construction, exact replays, and deliberate damaged-input controls.
 - The [million-row Dahan replay](../research/number-theory/egyptian-fractions/dahan-theorem39-extension-1000000-v1/README.md) has a compact hash-bound receipt in Git and a public compressed archive in the [release asset](https://github.com/DarthCeltic/MathCase/releases/tag/dahan-theorem39-million-v1).  It is a finite replay of a published criterion, not an Erdős--Straus proof.
 - The [MCP fraction bundle](../docs/mathcase-mcp-fractions.md) and [midpoint boundary checks](../docs/mathcase-mcp-midpoint.md) expose exact, model-neutral checks through local and registry-distributed tools.  The protocol layer is an engineering artifact, not a mathematical theorem.
+- The generic catalog also exposes three deliberately bounded connector-only
+  examples: exact fair-binomial probability, rational polynomial derivative,
+  and a two-body orbital escape-speed-squared relation. Their receipts and
+  changed-input controls are public in the source path; they are not general
+  probability, calculus, or physical-world prediction engines.
 
 The public edition does **not** publish private coordination, workstation paths,
 credentials, uncleared corpora, private full-row archives, or source whose
