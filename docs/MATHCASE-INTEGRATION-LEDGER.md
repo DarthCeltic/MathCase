@@ -1091,3 +1091,19 @@ open. No accepted theorem, all-height result, thermodynamic claim, novelty, or
 priority claim follows. The package index now discovers **21** current
 manifests; the remaining **60** registry rows stay in their existing evidence
 classes until migrated honestly.
+
+## Milestone 65 — finite F2 surface-homology package contract
+
+The existing three-surface F2 homology computation now has a portable
+`mathcase-package-v1` contract. It binds the explicit triangulations and
+checker for the tetrahedral sphere, periodic 3x3 torus, and six-vertex real
+projective plane. The checker verifies boundary-squared-zero, closed-surface
+edge incidence, connectivity, orientability, Euler characteristics, and ranks
+by both elimination and explicit XOR-image enumeration; normal and optimized
+runs agree on the saved result. The package is
+`historical_saved_receipt`: the checker regenerates `verification.json`, so
+reviewers should run it in a scratch copy to preserve the original bytes.
+This is an exact finite calculation, not a general topology prover or a claim
+about every surface triangulation. The package index now discovers **22**
+current manifests; the remaining **59** registry rows stay in their existing
+evidence classes until migrated honestly.

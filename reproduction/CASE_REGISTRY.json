@@ -4027,7 +4027,8 @@
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/evidence/independent-run.json",
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/evidence/primary-run.json",
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/models.json",
-          "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/evidence/cw-model-crosscheck.json"
+          "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/evidence/cw-model-crosscheck.json",
+          "reproduction/math-at-f2-surface-homology-v1/mathcase-package.json"
         ],
         "readme": "reproduction/math-at-f2-surface-homology-v1/README.md",
         "receipt_format": {

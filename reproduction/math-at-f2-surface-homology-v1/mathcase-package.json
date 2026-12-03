@@ -1,0 +1,21 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "math-at-f2-surface-homology-v1",
+  "version": "v1",
+  "statement": "Exact F_2 simplicial homology for three explicitly listed finite closed triangulated surfaces: the tetrahedral sphere, a periodic 3x3 torus, and the six-vertex real projective plane. The checker verifies boundary composition, manifold incidence, connectivity, orientability, Euler characteristics, and two independent rank methods. This is not a general topology prover.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "6d81189cfe86293e52601cc4d3195f6d06010058299c48649f3186f5a0ba1a00"},
+    {"path": "homology.py", "sha256": "d0c871b2e94d3cc6dc03e8d94ed207601b13275a7c6c7358442e92a908f42b1b"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "homology.py"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "verification.json", "sha256": "949b43173ae14843beb4d91234335d11ea77631fcf3132e52add9c2366de4513"}
+  ]
+}
