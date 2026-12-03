@@ -48,10 +48,10 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `17db27ff` (adapter implementation
+The local integration spine is `48a2bbfd` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
-**25** existing packages across arithmetic, geometry, discrete mathematics,
-research physics, number theory and formal research: twenty runnable/live
+**26** existing packages across arithmetic, geometry, discrete mathematics,
+research physics, number theory and formal research: twenty-one runnable/live
 routes and five documented package-replay routes. The current clean checks
 are: dependency-complete Python normal/optimized **154 tests, OK**; the
 dependency-light suite **132 tests, 23 skipped, OK**; registry check **79
@@ -61,7 +61,7 @@ returns the package status without making a package-local replay look live.
 These are local integration results; the publication freeze and real
 mobile/second-device walkthrough gate remain in force.
 
-The bridge does not cover every registry entry yet. There are **5** runnable
+The bridge does not cover every registry entry yet. There are **4** runnable
 packages outside the bridge, **38** documented `package-replay` entries outside
 it, and **11** `explain-only` entries. The registry also records **14** entries
 with a concrete default replay command and **68** with receipt pointers; the
@@ -127,8 +127,8 @@ question and exposes a copyable MCP/CLI request; a static page never claims
 that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
-The shared replay bridge now allowlists twenty-five
-existing flagship packages: twenty runnable/live routes and five documented
+The shared replay bridge now allowlists twenty-six
+existing flagship packages: twenty-one runnable/live routes and five documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -138,12 +138,12 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has twenty-five explicit adapters: the original arithmetic,
+The current bridge has twenty-six explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
 the general coordinate-midpoint package; finite Ising width-six through
 width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
-audits; the twelve-of-twenty, M31-selection, at-most-twelve and
-at-most-seventeen Collatz replays. The width-five/ten, width-six
+audits; the twelve-of-twenty, M31-selection, at-most-twelve,
+at-most-seventeen and at-most-thirteen Collatz replays. The width-five/ten, width-six
 through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a
 canonical projection. Counts, formulas, controls, source pins, and claim
