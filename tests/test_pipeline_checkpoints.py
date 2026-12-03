@@ -178,11 +178,13 @@ class CheckpointTests(unittest.TestCase):
 
 
 @contextmanager
-def hosted_process():
+def hosted_process(store_root=None):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1",0))
         port = probe.getsockname()[1]
     env = {**os.environ, "MATHCASE_MCP_TOOLSET":"extended", "MATHCASE_MCP_PUBLIC_HOST":""}
+    if store_root is not None:
+        env["MATHCASE_PIPELINE_STORE"] = str(store_root)
     command = [sys.executable, "-B", "-m", "uvicorn", "mathcase.connect.mcp_http:app",
                "--host", "127.0.0.1", "--port", str(port), "--log-level", "critical"]
     proc = subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -208,6 +210,39 @@ def hosted_process():
 
 @unittest.skipUnless(find_spec("mcp"), "Install requirements-mcp.txt for transport tests.")
 class CrossProcessTests(unittest.TestCase):
+    def test_opt_in_hosted_store_reopens_id_after_restart(self):
+        import anyio
+        from mcp import Client
+
+        async def exercise():
+            with tempfile.TemporaryDirectory(prefix="mathcase-hosted-pipeline-store-") as temporary:
+                with hosted_process(temporary) as url:
+                    async with Client(url) as client:
+                        started = await client.call_tool(
+                            "mathcase_start_pipeline", {"claim": "7 + 1 = 8", "title": "Hosted durable"}
+                        )
+                        data = started.structured_content["data"]
+                        pipeline_id = data["pipeline"]["pipeline_id"]
+                        continued = await client.call_tool(
+                            "mathcase_continue_pipeline",
+                            {"pipeline_id": pipeline_id, "action": "add_result", "note": "hosted"},
+                        )
+                        self.assertEqual(
+                            continued.structured_content["data"]["pipeline"]["status"],
+                            "USER_RESULT_ATTACHED",
+                        )
+                with hosted_process(temporary) as url:
+                    async with Client(url) as client:
+                        restored = await client.call_tool(
+                            "mathcase_pipeline_status", {"pipeline_id": pipeline_id}
+                        )
+                        restored_data = restored.structured_content["data"]
+                        self.assertEqual(restored_data["pipeline"]["pipeline_id"], pipeline_id)
+                        self.assertEqual(restored_data["pipeline"]["status"], "USER_RESULT_ATTACHED")
+                        self.assertEqual(restored_data["checkpoint"], continued.structured_content["data"]["checkpoint"])
+
+        anyio.run(exercise)
+
     def test_cross_transport_and_hosted_restart(self):
         import anyio
         from mcp import Client, StdioServerParameters
