@@ -208,20 +208,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence.",
     },
-    "ising-width6-joint-density-v1": {
-        "title": "Periodic width-six Ising finite check",
-        "category": "research-physics",
-        "command": [
-            "reproduction/ising-width6-joint-density-v1/check_width6.py",
-            "--max-seconds",
-            "180",
-            "--output",
-            "{output}/receipt.json",
-        ],
-        "output_normalization": {"receipt.json": ["receipt", "timing_seconds.*"]},
-        "stdout_normalization": ["receipt", "timing_seconds.*"],
-        "claim_boundary": "One finite 6-by-3 Ising histogram and controls; no thermodynamic-limit or general log-concavity theorem.",
-    },
     "ising-width7-joint-density-v1": {
         "title": "Periodic width-seven Ising finite check",
         "category": "research-physics",

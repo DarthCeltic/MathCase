@@ -1971,6 +1971,51 @@ window.MathCaseRegistryIndex = {
       "title": "Periodic width-five Ising finite check"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact finite 6x3 periodic Ising torus with direct/transfer/Gray-code agreement and a damaged transfer rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width6-joint-density-v1/check_width6.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 6x3 torus and compares direct, transfer and Gray-code controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
+          "output_normalization": [
+            "timing_seconds.*",
+            "python",
+            "wall_cap_seconds"
+          ],
+          "schema": "mathcase-ising-6x3-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width6-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact direct enumeration, 64-state transfer and Gray-code cross-check are all package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1984,13 +2029,19 @@ window.MathCaseRegistryIndex = {
       "purpose": "Status: PASSEXACTFINITECHECK for one periodic 6-by-3 square-lattice torus. The check enumerates all 262,144 labeled spin assignments and compares the exact joint histogram (number of disagreeing edges, number of + spins) using three implementations: 1. Explicitly count the 36...",
       "readme": "reproduction/ising-width6-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
+        "output_normalization": [
+          "timing_seconds.*",
+          "python",
+          "wall_cap_seconds"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-6x3-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width6-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 6x3 Ising exact finite check"

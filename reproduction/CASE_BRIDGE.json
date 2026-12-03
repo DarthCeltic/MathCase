@@ -270,6 +270,66 @@
       "claim_boundary": "Restricted antipodal 5D LP bound and integrality obstruction, with cited literature; not the global kissing-number bound, a 41-vector construction, novelty or priority claim."
     },
     {
+      "package_id": "ising-width6-joint-density-v1",
+      "title": "Periodic width-six Ising finite check",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-width6-joint-density-v1/check_width6.py",
+        "--max-seconds",
+        "180",
+        "--output",
+        "{output}/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker enumerates the fixed 6x3 torus and compares direct, transfer and Gray-code controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-6x3-joint-density-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ],
+        "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
+        "output_normalization": [
+          "timing_seconds.*",
+          "python",
+          "wall_cap_seconds"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "timing_seconds.*",
+          "python",
+          "wall_cap_seconds"
+        ]
+      },
+      "stdout_normalization": [
+        "timing_seconds.*",
+        "receipt",
+        "python"
+      ],
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/ising-width6-joint-density-v1/README.md",
+        "license": "Apache-2.0 repository license."
+      },
+      "toolchain": {
+        "runtime": "Python 3 standard library; no network or solver",
+        "dependencies": [
+          "Exact direct enumeration, 64-state transfer and Gray-code cross-check are all package-local"
+        ]
+      },
+      "claim_boundary": "One exact finite 6x3 periodic Ising torus with direct/transfer/Gray-code agreement and a damaged transfer rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",
