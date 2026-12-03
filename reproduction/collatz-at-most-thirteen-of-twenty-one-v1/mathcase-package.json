@@ -1,0 +1,32 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-at-most-thirteen-of-twenty-one-v1",
+  "version": "v1",
+  "statement": "For every natural n >= 3, at most 13 odd inputs among the first 21 accelerated Collatz steps imply a strict ordinary descent by step 21+h, where h is the exact odd-input count. The pinned Lean modules count 1,898,712 qualifying residue classes modulo 2^21 and formalize the 14-odd boundary at step 35. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "b92a194f129e4ecf142640d3c5567423f9c19a8beae14dad90e114ff7353a373"},
+    {"path": "verify_at_most_thirteen.py", "sha256": "8e1e4ba0575dfec3a66f3b406986064f88112f142711fa4db6a1169c0543480c"},
+    {"path": "mathcase-package-check.py", "sha256": "84025bbb285fa28a681738fe6e492272cc6687caa0da1d08b1205241dc1ee31e"},
+    {"path": "residue-census.py", "sha256": "2abb0ebbee338bda122c286dd0e29bc5b3acf749c4208887e8fa50d44ee7070c"},
+    {"path": "lean-toolchain", "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"},
+    {"path": "WordBound.lean", "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"},
+    {"path": "WordResidue.lean", "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"},
+    {"path": "CountWords.lean", "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"},
+    {"path": "AtMostThirteen21.lean", "sha256": "7d6c717ce994335f053ca8dfa0d77362053cce0d1ba17abb523ea0c8311b1515"},
+    {"path": "Sharpness21.lean", "sha256": "316e3330ac2e7f7d96f512fa3cf16bf1f4298c333cdef447113f96622551d42a"},
+    {"path": "SHA256SUMS.txt", "sha256": "b0089e15ad335a1087a17d8a9b7260788691d6217cb5a9f1c41f42b8e478e134"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py", "--output", "mathcase-package-check.json", "--evidence-dir", "mathcase-package-evidence"],
+    "runtime": "Python + elan/Lean",
+    "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "runs/owner-local-replay-2026-11-23/replay-receipt.json", "sha256": "4be22a7101fcc3c635e6cf0510b1a0d20250f4dd3a3b34efe194de6ff06085ed"},
+    {"path": "runs/owner-local-replay-2026-11-23/census-receipt.json", "sha256": "1f080e57ee255a64a401fad1d3b382b5da305174ac53b587941f6fb176917dcd"},
+    {"path": "runs/owner-local-replay-2026-11-23/README.md", "sha256": "9de6c4e8c85511ad6f2ebe5e65fead922483f5f14d1bee46cd037a793081fa4b"}
+  ]
+}

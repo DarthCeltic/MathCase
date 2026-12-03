@@ -1097,10 +1097,12 @@
         "documentation": [],
         "entrypoints": [
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
-          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/CountWords.lean"
+          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/CountWords.lean",
+          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/mathcase-package.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
