@@ -36,6 +36,19 @@ class CatalogCliTests(unittest.TestCase):
         self.assertTrue(result["refused"])
         self.assertEqual(result["code"], "CLI_JSON_INVALID")
 
+    def test_registered_flagship_uses_catalog_check_and_replay(self):
+        code, checked = self.run_cli(
+            "check", "matrix-exponent-2x2-v1", "--inputs", json.dumps({"action": "run"})
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(checked["data"]["verdict"], "REGISTERED_REPLAY_PASS")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registered-receipt.json"
+            path.write_text(json.dumps(checked["data"]["receipt"]), encoding="utf-8")
+            code, replayed = self.run_cli("replay", str(path))
+        self.assertEqual(code, 0)
+        self.assertEqual(replayed["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
 
 if __name__ == "__main__":
     unittest.main()

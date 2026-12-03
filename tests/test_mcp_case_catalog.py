@@ -287,6 +287,18 @@ class NativeCompatibilityTests(unittest.TestCase):
                     response = await client.call_tool(name,args)
                     self.assertFalse(response.is_error, name)
                     self.assertEqual(response.structured_content["data"][key],verdict)
+                registered = await client.call_tool(
+                    "mathcase_check_case",
+                    {"case_id": "matrix-exponent-2x2-v1", "inputs": {"action": "run"}},
+                )
+                self.assertFalse(registered.is_error)
+                self.assertEqual(registered.structured_content["data"]["verdict"], "REGISTERED_REPLAY_PASS")
+                replayed = await client.call_tool(
+                    "mathcase_replay",
+                    {"packet": registered.structured_content["data"]["receipt"]},
+                )
+                self.assertFalse(replayed.is_error)
+                self.assertEqual(replayed.structured_content["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
         anyio.run(exercise)
 
