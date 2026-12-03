@@ -12,12 +12,21 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 30)
+        self.assertEqual(len(rows), 31)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 30)
+        self.assertEqual(len(registered_replay.summary()), 31)
+
+    def test_d28_documented_replay_is_not_live(self):
+        package_id = "ising-d28-transition-v1"
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
 
     def test_prime_saved_native_receipt_stays_package_replay(self):
         package_id = "prime-sqrt2-source-replay-v1"

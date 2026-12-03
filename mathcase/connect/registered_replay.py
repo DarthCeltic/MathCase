@@ -231,6 +231,15 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned finite cubic archive and four-vertex slice; no unrestricted graph theorem.",
     },
+    "ising-d28-transition-v1": {
+        "title": "Finite Ising D28 sign-transition replay",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-d28-transition-v1/verify_receipt.py",
+            "reproduction/ising-d28-transition-v1/receipt.json",
+        ],
+        "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim.",
+    },
     "anthropic-nc-eval-one-line-v1": {
         "title": "External Lean theorem record",
         "category": "formal-research",

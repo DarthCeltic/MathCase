@@ -55,3 +55,7 @@
 !proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
 !proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean
 !proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean
+!reproduction/ising-d28-transition-v1/
+!reproduction/ising-d28-transition-v1/README.md
+!reproduction/ising-d28-transition-v1/verify_receipt.py
+!reproduction/ising-d28-transition-v1/receipt.json

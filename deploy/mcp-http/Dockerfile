@@ -18,6 +18,7 @@ COPY research/public-question-catalog-v1/catalog.json research/public-question-c
 COPY reproduction/CASE_REGISTRY.json reproduction/
 COPY reproduction/prime-sqrt2-source-replay-v1/README.md reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json reproduction/prime-sqrt2-source-replay-v1/
 COPY proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
+COPY reproduction/ising-d28-transition-v1/README.md reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json reproduction/ising-d28-transition-v1/
 
 # Empty Docker volumes inherit this directory's ownership.  Keep the bounded
 # file-backed store writable by the non-root service user on first mount.
