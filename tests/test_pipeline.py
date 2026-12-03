@@ -174,6 +174,19 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(live["availability"], "live")
         self.assertIn("mathcase_check_case", live["next_action"])
 
+    def test_board_share_preserves_selected_case_identity(self):
+        state = pipeline.start_pipeline("Can the archived polynomial theorem record be replayed?")["data"]["pipeline"]
+        selected = pipeline.continue_pipeline(
+            state["pipeline_id"], "select_case", note="anthropic-nc-eval-one-line-v1"
+        )["data"]
+        token = selected["board_url"].split("#pipeline=", 1)[1]
+        board = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+        self.assertEqual(
+            board["selected_case"],
+            {"case_id": "anthropic-nc-eval-one-line-v1", "availability": "package-replay"},
+        )
+        self.assertNotIn("selected_case", board["formalization"])
+
     def test_limits_and_unknown_session_are_fail_closed(self):
         with self.assertRaises(projection.ConnectRefusal) as refused:
             pipeline.start_pipeline("x" * 4001)

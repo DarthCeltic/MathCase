@@ -359,6 +359,15 @@ def _board_url(state: dict[str, Any]) -> str:
         "claim": state["claim"],
         "formalization": {key: formalization[key] for key in board_fields if key in formalization},
     }
+    selected = state.get("selected_case")
+    if selected:
+        # Share only the registry identity and availability. The browser can
+        # rehydrate the bounded card from its pinned case index; package
+        # inputs, receipts, notes and private paths never enter the URL.
+        compact["selected_case"] = {
+            "case_id": selected["case_id"],
+            "availability": selected["availability"],
+        }
     token = base64.urlsafe_b64encode(_canonical(compact)).rstrip(b"=").decode("ascii")
     if len(token) > 7_000:
         return f"{BOARD_URL}?pipeline-id={state['pipeline_id']}#pipeline"

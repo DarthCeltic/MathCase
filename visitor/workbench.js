@@ -191,21 +191,7 @@ function selectRegistryCase(entry) {
       events: []
     };
   current.claim = item.statement || current.claim || "";
-  current.selectedCase = {
-    caseId: entry.id,
-    title: entry.title,
-    availability: entry.live_checker ? "live" : "package-replay",
-    status: entry.status,
-    capability: entry.capability,
-    purpose: entry.purpose,
-    sourceUrl: entry.source_url,
-    kind: entry.kind || "package",
-    exampleInput: entry.example_input || null,
-    inputSchema: entry.input_schema || null,
-    cliCommand: entry.cli_command || `python -B scripts/mathcase_case_cli.py check ${entry.id} --inputs '{"action":"run"}'`,
-    replayCommand: entry.replay_command || "",
-    boardUrl: entry.board_url || ""
-  };
+  current.selectedCase = selectionFromRegistryEntry(entry);
   current.status = entry.live_checker ? "CASE_SELECTED_LIVE" : "CASE_SELECTED_REVIEW";
   current.deterministicVerdict = "NOT_RUN";
   current.formalTarget = "";
@@ -228,6 +214,24 @@ function selectRegistryCase(entry) {
   updateCase(activeId, { pipeline: current });
   renderPipeline(current);
   elements["registry-status"].textContent = `Selected ${entry.title}. Your original question was preserved.`;
+}
+
+function selectionFromRegistryEntry(entry) {
+  return {
+    caseId: entry.id,
+    title: entry.title,
+    availability: entry.live_checker ? "live" : "package-replay",
+    status: entry.status,
+    capability: entry.capability,
+    purpose: entry.purpose,
+    sourceUrl: entry.source_url,
+    kind: entry.kind || "package",
+    exampleInput: entry.example_input || null,
+    inputSchema: entry.input_schema || null,
+    cliCommand: entry.cli_command || `python -B scripts/mathcase_case_cli.py check ${entry.id} --inputs '{"action":"run"}'`,
+    replayCommand: entry.replay_command || "",
+    boardUrl: entry.board_url || ""
+  };
 }
 
 function filename(item) {
@@ -338,6 +342,12 @@ function renderPipeline(state) {
   const inputButton = elements["selected-case-copy-input"];
   const commandButton = elements["selected-case-copy-command"];
   const replayButton = elements["selected-case-copy-replay"];
+  const shareButton = elements["pipeline-copy-share"];
+  if (shareButton) {
+    const shareUrl = state ? encodePipelineShare(state) : "";
+    shareButton.hidden = !shareUrl;
+    shareButton.dataset.copyValue = shareUrl;
+  }
   if (actionPanel && actionCopy && exampleBlock && inputButton && commandButton) {
     const example = selected?.exampleInput || selected?.example_input || null;
     const command = selected?.cliCommand || selected?.cli_command || "";
@@ -578,6 +588,8 @@ function decodePipelineShare() {
     const formalTarget = formalization.formal_target || formalization.formalTarget || "";
     const leanSource = formalization.lean_source || formalization.leanSource || "";
     const clarification = formalization.clarification || null;
+    const selectedCase = parsed.selected_case && typeof parsed.selected_case === "object"
+      ? parsed.selected_case : {};
     const state = {
       schema: parsed.schema || "mathcase-plain-pipeline-v1",
       pipelineId: parsed.pipeline_id || parsed.pipelineId || "shared",
@@ -597,6 +609,8 @@ function decodePipelineShare() {
       clarification,
       caseSuggestions: Array.isArray(formalization.case_suggestions)
         ? formalization.case_suggestions : [],
+      selectedCaseId: typeof selectedCase.case_id === "string" ? selectedCase.case_id : "",
+      selectedCaseAvailability: typeof selectedCase.availability === "string" ? selectedCase.availability : "",
       teaching: formalization.teaching || "Review the interpretation before continuing.",
       questions: Array.isArray(formalization.questions) ? formalization.questions : [],
       events: [{ type: "shared_link_opened", iteration: 0 }],
@@ -605,6 +619,41 @@ function decodePipelineShare() {
     return state;
   } catch {
     return null;
+  }
+}
+
+function encodePipelineShare(state) {
+  if (!state || typeof state.claim !== "string" || !state.claim.trim()) return "";
+  const formalization = state.formalization && typeof state.formalization === "object"
+    ? state.formalization : {};
+  const fields = [
+    "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
+    "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required", "case_suggestions",
+  ];
+  const compact = {
+    pipeline_id: state.pipelineId || state.pipeline_id || "shared",
+    claim: state.claim,
+    formalization: Object.fromEntries(fields.filter((key) => Object.hasOwn(formalization, key)
+      || Object.hasOwn(state, key)).map((key) => [key, Object.hasOwn(formalization, key) ? formalization[key] : state[key]])),
+  };
+  const selected = state.selectedCase || state.selected_case;
+  if (selected && (selected.caseId || selected.case_id)) {
+    compact.selected_case = {
+      case_id: selected.caseId || selected.case_id,
+      availability: selected.availability || "review",
+    };
+  }
+  try {
+    const bytes = new TextEncoder().encode(JSON.stringify(compact));
+    let binary = "";
+    for (let index = 0; index < bytes.length; index += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+    }
+    const token = btoa(binary).replace(/\+/gu, "-").replace(/\//gu, "_").replace(/=+$/u, "");
+    if (token.length > 7000) return "";
+    return `${location.origin}${location.pathname}#pipeline=${token}`;
+  } catch {
+    return "";
   }
 }
 
@@ -872,6 +921,10 @@ function restore() {
   } catch { /* Save reports when the browser restricts storage. */ }
   const shared = decodePipelineShare();
   if (shared) {
+    if (shared.selectedCaseId && registryIndex) {
+      const entry = registryIndex.entries.find((candidate) => candidate.id === shared.selectedCaseId);
+      if (entry) shared.selectedCase = selectionFromRegistryEntry(entry);
+    }
     const title = "Pipeline: " + shared.claim.slice(0, 56);
     const item = newCase(title, shared.claim, shared.leanSource,
       "PipelineClaim.lean", shared.formalTarget, shared.formalTarget ? "mathcase_pipeline_claim" : "");
@@ -1143,6 +1196,16 @@ elements["pipeline-copy-source"].addEventListener("click", async () => {
     elements["pipeline-status"].textContent = "Lean candidate copied. It is not a receipt until the pinned checker accepts it.";
   } catch {
     elements["pipeline-status"].textContent = "Copy was unavailable; select the Lean candidate above.";
+  }
+});
+elements["pipeline-copy-share"]?.addEventListener("click", async (event) => {
+  const value = event.currentTarget.dataset.copyValue || "";
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    elements["pipeline-status"].textContent = "Share link copied. Open it on another device to resume the claim and review state.";
+  } catch {
+    elements["pipeline-status"].textContent = "Copy was unavailable; use the share link shown in the browser address bar.";
   }
 });
 elements["pipeline-open-lean"].addEventListener("click", () => {
