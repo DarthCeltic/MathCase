@@ -1192,6 +1192,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/collatz-at-most-twelve-v1/mathcase-package.json",
           "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
           "reproduction/collatz-at-most-twelve-v1/SHA256SUMS.txt"
         ],

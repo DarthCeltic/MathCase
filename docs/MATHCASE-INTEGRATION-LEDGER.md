@@ -1240,3 +1240,20 @@ kernel-checked, parity-conditioned result, not a global Collatz theorem. The
 package index now discovers **32** current manifests; the remaining **49**
 registry rows stay in their existing evidence classes until their inputs and
 checker boundaries are migrated honestly.
+
+## Milestone 75 — at-most-twelve Lean parity package
+
+The existing at-most-twelve Collatz target now has a portable
+`mathcase-package-v1` contract. It binds the eight Lean/Python source modules,
+the pinned Lean toolchain, the historical source sums, and the saved replay
+receipt. The opt-in checker passes the fresh Lean 4.33.1 axiom audits and the
+exhaustive residue census: exactly 910,596 of 1,048,576 classes qualify, all
+910,593 positive representatives with `r >= 3` descend at the variable
+endpoint `20+h`, and the formal 13-odd family sharpness control is present.
+Normal and optimized runs pass; their timing-bearing generated reports are not
+treated as byte-identical receipts. A copied package with a changed Lean
+source is rejected by its bound SHA. This remains a finite parity-conditioned
+result, not global Collatz convergence. The package index now discovers **33**
+current manifests; the remaining **48** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.

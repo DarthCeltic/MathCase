@@ -1,0 +1,32 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-at-most-twelve-v1",
+  "version": "v1",
+  "statement": "For n >= 3, at most 12 odd inputs among the first 20 accelerated Collatz steps imply a strict ordinary descent by step 20+h, where h is the odd-input count. The pinned Lean modules count exactly 910,596 qualifying residue classes modulo 2^20 and prove the 13-odd family is not uniformly descending. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "2ea5019cc41b41c75b2e835c903369b54ff9e724e1056d47bfc2840f24c78c72"},
+    {"path": "runs/README.md", "sha256": "8019285fb23752dd93805a18b90ec31a0b79ca51c79c7a2e42cba177b4844fb4"},
+    {"path": "verify_at_most_twelve.py", "sha256": "54312d174018462bc89c0f12ff5359328e2343a1b2e3d823232a7b45ca1373c0"},
+    {"path": "residue-census.py", "sha256": "80864a62adb35b261f81b617f31a8ed85571f7a36de603bc6f29dca4832b76a3"},
+    {"path": "lean-toolchain", "sha256": "7bc3447cbd72d5618fae8359a8f2eb94d86b4ad25dde7ce79df2a283247262e3"},
+    {"path": "WordBound.lean", "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"},
+    {"path": "WordResidue.lean", "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"},
+    {"path": "AtMostTwelve.lean", "sha256": "14c0d0ff95f90a316fb7ae671708deedc9e3ac36b0b1204c47b66c9dd9a67e40"},
+    {"path": "CountWords.lean", "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"},
+    {"path": "AtMostCount.lean", "sha256": "f082b6e52898486774475b27684a1e00376c26fbe421427b00c18747bd08c790"},
+    {"path": "AtMostFamilies.lean", "sha256": "2b76b91e3438713e05e362cdca705f1c6837d98ff333473168e88bed3b611fc0"},
+    {"path": "Sharpness.lean", "sha256": "91e4b1f7cf7eb61c12336eeb821ba0f4e056de845e23cdd8ad44cbe9dfb54dd8"},
+    {"path": "SHA256SUMS.txt", "sha256": "b2cef0895c8bdaca6648dba37f2061bdf285435d18252fbeefa3dbc816944d8d"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_at_most_twelve.py", "--output", "mathcase-package-check.json"],
+    "runtime": "Python + elan/Lean",
+    "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "runs/owner-local-replay-2026-11-23.json", "sha256": "16b604b5583943bbac906b108775f95c1df083e7273fc8cf90ba887fea28c3f3"}
+  ]
+}
