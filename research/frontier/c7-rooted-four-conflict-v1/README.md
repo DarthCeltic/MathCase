@@ -62,6 +62,8 @@ directory run:
     python -I -B -O verify_summary.py base_c7.json all-roots-final.jsonl python-initial.json python-four-closure.json
     python -I -B verify_summary.py base_c7.json all-roots-damaged.jsonl python-initial.json python-four-closure.json
 
+The bundled [base_c7.json](base_c7.json) is the fixture called `data/base_c7.json` in the original attribution notice. The notice also describes tools in the upstream project. This packet supplies its own C++ and Python checks.
+
 The first three commands must exit zero. The damaged copy changes
 both the count at root zero and the headline total and must exit
 one. The saved fresh native replay matches SHA-256

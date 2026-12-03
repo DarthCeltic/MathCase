@@ -24,6 +24,8 @@ Download the saved inputs and outputs, then follow the linked replay guide. Each
 
 ## Ising and finite combinatorics
 
+Six-mark data include [251 archived cubic graphs](reproduction/ising-cubic-k6-n28-census-v1/README.md), [chains of cycles](reproduction/ising-cycle-chain-k6-v1/README.md), and [375 periodic rectangles](research/frontier/ising-six-up-width-scan-v1/README.md). The [four-conflict C7 search](research/frontier/c7-rooted-four-conflict-v1/README.md) includes all 367 root records, the base code and the independent checker.
+
 | Dataset | Data and replay |
 | --- | --- |
 | Ising square-torus boundary counts | [Joint-density tables](reproduction/ising-square-torus-dos-v1/README.md) · [Fixed-density paper and exact checks](reproduction/ising-fixed-density-log-concavity-v1/README.md) · [Fixed-cardinality formulas](reproduction/ising-fixed-cardinality-log-concavity-v1/README.md) · [Rectangular transfer tables](reproduction/ising-fixed-density-rectangles-v1/README.md) · [Comparison with the published square-grid tables](reproduction/ising-square-grid-data-comparison-v1/README.md) |

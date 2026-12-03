@@ -4,6 +4,12 @@
 
 For short arguments explaining why the core results hold, see [Why MathCase's checked results are true](RESULTS_EXPLAINED.md).
 
+## Finite searches
+
+The [six-mark rectangle scan](../research/frontier/ising-six-up-width-scan-v1/README.md) covers 375 periodic boards. On boards of height five in the tested range, widths 5 through 16 pass the histogram check. Width 17 fails.
+
+The [four-conflict C7 search](../research/frontier/c7-rooted-four-conflict-v1/README.md) checks all 367 roots of the pinned code. It excludes an exchange of seven old words for eight compatible new words when the removal set is connected, every new word has at most four conflicts and at least one has four.
+
 ## Six-mark cubic census
 
 The [six-mark order-28 packet](../reproduction/ising-cubic-k6-n28-census-v1/README.md)
