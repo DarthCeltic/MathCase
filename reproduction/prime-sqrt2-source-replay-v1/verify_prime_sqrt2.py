@@ -113,7 +113,23 @@ def gather_paths(mathlib, env):
     if git_head(mathlib,env) != PIN:
         raise RuntimeError("Mathlib revision does not match the recorded proof environment.")
     lock = json.loads((mathlib/"lake-manifest.json").read_bytes())
-    packages = mathlib/lock.get("packagesDir",".lake/packages")
+    configured_packages = mathlib/lock.get("packagesDir",".lake/packages")
+    # A Mathlib checkout can be either a standalone Lake project or the
+    # already-built Mathlib package nested under another project's
+    # ``.lake/packages`` directory.  The latter is a valid pinned cache, but
+    # the manifest's relative packagesDir points inside the package itself.
+    # Accept only a complete sibling package set; never search arbitrary
+    # directories or download missing dependencies.
+    candidates = [mathlib/configured_packages]
+    if mathlib.parent.name == "packages":
+        candidates.append(mathlib.parent)
+    packages = next(
+        (candidate for candidate in candidates
+         if all((candidate/item["name"]).is_dir() for item in lock["packages"])),
+        None,
+    )
+    if packages is None:
+        raise RuntimeError("Missing Lake dependency directory for the pinned Mathlib manifest.")
     paths = [mathlib/".lake/build/lib/lean"]
     revisions = {"mathlib":PIN}
     if run(["git","diff","--quiet","HEAD","--","Mathlib","lake-manifest.json"],mathlib,env,120,False).returncode:

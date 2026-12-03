@@ -16,6 +16,11 @@ After the pinned Mathlib checkout and cache exist, the local-only command is:
 python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib mathcase-mathlib-4.33.1 --output reproduction/prime-sqrt2-source-replay-v1/runs/replay.json
 ```
 
+The runner also accepts an official Mathlib checkout already nested under a
+parent project's `.lake/packages` directory, provided every package named by
+its pinned `lake-manifest.json` is present beside it. This is a layout-only
+compatibility path; it does not fetch or build dependencies.
+
 Both commands are run from the repository root; the relative paths above are
 deliberate so the first bootstrap and later local replay use the same folder.
 
