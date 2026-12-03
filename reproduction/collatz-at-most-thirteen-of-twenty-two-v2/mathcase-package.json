@@ -1,0 +1,30 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-at-most-thirteen-of-twenty-two-v2",
+  "version": "v2",
+  "statement": "For n >= 3, at most 13 odd inputs among the first 22 accelerated Collatz steps imply an ordinary Collatz iterate is below n by step 35.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "aface2ed75047c7ccd1c5c13f52f284a99d9ca304a72df58ae97018823ad0eab"},
+    {"path": "statement.txt", "sha256": "16dccaf188a39b3ea41114213cf34916f25fd92772e366549e5994fc748c0462"},
+    {"path": "WordBound.lean", "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"},
+    {"path": "WordResidue.lean", "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"},
+    {"path": "CountWords.lean", "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"},
+    {"path": "AtMostThirteen22.lean", "sha256": "a6e55ea4c501fc22fc209503ea9d24c1dbaa47cd320021ab8365116bc66766bc"},
+    {"path": "verify_at_most_thirteen_22.py", "sha256": "f2c27bae3a35b9c1352d473a6d4290887f36b2c9db89d4ed779d134a6ee8e93e"},
+    {"path": "REPLAY-PROTOCOL.md", "sha256": "8c5805d4a5d9ad6b0500d07cc007ae6ad903cfe850d316a6af67e277ef245d50"},
+    {"path": "ATTEMPT-BINDING.json", "sha256": "4635d874458f27987edddf9d48bebd2fa03c9d4a34fb593e2bdc1f2437f2dd79"}
+  ],
+  "checker": {
+    "command": ["python", "verify_at_most_thirteen_22.py", "--output-dir", "verification/mathcase-package-run"],
+    "runtime": "python + elan/Lean",
+    "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+  },
+  "outputs": [
+    {"path": "verification-summary.json", "sha256": "9675734ba13afce9973b4105446db6055d42ad4cafba715c3e8040ec36a76d38"},
+    {"path": "REPLAY-RESULTS.md", "sha256": "c0ed54d8272785cd3154b14e57fbfd3ca67d7698500bdd0cd7f90d2d602af5a0"},
+    {"path": "repair-2026-11-28.json", "sha256": "8e0ad5c4c73ead3db1f412a82c3811bfdd429c11103d18e186115f6b532d6ba8"},
+    {"path": "public-case-route-replay.json", "sha256": "d50ed9cf097b0f50d6f7a6ad0ff08e08cbe49d248359cb6716380669f9507f0b"}
+  ]
+}
