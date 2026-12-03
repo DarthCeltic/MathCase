@@ -1,4 +1,4 @@
-"""Verify the current MathCase catalog or a supported historical HTTP deployment."""
+"""Verify a pinned release or integrated build of the MathCase HTTP service."""
 
 import argparse
 import base64
@@ -30,9 +30,16 @@ TOOLS = {
 CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
 LINEAR = "linear-integer-implication"
-CASE_IDS = {"egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", LINEAR}
-EXTENDED_CASE_IDS = {"finite-binomial-probability", "polynomial-derivative", "orbital-escape-speed-squared"}
-EXTENDED_VERDICTS = {
+CURRENT_RELEASE = "1.4.0"
+RELEASES = {"1.2.0", "1.3.0", "1.3.1", "1.3.2", CURRENT_RELEASE}
+PROFILES = ("released", "integrated", "legacy")
+BASE_VERDICTS = {
+    "egyptian-fractions": "IDENTITY_VERIFIED",
+    "right-triangle-midpoint": "RIGHT_ANGLE_EQUAL_DISTANCES",
+    "rational-arithmetic": "ARITHMETIC_TRUE",
+    LINEAR: "TRUE",
+}
+INTEGRATED_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
     "orbital-escape-speed-squared": "MODEL_RELATION_VERIFIED",
@@ -84,25 +91,36 @@ def verify_icons(url, server, loopback):
     return images
 
 
-def catalog_replays(tool, release):
-    case_ids = CASE_IDS | {"kit-order"} | EXTENDED_CASE_IDS if release == "1.4.0" else CASE_IDS
+def verification_profile(requested, release, loopback):
+    if release not in RELEASES:
+        raise ValueError(f"Unsupported verification version: {release}")
+    if requested is None:
+        return "integrated" if loopback and release == CURRENT_RELEASE else "released"
+    if requested not in PROFILES or (requested == "integrated" and release != CURRENT_RELEASE):
+        raise ValueError(f"Unsupported verification profile for {release}: {requested}")
+    return requested
+
+
+def check_catalog(tool, release, profile):
+    verdicts = BASE_VERDICTS | INTEGRATED_VERDICTS if profile == "integrated" else BASE_VERDICTS
+    case_ids = set(verdicts)
+    if release == CURRENT_RELEASE:
+        case_ids.add("kit-order")  # Checked separately with its published board and controls.
     matches = tool("find_case")["data"]["matches"]
-    expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
+    advertised_ids = sorted(row["case_id"] for row in matches)
+    expect("catalog case IDs", advertised_ids, sorted(case_ids))
+    return advertised_ids, verdicts
+
+
+def catalog_replays(tool, release, profile):
+    advertised_ids, verdicts = check_catalog(tool, release, profile)
     examples = {}
-    for case_id in sorted(case_ids):
+    for case_id in advertised_ids:
         data = tool("get_evidence", case_id=case_id)["data"]
         expect("catalog evidence identity", data["case_id"], case_id)
         examples[case_id] = data["example_input"]
     results = {}
-    replay_cases = (
-        ("egyptian-fractions", "IDENTITY_VERIFIED"),
-        ("right-triangle-midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
-        ("rational-arithmetic", "ARITHMETIC_TRUE"),
-        (LINEAR, "TRUE"),
-    )
-    if release == "1.4.0":
-        replay_cases += tuple(EXTENDED_VERDICTS.items())
-    for case_id, wanted in replay_cases:
+    for case_id, wanted in verdicts.items():
         data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
         native = data["receipt"]
         expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
@@ -149,10 +167,10 @@ def catalog_replays(tool, release):
                            changed_receipt_sha256=cert["receipt_sha256"],
                            changed_verdict=failed["verdict"], vacuous=empty["verdict"],
                            altered_receipt_code=rejection["code"])
-    return results
+    return results, advertised_ids
 
 
-def verify(target, receipt, allow_loopback, expect_version=None):
+def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
     url = urlsplit(target)
     loopback = url.scheme == "http" and url.hostname in {
         "localhost",
@@ -174,6 +192,10 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         )
     origin = f"{url.scheme}://{url.netloc}"
     receipt["endpoint"] = origin + "/mcp"
+    release = CURRENT_RELEASE if expect_version is None else expect_version
+    profile = verification_profile(profile, release, loopback)
+    receipt["verification_profile"] = profile
+    receipt["expected_version"] = release
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
@@ -227,12 +249,11 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     )
     expect("negotiated protocol", init["protocolVersion"], PROTOCOL)
     receipt["server"] = init["serverInfo"]
-    if expect_version:
-        expect("server version", init["serverInfo"].get("version"), expect_version)
+    expect("server version", init["serverInfo"].get("version"), release)
     receipt["protocol"] = init["protocolVersion"]
     rpc("notifications/initialized", {}, True)
     listed = rpc("tools/list", {})["tools"]
-    catalog = any(t["name"] == "mathcase_find_case" for t in listed)
+    catalog = profile != "legacy" and release != "1.2.0"
     surface = CATALOG_SURFACE if catalog else TOOLS
     expect(
         "complete discovery",
@@ -247,8 +268,6 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
-        release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0"}, True)
         if release in {"1.3.2", "1.4.0"}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
@@ -258,7 +277,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             expect("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
             receipt["input_descriptions"] = descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
-        receipt["catalog_replays"] = catalog_replays(tool, release)
+        receipt["catalog_replays"], receipt["catalog_case_ids"] = catalog_replays(tool, release, profile)
 
     def check_board(data, route, fragment, digest):
         link = urlsplit(data["board_url"])
@@ -488,7 +507,10 @@ def verify(target, receipt, allow_loopback, expect_version=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("endpoint", help="Assigned HTTPS origin or /mcp URL")
-    parser.add_argument("--expect-version", help="Fail on a different server version during rollout")
+    parser.add_argument("--expect-version", default=CURRENT_RELEASE,
+                        help=f"Require this exact release (default: {CURRENT_RELEASE})")
+    parser.add_argument("--profile", choices=PROFILES,
+                        help="Expected surface. HTTPS defaults to released and current HTTP loopback to integrated.")
     parser.add_argument(
         "--allow-loopback",
         action="store_true",
@@ -502,7 +524,7 @@ def main():
         "boards": [],
     }
     try:
-        verify(args.endpoint, receipt, args.allow_loopback, args.expect_version)
+        verify(args.endpoint, receipt, args.allow_loopback, args.expect_version, args.profile)
     except (
         ValueError,
         KeyError,

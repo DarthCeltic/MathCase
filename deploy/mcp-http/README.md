@@ -80,7 +80,11 @@ credential-free preview.
 
 Deploy the image to an HTTPS container host using internal port 7860 and `GET /healthz` for the health check. Set `MATHCASE_MCP_PUBLIC_HOST` to the exact public hostname, with a port only when the proxy sends one in `Host`. The app enforces that value along with loopback values. Put ingress rate limits and request timeouts at the host. The container runs without credentials and copies only the public catalog, checker, adapter and license files. The visitor uses only the HTTPS endpoint in an MCP client.
 
-Run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp` to verify the public deployment. The script exercises the catalog, the interactive card, three pipeline tools and legacy calls, including changed-input and rehashed-receipt controls. For your own extended deployment, substitute its URL. Set `MATHCASE_MCP_TOOLSET=extended` on the service. The health endpoint reports process availability. The verifier tests the math and transport together.
+Run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.4.0` to verify the public deployment. The five released 1.4.0 cases cover fractions, midpoint geometry, rational arithmetic, bounded integer implications and kit orders. The verifier checks the exact case IDs, the eight advertised tools, the actual calculations, board links, checkpoint recovery and changed-input controls.
+
+For this source tree, run `python -I -B deploy/mcp-http/verify_hosted.py --allow-loopback http://127.0.0.1:7860/mcp` against the local image. Its integrated catalog also includes binomial probability, polynomial differentiation and orbital escape speed. The verifier expects all eight case IDs and replays all three additional examples. For an integrated server on HTTPS, add `--profile integrated`. To verify the released image on loopback, add `--profile released`.
+
+The default expected version is 1.4.0. Use `--expect-version` to select a supported historical release or `--profile legacy` to select the twelve-tool compatibility surface. The JSON report identifies the selected profile and version. Catalog reports list the exact case IDs that passed discovery.
 
 ## Operator diagnostics
 
