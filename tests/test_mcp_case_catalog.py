@@ -63,6 +63,14 @@ class OverviewTests(unittest.TestCase):
             catalog.check_case("anthropic-nc-eval-one-line-v1", {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
+    def test_discovery_projection_stays_bounded_and_defers_full_pointers(self):
+        payload = catalog.find_case()
+        self.assertLess(len(json.dumps(payload, ensure_ascii=False)), 128 * 1024)
+        rows = payload["data"]["registry_cases"]
+        self.assertTrue(rows)
+        self.assertNotIn("pointers", rows[0])
+        self.assertTrue(rows[0]["replay_command"] or rows[0]["availability"] == "explain-only")
+
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
 class CatalogTests(unittest.TestCase):

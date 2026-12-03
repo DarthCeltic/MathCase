@@ -15,6 +15,7 @@ COPY mathcase/__init__.py mathcase/case.py mathcase/
 COPY mathcase/connect/catalog.py mathcase/connect/formal_verifier.py mathcase/connect/linear_smt.py mathcase/connect/kit_order.py mathcase/connect/receipt_adapter.py mathcase/connect/calculus.py mathcase/connect/orbital.py mathcase/connect/probability.py mathcase/connect/prime_sqrt2.py mathcase/connect/registered_replay.py mathcase/connect/registry.py mathcase/connect/pipeline_store.py mathcase/connect/
 COPY mathcase/connect/__init__.py mathcase/connect/fractions.py mathcase/connect/pipeline.py mathcase/connect/projection.py mathcase/connect/mcp_http.py mathcase/connect/http_diagnostics.py mathcase/connect/fraction_server.py mathcase/connect/tool_results.py mathcase/connect/midpoint.py mathcase/connect/receipt_tools.py mathcase/connect/fraction_app.py mathcase/connect/fraction_app.html mathcase/connect/
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
+COPY reproduction/CASE_REGISTRY.json reproduction/
 
 # Empty Docker volumes inherit this directory's ownership.  Keep the bounded
 # file-backed store writable by the non-root service user on first mount.

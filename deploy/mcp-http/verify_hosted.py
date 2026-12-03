@@ -31,6 +31,12 @@ CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
 LINEAR = "linear-integer-implication"
 CASE_IDS = {"egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", LINEAR}
+EXTENDED_CASE_IDS = {"finite-binomial-probability", "polynomial-derivative", "orbital-escape-speed-squared"}
+EXTENDED_VERDICTS = {
+    "finite-binomial-probability": "PROBABILITY_VERIFIED",
+    "polynomial-derivative": "DERIVATIVE_VERIFIED",
+    "orbital-escape-speed-squared": "MODEL_RELATION_VERIFIED",
+}
 
 
 def expect(label, actual, wanted):
@@ -79,7 +85,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = CASE_IDS | {"kit-order"} | EXTENDED_CASE_IDS if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
     examples = {}
@@ -88,10 +94,15 @@ def catalog_replays(tool, release):
         expect("catalog evidence identity", data["case_id"], case_id)
         examples[case_id] = data["example_input"]
     results = {}
-    for case_id, wanted in (
-        ("egyptian-fractions", "IDENTITY_VERIFIED"), ("right-triangle-midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
-        ("rational-arithmetic", "ARITHMETIC_TRUE"), (LINEAR, "TRUE"),
-    ):
+    replay_cases = (
+        ("egyptian-fractions", "IDENTITY_VERIFIED"),
+        ("right-triangle-midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
+        ("rational-arithmetic", "ARITHMETIC_TRUE"),
+        (LINEAR, "TRUE"),
+    )
+    if release == "1.4.0":
+        replay_cases += tuple(EXTENDED_VERDICTS.items())
+    for case_id, wanted in replay_cases:
         data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
         native = data["receipt"]
         expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)

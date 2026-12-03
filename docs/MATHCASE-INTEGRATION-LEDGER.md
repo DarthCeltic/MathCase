@@ -455,3 +455,13 @@ restarted the container, recovered alpha's ID, and left beta's tenant
 directory without a checkpoint. This is a deployment-layer operator check,
 not public Render acceptance or a hosted account service. The public
 credential-free service remains stateless and unchanged.
+
+The same image now bundles the generated `reproduction/CASE_REGISTRY.json` so
+catalog discovery and evidence lookup are available inside a clean container.
+The discovery projection is deliberately compact (full pointers stay behind
+`get_evidence`) so the response remains below the MCP transport limit. The
+loopback release verifier covers all eight live catalog cases in the 1.4.0
+surface, including probability, calculus, and orbital checks, and still tests
+changed receipts and the unauthenticated operator-diagnostics boundary. This
+extends the private deployment check; it does not change the public Render
+configuration.
