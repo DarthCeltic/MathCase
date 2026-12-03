@@ -1052,12 +1052,14 @@
         "entrypoints": [
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/audit_frontier.py",
+          "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/mathcase-package-check.py",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/sources/CountWords.lean"
         ],
         "evidence": [],
         "inputs": [
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/ATTEMPT-BINDING.json",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/arithmetic-audit.json",
+          "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/mathcase-package.json",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/statement.txt"
         ],
         "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",

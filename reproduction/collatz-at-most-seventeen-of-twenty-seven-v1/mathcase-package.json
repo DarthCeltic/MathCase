@@ -1,0 +1,32 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+  "version": "v1",
+  "statement": "For every natural n >= 26,018, at most 17 odd inputs in the first 27 accelerated Collatz steps imply a strict ordinary descent by step 27+h, where h is the exact odd-input count. The pinned Lean modules count 126,025,204 qualifying residue classes and formalize the 13-through-17 coefficient thresholds plus the 13-odd sharpness boundary. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "7f66832f54e7692b53bfb987a3a5730ed90e3be45cc8f7d3cd54186165a9890e"},
+    {"path": "statement.txt", "sha256": "c085658f252bb4da21b151fd805e7f6e34e55b9c48898b0ff00edfe8c1d4f9b0"},
+    {"path": "ATTEMPT-BINDING.json", "sha256": "bb0f198978d14216e47fa6762c046290b234db0ac2ee01076e8ac4e61ec33165"},
+    {"path": "bundle-manifest.json", "sha256": "8176b6fd2e35226fceaac4897aef994ad697ab75f2990b32dede03aeb0481b0f"},
+    {"path": "audit_frontier.py", "sha256": "9cb4770a5e8edfd0a623b4cd0feb8f6b7d8fca159272625f5cd6aa4b292655b7"},
+    {"path": "verify_at_most_seventeen_27.py", "sha256": "8c91d56d026ade90198696733a5bda7427de24b627cb2152686fe596b46a27ad"},
+    {"path": "mathcase-package-check.py", "sha256": "e66e1e14e149eedfa678035c6f43de40ffc06218e5c2e65a40b0aa8a60e7a917"},
+    {"path": "sources/AtMostSeventeen27.lean", "sha256": "dc439e0d7210cffff9b2aefcc2d30638478ce6e999d9264f5cc1a98f52f76c1f"},
+    {"path": "sources/CountWords.lean", "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"},
+    {"path": "sources/ParameterizedDescent.lean", "sha256": "cd4d610ba73577d149d94a8914318118590ec99a4b4d4fc1e83d7a3fe39f5fd0"},
+    {"path": "sources/WordBound.lean", "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"},
+    {"path": "sources/WordResidue.lean", "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"},
+    {"path": "evidence/arithmetic-audit.json", "sha256": "dfef48b04e44c3f9e905da33996f01771ddcb9623e1ea8ead77972ca72239a9e"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py", "mathcase-package-run"],
+    "runtime": "Python + elan/Lean",
+    "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "evidence/replay-receipt.json", "sha256": "67b02b88374e8b0ea8d905906d492f29b25417e005abfefdd08e61347312622f"}
+  ]
+}

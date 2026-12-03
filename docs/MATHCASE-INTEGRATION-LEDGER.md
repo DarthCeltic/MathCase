@@ -1257,3 +1257,18 @@ result, not global Collatz convergence. The package index now discovers **33**
 current manifests; the remaining **48** registry rows stay in their existing
 evidence classes until their inputs and checker boundaries are migrated
 honestly.
+
+## Milestone 76 — at-most-seventeen Lean parity package
+
+The existing at-most-seventeen-of-twenty-seven Collatz target now has a
+portable `mathcase-package-v1` contract. Its package-local launcher selects
+the pinned Lean 4.33.1 toolchain before invoking the preserved historical
+runner, so a clean copied package no longer depends on the caller's current
+directory. The checker passes all five Lean modules and the arithmetic audit;
+the exact finite count is 126,025,204 of 134,217,728 residue classes, with
+threshold 26,018 and the explicit 13-through-17 coefficient boundary. Normal
+and optimized wrapper replays pass, and a copied source mutation is rejected
+by its bound SHA. This remains a bounded parity-conditioned first-drop result,
+not a global Collatz theorem. The package index now discovers **34** current
+manifests; the remaining **47** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
