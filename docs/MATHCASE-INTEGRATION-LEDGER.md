@@ -48,7 +48,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `3b0661ca` (adapter implementation
+The local integration spine is `dba8d286` (adapter implementation
 `34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
 **22** existing packages across arithmetic, geometry, discrete mathematics,
 research physics, number theory and formal research: seventeen runnable/live
