@@ -74,9 +74,16 @@ class RegisteredReplayTests(unittest.TestCase):
             "category": "formal-research",
             "command": ["reproduction/ramsey-r55-lean-v1/check_exoo42_graph6.py"],
             "input_schema": {"type": "object"},
-            "receipt_format": {"schema": "temporary"},
+            "receipt_format": {
+                "schema": "temporary",
+                "verification_command": ["python", "verify.py"],
+            },
             "evidence_class": ["source-replay"],
-            "source": {"repository": "DarthCeltic/MathCase", "revision": "de78ade"},
+            "source": {
+                "repository": "DarthCeltic/MathCase",
+                "revision": "de78ade",
+                "readme": "reproduction/ramsey-r55-lean-v1/README.md",
+            },
             "toolchain": {"runtime": "Python 3.11+", "dependencies": []},
             "claim_boundary": "Temporary record-only test.",
         }

@@ -419,6 +419,18 @@ def _load_bridge_records() -> dict[str, dict[str, Any]]:
             raise RuntimeError(f"Bridge command is invalid for {package_id}.")
         if not isinstance(record.get("evidence_class"), list) or not all(isinstance(item, str) for item in record["evidence_class"]):
             raise RuntimeError(f"Bridge evidence class is invalid for {package_id}.")
+        input_schema = record.get("input_schema")
+        receipt_format = record.get("receipt_format")
+        source = record.get("source")
+        toolchain = record.get("toolchain")
+        if not isinstance(input_schema, dict) or not isinstance(receipt_format, dict):
+            raise RuntimeError(f"Bridge input/receipt contracts are invalid for {package_id}.")
+        if not isinstance(receipt_format.get("schema"), str) or not isinstance(receipt_format.get("verification_command"), list):
+            raise RuntimeError(f"Bridge receipt format is incomplete for {package_id}.")
+        if not isinstance(source, dict) or not isinstance(source.get("repository"), str) or not isinstance(source.get("revision"), str) or not isinstance(source.get("readme"), str):
+            raise RuntimeError(f"Bridge source provenance is incomplete for {package_id}.")
+        if not isinstance(toolchain, dict) or not isinstance(toolchain.get("runtime"), str) or not isinstance(toolchain.get("dependencies"), list):
+            raise RuntimeError(f"Bridge toolchain metadata is incomplete for {package_id}.")
         if registry.get(package_id) is None:
             raise RuntimeError(f"Bridge package is absent from the generated registry: {package_id}.")
         loaded[package_id] = {key: value for key, value in record.items() if key != "package_id"}
