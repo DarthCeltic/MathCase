@@ -55,6 +55,7 @@ def overview() -> dict[str, Any]:
     """Describe the integrated product and the connector's fixed read surface."""
     # Case checkers import this module to build their result envelopes.
     from mathcase.connect.catalog import TITLES
+    from mathcase.connect import registry
 
     tool_families = [*TITLES, "plain-text-pipeline", "exact-case-replay"]
     return {
@@ -73,6 +74,7 @@ def overview() -> dict[str, Any]:
         "read_models": ["overview", "system_map", "r0b_receipt"],
         "local_tool_families": tool_families,
         "hosted_tool_families": tool_families.copy(),
+        "case_registry": registry.summary(),
         "connector_mode": "bounded_local_actions_and_read_models",
         "actions_available": True,
         "action_limits": {

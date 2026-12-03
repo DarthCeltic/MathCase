@@ -12,6 +12,8 @@ _Last updated: 2 December 2026. Public status is anchored to MathCase main and t
 - **Read the evidence map:** [research atlas](MATHCASE-RESEARCH-ATLAS-2026-12.md)
 - **See practical uses:** [applications matrix](MATHCASE-APPLICATIONS-2026-12.md)
 - **Inspect primary sources:** [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md)
+- **See the complete package inventory:** [machine-readable case registry](../reproduction/CASE_REGISTRY.json) · [generated registry view](CASE_REGISTRY.md)
+- **Track the five-step consolidation:** [integration ledger](MATHCASE-INTEGRATION-LEDGER.md)
 - **Read the methods paper:** [MathCase: A Public Evidence Atlas](../paper/mathcase-research-atlas-v1/README.md) · [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
 - **Reproduce or challenge a result:** [collaboration issue #68](https://github.com/DarthCeltic/MathCase/issues/68)
 - **Cite the software:** [CITATION.cff](../CITATION.cff)
@@ -26,7 +28,7 @@ The public site offers three useful doors:
 2. **Find a case.** The explorer and saved-case reader separate examples, Lean-checked statements, finite arithmetic, and open questions.
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
-The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The source, [1.1.0 release bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.1.0), and [active Registry metadata](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) are public. The [hosted preview](hosted-mcp.md) offers eleven tools over Streamable HTTP.
+The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
 
 ### How a visitor starts a problem
 
@@ -38,7 +40,8 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 | --- | --- | --- |
 | MathCase source | [`9ec94ad`](https://github.com/DarthCeltic/MathCase/tree/9ec94ad) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, paper cleanup, and public replay guides |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
-| MCP Registry | [1.1.0 active](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.1.0) | Fraction, midpoint, and plain-text pipeline tools |
+| Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) | 79 packages: 25 runnable, 50 documented, 4 true orphans |
+| MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
 
 These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.
 
@@ -91,7 +94,7 @@ pretend that a compiled image or package cache is bundled in Git.
 
 ### Mathematical and computational packages
 
-The repository contains many more packages than can be summarized in one page. The [reproduction index](../reproduction/README.md), [case catalog](../reproduction/CASE_CATALOG.md), and [research frontier index](../research/frontier-2026-11/README.md) are the authoritative inventory. The main public tracks are:
+The repository contains many more packages than can be summarized in one page. The [generated case registry](../reproduction/CASE_REGISTRY.json), [reproduction index](../reproduction/README.md), [case catalog](../reproduction/CASE_CATALOG.md), and [research frontier index](../research/frontier-2026-11/README.md) are the authoritative inventory. The registry is the integration baseline; the older catalog/index files remain human-curated context and are intentionally compared by the audit.
 
 #### Ising and finite statistical mechanics
 

@@ -43,7 +43,7 @@ Ryan Gurganious built MathCase with AI-assisted development and proof search. Th
 | What happens on an 8×8 Ising grid at half filling? | Exact counts, a replay command, and an [outside software replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). [Square-torus packet](reproduction/ising-fixed-density-log-concavity-v1/README.md) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |
 
-[All replay packages](reproduction/README.md) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
+[All replay packages](reproduction/README.md) · [Machine-readable case registry](reproduction/CASE_REGISTRY.json) · [Registry view](docs/CASE_REGISTRY.md) · [Integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
 
 ## Work on your own claim
 

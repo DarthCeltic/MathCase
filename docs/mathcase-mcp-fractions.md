@@ -1,6 +1,6 @@
 # Check a fraction or midpoint case in your MCP client
 
-**Installing the published 1.3.2 bundle?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later before opening the bundle. Restart your client so it can find `uv`. If it reports that the command is missing (`ENOENT` on some clients), check `uv --version` in a new terminal and use the absolute path to the executable in a stdio configuration. Allow internet access for the first dependency download.
+**Installing the published 1.4.0 bundle?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later before opening the bundle. Restart your client so it can find `uv`. If it reports that the command is missing (`ENOENT` on some clients), check `uv --version` in a new terminal and use the absolute path to the executable in a stdio configuration. Allow internet access for the first dependency download.
 
 For the coordinate midpoint family, see the separate
 [midpoint MCP guide](mathcase-mcp-midpoint.md). The same connector now also
@@ -25,9 +25,9 @@ For a negative control, replace `6575160` with `6575161`. The board will show th
 
 Install Python 3.11 or newer and uv. On Windows run `winget install --id astral-sh.uv -e`, or use [the installation instructions for your platform](https://docs.astral.sh/uv/getting-started/installation/). Restart the MCP client after installing uv. The first local start needs internet access. For an install-free client connection use the [hosted preview](hosted-mcp.md).
 
-Find **MathCase Exact Checks + Pipeline** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.3.2). Version 1.3.2 offers one case catalog, exact arithmetic, bounded linear integer checks with live Z3, and portable pipeline checkpoints.
+Find **MathCase Exact Checks + Pipeline** in clients that index the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.DarthCeltic%2Fmathcase-fractions/versions/1.4.0). Version 1.4.0 offers one case catalog, exact arithmetic, bounded linear integer checks with live Z3, and portable pipeline checkpoints.
 
-Use the [MathCase Exact Checks + Pipeline download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.3.2) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
+Use the [MathCase Exact Checks + Pipeline download](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.4.0) in a client that supports MCP bundles. Install `uv` and Python 3.11 or later first. For other MCP clients, extract the bundle and use the launch configuration in its manifest. [Bundle setup and reproducible build](../deploy/mcp-bundle/README.md)
 
 For a client that takes a command and arguments, extract the `.mcpb` as a ZIP. In its stdio settings, set the command to `uv` (or its absolute path) and enter the arguments below, replacing `C:/path/to/extracted-bundle` with the directory containing `manifest.json`. Keep each array element as one argument, including paths with spaces.
 
@@ -86,6 +86,6 @@ The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y 
 
 ## Check a fresh installation
 
-1. Install the published 1.3.2 bundle and open a fresh MCP client session. Verify that it lists eight tools including `mathcase_check_fraction` and `mathcase_replay`.
+1. Install the published 1.4.0 bundle and open a fresh MCP client session. Verify that it lists eight tools including `mathcase_check_fraction` and `mathcase_replay`.
 2. Ask the client to use `mathcase_check_fraction` for `n = 157` with denominators `40, 2094, 6575160`. Repeat with only the last denominator changed to `6575161`. The first call should return `IDENTITY_VERIFIED` and the second `IDENTITY_FALSE`.
 3. Open each returned board URL. Check that the board shows the same denominators and verdict the tool returned. To document a replay, record the bundle SHA-256, client and version, both receipt SHA-256 values, and the board outcomes.

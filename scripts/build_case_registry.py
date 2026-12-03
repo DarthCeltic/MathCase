@@ -1,0 +1,389 @@
+"""Build the machine-readable registry for every reproduction package.
+
+The registry is deliberately derived from the package tree and a small set of
+public indexes.  It does not rewrite package receipts or guess that a package
+is executable merely because a script happens to be present.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+from typing import Iterable
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "reproduction" / "CASE_REGISTRY.json"
+DOC_OUTPUT = ROOT / "docs" / "CASE_REGISTRY.md"
+REGISTRY_SCHEMA = "mathcase-case-registry-v1"
+
+REFERENCE_FILES = (
+    "reproduction/CASE_CATALOG.md",
+    "reproduction/README.md",
+    "README.md",
+    "DATASETS.md",
+    "docs/MATHCASE-WIKI.md",
+    "docs/MATHCASE_RESEARCH_ROADMAP.md",
+    "docs/diagnostics/README.md",
+)
+RUNNER_FILES = ("scripts/run_public_case.py", "scripts/run_frontier_case.py")
+SCRIPT_SUFFIXES = {".py", ".go", ".lean", ".sh", ".ps1", ".js", ".cpp"}
+RECEIPT_WORDS = ("receipt", "manifest", "verification", "status", "checkpoint", "result")
+INPUT_DIRS = {"input", "inputs", "fixture", "fixtures", "data", "sources"}
+INPUT_SUFFIXES = {".g6", ".graph6", ".tsv", ".seq", ".json", ".jsonl", ".txt", ".csv", ".yaml", ".yml"}
+
+
+def _read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _relative(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def _git_revision() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "working-tree"
+
+
+def _tracked_duplicate_audit() -> dict:
+    """Return a conservative exact-byte duplicate summary for tracked files.
+
+    The generated registry is excluded so adding this index cannot create a
+    self-referential change in its own audit.  Historical receipts, logs and
+    package-local copies remain counted: the point is inventory, not deletion.
+    """
+    try:
+        raw = subprocess.check_output(
+            ["git", "ls-files", "-z"], cwd=ROOT, stderr=subprocess.DEVNULL
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return {"hash_groups": 0, "participating_files": 0, "extra_files": 0, "groups": []}
+    excluded = {"reproduction/CASE_REGISTRY.json", "docs/CASE_REGISTRY.md"}
+    by_hash: dict[str, list[str]] = {}
+    for encoded in raw.split(b"\0"):
+        if not encoded:
+            continue
+        relative = encoded.decode("utf-8")
+        if relative in excluded:
+            continue
+        path = ROOT / relative
+        if not path.is_file():
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        by_hash.setdefault(digest, []).append(relative)
+    groups = [
+        {"sha256": digest, "count": len(paths), "paths": sorted(paths)}
+        for digest, paths in by_hash.items() if len(paths) > 1
+    ]
+    groups.sort(key=lambda group: (-group["count"], group["sha256"]))
+    return {
+        "hash_groups": len(groups),
+        "participating_files": sum(group["count"] for group in groups),
+        "extra_files": sum(group["count"] - 1 for group in groups),
+        "groups": groups[:20],
+    }
+
+
+def _title_and_purpose(readme: Path | None, package_id: str) -> tuple[str, str]:
+    if readme is None:
+        return package_id.replace("-", " ").title(), "Package has no root README; inspect its retained evidence files."
+    text = _read(readme)
+    heading = next((line.strip()[1:].strip() for line in text.splitlines() if line.startswith("# ")), "")
+    paragraphs = [
+        re.sub(r"[`*_]", "", line.strip())
+        for line in text.splitlines()
+        if line.strip() and not line.startswith("#") and not line.startswith("-") and not line.startswith("|")
+    ]
+    purpose = " ".join(paragraphs[:3]).strip()
+    purpose = re.sub(r"\s+", " ", purpose)
+    if len(purpose) > 280:
+        purpose = purpose[:277].rstrip() + "..."
+    return heading or package_id.replace("-", " ").title(), purpose or "See the package README and retained replay files."
+
+
+def _candidate_files(package: Path, words: Iterable[str], suffixes: set[str] | None = None) -> list[str]:
+    found: list[str] = []
+    for path in sorted(package.rglob("*")):
+        if not path.is_file() or (suffixes is not None and path.suffix.lower() not in suffixes):
+            continue
+        lowered = path.name.casefold()
+        if any(word in lowered for word in words):
+            found.append(_relative(path))
+    return found
+
+
+def _entrypoints(package: Path) -> list[str]:
+    candidates: list[str] = []
+    for path in sorted(package.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in SCRIPT_SUFFIXES:
+            continue
+        name = path.name.casefold()
+        if any(word in name for word in ("replay", "verify", "check", "audit", "runner", "count")):
+            candidates.append(_relative(path))
+    def priority(path: str) -> tuple[int, str]:
+        name = Path(path).name.casefold()
+        if name.startswith("replay"):
+            return (0, path)
+        if name.startswith("verify"):
+            return (1, path)
+        if name.startswith("check"):
+            return (2, path)
+        if name.startswith("audit"):
+            return (3, path)
+        return (4, path)
+
+    return sorted(candidates, key=priority)
+
+
+def _inputs(package: Path) -> list[str]:
+    found: list[str] = []
+    for path in sorted(package.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in INPUT_SUFFIXES:
+            continue
+        parts = {part.casefold() for part in path.relative_to(package).parts[:-1]}
+        name = path.name.casefold()
+        if parts & INPUT_DIRS or not any(word in name for word in RECEIPT_WORDS + ("output", "result", "log", "stdout", "stderr")):
+            found.append(_relative(path))
+    return found[:24]
+
+
+def _receipts(package: Path) -> list[str]:
+    found: list[str] = []
+    for path in sorted(package.rglob("*")):
+        if (
+            path.is_file()
+            and path.suffix.casefold() not in SCRIPT_SUFFIXES
+            and any(word in path.name.casefold() for word in RECEIPT_WORDS)
+        ):
+            found.append(_relative(path))
+    return found[:24]
+
+
+def _evidence_classes(text: str) -> list[str]:
+    lowered = text.casefold()
+    classes: list[str] = []
+    rules = (
+        ("lean/formal-check", ("lean", "axiom", "theorem")),
+        ("exact-finite-computation", ("exact", "enumerat", "histogram", "transfer", "finite")),
+        ("source-replay", ("source replay", "published", "upstream", "source-audit", "archive")),
+        ("bounded-search", ("search", "candidate", "unknown", "frontier", "timeout")),
+        ("proof-candidate", ("proof candidate", "specialist review", "priority review")),
+        ("product/protocol", ("mcp", "visitor", "board", "protocol")),
+    )
+    for label, needles in rules:
+        if any(needle in lowered for needle in needles):
+            classes.append(label)
+    return classes or ["diagnostic"]
+
+
+def _replay_command(package_id: str, entrypoints: list[str]) -> str:
+    relative = [path for path in entrypoints if path.casefold().endswith("replay.py")]
+    if not relative:
+        relative = [path for path in entrypoints if path.casefold().endswith("verify.py")]
+    if relative:
+        path = relative[0]
+        return f"python -I -B {path}  # read the package README for required options"
+    return "See the package README; no single default replay command is inferred."
+
+
+def _search_blob(paths: Iterable[Path]) -> str:
+    return "\n".join(_read(path) for path in paths if path.is_file())
+
+
+def build_registry(*, source_revision: str | None = None) -> dict:
+    reproduction = ROOT / "reproduction"
+    package_dirs = sorted(path for path in reproduction.iterdir() if path.is_dir())
+    reference_paths = [ROOT / relative for relative in REFERENCE_FILES]
+    reference_blobs = {relative: _read(ROOT / relative) for relative in REFERENCE_FILES}
+    runner_blob = _search_blob(ROOT / relative for relative in RUNNER_FILES)
+    entries: list[dict] = []
+
+    for package in package_dirs:
+        package_id = package.name
+        readme = package / "README.md"
+        if not readme.is_file():
+            alternatives = sorted(package.glob("*.md"))
+            readme = alternatives[0] if alternatives else None
+        title, purpose = _title_and_purpose(readme, package_id)
+        relative_id = f"reproduction/{package_id}"
+        package_blob = _read(readme) if readme else ""
+        package_files = [path for path in package.rglob("*") if path.is_file()]
+        all_text = package_blob + "\n" + _search_blob(package_files[:80])
+        entrypoints = _entrypoints(package)
+        receipts = _receipts(package)
+        inputs = _inputs(package)
+        cataloged = package_id in reference_blobs[REFERENCE_FILES[0]]
+        indexed = package_id in reference_blobs[REFERENCE_FILES[1]]
+        documented = any(package_id in blob for blob in reference_blobs.values())
+        runner_wired = package_id in runner_blob
+        if not documented and not runner_wired:
+            status = "orphaned"
+            capability = "archive-candidate"
+        elif runner_wired:
+            status = "runnable"
+            capability = "top-level-check"
+        elif entrypoints:
+            status = "documented"
+            capability = "package-replay"
+        else:
+            status = "documented"
+            capability = "explain-only"
+        if not (readme and readme.name == "README.md"):
+            capability = "explain-only" if status != "orphaned" else capability
+
+        docs = [relative for relative in REFERENCE_FILES if package_id in reference_blobs[relative]]
+        entry = {
+            "id": package_id,
+            "path": relative_id,
+            "title": title,
+            "purpose": purpose,
+            "status": status,
+            "capability": capability,
+            "evidence_class": _evidence_classes(all_text),
+            "cataloged": cataloged,
+            "indexed": indexed,
+            "runner_wired": runner_wired,
+            "pointers": {
+                "readme": _relative(readme) if readme else None,
+                "entrypoints": entrypoints[:24],
+                "inputs": inputs,
+                "receipts": receipts,
+                "documentation": docs,
+                "replay_command": _replay_command(package_id, entrypoints),
+            },
+        }
+        entries.append(entry)
+
+    summary = {
+        "packages": len(entries),
+        "runnable": sum(entry["status"] == "runnable" for entry in entries),
+        "documented": sum(entry["status"] == "documented" for entry in entries),
+        "orphaned": sum(entry["status"] == "orphaned" for entry in entries),
+        "cataloged": sum(entry["cataloged"] for entry in entries),
+        "indexed": sum(entry["indexed"] for entry in entries),
+        "runner_wired": sum(entry["runner_wired"] for entry in entries),
+        "packages_without_root_readme": sum(
+            entry["pointers"]["readme"] is None
+            or Path(entry["pointers"]["readme"]).name != "README.md"
+            for entry in entries
+        ),
+    }
+    return {
+        "schema": REGISTRY_SCHEMA,
+        "project": "MathCase",
+        "source_revision": source_revision or _git_revision(),
+        "status_vocabulary": {
+            "runnable": "A top-level public runner names this package.",
+            "documented": "The package is indexed or referenced and retains its own replay/checker when available.",
+            "orphaned": "No selected public index or runner references the package; preserve it until disposition is reviewed.",
+        },
+        "capability_vocabulary": {
+            "top-level-check": "Discoverable through the public runner.",
+            "package-replay": "Runnable from package-local instructions, but not yet wired into the top-level runner.",
+            "explain-only": "Readable evidence or context without a single verified default command.",
+            "archive-candidate": "Unindexed evidence requiring catalog, archive, or retirement decision.",
+        },
+        "summary": summary,
+        "reference_files": list(REFERENCE_FILES),
+        "orphan_packages": [entry["id"] for entry in entries if entry["status"] == "orphaned"],
+        "duplicate_audit": _tracked_duplicate_audit(),
+        "entries": entries,
+    }
+
+
+def render_markdown(registry: dict) -> str:
+    summary = registry["summary"]
+    lines = [
+        "# MathCase case registry",
+        "",
+        f"Generated from `{registry['source_revision']}` by `scripts/build_case_registry.py`.",
+        "",
+        "This index is derived from the 79 tracked `reproduction/` package directories. "
+        "`runnable` means a top-level public runner exists; `documented` means the package "
+        "is indexed or referenced and may have a package-local replay; `orphaned` means "
+        "no selected index or runner points to it. Historical evidence is not deleted by this registry.",
+        "",
+        "| Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| {summary['packages']} | {summary['runnable']} | {summary['documented']} | {summary['orphaned']} | "
+        f"{summary['cataloged']} | {summary['indexed']} | {summary['runner_wired']} |",
+        "",
+        "## Audit totals",
+        "",
+        f"- Exact tracked-file duplicate groups: **{registry['duplicate_audit']['hash_groups']}** "
+        f"({registry['duplicate_audit']['participating_files']} files, "
+        f"{registry['duplicate_audit']['extra_files']} extras). Historical evidence is retained.",
+        f"- Package directories without a literal root `README.md`: **{summary['packages_without_root_readme']}** "
+        "(an alternate package note may still be indexed).",
+        f"- True zero-reference package directories: **{summary['orphaned']}**; see the `orphan_packages` "
+        "field in JSON before assigning a catalog/archive disposition.",
+        "",
+        "| Package | Status | Capability | Evidence | README | Replay/check entry point |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for entry in registry["entries"]:
+        pointers = entry["pointers"]
+        readme = pointers["readme"] or "(none)"
+        entrypoint = pointers["entrypoints"][0] if pointers["entrypoints"] else "(see package files)"
+        evidence = ", ".join(entry["evidence_class"])
+        lines.append(
+            f"| `{entry['id']}` | `{entry['status']}` | `{entry['capability']}` | {evidence} | "
+            f"`{readme}` | `{entrypoint}` |"
+        )
+    lines += [
+        "",
+        "## Reading the fields",
+        "",
+        "Each JSON entry includes the package purpose, selected documentation pointers, "
+        "candidate entry points, input files, receipt/manifest files, and a conservative "
+        "replay-command description. A command marked “see README” is intentionally not "
+        "pretended to be a safe one-command runner.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--docs-output", type=Path, default=DOC_OUTPUT)
+    parser.add_argument("--source-revision", default=None)
+    parser.add_argument("--check", action="store_true", help="fail if committed outputs differ")
+    args = parser.parse_args()
+    effective_revision = args.source_revision
+    if args.check and effective_revision is None and args.output.is_file():
+        try:
+            effective_revision = json.loads(args.output.read_text(encoding="utf-8")).get("source_revision")
+        except (OSError, json.JSONDecodeError):
+            effective_revision = None
+    registry = build_registry(source_revision=effective_revision)
+    data = json.dumps(registry, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    docs = render_markdown(registry)
+    if args.check:
+        current_data = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
+        current_docs = args.docs_output.read_text(encoding="utf-8") if args.docs_output.is_file() else ""
+        if current_data != data or current_docs != docs:
+            raise SystemExit("CASE_REGISTRY_OUT_OF_DATE")
+        print(f"PASS_CASE_REGISTRY {registry['summary']['packages']} packages")
+        return 0
+    args.output.write_text(data, encoding="utf-8", newline="\n")
+    args.docs_output.write_text(docs, encoding="utf-8", newline="\n")
+    print(f"WROTE_CASE_REGISTRY {registry['summary']['packages']} packages")
+    print(f"REGISTRY_SHA256 {hashlib.sha256(data.encode('utf-8')).hexdigest()}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

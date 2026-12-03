@@ -1,0 +1,66 @@
+# MathCase integration ledger
+
+This is the consolidation view for the five-step MathCase loop. It is an
+integration status document, not a claim that every area of mathematics has a
+generic solver.
+
+Baseline: `de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190`.
+
+## Registry checkpoint
+
+The generated [case registry](../reproduction/CASE_REGISTRY.json) covers all
+79 tracked `reproduction/` package directories.
+
+| Inventory fact | Count | Meaning |
+| --- | ---: | --- |
+| Top-level runnable packages | 25 | The public runner names a package path. |
+| Documented/package-local packages | 50 | A retained README/index or replay exists, but it is not a top-level route. |
+| True zero-reference orphans | 4 | No selected index or top-level runner points at the directory. |
+| Packages without a literal root README | 1 | `m20-public-source-replay-v1`; it has `ORIGINAL_REPLAY.md`. |
+| Exact duplicate hash groups | 73 | 725 tracked files participate; 652 are extras beyond one representative. |
+
+The four orphans are `collatz-coefficient-cutoff-v1`,
+`collatz-m20-23-14-cross-analysis-v1`, `ising-d28-transition-v1`, and
+`visitor-board-lean-check-v1`. They are disposition tasks, not deletion
+targets. The duplicate count includes preserved receipts, logs, toolchains and
+historical copies; deduplication must be reviewed package by package.
+
+## Five-step status
+
+| Step | Current state | Remaining integration work |
+| --- | --- | --- |
+| 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
+| 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists. | One versioned adapter/replay contract for the retained package classes; preserve native receipts and legacy bytes. |
+| 4. Record | Receipts, manifests, source pins, failures and board packets are established. | Finish the versioned `mathcase-receipt-v1` bridge and durable cross-device case/reuse links. |
+| 5. Explain/reuse | Saved reader, activities, board, MCP evidence and teaching copy are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
+
+## Coverage boundary
+
+| Area | What a person can do now | Honest limit |
+| --- | --- | --- |
+| Arithmetic / rational decisions | Run exact fraction, rational, kit-order and small matrix checks; preserve receipts. | No arbitrary-language theorem formalizer. |
+| Number theory | Follow prime, Egyptian-fraction, Collatz and source-replay cases. | Coverage is selected and bounded, not all number theory. |
+| Geometry | Run midpoint/right-triangle cases and saved Lean records. | No general geometry engine. |
+| Discrete mathematics | Run Ramsey, graph, Ising and finite combinatorial packages. | Each package has its own scope until adapted. |
+| Probability | See a routing/category prompt. | No retained probability checker is connected to the common path yet. |
+| Calculus | See a routing/category prompt and clarify the question. | No retained calculus checker is connected to the common path yet. |
+| Physical/orbital models | Inspect Ising/statistical-physics evidence with explicit finite scope. | No units-aware orbital/physical prediction case is connected yet. |
+| Open research | Preserve partial progress, counterexamples, timeouts and `UNKNOWN`. | A miss is never promoted to impossibility or a theorem. |
+
+## Acceptance path
+
+The consolidation target is one repeatable path:
+
+1. Preserve the question and proposed interpretation.
+2. State assumptions, units/domain and the exact target.
+3. Select a registry entry and run its native checker.
+4. Store a versioned receipt without rewriting historical bytes.
+5. Show the result, one changed input, the claim boundary and a replay link.
+6. Reopen the case on another device and reuse a checked step with its source.
+
+Current implementation work wires the registry into catalog discovery and the
+overview/read models. The next code slice is the common replay adapter for ten
+existing flagship packages; no new mathematical lane is required for that
+work. The publication freeze remains in force until the full normal/optimized
+release checks and a real mobile/second-device walkthrough are recorded.

@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools
+from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools, registry
 
 
 ARITHMETIC = "rational-arithmetic"
@@ -19,6 +19,28 @@ TITLES = {
     LINEAR: "Prove an integer linear implication or find a counterexample",
     kit_order.CASE_ID: "Find the minimum whole-pack order for usable kits",
 }
+
+
+def _registry_pointer(case_id: str) -> dict[str, Any]:
+    package = registry.package_for_connector(case_id)
+    if package is None:
+        return {
+            "kind": "connector-only",
+            "note": "This live connector predates the reproduction registry; no package relationship is inferred.",
+        }
+    return {
+        "kind": "reproduction-package",
+        "package_id": package["id"],
+        "path": package["path"],
+        "status": package["status"],
+        "capability": package["capability"],
+        "evidence_class": package["evidence_class"],
+        "pointers": package["pointers"],
+    }
+
+
+def registry_summary() -> dict[str, Any]:
+    return registry.summary()
 
 
 def find_case(question: str = "") -> dict:
@@ -39,7 +61,7 @@ def find_case(question: str = "") -> dict:
     else:
         candidates = list(TITLES)
     matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
-    return projection.envelope({"matches": matches}, sources=[])
+    return projection.envelope({"matches": matches, "registry": registry.summary()}, sources=["reproduction/CASE_REGISTRY.json"])
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -48,7 +70,9 @@ def _unsupported() -> projection.ConnectRefusal:
 
 def get_evidence(case_id: str) -> dict:
     if case_id == fractions.CASE_ID:
-        return fractions.get_evidence(case_id)
+        result = fractions.get_evidence(case_id)
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
     if case_id == midpoint.CASE_ID:
         result = midpoint.get_evidence(case_id)
         coordinate = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}
@@ -56,19 +80,26 @@ def get_evidence(case_id: str) -> dict:
             "type": "object", "properties": {key: coordinate for key in ("A", "B", "C")},
             "required": ["A", "B", "C"], "additionalProperties": False,
         }
+        result["data"]["registry"] = _registry_pointer(case_id)
         return result
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
-        return linear_smt.evidence()
+        result = linear_smt.evidence()
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
     if case_id == kit_order.CASE_ID:
-        return kit_order.evidence()
+        result = kit_order.evidence()
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
     if case_id != ARITHMETIC:
         raise _unsupported()
-    return projection.envelope({
+    result = projection.envelope({
         "case_id": ARITHMETIC, "scope": "Closed equalities of exact rational expressions.",
         "example_input": {"claim": "(7/12 + 5/18) * 36 = 31"},
         "citation": receipt_tools.SOURCE,
     }, sources=[receipt_tools.SOURCE])
+    result["data"]["registry"] = _registry_pointer(case_id)
+    return result
 
 
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:

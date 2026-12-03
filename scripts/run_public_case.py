@@ -42,11 +42,21 @@ CATALOG = {
 }
 
 ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_PATH = ROOT / "reproduction" / "CASE_REGISTRY.json"
 COLLATZ = "reproduction/collatz-twelve-of-twenty-v1"
 SIX_OF_TEN = "reproduction/collatz-six-of-ten-lean-v1"
 R55 = "reproduction/ramsey-r55-lean-v1"
 R66 = "reproduction/ramsey-r66-paley101-v1"
 ISING_FIXED_DENSITY = "reproduction/ising-fixed-density-log-concavity-v1"
+
+
+def _registry_summary() -> dict:
+    try:
+        registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+        summary = registry.get("summary", {})
+        return {key: int(summary.get(key, 0)) for key in ("packages", "runnable", "documented", "orphaned")}
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+        return {"packages": 0, "runnable": 0, "documented": 0, "orphaned": 0}
 
 
 def commands(case, args, output):
@@ -179,6 +189,11 @@ def main(argv=None, root=ROOT):
     parser.add_argument("--offset", type=int, help="prime-envelope: visitor-supplied offset s")
     args = parser.parse_args(argv)
     if args.case == "list" or args.list:
+        summary = _registry_summary()
+        print(
+            "Registry: {packages} packages; {runnable} runnable, {documented} documented, "
+            "{orphaned} orphaned; exact duplicate audit: see reproduction/CASE_REGISTRY.json".format(**summary)
+        )
         for key, description in CATALOG.items():
             print(f"{key:16} {description}")
         return 0
