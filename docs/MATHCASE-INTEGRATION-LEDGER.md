@@ -48,7 +48,8 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `e05b383f` (with the preceding
+The current local integration spine is `4dd5c76d` (runtime parent
+`e05b383f`; the latest child also adds the share-field regression guard), with the preceding
 registry, bridge, CLI/MCP parity, clarification, and evidence-boundary
 commits in its history). Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
@@ -303,3 +304,9 @@ receipt digest. The link deliberately omits full diagnostics and imported
 receipt payloads; the board tells the user to share the exported case/native
 receipt for those bytes. This is portable evidence exchange, not account-backed
 storage, and it does not execute a checker while reopening a link.
+
+The share encoder has an explicit regression guard for the two wire/local
+field pairs that must survive a browser reopen: `formalization_status` maps
+from local `status`, and `deterministic_verdict` maps from local
+`deterministicVerdict`. This prevents a checked stage or verdict from being
+downgraded when a fresh tab consumes a locally produced share state.
