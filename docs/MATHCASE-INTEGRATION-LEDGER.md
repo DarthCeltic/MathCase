@@ -863,3 +863,7 @@ verification returns `PASS_INTEGRITY`; the recorded-replay checker returns
 `PASS`; changing the README in a copied package is rejected by the manifest.
 The result remains the known finite lower bound, not an exact Ramsey number or
 a new theorem. The package index now discovers **7** current manifests.
+The generated registry remains at **81** package directories (**25 runnable**,
+**56 documented**, **0 true orphans**); **74** are still outside the portable
+package-v1 index and retain their existing CASE_REGISTRY/bridge or archive
+status.

@@ -46,7 +46,7 @@ general English formalizer or proof-search service.
 
 **Current release checkpoint (3 December 2026):** the generated registry now
 tracks 81 packages (25 runnable, 56 documented, 0 true orphans), with 34
-shared adapters (24 live, 10 package-replay) and 34 explicit bridge records.
+shared adapters (23 live, 11 package-replay) and 34 explicit bridge records.
 The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
 as a general theorem or priority claim.
@@ -58,9 +58,10 @@ worked example, the 13-of-22 Collatz Lean replay, the general and normalized
 coordinate-midpoint Lean evidence packages, the bounded parity-envelope
 package, and the R(6,6) Lean witness replay). Each passes
 `PASS_INTEGRITY`; executing a recorded checker remains an explicit opt-in.
-The other registry rows are not silently promoted by this index: they remain
-CASE_REGISTRY/bridge records until their current bytes and checker boundaries
-are migrated deliberately.
+The other **74** registry rows are not silently promoted by this index: they
+remain CASE_REGISTRY/bridge records until their current bytes and checker
+boundaries are migrated deliberately. That is an integration backlog, not an
+orphan count: the generated registry still reports **0 true orphans**.
 
 The registry is the inventory, not a promise that every directory is a live
 checker. The current integration checkpoint is deliberately explicit:
