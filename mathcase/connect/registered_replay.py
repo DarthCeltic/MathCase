@@ -148,18 +148,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
     },
-    "ising-width10-transfer-v1": {
-        "title": "Periodic three-row Ising transfer formula screen",
-        "category": "research-physics",
-        "command": [
-            "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
-            "--output",
-            "{output}/receipt.json",
-        ],
-        "output_normalization": {"receipt.json": ["elapsed_seconds"]},
-        "stdout_normalization": ["elapsed_seconds", "output"],
-        "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula; no unrestricted Ising theorem.",
-    },
     "collatz-affine-family-replay-v1": {
         "title": "Collatz affine-family Lean replay",
         "category": "number-theory",

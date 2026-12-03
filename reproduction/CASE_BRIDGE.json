@@ -544,6 +544,60 @@
       "claim_boundary": "Two exact finite 5-by-L periodic Ising tori with direct/transfer agreement and a damaged rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim."
     },
     {
+      "package_id": "ising-width10-transfer-v1",
+      "title": "Periodic three-row Ising transfer formula screen",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
+        "--output",
+        "{output}/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker runs the pinned finite width 7 through 40 transfer screen and formula controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-width10-transfer-formula-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output PATH_TO_OUTPUT/receipt.json"
+        ],
+        "native_receipts": [
+          "reproduction/ising-width10-transfer-v1/README.md",
+          "reproduction/ising-width10-transfer-v1/receipt.json"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "elapsed_seconds"
+        ]
+      },
+      "stdout_normalization": [
+        "elapsed_seconds",
+        "output"
+      ],
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/ising-width10-transfer-v1/README.md",
+        "license": "Apache-2.0 repository license."
+      },
+      "toolchain": {
+        "runtime": "Python 3 standard library transfer recurrence",
+        "dependencies": [
+          "Finite transfer rows and direct width-40 three-up control are package-local"
+        ]
+      },
+      "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula screen; no unrestricted Ising theorem, thermodynamic-limit result, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

@@ -388,6 +388,14 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["exit_code"], 0)
         self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
 
+    def test_ising_width10_is_record_driven_with_finite_boundary(self):
+        package_id = "ising-width10-transfer-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertIn("7 through 40", row["claim_boundary"])
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-width10-transfer-formula-v1")
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

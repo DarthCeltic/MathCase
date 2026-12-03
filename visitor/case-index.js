@@ -1849,6 +1849,48 @@ window.MathCaseRegistryIndex = {
       "title": "Boundary counts on half-filled triangular tori"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula screen; no unrestricted Ising theorem, thermodynamic-limit result, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "proof-candidate"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker runs the pinned finite width 7 through 40 transfer screen and formula controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/ising-width10-transfer-v1/README.md",
+            "reproduction/ising-width10-transfer-v1/receipt.json"
+          ],
+          "schema": "mathcase-ising-width10-transfer-formula-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width10-transfer-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Finite transfer rows and direct width-40 three-up control are package-local"
+          ],
+          "runtime": "Python 3 standard library transfer recurrence"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1861,13 +1903,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "This package computes the exact energy-and-up-spin histogram for the zero-field Ising model on a periodic 10\u00d73 square lattice. It uses a closed walk over the eight possible three-spin columns, so it counts all",
       "readme": "reproduction/ising-width10-transfer-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/ising-width10-transfer-v1/README.md",
+          "reproduction/ising-width10-transfer-v1/receipt.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-width10-transfer-formula-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width10-transfer-v1",
       "status": "runnable",
       "title": "Periodic 10\u00d73 Ising transfer check"
