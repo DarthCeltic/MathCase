@@ -38,7 +38,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration pending (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, flagship routing, portable checkpoints, and twenty-two replay adapters (17 live, 5 package-replay) |
+| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `a1e54c96` (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, flagship routing, portable checkpoints, and twenty-two replay adapters (17 live, 5 package-replay) |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 54 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
