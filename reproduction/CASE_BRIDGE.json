@@ -696,6 +696,342 @@
       "claim_boundary": "Pinned Lean replay and finite census for the twelve-of-twenty parity-conditioned descent; not global Collatz convergence, novelty or priority claim."
     },
     {
+      "package_id": "collatz-at-most-twelve-v1",
+      "title": "Lean and exhaustive census for at most twelve odd inputs",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py",
+        "--lean",
+        "{lean}",
+        "--output",
+        "{output}/receipt.json"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^20 census and sharpness control."
+      },
+      "receipt_format": {
+        "schema": "mathcase-collatz-at-most-twelve-replay-r1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "census.elapsed_seconds",
+          "census_sha256"
+        ]
+      },
+      "stdout_normalization": [
+        "census.elapsed_seconds",
+        "census_sha256"
+      ],
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned Lean source, finite census and sharpness control are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence, novelty or priority claim."
+    },
+    {
+      "package_id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+      "title": "Lean and arithmetic audit for at most seventeen odd inputs",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
+        "{output}/run"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner locates pinned Lean 4.33.1 and writes a fresh run directory."
+      },
+      "receipt_format": {
+        "schema": "mathcase-collatz-at-most-seventeen-of-twenty-seven-replay-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py PATH_TO_OUTPUT/run"
+        ]
+      },
+      "output_ignore": [
+        "run/manifest.json"
+      ],
+      "output_normalization": {
+        "run/receipt.json": [
+          "started_utc",
+          "finished_utc",
+          "module_results.*.elapsed_seconds"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned five-module Lean replay and arithmetic audit are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim."
+    },
+    {
+      "package_id": "collatz-at-most-thirteen-of-twenty-one-v1",
+      "title": "Lean and exhaustive census for at most thirteen odd inputs",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
+        "--lean",
+        "{lean}",
+        "--output",
+        "{output}/receipt.json",
+        "--evidence-dir",
+        "{output}/evidence"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^21 census and boundary controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "census.elapsed_seconds",
+          "lean_stages.*.elapsed_seconds"
+        ]
+      },
+      "stdout_normalization": [
+        "census.elapsed_seconds",
+        "lean_stages.*.elapsed_seconds"
+      ],
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned theorem sources, 2^21 census and 14-odd boundary audit are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence, novelty or priority claim."
+    },
+    {
+      "package_id": "collatz-at-most-thirteen-of-twenty-two-v2",
+      "title": "Lean and exhaustive census for at most thirteen odd inputs at 22 steps",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
+        "--lean",
+        "{lean}",
+        "--output-dir",
+        "{output}/run"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^22 census and boundary controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-collatz-at-most-thirteen-of-twenty-two-replay-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
+      },
+      "output_ignore": [
+        "run/manifest.json",
+        "run/build/AtMostThirteen22.olean",
+        "run/build/CountWords.olean",
+        "run/build/WordBound.olean",
+        "run/build/WordResidue.olean"
+      ],
+      "output_normalization": {
+        "run/receipt.json": [
+          "started_utc",
+          "finished_utc",
+          "module_results.*.elapsed_seconds",
+          "module_results.*.command",
+          "module_results.*.olean_sha256",
+          "module_results.*.stdout_sha256"
+        ]
+      },
+      "stdout_normalization": [
+        "receipt"
+      ],
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned theorem sources, 2^22 census and 14-odd boundary audit are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean replay and exhaustive 2^22 residue census for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim."
+    },
+    {
+      "package_id": "collatz-six-of-ten-lean-v1",
+      "title": "Lean replay for the six-of-ten first descent",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-six-of-ten-lean-v1/replay.py",
+        "--lean",
+        "{lean}",
+        "--output-dir",
+        "{output}/run"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner compiles the pinned six-of-ten theorem and records its axiom audit."
+      },
+      "receipt_format": {
+        "schema": "mathcase-collatz-six-of-ten-replay-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
+      },
+      "output_normalization": {
+        "run/replay-receipt.json": [
+          "modules.*.elapsed_seconds"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned WordBound and SixOfTen sources plus axiom audit are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence, novelty or priority claim."
+    },
+    {
+      "package_id": "collatz-affine-family-replay-v1",
+      "title": "Collatz affine-family Lean replay",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-affine-family-replay-v1/verify_parity.py",
+        "--lean",
+        "{lean}",
+        "--receipt",
+        "{output}/receipt.json",
+        "--timeout",
+        "180"
+      ],
+      "requires_pinned_lean": true,
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the runner compiles the pinned five-module theorem and prespecified 456-row sample."
+      },
+      "receipt_format": {
+        "schema": "mathcase-standalone-lean-replay-v1",
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean PATH_TO_LEAN_4_33_1 --receipt PATH_TO_OUTPUT/receipt.json --timeout 180"
+        ]
+      },
+      "output_normalization": {
+        "receipt.json": [
+          "started_utc",
+          "ended_utc",
+          "modules.*.wall_seconds"
+        ]
+      },
+      "stdout_normalization": [
+        "started_utc",
+        "ended_utc",
+        "modules.*.wall_seconds"
+      ],
+      "evidence_class": [
+        "lean/formal-check",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
+        "license": "Apache-2.0 repository license; Lean source terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Lean 4.33.1 required; no automatic download",
+        "dependencies": [
+          "Pinned M20 table, Outside456 sample and five-module Lean replay are package-local"
+        ]
+      },
+      "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

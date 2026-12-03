@@ -414,6 +414,23 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertTrue(row["requires_pinned_lean"])
         self.assertIn("PATH_TO_LEAN_4_33_1", row["receipt_format"]["verification_command"][0])
 
+    def test_remaining_collatz_records_declare_pinned_runtime(self):
+        packages = [
+            "collatz-at-most-twelve-v1",
+            "collatz-at-most-seventeen-of-twenty-seven-v1",
+            "collatz-at-most-thirteen-of-twenty-one-v1",
+            "collatz-at-most-thirteen-of-twenty-two-v2",
+            "collatz-six-of-ten-lean-v1",
+            "collatz-affine-family-replay-v1",
+        ]
+        for package_id in packages:
+            with self.subTest(package_id=package_id):
+                row = registered_replay.describe(package_id)
+                self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+                self.assertTrue(row["requires_pinned_lean"])
+                self.assertTrue(registered_replay.is_live(package_id))
+                self.assertIn("Lean 4.33.1", row["toolchain"]["runtime"])
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

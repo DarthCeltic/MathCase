@@ -153,6 +153,48 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz 24/15 residue-aware finite screen (exploratory)"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-affine-family-replay-v1/verify_parity.py",
+          "--lean",
+          "{lean}",
+          "--receipt",
+          "{output}/receipt.json",
+          "--timeout",
+          "180"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned five-module theorem and prespecified 456-row sample.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+          "schema": "mathcase-standalone-lean-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean PATH_TO_LEAN_4_33_1 --receipt PATH_TO_OUTPUT/receipt.json --timeout 180"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned M20 table, Outside456 sample and five-module Lean replay are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -167,13 +209,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For each of 2,652 published coefficient pairs (r,q) and every natural k, 32 ordinary Collatz steps take 1,048,576k+r to 531,441k+q, which is smaller than the start. A separate theorem checks the same conclusion for 456 qualifying pairs from a prespecified, disjoint 4,096-resid...",
       "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+        "schema": "mathcase-standalone-lean-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean PATH_TO_LEAN_4_33_1 --receipt PATH_TO_OUTPUT/receipt.json --timeout 180"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean {lean} --receipt {output}/receipt.json --timeout 180",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-affine-family-replay-v1",
       "status": "runnable",
       "title": "Portable replay of the 2,652 listed families and a 456-row sample"
@@ -203,6 +246,44 @@ window.MathCaseRegistryIndex = {
       "title": "Finite 14-of-23 residue arithmetic control"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner locates pinned Lean 4.33.1 and writes a fresh run directory.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json",
+          "schema": "mathcase-collatz-at-most-seventeen-of-twenty-seven-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned five-module Lean replay and arithmetic audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -216,18 +297,62 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 26,018, if at most 17 of its first 27 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 44. Review status: the Lean replay and arithmetic audit are recorded, but no separate M0 statement review...",
       "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json",
+        "schema": "mathcase-collatz-at-most-seventeen-of-twenty-seven-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 17 of 27 shortcut moves"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/receipt.json",
+          "--evidence-dir",
+          "{output}/evidence"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^21 census and boundary controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+          "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned theorem sources, 2^21 census and 14-odd boundary audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -242,18 +367,60 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 3, if at most 13 of the first 21 accelerated Collatz inputs are odd, then the ordinary Collatz value after 21 + h steps is smaller than n, where h is the number of odd inputs. The endpoint is between ordinary steps 21 and 34. The condition selects...",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+        "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean {lean} --output {output}/receipt.json --evidence-dir {output}/evidence",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "status": "runnable",
       "title": "Collatz descent when at most thirteen of twenty-one accelerated inputs are odd"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^22 residue census for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
+          "--lean",
+          "{lean}",
+          "--output-dir",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^22 census and boundary controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json",
+          "schema": "mathcase-collatz-at-most-thirteen-of-twenty-two-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned theorem sources, 2^22 census and 14-odd boundary audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -269,19 +436,60 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n \u2265 3, if at most 13 of its first 22 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 35. More precisely, let h be the number of odd inputs among the first 22 applications of text",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json",
-          ".md"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json",
+        "schema": "mathcase-collatz-at-most-thirteen-of-twenty-two-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean {lean} --output-dir {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 22 parity steps"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^20 census and sharpness control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+          "schema": "mathcase-collatz-at-most-twelve-replay-r1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Lean source, finite census and sharpness control are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -295,13 +503,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
       "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+        "schema": "mathcase-collatz-at-most-twelve-replay-r1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean {lean} --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-twelve-v1",
       "status": "runnable",
       "title": "Collatz descent when at most twelve of twenty accelerated inputs are odd"
@@ -845,6 +1054,46 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz parity envelopes: bounded first drops"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-six-of-ten-lean-v1/replay.py",
+          "--lean",
+          "{lean}",
+          "--output-dir",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned six-of-ten theorem and records its axiom audit.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+          "schema": "mathcase-collatz-six-of-ten-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned WordBound and SixOfTen sources plus axiom audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -859,13 +1108,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "This package proves a bounded first-drop theorem. Using the definitions in the existing [WordBound.lean](../collatz-parity-envelopes-2026-11-v1/WordBound.lean), for every natural n \u2265 3, if at most six of the first ten accelerated Collatz inputs are odd, then text ordinaryIter...",
       "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+        "schema": "mathcase-collatz-six-of-ten-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/collatz-six-of-ten-lean-v1/replay.py --lean {lean} --output-dir {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-six-of-ten-lean-v1",
       "status": "runnable",
       "title": "Collatz six-of-ten: Lean checked first descent"
