@@ -1434,6 +1434,7 @@
       "pointers": {
         "documentation": [
           "DATASETS.md",
+          "docs/MATHCASE-WIKI.md",
           "docs/diagnostics/README.md"
         ],
         "entrypoints": [

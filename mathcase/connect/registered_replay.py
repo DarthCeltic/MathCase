@@ -325,14 +325,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay of the twelve-of-twenty parity-conditioned descent and count; not global Collatz convergence.",
     },
-    "collatz-m31-lift-v1": {
-        "title": "M31 selected Collatz progression families",
-        "category": "number-theory",
-        "command": [
-            "reproduction/collatz-m31-lift-v1/selection/verify_selection.py",
-        ],
-        "claim_boundary": "Finite saved-data verification of 860 selected M31 progression families; not a claim about every starting number or Collatz convergence.",
-    },
 }
 
 

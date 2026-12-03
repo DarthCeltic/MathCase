@@ -444,6 +444,48 @@
         "recorded_lean": "Lean 4.33.1 with the package-pinned Mathlib lock"
       },
       "claim_boundary": "Finite corrected graph6 and recorded Lean rows establish the stated 42-vertex witness check for R(5,5) >= 43; no fresh Lean theorem build, independent review, or exact Ramsey-number claim."
+    },
+    {
+      "package_id": "collatz-m31-lift-v1",
+      "title": "Finite M31 progression-family selection replay",
+      "category": "number-theory",
+      "command": [
+        "reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker matches the pinned 3,860-row membership table to the 860-row family certificate."
+      },
+      "receipt_format": {
+        "schema": "mathcase-m31-selection-v1",
+        "kind": "saved-data-replay",
+        "evidence_paths": [
+          "reproduction/collatz-m31-lift-v1/family-certificate.json",
+          "reproduction/collatz-m31-lift-v1/public-evidence-manifest.json",
+          "reproduction/collatz-m31-lift-v1/evidence/independent-verification-v3.json"
+        ],
+        "verification_command": [
+          "python -I -B reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "saved-data"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190",
+        "readme": "reproduction/collatz-m31-lift-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; cited Collatz and source-dataset terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ for the saved-data selection checker",
+        "dependencies": [],
+        "recorded_lean": "Lean 4.33.1 source replay is documented separately and is not rerun by this bridge command."
+      },
+      "claim_boundary": "Finite saved-data verification of 3,860 candidate rows and 860 selected progression families; not every starting number, not global Collatz convergence, and not a fresh Lean compile."
     }
   ]
 }

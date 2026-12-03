@@ -1,4 +1,17 @@
 # MathCase integration ledger
+## Milestone 45 — M31 selection replay joins the bridge
+
+The existing `collatz-m31-lift-v1` selection checker is now declared in
+`reproduction/CASE_BRIDGE.json`. Its record binds the 3,860-row membership
+table, 860-row family certificate, saved-data receipt paths, source revision,
+Python runtime and the finite representative-family claim boundary. The
+registered route runs the selection checker and replays the resulting envelope;
+it does not recompile Lean or turn the selected families into a global Collatz
+claim. A changed envelope is still rejected by the common replay gate.
+
+This is a consolidation of the existing M31 evidence, not a new trajectory
+search or theorem.
+
 ## Milestone 38 — Hadamard arithmetic gate moves into the shared bridge
 
 The existing `hadamard-2396-legendre-gate-v1` package is now declared in

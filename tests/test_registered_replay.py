@@ -299,6 +299,19 @@ class RegisteredReplayTests(unittest.TestCase):
                 self.assertTrue(row["claim_boundary"])
                 self.assertEqual(row["registry"]["status"], "runnable")
 
+    def test_m31_selection_route_is_record_driven_and_saved_data_only(self):
+        package_id = "collatz-m31-lift-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-m31-selection-v1")
+        self.assertEqual(row["source"]["revision"], "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190")
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "live")
+        self.assertTrue(evidence["live_checker"])
+
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")
         self.assertEqual(packet["status"], "PASS")

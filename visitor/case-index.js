@@ -434,6 +434,45 @@ window.MathCaseRegistryIndex = {
       "title": "The 2,652 listed families fit one broader checked rule"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite saved-data verification of 3,860 candidate rows and 860 selected progression families; not every starting number, not global Collatz convergence, and not a fresh Lean compile.",
+        "command": [
+          "reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "saved-data"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker matches the pinned 3,860-row membership table to the 860-row family certificate.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "evidence_paths": [
+            "reproduction/collatz-m31-lift-v1/family-certificate.json",
+            "reproduction/collatz-m31-lift-v1/public-evidence-manifest.json",
+            "reproduction/collatz-m31-lift-v1/evidence/independent-verification-v3.json"
+          ],
+          "kind": "saved-data-replay",
+          "schema": "mathcase-m31-selection-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; cited Collatz and source-dataset terms remain authoritative.",
+          "readme": "reproduction/collatz-m31-lift-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "recorded_lean": "Lean 4.33.1 source replay is documented separately and is not rerun by this bridge command.",
+          "runtime": "Python 3.10+ for the saved-data selection checker"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -448,13 +487,18 @@ window.MathCaseRegistryIndex = {
       "purpose": "For each of 860 listed starting-number patterns, Lean checked that every number in that pattern becomes smaller after a stated finite number of ordinary Collatz steps. Each pattern has the form r + 2^d k, for every natural number k. The package lists the residue r, step count...",
       "readme": "reproduction/collatz-m31-lift-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "evidence_paths": [
+          "reproduction/collatz-m31-lift-v1/family-certificate.json",
+          "reproduction/collatz-m31-lift-v1/public-evidence-manifest.json",
+          "reproduction/collatz-m31-lift-v1/evidence/independent-verification-v3.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "saved-data-replay",
+        "schema": "mathcase-m31-selection-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-m31-lift-v1/selection/verify_selection.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m31-lift-v1",
       "status": "runnable",
       "title": "860 listed Collatz progressions with a proved first drop"
@@ -2750,7 +2794,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "2d6261a0a40275a0390cb4acd1ad9c5480c7285cc3069688da9e708be640f640",
+  "registry_sha256": "41e279527031b0152a0c4519ab88c29e895f23c07f182f34aa5d8526695dd930",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
