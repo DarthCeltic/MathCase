@@ -253,8 +253,11 @@ AI may help with questions or a candidate formalization, but the local pipeline
 does not call a model, send text to a provider, or spend credits.
 
 The pipeline records an event log so a user can attach a result, report a
-debugging issue, request an explanation, or revise the claim and continue. A
-receipt binds the claim, iteration, formalization status, and candidate source.
+debugging issue, request an explanation, clarify the meaning/domain/assumptions,
+or revise the claim and continue. The visitor board exposes that clarification
+step in a compact disclosure; its optional exact target is still labeled a
+proposal. A receipt binds the claim, iteration, formalization status, and
+candidate source, with the clarification digest included when one is recorded.
 The session store is intentionally bounded and in-memory; export the returned
 JSON when durable evidence is needed. No provider calls or paid credits are
 used. General English is never silently converted into Lean: unsupported or

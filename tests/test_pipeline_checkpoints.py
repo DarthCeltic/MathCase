@@ -103,6 +103,19 @@ class PipelineCliPortableFileTests(unittest.TestCase):
                 "matrix-exponent-2x2-v1",
             )
 
+            clarified = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "continue", "--checkpoint-file", str(selected_path), "clarify_claim",
+                 "--note", json.dumps({
+                     "meaning": "Use the selected matrix case as the next bounded check.",
+                     "domain": "finite integer matrices",
+                     "assumptions": ["Use the committed example inputs."],
+                 }, sort_keys=True), "--output", str(selected_path.with_name("clarified.json"))],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(clarified.returncode, 0, clarified.stdout + clarified.stderr)
+            selected_path = selected_path.with_name("clarified.json")
+
             reuse_note = json.dumps({
                 "source_case": first_data["pipeline"]["pipeline_id"],
                 "step_id": "arithmetic-result",

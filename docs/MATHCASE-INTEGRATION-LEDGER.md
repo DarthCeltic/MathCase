@@ -31,7 +31,7 @@ deduplication must be reviewed package by package.
 
 | Step | Current state | Remaining integration work |
 | --- | --- | --- |
-| 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
+| 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
 | 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-nine package adapters now share one replay envelope, with twenty-four runnable/live routes and five documented package-replay routes. | The pinned Mathlib-dependent prime/√2 replay still needs an already-present Mathlib checkout/cache before it can be a live route; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |

@@ -31,7 +31,7 @@ MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
-            "revise_claim", "request_explanation", "reuse_checked_step", "select_case")
+            "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -283,6 +283,9 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     if state.get("selected_case"):
         core["selected_case_id"] = state["selected_case"]["case_id"]
         core["selected_case_availability"] = state["selected_case"]["availability"]
+    clarification = state["formalization"].get("clarification")
+    if clarification is not None:
+        core["clarification_sha256"] = _sha(clarification)
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -340,12 +343,20 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             "id": f"interpretation-{state['iteration']}",
             "kind": "interpretation",
             "statement": formalization.get("exact_target") or formalization.get("proposed_meaning", ""),
-            "status": "NEEDS_CLARIFICATION" if formalization.get("clarification_required") else "PROPOSED",
+            "status": (
+                "CLARIFIED"
+                if formalization.get("clarification_status") == "RECORDED"
+                else "NEEDS_CLARIFICATION"
+                if formalization.get("clarification_required")
+                else "PROPOSED"
+            ),
             "domain": formalization.get("domain", "unspecified"),
             "assumptions": list(formalization.get("assumptions", [])),
             "evidence": {
                 "formalization_status": formalization.get("formalization_status"),
                 "deterministic_verdict": formalization.get("deterministic_verdict"),
+                "clarification_sha256": _sha(formalization["clarification"])
+                if formalization.get("clarification") is not None else None,
             },
         },
     ]
@@ -484,6 +495,82 @@ def _apply_action(
         state["status"] = "DEBUG_REVIEW"
     elif action == "request_explanation":
         state["status"] = "EXPLANATION_READY"
+    elif action == "clarify_claim":
+        try:
+            clarification = json.loads(note)
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise _refusal(
+                "PIPELINE_CLARIFICATION_INVALID",
+                "Clarification must be JSON with meaning, domain and assumptions.",
+            ) from exc
+        if not isinstance(clarification, dict):
+            raise _refusal("PIPELINE_CLARIFICATION_INVALID", "Clarification must be a JSON object.")
+        allowed = {"meaning", "domain", "assumptions", "exact_target"}
+        if not set(clarification) <= allowed or not {"meaning", "domain", "assumptions"} <= set(clarification):
+            raise _refusal(
+                "PIPELINE_CLARIFICATION_INVALID",
+                "Clarification requires meaning, domain and assumptions; exact_target is optional.",
+            )
+        meaning = _validate_text(clarification["meaning"], name="meaning", limit=1_000)
+        domain = _validate_text(clarification["domain"], name="domain", limit=160)
+        assumptions = clarification["assumptions"]
+        if not isinstance(assumptions, list) or len(assumptions) > 12:
+            raise _refusal("PIPELINE_CLARIFICATION_INVALID", "assumptions must be a list of at most 12 text items.")
+        normalized_assumptions = [
+            _validate_text(item, name="assumption", limit=500) for item in assumptions
+        ]
+        exact_target = clarification.get("exact_target", "")
+        if not isinstance(exact_target, str):
+            raise _refusal("PIPELINE_CLARIFICATION_INVALID", "exact_target must be text when supplied.")
+        exact_target = exact_target.strip()
+        if len(exact_target) > 2_000:
+            raise _refusal("PIPELINE_CLARIFICATION_INVALID", "exact_target is limited to 2,000 characters.")
+        normalized = {
+            "meaning": meaning,
+            "domain": domain,
+            "assumptions": normalized_assumptions,
+            "exact_target": exact_target,
+        }
+        formalization = state["formalization"]
+        formalization["clarification"] = normalized
+        formalization["clarification_status"] = "RECORDED"
+        formalization["proposed_meaning"] = meaning
+        formalization["domain"] = domain
+        formalization["assumptions"] = normalized_assumptions
+        formalization["exact_target"] = exact_target
+        formalization["clarification_required"] = False
+        formalization["formalization_status"] = "PROPOSED_TARGET_REVIEW" if exact_target else "CLARIFICATION_RECORDED"
+        formalization["breakdown"] = list(formalization.get("breakdown", []))
+        if len(formalization["breakdown"]) >= 5:
+            formalization["breakdown"][3] = (
+                "Review the user-supplied exact target against the original wording"
+                if exact_target else "Choose an exact proposition after recording the clarification"
+            )
+            formalization["breakdown"][4] = (
+                "Choose a pinned checker and save its receipt"
+                if exact_target else "Choose an exact proposition before running Lean"
+            )
+        if exact_target:
+            formalization["teaching"] = (
+                "I recorded your meaning, domain and assumptions and kept your exact target as a proposal. "
+                "MathCase has not proved that target; review it against the original wording, then choose a "
+                "pinned checker or proof source."
+            )
+            formalization["questions"] = [
+                "Does this exact target faithfully express the clarified question?",
+                "Which pinned checker or proof source should test it?",
+            ]
+            state["status"] = "FORMALIZATION_PROPOSED"
+        else:
+            formalization["teaching"] = (
+                "I recorded your meaning, domain and assumptions without inventing an exact target. "
+                "Choose the conclusion that should be checked before asking for a proof or calculation."
+            )
+            formalization["questions"] = [
+                "What exact conclusion should the selected checker or Lean proposition test?",
+            ]
+            state["status"] = "CLARIFICATION_RECORDED"
+        event["clarification"] = normalized
     elif action == "select_case":
         selected = _select_case(note)
         state["selected_case"] = selected

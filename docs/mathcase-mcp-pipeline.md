@@ -35,6 +35,8 @@ conclusion. That is a safety feature, not a failed guess.
 - `add_result` records a user result;
 - `report_issue` records a debugging issue;
 - `request_explanation` asks for the teaching boundary again;
+- `clarify_claim` records a structured meaning, domain, assumptions and
+  optional exact target without treating it as a proof;
 - `select_case` records a registry-backed live or package-replay choice;
 - `reuse_checked_step` carries a prior receipt digest into the claim tree;
 - `revise_claim` starts the next iteration from new wording.
@@ -54,12 +56,17 @@ and replay them. Keep private work on your device.
    Replaying the first one still gives the earlier result.
 
 The dependency-free CLI exposes the same continuation actions. In particular,
+`clarify_claim` makes the front-half decision explicit before a checker is
+selected, while
 `select_case` never makes an archive look live, and `reuse_checked_step` keeps
 the source receipt digest attached to the portable claim tree. Pass the saved
 envelope with `--checkpoint-file` so these actions also work after a restart:
 
 ```sh
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file case.json \
+  clarify_claim --note '{"meaning":"A finite graph has the stated property.","domain":"finite simple graphs","assumptions":["Use the named vertex set."],"exact_target":"..."}' \
+  --output clarified.json
+python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
   select_case --note matrix-exponent-2x2-v1 --output selected.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file selected.json \
   reuse_checked_step --note '{"source_case":"...","step_id":"arithmetic-result","source_receipt_sha256":"..."}' \

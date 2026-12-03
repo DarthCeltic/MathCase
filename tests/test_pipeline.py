@@ -43,6 +43,38 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("ask clarifying questions", state["formalization"]["ai_guidance"]["may_do"])
         self.assertTrue(state["formalization"]["questions"])
 
+    def test_structured_clarification_is_portable_but_not_a_proof(self):
+        started = pipeline.start_pipeline("A triangle has a special angle")['data']
+        clarification = json.dumps({
+            "meaning": "A Euclidean triangle has one right angle.",
+            "domain": "Euclidean plane geometry",
+            "assumptions": ["The triangle is nondegenerate.", "Angles are measured in degrees."],
+            "exact_target": "There exists an angle equal to 90 degrees.",
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        state = result["pipeline"]
+        self.assertEqual(state["status"], "FORMALIZATION_PROPOSED")
+        self.assertEqual(state["formalization"]["domain"], "Euclidean plane geometry")
+        self.assertEqual(state["formalization"]["assumptions"][0], "The triangle is nondegenerate.")
+        self.assertEqual(state["formalization"]["exact_target"], "There exists an angle equal to 90 degrees.")
+        self.assertEqual(state["formalization"]["formalization_status"], "PROPOSED_TARGET_REVIEW")
+        self.assertEqual(state["formalization"]["lean_source"], "")
+        self.assertIn("has not proved", state["formalization"]["teaching"])
+        self.assertEqual(result["claim_tree"][1]["status"], "CLARIFIED")
+        self.assertTrue(result["pipeline"]["receipt"].get("clarification_sha256"))
+        restored = pipeline.pipeline_status(checkpoint=result["checkpoint"])["data"]
+        self.assertEqual(restored, result)
+
+    def test_clarification_requires_structured_choices(self):
+        state = pipeline.start_pipeline("Explain this graph claim")['data']["pipeline"]
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(
+                state["pipeline_id"], "clarify_claim", note=json.dumps({"meaning": "x"}),
+            )
+        self.assertEqual(refused.exception.code, "PIPELINE_CLARIFICATION_INVALID")
+
     def test_open_research_claims_retain_scope_on_the_board(self):
         claims = (
             ("An algorithm for integral and module lattice problems", "lattice mathematics"),

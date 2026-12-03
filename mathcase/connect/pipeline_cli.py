@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     cont.add_argument("pipeline_id", nargs="?", default="")
     cont.add_argument("action", choices=[
         "accept_formalization", "run_check", "add_result", "report_issue",
-        "revise_claim", "request_explanation", "select_case", "reuse_checked_step",
+        "revise_claim", "request_explanation", "clarify_claim", "select_case", "reuse_checked_step",
     ])
     cont.add_argument("--note", default="")
     cont.add_argument("--revision", default="")

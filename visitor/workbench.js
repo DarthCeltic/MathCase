@@ -360,6 +360,20 @@ function renderPipeline(state) {
     commandButton.dataset.copyValue = command;
   }
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
+  const clarification = state.clarification || state.formalization?.clarification || null;
+  const meaning = state.proposedMeaning || state.formalization?.proposed_meaning || clarification?.meaning || "";
+  const domain = state.domain || state.formalization?.domain || clarification?.domain || "";
+  const assumptions = state.assumptions || state.formalization?.assumptions || clarification?.assumptions || [];
+  const exactTarget = state.exactTarget || state.formalization?.exact_target || clarification?.exact_target || "";
+  if (elements["pipeline-meaning"] && document.activeElement !== elements["pipeline-meaning"]) elements["pipeline-meaning"].value = meaning;
+  if (elements["pipeline-domain"] && document.activeElement !== elements["pipeline-domain"]) elements["pipeline-domain"].value = domain;
+  if (elements["pipeline-assumptions"] && document.activeElement !== elements["pipeline-assumptions"]) elements["pipeline-assumptions"].value = Array.isArray(assumptions) ? assumptions.join("\n") : "";
+  if (elements["pipeline-exact-target"] && document.activeElement !== elements["pipeline-exact-target"]) elements["pipeline-exact-target"].value = exactTarget;
+  if (elements["pipeline-clarification-status"]) {
+    elements["pipeline-clarification-status"].textContent = state.clarificationStatus === "RECORDED"
+      ? "Clarification saved locally. The target remains a proposal until a checker receipt exists."
+      : "";
+  }
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
@@ -379,6 +393,58 @@ function renderPipeline(state) {
   elements["pipeline-status"].textContent = state.status === "READY_FOR_LEAN_CHECK"
     ? "The local pre-check found a concrete arithmetic target. Review it, then open Lean or add your own result."
     : "This claim is saved as a reviewable starting point. Add an interpretation, result, or issue to keep going.";
+}
+
+function recordPipelineClarification() {
+  const item = active();
+  const current = item?.pipeline;
+  if (!current) {
+    elements["pipeline-clarification-status"].textContent = "Start a pipeline before recording a clarification.";
+    return;
+  }
+  const meaning = elements["pipeline-meaning"].value.trim();
+  const domain = elements["pipeline-domain"].value.trim();
+  const assumptions = elements["pipeline-assumptions"].value.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+  const exactTarget = elements["pipeline-exact-target"].value.trim();
+  if (!meaning || !domain) {
+    elements["pipeline-clarification-status"].textContent = "Add the intended meaning and mathematical domain first.";
+    return;
+  }
+  if (meaning.length > 1000 || domain.length > 160 || assumptions.length > 12 || assumptions.some((value) => value.length > 500) || exactTarget.length > 2000) {
+    elements["pipeline-clarification-status"].textContent = "Keep the meaning under 1,000 characters, domain under 160, target under 2,000, and use at most 12 assumptions.";
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(current));
+  const clarification = { meaning, domain, assumptions, exact_target: exactTarget };
+  next.clarification = clarification;
+  next.clarificationStatus = "RECORDED";
+  next.proposedMeaning = meaning;
+  next.domain = domain;
+  next.assumptions = assumptions;
+  next.exactTarget = exactTarget;
+  next.formalTarget = "";
+  next.leanSource = "";
+  next.deterministicVerdict = "NOT_INTERPRETED";
+  next.status = exactTarget ? "FORMALIZATION_PROPOSED" : "CLARIFICATION_RECORDED";
+  next.teaching = exactTarget
+    ? "I recorded your meaning, domain and assumptions and kept the exact target as a proposal. Review it against the original wording, then choose a pinned checker or proof source."
+    : "I recorded your meaning, domain and assumptions without inventing an exact target. Choose the conclusion that should be checked before asking for a proof or calculation.";
+  next.questions = exactTarget
+    ? ["Does this exact target faithfully express the clarified question?", "Which pinned checker or proof source should test it?"]
+    : ["What exact conclusion should the selected checker or Lean proposition test?"];
+  next.breakdown = [
+    "Preserve the original question",
+    `Record the clarified meaning and domain (${domain})`,
+    "Review the assumptions that could change the answer",
+    exactTarget ? "Review the user-supplied exact target against the original wording" : "Choose an exact proposition after recording the clarification",
+    exactTarget ? "Choose a pinned checker and save its receipt" : "Choose an exact proposition before running Lean",
+    "Record a result, explanation request, or debugging issue and iterate"
+  ];
+  next.events = Array.isArray(next.events) ? next.events : [];
+  next.events.push({ type: "clarify_claim", clarification });
+  updateCase(activeId, { pipeline: next });
+  renderPipeline(next);
+  elements["pipeline-clarification-status"].textContent = "Clarification saved locally. The target remains a proposal until a checker receipt exists.";
 }
 
 async function startLocalPipeline() {
@@ -468,6 +534,7 @@ function decodePipelineShare() {
       ? parsed.formalization : {};
     const formalTarget = formalization.formal_target || formalization.formalTarget || "";
     const leanSource = formalization.lean_source || formalization.leanSource || "";
+    const clarification = formalization.clarification || null;
     const state = {
       schema: parsed.schema || "mathcase-plain-pipeline-v1",
       pipelineId: parsed.pipeline_id || parsed.pipelineId || "shared",
@@ -477,6 +544,14 @@ function decodePipelineShare() {
       deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
       formalTarget,
       leanSource,
+      problemCategory: formalization.problem_category || formalization.problemCategory || "",
+      problemSubcategory: formalization.problem_subcategory || formalization.problemSubcategory || "",
+      proposedMeaning: formalization.proposed_meaning || formalization.proposedMeaning || "",
+      domain: formalization.domain || "",
+      assumptions: Array.isArray(formalization.assumptions) ? formalization.assumptions : [],
+      exactTarget: formalization.exact_target || formalization.exactTarget || "",
+      clarificationStatus: formalization.clarification_status || formalization.clarificationStatus || "",
+      clarification,
       teaching: formalization.teaching || "Review the interpretation before continuing.",
       questions: Array.isArray(formalization.questions) ? formalization.questions : [],
       events: [{ type: "shared_link_opened", iteration: 0 }],
@@ -1014,6 +1089,7 @@ elements["registry-search"]?.addEventListener("input", (event) => renderRegistry
 elements["pipeline-add-result"].addEventListener("click", () => appendPipelineEvent("add_result"));
 elements["pipeline-report-issue"].addEventListener("click", () => appendPipelineEvent("report_issue"));
 elements["pipeline-explain"].addEventListener("click", () => appendPipelineEvent("request_explanation"));
+elements["pipeline-clarify"]?.addEventListener("click", recordPipelineClarification);
 elements["pipeline-copy-source"].addEventListener("click", async () => {
   const source = elements["pipeline-source"].textContent;
   if (!source || source.startsWith("No Lean")) return;

@@ -32,6 +32,11 @@ button, input, textarea, select { font: inherit; }
 .registry-picker summary { color: #075b60; font-weight: 750; }
 .registry-help { margin: .45rem 0; color: #4a6158; font-size: .9rem; line-height: 1.4; }
 #registry-search { width: 100%; margin-top: .3rem; padding: .45rem .55rem; border: 1px solid #9eb2a4; border-radius: 6px; background: #fff; color: #20342e; }
+#pipeline-meaning, #pipeline-domain, #pipeline-assumptions, #pipeline-exact-target { width: 100%; margin-top: .3rem; padding: .45rem .55rem; border: 1px solid #9eb2a4; border-radius: 6px; background: #fff; color: #20342e; }
+.pipeline-clarification { margin: .75rem 0; padding: .65rem .75rem; border: 1px solid #c4d0c7; border-radius: 8px; background: #fffdf7; }
+.pipeline-clarification summary { color: #075b60; font-weight: 750; }
+.pipeline-clarification label { display: block; margin-top: .5rem; font-weight: 700; }
+.pipeline-clarification textarea { min-height: 2.5rem; }
 .registry-results { display: grid; gap: .4rem; margin-top: .45rem; }
 .registry-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; align-items: center; padding: .5rem .55rem; border: 1px solid #d1d8cf; border-radius: 7px; background: #f7faf5; }
 .registry-result strong, .registry-result small { display: block; overflow-wrap: anywhere; }
