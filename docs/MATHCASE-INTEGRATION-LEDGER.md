@@ -32,7 +32,7 @@ deduplication must be reviewed package by package.
 | Step | Current state | Remaining integration work |
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
-| 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
+| 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one. | Route more retained packages through the registry without pretending that category labels or keyword suggestions are formalization. |
 | 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-nine package adapters now share one replay envelope, with twenty-four runnable/live routes and five documented package-replay routes. | The pinned Mathlib-dependent prime/√2 replay still needs an already-present Mathlib checkout/cache before it can be a live route; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Registry evidence cards now include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
@@ -113,9 +113,13 @@ live checker. `mathcase_get_evidence` also supplies the same four-step
 presentation card for every package—quick answer, why it matters, guided path,
 and technical detail—without inventing a result for an unrun archive.
 
-The plain-language pipeline can also bind a question to a registry ID with the
-`select_case` continuation action. The selected title, availability, path and
-next action are recorded in the portable receipt and claim tree. A `live`
+The plain-language pipeline can also propose bounded registry matches after a
+structured clarification. These suggestions are keyword/catalog matches only:
+they are limited to five, carry the same `live`/`package-replay` labels, and
+are recorded in the claim tree with a digest. They never select or execute a
+checker. A question can then bind to a registry ID with the `select_case`
+continuation action. The selected title, availability, path and next action are
+recorded in the portable receipt and claim tree. A `live`
 selection points to the bounded checker action; a `package-replay` or
 `explain-only` selection remains an explicit review/replay route and is never
 pretended to have run. The static visitor now loads the generated

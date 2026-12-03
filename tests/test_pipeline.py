@@ -75,6 +75,27 @@ class PipelineTests(unittest.TestCase):
             )
         self.assertEqual(refused.exception.code, "PIPELINE_CLARIFICATION_INVALID")
 
+    def test_clarification_proposes_bounded_cases_without_selecting_or_running(self):
+        started = pipeline.start_pipeline("Can the midpoint of this triangle be checked?")['data']
+        clarification = json.dumps({
+            "meaning": "Check the midpoint relation for one supplied right triangle.",
+            "domain": "integer-coordinate Euclidean geometry",
+            "assumptions": ["The input coordinates are integers.", "The triangle is right-angled."],
+            "exact_target": "The midpoint relation holds for the supplied coordinates.",
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        state = result["pipeline"]
+        suggestions = state["formalization"]["case_suggestions"]
+        self.assertTrue(any(item["case_id"] == "right-triangle-midpoint" for item in suggestions))
+        self.assertIsNone(state["selected_case"])
+        self.assertEqual(state["status"], "FORMALIZATION_PROPOSED")
+        self.assertIn("bounded catalog suggestion", state["formalization"]["teaching"])
+        suggestion_node = next(item for item in result["claim_tree"] if item["kind"] == "case-suggestions")
+        self.assertEqual(suggestion_node["status"], "CASE_OPTIONS_PROPOSED")
+        self.assertIn("case_suggestions_sha256", state["receipt"])
+
     def test_open_research_claims_retain_scope_on_the_board(self):
         claims = (
             ("An algorithm for integral and module lattice problems", "lattice mathematics"),

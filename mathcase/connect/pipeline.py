@@ -143,6 +143,59 @@ def _select_case(case_id: str) -> dict[str, Any]:
     }
 
 
+def _suggest_cases(claim: str, clarification: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return bounded catalog suggestions without selecting or running a case.
+
+    This is deliberately a proposal step: keyword/catalog matching may help a
+    person find an existing checker, but it is not a formalization and never
+    executes a backend.  Keep the payload small enough for portable
+    checkpoints and expose the same availability labels as the catalog.
+    """
+    query = " ".join(
+        [
+            claim,
+            clarification.get("meaning", ""),
+            clarification.get("domain", ""),
+            clarification.get("exact_target", ""),
+            *clarification.get("assumptions", []),
+        ]
+    ).strip()
+    if not query:
+        return []
+    try:
+        # Import lazily to keep the pipeline's small local intake path free of
+        # catalog initialization until a user has explicitly clarified a case.
+        from mathcase.connect import catalog
+
+        matches = catalog.find_case(query)["data"].get("matches", [])
+    except (KeyError, TypeError, ValueError, projection.ConnectRefusal):
+        return []
+    suggestions: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in matches:
+        if not isinstance(row, dict):
+            continue
+        case_id = row.get("case_id")
+        title = row.get("title")
+        if not isinstance(case_id, str) or not case_id or case_id in seen:
+            continue
+        if not isinstance(title, str) or not title:
+            continue
+        seen.add(case_id)
+        suggestions.append(
+            {
+                "case_id": case_id,
+                "title": title,
+                "availability": row.get("availability", "live"),
+                "tool": row.get("tool", "mathcase_check_case"),
+                "reason": "Catalog keyword match; review scope and assumptions before selecting.",
+            }
+        )
+        if len(suggestions) >= 5:
+            break
+    return suggestions
+
+
 def _validate_text(value: Any, *, name: str, limit: int) -> str:
     if not isinstance(value, str):
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must be text.")
@@ -286,6 +339,9 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     clarification = state["formalization"].get("clarification")
     if clarification is not None:
         core["clarification_sha256"] = _sha(clarification)
+    suggestions = state["formalization"].get("case_suggestions", [])
+    if suggestions:
+        core["case_suggestions_sha256"] = _sha(suggestions)
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -360,6 +416,20 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             },
         },
     ]
+    suggestions = formalization.get("case_suggestions", [])
+    if suggestions:
+        nodes.append(
+            {
+                "id": f"case-suggestions-{state['iteration']}",
+                "kind": "case-suggestions",
+                "statement": "Review bounded catalog suggestions before selecting a checker.",
+                "status": "CASE_OPTIONS_PROPOSED",
+                "evidence": {
+                    "case_ids": [item.get("case_id") for item in suggestions],
+                    "suggestions_sha256": _sha(suggestions),
+                },
+            }
+        )
     if state.get("selected_case"):
         selected = state["selected_case"]
         nodes.append({
@@ -531,6 +601,7 @@ def _apply_action(
             "assumptions": normalized_assumptions,
             "exact_target": exact_target,
         }
+        suggestions = _suggest_cases(state["claim"], normalized)
         formalization = state["formalization"]
         formalization["clarification"] = normalized
         formalization["clarification_status"] = "RECORDED"
@@ -538,6 +609,7 @@ def _apply_action(
         formalization["domain"] = domain
         formalization["assumptions"] = normalized_assumptions
         formalization["exact_target"] = exact_target
+        formalization["case_suggestions"] = suggestions
         formalization["clarification_required"] = False
         formalization["formalization_status"] = "PROPOSED_TARGET_REVIEW" if exact_target else "CLARIFICATION_RECORDED"
         formalization["breakdown"] = list(formalization.get("breakdown", []))
@@ -570,7 +642,18 @@ def _apply_action(
                 "What exact conclusion should the selected checker or Lean proposition test?",
             ]
             state["status"] = "CLARIFICATION_RECORDED"
+        if suggestions:
+            count = len(suggestions)
+            formalization["teaching"] += (
+                f" I found {count} bounded catalog suggestion{'s' if count != 1 else ''}; "
+                "review the scope before selecting one."
+            )
+            formalization["questions"].append(
+                "Does one of the suggested bounded cases match your clarified question?"
+            )
         event["clarification"] = normalized
+        if suggestions:
+            event["case_suggestions"] = suggestions
     elif action == "select_case":
         selected = _select_case(note)
         state["selected_case"] = selected

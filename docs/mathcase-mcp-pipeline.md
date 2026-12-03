@@ -57,8 +57,10 @@ and replay them. Keep private work on your device.
 
 The dependency-free CLI exposes the same continuation actions. In particular,
 `clarify_claim` makes the front-half decision explicit before a checker is
-selected, while
-`select_case` never makes an archive look live, and `reuse_checked_step` keeps
+selected. Its response may include up to five bounded catalog suggestions;
+these are keyword matches for review, not a silent case selection or execution.
+The `select_case` action remains explicit, never makes an archive look live,
+and `reuse_checked_step` keeps
 the source receipt digest attached to the portable claim tree. Pass the saved
 envelope with `--checkpoint-file` so these actions also work after a restart:
 
