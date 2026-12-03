@@ -917,6 +917,40 @@ window.MathCaseRegistryIndex = {
       "title": "Public Erd\u0151s\u2013Straus file inventory"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite arithmetic obstruction under the cited length-1197 Legendre-pair and even-multiplier hypotheses; not unrestricted Hadamard nonexistence, a new order-2396 theorem, or a constructed matrix.",
+        "command": [
+          "reproduction/hadamard-2396-legendre-gate-v1/verify.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "proof-candidate",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the verifier checks the pinned finite arithmetic gate and its explicit construction-family scope.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/hadamard-2396-legendre-gate-v1/result.json",
+          "schema": "mathcase-hadamard-2396-legendre-gate-v1",
+          "verification_command": [
+            "python -I -B reproduction/hadamard-2396-legendre-gate-v1/verify.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; cited Hadamard argument remains external context",
+          "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -929,13 +963,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "Order 2396 is (4\\cdot599). A two-circulant-core construction would follow from a Legendre pair of length 1197 on an abelian group of order (1197=9\\cdot7\\cdot19), with both normalized row sums +1. The cited",
       "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/hadamard-2396-legendre-gate-v1/result.json",
+        "schema": "mathcase-hadamard-2396-legendre-gate-v1",
+        "verification_command": [
+          "python -I -B reproduction/hadamard-2396-legendre-gate-v1/verify.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/hadamard-2396-legendre-gate-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/hadamard-2396-legendre-gate-v1/verify.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/hadamard-2396-legendre-gate-v1",
       "status": "documented",
       "title": "Hadamard order 2396: Legendre-pair arithmetic gate"

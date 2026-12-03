@@ -215,12 +215,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Restricted antipodal LP bound and integrality obstruction; not the global bound.",
     },
-    "hadamard-2396-legendre-gate-v1": {
-        "title": "Hadamard order-2396 arithmetic gate",
-        "category": "discrete-number-theory",
-        "command": ["reproduction/hadamard-2396-legendre-gate-v1/verify.py"],
-        "claim_boundary": "Finite arithmetic obstruction under the cited Legendre-pair hypotheses.",
-    },
     "ising-width5-joint-density-v1": {
         "title": "Periodic width-five Ising finite check",
         "category": "research-physics",

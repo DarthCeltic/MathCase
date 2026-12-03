@@ -239,6 +239,43 @@
         "recorded_lean": "Lean 4.33.1 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474"
       },
       "claim_boundary": "Saved upstream Nc.eval_one_line module, accepted target and changed-target rejection record; no fresh upstream build, independent theorem contribution, or general English-to-Lean formalizer."
+    },
+    {
+      "package_id": "hadamard-2396-legendre-gate-v1",
+      "title": "Hadamard order-2396 arithmetic gate",
+      "category": "discrete-number-theory",
+      "command": [
+        "reproduction/hadamard-2396-legendre-gate-v1/verify.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the verifier checks the pinned finite arithmetic gate and its explicit construction-family scope."
+      },
+      "receipt_format": {
+        "schema": "mathcase-hadamard-2396-legendre-gate-v1",
+        "native_receipt": "reproduction/hadamard-2396-legendre-gate-v1/result.json",
+        "verification_command": [
+          "python -I -B reproduction/hadamard-2396-legendre-gate-v1/verify.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; cited Hadamard argument remains external context"
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "Finite arithmetic obstruction under the cited length-1197 Legendre-pair and even-multiplier hypotheses; not unrestricted Hadamard nonexistence, a new order-2396 theorem, or a constructed matrix."
     }
   ]
 }

@@ -88,6 +88,16 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
+    def test_hadamard_gate_is_record_driven(self):
+        package_id = "hadamard-2396-legendre-gate-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-hadamard-2396-legendre-gate-v1")
+        self.assertEqual(row["source"]["revision"], "4d1aea2f1124e60371a50265e739b740f03bcdbe")
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {
