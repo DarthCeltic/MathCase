@@ -1287,3 +1287,21 @@ parity-conditioned first-drop result, not global Collatz convergence. The
 package index now discovers **35** current manifests; the remaining **46**
 registry rows stay in their existing evidence classes until their inputs and
 checker boundaries are migrated honestly.
+
+## Milestone 78 — 2,652-family / 456-row affine Collatz Lean replay package
+
+The existing compact affine-family replay now has a portable
+`mathcase-package-v1` contract. It binds the five-module Lean 4.33.1 core,
+the pinned 2,652 coefficient pairs, the separate 456-row prespecified sample,
+the deterministic generators, source-byte cleanup record, and the supplied and
+fresh historical receipts. A clean normal and optimized run compiled all five
+modules, passed the recorded axiom audits, and checked the finite endpoint and
+strict-decrease claims; the generator replay also reproduced both generated
+Lean sources byte-for-byte. The package checker and integrity verifier pass,
+and a copied package with one changed README byte is rejected by its bound
+SHA. The evidence class remains `historical_saved_receipt`: this is a finite
+parity-conditioned descent result for the listed families, not global Collatz
+convergence, a claim about every natural number, or a priority result. The
+package index now discovers **36** current manifests; the remaining **45**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.

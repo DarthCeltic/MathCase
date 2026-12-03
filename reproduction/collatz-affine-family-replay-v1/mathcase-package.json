@@ -1,0 +1,39 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-affine-family-replay-v1",
+  "version": "v1",
+  "statement": "A pinned Lean 4.33.1 replay checks the supplied 2,652 coefficient pairs and a separate 456-row prespecified sample: for every natural parameter k, the stated 32-step ordinary Collatz affine endpoint is smaller than its start. This is a finite parity-conditioned descent result for the listed families, not a global Collatz convergence theorem or a priority claim.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "784863bfb50c8374f0d49cb2fd7f0a7640656a53bed9fb435374ee7973699f16"},
+    {"path": "PARITY_README.md", "sha256": "8048ea03c1e5868a8513a756057b971b93bac7d62297a857cbcd28ab1f08ea53"},
+    {"path": "verify_parity.py", "sha256": "05b15c2bedb595e708db0512bd99f0ecc6c92981659553831dccb049b1e26fd6"},
+    {"path": "generate_m20_table.py", "sha256": "26947efafb476dcf59302abab8d6350305773b7b05b4fc5ad058f922f8033b64"},
+    {"path": "generate_outside.py", "sha256": "0c469b79b0fc92100110d415a8b3680e85f7958c6799574036ab66b76a2239eb"},
+    {"path": "CollatzAffineTrace.lean", "sha256": "8a53e1cee2436efc347c6ebb07da0203d9c613670ad52bafdd0d0d19258d408c"},
+    {"path": "SymbolicFamilies.lean", "sha256": "ea4a87af1afec86a1ed74d2ca6caa1182e40250d2b5ebffee7644585828572ff"},
+    {"path": "M20ExactSmoke.lean", "sha256": "65161aa865860e407c78ba2444c6622445cabb6aaaa8e1ef13c8a08aa39bfc99"},
+    {"path": "M20Table.lean", "sha256": "bd811cfc8e355280c24fc325e7f2ceffdaa3fe187cdd8d09f0d186b14fa18f5e"},
+    {"path": "Outside456.lean", "sha256": "3791d56e288d1fa8a582a99cbb1ddc903757f146af19ef080e8c62f752783d1c"},
+    {"path": "PAIRS.tsv", "sha256": "30f06904507a35d180fab9d0d9195759047d13edfd857c04e2ef483eaf75194a"},
+    {"path": "inputs/PREDICTIONS.json", "sha256": "498370ac59541531500c3a37ca35f359fbd7c8224e59662f2e5572b07d01bf69"},
+    {"path": "inputs/SPLIT.json", "sha256": "95fe10b16ef819c0214cf923adc0be37f8c6db8e0ac16cdb5610eb2e4f1e4dc6"},
+    {"path": "runs/generator-replay-2026-11-23.txt", "sha256": "b75740096c81484d8b83efd7f80035696345438c19d6923b53a18cf83ca1e3aa"},
+    {"path": "runs/source-eof-cleanup.json", "sha256": "4477670fa62254f43221067554349049f1293ca2c4e23c044848e5343b1d28d6"},
+    {"path": "runs/initial-source-bytes/M20ExactSmoke.lean", "sha256": "9757e69945ef4fd06f2843442d08afd9ba159972c893d325c7d33d01cc70ea68"},
+    {"path": "runs/initial-source-bytes/SymbolicFamilies.lean", "sha256": "f807d7de9b511ecf07af6780aca191e423b550d07bac0b6ebed6f149421c319d"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_parity.py", "--receipt", "mathcase-package-check.json", "--timeout", "180"],
+    "runtime": "Python 3 + elan",
+    "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "replay-receipt.json", "sha256": "3f4926f52e3ab27759036acfb34d1cdf6e2d0909d97cc67ad893e146664d8c77"},
+    {"path": "runs/fresh-public-replay-2026-11-23-eof-clean.json", "sha256": "e35603aedf7ebb459af1c6484464a9cbd821bd3af37ffbece037338770333748"},
+    {"path": "runs/fresh-public-replay-2026-11-23-original-bytes-recheck.json", "sha256": "4d9f72d352eb4fe9cef03447f7078e94f545d7f4ad2c4b00661a6de5ebeca2f2"},
+    {"path": "runs/fresh-public-replay-2026-11-23.json", "sha256": "9c371ec805b08ac5d72af23f65eacd2264bfcbf1477f4a5f2fa3dfd6a169f862"}
+  ]
+}

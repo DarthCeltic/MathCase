@@ -961,6 +961,7 @@
         "inputs": [
           "reproduction/collatz-affine-family-replay-v1/inputs/PREDICTIONS.json",
           "reproduction/collatz-affine-family-replay-v1/inputs/SPLIT.json",
+          "reproduction/collatz-affine-family-replay-v1/mathcase-package.json",
           "reproduction/collatz-affine-family-replay-v1/PAIRS.tsv",
           "reproduction/collatz-affine-family-replay-v1/runs/fresh-public-replay-2026-11-23-eof-clean.json",
           "reproduction/collatz-affine-family-replay-v1/runs/fresh-public-replay-2026-11-23-original-bytes-recheck.json",
