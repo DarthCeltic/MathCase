@@ -174,6 +174,46 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(live["availability"], "live")
         self.assertIn("mathcase_check_case", live["next_action"])
 
+    def test_accept_case_binds_the_sole_reviewed_suggestion(self):
+        started = pipeline.start_pipeline("Can the midpoint of this triangle be checked?")["data"]["pipeline"]
+        clarification = json.dumps({
+            "meaning": "Check the right-triangle midpoint relation for one supplied coordinate triangle.",
+            "domain": "integer-coordinate Euclidean geometry",
+            "assumptions": ["The triangle is right-angled."],
+        }, sort_keys=True)
+        clarified = pipeline.continue_pipeline(
+            started["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        suggestions = clarified["pipeline"]["formalization"]["case_suggestions"]
+        self.assertEqual([item["case_id"] for item in suggestions], ["right-triangle-midpoint"])
+        accepted = pipeline.continue_pipeline(
+            checkpoint=clarified["checkpoint"], action="accept_case",
+        )["data"]
+        self.assertEqual(accepted["pipeline"]["status"], "CASE_ACCEPTED_LIVE")
+        self.assertEqual(accepted["pipeline"]["selected_case"]["case_id"], "right-triangle-midpoint")
+        node = next(item for item in accepted["claim_tree"] if item["kind"] == "case-selection")
+        self.assertEqual(node["status"], "CASE_ACCEPTED")
+        self.assertEqual(accepted["checkpoint"]["actions"][-1], {"action": "accept_case"})
+
+    def test_accept_case_never_accepts_an_unlisted_or_ambiguous_case(self):
+        started = pipeline.start_pipeline("A graph claim with no catalog match")["data"]["pipeline"]
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(started["pipeline_id"], "accept_case")
+        self.assertEqual(refused.exception.code, "PIPELINE_CASE_SUGGESTIONS_REQUIRED")
+        clarification = json.dumps({
+            "meaning": "Check one supplied midpoint relation.",
+            "domain": "integer-coordinate geometry",
+            "assumptions": ["The triangle is right-angled."],
+        }, sort_keys=True)
+        clarified = pipeline.continue_pipeline(
+            started["pipeline_id"], "clarify_claim", note=clarification,
+        )
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(
+                checkpoint=clarified["data"]["checkpoint"], action="accept_case", note="matrix-exponent-2x2-v1"
+            )
+        self.assertEqual(refused.exception.code, "PIPELINE_CASE_NOT_SUGGESTED")
+
     def test_board_share_preserves_selected_case_identity(self):
         state = pipeline.start_pipeline("Can the archived polynomial theorem record be replayed?")["data"]["pipeline"]
         selected = pipeline.continue_pipeline(

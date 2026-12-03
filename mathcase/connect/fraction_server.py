@@ -80,8 +80,9 @@ PipelineId = Annotated[
 ]
 PipelineAction = Annotated[
     str, Field(description="Choose an action from data.next_actions in the last pipeline response, "
-                           "for example clarify_claim, select_case, request_explanation or reuse_checked_step. "
-                           "For select_case, put the committed registry case ID in note."),
+                           "for example clarify_claim, accept_case, select_case, request_explanation or reuse_checked_step. "
+                           "accept_case accepts the sole bounded suggestion with an empty note; for several suggestions, "
+                           "put one suggested registry case ID in note. select_case remains the explicit review path."),
 ]
 PipelineNote = Annotated[str, Field(description="Text to record for add_result or report_issue, up to 4,000 characters.")]
 PipelineRevision = Annotated[str, Field(description="Replacement claim text for revise_claim, up to 4,000 characters.")]

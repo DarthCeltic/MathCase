@@ -31,7 +31,8 @@ MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
-            "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case")
+            "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case",
+            "accept_case")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -121,7 +122,26 @@ def _select_case(case_id: str) -> dict[str, Any]:
         raise _refusal("PIPELINE_CASE_INVALID", "Supply one non-empty registry case ID.")
     package = registry.get(normalized)
     if package is None:
-        raise _refusal("PIPELINE_CASE_UNKNOWN", "That case ID is not in the committed MathCase registry.")
+        # The catalog also exposes a small allowlisted set of native
+        # connectors (fraction, midpoint, probability, calculus, orbital and
+        # bounded arithmetic/SMT). They are live routes even when they do not
+        # have a reproduction-package row; keep their provenance explicit.
+        from mathcase.connect import catalog
+
+        if normalized not in catalog.TITLES:
+            raise _refusal("PIPELINE_CASE_UNKNOWN", "That case ID is not in the committed MathCase registry or native catalog.")
+        pointer = registry.package_for_connector(normalized)
+        path = pointer["path"] if pointer else "mathcase.connect.catalog"
+        return {
+            "case_id": normalized,
+            "title": catalog.TITLES[normalized],
+            "availability": "live",
+            "status": "runnable",
+            "capability": "bounded native connector",
+            "evidence_class": "native-checked",
+            "path": path,
+            "next_action": "Run the matching native mathcase_check_* tool with its declared inputs, then preserve the receipt.",
+        }
     live = normalized in registered_replay.FLAGSHIPS and package["status"] == "runnable"
     availability = "live" if live else (
         "package-replay"
@@ -141,6 +161,32 @@ def _select_case(case_id: str) -> dict[str, Any]:
             if live else "Open the package README and use its pinned replay command; this selection does not run it."
         ),
     }
+
+
+def _accept_suggested_case(state: dict[str, Any], case_id: str) -> dict[str, Any]:
+    """Accept a reviewed catalog suggestion, only when it is unambiguous.
+
+    This is intentionally narrower than ``select_case``: a caller may accept
+    the sole suggestion without copying an ID, or name one of the suggestions
+    explicitly. Arbitrary registry IDs and ambiguous suggestions remain on the
+    explicit review path.
+    """
+    suggestions = state["formalization"].get("case_suggestions", [])
+    suggested_ids = [
+        item.get("case_id") for item in suggestions
+        if isinstance(item, dict) and isinstance(item.get("case_id"), str)
+    ]
+    if not suggested_ids:
+        raise _refusal("PIPELINE_CASE_SUGGESTIONS_REQUIRED", "Clarify the claim first so MathCase can propose a bounded case.")
+    normalized = case_id.strip()
+    if normalized:
+        if normalized not in suggested_ids:
+            raise _refusal("PIPELINE_CASE_NOT_SUGGESTED", "Accept only a case that appears in this claim's bounded suggestions.")
+    elif len(suggested_ids) == 1:
+        normalized = suggested_ids[0]
+    else:
+        raise _refusal("PIPELINE_CASE_AMBIGUOUS", "Several bounded cases match. Review them and use select_case with one case ID.")
+    return _select_case(normalized)
 
 
 def _suggest_cases(claim: str, clarification: dict[str, Any]) -> list[dict[str, Any]]:
@@ -446,7 +492,11 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             "id": f"case-selection-{state['iteration']}",
             "kind": "case-selection",
             "statement": f"Route this question through {selected['title']}.",
-            "status": "CASE_SELECTED",
+            "status": (
+                "CASE_ACCEPTED"
+                if state.get("status", "").startswith("CASE_ACCEPTED")
+                else "CASE_SELECTED"
+            ),
             "evidence": {
                 "case_id": selected["case_id"],
                 "availability": selected["availability"],
@@ -669,6 +719,12 @@ def _apply_action(
         state["selected_case"] = selected
         state["status"] = "CASE_SELECTED_LIVE" if selected["availability"] == "live" else "CASE_SELECTED_REVIEW"
         event["case"] = selected
+    elif action == "accept_case":
+        selected = _accept_suggested_case(state, note)
+        state["selected_case"] = selected
+        state["status"] = "CASE_ACCEPTED_LIVE" if selected["availability"] == "live" else "CASE_ACCEPTED_REVIEW"
+        event["case"] = selected
+        event["selection_mode"] = "sole_suggestion" if not note else "named_suggestion"
     elif action == "reuse_checked_step":
         if not note:
             raise _refusal("PIPELINE_REUSE_REQUIRED", "Supply a JSON note with source_case, step_id and source_receipt_sha256.")

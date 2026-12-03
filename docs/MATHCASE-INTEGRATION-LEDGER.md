@@ -118,8 +118,10 @@ structured clarification. These suggestions are keyword/catalog matches only:
 they are limited to five, carry the same `live`/`package-replay` labels, and
 are recorded in the claim tree with a digest. They never select or execute a
 checker. A question can then bind to a registry ID with the `select_case`
-continuation action. The selected title, availability, path and next action are
-recorded in the portable receipt and claim tree. A `live`
+continuation action, or use `accept_case` when one reviewed suggestion is
+unambiguous (a named suggestion must still be in the proposed list). The
+selected title, availability, path and next action are recorded in the
+portable receipt and claim tree. A `live`
 selection points to the bounded checker action; a `package-replay` or
 `explain-only` selection remains an explicit review/replay route and is never
 pretended to have run. The static visitor now loads the generated
@@ -170,7 +172,7 @@ is refused. This is a portable file handoff, not yet a hosted account-backed
 case store.
 
 The dependency-free CLI now exposes the same continuation actions as MCP,
-including `select_case` and `reuse_checked_step`. A clean-checkpoint test covers
+including `select_case`, `accept_case` and `reuse_checked_step`. A clean-checkpoint test covers
 both actions across process boundaries: a registry selection retains its
 live/package-replay status, and a second case carries the first case's receipt
 digest into its claim tree. This closes the CLI/MCP action-parity seam without

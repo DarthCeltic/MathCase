@@ -37,6 +37,9 @@ conclusion. That is a safety feature, not a failed guess.
 - `request_explanation` asks for the teaching boundary again;
 - `clarify_claim` records a structured meaning, domain, assumptions and
   optional exact target without treating it as a proof;
+- `accept_case` accepts the sole bounded catalog suggestion after clarification,
+  or accepts one named suggestion when the list is longer; it never searches
+  outside those suggestions or executes a checker;
 - `select_case` records a registry-backed live or package-replay choice;
 - `reuse_checked_step` carries a prior receipt digest into the claim tree;
 - `revise_claim` starts the next iteration from new wording.
@@ -58,8 +61,11 @@ and replay them. Keep private work on your device.
 The dependency-free CLI exposes the same continuation actions. In particular,
 `clarify_claim` makes the front-half decision explicit before a checker is
 selected. Its response may include up to five bounded catalog suggestions;
-these are keyword matches for review, not a silent case selection or execution.
-The `select_case` action remains explicit, never makes an archive look live,
+these are keyword matches for review, not a checker execution. When there is
+exactly one suggestion, `accept_case` can bind that reviewed suggestion without
+copying an ID. With several suggestions, it accepts only a named item from
+that list; otherwise the `select_case` action remains explicit. Neither action
+ever makes an archive look live,
 and `reuse_checked_step` keeps
 the source receipt digest attached to the portable claim tree. Pass the saved
 envelope with `--checkpoint-file` so these actions also work after a restart:
@@ -70,6 +76,8 @@ python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file case.json 
   --output clarified.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
   select_case --note matrix-exponent-2x2-v1 --output selected.json
+python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
+  accept_case --output accepted.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file selected.json \
   reuse_checked_step --note '{"source_case":"...","step_id":"arithmetic-result","source_receipt_sha256":"..."}' \
   --output reused.json
