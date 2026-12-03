@@ -1,0 +1,80 @@
+{
+  "schema": "mathcase-case-bridge-v1",
+  "entries": [
+    {
+      "package_id": "ising-d28-sign-audit-v1",
+      "title": "Algebraic Ising D28 sign audit",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-d28-sign-audit-v1/check_sign.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker reads the pinned package formulas and receipt."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-d28-sign-audit-v1",
+        "native_receipt": "reproduction/ising-d28-sign-audit-v1/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-d28-sign-audit-v1/check_sign.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190",
+        "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; package README governs provenance"
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+",
+        "dependencies": []
+      },
+      "claim_boundary": "Algebra-only consequence of the released CAP30 formulas; no board enumeration, all-width theorem, or thermodynamic claim."
+    },
+    {
+      "package_id": "ising-d28-transition-v1",
+      "title": "Finite Ising D28 sign-transition replay",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-d28-transition-v1/verify_receipt.py",
+        "reproduction/ising-d28-transition-v1/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker replays the pinned finite receipt."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-d28-transition-v1",
+        "native_receipt": "reproduction/ising-d28-transition-v1/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190",
+        "readme": "reproduction/ising-d28-transition-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; package README governs provenance"
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+",
+        "dependencies": []
+      },
+      "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim."
+    }
+  ]
+}

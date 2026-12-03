@@ -231,15 +231,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned finite cubic archive and four-vertex slice; no unrestricted graph theorem.",
     },
-    "ising-d28-transition-v1": {
-        "title": "Finite Ising D28 sign-transition replay",
-        "category": "research-physics",
-        "command": [
-            "reproduction/ising-d28-transition-v1/verify_receipt.py",
-            "reproduction/ising-d28-transition-v1/receipt.json",
-        ],
-        "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim.",
-    },
     "anthropic-nc-eval-one-line-v1": {
         "title": "External Lean theorem record",
         "category": "formal-research",
@@ -413,6 +404,42 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "claim_boundary": "Finite saved-data verification of 860 selected M31 progression families; not a claim about every starting number or Collatz convergence.",
     },
 }
+
+
+BRIDGE_RECORD_PATH = ROOT / "reproduction" / "CASE_BRIDGE.json"
+
+
+def _load_bridge_records() -> dict[str, dict[str, Any]]:
+    """Load explicit bridge records without hard-coding their adapter entries."""
+    try:
+        payload = json.loads(BRIDGE_RECORD_PATH.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Cannot load bridge records: {BRIDGE_RECORD_PATH}") from exc
+    if not isinstance(payload, dict) or payload.get("schema") != "mathcase-case-bridge-v1":
+        raise RuntimeError("Bridge record schema is invalid.")
+    entries = payload.get("entries")
+    if not isinstance(entries, list):
+        raise RuntimeError("Bridge record entries must be a list.")
+    loaded: dict[str, dict[str, Any]] = {}
+    required = {"package_id", "title", "category", "command", "input_schema", "receipt_format", "evidence_class", "source", "toolchain", "claim_boundary"}
+    for record in entries:
+        if not isinstance(record, dict) or not required.issubset(record):
+            raise RuntimeError("Each bridge record must declare its checker, inputs, receipt, evidence, source and toolchain.")
+        package_id = record.get("package_id")
+        if not isinstance(package_id, str) or not package_id or package_id in FLAGSHIPS or package_id in loaded:
+            raise RuntimeError(f"Invalid or duplicate bridge package id: {package_id!r}")
+        if not isinstance(record.get("command"), list) or not all(isinstance(item, str) for item in record["command"]):
+            raise RuntimeError(f"Bridge command is invalid for {package_id}.")
+        if not isinstance(record.get("evidence_class"), list) or not all(isinstance(item, str) for item in record["evidence_class"]):
+            raise RuntimeError(f"Bridge evidence class is invalid for {package_id}.")
+        if registry.get(package_id) is None:
+            raise RuntimeError(f"Bridge package is absent from the generated registry: {package_id}.")
+        loaded[package_id] = {key: value for key, value in record.items() if key != "package_id"}
+    return loaded
+
+
+BRIDGE_RECORDS = _load_bridge_records()
+FLAGSHIPS.update(BRIDGE_RECORDS)
 
 
 def is_live(package_id: str) -> bool:

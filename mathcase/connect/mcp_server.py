@@ -25,7 +25,7 @@ from mathcase.connect import fraction_server as public
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.fraction_server import CATALOG_TOOLS, VERSION, WEBSITE, CatalogServer, server_icon
 from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
-from mathcase.connect import fractions, midpoint, pipeline
+from mathcase.connect import fractions, midpoint, pipeline, lean_revision
 from mathcase.connect import projection as P
 
 
@@ -38,7 +38,9 @@ INSTRUCTIONS = (
     "arithmetic locally and preserves caller files. The plain-text pipeline "
     "makes no provider calls, spends no paid credits, and leaves ambiguous "
     "claims in a human-review stage. Its continuation events are bounded and "
-    "portable. Save data.checkpoint to resume after a restart. The typed integer case uses live Z3."
+    "portable. Save data.checkpoint to resume after a restart. The typed integer case uses live Z3. "
+    "The local Lean revision case is allowlisted, pinned to Lean 4.33.1, and "
+    "does not fetch dependencies or spend provider credits."
 )
 
 application = MathCaseApplication()
@@ -79,6 +81,8 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
             return function(*args, **kwargs)
         except P.ConnectRefusal as refusal:
             return {"contract": P.CONTRACT, **refusal.as_dict()}
+        except lean_revision.LeanRevisionError as refusal:
+            return {"contract": P.CONTRACT, "code": "LEAN_REVISION_INVALID", "reason": str(refusal)}
 
     return wrapped
 
@@ -211,6 +215,27 @@ def mathcase_continue_pipeline(
 def mathcase_pipeline_status(pipeline_id: public.PipelineId = "", checkpoint: public.PipelineCheckpoint = None) -> dict[str, Any]:
     """Replay a portable checkpoint, or read the current in-memory pipeline_id."""
     return pipeline.pipeline_status(pipeline_id, checkpoint)
+
+
+@mcp.tool(annotations=READ_ONLY)
+@_guard
+def mathcase_get_lean_revision_case() -> dict[str, Any]:
+    """Return the fixed local Lean target, assumptions, helper lemma and replay boundary."""
+    return lean_revision.case_info()
+
+
+@mcp.tool(annotations=READ_ONLY)
+@_guard
+def mathcase_check_lean_revision(source: str, target: str = lean_revision.TARGET, attempt_label: str = "") -> dict[str, Any]:
+    """Compile one source revision against the frozen Lean-core target and return diagnostics."""
+    return lean_revision.check_lean_revision(source, target, attempt_label)
+
+
+@mcp.tool(annotations=READ_ONLY)
+@_guard
+def mathcase_replay_lean_revision(receipt: dict[str, Any]) -> dict[str, Any]:
+    """Reopen a saved Lean revision receipt and rerun the same source in this process."""
+    return lean_revision.replay_lean_revision(receipt)
 
 
 if __name__ == "__main__":

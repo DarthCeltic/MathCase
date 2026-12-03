@@ -1,4 +1,33 @@
 # MathCase integration ledger
+## Milestone 35 — local Lean proof revision through MCP
+
+The local MCP now exposes one deliberately allowlisted proof-revision case,
+`r0b-nat-add-assoc-v1`. It freezes the plain target “for all natural numbers
+`n`, `m`, and `k`, `(n + m) + k = n + (m + k)`”, runs the installed Lean
+4.33.1 core compiler with no network or provider calls, returns the actual
+diagnostic for a rejected source, and returns a receipt for an accepted source.
+The receipt carries source and target hashes, compiler output hashes, the
+reported helper lemma `Nat.add_succ`, and the exact claim boundary. The replay
+tool reruns a saved receipt in a fresh process and refuses a changed target or
+rehashed result. The private two-process packet archives both attempts and is
+replayed with `uv run --no-project --with-requirements requirements-mcp.txt
+python -I -B scripts/replay_lean_revision_mcp.py --output PATH`.
+
+This is a proof-and-revision demonstration for one fixed Lean-core theorem,
+not an English formalizer, arbitrary proof search service, or general theorem
+prover. The proof source and its kernel result remain separate from the
+original informal question.
+
+## Milestone 34 — machine-readable bridge records
+
+The two retained Ising D28 routes are now declared in
+`reproduction/CASE_BRIDGE.json`, rather than requiring an adapter-table edit
+for each compatible package. The record schema requires the checker command,
+input schema, native receipt format, evidence class, source/license pointer,
+toolchain and claim boundary, and rejects package IDs absent from the generated
+79-entry registry. Catalog, CLI, MCP and visitor discovery expose that same
+metadata; the two records remain finite package replays, not live checkers.
+
 ## Milestone 33 — Ising D28 package replay and cross-platform receipts
 
 The retained `ising-d28-transition-v1` package now travels through the shared
@@ -10,8 +39,8 @@ create a false mismatch. The private image replay passed health, MCP HTTP,
 authentic D28 replay, and the changed-receipt boundary; the container was
 removed after the check. No historical receipt bytes were rewritten.
 
-The current bridge therefore reports **24 live** and **7 package-replay**
-entries, with **31** explicit adapters. Public publication remains frozen.
+The current bridge therefore reports **24 live** and **8 package-replay**
+entries, with **32** explicit adapters. Public publication remains frozen.
 
 ## Milestone 32 — documented bridge records stay non-live (historical)
 
@@ -58,7 +87,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one. | Route more retained packages through the registry without pretending that category labels or keyword suggestions are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-one package adapters now share one replay envelope, with twenty-four runnable/live routes and seven documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition is available as a cross-platform package replay. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-two package adapters now share one replay envelope, with twenty-four runnable/live routes and eight documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition and its algebra-only sign audit are available as cross-platform package replays. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE` and bearer-authenticated tenant namespaces; the public preview remains portable/stateless. | A hosted account service and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
@@ -73,17 +102,19 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `2813f9fe` (its history includes the
-share-field regression guard, registry receipt metadata, the prime/√2
-package-replay adapter, Go reader parity, the opt-in durable pipeline store,
-archive evidence cards, tenant authentication, and the final root-README
-package documentation fix, and the saved-native prime/√2 bridge),
+The current local integration spine is the `codex/integration-spine` branch
+(the exact commit is recorded when this local freeze review is sealed; its
+history includes the share-field regression guard, registry receipt metadata,
+the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
+pipeline store, archive evidence cards, tenant authentication, the final
+root-README package documentation fix, the saved-native prime/√2 bridge, and
+the machine-readable D28 bridge records),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
-evidence-boundary commits in its history. Its shared replay bridge exposes **31** existing
+evidence-boundary commits in its history. Its shared replay bridge exposes **32** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
-and seven documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **152 tests, 26 skipped, OK** in each
+and eight documented package-replay routes. The current clean checks are the
+Python normal and optimized suites at **158 tests, 26 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
@@ -93,7 +124,7 @@ local integration results; the publication freeze, hosted account deployment,
 and real mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There are **0** runnable
-packages outside the live/shared bridge, **37** documented `package-replay`
+packages outside the live/shared bridge, **36** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
@@ -171,8 +202,8 @@ question and exposes a copyable MCP/CLI request; a static page never claims
 that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
-The shared replay bridge now allowlists thirty-one
-existing flagship packages: twenty-four runnable/live routes and seven documented
+The shared replay bridge now allowlists thirty-two
+existing flagship packages: twenty-four runnable/live routes and eight documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -182,14 +213,20 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has thirty-one explicit adapters: the original arithmetic,
+The two Ising D28 records are declared in the machine-readable
+`reproduction/CASE_BRIDGE.json` contract. That record carries each checker
+command, input schema, native receipt format, evidence class, source/license
+pointer, toolchain and claim boundary; adding a compatible retained record
+does not require editing the Python adapter table.
+
+The current bridge has thirty-two explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
 the general coordinate-midpoint package; finite Ising width-six through
 width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
 audits; the twelve-of-twenty, M31-selection, at-most-twelve,
 at-most-seventeen, at-most-thirteen-of-twenty-one, at-most-thirteen-of-twenty-two,
-six-of-ten and parity-envelope Collatz replays, plus saved-native prime/√2 and
-finite Ising D28 receipt adapters that revalidate their pinned source and
+six-of-ten and parity-envelope Collatz replays, plus saved-native prime/√2,
+finite Ising D28, and algebra-only D28 sign-audit receipt adapters that revalidate their pinned source and
 dependency metadata without compiling Mathlib or widening their claims. The width-five/ten, width-six
 through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a

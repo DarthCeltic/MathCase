@@ -17,7 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from mathcase.connect.registered_replay import is_live
+from mathcase.connect import registered_replay
 
 
 REGISTRY = ROOT / "reproduction" / "CASE_REGISTRY.json"
@@ -115,32 +115,42 @@ def build() -> bytes:
     entries = []
     for row in registry["entries"]:
         pointers = row["pointers"]
-        entries.append(
-            {
-                "id": row["id"],
-                "title": row["title"],
-                "status": row["status"],
-                "capability": row["capability"],
-                # Registry runnable means a package-local/top-level runner
-                # exists.  A visitor may call it live only when the shared
-                # adapter also names it; this keeps the board honest.
-                "live_checker": is_live(row["id"]) and row["status"] == "runnable",
-                "purpose": row["purpose"],
-                "path": row["path"],
-                "source_url": (
-                    "https://github.com/DarthCeltic/MathCase/tree/"
-                    + registry["source_revision"] + "/" + row["path"]
-                ),
-                "readme": pointers.get("readme"),
-                "replay_command": pointers.get("replay_command"),
-                "evidence_files": pointers.get("evidence", []),
-                # Keep the receipt contract next to the status and replay
-                # pointer.  The visitor must be able to tell a package-native
-                # archive from a live route before opening it.
-                "receipt_format": pointers.get("receipt_format"),
-                "evidence_class": row["evidence_class"],
+        bridge = registered_replay.describe(row["id"]) if row["id"] in registered_replay.BRIDGE_RECORDS else None
+        entry = {
+            "id": row["id"],
+            "title": row["title"],
+            "status": row["status"],
+            "capability": row["capability"],
+            # Registry runnable means a package-local/top-level runner
+            # exists.  A visitor may call it live only when the shared
+            # adapter also names it; this keeps the board honest.
+            "live_checker": registered_replay.is_live(row["id"]) and row["status"] == "runnable",
+            "purpose": row["purpose"],
+            "path": row["path"],
+            "source_url": (
+                "https://github.com/DarthCeltic/MathCase/tree/"
+                + registry["source_revision"] + "/" + row["path"]
+            ),
+            "readme": pointers.get("readme"),
+            "replay_command": pointers.get("replay_command"),
+            "evidence_files": pointers.get("evidence", []),
+            # Keep the receipt contract next to the status and replay
+            # pointer.  The visitor must be able to tell a package-native
+            # archive from a live route before opening it.
+            "receipt_format": pointers.get("receipt_format"),
+            "evidence_class": row["evidence_class"],
+        }
+        if bridge is not None:
+            entry["bridge"] = {
+                "command": bridge["command"],
+                "input_schema": bridge.get("input_schema"),
+                "receipt_format": bridge.get("receipt_format"),
+                "evidence_class": bridge.get("evidence_class"),
+                "source": bridge.get("source"),
+                "toolchain": bridge.get("toolchain"),
+                "claim_boundary": bridge.get("claim_boundary"),
             }
-        )
+        entries.append(entry)
     # The catalog has a small number of live, provider-free connectors that
     # predate the reproduction registry.  Keep them discoverable in the same
     # index, but mark their provenance distinctly so they cannot be mistaken

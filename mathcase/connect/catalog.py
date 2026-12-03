@@ -229,8 +229,20 @@ def _package_evidence(case_id: str) -> dict:
         raise _unsupported()
     row = _registry_case(package)
     live = row["live_checker"]
+    bridge = registered_replay.describe(case_id) if case_id in registered_replay.BRIDGE_RECORDS else None
+    bridge_contract = None
+    if bridge is not None:
+        bridge_contract = {
+            "command": bridge["command"],
+            "input_schema": bridge.get("input_schema"),
+            "receipt_format": bridge.get("receipt_format"),
+            "evidence_class": bridge.get("evidence_class"),
+            "source": bridge.get("source"),
+            "toolchain": bridge.get("toolchain"),
+            "claim_boundary": bridge.get("claim_boundary"),
+        }
     readme = package["pointers"].get("readme", "")
-    replay_command = package["pointers"].get("replay_command", "")
+    replay_command = bridge["command"] if bridge is not None else package["pointers"].get("replay_command", "")
     if live:
         changed_input = {
             "available": True,
@@ -266,6 +278,7 @@ def _package_evidence(case_id: str) -> dict:
             "evidence_class": package["evidence_class"],
             "path": package["path"],
             "pointers": package["pointers"],
+            "bridge": bridge_contract,
             "availability": row["availability"],
             "live_checker": row["live_checker"],
             "presentation": {
@@ -281,19 +294,20 @@ def _package_evidence(case_id: str) -> dict:
                     "status": package["status"],
                     "capability": package["capability"],
                     "evidence_class": package["evidence_class"],
-                    "replay_command": package["pointers"].get("replay_command", ""),
-                    "receipt_format": package["pointers"].get("receipt_format", {
+                    "replay_command": replay_command,
+                    "receipt_format": (bridge_contract or {}).get("receipt_format", package["pointers"].get("receipt_format", {
                         "kind": "package-native-undisclosed",
                         "extensions": [],
                         "verification": "Use the package README and its pinned checker.",
-                    }),
+                    })),
                 },
                 "replay": {
                     "availability": row["availability"],
                     "readme_path": readme,
                     "command": replay_command,
                     "receipt_paths": list(package["pointers"].get("receipts", [])),
-                    "receipt_format": package["pointers"].get("receipt_format"),
+                    "receipt_format": (bridge_contract or {}).get("receipt_format", package["pointers"].get("receipt_format")),
+                    "bridge": bridge_contract,
                 },
                 "changed_input": changed_input,
             },

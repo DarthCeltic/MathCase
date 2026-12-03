@@ -1,6 +1,9 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+import json
+from tempfile import TemporaryDirectory
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
@@ -12,12 +15,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 31)
+        self.assertEqual(len(rows), 32)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 31)
+        self.assertEqual(len(registered_replay.summary()), 32)
 
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
@@ -27,6 +30,46 @@ class RegisteredReplayTests(unittest.TestCase):
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["availability"], "package-replay")
         self.assertFalse(evidence["live_checker"])
+
+    def test_d28_algebraic_audit_is_not_live(self):
+        package_id = "ising-d28-sign-audit-v1"
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
+
+    def test_declared_bridge_record_carries_contract_metadata(self):
+        row = registered_replay.describe("ising-d28-sign-audit-v1")
+        self.assertTrue(registered_replay.BRIDGE_RECORD_PATH.is_file())
+        self.assertEqual(row["input_schema"]["type"], "object")
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-d28-sign-audit-v1")
+        self.assertEqual(row["source"]["revision"], "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190")
+        self.assertEqual(row["toolchain"]["dependencies"], [])
+
+    def test_second_compatible_case_can_be_added_by_record_only(self):
+        payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
+        added = {
+            "package_id": "ramsey-r55-lean-v1",
+            "title": "Temporary record-only Ramsey replay",
+            "category": "formal-research",
+            "command": ["reproduction/ramsey-r55-lean-v1/check_exoo42_graph6.py"],
+            "input_schema": {"type": "object"},
+            "receipt_format": {"schema": "temporary"},
+            "evidence_class": ["source-replay"],
+            "source": {"repository": "DarthCeltic/MathCase", "revision": "de78ade"},
+            "toolchain": {"runtime": "Python 3.11+", "dependencies": []},
+            "claim_boundary": "Temporary record-only test.",
+        }
+        payload["entries"] = [added]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "CASE_BRIDGE.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with patch.object(registered_replay, "BRIDGE_RECORD_PATH", path), patch.object(registered_replay, "FLAGSHIPS", {}):
+                loaded = registered_replay._load_bridge_records()
+        self.assertIn("ramsey-r55-lean-v1", loaded)
+        self.assertEqual(loaded["ramsey-r55-lean-v1"]["claim_boundary"], added["claim_boundary"])
 
     def test_prime_saved_native_receipt_stays_package_replay(self):
         package_id = "prime-sqrt2-source-replay-v1"

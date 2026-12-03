@@ -2412,6 +2412,7 @@
       "pointers": {
         "documentation": [
           "reproduction/CASE_CATALOG.md",
+          "docs/MATHCASE-WIKI.md",
           "docs/MATHCASE_RESEARCH_ROADMAP.md"
         ],
         "entrypoints": [

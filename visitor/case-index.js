@@ -918,6 +918,40 @@ window.MathCaseRegistryIndex = {
       "title": "A smaller finite Ising log-concavity check"
     },
     {
+      "bridge": {
+        "claim_boundary": "Algebra-only consequence of the released CAP30 formulas; no board enumeration, all-width theorem, or thermodynamic claim.",
+        "command": [
+          "reproduction/ising-d28-sign-audit-v1/check_sign.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker reads the pinned package formulas and receipt.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/ising-d28-sign-audit-v1/receipt.json",
+          "schema": "mathcase-ising-d28-sign-audit-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-d28-sign-audit-v1/check_sign.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; package README governs provenance",
+          "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.11+"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "exact-finite-computation",
@@ -944,6 +978,41 @@ window.MathCaseRegistryIndex = {
       "title": "CAP30 D28 algebra-only sign audit"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim.",
+        "command": [
+          "reproduction/ising-d28-transition-v1/verify_receipt.py",
+          "reproduction/ising-d28-transition-v1/receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "proof-candidate",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker replays the pinned finite receipt.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/ising-d28-transition-v1/receipt.json",
+          "schema": "mathcase-ising-d28-transition-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; package README governs provenance",
+          "readme": "reproduction/ising-d28-transition-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.11+"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -2335,7 +2404,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "90e362b3a03736d613f56532b7219251d2cfa391a66f22026062e019464c3fb2",
+  "registry_sha256": "b0e05dba15589cf5f1d74d96d6f67656898f9f7aa0c0c1d8ac1f4829d514f136",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
