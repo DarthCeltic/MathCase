@@ -439,7 +439,8 @@ def _digest(value: bytes) -> str:
 
 
 def _normalize(raw: bytes, output_dir: Path) -> bytes:
-    text = raw.decode("utf-8", errors="replace").replace(str(output_dir), "<run-output>")
+    text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace(str(output_dir), "<run-output>")
     text = text.replace(str(ROOT), "<checkout>")
     text = _PATH_RE.sub("<path>", text)
     return text.encode("utf-8")

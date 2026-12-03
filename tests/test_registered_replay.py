@@ -104,6 +104,11 @@ class RegisteredReplayTests(unittest.TestCase):
         )
         self.assertNotEqual(normalized, changed_normalized)
 
+    def test_text_output_normalization_is_cross_platform(self):
+        raw = b"PASS\r\nC:\\work\\run\\receipt.json\r\n"
+        normalized = registered_replay._normalize(raw, Path("C:/work/run"))
+        self.assertEqual(normalized, b"PASS\n<run-output>\\receipt.json\n")
+
     def test_declared_nested_dict_wildcard_normalization_is_explicit(self):
         raw = json.dumps({
             "timing_seconds": {"direct": 1.0, "transfer": 0.5},
