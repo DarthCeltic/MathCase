@@ -231,3 +231,47 @@ static page did not recompute it; a reader can replay the same bytes through
 must match the imported case ID when both are declared. This closes the
 MCP/CLI/board handoff without rewriting native receipt bytes or pretending an
 archive is a live checker.
+
+## Milestone 18 — resumable claim continuation
+
+The shared pipeline now exposes the same bounded continuation actions through
+MCP, the dependency-free CLI, and portable checkpoint files: structured
+clarification, bounded catalog suggestions, reviewed case selection, and reuse
+of a checked step in a second claim. A selection records its availability
+(`live` or `package-replay`) and source pointer; it never executes a checker
+implicitly. A reused step carries the first receipt digest into the second
+claim tree so the dependency is visible and replayable. The portable share
+fragment carries only the original wording, review state, and selected case
+identity; receipts, inputs, notes, and private paths stay out of the URL.
+
+The local integration spine has **79 registry packages** (25 runnable,
+54 documented/package-replay), **29 shared adapters** (24 live, 5 replay),
+and eight connector-only exact cases. The authoritative registry reports zero
+true orphans; the earlier larger orphan count was stale documentation.
+
+## Milestone 19 — clarification routing is explicit and fail-closed
+
+The visitor board now explains the two outcomes after clarification. If the
+bounded keyword catalog has matches, it says that they are review routes and
+that choosing one does not run a checker. If it has no match, it says that the
+target remains open and asks the user to choose a checker or proof source
+explicitly. In either case the original question and clarification remain
+visible. This is intentionally conservative keyword routing, not semantic
+English formalization or automatic checker selection.
+
+The current local-only check is:
+
+```sh
+uv run --no-project --with-requirements requirements-mcp.txt python -B -m unittest discover -s tests
+uv run --no-project --with-requirements requirements-mcp.txt python -B -O -m unittest discover -s tests
+python -B scripts/build_case_registry.py --check
+python -B scripts/build_visitor_case_index.py --check
+node scripts/test_pipeline_visitor.cjs
+node --check visitor/workbench.js
+```
+
+Both test modes report **163 tests, OK**; the registry reports 79 packages and
+the visitor index 87 cases. The local browser check covered one matched and one
+genuinely unmatched clarification. Hosted durable storage, a true second-device
+walkthrough, richer semantic routing, and public release remain open. No
+historical receipt bytes or public references are changed by this milestone.
