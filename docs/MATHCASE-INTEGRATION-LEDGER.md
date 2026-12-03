@@ -55,7 +55,7 @@ commits in its history). Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and five documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **165 tests, 24 skipped, OK** in each
+Python normal and optimized suites at **166 tests, 24 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; and Go tests plus `go vet` **OK**. A changed receipt
 or output hash is rejected, and a natural-language registry query returns the

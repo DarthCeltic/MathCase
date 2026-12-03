@@ -37,12 +37,21 @@ type DuplicateAudit struct {
 }
 
 type Pointers struct {
-	Readme        *string  `json:"readme"`
-	Entrypoints   []string `json:"entrypoints"`
-	Inputs        []string `json:"inputs"`
-	Receipts      []string `json:"receipts"`
-	Documentation []string `json:"documentation"`
-	ReplayCommand string   `json:"replay_command"`
+	Readme        *string       `json:"readme"`
+	Entrypoints   []string      `json:"entrypoints"`
+	Inputs        []string      `json:"inputs"`
+	Receipts      []string      `json:"receipts"`
+	Documentation []string      `json:"documentation"`
+	ReplayCommand string        `json:"replay_command"`
+	ReceiptFormat ReceiptFormat `json:"receipt_format"`
+}
+
+// ReceiptFormat describes the package-native receipt boundary. The Go reader
+// carries this metadata but never infers or executes a package schema.
+type ReceiptFormat struct {
+	Kind         string   `json:"kind"`
+	Extensions   []string `json:"extensions"`
+	Verification string   `json:"verification"`
 }
 
 type Entry struct {
