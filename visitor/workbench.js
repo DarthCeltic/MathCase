@@ -398,6 +398,7 @@ function renderPipeline(state) {
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
   const suggestionsPanel = elements["pipeline-suggestions"];
   const suggestionList = elements["pipeline-suggestion-list"];
+  const suggestionStatus = elements["pipeline-suggestion-status"];
   const suggestions = state.caseSuggestions || state.case_suggestions || [];
   if (suggestionsPanel && suggestionList) {
     suggestionsPanel.hidden = !suggestions.length;
@@ -420,6 +421,16 @@ function renderPipeline(state) {
       article.append(copy, button);
       return article;
     }));
+  }
+  if (suggestionStatus) {
+    const clarified = state.clarificationStatus === "RECORDED"
+      || state.clarification_status === "RECORDED";
+    suggestionStatus.hidden = !clarified;
+    suggestionStatus.textContent = clarified && !suggestions.length
+      ? "No bounded catalog route matched this clarification. MathCase kept your target open; choose a checker or proof source explicitly."
+      : clarified
+        ? "Review the bounded catalog routes above; selecting one does not execute its checker."
+        : "";
   }
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
