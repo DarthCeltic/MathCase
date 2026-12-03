@@ -33,7 +33,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-five package adapters now share one replay envelope, with twenty runnable/live routes and five documented package-replay routes. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-nine package adapters now share one replay envelope, with twenty-four runnable/live routes and five documented package-replay routes. | The pinned Mathlib-dependent prime/√2 replay still needs an already-present Mathlib checkout/cache before it can be a live route; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
 
@@ -127,8 +127,8 @@ question and exposes a copyable MCP/CLI request; a static page never claims
 that it executed a backend. Verify the derivative with
 `python -B scripts/build_visitor_case_index.py --check`.
 
-The shared replay bridge now allowlists twenty-six
-existing flagship packages: twenty-one runnable/live routes and five documented
+The shared replay bridge now allowlists twenty-nine
+existing flagship packages: twenty-four runnable/live routes and five documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -138,12 +138,13 @@ the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
 
-The current bridge has twenty-six explicit adapters: the original arithmetic,
+The current bridge has twenty-nine explicit adapters: the original arithmetic,
 geometry, Ramsey, Ising, Collatz, kissing, Hadamard, graph and Lean records;
 the general coordinate-midpoint package; finite Ising width-six through
 width-nine checks; the Paley R(6,6) certificate; the VP/VNP and Riemann source
 audits; the twelve-of-twenty, M31-selection, at-most-twelve,
-at-most-seventeen and at-most-thirteen Collatz replays. The width-five/ten, width-six
+at-most-seventeen, at-most-thirteen-of-twenty-one, at-most-thirteen-of-twenty-two,
+six-of-ten and parity-envelope Collatz replays. The width-five/ten, width-six
 through width-nine, and bounded Collatz adapters declare only their native runtime-only JSON fields
 (timings, output paths, and self-excluded runtime digests) and hash a
 canonical projection. Counts, formulas, controls, source pins, and claim
@@ -170,7 +171,7 @@ The generic catalog has the same terminal entry point as the MCP tools:
 and `python -B scripts/mathcase_case_cli.py replay receipt.json`. It emits
 the same `mathcase-connect-v1` envelope, makes no provider calls, and returns
 nonzero with a structured refusal for invalid JSON or a changed receipt.
-For one of the twenty-five bridged packages, use the explicit bounded action
+For one of the twenty-nine bridged packages, use the explicit bounded action
 `python -B scripts/mathcase_case_cli.py check matrix-exponent-2x2-v1 --inputs '{"action":"run"}'`;
 then replay the returned `data.receipt` with the same command. Package-local
 entries outside the bridge remain explain/replay-only and refuse as

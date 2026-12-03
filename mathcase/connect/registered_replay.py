@@ -133,6 +133,63 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence.",
     },
+    "collatz-at-most-thirteen-of-twenty-two-v2": {
+        "title": "Lean and exhaustive census for at most thirteen odd inputs at 22 steps",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
+            "--lean",
+            "{lean}",
+            "--output-dir",
+            "{output}/run",
+        ],
+        "requires_pinned_lean": True,
+        "output_ignore": [
+            "run/manifest.json",
+            "run/build/AtMostThirteen22.olean",
+            "run/build/CountWords.olean",
+            "run/build/WordBound.olean",
+            "run/build/WordResidue.olean",
+        ],
+        "output_normalization": {
+            "run/receipt.json": [
+                "started_utc",
+                "finished_utc",
+                "module_results.*.elapsed_seconds",
+                "module_results.*.command",
+                "module_results.*.olean_sha256",
+                "module_results.*.stdout_sha256",
+            ],
+        },
+        "stdout_normalization": ["receipt"],
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^22 residue census for a parity-conditioned first drop at the stated threshold; not Collatz convergence.",
+    },
+    "collatz-six-of-ten-lean-v1": {
+        "title": "Lean replay for the six-of-ten first descent",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-six-of-ten-lean-v1/replay.py",
+            "--lean",
+            "{lean}",
+            "--output-dir",
+            "{output}/run",
+        ],
+        "requires_pinned_lean": True,
+        "output_normalization": {
+            "run/replay-receipt.json": [
+                "modules.*.elapsed_seconds",
+            ],
+        },
+        "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence.",
+    },
+    "collatz-parity-envelopes-2026-11-v1": {
+        "title": "Pinned parity-envelope release verifier",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py",
+        ],
+        "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
+    },
     "kissing-5d-d5-local-max-v1": {
         "title": "Fixed 5D 40-vector nonextendibility check",
         "category": "geometry-research",
@@ -381,7 +438,14 @@ def _remove_json_path(value: Any, parts: list[str]) -> None:
             _remove_json_path(item, tail)
 
 
-def _stable_output_bytes(package_id: str, name: str, raw: bytes) -> tuple[bytes, dict[str, Any] | None]:
+def _stable_output_bytes(
+    package_id: str,
+    name: str,
+    raw: bytes,
+    output_dir: Path | None = None,
+) -> tuple[bytes, dict[str, Any] | None]:
+    if output_dir is not None and name.endswith((".stdout.txt", ".stderr.txt")):
+        return _normalize(raw, output_dir), {"schema": "text-path-normalized-v1"}
     rules = describe(package_id).get("output_normalization", {}).get(name)
     if not rules:
         return raw, None
@@ -458,11 +522,19 @@ def summary() -> list[dict[str, Any]]:
     ]
 
 
-def _command(package_id: str, output_dir: Path) -> list[str]:
+def _command(package_id: str, output_dir: Path, lean: Path | None = None) -> list[str]:
     row = describe(package_id)
     command: list[str] = []
     for token in row["command"]:
-        command.append(token.replace("{output}", str(output_dir)))
+        replaced = token.replace("{output}", str(output_dir))
+        if "{lean}" in replaced:
+            if lean is None:
+                raise projection.ConnectRefusal(
+                    "REGISTERED_RUNTIME_MISSING",
+                    "This registered command requires the pinned Lean 4.33.1 binary.",
+                )
+            replaced = replaced.replace("{lean}", str(lean))
+        command.append(replaced)
     return [sys.executable, "-B", *command]
 
 
@@ -505,8 +577,8 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
         raise projection.ConnectRefusal("REGISTERED_CASE_NOT_RUNNABLE", "An orphaned package cannot be presented as a live checker.")
     with tempfile.TemporaryDirectory(prefix=f"mathcase-{package_id}-") as raw_dir:
         output_dir = Path(raw_dir)
-        command = _command(package_id, output_dir)
         environment = None
+        lean = None
         if row.get("requires_pinned_lean"):
             lean = _resolve_pinned_lean()
             if lean is None:
@@ -516,6 +588,7 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
                 )
             environment = os.environ.copy()
             environment["PATH"] = str(lean.parent) + os.pathsep + environment.get("PATH", "")
+        command = _command(package_id, output_dir, lean)
         started = time.perf_counter()
         try:
             completed = subprocess.run(
@@ -549,7 +622,7 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
                 name = path.relative_to(output_dir).as_posix()
                 if name in ignored_outputs:
                     continue
-                stable, normalization = _stable_output_bytes(package_id, name, path.read_bytes())
+                stable, normalization = _stable_output_bytes(package_id, name, path.read_bytes(), output_dir)
                 output = {"name": name, "sha256": _digest(stable)}
                 if normalization is not None:
                     output["normalization"] = normalization

@@ -149,7 +149,7 @@ window.MathCaseRegistryIndex = {
         "product/protocol"
       ],
       "id": "collatz-at-most-thirteen-of-twenty-two-v2",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "purpose": "For every natural number n \u2265 3, if at most 13 of its first 22 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 35. More precisely, let h be the number of odd inputs among the first 22 applications of text",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
@@ -435,7 +435,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-parity-envelopes-2026-11-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-parity-envelopes-2026-11-v1",
       "purpose": "Lean checked four different conditions under which the Collatz sequence falls below its start. Only 23/14 has a human-reviewed statement; the other three remain exploratory. None proves the Collatz conjecture. Install Lean 4.33.1 and make its lean executable available on your...",
       "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
@@ -453,7 +453,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-six-of-ten-lean-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-six-of-ten-lean-v1",
       "purpose": "This package proves a bounded first-drop theorem. Using the definitions in the existing [WordBound.lean](../collatz-parity-envelopes-2026-11-v1/WordBound.lean), for every natural n \u2265 3, if at most six of the first ten accelerated Collatz inputs are odd, then text ordinaryIter...",
       "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
