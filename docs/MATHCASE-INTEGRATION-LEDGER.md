@@ -109,8 +109,11 @@ The plain-language pipeline can also bind a question to a registry ID with the
 next action are recorded in the portable receipt and claim tree. A `live`
 selection points to the bounded checker action; a `package-replay` or
 `explain-only` selection remains an explicit review/replay route and is never
-pretended to have run. This closes the routing seam without turning the static
-visitor page into a hard-coded list of 79 packages.
+pretended to have run. The static visitor now loads the generated
+`visitor/case-index.js` derivative, which is bound to the registry bytes and
+offers the same status-aware search without copying checker logic or hiding
+package provenance. Verify the derivative with
+`python -B scripts/build_visitor_case_index.py --check`.
 
 The shared replay bridge now allowlists twenty-two
 existing flagship packages: seventeen runnable/live routes and five documented

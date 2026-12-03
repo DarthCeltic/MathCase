@@ -10,6 +10,7 @@
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="workbench.css">
   <script defer src="pipeline.js"></script>
+  <script defer src="case-index.js"></script>
   <script defer src="workbench.js"></script>
 </head>
 <body>
@@ -80,6 +81,14 @@
         <label for="pipeline-claim">What would you like to investigate?</label>
         <textarea id="pipeline-claim" rows="2" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
         <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
+        <details class="registry-picker" id="registry-picker">
+          <summary>Find a checked case in the MathCase registry</summary>
+          <p class="registry-help">Search the retained cases by name or subject. A selection preserves your question and records whether MathCase can run the checker here or only open the package replay.</p>
+          <label for="registry-search">Search cases</label>
+          <input id="registry-search" type="search" autocomplete="off" placeholder="Try: Paley graph, midpoint, Ising, Collatz">
+          <p id="registry-status" class="feedback" role="status" aria-live="polite">Type at least two letters to search the registry.</p>
+          <div id="registry-results" class="registry-results" aria-live="polite"></div>
+        </details>
         <div id="pipeline-result" class="pipeline-result" hidden>
           <h3 id="pipeline-result-title">Pipeline result</h3>
           <p id="pipeline-teaching"></p>
@@ -87,7 +96,7 @@
             <dt>Problem category</dt><dd id="pipeline-category"></dd>
             <dt>Stage</dt><dd id="pipeline-stage"></dd>
             <dt>Deterministic check</dt><dd id="pipeline-verdict"></dd>
-            <dt>Selected case</dt><dd id="pipeline-selected-case"></dd>
+            <dt>Selected case</dt><dd><span id="pipeline-selected-case"></span> <a id="pipeline-selected-case-link" class="registry-link" hidden target="_blank" rel="noreferrer">Open package</a></dd>
             <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
           </dl>
           <details>

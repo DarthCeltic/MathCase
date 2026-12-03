@@ -9,6 +9,9 @@ const guideLevelKey = "mathcase.visitor.v1.guide-level";
 const maxCaseBytes = 4 * 1024 * 1024;
 const cases = new Map();
 const unsaved = new Set();
+const registryIndex = window.MathCaseRegistryIndex &&
+  window.MathCaseRegistryIndex.schema === "mathcase-visitor-case-index-v1"
+  ? window.MathCaseRegistryIndex : null;
 const outcomes = {
   compiler_accepted: "Lean accepted the source",
   compiler_rejected: "Lean rejected the source",
@@ -121,6 +124,105 @@ function renderCases() {
   elements.cases.replaceChildren(fragment);
 }
 
+function registryMatches(query) {
+  if (!registryIndex || !Array.isArray(registryIndex.entries)) return [];
+  const tokens = String(query || "").toLocaleLowerCase().match(/[a-z0-9]+/gu) || [];
+  if (!tokens.length) return [];
+  return registryIndex.entries.filter((entry) => {
+    const haystack = [entry.id, entry.title, entry.purpose, entry.path,
+      entry.status, entry.capability, ...(entry.evidence_class || [])]
+      .join(" ").toLocaleLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  }).sort((left, right) => Number(right.live_checker) - Number(left.live_checker) ||
+    left.title.localeCompare(right.title));
+}
+
+function renderRegistryResults(query = "") {
+  const status = elements["registry-status"];
+  const results = elements["registry-results"];
+  if (!status || !results) return;
+  if (!registryIndex) {
+    status.textContent = "The local case index is unavailable; keep the question as a reviewable claim.";
+    results.replaceChildren();
+    return;
+  }
+  const text = String(query).trim();
+  if (text.length < 2) {
+    status.textContent = "Type at least two letters to search the registry.";
+    results.replaceChildren();
+    return;
+  }
+  const matches = registryMatches(text);
+  results.replaceChildren(...matches.slice(0, 8).map((entry) => {
+    const article = document.createElement("article");
+    article.className = "registry-result";
+    const copy = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const detail = document.createElement("small");
+    detail.textContent = `${entry.id} · ${entry.live_checker ? "live bounded checker" : "package replay / explanation"}`;
+    copy.append(title, detail);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = entry.live_checker ? "Use this case" : "Open replay path";
+    button.addEventListener("click", () => selectRegistryCase(entry));
+    article.append(copy, button);
+    return article;
+  }));
+  status.textContent = matches.length
+    ? `${matches.length} registry ${matches.length === 1 ? "case" : "cases"} found. Choose one without losing your original question.`
+    : "No registry case matched. The original question remains available for review.";
+}
+
+function selectRegistryCase(entry) {
+  const item = active();
+  if (!item || !entry) return;
+  const current = item.pipeline && typeof item.pipeline === "object"
+    ? JSON.parse(JSON.stringify(item.pipeline)) : {
+      schema: "mathcase-plain-pipeline-v1",
+      pipelineId: `board-selection-${item.id}`,
+      claim: item.statement || "",
+      status: "NEEDS_FORMALIZATION_REVIEW",
+      deterministicVerdict: "NOT_RUN",
+      formalTarget: "",
+      leanSource: "",
+      events: []
+    };
+  current.claim = item.statement || current.claim || "";
+  current.selectedCase = {
+    caseId: entry.id,
+    title: entry.title,
+    availability: entry.live_checker ? "live" : "package-replay",
+    status: entry.status,
+    capability: entry.capability,
+    purpose: entry.purpose,
+    sourceUrl: entry.source_url
+  };
+  current.status = entry.live_checker ? "CASE_SELECTED_LIVE" : "CASE_SELECTED_REVIEW";
+  current.deterministicVerdict = "NOT_RUN";
+  current.formalTarget = "";
+  current.leanSource = "";
+  current.teaching = entry.live_checker
+    ? `I kept your words and selected ${entry.title}. Review its assumptions, then use the bounded checker when its inputs match your question.`
+    : `I kept your words and opened ${entry.title} as a package replay. It is evidence to inspect, not a live checker in this board.`;
+  current.questions = [
+    "Does this case's scope and assumptions match what you meant?",
+    entry.live_checker ? "What exact input should the bounded checker receive?" : "Which package replay or source should you inspect next?"
+  ];
+  current.breakdown = [
+    "Preserve the original question",
+    `Selected registry case: ${entry.title}`,
+    entry.live_checker ? "Review inputs and run the bounded checker" : "Open the package replay and inspect its evidence",
+    "Record the result, limitation, or next clarification"
+  ];
+  current.events = Array.isArray(current.events) ? current.events : [];
+  current.events.push({ type: "case_selected", caseId: entry.id, availability: current.selectedCase.availability });
+  updateCase(activeId, { pipeline: current });
+  renderPipeline(current);
+  elements["registry-status"].textContent = `Selected ${entry.title}. Your original question was preserved.`;
+}
+
 function filename(item) {
   const text = (item.filename || visibleName(item)).replace(/\.lean$/i, "");
   const clean = text.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^[-_]+|[-_]+$/g, "").slice(0, 96);
@@ -215,6 +317,12 @@ function renderPipeline(state) {
   elements["pipeline-selected-case"].textContent = selected
     ? `${selected.title || selected.caseId || selected.case_id || "Selected case"} · ${selected.availability || "review"}`
     : "None selected yet";
+  const selectedLink = elements["pipeline-selected-case-link"];
+  if (selectedLink) {
+    const href = selected?.sourceUrl || selected?.source_url || "";
+    selectedLink.hidden = !href;
+    if (href) selectedLink.href = href;
+  }
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
@@ -778,6 +886,7 @@ elements["copy-ai"].addEventListener("click", async () => {
 elements["copy-edited"].addEventListener("click", () => copyPrompt(elements["ai-prompt"].value));
 
 elements["pipeline-run"].addEventListener("click", startLocalPipeline);
+elements["registry-search"]?.addEventListener("input", (event) => renderRegistryResults(event.target.value));
 elements["pipeline-add-result"].addEventListener("click", () => appendPipelineEvent("add_result"));
 elements["pipeline-report-issue"].addEventListener("click", () => appendPipelineEvent("report_issue"));
 elements["pipeline-explain"].addEventListener("click", () => appendPipelineEvent("request_explanation"));

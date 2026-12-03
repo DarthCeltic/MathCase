@@ -1,0 +1,1377 @@
+window.MathCaseRegistryIndex = {
+  "entries": [
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "anthropic-nc-eval-one-line-v1",
+      "live_checker": false,
+      "path": "reproduction/anthropic-nc-eval-one-line-v1",
+      "purpose": "Choose a point u and draw the line from the origin to u. At parameter 1 you arrive at u, so evaluating a polynomial along that line gives the same value as evaluating it at u. At parameter 0, you are at the origin. For the polynomial p(x) = x and point u = 1, the two values ar...",
+      "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
+      "replay_command": "python -I -B reproduction/anthropic-nc-eval-one-line-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/anthropic-nc-eval-one-line-v1",
+      "status": "documented",
+      "title": "Replaying Anthropic\u2019s polynomial evaluation lemma"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-23-14-monotone-envelope-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-23-14-monotone-envelope-v1",
+      "purpose": "This package records a small arithmetic refactor of the existing 23/14 bounded-descent argument. It is not a new Collatz theorem, a convergence result, or a density claim.",
+      "readme": "reproduction/collatz-23-14-monotone-envelope-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-23-14-monotone-envelope-v1",
+      "status": "documented",
+      "title": "Collatz 23/14 monotone envelope"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-23-14-residue-aware-screen-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-23-14-residue-aware-screen-v1",
+      "purpose": "The existing Lean-checked 23/14 result is bounded: when the first 23 accelerated Collatz inputs contain at most 14 odd steps, the ordinary sequence is below its start by step 23 + h. There are 7,507,638 such parity words among the 2^23 possible words. This package checks that...",
+      "readme": "reproduction/collatz-23-14-residue-aware-screen-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-23-14-residue-aware-screen-v1",
+      "status": "documented",
+      "title": "23/14 Collatz: a residue-aware finite screen"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "collatz-24-15-residue-screen-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-24-15-residue-screen-v1",
+      "purpose": "The existing exploratory 24/15 statement says: for every natural number n at least 3, if at most 15 of the first 24 accelerated Collatz inputs are odd, then the ordinary Collatz iterate at step 24+h is smaller than n, where h is that odd-input count. The existing Lean receipt...",
+      "readme": "reproduction/collatz-24-15-residue-screen-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-24-15-residue-screen-v1",
+      "status": "documented",
+      "title": "Collatz 24/15 residue-aware finite screen (exploratory)"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-affine-family-replay-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-affine-family-replay-v1",
+      "purpose": "For each of 2,652 published coefficient pairs (r,q) and every natural k, 32 ordinary Collatz steps take 1,048,576k+r to 531,441k+q, which is smaller than the start. A separate theorem checks the same conclusion for 456 qualifying pairs from a prespecified, disjoint 4,096-resid...",
+      "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-affine-family-replay-v1",
+      "status": "runnable",
+      "title": "Portable replay of the 2,652 listed families and a 456-row sample"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "purpose": "This package checks every residue class modulo 2^23 for the bounded Collatz filter \u201cat most 14 odd inputs in the first 23 accelerated steps.\u201d Residues 0, 1, and 2 use positive representatives. Each residue is checked",
+      "readme": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "status": "documented",
+      "title": "Finite 14-of-23 residue arithmetic control"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
+      "purpose": "For every natural number n >= 26,018, if at most 17 of its first 27 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 44. Review status: the Lean replay and arithmetic audit are recorded, but no separate M0 statement review...",
+      "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
+      "status": "runnable",
+      "title": "A bounded Collatz descent rule from 17 of 27 shortcut moves"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-at-most-thirteen-of-twenty-one-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
+      "purpose": "For every natural number n >= 3, if at most 13 of the first 21 accelerated Collatz inputs are odd, then the ordinary Collatz value after 21 + h steps is smaller than n, where h is the number of odd inputs. The endpoint is between ordinary steps 21 and 34. The condition selects...",
+      "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
+      "status": "runnable",
+      "title": "Collatz descent when at most thirteen of twenty-one accelerated inputs are odd"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "collatz-at-most-thirteen-of-twenty-two-v2",
+      "live_checker": true,
+      "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
+      "purpose": "For every natural number n \u2265 3, if at most 13 of its first 22 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 35. More precisely, let h be the number of odd inputs among the first 22 applications of text",
+      "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
+      "status": "runnable",
+      "title": "A bounded Collatz descent rule from 22 parity steps"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-at-most-twelve-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-at-most-twelve-v1",
+      "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
+      "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-twelve-v1",
+      "status": "runnable",
+      "title": "Collatz descent when at most twelve of twenty accelerated inputs are odd"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-coefficient-cutoff-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-coefficient-cutoff-v1",
+      "purpose": "For fixed natural numbers A > B and C, the Lean theorem gives the exact least natural starting value n for which B (n + C) < A (n + 1). If BC < A, the cutoff is 0. Otherwise it is floor((BC-A)/(A-B)) + 1. The proof is an if-and-only-if for every n.",
+      "readme": "reproduction/collatz-coefficient-cutoff-v1/README.md",
+      "replay_command": "python -I -B reproduction/collatz-coefficient-cutoff-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-coefficient-cutoff-v1",
+      "status": "documented",
+      "title": "Collatz parity-envelope cutoff lemma"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-envelope-frontier-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-envelope-frontier-v1",
+      "purpose": "This package audits the elementary parity-envelope calculation behind several MathCase Collatz cases. It is a reusable arithmetic control, not a new Lean theorem.",
+      "readme": "reproduction/collatz-envelope-frontier-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-envelope-frontier-v1",
+      "status": "documented",
+      "title": "Collatz envelope frontier (finite arithmetic control)"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-envelope-frontier-v2",
+      "live_checker": false,
+      "path": "reproduction/collatz-envelope-frontier-v2",
+      "purpose": "This extends the public J <= 64 arithmetic control without changing its claim. For each 1 <= J <= 128, it recomputes the exact strict endpoint threshold for the largest envelope-compatible odd count and the cumulative",
+      "readme": "reproduction/collatz-envelope-frontier-v2/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-envelope-frontier-v2",
+      "status": "documented",
+      "title": "Collatz envelope frontier through 128 steps"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "collatz-m20-23-14-cross-analysis-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-m20-23-14-cross-analysis-v1",
+      "purpose": "This small reproduction compares two already published, bounded Collatz results. It checks how the 2,652 listed affine families from the M20 replay split under the separate 23-step parity filter. The M20 table lists 2,652 families of the form text",
+      "readme": "reproduction/collatz-m20-23-14-cross-analysis-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m20-23-14-cross-analysis-v1",
+      "status": "documented",
+      "title": "How the M20 families overlap with the 23/14 filter"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-m20-twelve-of-twenty-bridge-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
+      "purpose": "Every one of the 2,652 published Collatz rows has exactly 12 odd inputs in its first 20 accelerated steps. Its listed endpoint also matches two direct calculations: 20 accelerated steps and 32 ordinary steps. The existing Lean theorem proves the corresponding decrease for ever...",
+      "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
+      "status": "runnable",
+      "title": "The 2,652 listed families fit one broader checked rule"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-m31-lift-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-m31-lift-v1",
+      "purpose": "For each of 860 listed starting-number patterns, Lean checked that every number in that pattern becomes smaller after a stated finite number of ordinary Collatz steps. Each pattern has the form r + 2^d k, for every natural number k. The package lists the residue r, step count...",
+      "readme": "reproduction/collatz-m31-lift-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m31-lift-v1",
+      "status": "runnable",
+      "title": "860 listed Collatz progressions with a proved first drop"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-parity-basis-audit-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-basis-audit-v1",
+      "purpose": "Five separately Lean-checked parity conditions can be compared on the common space of 32-step parity words. A finite audit counts their union; it is not a new combined Lean theorem and does not close the search for a smaller proof basis. It counted all 2^32 = 4,294,967,296 pos...",
+      "readme": "reproduction/collatz-parity-basis-audit-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-basis-audit-v1",
+      "status": "documented",
+      "title": "Collatz parity-filter union audit"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-j26-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-j26-v1",
+      "purpose": "This package checks one finite horizon beyond the J=25 bridge. For every integer n < 2^26, it computes 26 accelerated shortcut steps and compares the result with ordinary iteration after the same number of odd steps. It",
+      "readme": "reproduction/collatz-parity-bridge-j26-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-j26-v1",
+      "status": "documented",
+      "title": "Finite Collatz actual-state bridge at J = 26"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "collatz-parity-bridge-j27-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-j27-v1",
+      "purpose": "This package checks one finite horizon beyond J=26. For every integer n < 2^27, it computes 27 accelerated shortcut steps and compares the result with ordinary iteration after the same number of odd steps. It also",
+      "readme": "reproduction/collatz-parity-bridge-j27-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-j27-v1",
+      "status": "documented",
+      "title": "Finite Collatz actual-state bridge at J = 27"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v1",
+      "purpose": "This package connects the abstract parity-envelope arithmetic to the actual accelerated Collatz state machine on a finite, fully enumerated domain. For every residue 0 <= n < 2^J and every 1 <= J <= 20, it checks:",
+      "readme": "reproduction/collatz-parity-bridge-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v1",
+      "status": "documented",
+      "title": "Collatz actual-state parity bridge (finite control)"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v2",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v2",
+      "purpose": "This version extends the finite actual-state bridge by one horizon. For every 1 <= J <= 21, it checks every residue n < 2^J by comparing the accelerated shortcut implementation with ordinary iteration after the same number of odd",
+      "readme": "reproduction/collatz-parity-bridge-v2/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v2",
+      "status": "documented",
+      "title": "Collatz actual-state bridge through J = 21"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v3",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v3",
+      "purpose": "This version extends the finite actual-state bridge by one horizon. For every 1 <= J <= 22, it checks every residue n < 2^J by comparing the accelerated shortcut implementation with ordinary iteration after the same number of odd",
+      "readme": "reproduction/collatz-parity-bridge-v3/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v3",
+      "status": "documented",
+      "title": "Collatz actual-state bridge through J = 22"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v4",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v4",
+      "purpose": "This version extends the finite actual-state bridge by one horizon. For every 1 <= J <= 23, it checks every residue n < 2^J by comparing the accelerated shortcut implementation with ordinary iteration after the same number of odd",
+      "readme": "reproduction/collatz-parity-bridge-v4/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v4",
+      "status": "documented",
+      "title": "Collatz actual-state bridge through J = 23"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v5",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v5",
+      "purpose": "This version extends the finite actual-state bridge by one horizon. For every 1 <= J <= 24, it checks every residue n < 2^J by comparing the accelerated shortcut implementation with ordinary iteration after the same number of odd",
+      "readme": "reproduction/collatz-parity-bridge-v5/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v5",
+      "status": "documented",
+      "title": "Collatz actual-state bridge through J = 24"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-parity-bridge-v6",
+      "live_checker": false,
+      "path": "reproduction/collatz-parity-bridge-v6",
+      "purpose": "This version extends the finite actual-state bridge by one horizon. For every 1 <= J <= 25, it checks every residue n < 2^J by comparing the accelerated shortcut implementation with ordinary iteration after the same number of odd",
+      "readme": "reproduction/collatz-parity-bridge-v6/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-bridge-v6",
+      "status": "documented",
+      "title": "Collatz actual-state parity bridge through J = 25"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-parity-envelopes-2026-11-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-parity-envelopes-2026-11-v1",
+      "purpose": "Lean checked four different conditions under which the Collatz sequence falls below its start. Only 23/14 has a human-reviewed statement; the other three remain exploratory. None proves the Collatz conjecture. Install Lean 4.33.1 and make its lean executable available on your...",
+      "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
+      "replay_command": "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-envelopes-2026-11-v1",
+      "status": "runnable",
+      "title": "Collatz parity envelopes: bounded first drops"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-six-of-ten-lean-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-six-of-ten-lean-v1",
+      "purpose": "This package proves a bounded first-drop theorem. Using the definitions in the existing [WordBound.lean](../collatz-parity-envelopes-2026-11-v1/WordBound.lean), for every natural n \u2265 3, if at most six of the first ten accelerated Collatz inputs are odd, then text ordinaryIter...",
+      "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
+      "replay_command": "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-six-of-ten-lean-v1",
+      "status": "runnable",
+      "title": "Collatz six-of-ten: Lean checked first descent"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "collatz-twelve-of-twenty-v1",
+      "live_checker": true,
+      "path": "reproduction/collatz-twelve-of-twenty-v1",
+      "purpose": "For every natural number whose first 20 accelerated Collatz inputs contain exactly 12 odd values, the value after 32 ordinary Collatz steps is smaller than the start. There are exactly 125,970 such residue classes modulo 1,048,576, and every natural-number progression in each...",
+      "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-twelve-of-twenty-v1",
+      "status": "runnable",
+      "title": "Twelve odd accelerated inputs give a checked 32-step descent"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "collatz-two-window-first-drop-2026-11-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
+      "purpose": "This package compares two parity filters over the first 24 accelerated Collatz steps. The accelerated map is x \u2192 x/2 for even x and x \u2192 (3x+1)/2 for odd x. An odd count records the parity of the input to each accelerated step. The two matched filters are: The global at-most-15...",
+      "readme": "reproduction/collatz-two-window-first-drop-2026-11-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-two-window-first-drop-2026-11-v1",
+      "status": "documented",
+      "title": "Two-window Collatz first-drop comparison"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "collatz-window-atlas-v1",
+      "live_checker": false,
+      "path": "reproduction/collatz-window-atlas-v1",
+      "purpose": "This package provides a compiled C++17 command that enumerates exact accelerated-parity windows, builds every upper-cap pair, and records first-drop coverage from the least n \u2265 3 representative of each residue class. Curated JSON atlases cover 12+12, 8+16, and 16+8 windows. Th...",
+      "readme": "reproduction/collatz-window-atlas-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-window-atlas-v1",
+      "status": "documented",
+      "title": "Collatz parity-window first-descent atlas"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "coordinate-right-triangle-midpoint-general-v1",
+      "live_checker": true,
+      "path": "reproduction/coordinate-right-triangle-midpoint-general-v1",
+      "purpose": "If the two sides meeting at a right angle start at A, then the midpoint of the opposite side is equally far from A, B, and C. This result is about points with real coordinates; it includes the zero-length edge cases allowed by the formal statement. Take A=(0,0), B=(6,0), and C...",
+      "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
+      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-general-v1",
+      "status": "runnable",
+      "title": "Why is a right triangle's hypotenuse midpoint equally far from its corners?"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "coordinate-right-triangle-midpoint-v1",
+      "live_checker": true,
+      "path": "reproduction/coordinate-right-triangle-midpoint-v1",
+      "purpose": "For a right triangle with corners A = (0,0), B = (a,0), and C = (0,b), where a and b are positive, the midpoint of the longest side BC is equally far from A, B, and C. Take A = (0,0), B = (6,0), and C = (0,8). The midpoint of BC is M = (3,4). So all three distances are 5. The...",
+      "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
+      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-v1",
+      "status": "runnable",
+      "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "live_checker": false,
+      "path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "purpose": "This small record verifies the normal public MathCase launcher, rather than replacing the canonical 500,000-row receipt. On November 28, 2026, a fresh output directory ran the public case ID below: generation exited 0, followed",
+      "readme": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "status": "documented",
+      "title": "Dahan Theorem 3.9 launcher verification"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "egyptian-fractions-v9",
+      "live_checker": false,
+      "path": "reproduction/egyptian-fractions-v9",
+      "purpose": "inventory.json lists the SHA-256 and byte count for each included campaign data file and source/verification script. It excludes itself. The sanitized legacy failure transcript also carries the SHA-256 of the private original in its entry, documented at the data root. From the...",
+      "readme": "reproduction/egyptian-fractions-v9/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/egyptian-fractions-v9",
+      "status": "documented",
+      "title": "Public Erd\u0151s\u2013Straus file inventory"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "hadamard-2396-legendre-gate-v1",
+      "live_checker": false,
+      "path": "reproduction/hadamard-2396-legendre-gate-v1",
+      "purpose": "Order 2396 is (4\\cdot599). A two-circulant-core construction would follow from a Legendre pair of length 1197 on an abelian group of order (1197=9\\cdot7\\cdot19), with both normalized row sums +1. The cited",
+      "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
+      "replay_command": "python -I -B reproduction/hadamard-2396-legendre-gate-v1/verify.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/hadamard-2396-legendre-gate-v1",
+      "status": "documented",
+      "title": "Hadamard order 2396: Legendre-pair arithmetic gate"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "ising-3x3-fixed-up-logconcavity-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-3x3-fixed-up-logconcavity-v1",
+      "purpose": "For a fixed number of up spins, do the counts of configurations by broken neighboring edges form a log-concave sequence? The earlier 4\u00d73 example already showed that this pattern can fail. This package checks the smaller periodic 3\u00d73 torus. Yes, the same kind of finite failure...",
+      "readme": "reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-3x3-fixed-up-logconcavity-v1",
+      "status": "documented",
+      "title": "A smaller finite Ising log-concavity check"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "ising-d28-sign-audit-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-d28-sign-audit-v1",
+      "purpose": "This small package independently expands the three CAP30 formulas and checks their sign transition. It does not enumerate boards and does not import the CAP30 producer, so it is an algebraic consequence check rather than a second",
+      "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-sign-audit-v1",
+      "status": "documented",
+      "title": "CAP30 D28 algebra-only sign audit"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-d28-transition-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-d28-transition-v1",
+      "purpose": "This package records an exact, finite transfer audit for the half-filled periodic triangular torus with four rows and even circumference C. Let Bd(C) count labeled half-filled boards with d crossing edges and define",
+      "readme": "reproduction/ising-d28-transition-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-transition-v1",
+      "status": "documented",
+      "title": "Finite D28 sign transition on 4-by-C triangular tori"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate"
+      ],
+      "id": "ising-first-cycle-cubic-archive-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-first-cycle-cubic-archive-v1",
+      "purpose": "Ryan (DarthCeltic) \u00b7 MathCase \u00b7 Research note prepared with AI assistance Two cubic graphs from Klas Markstr\u00f6m\u2019s archive have the same order, degree, and girth. Their three-vertex counts give opposite answers to one log-concavity test. Each count records how many three-vertex...",
+      "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
+      "replay_command": "python -I -B reproduction/ising-first-cycle-cubic-archive-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-first-cycle-cubic-archive-v1",
+      "status": "documented",
+      "title": "The first cycles and induced-edge counts in regular graphs"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-fixed-cardinality-log-concavity-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-fixed-cardinality-log-concavity-v1",
+      "purpose": "Ryan (DarthCeltic) \u00b7 MathCase \u00b7 version 1 \u00b7 29 November 2026 Wrap a rectangular grid at both pairs of edges. Mark five squares. For each possible boundary length, count the ways to place the marks with that much boundary.",
+      "readme": "reproduction/ising-fixed-cardinality-log-concavity-v1/README.md",
+      "replay_command": "python -I -B reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-cardinality-log-concavity-v1",
+      "status": "documented",
+      "title": "Fixed-cardinality boundary counts on wrapped rectangles"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-fixed-density-log-concavity-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-fixed-density-log-concavity-v1",
+      "purpose": "Ryan (DarthCeltic) \u00b7 MathCase replay package v1 \u00b7 29 November 2026 Mark half the squares on an even wrapped rectangle. Count how many arrangements have each possible boundary length. On every such rectangle with both sides",
+      "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+      "replay_command": "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-density-log-concavity-v1",
+      "status": "runnable",
+      "title": "Failure of boundary-count log-concavity at fixed density on discrete tori"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "ising-fixed-density-rectangles-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-fixed-density-rectangles-v1",
+      "purpose": "This is a separate compiled check of the proposed half-filling boundary statement on rectangular even tori. It counts configurations with exactly half the sites marked and records the number d of same-spin edges. Here B8,",
+      "readme": "reproduction/ising-fixed-density-rectangles-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-density-rectangles-v1",
+      "status": "documented",
+      "title": "Rectangular half-filled Ising-torus control"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "product/protocol"
+      ],
+      "id": "ising-fixed-density-transfer-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-fixed-density-transfer-v1",
+      "purpose": "This companion counts three half-filled square tori by cyclic row transfer. It reproduces the three positive bins used in the fixed-density paper. The written proof handles the general family. This computation covers the",
+      "readme": "reproduction/ising-fixed-density-transfer-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-density-transfer-v1",
+      "status": "documented",
+      "title": "C++ transfer check for the half-filled Ising counts"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ising-joint-density-3x10-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-joint-density-3x10-v1",
+      "purpose": "For this fixed 3\u00d710 periodic grid, this package counts every spin arrangement by both its number of disagreeing neighboring pairs and its total magnetization. The result is an exact finite table for all 1,073,741,824 labeled arrangements. The table is indexed by B and the numb...",
+      "readme": "reproduction/ising-joint-density-3x10-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-joint-density-3x10-v1",
+      "status": "documented",
+      "title": "Exact joint energy and magnetization counts for a 3\u00d710 Ising torus"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "ising-profile-log-concavity-counterexample-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-profile-log-concavity-counterexample-v1",
+      "purpose": "A natural pattern to test is whether, at each fixed number of up spins, the counts by disagreeing neighboring pairs form a log-concave sequence. This example checks one finite case; it does not claim the pattern is a published conjecture. No. On the periodic 4x3 square grid, a...",
+      "readme": "reproduction/ising-profile-log-concavity-counterexample-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-profile-log-concavity-counterexample-v1",
+      "status": "documented",
+      "title": "A finite Ising log-concavity counterexample"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "product/protocol"
+      ],
+      "id": "ising-square-grid-data-comparison-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-square-grid-data-comparison-v1",
+      "purpose": "This finite check compares two MathCase calculations with the exact square-grid tables published by Roland H\u00e4ggkvist, Anders Rosengren, Daniel Andr\u00e9n, Petras Kundrotas, Per H\u00e5kan Lundow, and Klas Markstr\u00f6m. The tables give zero-field energy counts summed over all magnetization...",
+      "readme": "reproduction/ising-square-grid-data-comparison-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-square-grid-data-comparison-v1",
+      "status": "documented",
+      "title": "Published square-torus Ising coefficient comparison"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "ising-square-torus-dos-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-square-torus-dos-v1",
+      "purpose": "This case tabulates the exact density of states for the zero-field antiferromagnetic nearest-neighbor Ising model on periodic square tori of side L=3,4,5. Spins are \u03c3\u1d62 \u2208 {\u22121,+1} and the coupling convention is text H = \u03a3edges \u03c3\u1d62 \u03c3\u2c7c = alignedbonds \u2212 brokenbonds.",
+      "readme": "reproduction/ising-square-torus-dos-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-square-torus-dos-v1",
+      "status": "documented",
+      "title": "Exact finite Ising densities on periodic square lattices"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-triangular-c66-boundary-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-triangular-c66-boundary-v1",
+      "purpose": "This is a small, dependency-free MathCase replay for one exact finite question. On the periodic 4\u00d766 triangular torus, mark exactly half of the 264 sites. Let Bd be the number of labelled boards with d disagreeing physical edges.",
+      "readme": "reproduction/ising-triangular-c66-boundary-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-triangular-c66-boundary-v1",
+      "status": "documented",
+      "title": "Triangular 4\u00d766 boundary counterexample"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-triangular-d28-cap30-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-triangular-d28-cap30-v1",
+      "purpose": "This package records a checked proof candidate for the half-filled labeled 4-by-even-C triangular torus. It is not an accepted theorem or a priority claim: outside proof review and literature review remain open.",
+      "readme": "reproduction/ising-triangular-d28-cap30-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-triangular-d28-cap30-v1",
+      "status": "documented",
+      "title": "CAP=30 D28 transition proof candidate"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-triangular-fixed-height-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-triangular-fixed-height-v1",
+      "purpose": "Ryan (DarthCeltic) \u00b7 MathCase \u00b7 review draft Mark half the vertices on a wrapped triangular strip. Count the configurations at each boundary length. The [written argument](PROOF.md)",
+      "readme": "reproduction/ising-triangular-fixed-height-v1/README.md",
+      "replay_command": "python -I -B reproduction/ising-triangular-fixed-height-v1/replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-triangular-fixed-height-v1",
+      "status": "documented",
+      "title": "Boundary-count log-concavity on fixed-height triangular tori"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "proof-candidate",
+        "product/protocol"
+      ],
+      "id": "ising-triangular-tori-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-triangular-tori-v1",
+      "purpose": "Ryan (DarthCeltic) \u00b7 MathCase \u00b7 version 1 Mark exactly half the vertices on a wrapped triangular strip. Count the boards with each boundary length. At some lengths the middle count is",
+      "readme": "reproduction/ising-triangular-tori-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-triangular-tori-v1",
+      "status": "documented",
+      "title": "Boundary counts on half-filled triangular tori"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "ising-width10-transfer-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width10-transfer-v1",
+      "purpose": "This package computes the exact energy-and-up-spin histogram for the zero-field Ising model on a periodic 10\u00d73 square lattice. It uses a closed walk over the eight possible three-spin columns, so it counts all",
+      "readme": "reproduction/ising-width10-transfer-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width10-transfer-v1",
+      "status": "runnable",
+      "title": "Periodic 10\u00d73 Ising transfer check"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "ising-width3-transfer-identity-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-width3-transfer-identity-v1",
+      "purpose": "For each of the three columns, encode its vertical spin pattern as one of eight states s in {0,...,7}. Let v(s) count the disagreeing vertical bonds inside that column, including the wrap from row 3 back to row 1. Let h(s,t) be the Hamming distance between adjacent column stat...",
+      "readme": "reproduction/ising-width3-transfer-identity-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width3-transfer-identity-v1",
+      "status": "documented",
+      "title": "A 3-row transfer matrix for every periodic length"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "ising-width4-joint-density-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-width4-joint-density-v1",
+      "purpose": "Status: a bounded exact computation and a transparent bijection argument. This is not Lean-verified and is not a new Ising result. For a periodic 4 by L square lattice, write each column as a four-bit state s in {0,1}^4. Let v(s) count disagreements around that column's vertic...",
+      "readme": "reproduction/ising-width4-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width4-joint-density-v1",
+      "status": "documented",
+      "title": "Width-four Ising transfer finite check"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "ising-width41-three-up-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-width41-three-up-v1",
+      "purpose": "This package extends the existing periodic three-row transfer screen to width 41. The exact transfer accounts for all 2^123 = 10,633,823,966,279,326,983,230,456,482,242,756,608 labeled spin",
+      "readme": "reproduction/ising-width41-three-up-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width41-three-up-v1",
+      "status": "documented",
+      "title": "Periodic 3\u00d741 Ising finite cross-check"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "ising-width5-joint-density-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width5-joint-density-v1",
+      "purpose": "Status: PASS, a bounded exact computation only. No network, external dependency, or Lean proof was used. checkwidth5.py compares two implementations of the joint histogram (disagreeing bonds, plus spins) on periodic 5-by-L square grids: Run from this folder with Python 3:",
+      "readme": "reproduction/ising-width5-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width5-joint-density-v1",
+      "status": "runnable",
+      "title": "Periodic width-five Ising finite check"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "ising-width6-joint-density-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width6-joint-density-v1",
+      "purpose": "Status: PASSEXACTFINITECHECK for one periodic 6-by-3 square-lattice torus. The check enumerates all 262,144 labeled spin assignments and compares the exact joint histogram (number of disagreeing edges, number of + spins) using three implementations: 1. Explicitly count the 36...",
+      "readme": "reproduction/ising-width6-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width6-joint-density-v1",
+      "status": "runnable",
+      "title": "Periodic 6x3 Ising exact finite check"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "ising-width7-joint-density-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width7-joint-density-v1",
+      "purpose": "Status: PASSEXACTFINITECHECK for one periodic 7-by-3 square-lattice torus. The run enumerated all 2,097,152 labeled assignments in Gray-code order, updating the four bonds incident to each flipped spin. It independently computed the full joint histogram by summing closed walks...",
+      "readme": "reproduction/ising-width7-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width7-joint-density-v1",
+      "status": "runnable",
+      "title": "Periodic 7x3 Ising joint histogram"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "ising-width8-joint-density-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width8-joint-density-v1",
+      "purpose": "This is an exact finite check for one periodic 8\u00d73 square-lattice torus. It enumerates all 2^24 = 16,777,216 labeled spin assignments in Gray-code order and independently computes the same joint histogram with a closed walk through the eight possible three-spin column states....",
+      "readme": "reproduction/ising-width8-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width8-joint-density-v1",
+      "status": "runnable",
+      "title": "Periodic 8\u00d73 Ising joint histogram"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "ising-width9-joint-density-v1",
+      "live_checker": true,
+      "path": "reproduction/ising-width9-joint-density-v1",
+      "purpose": "This is an exact finite check for one periodic 9\u00d73 square-lattice torus. It enumerates all 2^27 = 134,217,728 labeled spin assignments in Gray-code order and independently computes the same joint histogram with a closed walk through the eight possible three-spin column states....",
+      "readme": "reproduction/ising-width9-joint-density-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width9-joint-density-v1",
+      "status": "runnable",
+      "title": "Periodic 9\u00d73 Ising joint histogram"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "kissing-5d-antipodal-lp-v1",
+      "live_checker": false,
+      "path": "reproduction/kissing-5d-antipodal-lp-v1",
+      "purpose": "This public packet replays the exact rational antipodal linear-programming certificate used in the published 5D kissing-number literature. For an antipodal kissing configuration in R^5, the polynomial",
+      "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
+      "replay_command": "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/kissing-5d-antipodal-lp-v1",
+      "status": "documented",
+      "title": "5D antipodal kissing certificate replay"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "kissing-5d-d5-local-max-v1",
+      "live_checker": false,
+      "path": "reproduction/kissing-5d-d5-local-max-v1",
+      "purpose": "This public packet verifies the standard 40-point (D5) kissing configuration and proves, with exact inequalities, that no single additional unit vector can be appended to that particular configuration.",
+      "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
+      "replay_command": "python -I -B reproduction/kissing-5d-d5-local-max-v1/verify.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/kissing-5d-d5-local-max-v1",
+      "status": "documented",
+      "title": "Five-dimensional kissing: exact D5 local-maximality audit"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "m15-m20-r2",
+      "live_checker": false,
+      "path": "reproduction/m15-m20-r2",
+      "purpose": "Public reproduction bundle, released 2026-11-18. This is the surviving 2026-11-17 refresh of the staged r2 package. The earlier 1,027-file inventory recorded in the 2026-11-14 handoff was overwritten; this released snapshot contains 1,036 files including its inventory. This pa...",
+      "readme": "reproduction/m15-m20-r2/README.md",
+      "replay_command": "python -I -B reproduction/m15-m20-r2/tools/serve_pinned_collatz_replay.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/m15-m20-r2",
+      "status": "documented",
+      "title": "MathCase replay evidence package candidate (r2)"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "m20-public-source-replay-v1",
+      "live_checker": false,
+      "path": "reproduction/m20-public-source-replay-v1",
+      "purpose": "This replay compiles the original 363 historical Lean source files and runs their 23 axiom-query groups. The input manifests fix every source SHA-256. The 32-step statement concerns 2,652 listed progressions. The related small symbolic proof has its own runner and different so...",
+      "readme": "reproduction/m20-public-source-replay-v1/ORIGINAL_REPLAY.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/m20-public-source-replay-v1",
+      "status": "documented",
+      "title": "Build the original M20 Collatz proof from public sources"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "m20-source-replay-2026-11-18",
+      "live_checker": false,
+      "path": "reproduction/m20-source-replay-2026-11-18",
+      "purpose": "The pinned Lean 4.33.1 / Mathlib v4.33.1 source package was compiled twice in the sealed Docker image. Each phase started without any MathCase OLEAN output in the workspace, compiled the 229 shard inputs and 134 composition modules from source, and ran 23 axiom groups over 4,2...",
+      "readme": "reproduction/m20-source-replay-2026-11-18/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/m20-source-replay-2026-11-18",
+      "status": "documented",
+      "title": "M20 source-to-kernel replay \u2014 18 November 2026"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "m31-step34-crlf-binding-v1",
+      "live_checker": false,
+      "path": "reproduction/m31-step34-crlf-binding-v1",
+      "purpose": "This record concerns a finite CPU census over 23,642,078 fixed odd representatives through accelerated step 34. The primary and independent arithmetic runs are recorded as successful; the original package then failed the text-hygiene gate because its Markdown protocol files us...",
+      "readme": "reproduction/m31-step34-crlf-binding-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/m31-step34-crlf-binding-v1",
+      "status": "documented",
+      "title": "M31 step-34 run and preserved CRLF packaging failure"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "math-at-f2-surface-homology-v1",
+      "live_checker": false,
+      "path": "reproduction/math-at-f2-surface-homology-v1",
+      "purpose": "This small standalone case computes simplicial homology over the two-element field F\u2082 for three explicit closed triangulated surfaces: the tetrahedral sphere, a periodic 3\u00d73 triangulation of the torus, and the six-vertex triangulation of the real projective plane. It forms the...",
+      "readme": "reproduction/math-at-f2-surface-homology-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/math-at-f2-surface-homology-v1",
+      "status": "documented",
+      "title": "F2 homology of three triangulated surfaces"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "matrix-exponent-2x2-v1",
+      "live_checker": true,
+      "path": "reproduction/matrix-exponent-2x2-v1",
+      "purpose": "Multiply the two matrices text A = [[1, 2], [3, 4]] B = [[5, 6], [7, 8]]",
+      "readme": "reproduction/matrix-exponent-2x2-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/matrix-exponent-2x2-v1",
+      "status": "runnable",
+      "title": "Matrix multiplication: a small worked example"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation"
+      ],
+      "id": "monomial-branch-intersections-v1",
+      "live_checker": false,
+      "path": "reproduction/monomial-branch-intersections-v1",
+      "purpose": "This package checks a classical exact formula for intersections of two binomial plane curves over small prime fields. The equations in the family need not be irreducible individually; any shared component is identified explicitly and is not assigned a finite local intersection...",
+      "readme": "reproduction/monomial-branch-intersections-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/monomial-branch-intersections-v1",
+      "status": "documented",
+      "title": "Local intersection multiplicities of binomial plane curves"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "prime-sqrt2-source-replay-v1",
+      "live_checker": true,
+      "path": "reproduction/prime-sqrt2-source-replay-v1",
+      "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
+      "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/prime-sqrt2-source-replay-v1",
+      "status": "runnable",
+      "title": "Replay the public prime lemma and its square-root-of-two child"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ramsey-r55-lean-v1",
+      "live_checker": true,
+      "path": "reproduction/ramsey-r55-lean-v1",
+      "purpose": "A known 42-vertex graph has no 5-clique, and its complement has no 5-clique. This formalizes the established lower bound R(5,5) \u2265 43; it is not a new construction and does not determine the Ramsey number. The exact target is \u2203 G : SimpleGraph (Fin 42), G.CliqueFree 5 \u2227 (G\u1d9c).Cl...",
+      "readme": "reproduction/ramsey-r55-lean-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ramsey-r55-lean-v1",
+      "status": "runnable",
+      "title": "A Lean-checked finite witness for R(5,5) \u2265 43"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ramsey-r66-lean-v1",
+      "live_checker": false,
+      "path": "reproduction/ramsey-r66-lean-v1",
+      "purpose": "Plain result: Lean checked a concrete graph on 101 vertices with no six mutually connected vertices and no six mutually disconnected vertices. This reproduces the known lower bound R(6,6) \u2265 102; it is not a new bound and it",
+      "readme": "reproduction/ramsey-r66-lean-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ramsey-r66-lean-v1",
+      "status": "documented",
+      "title": "A Lean-checked witness for R(6,6) \u2265 102"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ramsey-r66-paley101-v1",
+      "live_checker": true,
+      "path": "reproduction/ramsey-r66-paley101-v1",
+      "purpose": "The vertices are integers modulo 101. Two vertices are joined when their difference is a nonzero quadratic residue. The verifier searches both this graph and its complement. An exhaustive search with no six-clique in either graph establishes the known lower bound R(6,6) \u2265 102....",
+      "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ramsey-r66-paley101-v1",
+      "status": "runnable",
+      "title": "Paley graph on 101 vertices"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "riemann-source-audit-v1",
+      "live_checker": true,
+      "path": "reproduction/riemann-source-audit-v1",
+      "purpose": "Every nontrivial zero of the Riemann zeta function has real part one half. Levent Alp\u00f6ge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published their verification the next day. The community checked both the formal statement's cor...",
+      "readme": "reproduction/riemann-source-audit-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/riemann-source-audit-v1",
+      "status": "runnable",
+      "title": "Riemann Hypothesis: inspect an external proof"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "snf-method-audit-v1",
+      "live_checker": false,
+      "path": "reproduction/snf-method-audit-v1",
+      "purpose": "The public surface-homology package computes integer Smith factors with Euclidean row and column moves. This small audit compares that reducer with a separate exact calculation on 130 deterministic integer matrices: four fixed controls plus 126 seeded cases (18 for each of sev...",
+      "readme": "reproduction/snf-method-audit-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/snf-method-audit-v1",
+      "status": "documented",
+      "title": "Bounded Smith-normal-form method audit"
+    },
+    {
+      "capability": "explain-only",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "product/protocol"
+      ],
+      "id": "visitor-board-lean-check-v1",
+      "live_checker": false,
+      "path": "reproduction/visitor-board-lean-check-v1",
+      "purpose": "These packets came from the visitor board in Chrome and were replayed with Lean 4.33.1. The first preserves the statement (2 + 2 : Nat) = 4. The second preserves the proposition Lean actually accepted, \u00ac ((2 + 3 : Nat) = 6), along with the original claim and the board's interp...",
+      "readme": "reproduction/visitor-board-lean-check-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/visitor-board-lean-check-v1",
+      "status": "documented",
+      "title": "Replay a Lean check downloaded from the MathCase board"
+    },
+    {
+      "capability": "top-level-check",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "vp-vnp-source-audit-v1",
+      "live_checker": true,
+      "path": "reproduction/vp-vnp-source-audit-v1",
+      "purpose": "Take the 2 by 2 matrix whose entries are all 1. Its permanent counts the two ways to match each row with a different column, so the answer is 1\u00d71 + 1\u00d71 = 2. The determinant subtracts one matching, so it is 1\u00d71 \u2212 1\u00d71 = 0. This is a worked example, not a proof of the large resul...",
+      "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/vp-vnp-source-audit-v1",
+      "status": "runnable",
+      "title": "VP versus VNP: a small calculation, then an un-replayed proof"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "exact-finite-computation",
+        "bounded-search"
+      ],
+      "id": "weak-schur-5-candidate-checker-v1",
+      "live_checker": false,
+      "path": "reproduction/weak-schur-5-candidate-checker-v1",
+      "purpose": "Use this small offline checker to test your own proposed five-color assignment of the numbers 1 through 208. It checks every pair of distinct addends a < b with a + b <= 208; a violation is a same-color triple a, b, a+b. Python 3.10+ is enough; there are no third-party package...",
+      "readme": "reproduction/weak-schur-5-candidate-checker-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/weak-schur-5-candidate-checker-v1",
+      "status": "documented",
+      "title": "Check a proposed 208-number coloring"
+    },
+    {
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "weak-schur-positive-anchors-v1",
+      "live_checker": false,
+      "path": "reproduction/weak-schur-positive-anchors-v1",
+      "purpose": "This package studies a bounded question about the published five-color Rowley partition of 1..207: if all old members of two chosen color classes keep their old colors, can every other value and 208 still use any of the five colors, including additions to the anchored classes?...",
+      "readme": "reproduction/weak-schur-positive-anchors-v1/README.md",
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/weak-schur-positive-anchors-v1",
+      "status": "documented",
+      "title": "Positive anchors for two old Weak Schur color classes"
+    }
+  ],
+  "registry_schema": "mathcase-case-registry-v1",
+  "registry_sha256": "04c2541bf52ff06d5e342ab998d29702b7a8ae830c87f972090f558ba9850060",
+  "schema": "mathcase-visitor-case-index-v1",
+  "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+};

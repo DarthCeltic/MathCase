@@ -32,6 +32,27 @@ class _ButtonTextParser(HTMLParser):
 
 
 class PublicReleaseArtifactTests(unittest.TestCase):
+    def test_static_visitor_case_index_is_bound_to_registry(self):
+        registry_path = ROOT / "reproduction" / "CASE_REGISTRY.json"
+        index_path = ROOT / "visitor" / "case-index.js"
+        raw = registry_path.read_bytes()
+        text = index_path.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("window.MathCaseRegistryIndex = "))
+        payload = json.loads(text.split(" = ", 1)[1].rstrip(";\n"))
+        registry = json.loads(raw.decode("utf-8"))
+        self.assertEqual(payload["schema"], "mathcase-visitor-case-index-v1")
+        self.assertEqual(payload["registry_schema"], registry["schema"])
+        self.assertEqual(payload["source_revision"], registry["source_revision"])
+        self.assertEqual(payload["registry_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual({row["id"] for row in payload["entries"]},
+                         {row["id"] for row in registry["entries"]})
+        expected_live = {
+            row["id"] for row in registry["entries"]
+            if row["status"] == "runnable" and row["runner_wired"]
+        }
+        actual_live = {row["id"] for row in payload["entries"] if row["live_checker"]}
+        self.assertEqual(actual_live, expected_live)
+
     def test_ramsey_bundle_bindings(self):
         result=validate(ROOT/'reproduction/ramsey-r55-lean-v1')
         self.assertEqual(result['sources'],29)

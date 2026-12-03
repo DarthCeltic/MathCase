@@ -28,6 +28,16 @@ button, input, textarea, select { font: inherit; }
 .pipeline-kicker { color: #126a5d; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .pipeline-panel > label { display: block; margin-top: .4rem; font-weight: 750; }
 #pipeline-claim, #pipeline-note { width: 100%; min-height: 3.2rem; margin-top: .35rem; padding: .55rem .65rem; border: 1px solid #9eb2a4; border-radius: 7px; background: #fff; color: #20342e; }
+.registry-picker { margin-top: .7rem; padding: .65rem .75rem; border: 1px solid #c4d0c7; border-radius: 8px; background: #fffdf7; }
+.registry-picker summary { color: #075b60; font-weight: 750; }
+.registry-help { margin: .45rem 0; color: #4a6158; font-size: .9rem; line-height: 1.4; }
+#registry-search { width: 100%; margin-top: .3rem; padding: .45rem .55rem; border: 1px solid #9eb2a4; border-radius: 6px; background: #fff; color: #20342e; }
+.registry-results { display: grid; gap: .4rem; margin-top: .45rem; }
+.registry-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; align-items: center; padding: .5rem .55rem; border: 1px solid #d1d8cf; border-radius: 7px; background: #f7faf5; }
+.registry-result strong, .registry-result small { display: block; overflow-wrap: anywhere; }
+.registry-result small { margin-top: .18rem; color: #4a6158; line-height: 1.35; }
+.registry-result button { white-space: nowrap; }
+.registry-link { margin-left: .35rem; white-space: nowrap; }
 .pipeline-result { margin-top: .7rem; padding-top: .65rem; border-top: 1px solid #c4d0c7; }
 .pipeline-result h3 { margin: 0 0 .35rem; }
 .pipeline-summary { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem .75rem; margin: .5rem 0; }
@@ -40,6 +50,8 @@ button, input, textarea, select { font: inherit; }
 @media (max-width: 700px) {
   .pipeline-head { display: block; }
   .pipeline-head button { width: 100%; margin-top: .25rem; }
+  .registry-result { grid-template-columns: 1fr; }
+  .registry-result button { width: 100%; }
 }
 button, summary { cursor: pointer; }
 button { color: inherit; }
