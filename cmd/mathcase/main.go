@@ -74,12 +74,14 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: mathcase <verify|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
+		fmt.Fprintln(stderr, "usage: mathcase <verify|package-index|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
 		return 2
 	}
 	switch args[0] {
 	case "verify":
 		return runPackageVerify(args[1:], stdout, stderr)
+	case "package-index":
+		return runPackageIndex(args[1:], stdout, stderr)
 	case "case-init":
 		return runCaseInit(args[1:], stdout, stderr)
 	case "catalog-build":
@@ -145,7 +147,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "dossier-verify":
 		return runDossierVerify(args[1:], stdout, stderr)
 	default:
-		fmt.Fprintln(stderr, "usage: mathcase <verify|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
+		fmt.Fprintln(stderr, "usage: mathcase <verify|package-index|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
 		return 2
 	}
 }

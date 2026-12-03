@@ -57,3 +57,8 @@ hash-only integrity verification, or add `--run-checker` to execute the
 package's recorded checker explicitly. See [the package format](docs/PACKAGE_FORMAT.md)
 for the claim and safety boundary. A package verifier pass confirms that the
 saved bytes match; it does not silently turn a saved receipt into a new proof.
+
+To discover the package-backed research cases in a clean checkout, run
+`go run ./cmd/mathcase package-index --root .`. The JSON index verifies each
+bound file and exposes its statement, evidence class, replay command, and
+integrity status without executing any checker.

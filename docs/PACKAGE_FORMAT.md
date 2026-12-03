@@ -28,3 +28,21 @@ and image metadata are recorded for review, and a bounded timeout applies, but
 the command may only be treated as a fresh result when its own output and
 execution evidence support that claim. Historical package-specific verifiers
 remain valid and are not rewritten by this adapter.
+
+## Discover package-backed cases
+
+The package index turns the same manifests into a deterministic, machine-readable
+discovery surface without running arbitrary checker commands:
+
+```powershell
+go run ./cmd/mathcase package-index --root . > package-index.json
+```
+
+The command verifies every bound input and output first. Each record includes the
+statement, claim scope, evidence class, manifest digest, input/output bindings, and
+the recorded checker command. `integrity_status: PASS_INTEGRITY` means the saved
+bytes match; `execution_mode: EXPLICIT_OPT_IN_RECORDED_CHECKER` makes clear that
+the checker was not run by discovery. A package therefore appears as a saved
+case with an honest replay boundary, not as a live theorem or an implicit proof.
+Paths in the emitted index are repository-relative and no local checkout path is
+serialized.
