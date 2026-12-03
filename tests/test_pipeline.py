@@ -96,6 +96,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(suggestion_node["status"], "CASE_OPTIONS_PROPOSED")
         self.assertIn("case_suggestions_sha256", state["receipt"])
 
+    def test_clarification_explains_a_bounded_catalog_no_match(self):
+        started = pipeline.start_pipeline("Study a new knot invariant")['data']
+        clarification = json.dumps({
+            "meaning": "Determine whether a bespoke knot invariant is unchanged by Reidemeister moves.",
+            "domain": "knot theory",
+            "assumptions": ["The invariant is defined for oriented knots."],
+            "exact_target": "The invariant is unchanged under every Reidemeister move.",
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        state = result["pipeline"]
+        self.assertEqual(state["formalization"]["case_suggestion_status"], "NO_MATCH")
+        self.assertIn("No committed MathCase case matched", state["formalization"]["case_suggestion_explanation"])
+        self.assertIn("No checker ran", state["formalization"]["teaching"])
+        node = next(item for item in result["claim_tree"] if item["kind"] == "case-suggestions")
+        self.assertEqual(node["status"], "CASE_OPTIONS_EMPTY")
+        self.assertEqual(result["checkpoint"]["schema"], pipeline.CHECKPOINT_SCHEMA)
+        restored = pipeline.pipeline_status(checkpoint=result["checkpoint"])["data"]
+        self.assertEqual(restored, result)
+
     def test_open_research_claims_retain_scope_on_the_board(self):
         claims = (
             ("An algorithm for integral and module lattice problems", "lattice mathematics"),

@@ -148,6 +148,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         "domain": domain,
         "exact_target": formalization.get("formal_target", ""),
         "clarification_required": clarification_required,
+        "case_suggestion_status": "NOT_REQUESTED",
+        "case_suggestion_explanation": (
+            "Clarify the meaning, domain and assumptions before MathCase searches its bounded catalog."
+        ),
         "problem_category": category,
         "problem_subcategory": subcategory,
         "breakdown": [
@@ -306,6 +310,22 @@ def _suggest_cases(claim: str, clarification: dict[str, Any]) -> list[dict[str, 
     return suggestions
 
 
+def _case_suggestion_explanation(suggestions: list[dict[str, Any]]) -> tuple[str, str]:
+    """Explain the bounded proposal outcome without implying formalization."""
+    if suggestions:
+        count = len(suggestions)
+        return (
+            "MATCHED",
+            f"I found {count} bounded catalog suggestion{'s' if count != 1 else ''}. "
+            "Review each scope and assumption before selecting a checker; no checker ran.",
+        )
+    return (
+        "NO_MATCH",
+        "No committed MathCase case matched this clarified wording. The claim remains open: "
+        "choose an exact target, add a missing assumption, or supply a checker/package. No checker ran.",
+    )
+
+
 def _validate_text(value: Any, *, name: str, limit: int) -> str:
     if not isinstance(value, str):
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must be text.")
@@ -452,6 +472,11 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     suggestions = state["formalization"].get("case_suggestions", [])
     if suggestions:
         core["case_suggestions_sha256"] = _sha(suggestions)
+    if state["formalization"].get("case_suggestion_status"):
+        core["case_suggestion_status"] = state["formalization"]["case_suggestion_status"]
+        core["case_suggestion_explanation_sha256"] = _sha(
+            state["formalization"].get("case_suggestion_explanation", "")
+        )
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -462,7 +487,7 @@ def _board_url(state: dict[str, Any]) -> str:
     board_fields = (
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
-        "case_suggestions",
+        "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
     )
     compact = {
         "pipeline_id": state["pipeline_id"],
@@ -547,6 +572,20 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
                 "evidence": {
                     "case_ids": [item.get("case_id") for item in suggestions],
                     "suggestions_sha256": _sha(suggestions),
+                },
+            }
+        )
+    elif formalization.get("case_suggestion_status") == "NO_MATCH":
+        explanation = formalization.get("case_suggestion_explanation", "No bounded catalog case matched.")
+        nodes.append(
+            {
+                "id": f"case-suggestions-{state['iteration']}",
+                "kind": "case-suggestions",
+                "statement": explanation,
+                "status": "CASE_OPTIONS_EMPTY",
+                "evidence": {
+                    "suggestion_status": "NO_MATCH",
+                    "suggestion_explanation_sha256": _sha(explanation),
                 },
             }
         )
@@ -726,6 +765,7 @@ def _apply_action(
             "exact_target": exact_target,
         }
         suggestions = _suggest_cases(state["claim"], normalized)
+        suggestion_status, suggestion_explanation = _case_suggestion_explanation(suggestions)
         formalization = state["formalization"]
         formalization["clarification"] = normalized
         formalization["clarification_status"] = "RECORDED"
@@ -734,6 +774,8 @@ def _apply_action(
         formalization["assumptions"] = normalized_assumptions
         formalization["exact_target"] = exact_target
         formalization["case_suggestions"] = suggestions
+        formalization["case_suggestion_status"] = suggestion_status
+        formalization["case_suggestion_explanation"] = suggestion_explanation
         formalization["clarification_required"] = False
         formalization["formalization_status"] = "PROPOSED_TARGET_REVIEW" if exact_target else "CLARIFICATION_RECORDED"
         formalization["breakdown"] = list(formalization.get("breakdown", []))
@@ -774,6 +816,11 @@ def _apply_action(
             )
             formalization["questions"].append(
                 "Does one of the suggested bounded cases match your clarified question?"
+            )
+        else:
+            formalization["teaching"] += " " + suggestion_explanation
+            formalization["questions"].append(
+                "Would you like to revise the assumptions or provide a checker for this question?"
             )
         event["clarification"] = normalized
         if suggestions:
