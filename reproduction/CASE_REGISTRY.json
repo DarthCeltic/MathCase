@@ -3257,6 +3257,8 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-width10-transfer-v1/mathcase-package.json",
+          "reproduction/ising-width10-transfer-v1/SHA256SUMS-HISTORICAL.txt",
           "reproduction/ising-width10-transfer-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width10-transfer-v1/README.md",

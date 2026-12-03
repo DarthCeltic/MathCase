@@ -1,0 +1,31 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width10-transfer-v1",
+  "version": "v1",
+  "statement": "The periodic 10x3 square-lattice transfer checker exactly matches its joint energy-and-up-spin histogram and rejects an omitted-vertical-bond control; the package also preserves finite width-3-through-40 screens and a direct width-40 three-up cross-check.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "2a41fff7f10751c5b3248492bfa1430bfca28e0e903a2e65c297bc3108a212e0"},
+    {"path": "check_width10x3.py", "sha256": "1c42c23e0c4b1a614fa710e39be8c2438f02d10a17620804b23acae2c6a81f5c"},
+    {"path": "sweep_widths.py", "sha256": "b198e900c1f4657d25ba7d24dd448dff96f8113830bbe08aef3adc64938246a2"},
+    {"path": "check_width40_three_up.py", "sha256": "c8524505bdd998b4db2cf49b9ae5bcfae8a677cef36e08e3862405e6daa2f1ec"},
+    {"path": "check_three_up_formula.py", "sha256": "cb0371229974e9c59f239504ef9f03ba6ede766992e19ee021cfc699ff532a79"},
+    {"path": "SHA256SUMS.txt", "sha256": "177aceaed0e4e62ea4365dedece62e2dafee1df704987c5bf1e9c81cd5d96f66"},
+    {"path": "SHA256SUMS-HISTORICAL.txt", "sha256": "e07d534fc1d5dbd9001c6c8f0c0c1f5a2a262d8a9d4a85d85e57a02f771b51db"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "check_width10x3.py", "--output", "verification/mathcase-package-run/receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "555bfd8633d9c52345ff983e4bcacd3d0f2b59be51ee9eb5967923dc1896bf98"},
+    {"path": "width-sweep-receipt.json", "sha256": "4a78a1960767cf4b5be1187bafdb523db5ceebbe238ee7cbd8ded3e16c8784fe"},
+    {"path": "width-sweep-21-30-receipt.json", "sha256": "452d223ea0a816d875cc8e89df8bba65fd4a6f9fa188add17b65fae9997fdefb"},
+    {"path": "width-sweep-31-40-receipt.json", "sha256": "34bfa8bbf5ee79931de18c022582dffc74923c759390a973316402575c610d8a"},
+    {"path": "width40-three-up-receipt.json", "sha256": "1242e4bc866b83ce9bbe07924e0bf9b2888adab4cf3dd91c956898120b8766cc"},
+    {"path": "three-up-formula-receipt.json", "sha256": "204052b75db49e0fa2046072933eee3b8afd88b451af0e62830cbc52e2f054d7"}
+  ]
+}

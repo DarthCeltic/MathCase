@@ -922,3 +922,19 @@ the actual committed receipt bytes hash
 No receipt bytes were changed and no package-v1 manifest was added. The old
 checksum line remains a preserved failure until a deliberate metadata repair
 can bind the original bytes and correction record together.
+
+## Milestone 54 — width-ten Ising checksum correction and package contract
+
+The width-ten package gate is now closed with metadata-only repair. The
+original stale `SHA256SUMS.txt` is preserved byte-for-byte as
+`SHA256SUMS-HISTORICAL.txt`; the current checksum file corrects all six stale
+receipt lines and binds the historical file. An independent byte audit reports
+12 listed files and 0 mismatches. The new package-v1 contract binds the
+corrected sums, historical sums, four checkers, README, and six preserved
+receipts. Hash-only verification returns `PASS_INTEGRITY`; its opt-in primary
+10x3 checker returns `PASS`; changing the README in a copied package exits
+nonzero on the manifest mismatch. The mathematical claim remains finite:
+10x3 transfer, width-3-through-40 pattern screen, direct width-40 three-up
+cross-check, and formula screen. The package index now discovers **11**
+current manifests; the remaining **70** registry rows stay in their existing
+evidence classes until migrated.
