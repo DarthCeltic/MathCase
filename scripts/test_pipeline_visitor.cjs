@@ -42,6 +42,8 @@ const vm = require("node:vm");
   assert.match(workbench, /Use the package's changed-input control/);
   assert.match(workbench, /maxPipelineShareEvents/);
   assert.match(workbench, /Full diagnostics stay in the exported case or native receipt/);
+  assert.match(workbench, /formalization_status: \["formalization_status", "status"\]/);
+  assert.match(workbench, /deterministic_verdict: \["deterministic_verdict", "deterministicVerdict"\]/);
   console.log("pipeline visitor checks passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 
