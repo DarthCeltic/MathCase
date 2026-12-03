@@ -28,8 +28,9 @@ def run(flags):
         )
     if completed.stderr:
         raise SystemExit(f"producer wrote stderr flags={flags!r}: {completed.stderr!r}")
-    json.loads(completed.stdout)
-    return completed.stdout
+    normalized = completed.stdout.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    json.loads(normalized)
+    return normalized
 
 
 def main():
@@ -48,7 +49,7 @@ def main():
         "normal_bytes": len(normal),
         "optimized_bytes": len(optimized),
     }
-    (ROOT / "replay-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "replay-summary.json").write_bytes((json.dumps(summary, indent=2) + "\n").encode("utf-8"))
     print(json.dumps(summary, separators=(",", ":")))
 
 

@@ -2,8 +2,8 @@
   "schema": "mathcase-cycle-chain-k6-replay-v1",
   "status": "PASS_BYTE_IDENTICAL",
   "producer_sha256": "a8da55f33185adec463581b6ab21d47234d926a75fefe59303f2d7a4fbf09dcf",
-  "normal_sha256": "9a4ae1c00b55d71ce34247d5cd9363d87e53733bcab4ec3c95fe1ed8835faf69",
-  "optimized_sha256": "9a4ae1c00b55d71ce34247d5cd9363d87e53733bcab4ec3c95fe1ed8835faf69",
-  "normal_bytes": 3767,
-  "optimized_bytes": 3767
+  "normal_sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2",
+  "optimized_sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2",
+  "normal_bytes": 3766,
+  "optimized_bytes": 3766
 }
