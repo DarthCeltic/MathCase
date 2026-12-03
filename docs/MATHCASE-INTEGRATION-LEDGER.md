@@ -89,10 +89,14 @@ same inventory without executing package code:
 `go run ./cmd/mathcase registry-validate --registry reproduction/CASE_REGISTRY.json`
 
 The catalog discovery response also projects every registry entry with its
-status, capability, replay command and `live_checker: false`. Package-local,
-documented and orphaned entries are therefore discoverable and explainable,
-but `mathcase_check_case` refuses them with `PACKAGE_NOT_LIVE`; no archive is
-presented as a live checker.
+status, capability, replay command and an explicit availability label:
+`live`, `package-replay`, or `explain-only`. A question-specific search now
+returns matching registry entries in `registry_matches` (and in `matches` with
+the same status label), while the empty search remains the compact live-case
+list plus the full inventory. Package-local, documented and orphaned entries
+are therefore discoverable and explainable, but `mathcase_check_case` refuses
+non-flagship packages with `PACKAGE_NOT_LIVE`; no archive is presented as a
+live checker.
 
 The shared replay bridge now allowlists eighteen
 existing flagship packages. Inspect them with

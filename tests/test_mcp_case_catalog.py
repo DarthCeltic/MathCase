@@ -46,6 +46,18 @@ class OverviewTests(unittest.TestCase):
         self.assertIn("data.checkpoint", guidance)
         self.assertIn("data.pipeline.receipt", guidance)
 
+    def test_question_search_surfaces_registry_status_without_promoting_archives(self):
+        result = catalog.find_case("Paley")["data"]
+        self.assertEqual([row["case_id"] for row in result["registry_matches"]], ["ramsey-r66-paley101-v1"])
+        row = result["registry_matches"][0]
+        self.assertEqual(row["availability"], "package-replay")
+        self.assertFalse(row["live_checker"])
+        self.assertEqual(row["tool"], "mathcase_get_evidence")
+        self.assertEqual(result["matches"][0]["case_id"], "ramsey-r66-paley101-v1")
+        with self.assertRaises(ConnectRefusal) as error:
+            catalog.check_case(row["case_id"], {})
+        self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
+
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
 class CatalogTests(unittest.TestCase):

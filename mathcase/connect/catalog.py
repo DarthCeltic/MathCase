@@ -61,28 +61,51 @@ def registry_summary() -> dict[str, Any]:
 def _registry_cases() -> list[dict[str, Any]]:
     """Project the package inventory without making archives look live."""
     return [
-        {
-            "package_id": row["id"],
-            "title": row["title"],
-            "status": row["status"],
-            "capability": row["capability"],
-            "runner_wired": row["runner_wired"],
-            "live_checker": row["id"] in registered_replay.FLAGSHIPS,
-            "checker_surface": (
-                "mathcase_check_case with inputs {action: run}"
-                if row["id"] in registered_replay.FLAGSHIPS
-                else "package-local replay"
-            ),
-            "replay_command": row["pointers"].get("replay_command", ""),
-        }
+        _registry_case(row)
         for row in registry.entries()
     ]
+
+
+def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
+    """Return one honest discovery row for a retained reproduction package."""
+    package_id = row["id"]
+    live = package_id in registered_replay.FLAGSHIPS
+    if live:
+        availability = "live"
+        tool = "mathcase_check_case"
+        checker_surface = "mathcase_check_case with inputs {action: run}"
+    elif row["status"] == "runnable":
+        availability = "package-replay"
+        tool = "mathcase_get_evidence"
+        checker_surface = "package-local replay; not a live catalog checker"
+    else:
+        availability = "explain-only"
+        tool = "mathcase_get_evidence"
+        checker_surface = "documentation and source pointers; no live checker"
+    return {
+        "case_id": package_id,
+        "package_id": package_id,
+        "title": row["title"],
+        "purpose": row["purpose"],
+        "status": row["status"],
+        "capability": row["capability"],
+        "evidence_class": row["evidence_class"],
+        "runner_wired": row["runner_wired"],
+        "availability": availability,
+        "live_checker": live,
+        "tool": tool,
+        "checker_surface": checker_surface,
+        "path": row["path"],
+        "pointers": row["pointers"],
+        "replay_command": row["pointers"].get("replay_command", ""),
+    }
 
 
 def find_case(question: str = "") -> dict:
     if not isinstance(question, str) or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     query = question.strip().casefold()
+    registry_matches = []
     if query:
         candidates = []
         for module in (fractions, midpoint, probability, calculus, orbital):
@@ -94,12 +117,16 @@ def find_case(question: str = "") -> dict:
             candidates.append(LINEAR)
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             candidates.append(kit_order.CASE_ID)
+        registry_matches = [_registry_case(row) for row in registry.search(query)]
     else:
         candidates = list(TITLES)
     matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case", "availability": "live"} for key in candidates]
+    known = {row["case_id"] for row in matches}
+    matches.extend(row for row in registry_matches if row["case_id"] not in known)
     return projection.envelope(
         {
             "matches": matches,
+            "registry_matches": registry_matches,
             "registry": registry.summary(),
             "registry_cases": _registry_cases(),
             "flagship_replays": registered_replay.summary(),
