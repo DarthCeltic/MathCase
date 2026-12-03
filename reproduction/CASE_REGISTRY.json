@@ -3432,6 +3432,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-width5-joint-density-v1/mathcase-package.json",
           "reproduction/ising-width5-joint-density-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width5-joint-density-v1/README.md",

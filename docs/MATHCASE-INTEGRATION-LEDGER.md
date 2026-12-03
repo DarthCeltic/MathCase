@@ -882,3 +882,16 @@ on the manifest mismatch. This is one finite 6x3 torus and a separate
 fixed-up-spin screen, not a general Ising theorem or thermodynamic claim.
 The package index now discovers **8** current manifests; the remaining **73**
 registry rows stay in their existing evidence classes until migrated.
+
+## Milestone 51 — periodic width-five Ising package contract
+
+The existing periodic width-five Ising finite computation now has a portable
+`mathcase-package-v1` contract. It binds the README, exact width-five checker,
+original SHA256SUMS.txt, and preserved receipt. Hash-only verification returns
+`PASS_INTEGRITY`; the opt-in checker returns `PASS` after completing the 5x3
+and 5x4 finite tori and its omitted-vertical-bond control. Changing the
+README in a copied package exits nonzero on the manifest mismatch. The result
+is limited to those two finite tori and makes no thermodynamic, general
+theorem, novelty, or priority claim. The package index now discovers **9**
+current manifests; the remaining **72** registry rows stay in their existing
+evidence classes until migrated.

@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width5-joint-density-v1",
+  "version": "v1",
+  "statement": "For each completed listed length 3 and 4, direct enumeration of every labeled periodic 5-by-L spin assignment exactly matches a separate 32-column-state transfer dynamic program for the joint count of disagreeing bonds and plus spins; the omitted-vertical-bond control is rejected.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "6a9b4f4c0ea7f6a9780a4bbc830de099c125707f5bdd8a22ab3e76678e22b60a"},
+    {"path": "check_width5.py", "sha256": "372385ae5591f77776ed7e804c6e84724533a46df9a76566eb829363f9fb87fc"},
+    {"path": "SHA256SUMS.txt", "sha256": "cfb4d39e85b9acfd9e1e8aac346eb538b537647af0927e5fd3b87f3ab246b904"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "check_width5.py", "--max-seconds", "180", "--output", "verification/mathcase-package-run/receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "68efbb34c3075aa64e99b60158df7647a08a16ab2dfdfbe4072f1edf0ddd5955"}
+  ]
+}
