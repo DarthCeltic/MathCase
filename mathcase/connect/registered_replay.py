@@ -50,16 +50,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "command": ["reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"],
         "claim_boundary": "Package-file and saved Lean replay identity; no fresh Lean compilation in this bridge.",
     },
-    "ramsey-r55-lean-v1": {
-        "title": "Finite R(5,5) witness graph check",
-        "category": "discrete",
-        "command": [
-            "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
-            "--lean-source",
-            "reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean",
-        ],
-        "claim_boundary": "Finite graph6 and recorded Lean rows for the 42-vertex witness; no fresh theorem build.",
-    },
     "ising-fixed-density-log-concavity-v1": {
         "title": "Finite fixed-density Ising count replay",
         "category": "research-physics",

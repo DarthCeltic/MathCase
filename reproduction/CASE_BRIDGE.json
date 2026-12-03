@@ -398,6 +398,52 @@
         "dependencies": []
       },
       "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build."
+    },
+    {
+      "package_id": "ramsey-r55-lean-v1",
+      "title": "Finite R(5,5) witness graph check",
+      "category": "discrete",
+      "command": [
+        "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
+        "reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6",
+        "--lean-source",
+        "reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker compares the corrected standard graph6 witness with all 42 Lean adjacency rows and enumerates every 5-set."
+      },
+      "receipt_format": {
+        "schema": "mathcase-r55-exoo42-graph6-v1",
+        "kind": "process-envelope",
+        "evidence_paths": [
+          "reproduction/ramsey-r55-lean-v1/evidence/public-evidence.json",
+          "reproduction/ramsey-r55-lean-v1/receipts/composition/RUN_RECEIPT.json"
+        ],
+        "verification_command": [
+          "python -I -B reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6 --lean-source reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190",
+        "readme": "reproduction/ramsey-r55-lean-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; Lean/Mathlib and graph6 format terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ for the graph6 checker",
+        "dependencies": [],
+        "recorded_lean": "Lean 4.33.1 with the package-pinned Mathlib lock"
+      },
+      "claim_boundary": "Finite corrected graph6 and recorded Lean rows establish the stated 42-vertex witness check for R(5,5) >= 43; no fresh Lean theorem build, independent review, or exact Ramsey-number claim."
     }
   ]
 }

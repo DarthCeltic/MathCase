@@ -651,9 +651,28 @@ the historical receipt bytes remain unchanged.
 
 The existing `ramsey-r66-paley101-v1` finite certificate now loads its command,
 certificate input, receipt normalization, source citation, toolchain and claim
-boundary from `reproduction/CASE_BRIDGE.json`. Its previous hard-coded adapter+row was removed. The registered runner still executes the independent Python+search over the 101-vertex Paley graph and its complement, and the catalog+replays the resulting envelope. A rehashed stdout alteration is rejected.
+boundary from `reproduction/CASE_BRIDGE.json`. Its previous hard-coded adapterrow was removed. The registered runner still executes the independent Python
+search over the 101-vertex Paley graph and its complement, and the catalog
+replays the resulting envelope. A rehashed stdout alteration is rejected.
 
-This remains a finite certificate with no monochromatic K6, not the exact value+of `R(6,6)`, a global Ramsey proof, or a fresh Lean build. The bridge remains+**32 adapters** (**24 live / 8 package-replay**); ten routes are now explicit+machine-readable records. The native certificate and recorded run are unchanged.
+This remains a finite certificate with no monochromatic K6, not the exact valueof `R(6,6)`, a global Ramsey proof, or a fresh Lean build. The bridge remains
+**32 adapters** (**24 live / 8 package-replay**); ten routes are now explicit
+machine-readable records. The native certificate and recorded run are unchanged.
+
+## Milestone 43 — R(5,5) graph6 route becomes record-driven
+
+The existing `ramsey-r55-lean-v1` route now loads its corrected graph6 input,
+Lean-row comparison, evidence pointers, source revision and finite claim
+boundary from `CASE_BRIDGE.json`. Its hard-coded adapter row was removed. The
+shared runner still performs the standard-library graph6 check against all 42
+Lean adjacency rows and every 5-set; it does not compile Lean or reinterpret the
+historical theorem record. The registered envelope replays successfully and its
+changed-result boundary remains the generic receipt hash check.
+
+This preserves the distinction between a finite witness check and a fresh Lean
+build, independent review, or exact Ramsey-number claim. The bridge remains
+**32 adapters** (**24 live / 8 package-replay**); eleven routes are now explicit
+machine-readable records.
 
 ## Milestone 40 — shallow provenance and invalidated-evidence display repair
 

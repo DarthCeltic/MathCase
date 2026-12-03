@@ -166,6 +166,19 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(evidence["availability"], "live")
         self.assertTrue(evidence["live_checker"])
 
+    def test_r55_route_is_record_driven_and_live(self):
+        package_id = "ramsey-r55-lean-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-r55-exoo42-graph6-v1")
+        self.assertEqual(row["source"]["revision"], "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190")
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "live")
+        self.assertTrue(evidence["live_checker"])
+
     def test_d5_source_revision_and_receipt_blob_resolve_in_git(self):
         row = registered_replay.describe("kissing-5d-d5-local-max-v1")
         revision = row["source"]["revision"]

@@ -2054,6 +2054,49 @@ window.MathCaseRegistryIndex = {
       "title": "Replay the public prime lemma and its square-root-of-two child"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite corrected graph6 and recorded Lean rows establish the stated 42-vertex witness check for R(5,5) >= 43; no fresh Lean theorem build, independent review, or exact Ramsey-number claim.",
+        "command": [
+          "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
+          "reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6",
+          "--lean-source",
+          "reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker compares the corrected standard graph6 witness with all 42 Lean adjacency rows and enumerates every 5-set.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "evidence_paths": [
+            "reproduction/ramsey-r55-lean-v1/evidence/public-evidence.json",
+            "reproduction/ramsey-r55-lean-v1/receipts/composition/RUN_RECEIPT.json"
+          ],
+          "kind": "process-envelope",
+          "schema": "mathcase-r55-exoo42-graph6-v1",
+          "verification_command": [
+            "python -I -B reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6 --lean-source reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; Lean/Mathlib and graph6 format terms remain authoritative.",
+          "readme": "reproduction/ramsey-r55-lean-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "recorded_lean": "Lean 4.33.1 with the package-pinned Mathlib lock",
+          "runtime": "Python 3.10+ for the graph6 checker"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -2068,13 +2111,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "A known 42-vertex graph has no 5-clique, and its complement has no 5-clique. This formalizes the established lower bound R(5,5) \u2265 43; it is not a new construction and does not determine the Ramsey number. The exact target is \u2203 G : SimpleGraph (Fin 42), G.CliqueFree 5 \u2227 (G\u1d9c).Cl...",
       "readme": "reproduction/ramsey-r55-lean-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "evidence_paths": [
+          "reproduction/ramsey-r55-lean-v1/evidence/public-evidence.json",
+          "reproduction/ramsey-r55-lean-v1/receipts/composition/RUN_RECEIPT.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "process-envelope",
+        "schema": "mathcase-r55-exoo42-graph6-v1",
+        "verification_command": [
+          "python -I -B reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6 --lean-source reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6 --lean-source reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ramsey-r55-lean-v1",
       "status": "runnable",
       "title": "A Lean-checked finite witness for R(5,5) \u2265 43"
@@ -2703,7 +2750,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "7aa7ba12b8b3f62a1d879542069bc616d340484fa8e5c0660f0ae33fdbdcd723",
+  "registry_sha256": "2d6261a0a40275a0390cb4acd1ad9c5480c7285cc3069688da9e708be640f640",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

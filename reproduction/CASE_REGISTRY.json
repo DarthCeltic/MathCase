@@ -4082,7 +4082,8 @@
       "path": "reproduction/ramsey-r55-lean-v1",
       "pointers": {
         "documentation": [
-          "reproduction/README.md"
+          "reproduction/README.md",
+          "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py"
