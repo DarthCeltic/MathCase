@@ -1948,6 +1948,40 @@ window.MathCaseRegistryIndex = {
       "title": "Paley graph on 101 vertices"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification.",
+        "command": [
+          "reproduction/riemann-source-audit-v1/check_sources.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker fetches four commit-pinned source files and compares their bytes.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+          "schema": "mathcase-riemann-source-audit-v1",
+          "verification_command": [
+            "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; package README governs upstream source handling",
+          "readme": "reproduction/riemann-source-audit-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d554ebf"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.11+"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1963,11 +1997,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "Every nontrivial zero of the Riemann zeta function has real part one half. Levent Alp\u00f6ge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published their verification the next day. The community checked both the formal statement's cor...",
       "readme": "reproduction/riemann-source-audit-v1/README.md",
       "receipt_format": {
-        "extensions": [],
-        "kind": "package-native-undisclosed",
-        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+        "schema": "mathcase-riemann-source-audit-v1",
+        "verification_command": [
+          "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/riemann-source-audit-v1/check_sources.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/riemann-source-audit-v1",
       "status": "runnable",
       "title": "Riemann Hypothesis: inspect an external proof"

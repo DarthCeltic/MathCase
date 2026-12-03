@@ -20,7 +20,8 @@ original informal question.
 
 ## Milestone 34 — machine-readable bridge records
 
-The two retained Ising D28 routes and the VP/VNP source-audit route are now declared in
+The two retained Ising D28 routes, the VP/VNP source-audit route, and the
+Riemann source/statement audit are now declared in
 `reproduction/CASE_BRIDGE.json`, rather than requiring an adapter-table edit
 for each compatible package. The record schema requires the checker command,
 input schema, native receipt format, evidence class, source/license pointer,

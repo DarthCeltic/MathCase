@@ -372,13 +372,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "stdout_json_suffix_normalization": ["elapsed_seconds"],
         "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6).",
     },
-    "riemann-source-audit-v1": {
-        "title": "Riemann source and statement audit",
-        "category": "formal-research",
-        "command": ["reproduction/riemann-source-audit-v1/check_sources.py"],
-        "stdout_normalization": ["checked_utc"],
-        "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification.",
-    },
     "collatz-twelve-of-twenty-v1": {
         "title": "Collatz twelve-of-twenty Lean replay",
         "category": "number-theory",

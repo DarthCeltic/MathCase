@@ -113,6 +113,46 @@
         "dependencies": []
       },
       "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof."
+    },
+    {
+      "package_id": "riemann-source-audit-v1",
+      "title": "Riemann source and statement audit",
+      "category": "formal-research",
+      "command": [
+        "reproduction/riemann-source-audit-v1/check_sources.py"
+      ],
+      "stdout_normalization": [
+        "checked_utc"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker fetches four commit-pinned source files and compares their bytes."
+      },
+      "receipt_format": {
+        "schema": "mathcase-riemann-source-audit-v1",
+        "native_receipt": "reproduction/riemann-source-audit-v1/source-check.json",
+        "verification_command": [
+          "python -I -B reproduction/riemann-source-audit-v1/check_sources.py"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d554ebf",
+        "readme": "reproduction/riemann-source-audit-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; package README governs upstream source handling"
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+",
+        "dependencies": []
+      },
+      "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification."
     }
   ]
 }

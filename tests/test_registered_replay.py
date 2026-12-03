@@ -57,6 +57,13 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
+    def test_riemann_source_audit_record_preserves_network_boundary(self):
+        row = registered_replay.describe("riemann-source-audit-v1")
+        self.assertIn("riemann-source-audit-v1", registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-riemann-source-audit-v1")
+        self.assertEqual(row["stdout_normalization"], ["checked_utc"])
+        self.assertIn("no proof compilation", row["claim_boundary"])
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {
