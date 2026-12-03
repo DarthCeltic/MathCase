@@ -1062,6 +1062,19 @@ not an all-width theorem, a proof of the transfer formulas, or a priority claim.
 The package index now discovers **19** current manifests; the remaining **62**
 registry rows stay in their existing evidence classes until migrated honestly.
 
+## Milestone 69 — Hadamard 2396 arithmetic-gate package contract
+
+The existing order-2396 Legendre-pair arithmetic gate now has a portable
+`mathcase-package-v1` contract. It binds the exact prime/mod-4 checks and
+finite search for integer solutions of `x^2+y^2=599`, plus the fail-closed
+verifier and deliberately damaged result. Normal and optimized checks pass;
+the altered metadata is rejected. The evidence remains
+`historical_saved_receipt`: this is only the arithmetic premise for one cited
+even-multiplier route, not a reproving of the cyclotomic norm theorem, an
+order-2396 construction, or an unrestricted Hadamard nonexistence result. The
+package index now discovers **26** current manifests; the remaining **55**
+registry rows stay in their existing evidence classes until migrated honestly.
+
 ## Milestone 68 — two-window Collatz first-drop package contract
 
 The existing two-window Collatz comparison now has a portable

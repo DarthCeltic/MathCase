@@ -2342,7 +2342,9 @@
           "reproduction/hadamard-2396-legendre-gate-v1/check_gate.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/hadamard-2396-legendre-gate-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
         "receipt_format": {
           "extensions": [

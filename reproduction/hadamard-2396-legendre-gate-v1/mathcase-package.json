@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "hadamard-2396-legendre-gate-v1",
+  "version": "v1",
+  "statement": "Exact arithmetic gate for the even-multiplier length-1197 Legendre-pair route to order 2396: 599 is prime, 599 is 3 mod 4, and x^2+y^2=599 has no integer solution. This checks only the stated arithmetic premise; it neither reproves the cyclotomic norm theorem nor rules out unrestricted Hadamard constructions.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "8e617cc1ed630ecaffa7e19c721604d26c0187e7f0e5bdcbf39bf6a89f59b6de"},
+    {"path": "check_gate.py", "sha256": "78d7e5ed694041c61ba1563e417a02f11b6807e4f1aa5a506315a2fbdfbf7f19"},
+    {"path": "verify.py", "sha256": "f447f79396f2e919425eb4db9ce8acb9bb7b13200e0039efd1e546ae380b0e0f"},
+    {"path": "SHA256SUMS", "sha256": "9f296dd1806bed781e10ff0d5701456f982c2f063f88bd06b9fe57e1a2e2a6ce"},
+    {"path": "result-damaged.json", "sha256": "62c4bec4fa44a8ed2f9557b96a34d6d10b7723831917dd9be90328c25c43ed23"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "check_gate.py"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "result.json", "sha256": "48380712b48621216a64625dba1375f71ae388b117106b506feb7429da531dce"}
+  ]
+}
