@@ -217,6 +217,27 @@ class CrossProcessTests(unittest.TestCase):
             async with Client(local) as c:
                 started = await c.call_tool("mathcase_start_pipeline", {"claim":"2+3=5"})
                 cp = started.structured_content["data"]["checkpoint"]
+                midpoint_started = await c.call_tool(
+                    "mathcase_start_pipeline", {"claim": "Can the midpoint of this triangle be checked?"}
+                )
+                clarification = json.dumps({
+                    "meaning": "Check the right-triangle midpoint relation for one supplied coordinate triangle.",
+                    "domain": "integer-coordinate Euclidean geometry",
+                    "assumptions": ["The triangle is right-angled."],
+                }, sort_keys=True)
+                midpoint_clarified = await c.call_tool("mathcase_continue_pipeline", {
+                    "checkpoint": midpoint_started.structured_content["data"]["checkpoint"],
+                    "action": "clarify_claim",
+                    "note": clarification,
+                })
+                midpoint_accepted = await c.call_tool("mathcase_continue_pipeline", {
+                    "checkpoint": midpoint_clarified.structured_content["data"]["checkpoint"],
+                    "action": "accept_case",
+                })
+                self.assertEqual(
+                    midpoint_accepted.structured_content["data"]["pipeline"]["selected_case"]["case_id"],
+                    "right-triangle-midpoint",
+                )
                 pid = cp["pipeline_id"]
                 # This history exceeds the legacy 8 KiB HTTP request allowance.
                 for label in ("first", "second", "third"):
