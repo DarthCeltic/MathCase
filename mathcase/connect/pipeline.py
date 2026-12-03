@@ -308,6 +308,36 @@ def _question_guidance_projection(claim: str) -> dict[str, Any]:
     }
 
 
+def _typed_question_checks(claim: str) -> dict[str, Any]:
+    """Add exact closed-family checks to the response, never to checkpoint state."""
+    from mathcase.connect import integer_parity, unbounded_linear
+
+    checks: dict[str, Any] = {}
+    affine = unbounded_linear.parse_question(claim)
+    if affine is not None:
+        checked = unbounded_linear.check(affine)["data"]
+        checks["unbounded_affine_integer"] = {
+            "case_id": unbounded_linear.CASE_ID,
+            "status": "EXACT_UNBOUNDED_INT_CHECKED",
+            "verdict": checked["verdict"],
+            "scope": "All integer assignments satisfying the stated premises; no lower or upper bounds were added.",
+            "receipt": checked["receipt"],
+            "lean_status": "NOT_RUN",
+        }
+    parity = integer_parity.parse_question(claim)
+    if parity is not None:
+        checked = integer_parity.check(parity)["data"]
+        checks["odd_sum_parity"] = {
+            "case_id": integer_parity.CASE_ID,
+            "status": "EXACT_SYMBOLIC_IDENTITY_CHECKED",
+            "verdict": checked["verdict"],
+            "explanation": "(2a + 1) + (2b + 1) = 2(a + b + 1). This fixed symbolic check is not a Lean proof.",
+            "receipt": checked["receipt"],
+            "lean_status": "NOT_RUN",
+        }
+    return checks
+
+
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
@@ -327,6 +357,14 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     }
     guidance = _question_guidance_projection(state["claim"])
     result["question_guidance"] = guidance
+    typed_checks = _typed_question_checks(state["claim"])
+    if typed_checks:
+        result["typed_checks"] = typed_checks
+        result["question_guidance"] = {
+            **guidance,
+            "status": "EXACT_TYPED_CHECKS_COMPLETED",
+            "next_step": "Review the returned exact receipts and replay them with mathcase_replay. Lean was not run.",
+        }
     bounded = _bounded_check_projection(state["claim"])
     if bounded is not None:
         result["bounded_check"] = bounded

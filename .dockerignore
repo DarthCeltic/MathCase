@@ -25,9 +25,11 @@
 !mathcase/connect/linear_smt.py
 !mathcase/connect/kit_order.py
 !mathcase/connect/integer_factors.py
+!mathcase/connect/integer_parity.py
 !mathcase/connect/orbital.py
 !mathcase/connect/probability.py
 !mathcase/connect/quadratic_roots.py
+!mathcase/connect/unbounded_linear.py
 !mathcase/connect/fractions.py
 !mathcase/connect/pipeline.py
 !mathcase/connect/projection.py

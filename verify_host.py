@@ -35,6 +35,7 @@ V15_CASE_IDS = CASE_IDS | {
     "kit-order", "finite-binomial-probability", "polynomial-derivative",
     "orbital-escape-speed-squared", "integer-primality-factorization", "quadratic-rational-roots",
 }
+V16_CASE_IDS = V15_CASE_IDS | {"odd-sum-parity"}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -102,7 +103,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
     examples = {}
@@ -118,11 +119,14 @@ def catalog_replays(tool, release):
         data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
         native = data["receipt"]
         expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
+        if case_id == LINEAR and release == "1.6.0":
+            expect("legacy bounded integer receipt unchanged", native["receipt_sha256"],
+                   "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a")
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
         results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
 
-    if release == "1.5.0":
+    if release in {"1.5.0", "1.6.0"}:
         for case_id, wanted in V15_VERDICTS.items():
             checked = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
             expect("catalog " + case_id, checked.get("verdict", checked.get("status")), wanted)
@@ -186,6 +190,88 @@ def catalog_replays(tool, release):
                            changed_receipt_sha256=cert["receipt_sha256"],
                            changed_verdict=failed["verdict"], vacuous=empty["verdict"],
                            altered_receipt_code=rejection["code"])
+
+    if release == "1.6.0":
+        affine_question = "If x < 5 and y < 3, is x + y < 8 for integers?"
+        affine_matches = tool("find_case", question=affine_question)["data"]["matches"]
+        affine_route = next((row for row in affine_matches if row["case_id"] == LINEAR), None)
+        expect("unbounded implication discovery", isinstance(affine_route, dict), True)
+        expect("unbounded discovery wording", "no bounds assumed" in affine_route["routing_note"], True)
+        evidence = tool("get_evidence", case_id=LINEAR)["data"]
+        unbounded = evidence["unbounded_example_input"]
+        expect("unbounded input kind", unbounded["kind"], evidence["unbounded_claim_kind"])
+        expect("unbounded variables omit bounds", all(set(item) == {"name", "type"} for item in unbounded["variables"]), True)
+        proved = tool("check_case", case_id=LINEAR, inputs=unbounded)["data"]
+        expect("unbounded affine implication", proved["verdict"], "TRUE")
+        unbounded_replay = tool("replay", packet=proved["receipt"])["data"]
+        expect("unbounded proof replay", unbounded_replay["verdict"], "RECEIPT_VERIFIED")
+
+        false_unbounded = deepcopy(unbounded)
+        false_unbounded["conclusion"]["constant"] = 0
+        disproved = tool("check_case", case_id=LINEAR, inputs=false_unbounded)["data"]
+        expect("unbounded counterexample verdict", disproved["verdict"], "FALSE")
+        witness = disproved["receipt"]["counterexample"]
+        expect("unbounded counterexample uses integer model", all(type(value) is int for value in witness.values()), True)
+        expect("counterexample satisfies original upper bounds", witness["x"] < 5 and witness["y"] < 3, True)
+        expect("counterexample refutes conclusion", witness["x"] + witness["y"] >= 0, True)
+        expect("unbounded counterexample replay", tool("replay", packet=disproved["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+        negative_domain = {
+            "kind": evidence["unbounded_claim_kind"],
+            "variables": [{"name": "x", "type": "Int"}],
+            "premises": [{"type": "affine_integer_inequality", "coefficients": {"x": 1},
+                          "relation": "<", "constant": -1_000_000}],
+            "conclusion": {"type": "affine_integer_inequality", "coefficients": {"x": 1},
+                           "relation": ">=", "constant": -1_000_000},
+        }
+        negative_result = tool("check_case", case_id=LINEAR, inputs=negative_domain)["data"]
+        expect("all-integers negative counterexample", negative_result["verdict"], "FALSE")
+        expect("negative witness is outside the legacy bound", negative_result["receipt"]["counterexample"]["x"] < -1_000_000, True)
+        expect("negative witness replay", tool("replay", packet=negative_result["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+        invalid_witness = deepcopy(disproved["receipt"])
+        invalid_witness["counterexample"]["x"] = 5
+        invalid_witness["receipt_sha256"] = formal_digest(invalid_witness)
+        rejected_witness = tool("replay", packet=invalid_witness)
+        expect("rehash does not validate a bad integer witness", rejected_witness.get("code"), "UNBOUNDED_REPLAY_MISMATCH")
+
+        half_bounded = deepcopy(unbounded)
+        half_bounded["variables"][0]["lower"] = 0
+        refusal = tool("check_case", case_id=LINEAR, inputs=half_bounded)
+        expect("partial bound refusal", refusal.get("code"), "UNBOUNDED_INPUT_INVALID")
+
+        parity_question = "The sum of two odd numbers is always even."
+        parity_route = tool("find_case", question=parity_question)["data"]["matches"]
+        expect("odd-sum discovery", parity_route[0]["case_id"], "odd-sum-parity")
+        parity_evidence = tool("get_evidence", case_id="odd-sum-parity")["data"]
+        parity_true = tool("check_case", case_id="odd-sum-parity", inputs=parity_evidence["example_input"])["data"]
+        expect("odd plus odd exact identity", parity_true["verdict"], "PARITY_VERIFIED")
+        expect("odd plus odd replay", tool("replay", packet=parity_true["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        parity_false = tool("check_case", case_id="odd-sum-parity", inputs=parity_evidence["false_control_input"])["data"]
+        expect("false odd parity conclusion", parity_false["verdict"], "PARITY_CLAIM_FALSE")
+        expect("false parity counterexample", parity_false["receipt"]["counterexample"]["sum"], 2)
+        bad_parity_receipt = deepcopy(parity_false["receipt"])
+        bad_parity_receipt["verdict"] = "PARITY_VERIFIED"
+        rejected_parity = tool("replay", packet=bad_parity_receipt)
+        expect("altered parity receipt refusal", rejected_parity.get("code"), "PARITY_REPLAY_MISMATCH")
+
+        affine_pipeline = tool("start_pipeline", claim=affine_question)["data"]
+        expect("pipeline exposes unbounded exact check", affine_pipeline["typed_checks"]["unbounded_affine_integer"]["verdict"], "TRUE")
+        expect("pipeline does not claim Lean", affine_pipeline["typed_checks"]["unbounded_affine_integer"]["lean_status"], "NOT_RUN")
+        expect("pipeline guidance points to replay", "replay" in affine_pipeline["question_guidance"]["next_step"], True)
+        expect("pipeline response keeps typed result outside checkpoint", "typed_checks" not in affine_pipeline["checkpoint"], True)
+
+        parity_pipeline = tool("start_pipeline", claim="The sum of two odd numbers is always odd.")["data"]
+        expect("pipeline exposes parity false control", parity_pipeline["typed_checks"]["odd_sum_parity"]["verdict"], "PARITY_CLAIM_FALSE")
+        expect("pipeline parity result is not Lean", parity_pipeline["typed_checks"]["odd_sum_parity"]["lean_status"], "NOT_RUN")
+        results["unbounded_integer_and_parity"] = {
+            "proof": proved["verdict"], "counterexample": witness,
+            "negative_witness": negative_result["receipt"]["counterexample"],
+            "odd_sum": parity_true["verdict"], "false_parity": parity_false["verdict"],
+            "bad_witness_refused": rejected_witness["code"],
+            "partial_bounds_refused": refusal["code"],
+            "altered_parity_refused": rejected_parity["code"],
+        }
     return results
 
 
@@ -285,8 +371,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
         release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0"}, True)
-        if release in {"1.3.2", "1.4.0", "1.5.0"}:
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0", "1.6.0"}, True)
+        if release in {"1.3.2", "1.4.0", "1.5.0", "1.6.0"}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -319,7 +405,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             }
         )
 
-    if catalog and release in {"1.4.0", "1.5.0"}:
+    if catalog and release in {"1.4.0", "1.5.0", "1.6.0"}:
         kit_id = "kit-order"
         original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
         kit_records = []
@@ -527,7 +613,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             pages[link.path] = status
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
-    surface = "CATALOG_TEN" if catalog and receipt["server"].get("version") == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    version = receipt["server"].get("version")
+    surface = "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
     receipt["status"] = prefix + surface
 
 

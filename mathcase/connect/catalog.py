@@ -12,6 +12,7 @@ from mathcase.connect import (
     decimal_arithmetic,
     fractions,
     integer_factors,
+    integer_parity,
     kit_order,
     midpoint,
     orbital,
@@ -20,6 +21,7 @@ from mathcase.connect import (
     quadratic_roots,
     receipt_adapter,
     receipt_tools,
+    unbounded_linear,
 )
 
 
@@ -38,6 +40,7 @@ TITLES = {
     orbital.CASE_ID: "Check a units-aware orbital model relation",
     integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
     quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
+    integer_parity.CASE_ID: "Check the exact parity identity for two odd integers",
 }
 
 
@@ -84,6 +87,8 @@ def find_case(question: str = "") -> dict:
         matches.append({"case_id": case_id, "title": TITLES[case_id], "tool": "mathcase_check_case", **details})
 
     if query:
+        unbounded_claim = unbounded_linear.parse_question(question)
+        parity_claim = integer_parity.parse_question(question)
         if re.search(r"(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2).{0,32}\b(rational|irrational)\b|\b(rational|irrational)\b.{0,32}(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2)", query):
             matches.append({
                 "case_id": PRIME_SQRT2_EVIDENCE,
@@ -102,6 +107,10 @@ def find_case(question: str = "") -> dict:
                 case_id = row["case_id"]
                 add(case_id, **{key: value for key, value in row.items() if key not in {"case_id", "title", "tool"}})
 
+        if parity_claim is not None:
+            add(integer_parity.CASE_ID, conclusion_parity=parity_claim["conclusion_parity"],
+                routing_note="This fixed symbolic identity uses odd-integer definitions; it is not a Lean proof or general theorem prover.")
+
         arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
         if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
             add(ARITHMETIC, **({"routing_note": "Exact rational arithmetic candidate; decimal literals use the separate exact-decimal receipt schema."} if _closed_numeric_equality(query) else {}))
@@ -110,8 +119,10 @@ def find_case(question: str = "") -> dict:
             re.search(r"\b(integer|integers)\b", query)
             and re.search(r"<=|>=|<|>|\b(inequality|inequalities|implies)\b", query)
         )
-        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
-            add(LINEAR, routing_note="Supply finite lower and upper bounds for every variable; discovery does not infer them.")
+        if unbounded_claim is not None:
+            add(LINEAR, routing_note="The supported form checks an affine implication over all integers with no bounds assumed; inspect the unbounded input schema in evidence.")
+        elif LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
+            add(LINEAR, routing_note="The legacy typed input needs paired finite bounds. The versioned unbounded schema supports only typed affine integer constraints; discovery never invents bounds.")
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             add(kit_order.CASE_ID)
         if _plain_integer_question(query):
@@ -164,7 +175,16 @@ def get_evidence(case_id: str) -> dict:
         return result
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
-        return linear_smt.evidence()
+        result = linear_smt.evidence()
+        result["data"]["unbounded_schema"] = unbounded_linear.SCHEMA
+        result["data"]["unbounded_example_input"] = unbounded_linear.example_input()
+        result["data"]["unbounded_claim_kind"] = unbounded_linear.CLAIM_KIND
+        result["data"]["unbounded_scope"] = "Variables without bounds range over all integers. Checks use only typed quantifier-free affine inequalities; unsupported expressions are refused."
+        result["data"]["unbounded_timeout_ms_max"] = unbounded_linear.MAX_TIMEOUT_MS
+        result["sources"].append(unbounded_linear.SOURCE)
+        return result
+    if case_id == integer_parity.CASE_ID:
+        return integer_parity.evidence()
     if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
                    integer_factors.CASE_ID, quadratic_roots.CASE_ID):
         module = {
@@ -201,7 +221,11 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return receipt_tools.check_arithmetic(inputs["claim"])
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
+        if isinstance(inputs, dict) and inputs.get("kind") == unbounded_linear.CLAIM_KIND:
+            return unbounded_linear.check(inputs)
         return linear_smt.check(inputs)
+    if case_id == integer_parity.CASE_ID:
+        return integer_parity.check(inputs)
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
     if case_id == probability.CASE_ID:
@@ -231,6 +255,10 @@ def replay(packet: dict[str, Any]) -> dict:
         return receipt_tools.verify_arithmetic_receipt(packet)
     if schema == decimal_arithmetic.SCHEMA:
         return decimal_arithmetic.verify_arithmetic_receipt(packet)
+    if schema == unbounded_linear.SCHEMA:
+        return unbounded_linear.replay(packet)
+    if schema == integer_parity.SCHEMA:
+        return integer_parity.replay(packet)
     for module in (probability, calculus, orbital, integer_factors, quadratic_roots):
         if schema == module.SCHEMA:
             return module.replay(packet)
