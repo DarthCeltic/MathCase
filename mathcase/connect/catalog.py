@@ -188,6 +188,8 @@ def _package_evidence(case_id: str) -> dict:
     package = registry.get(case_id)
     if package is None:
         raise _unsupported()
+    live = case_id in registered_replay.FLAGSHIPS
+    row = _registry_case(package)
     return projection.envelope(
         {
             "case_id": case_id,
@@ -199,10 +201,27 @@ def _package_evidence(case_id: str) -> dict:
             "evidence_class": package["evidence_class"],
             "path": package["path"],
             "pointers": package["pointers"],
-            "live_checker": case_id in registered_replay.FLAGSHIPS,
+            "availability": row["availability"],
+            "live_checker": live,
+            "presentation": {
+                "quick_answer": f"{package['title']} ({row['availability']}).",
+                "why_it_matters": package["purpose"],
+                "guided_path": [
+                    "Read the package purpose and evidence class.",
+                    "Open the pinned README and inputs before running anything.",
+                    "Use the package replay command and keep its receipt unchanged.",
+                    "Compare the result with the stated claim boundary.",
+                ],
+                "technical_detail": {
+                    "status": package["status"],
+                    "capability": package["capability"],
+                    "evidence_class": package["evidence_class"],
+                    "replay_command": package["pointers"].get("replay_command", ""),
+                },
+            },
             "action": (
                 "Call mathcase_check_case with inputs {action: run}, then pass data.receipt to mathcase_replay."
-                if case_id in registered_replay.FLAGSHIPS
+                if live
                 else "Read the package README and run its pinned replay command; this inventory entry is not a live check_case route."
             ),
         },

@@ -126,6 +126,8 @@ class CatalogTests(unittest.TestCase):
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["package_id"], package_id)
         self.assertFalse(evidence["live_checker"])
+        self.assertEqual(evidence["availability"], "explain-only")
+        self.assertEqual(len(evidence["presentation"]["guided_path"]), 4)
         self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
         self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
 

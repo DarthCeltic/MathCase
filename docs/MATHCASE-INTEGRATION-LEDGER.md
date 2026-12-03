@@ -96,7 +96,9 @@ the same status label), while the empty search remains the compact live-case
 list plus the full inventory. Package-local, documented and orphaned entries
 are therefore discoverable and explainable, but `mathcase_check_case` refuses
 non-flagship packages with `PACKAGE_NOT_LIVE`; no archive is presented as a
-live checker.
+live checker. `mathcase_get_evidence` also supplies the same four-step
+presentation card for every package—quick answer, why it matters, guided path,
+and technical detail—without inventing a result for an unrun archive.
 
 The shared replay bridge now allowlists eighteen
 existing flagship packages. Inspect them with
