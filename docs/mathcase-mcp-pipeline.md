@@ -123,9 +123,9 @@ caller can export. A fresh process can then use the ID alone; the store refuses
 invalid IDs, symlinked records, oversized/corrupt JSON, and failed checkpoint
 replays. The default remains off, and the directory is a local operator trust
 boundary: this is not authentication, account isolation, backup, or a safe
-public multi-tenant store. A public deployment should keep it disabled until
-an authenticated, tenant-scoped service is added. The portable checkpoint
-route remains the interoperable cross-device path.
+public multi-tenant store. Keep it disabled on the credential-free public
+deployment; the private authenticated tenant option is documented below. The
+portable checkpoint route remains the interoperable cross-device path.
 
 ### Optional authenticated tenant namespaces
 

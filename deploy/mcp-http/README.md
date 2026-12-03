@@ -43,8 +43,9 @@ docker run --rm -e MATHCASE_MCP_TOOLSET=extended \
 The store keeps only the current hash-checked checkpoint for each bounded
 pipeline ID and is local operator state, not authentication, tenant isolation,
 backup, or a safe public multi-user database. Keep it disabled on the public
-credential-free service until an authenticated tenant boundary exists. Portable
-checkpoints remain the recommended cross-client interchange.
+credential-free service; the authenticated tenant option below is for a private
+operator deployment. Portable checkpoints remain the recommended cross-client
+interchange.
 
 ### Private tenant-scoped deployment
 
