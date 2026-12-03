@@ -96,6 +96,26 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertIn("ramsey-r55-lean-v1", loaded)
         self.assertEqual(loaded["ramsey-r55-lean-v1"]["claim_boundary"], added["claim_boundary"])
 
+    def test_bridge_record_missing_provenance_is_rejected(self):
+        payload = {"schema": "mathcase-case-bridge-v1", "entries": [{
+            "package_id": "ramsey-r55-lean-v1",
+            "title": "Incomplete record",
+            "category": "formal-research",
+            "command": ["verify.py"],
+            "input_schema": {"type": "object"},
+            "receipt_format": {"schema": "temporary", "verification_command": ["python", "verify.py"]},
+            "evidence_class": ["source-replay"],
+            "source": {"repository": "DarthCeltic/MathCase", "revision": "de78ade"},
+            "toolchain": {"runtime": "Python 3.11+", "dependencies": []},
+            "claim_boundary": "Incomplete test record.",
+        }]}
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "CASE_BRIDGE.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with patch.object(registered_replay, "BRIDGE_RECORD_PATH", path), patch.object(registered_replay, "FLAGSHIPS", {}):
+                with self.assertRaises(RuntimeError):
+                    registered_replay._load_bridge_records()
+
     def test_prime_saved_native_receipt_stays_package_replay(self):
         package_id = "prime-sqrt2-source-replay-v1"
         packet = registered_replay.run(package_id)
