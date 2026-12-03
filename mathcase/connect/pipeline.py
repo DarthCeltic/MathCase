@@ -122,7 +122,7 @@ def _select_case(case_id: str) -> dict[str, Any]:
     package = registry.get(normalized)
     if package is None:
         raise _refusal("PIPELINE_CASE_UNKNOWN", "That case ID is not in the committed MathCase registry.")
-    live = normalized in registered_replay.FLAGSHIPS
+    live = normalized in registered_replay.FLAGSHIPS and package["status"] == "runnable"
     availability = "live" if live else ("package-replay" if package["status"] == "runnable" else "explain-only")
     return {
         "case_id": normalized,

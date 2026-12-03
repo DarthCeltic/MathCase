@@ -69,7 +69,11 @@ def _registry_cases() -> list[dict[str, Any]]:
 def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
     """Return one honest discovery row for a retained reproduction package."""
     package_id = row["id"]
-    live = package_id in registered_replay.FLAGSHIPS
+    # A native adapter is not enough to make a documented/archive entry look
+    # live.  The registry status is the release gate; documented packages may
+    # still be replayed through the envelope, but remain package-replay in the
+    # user-facing catalog until their runnable status is restored.
+    live = package_id in registered_replay.FLAGSHIPS and row["status"] == "runnable"
     if live:
         availability = "live"
         tool = "mathcase_check_case"
@@ -188,8 +192,8 @@ def _package_evidence(case_id: str) -> dict:
     package = registry.get(case_id)
     if package is None:
         raise _unsupported()
-    live = case_id in registered_replay.FLAGSHIPS
     row = _registry_case(package)
+    live = row["live_checker"]
     return projection.envelope(
         {
             "case_id": case_id,
@@ -202,7 +206,7 @@ def _package_evidence(case_id: str) -> dict:
             "path": package["path"],
             "pointers": package["pointers"],
             "availability": row["availability"],
-            "live_checker": live,
+            "live_checker": row["live_checker"],
             "presentation": {
                 "quick_answer": f"{package['title']} ({row['availability']}).",
                 "why_it_matters": package["purpose"],
@@ -254,7 +258,7 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return orbital.check(inputs)
     package = registry.get(case_id)
     if package is not None:
-        if case_id in registered_replay.FLAGSHIPS:
+        if case_id in registered_replay.FLAGSHIPS and package["status"] == "runnable":
             if inputs != {"action": "run"}:
                 raise projection.ConnectRefusal(
                     "REGISTERED_INPUT_INVALID",
