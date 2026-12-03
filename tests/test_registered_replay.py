@@ -350,6 +350,16 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
         self.assertIn("finite", packet["claim_boundary"])
 
+    def test_ising_width7_is_record_driven_and_finite(self):
+        package_id = "ising-width7-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]
