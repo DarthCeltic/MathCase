@@ -7,6 +7,25 @@ The [right-triangle midpoint identity](coordinate-right-triangle-midpoint-v1/REA
 The geometry/construction gates below are reproducible restricted results. They
 are not substitutes for the open unrestricted kissing or Hadamard questions.
 
+## Retained package dispositions
+
+These four packages were previously zero-reference directories in the
+registry. They are now explicitly documented as retained package-local
+replays; they are not top-level live checkers and should not be read as new
+theorems. Their native files and historical failures remain unchanged.
+
+| Package | Disposition | What a reviewer should run |
+| --- | --- | --- |
+| [`collatz-coefficient-cutoff-v1`](collatz-coefficient-cutoff-v1/README.md) | Documented exact Lean coefficient-cutoff aid | `python -B reproduction/collatz-coefficient-cutoff-v1/verify_cutoffs.py` and the README's pinned Lean replay |
+| [`collatz-m20-23-14-cross-analysis-v1`](collatz-m20-23-14-cross-analysis-v1/README.md) | Documented finite cross-analysis | `python -B reproduction/collatz-m20-23-14-cross-analysis-v1/analyze.py --output <fresh-result.json>` |
+| [`ising-d28-transition-v1`](ising-d28-transition-v1/README.md) | Documented finite independent C++ transition audit | Compile and run the C++ command in its README, then verify the saved receipt and damaged control |
+| [`visitor-board-lean-check-v1`](visitor-board-lean-check-v1/README.md) | Documented board-export replay | Use a prepared pinned Lean project and the three `check_visitor_case.py` commands in its README |
+
+The registry will therefore report these as `documented` with
+`package-replay` or `explain-only` capability after regeneration. The
+catalog/MCP `check_case` route still refuses package IDs with
+`PACKAGE_NOT_LIVE`; use the package-local command and its own receipt.
+
 ## Find the exact claim
 
 | Question | Checked statement | Evidence |

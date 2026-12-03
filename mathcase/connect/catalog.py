@@ -58,6 +58,22 @@ def registry_summary() -> dict[str, Any]:
     return registry.summary()
 
 
+def _registry_cases() -> list[dict[str, Any]]:
+    """Project the package inventory without making archives look live."""
+    return [
+        {
+            "package_id": row["id"],
+            "title": row["title"],
+            "status": row["status"],
+            "capability": row["capability"],
+            "runner_wired": row["runner_wired"],
+            "live_checker": False,
+            "replay_command": row["pointers"].get("replay_command", ""),
+        }
+        for row in registry.entries()
+    ]
+
+
 def find_case(question: str = "") -> dict:
     if not isinstance(question, str) or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
@@ -75,9 +91,14 @@ def find_case(question: str = "") -> dict:
             candidates.append(kit_order.CASE_ID)
     else:
         candidates = list(TITLES)
-    matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
+    matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case", "availability": "live"} for key in candidates]
     return projection.envelope(
-        {"matches": matches, "registry": registry.summary(), "flagship_replays": registered_replay.summary()},
+        {
+            "matches": matches,
+            "registry": registry.summary(),
+            "registry_cases": _registry_cases(),
+            "flagship_replays": registered_replay.summary(),
+        },
         sources=["reproduction/CASE_REGISTRY.json"],
     )
 
@@ -118,6 +139,8 @@ def get_evidence(case_id: str) -> dict:
         result = kit_order.evidence()
         result["data"]["registry"] = _registry_pointer(case_id)
         return result
+    if registry.get(case_id) is not None:
+        return _package_evidence(case_id)
     if case_id != ARITHMETIC:
         raise _unsupported()
     result = projection.envelope({
@@ -127,6 +150,28 @@ def get_evidence(case_id: str) -> dict:
     }, sources=[receipt_tools.SOURCE])
     result["data"]["registry"] = _registry_pointer(case_id)
     return result
+
+
+def _package_evidence(case_id: str) -> dict:
+    package = registry.get(case_id)
+    if package is None:
+        raise _unsupported()
+    return projection.envelope(
+        {
+            "case_id": case_id,
+            "package_id": case_id,
+            "title": package["title"],
+            "purpose": package["purpose"],
+            "status": package["status"],
+            "capability": package["capability"],
+            "evidence_class": package["evidence_class"],
+            "path": package["path"],
+            "pointers": package["pointers"],
+            "live_checker": False,
+            "action": "Read the package README and run its pinned replay command; this inventory entry is not a live check_case route.",
+        },
+        sources=["reproduction/CASE_REGISTRY.json"],
+    )
 
 
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
@@ -152,6 +197,12 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return calculus.check(inputs)
     if case_id == orbital.CASE_ID:
         return orbital.check(inputs)
+    package = registry.get(case_id)
+    if package is not None:
+        raise projection.ConnectRefusal(
+            "PACKAGE_NOT_LIVE",
+            f"{case_id} is {package['status']} ({package['capability']}); run its package-local replay command instead of check_case.",
+        )
     raise _unsupported()
 
 

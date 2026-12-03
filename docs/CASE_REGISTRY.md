@@ -6,13 +6,13 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 
 | Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 79 | 25 | 50 | 4 | 43 | 50 | 25 |
+| 79 | 25 | 54 | 0 | 47 | 50 | 25 |
 
 ## Audit totals
 
 - Exact tracked-file duplicate groups: **73** (725 files, 652 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **1** (an alternate package note may still be indexed).
-- True zero-reference package directories: **4**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
+- True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
 
 | Package | Status | Capability | Evidence | README | Replay/check entry point |
 | --- | --- | --- | --- | --- | --- |
@@ -26,10 +26,10 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 | `collatz-at-most-thirteen-of-twenty-one-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md` | `reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py` |
 | `collatz-at-most-thirteen-of-twenty-two-v2` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md` | `reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py` |
 | `collatz-at-most-twelve-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/collatz-at-most-twelve-v1/README.md` | `reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py` |
-| `collatz-coefficient-cutoff-v1` | `orphaned` | `archive-candidate` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/collatz-coefficient-cutoff-v1/README.md` | `reproduction/collatz-coefficient-cutoff-v1/replay.py` |
+| `collatz-coefficient-cutoff-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/collatz-coefficient-cutoff-v1/README.md` | `reproduction/collatz-coefficient-cutoff-v1/replay.py` |
 | `collatz-envelope-frontier-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/collatz-envelope-frontier-v1/README.md` | `reproduction/collatz-envelope-frontier-v1/verify_frontier.py` |
 | `collatz-envelope-frontier-v2` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/collatz-envelope-frontier-v2/README.md` | `reproduction/collatz-envelope-frontier-v2/verify_frontier.py` |
-| `collatz-m20-23-14-cross-analysis-v1` | `orphaned` | `archive-candidate` | lean/formal-check, exact-finite-computation, source-replay | `reproduction/collatz-m20-23-14-cross-analysis-v1/README.md` | `(see package files)` |
+| `collatz-m20-23-14-cross-analysis-v1` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, source-replay | `reproduction/collatz-m20-23-14-cross-analysis-v1/README.md` | `(see package files)` |
 | `collatz-m20-twelve-of-twenty-bridge-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md` | `reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py` |
 | `collatz-m31-lift-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/collatz-m31-lift-v1/README.md` | `reproduction/collatz-m31-lift-v1/scripts/replay_families.sh` |
 | `collatz-parity-basis-audit-v1` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/collatz-parity-basis-audit-v1/README.md` | `(see package files)` |
@@ -53,7 +53,7 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 | `hadamard-2396-legendre-gate-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation | `reproduction/hadamard-2396-legendre-gate-v1/README.md` | `reproduction/hadamard-2396-legendre-gate-v1/verify.py` |
 | `ising-3x3-fixed-up-logconcavity-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation | `reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md` | `reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py` |
 | `ising-d28-sign-audit-v1` | `documented` | `package-replay` | exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/ising-d28-sign-audit-v1/README.md` | `reproduction/ising-d28-sign-audit-v1/check_sign.py` |
-| `ising-d28-transition-v1` | `orphaned` | `archive-candidate` | lean/formal-check, exact-finite-computation, proof-candidate, product/protocol | `reproduction/ising-d28-transition-v1/README.md` | `reproduction/ising-d28-transition-v1/verify_receipt.py` |
+| `ising-d28-transition-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, proof-candidate, product/protocol | `reproduction/ising-d28-transition-v1/README.md` | `reproduction/ising-d28-transition-v1/verify_receipt.py` |
 | `ising-first-cycle-cubic-archive-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, proof-candidate | `reproduction/ising-first-cycle-cubic-archive-v1/README.md` | `reproduction/ising-first-cycle-cubic-archive-v1/replay.py` |
 | `ising-fixed-cardinality-log-concavity-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, proof-candidate, product/protocol | `reproduction/ising-fixed-cardinality-log-concavity-v1/README.md` | `reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py` |
 | `ising-fixed-density-log-concavity-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, proof-candidate, product/protocol | `reproduction/ising-fixed-density-log-concavity-v1/README.md` | `reproduction/ising-fixed-density-log-concavity-v1/replay_lean.py` |
@@ -91,7 +91,7 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 | `ramsey-r66-paley101-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ramsey-r66-paley101-v1/README.md` | `reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py` |
 | `riemann-source-audit-v1` | `runnable` | `top-level-check` | lean/formal-check, source-replay, bounded-search | `reproduction/riemann-source-audit-v1/README.md` | `reproduction/riemann-source-audit-v1/check_sources.py` |
 | `snf-method-audit-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay | `reproduction/snf-method-audit-v1/README.md` | `reproduction/snf-method-audit-v1/check_snf_random.py` |
-| `visitor-board-lean-check-v1` | `orphaned` | `archive-candidate` | lean/formal-check, exact-finite-computation, product/protocol | `reproduction/visitor-board-lean-check-v1/README.md` | `(see package files)` |
+| `visitor-board-lean-check-v1` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, product/protocol | `reproduction/visitor-board-lean-check-v1/README.md` | `(see package files)` |
 | `vp-vnp-source-audit-v1` | `runnable` | `top-level-check` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/vp-vnp-source-audit-v1/README.md` | `reproduction/vp-vnp-source-audit-v1/verify_manifest.py` |
 | `weak-schur-5-candidate-checker-v1` | `documented` | `package-replay` | exact-finite-computation, bounded-search | `reproduction/weak-schur-5-candidate-checker-v1/README.md` | `reproduction/weak-schur-5-candidate-checker-v1/verify_candidate.py` |
 | `weak-schur-positive-anchors-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/weak-schur-positive-anchors-v1/README.md` | `reproduction/weak-schur-positive-anchors-v1/positive_anchor_check.py` |

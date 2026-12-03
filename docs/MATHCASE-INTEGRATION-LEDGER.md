@@ -14,16 +14,18 @@ The generated [case registry](../reproduction/CASE_REGISTRY.json) covers all
 | Inventory fact | Count | Meaning |
 | --- | ---: | --- |
 | Top-level runnable packages | 25 | The public runner names a package path. |
-| Documented/package-local packages | 50 | A retained README/index or replay exists, but it is not a top-level route. |
-| True zero-reference orphans | 4 | No selected index or top-level runner points at the directory. |
+| Documented/package-local packages | 54 | A retained README/index or replay exists, but it is not a top-level route. |
+| True zero-reference orphans | 0 | The four former zero-reference packages now have explicit catalog dispositions. |
 | Packages without a literal root README | 1 | `m20-public-source-replay-v1`; it has `ORIGINAL_REPLAY.md`. |
 | Exact duplicate hash groups | 73 | 725 tracked files participate; 652 are extras beyond one representative. |
 
-The four orphans are `collatz-coefficient-cutoff-v1`,
+The four former orphans—`collatz-coefficient-cutoff-v1`,
 `collatz-m20-23-14-cross-analysis-v1`, `ising-d28-transition-v1`, and
-`visitor-board-lean-check-v1`. They are disposition tasks, not deletion
-targets. The duplicate count includes preserved receipts, logs, toolchains and
-historical copies; deduplication must be reviewed package by package.
+`visitor-board-lean-check-v1`—are now explicitly documented in the retained
+package disposition table in [the case catalog](../reproduction/CASE_CATALOG.md).
+They remain package-local replays, not live catalog checkers. The duplicate
+count includes preserved receipts, logs, toolchains and historical copies;
+deduplication must be reviewed package by package.
 
 ## Five-step status
 
@@ -64,6 +66,12 @@ overview/read models, and the Go backend. A fresh checkout can validate the
 same inventory without executing package code:
 
 `go run ./cmd/mathcase registry-validate --registry reproduction/CASE_REGISTRY.json`
+
+The catalog discovery response also projects every registry entry with its
+status, capability, replay command and `live_checker: false`. Package-local,
+documented and orphaned entries are therefore discoverable and explainable,
+but `mathcase_check_case` refuses them with `PACKAGE_NOT_LIVE`; no archive is
+presented as a live checker.
 
 The first shared replay bridge now allowlists ten
 existing flagship packages. Inspect them with

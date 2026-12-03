@@ -1117,8 +1117,8 @@
       "title": "Collatz descent when at most twelve of twenty accelerated inputs are odd"
     },
     {
-      "capability": "archive-candidate",
-      "cataloged": false,
+      "capability": "package-replay",
+      "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1129,7 +1129,9 @@
       "indexed": false,
       "path": "reproduction/collatz-coefficient-cutoff-v1",
       "pointers": {
-        "documentation": [],
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
         "entrypoints": [
           "reproduction/collatz-coefficient-cutoff-v1/replay.py",
           "reproduction/collatz-coefficient-cutoff-v1/verify_context_sources.py",
@@ -1153,7 +1155,7 @@
       },
       "purpose": "For fixed natural numbers A > B and C, the Lean theorem gives the exact least natural starting value n for which B (n + C) < A (n + 1). If BC < A, the cutoff is 0. Otherwise it is floor((BC-A)/(A-B)) + 1. The proof is an if-and-only-if for every n.",
       "runner_wired": false,
-      "status": "orphaned",
+      "status": "documented",
       "title": "Collatz parity-envelope cutoff lemma"
     },
     {
@@ -1225,8 +1227,8 @@
       "title": "Collatz envelope frontier through 128 steps"
     },
     {
-      "capability": "archive-candidate",
-      "cataloged": false,
+      "capability": "explain-only",
+      "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1236,7 +1238,9 @@
       "indexed": false,
       "path": "reproduction/collatz-m20-23-14-cross-analysis-v1",
       "pointers": {
-        "documentation": [],
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
         "entrypoints": [],
         "inputs": [
           "reproduction/collatz-m20-23-14-cross-analysis-v1/SHA256SUMS.txt"
@@ -1249,7 +1253,7 @@
       },
       "purpose": "This small reproduction compares two already published, bounded Collatz results. It checks how the 2,652 listed affine families from the M20 replay split under the separate 23-step parity filter. The M20 table lists 2,652 families of the form text",
       "runner_wired": false,
-      "status": "orphaned",
+      "status": "documented",
       "title": "How the M20 families overlap with the 23/14 filter"
     },
     {
@@ -2113,8 +2117,8 @@
       "title": "CAP30 D28 algebra-only sign audit"
     },
     {
-      "capability": "archive-candidate",
-      "cataloged": false,
+      "capability": "package-replay",
+      "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2125,7 +2129,9 @@
       "indexed": false,
       "path": "reproduction/ising-d28-transition-v1",
       "pointers": {
-        "documentation": [],
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
         "entrypoints": [
           "reproduction/ising-d28-transition-v1/verify_receipt.py",
           "reproduction/ising-d28-transition-v1/check_transition.cpp"
@@ -2140,7 +2146,7 @@
       },
       "purpose": "This package records an exact, finite transfer audit for the half-filled periodic triangular torus with four rows and even circumference C. Let Bd(C) count labeled half-filled boards with d crossing edges and define",
       "runner_wired": false,
-      "status": "orphaned",
+      "status": "documented",
       "title": "Finite D28 sign transition on 4-by-C triangular tori"
     },
     {
@@ -3655,8 +3661,8 @@
       "title": "Bounded Smith-normal-form method audit"
     },
     {
-      "capability": "archive-candidate",
-      "cataloged": false,
+      "capability": "explain-only",
+      "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3666,7 +3672,9 @@
       "indexed": false,
       "path": "reproduction/visitor-board-lean-check-v1",
       "pointers": {
-        "documentation": [],
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
         "entrypoints": [],
         "inputs": [
           "reproduction/visitor-board-lean-check-v1/changed-target.mathcase.json",
@@ -3682,7 +3690,7 @@
       },
       "purpose": "These packets came from the visitor board in Chrome and were replayed with Lean 4.33.1. The first preserves the statement (2 + 2 : Nat) = 4. The second preserves the proposition Lean actually accepted, ¬ ((2 + 3 : Nat) = 6), along with the original claim and the board's interp...",
       "runner_wired": false,
-      "status": "orphaned",
+      "status": "documented",
       "title": "Replay a Lean check downloaded from the MathCase board"
     },
     {
@@ -3786,12 +3794,7 @@
       "title": "Positive anchors for two old Weak Schur color classes"
     }
   ],
-  "orphan_packages": [
-    "collatz-coefficient-cutoff-v1",
-    "collatz-m20-23-14-cross-analysis-v1",
-    "ising-d28-transition-v1",
-    "visitor-board-lean-check-v1"
-  ],
+  "orphan_packages": [],
   "project": "MathCase",
   "reference_files": [
     "reproduction/CASE_CATALOG.md",
@@ -3810,10 +3813,10 @@
     "runnable": "A top-level public runner names this package."
   },
   "summary": {
-    "cataloged": 43,
-    "documented": 50,
+    "cataloged": 47,
+    "documented": 54,
     "indexed": 50,
-    "orphaned": 4,
+    "orphaned": 0,
     "packages": 79,
     "packages_without_root_readme": 1,
     "runnable": 25,

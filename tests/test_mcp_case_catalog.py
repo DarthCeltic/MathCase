@@ -109,6 +109,14 @@ class CatalogTests(unittest.TestCase):
                 self.refusal("REPLAY_MISMATCH", catalog.replay, damaged)
                 self.refusal("REPLAY_MISMATCH", catalog.replay, {**receipt, "receipt_sha256": "0" * 64})
 
+    def test_registry_entries_are_explainable_but_not_live_checkers(self):
+        package_id = "collatz-coefficient-cutoff-v1"
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["package_id"], package_id)
+        self.assertFalse(evidence["live_checker"])
+        self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
+        self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
+
     def test_changed_implication_witness_rechecked_even_if_rehashed(self):
         from mathcase.connect import formal_verifier
 
