@@ -334,7 +334,7 @@ window.MathCaseRegistryIndex = {
         },
         "receipt_format": {
           "kind": "subprocess",
-          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json",
           "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
           "verification_command": [
             "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
@@ -368,7 +368,7 @@ window.MathCaseRegistryIndex = {
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
       "receipt_format": {
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json",
         "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
         "verification_command": [
           "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
@@ -471,7 +471,7 @@ window.MathCaseRegistryIndex = {
         },
         "receipt_format": {
           "kind": "subprocess",
-          "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+          "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
           "schema": "mathcase-collatz-at-most-twelve-replay-r1",
           "verification_command": [
             "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
@@ -504,7 +504,7 @@ window.MathCaseRegistryIndex = {
       "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
       "receipt_format": {
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
         "schema": "mathcase-collatz-at-most-twelve-replay-r1",
         "verification_command": [
           "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
@@ -1075,7 +1075,7 @@ window.MathCaseRegistryIndex = {
         },
         "receipt_format": {
           "kind": "subprocess",
-          "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+          "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
           "schema": "mathcase-collatz-six-of-ten-replay-v1",
           "verification_command": [
             "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
@@ -1109,7 +1109,7 @@ window.MathCaseRegistryIndex = {
       "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
       "receipt_format": {
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
         "schema": "mathcase-collatz-six-of-ten-replay-v1",
         "verification_command": [
           "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
@@ -1534,6 +1534,7 @@ window.MathCaseRegistryIndex = {
         },
         "source": {
           "license": "The upstream archive is fetched from its original host under its stated terms; MathCase redistributes only derived counts and replay code.",
+          "package_revision": "839fdde23132312bf064f407a1caea774bf77b74",
           "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
           "repository": "Klas Markstr\u00f6m cubic graph archive",
           "revision": "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
@@ -1568,7 +1569,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cubic-k6-n28-census-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/839fdde23132312bf064f407a1caea774bf77b74/reproduction/ising-cubic-k6-n28-census-v1",
       "status": "documented",
       "title": "Six-mark census on 251 order-28 cubic graphs"
     },
@@ -1599,6 +1600,7 @@ window.MathCaseRegistryIndex = {
         },
         "source": {
           "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited.",
+          "package_revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5",
           "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
           "repository": "DarthCeltic/MathCase",
           "revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5"
@@ -1630,7 +1632,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cycle-chain-k6-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/28d1edcc88061b1883f978fdbceb230ad996cdb5/reproduction/ising-cycle-chain-k6-v1",
       "status": "documented",
       "title": "Six-mark cycle-chain operator certificates"
     },

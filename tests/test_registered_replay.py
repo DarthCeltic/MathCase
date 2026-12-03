@@ -33,6 +33,23 @@ class RegisteredReplayTests(unittest.TestCase):
         }
         self.assertEqual(runnable, set(registered_replay.BRIDGE_RECORDS) & runnable)
 
+    def test_declared_native_receipts_are_tracked_files(self):
+        """A visitor card must never advertise a receipt path absent from Git."""
+        for package_id, record in registered_replay.BRIDGE_RECORDS.items():
+            receipt_format = record.get("receipt_format", {})
+            paths = []
+            for key in ("native_receipt", "saved_native_receipt"):
+                value = receipt_format.get(key)
+                if isinstance(value, str):
+                    paths.append(value)
+            for key in ("native_receipts", "saved_native_receipts"):
+                value = receipt_format.get(key, [])
+                if isinstance(value, list):
+                    paths.extend(item for item in value if isinstance(item, str))
+            for relative in paths:
+                with self.subTest(package_id=package_id, path=relative):
+                    self.assertTrue((registered_replay.ROOT / relative).is_file(), relative)
+
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
         packet = registered_replay.run(package_id)

@@ -715,7 +715,7 @@
       "receipt_format": {
         "schema": "mathcase-collatz-at-most-twelve-replay-r1",
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/word-replay.json",
+        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
         "verification_command": [
           "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
         ]
@@ -824,7 +824,7 @@
       "receipt_format": {
         "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/receipt.json",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json",
         "verification_command": [
           "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
         ]
@@ -944,7 +944,7 @@
       "receipt_format": {
         "schema": "mathcase-collatz-six-of-ten-replay-v1",
         "kind": "subprocess",
-        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/replay-receipt.json",
+        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
         "verification_command": [
           "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
         ]
@@ -1547,6 +1547,7 @@
       ],
       "source": {
         "repository": "Klas Markström cubic graph archive",
+        "package_revision": "839fdde23132312bf064f407a1caea774bf77b74",
         "revision": "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
         "url": "http://abel.math.umu.se/~klasm/Data/cubicavoidcycle/cubic_no4_8_n28.g6",
         "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
@@ -1588,6 +1589,7 @@
       ],
       "source": {
         "repository": "DarthCeltic/MathCase",
+        "package_revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5",
         "revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5",
         "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
         "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited."

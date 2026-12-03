@@ -62,6 +62,20 @@ class PublicReleaseArtifactTests(unittest.TestCase):
             self.assertTrue(row["example_input"])
             self.assertIn("mathcase_case_cli.py check", row["cli_command"])
 
+        rows = {row["id"]: row for row in payload["entries"]}
+        self.assertEqual(
+            rows["ising-cubic-k6-n28-census-v1"]["source_url"],
+            "https://github.com/DarthCeltic/MathCase/tree/"
+            "839fdde23132312bf064f407a1caea774bf77b74/"
+            "reproduction/ising-cubic-k6-n28-census-v1",
+        )
+        self.assertEqual(
+            rows["ising-cycle-chain-k6-v1"]["source_url"],
+            "https://github.com/DarthCeltic/MathCase/tree/"
+            "28d1edcc88061b1883f978fdbceb230ad996cdb5/"
+            "reproduction/ising-cycle-chain-k6-v1",
+        )
+
     def test_ramsey_bundle_bindings(self):
         result=validate(ROOT/'reproduction/ramsey-r55-lean-v1')
         self.assertEqual(result['sources'],29)
