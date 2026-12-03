@@ -25,6 +25,31 @@ class RegisteredReplayTests(unittest.TestCase):
             self.assertTrue(row["claim_boundary"])
         self.assertEqual(len(registered_replay.summary()), 34)
 
+    def test_every_runnable_registry_entry_is_record_driven(self):
+        runnable = {
+            entry["id"]
+            for entry in registered_replay.registry.entries()
+            if entry["status"] == "runnable"
+        }
+        self.assertEqual(runnable, set(registered_replay.BRIDGE_RECORDS) & runnable)
+
+    def test_declared_native_receipts_are_tracked_files(self):
+        """A visitor card must never advertise a receipt path absent from Git."""
+        for package_id, record in registered_replay.BRIDGE_RECORDS.items():
+            receipt_format = record.get("receipt_format", {})
+            paths = []
+            for key in ("native_receipt", "saved_native_receipt"):
+                value = receipt_format.get(key)
+                if isinstance(value, str):
+                    paths.append(value)
+            for key in ("native_receipts", "saved_native_receipts"):
+                value = receipt_format.get(key, [])
+                if isinstance(value, list):
+                    paths.extend(item for item in value if isinstance(item, str))
+            for relative in paths:
+                with self.subTest(package_id=package_id, path=relative):
+                    self.assertTrue((registered_replay.ROOT / relative).is_file(), relative)
+
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
         packet = registered_replay.run(package_id)
@@ -258,6 +283,11 @@ class RegisteredReplayTests(unittest.TestCase):
 
     def test_prime_saved_native_receipt_stays_package_replay(self):
         package_id = "prime-sqrt2-source-replay-v1"
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(
+            registered_replay.describe(package_id)["receipt_format"]["schema"],
+            "mathcase-public-prime-sqrt2-source-replay-v1",
+        )
         packet = registered_replay.run(package_id)
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(packet["replay_mode"], "saved-native-receipt")
@@ -268,6 +298,163 @@ class RegisteredReplayTests(unittest.TestCase):
         with self.assertRaises(ConnectRefusal) as error:
             catalog.check_case(package_id, {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
+
+    def test_coordinate_midpoint_package_replay_is_not_advertised_live(self):
+        package_id = "coordinate-right-triangle-midpoint-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(row["package_replay_only"])
+        self.assertFalse(registered_replay.is_live(package_id))
+        self.assertEqual(
+            next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+            "package-replay",
+        )
+        with self.assertRaises(ConnectRefusal) as error:
+            catalog.check_case(package_id, {"action": "run"})
+        self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
+
+    def test_coordinate_midpoint_general_is_record_driven_and_live(self):
+        package_id = "coordinate-right-triangle-midpoint-general-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertFalse(row.get("package_replay_only", False))
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertEqual(
+            next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+            "live",
+        )
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+
+    def test_ising_fixed_density_is_record_driven_and_finite(self):
+        package_id = "ising-fixed-density-log-concavity-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-fixed-density-replay-v1")
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertIn("finite", packet["claim_boundary"])
+
+    def test_m20_bridge_is_record_driven_and_finite(self):
+        package_id = "collatz-m20-twelve-of-twenty-bridge-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-m20-twelve-of-twenty-finite-bridge-v1")
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertIn("2,652", packet["claim_boundary"])
+        self.assertEqual(registered_replay.verify(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
+    def test_kissing_5d_certificate_is_record_driven_replay_only(self):
+        package_id = "kissing-5d-antipodal-lp-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(row["package_replay_only"])
+        self.assertFalse(registered_replay.is_live(package_id))
+        self.assertEqual(
+            next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+            "package-replay",
+        )
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+
+    def test_ising_width6_is_record_driven_and_finite(self):
+        package_id = "ising-width6-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
+        self.assertIn("finite", packet["claim_boundary"])
+
+    def test_ising_width7_is_record_driven_and_finite(self):
+        package_id = "ising-width7-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
+
+    def test_ising_width8_is_record_driven_and_finite(self):
+        package_id = "ising-width8-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
+
+    def test_ising_width9_is_record_driven_and_finite(self):
+        package_id = "ising-width9-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-9x3-joint-density-v1")
+        self.assertEqual(row["command"][-2:], ["--output", "{output}/receipt.json"])
+
+    def test_ising_width5_is_record_driven_and_finite(self):
+        package_id = "ising-width5-joint-density-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["output_files"][0]["name"], "receipt.json")
+
+    def test_ising_width10_is_record_driven_with_finite_boundary(self):
+        package_id = "ising-width10-transfer-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertIn("7 through 40", row["claim_boundary"])
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-ising-width10-transfer-formula-v1")
+
+    def test_collatz_parity_release_is_record_driven(self):
+        package_id = "collatz-parity-envelopes-2026-11-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+        self.assertEqual(packet["stderr_sha256"], registered_replay._digest(b""))
+
+    def test_collatz_twelve_of_twenty_declares_pinned_lean(self):
+        package_id = "collatz-twelve-of-twenty-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertTrue(row["requires_pinned_lean"])
+        self.assertIn("PATH_TO_LEAN_4_33_1", row["receipt_format"]["verification_command"][0])
+
+    def test_remaining_collatz_records_declare_pinned_runtime(self):
+        packages = [
+            "collatz-at-most-twelve-v1",
+            "collatz-at-most-seventeen-of-twenty-seven-v1",
+            "collatz-at-most-thirteen-of-twenty-one-v1",
+            "collatz-at-most-thirteen-of-twenty-two-v2",
+            "collatz-six-of-ten-lean-v1",
+            "collatz-affine-family-replay-v1",
+        ]
+        for package_id in packages:
+            with self.subTest(package_id=package_id):
+                row = registered_replay.describe(package_id)
+                self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+                self.assertTrue(row["requires_pinned_lean"])
+                self.assertTrue(registered_replay.is_live(package_id))
+                self.assertIn("Lean 4.33.1", row["toolchain"]["runtime"])
 
     def test_documented_flagships_stay_package_replay(self):
         documented = [

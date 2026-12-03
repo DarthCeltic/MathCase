@@ -116,6 +116,12 @@ def build() -> bytes:
     for row in registry["entries"]:
         pointers = row["pointers"]
         bridge = registered_replay.describe(row["id"]) if row["id"] in registered_replay.BRIDGE_RECORDS else None
+        package_revision = None
+        if bridge is not None:
+            source = bridge.get("source") or {}
+            candidate = source.get("package_revision")
+            if isinstance(candidate, str) and candidate:
+                package_revision = candidate
         entry = {
             "id": row["id"],
             "title": row["title"],
@@ -129,7 +135,7 @@ def build() -> bytes:
             "path": row["path"],
             "source_url": (
                 "https://github.com/DarthCeltic/MathCase/tree/"
-                + registry["source_revision"] + "/" + row["path"]
+                + (package_revision or registry["source_revision"]) + "/" + row["path"]
             ),
             "readme": pointers.get("readme"),
             "replay_command": pointers.get("replay_command"),

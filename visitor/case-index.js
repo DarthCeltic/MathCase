@@ -153,6 +153,48 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz 24/15 residue-aware finite screen (exploratory)"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-affine-family-replay-v1/verify_parity.py",
+          "--lean",
+          "{lean}",
+          "--receipt",
+          "{output}/receipt.json",
+          "--timeout",
+          "180"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned five-module theorem and prespecified 456-row sample.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+          "schema": "mathcase-standalone-lean-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean PATH_TO_LEAN_4_33_1 --receipt PATH_TO_OUTPUT/receipt.json --timeout 180"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned M20 table, Outside456 sample and five-module Lean replay are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -167,13 +209,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For each of 2,652 published coefficient pairs (r,q) and every natural k, 32 ordinary Collatz steps take 1,048,576k+r to 531,441k+q, which is smaller than the start. A separate theorem checks the same conclusion for 456 qualifying pairs from a prespecified, disjoint 4,096-resid...",
       "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+        "schema": "mathcase-standalone-lean-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean PATH_TO_LEAN_4_33_1 --receipt PATH_TO_OUTPUT/receipt.json --timeout 180"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean {lean} --receipt {output}/receipt.json --timeout 180",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-affine-family-replay-v1",
       "status": "runnable",
       "title": "Portable replay of the 2,652 listed families and a 456-row sample"
@@ -203,6 +246,44 @@ window.MathCaseRegistryIndex = {
       "title": "Finite 14-of-23 residue arithmetic control"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner locates pinned Lean 4.33.1 and writes a fresh run directory.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json",
+          "schema": "mathcase-collatz-at-most-seventeen-of-twenty-seven-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned five-module Lean replay and arithmetic audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -216,18 +297,62 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 26,018, if at most 17 of its first 27 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 44. Review status: the Lean replay and arithmetic audit are recorded, but no separate M0 statement review...",
       "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json",
+        "schema": "mathcase-collatz-at-most-seventeen-of-twenty-seven-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 17 of 27 shortcut moves"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/receipt.json",
+          "--evidence-dir",
+          "{output}/evidence"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^21 census and boundary controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json",
+          "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned theorem sources, 2^21 census and 14-odd boundary audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -242,18 +367,60 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 3, if at most 13 of the first 21 accelerated Collatz inputs are odd, then the ordinary Collatz value after 21 + h steps is smaller than n, where h is the number of odd inputs. The endpoint is between ordinary steps 21 and 34. The condition selects...",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json",
+        "schema": "mathcase-collatz-at-most-13-of-21-clean-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json --evidence-dir PATH_TO_OUTPUT/evidence"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean {lean} --output {output}/receipt.json --evidence-dir {output}/evidence",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "status": "runnable",
       "title": "Collatz descent when at most thirteen of twenty-one accelerated inputs are odd"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and exhaustive 2^22 residue census for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
+          "--lean",
+          "{lean}",
+          "--output-dir",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^22 census and boundary controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json",
+          "schema": "mathcase-collatz-at-most-thirteen-of-twenty-two-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned theorem sources, 2^22 census and 14-odd boundary audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -269,19 +436,60 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n \u2265 3, if at most 13 of its first 22 accelerated Collatz inputs are odd, then an ordinary Collatz iterate is strictly smaller than n by step 35. More precisely, let h be the number of odd inputs among the first 22 applications of text",
       "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json",
-          ".md"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json",
+        "schema": "mathcase-collatz-at-most-thirteen-of-twenty-two-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean {lean} --output-dir {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 22 parity steps"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned theorem, exhaustive 2^20 census and sharpness control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
+          "schema": "mathcase-collatz-at-most-twelve-replay-r1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Lean source, finite census and sharpness control are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -295,13 +503,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
       "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
+        "schema": "mathcase-collatz-at-most-twelve-replay-r1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean {lean} --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-at-most-twelve-v1",
       "status": "runnable",
       "title": "Collatz descent when at most twelve of twenty accelerated inputs are odd"
@@ -408,6 +617,49 @@ window.MathCaseRegistryIndex = {
       "title": "How the M20 families overlap with the 23/14 filter"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite audit of the saved 2,652 rows against the separately checked 12-of-20 rule and Lean receipt; not a new Lean run, global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
+          "--output",
+          "{output}/bridge.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker audits the pinned 2,652 rows, composition sources, saved Lean receipt and wrong-endpoint control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json",
+          "output_normalization": [
+            "created_utc",
+            "wall_seconds"
+          ],
+          "schema": "mathcase-m20-twelve-of-twenty-finite-bridge-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output PATH_TO_OUTPUT/bridge.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; referenced Lean and composition source terms remain authoritative.",
+          "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Recorded Lean 4.33.1 receipt is checked by hash; this bridge does not run Lean"
+          ],
+          "runtime": "Python 3.10+ exact finite bridge checker"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -422,13 +674,18 @@ window.MathCaseRegistryIndex = {
       "purpose": "Every one of the 2,652 published Collatz rows has exactly 12 odd inputs in its first 20 accelerated steps. Its listed endpoint also matches two direct calculations: 20 accelerated steps and 32 ordinary steps. The existing Lean theorem proves the corresponding decrease for ever...",
       "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json",
+        "output_normalization": [
+          "created_utc",
+          "wall_seconds"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-m20-twelve-of-twenty-finite-bridge-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output PATH_TO_OUTPUT/bridge.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output {output}/bridge.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
       "status": "runnable",
       "title": "The 2,652 listed families fit one broader checked rule"
@@ -727,6 +984,46 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz actual-state parity bridge through J = 25"
     },
     {
+      "bridge": {
+        "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and recorded exploratory companions; not a fresh Lean compile, independent review or global Collatz convergence claim.",
+        "command": [
+          "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the verifier checks the pinned four-target release, source statements, saved Lean outputs and package hashes.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/receipt-23-14.json",
+            "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/summary.json"
+          ],
+          "schema": "mathcase-collatz-parity-envelope-release-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; pinned Lean sources and their terms remain authoritative.",
+          "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea2"
+        },
+        "toolchain": {
+          "dependencies": [
+            "The reviewed 23/14 source replay and three exploratory target records remain distinct"
+          ],
+          "runtime": "Python 3 package verifier; saved Lean 4.33.1 outputs are checked, not rebuilt by this command"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -741,18 +1038,62 @@ window.MathCaseRegistryIndex = {
       "purpose": "Lean checked four different conditions under which the Collatz sequence falls below its start. Only 23/14 has a human-reviewed statement; the other three remain exploratory. None proves the Collatz conjecture. Install Lean 4.33.1 and make its lean executable available on your...",
       "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/receipt-23-14.json",
+          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/summary.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-collatz-parity-envelope-release-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/collatz-parity-envelopes-2026-11-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-envelopes-2026-11-v1",
       "status": "runnable",
       "title": "Collatz parity envelopes: bounded first drops"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-six-of-ten-lean-v1/replay.py",
+          "--lean",
+          "{lean}",
+          "--output-dir",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned six-of-ten theorem and records its axiom audit.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
+          "schema": "mathcase-collatz-six-of-ten-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean source terms remain authoritative.",
+          "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned WordBound and SixOfTen sources plus axiom audit are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -767,18 +1108,60 @@ window.MathCaseRegistryIndex = {
       "purpose": "This package proves a bounded first-drop theorem. Using the definitions in the existing [WordBound.lean](../collatz-parity-envelopes-2026-11-v1/WordBound.lean), for every natural n \u2265 3, if at most six of the first ten accelerated Collatz inputs are odd, then text ordinaryIter...",
       "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
+        "schema": "mathcase-collatz-six-of-ten-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py --lean PATH_TO_LEAN_4_33_1 --output-dir PATH_TO_OUTPUT/run"
+        ]
       },
-      "replay_command": "python -I -B reproduction/collatz-six-of-ten-lean-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/collatz-six-of-ten-lean-v1/replay.py --lean {lean} --output-dir {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-six-of-ten-lean-v1",
       "status": "runnable",
       "title": "Collatz six-of-ten: Lean checked first descent"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and finite census for the twelve-of-twenty parity-conditioned descent; not global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-twelve-of-twenty-v1/verify_count.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/count.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned twelve-of-twenty target and rejects a one-off count.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-twelve-of-twenty-v1/count-receipt.json",
+          "schema": "mathcase-collatz-twelve-of-twenty-count-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/count.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean/Mathlib source terms remain authoritative.",
+          "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned source modules, saved count receipt and independent census are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required at runtime; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -793,13 +1176,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number whose first 20 accelerated Collatz inputs contain exactly 12 odd values, the value after 32 ordinary Collatz steps is smaller than the start. There are exactly 125,970 such residue classes modulo 1,048,576, and every natural-number progression in each...",
       "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-twelve-of-twenty-v1/count-receipt.json",
+        "schema": "mathcase-collatz-twelve-of-twenty-count-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/count.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean {lean} --output {output}/count.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-twelve-of-twenty-v1",
       "status": "runnable",
       "title": "Twelve odd accelerated inputs give a checked 32-step descent"
@@ -859,6 +1243,42 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz parity-window first-descent atlas"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned package integrity, exact examples and bounded integer controls, plus saved Lean source-replay identity; this adapter does not claim a fresh Lean build, independent stranger replay, or a general Euclidean-plane formalization.",
+        "command": [
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the pinned theorem source, examples, stress controls and saved replay evidence.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "schema": "mathcase-coordinate-midpoint-general-package-check-v1",
+          "verification_command": [
+            "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "efc62fd8c091b92c46bd55ed0486327897d4d78c"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (saved replay evidence; adapter does not compile Lean)"
+          ],
+          "runtime": "Python 3.10+ package verifier; recorded Lean 4.33.1 source replay"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -873,19 +1293,58 @@ window.MathCaseRegistryIndex = {
       "purpose": "If the two sides meeting at a right angle start at A, then the midpoint of the opposite side is equally far from A, B, and C. This result is about points with real coordinates; it includes the zero-length edge cases allowed by the formal statement. Take A=(0,0), B=(6,0), and C...",
       "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json",
-          ".txt"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "schema": "mathcase-coordinate-midpoint-general-package-check-v1",
+        "verification_command": [
+          "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-general-v1",
       "status": "runnable",
       "title": "Why is a right triangle's hypotenuse midpoint equally far from its corners?"
     },
     {
+      "bridge": {
+        "claim_boundary": "Package-file and saved Lean replay identity for the normalized coordinate midpoint theorem; no fresh Lean compilation or general Euclidean formalization in this bridge.",
+        "command": [
+          "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the pinned source, manifest and saved replay evidence.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-replay",
+          "native_receipts": [
+            "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
+            "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json"
+          ],
+          "schema": "mathcase-coordinate-midpoint-package-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded replay; no fresh compile in this bridge)"
+          ],
+          "runtime": "Recorded Lean 4.33.1; Python 3.10+ package verifier"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -895,18 +1354,22 @@ window.MathCaseRegistryIndex = {
       ],
       "evidence_files": [],
       "id": "coordinate-right-triangle-midpoint-v1",
-      "live_checker": true,
+      "live_checker": false,
       "path": "reproduction/coordinate-right-triangle-midpoint-v1",
       "purpose": "For a right triangle with corners A = (0,0), B = (a,0), and C = (0,b), where a and b are positive, the midpoint of the longest side BC is equally far from A, B, and C. Take A = (0,0), B = (6,0), and C = (0,8). The midpoint of BC is M = (3,4). So all three distances are 5. The...",
       "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "package-replay",
+        "native_receipts": [
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-coordinate-midpoint-package-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-v1",
       "status": "runnable",
       "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"
@@ -1071,6 +1534,7 @@ window.MathCaseRegistryIndex = {
         },
         "source": {
           "license": "The upstream archive is fetched from its original host under its stated terms; MathCase redistributes only derived counts and replay code.",
+          "package_revision": "839fdde23132312bf064f407a1caea774bf77b74",
           "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
           "repository": "Klas Markstr\u00f6m cubic graph archive",
           "revision": "cubic_no4_8_n28.g6:b161afb05e68fa083ed2e5c3b66b562f019a7bf56a03dfec79b9259971983e13",
@@ -1105,7 +1569,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-cubic-k6-n28-census-v1/verify.py --expect reproduction/ising-cubic-k6-n28-census-v1/result.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cubic-k6-n28-census-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/839fdde23132312bf064f407a1caea774bf77b74/reproduction/ising-cubic-k6-n28-census-v1",
       "status": "documented",
       "title": "Six-mark census on 251 order-28 cubic graphs"
     },
@@ -1136,6 +1600,7 @@ window.MathCaseRegistryIndex = {
         },
         "source": {
           "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited.",
+          "package_revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5",
           "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
           "repository": "DarthCeltic/MathCase",
           "revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5"
@@ -1167,7 +1632,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cycle-chain-k6-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/28d1edcc88061b1883f978fdbceb230ad996cdb5/reproduction/ising-cycle-chain-k6-v1",
       "status": "documented",
       "title": "Six-mark cycle-chain operator certificates"
     },
@@ -1386,6 +1851,49 @@ window.MathCaseRegistryIndex = {
       "title": "Fixed-cardinality boundary counts on wrapped rectangles"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim.",
+        "command": [
+          "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
+          "--verify",
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "proof-candidate"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker replays the pinned finite-rectangle receipt and its changed-hypothesis controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+            "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
+          ],
+          "schema": "mathcase-ising-fixed-density-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Article and LaTeX CC BY 4.0; code and replay artifacts Apache-2.0 repository license.",
+          "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "8506e16998c6a6574950c0c43818133426d93a64"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Recorded Mathlib/Lean source replay and external Python replay; no thermodynamic-limit build in this adapter"
+          ],
+          "runtime": "Python 3.11+ finite checker; recorded Lean 4.33.1 receipt"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1402,13 +1910,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "Ryan (DarthCeltic) \u00b7 MathCase replay package v1 \u00b7 29 November 2026 Mark half the squares on an even wrapped rectangle. Count how many arrangements have each possible boundary length. On every such rectangle with both sides",
       "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+          "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-fixed-density-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ]
       },
-      "replay_command": "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-density-log-concavity-v1",
       "status": "runnable",
       "title": "Failure of boundary-count log-concavity at fixed density on discrete tori"
@@ -1675,6 +2187,48 @@ window.MathCaseRegistryIndex = {
       "title": "Boundary counts on half-filled triangular tori"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula screen; no unrestricted Ising theorem, thermodynamic-limit result, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "proof-candidate"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker runs the pinned finite width 7 through 40 transfer screen and formula controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/ising-width10-transfer-v1/README.md",
+            "reproduction/ising-width10-transfer-v1/receipt.json"
+          ],
+          "schema": "mathcase-ising-width10-transfer-formula-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width10-transfer-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Finite transfer rows and direct width-40 three-up control are package-local"
+          ],
+          "runtime": "Python 3 standard library transfer recurrence"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1687,13 +2241,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "This package computes the exact energy-and-up-spin histogram for the zero-field Ising model on a periodic 10\u00d73 square lattice. It uses a closed walk over the eight possible three-spin columns, so it counts all",
       "readme": "reproduction/ising-width10-transfer-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/ising-width10-transfer-v1/README.md",
+          "reproduction/ising-width10-transfer-v1/receipt.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-width10-transfer-formula-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width10-transfer-v1",
       "status": "runnable",
       "title": "Periodic 10\u00d73 Ising transfer check"
@@ -1772,6 +2330,46 @@ window.MathCaseRegistryIndex = {
       "title": "Periodic 3\u00d741 Ising finite cross-check"
     },
     {
+      "bridge": {
+        "claim_boundary": "Two exact finite 5-by-L periodic Ising tori with direct/transfer agreement and a damaged rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width5-joint-density-v1/check_width5.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 5x3 and 5x4 tori and compares direct, transfer and damaged controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width5-joint-density-v1/receipt.json",
+          "schema": "mathcase-ising-width5-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width5-joint-density-v1/check_width5.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width5-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact direct enumeration and 32-state transfer are package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1785,18 +2383,63 @@ window.MathCaseRegistryIndex = {
       "purpose": "Status: PASS, a bounded exact computation only. No network, external dependency, or Lean proof was used. checkwidth5.py compares two implementations of the joint histogram (disagreeing bonds, plus spins) on periodic 5-by-L square grids: Run from this folder with Python 3:",
       "readme": "reproduction/ising-width5-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width5-joint-density-v1/receipt.json",
+        "schema": "mathcase-ising-width5-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width5-joint-density-v1/check_width5.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width5-joint-density-v1/check_width5.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width5-joint-density-v1",
       "status": "runnable",
       "title": "Periodic width-five Ising finite check"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact finite 6x3 periodic Ising torus with direct/transfer/Gray-code agreement and a damaged transfer rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width6-joint-density-v1/check_width6.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 6x3 torus and compares direct, transfer and Gray-code controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
+          "output_normalization": [
+            "receipt",
+            "timing_seconds.*"
+          ],
+          "schema": "mathcase-ising-6x3-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width6-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact direct enumeration, 64-state transfer and Gray-code cross-check are all package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1810,18 +2453,63 @@ window.MathCaseRegistryIndex = {
       "purpose": "Status: PASSEXACTFINITECHECK for one periodic 6-by-3 square-lattice torus. The check enumerates all 262,144 labeled spin assignments and compares the exact joint histogram (number of disagreeing edges, number of + spins) using three implementations: 1. Explicitly count the 36...",
       "readme": "reproduction/ising-width6-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
+        "output_normalization": [
+          "receipt",
+          "timing_seconds.*"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-6x3-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width6-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 6x3 Ising exact finite check"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact finite 7x3 periodic Ising histogram and fixed-up-spin profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width7-joint-density-v1/check_width7x3.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 7x3 torus and compares direct, transfer and damaged controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width7-joint-density-v1/receipt.json",
+          "schema": "mathcase-ising-7x3-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width7-joint-density-v1/check_width7x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width7-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact Gray-code enumeration and closed-walk transfer are package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "exact-finite-computation",
@@ -1834,18 +2522,59 @@ window.MathCaseRegistryIndex = {
       "purpose": "Status: PASSEXACTFINITECHECK for one periodic 7-by-3 square-lattice torus. The run enumerated all 2,097,152 labeled assignments in Gray-code order, updating the four bonds incident to each flipped spin. It independently computed the full joint histogram by summing closed walks...",
       "readme": "reproduction/ising-width7-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width7-joint-density-v1/receipt.json",
+        "schema": "mathcase-ising-7x3-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width7-joint-density-v1/check_width7x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width7-joint-density-v1/check_width7x3.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width7-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 7x3 Ising joint histogram"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact finite 8x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width8-joint-density-v1/check_width8x3.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 8x3 torus and compares direct, transfer and damaged controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width8-joint-density-v1/receipt.json",
+          "schema": "mathcase-ising-8x3-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width8-joint-density-v1/check_width8x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width8-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact Gray-code enumeration and closed-walk transfer are package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1858,18 +2587,59 @@ window.MathCaseRegistryIndex = {
       "purpose": "This is an exact finite check for one periodic 8\u00d73 square-lattice torus. It enumerates all 2^24 = 16,777,216 labeled spin assignments in Gray-code order and independently computes the same joint histogram with a closed walk through the eight possible three-spin column states....",
       "readme": "reproduction/ising-width8-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width8-joint-density-v1/receipt.json",
+        "schema": "mathcase-ising-8x3-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width8-joint-density-v1/check_width8x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width8-joint-density-v1/check_width8x3.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width8-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 8\u00d73 Ising joint histogram"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact finite 9x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "command": [
+          "reproduction/ising-width9-joint-density-v1/check_width9x3.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "{output}/receipt.json"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker enumerates the fixed 9x3 torus and compares direct, transfer and damaged controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/ising-width9-joint-density-v1/receipt.json",
+          "schema": "mathcase-ising-9x3-joint-density-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-width9-joint-density-v1/check_width9x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license.",
+          "readme": "reproduction/ising-width9-joint-density-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Exact Gray-code enumeration and closed-walk transfer are package-local"
+          ],
+          "runtime": "Python 3 standard library; no network or solver"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1882,18 +2652,56 @@ window.MathCaseRegistryIndex = {
       "purpose": "This is an exact finite check for one periodic 9\u00d73 square-lattice torus. It enumerates all 2^27 = 134,217,728 labeled spin assignments in Gray-code order and independently computes the same joint histogram with a closed walk through the eight possible three-spin column states....",
       "readme": "reproduction/ising-width9-joint-density-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/ising-width9-joint-density-v1/receipt.json",
+        "schema": "mathcase-ising-9x3-joint-density-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-width9-joint-density-v1/check_width9x3.py --max-seconds 180 --output PATH_TO_OUTPUT/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ising-width9-joint-density-v1/check_width9x3.py --max-seconds 180 --output {output}/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-width9-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 9\u00d73 Ising joint histogram"
     },
     {
+      "bridge": {
+        "claim_boundary": "Restricted antipodal 5D LP bound and integrality obstruction, with cited literature; not the global kissing-number bound, a 41-vector construction, novelty or priority claim.",
+        "command": [
+          "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
+          "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the exact rational certificate, literature sources and preserved damaged control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-replay",
+          "native_receipt": "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+          "schema": "mathcase-5d-antipodal-lp-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; cited Boyvalenkov and Anstreicher sources remain authoritative.",
+          "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "79b8d80730945e6368061b91e7ff1ef82e472833"
+        },
+        "toolchain": {
+          "dependencies": [
+            "No third-party runtime dependency; published literature certificate is replayed, not rederived from a global solver"
+          ],
+          "runtime": "Python 3.10+ exact Fraction verifier"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -1907,13 +2715,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "This public packet replays the exact rational antipodal linear-programming certificate used in the published 5D kissing-number literature. For an antipodal kissing configuration in R^5, the polynomial",
       "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "package-replay",
+        "native_receipt": "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+        "schema": "mathcase-5d-antipodal-lp-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+        ]
       },
-      "replay_command": "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/kissing-5d-antipodal-lp-v1",
       "status": "documented",
       "title": "5D antipodal kissing certificate replay"
@@ -2201,6 +3010,44 @@ window.MathCaseRegistryIndex = {
       "title": "Local intersection multiplicities of binomial plane curves"
     },
     {
+      "bridge": {
+        "claim_boundary": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter.",
+        "command": [
+          "saved-native-replay",
+          "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the adapter replays the pinned native receipt and its recorded source, dependency and negative-control bindings.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-native",
+          "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+          "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; the pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded; no fresh compile in this adapter)"
+          ],
+          "runtime": "Recorded Lean 4.33.1; Python 3.10+ adapter"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -2215,13 +3062,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
         "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+        ]
       },
-      "replay_command": "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json --stage-timeout 600",
+      "replay_command": "saved-native-replay reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/prime-sqrt2-source-replay-v1",
       "status": "runnable",
       "title": "Replay the public prime lemma and its square-root-of-two child"
