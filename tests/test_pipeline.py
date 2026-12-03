@@ -96,6 +96,31 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(restored["pipeline"]["status"], "STEP_REUSED")
         self.assertEqual(restored["claim_tree"], data["claim_tree"])
 
+    def test_pipeline_can_select_a_registry_case_without_faking_a_run(self):
+        state = pipeline.start_pipeline("Can the Paley construction avoid a monochromatic K6?")["data"]["pipeline"]
+        selected = pipeline.continue_pipeline(
+            state["pipeline_id"], "select_case", note="ramsey-r66-paley101-v1"
+        )["data"]
+        current = selected["pipeline"]
+        self.assertEqual(current["status"], "CASE_SELECTED_REVIEW")
+        self.assertEqual(current["selected_case"]["availability"], "package-replay")
+        self.assertFalse(current["selected_case"]["case_id"] in {""})
+        self.assertEqual(current["receipt"]["selected_case_id"], "ramsey-r66-paley101-v1")
+        self.assertEqual(current["receipt"]["selected_case_availability"], "package-replay")
+        node = next(item for item in selected["claim_tree"] if item["kind"] == "case-selection")
+        self.assertEqual(node["evidence"]["case_id"], "ramsey-r66-paley101-v1")
+        restored = pipeline.pipeline_status(checkpoint=selected["checkpoint"])["data"]
+        self.assertEqual(restored["pipeline"]["selected_case"], current["selected_case"])
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(current["pipeline_id"], "select_case", note="not-a-case")
+        self.assertEqual(refused.exception.code, "PIPELINE_CASE_UNKNOWN")
+
+        live = pipeline.continue_pipeline(
+            current["pipeline_id"], "select_case", note="matrix-exponent-2x2-v1"
+        )["data"]["pipeline"]["selected_case"]
+        self.assertEqual(live["availability"], "live")
+        self.assertIn("mathcase_check_case", live["next_action"])
+
     def test_limits_and_unknown_session_are_fail_closed(self):
         with self.assertRaises(projection.ConnectRefusal) as refused:
             pipeline.start_pipeline("x" * 4001)

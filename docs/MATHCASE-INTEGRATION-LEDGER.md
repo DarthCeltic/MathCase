@@ -85,7 +85,8 @@ The consolidation target is one repeatable path:
 6. Reopen the case on another device and reuse a checked step with its source.
 
 Current implementation work wires the registry into catalog discovery, the
-overview/read models, and the Go backend. A fresh checkout can validate the
+overview/read models, the Go backend, and the resumable plain-language
+pipeline. A fresh checkout can validate the
 same inventory without executing package code:
 
 `go run ./cmd/mathcase registry-validate --registry reproduction/CASE_REGISTRY.json`
@@ -101,6 +102,14 @@ non-flagship packages with `PACKAGE_NOT_LIVE`; no archive is presented as a
 live checker. `mathcase_get_evidence` also supplies the same four-step
 presentation card for every package—quick answer, why it matters, guided path,
 and technical detail—without inventing a result for an unrun archive.
+
+The plain-language pipeline can also bind a question to a registry ID with the
+`select_case` continuation action. The selected title, availability, path and
+next action are recorded in the portable receipt and claim tree. A `live`
+selection points to the bounded checker action; a `package-replay` or
+`explain-only` selection remains an explicit review/replay route and is never
+pretended to have run. This closes the routing seam without turning the static
+visitor page into a hard-coded list of 79 packages.
 
 The shared replay bridge now allowlists eighteen
 existing flagship packages. Inspect them with

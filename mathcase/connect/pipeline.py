@@ -19,7 +19,7 @@ from copy import deepcopy
 from threading import RLock
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import projection, registered_replay, registry
 
 
 SCHEMA = "mathcase-plain-pipeline-v1"
@@ -31,7 +31,7 @@ MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
-            "revise_claim", "request_explanation", "reuse_checked_step")
+            "revise_claim", "request_explanation", "reuse_checked_step", "select_case")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -112,6 +112,31 @@ def _sha(value: Any) -> str:
 
 def _refusal(code: str, why: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, why)
+
+
+def _select_case(case_id: str) -> dict[str, Any]:
+    """Bind a reviewable pipeline to a retained registry case without running it."""
+    normalized = case_id.strip()
+    if not normalized or len(normalized) > 200:
+        raise _refusal("PIPELINE_CASE_INVALID", "Supply one non-empty registry case ID.")
+    package = registry.get(normalized)
+    if package is None:
+        raise _refusal("PIPELINE_CASE_UNKNOWN", "That case ID is not in the committed MathCase registry.")
+    live = normalized in registered_replay.FLAGSHIPS
+    availability = "live" if live else ("package-replay" if package["status"] == "runnable" else "explain-only")
+    return {
+        "case_id": normalized,
+        "title": package["title"],
+        "availability": availability,
+        "status": package["status"],
+        "capability": package["capability"],
+        "evidence_class": package["evidence_class"],
+        "path": package["path"],
+        "next_action": (
+            "Run mathcase_check_case with {action: run}, then replay the returned receipt."
+            if live else "Open the package README and use its pinned replay command; this selection does not run it."
+        ),
+    }
 
 
 def _validate_text(value: Any, *, name: str, limit: int) -> str:
@@ -251,6 +276,9 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     if state["formalization"]["formal_target"]:
         core["formal_target_sha256"] = _sha(state["formalization"]["formal_target"])
         core["lean_source_sha256"] = _sha(state["formalization"]["lean_source"])
+    if state.get("selected_case"):
+        core["selected_case_id"] = state["selected_case"]["case_id"]
+        core["selected_case_availability"] = state["selected_case"]["availability"]
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -317,6 +345,19 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             },
         },
     ]
+    if state.get("selected_case"):
+        selected = state["selected_case"]
+        nodes.append({
+            "id": f"case-selection-{state['iteration']}",
+            "kind": "case-selection",
+            "statement": f"Route this question through {selected['title']}.",
+            "status": "CASE_SELECTED",
+            "evidence": {
+                "case_id": selected["case_id"],
+                "availability": selected["availability"],
+                "path": selected["path"],
+            },
+        })
     reuse_index = 0
     result_index = 0
     issue_index = 0
@@ -387,6 +428,7 @@ def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
         ],
         "issues": [],
         "results": [],
+        "selected_case": None,
         "receipt": None,
     }
 
@@ -438,6 +480,11 @@ def _apply_action(
         state["status"] = "DEBUG_REVIEW"
     elif action == "request_explanation":
         state["status"] = "EXPLANATION_READY"
+    elif action == "select_case":
+        selected = _select_case(note)
+        state["selected_case"] = selected
+        state["status"] = "CASE_SELECTED_LIVE" if selected["availability"] == "live" else "CASE_SELECTED_REVIEW"
+        event["case"] = selected
     elif action == "reuse_checked_step":
         if not note:
             raise _refusal("PIPELINE_REUSE_REQUIRED", "Supply a JSON note with source_case, step_id and source_receipt_sha256.")

@@ -211,6 +211,10 @@ function renderPipeline(state) {
     : "Not classified";
   elements["pipeline-stage"].textContent = state.status || "Review";
   elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
+  const selected = state.selectedCase || state.selected_case;
+  elements["pipeline-selected-case"].textContent = selected
+    ? `${selected.title || selected.caseId || selected.case_id || "Selected case"} · ${selected.availability || "review"}`
+    : "None selected yet";
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
