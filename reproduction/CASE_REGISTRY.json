@@ -1625,7 +1625,9 @@
           "reproduction/collatz-parity-bridge-v1/check_bridge.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/collatz-parity-bridge-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/collatz-parity-bridge-v1/README.md",
         "receipt_format": {
           "extensions": [
@@ -1636,6 +1638,7 @@
         },
         "receipts": [
           "reproduction/collatz-parity-bridge-v1/receipt.json",
+          "reproduction/collatz-parity-bridge-v1/verification/mathcase-package-run/verification.json",
           "reproduction/collatz-parity-bridge-v1/verification.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."

@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-parity-bridge-v1",
+  "version": "v1",
+  "statement": "For every residue 0 <= n < 2^J and each 1 <= J <= 20, the recorded accelerated Collatz state bridge, scaled coefficient inequality, and complete binomial parity-word histogram pass. This is finite actual-state evidence, not a convergence theorem or a global Collatz claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "f13404cae065959af78a4ed6991ef97685cdba60a3e5add9fcf3e905b3f5d14f"},
+    {"path": "check_bridge.py", "sha256": "3a100d93f077ebc57b719faf08cc068e0fe22fec476b0a39c5eac6765ecb06cc"},
+    {"path": "verify_bridge.py", "sha256": "9a5174f78651f6642d1e8734416477c3d0b55fee53e798caeeaba8373896177d"},
+    {"path": "SHA256SUMS", "sha256": "f10d64d1f92a8a5724259d2c5fd23118689d18c69cf309ff3e2a3c256bb94ed1"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_bridge.py", "receipt.json", "--output", "verification/mathcase-package-run/verification.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "5909eb291c1cc3963645a4a3e4d1d53fc1335490969866fc71a54f84716adef0"},
+    {"path": "verification.json", "sha256": "c45a6ba7b27a32390aa5bf0a25980d8c3809d563c02da592ce68e2afc07a8093"}
+  ]
+}

@@ -1212,3 +1212,17 @@ proof, a progression theorem, or a global Collatz claim. The package index now
 discovers **30** current manifests; the remaining **51** registry rows stay in
 their existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 73 — finite actual-state parity bridge package
+
+The actual-state Collatz parity bridge now has a portable
+`mathcase-package-v1` contract. Its independent verifier recomputes all
+2,097,150 states for `1 <= J <= 20`, checks the ordinary/accelerated bridge,
+the scaled coefficient inequality, the complete binomial histograms, and the
+full parity-word counts. Normal and optimized runs each complete in about 12
+seconds; the built-in changed-histogram control rejects the altered receipt.
+This is finite state-machine evidence only: it is not a Lean attempt, a
+convergence theorem, or a global Collatz result. The package index now
+discovers **31** current manifests; the remaining **50** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
