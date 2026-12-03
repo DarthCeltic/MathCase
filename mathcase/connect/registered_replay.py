@@ -44,12 +44,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "saved_native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
         "claim_boundary": prime_sqrt2.CLAIM_BOUNDARY,
     },
-    "matrix-exponent-2x2-v1": {
-        "title": "Ordinary versus Strassen 2x2 multiplication",
-        "category": "arithmetic",
-        "command": ["reproduction/matrix-exponent-2x2-v1/check_matrix_example.py"],
-        "claim_boundary": "Finite 2x2 multiplication example; no matrix-exponent theorem replay.",
-    },
     "coordinate-right-triangle-midpoint-v1": {
         "title": "Pinned coordinate midpoint package identity",
         "category": "geometry",

@@ -2,6 +2,42 @@
   "schema": "mathcase-case-bridge-v1",
   "entries": [
     {
+      "package_id": "matrix-exponent-2x2-v1",
+      "title": "Ordinary versus Strassen 2x2 multiplication",
+      "category": "arithmetic",
+      "command": [
+        "reproduction/matrix-exponent-2x2-v1/verify_package.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the package verifier checks the pinned worked example and manifest."
+      },
+      "receipt_format": {
+        "schema": "mathcase-registered-replay-v1",
+        "kind": "process-envelope",
+        "verification_command": [
+          "python -I -B reproduction/matrix-exponent-2x2-v1/verify_package.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "openai/math",
+        "revision": "3344da59991ed94f9ba711217b29c1d760badfa6",
+        "readme": "reproduction/matrix-exponent-2x2-v1/README.md",
+        "license": "Upstream repository and paper terms remain authoritative; MathCase records a local bounded example and file-identity audit."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "One exact 2x2 ordinary/Strassen multiplication example and pinned upstream file-identity record; not a matrix-exponent theorem replay or asymptotic claim."
+    },
+    {
       "package_id": "ising-d28-sign-audit-v1",
       "title": "Algebraic Ising D28 sign audit",
       "category": "research-physics",

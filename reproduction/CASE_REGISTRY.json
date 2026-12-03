@@ -3957,6 +3957,7 @@
       "pointers": {
         "documentation": [
           "reproduction/CASE_CATALOG.md",
+          "docs/MATHCASE-WIKI.md",
           "docs/diagnostics/README.md"
         ],
         "entrypoints": [

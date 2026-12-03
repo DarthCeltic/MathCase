@@ -623,6 +623,30 @@ The registered envelope and catalog replay match, the evidence card remains
 with **32** explicit adapters. The remaining documented package-replay entries stay
 package-local until their commands and receipt contracts are individually audited.
 
+## Milestone 41 — matrix flagship provenance becomes record-driven
+
+The `matrix-exponent-2x2-v1` flagship now loads its command, receipt contract,
+source citation, toolchain and claim boundary from `CASE_BRIDGE.json`; its
+hard-coded adapter row was removed. The package verifier still passes through
+the same registered envelope and catalog replay, and a rehashed stdout control
+is refused. This is a bounded ordinary-versus-Strassen 2x2 example and file
+identity audit, not a matrix-exponent theorem replay. The total bridge remains
+**32 adapters** (24 live / 8 package-replay); nine of those are now explicit
+records and the remaining live routes are unchanged pending incremental review.
+
+The exact-case native wire regression now calls the advertised `mathcase_replay`
+tool rather than the hidden legacy `mathcase_verify_case` alias, so its fraction
+and midpoint positive/changed-input controls execute under the listed contract.
+The test workflow fetches both historical Git objects required by the cubic and
+D5 provenance tests (`5579b473...4cea2` and `4d1aea2...bcdbe`) before running
+the integrity checks. The matrix slice and these focused repairs remain local
+under the publication freeze.
+
+The current local replay after this slice is 194 tests in both normal and
+optimized mode, with registry, visitor, manifest, Node, Go and whitespace
+checks green. The workflow's depth-one fetch now names both provenance commits;
+the historical receipt bytes remain unchanged.
+
 ## Milestone 40 — shallow provenance and invalidated-evidence display repair
 
 Commit `935807d3` adds a targeted fetch of the pinned cubic source revision to

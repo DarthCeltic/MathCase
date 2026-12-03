@@ -1945,6 +1945,39 @@ window.MathCaseRegistryIndex = {
       "title": "F2 homology of three triangulated surfaces"
     },
     {
+      "bridge": {
+        "claim_boundary": "One exact 2x2 ordinary/Strassen multiplication example and pinned upstream file-identity record; not a matrix-exponent theorem replay or asymptotic claim.",
+        "command": [
+          "reproduction/matrix-exponent-2x2-v1/verify_package.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the pinned worked example and manifest.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "process-envelope",
+          "schema": "mathcase-registered-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/matrix-exponent-2x2-v1/verify_package.py"
+          ]
+        },
+        "source": {
+          "license": "Upstream repository and paper terms remain authoritative; MathCase records a local bounded example and file-identity audit.",
+          "readme": "reproduction/matrix-exponent-2x2-v1/README.md",
+          "repository": "openai/math",
+          "revision": "3344da59991ed94f9ba711217b29c1d760badfa6"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1959,13 +1992,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "Multiply the two matrices text A = [[1, 2], [3, 4]] B = [[5, 6], [7, 8]]",
       "readme": "reproduction/matrix-exponent-2x2-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "process-envelope",
+        "schema": "mathcase-registered-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/matrix-exponent-2x2-v1/verify_package.py"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/matrix-exponent-2x2-v1/verify_package.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/matrix-exponent-2x2-v1",
       "status": "runnable",
       "title": "Matrix multiplication: a small worked example"
@@ -2630,7 +2663,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "41332e5dc92392329c681cb63262695766e197eed5de2679c4aadebbdf806e01",
+  "registry_sha256": "fa044852d4586070aecc502dd6003895442490a4bc6276188bfd302464204bab",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

@@ -106,11 +106,16 @@ class ExactCaseWireTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(names, expected)
             for path in (FRACTION, MIDPOINT):
                 packet = json.loads(path.read_bytes())
-                result = await client.call_tool("mathcase_verify_case", {"packet": packet})
+                # ``mathcase_verify_case`` is a legacy compatibility alias and
+                # is intentionally hidden from the compact/source listing.
+                # Exercise the declared catalog replay tool so this test is
+                # validating the advertised wire contract rather than relying
+                # on an unlisted compatibility call.
+                result = await client.call_tool("mathcase_replay", {"packet": packet})
                 self.assertFalse(result.is_error)
                 self.assertEqual(result.structured_content, case.verify_case(packet))
             packet["input"]["A"] = [1, 1]
-            result = await client.call_tool("mathcase_verify_case", {"packet": packet})
+            result = await client.call_tool("mathcase_replay", {"packet": packet})
             self.assertEqual(result.structured_content["code"], "CASE_REPLAY_MISMATCH")
-            result = await client.call_tool("mathcase_verify_case", {"packet": str(MIDPOINT)})
-            self.assertEqual(result.structured_content["code"], "CASE_PACKET_INVALID")
+            result = await client.call_tool("mathcase_replay", {"packet": str(MIDPOINT)})
+            self.assertEqual(result.structured_content["code"], "REPLAY_INVALID")

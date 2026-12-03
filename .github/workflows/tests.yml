@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Fetch pinned cubic archive provenance
-        run: git fetch --no-tags --depth=1 origin 5579b4738e39c7d9d6334a0f153bc6340434cea2
+        run: git fetch --no-tags --depth=1 origin 5579b4738e39c7d9d6334a0f153bc6340434cea2 4d1aea2f1124e60371a50265e739b740f03bcdbe
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
