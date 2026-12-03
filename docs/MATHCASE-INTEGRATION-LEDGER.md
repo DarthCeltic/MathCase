@@ -1,4 +1,27 @@
 # MathCase integration ledger
+## Milestone 48 — record-driven bridge and first proof-revision loop
+
+The local integration spine now drives discovery and replay from the
+machine-readable `reproduction/CASE_BRIDGE.json` records rather than a second
+hard-coded flagship list. The bridge contains **34 explicit records**: **24
+live** bounded routes and **10 package-replay** routes. Every one of the **25
+`runnable` registry packages** is represented; documented archives remain
+review/replay entries and are never presented as live checkers. The shared
+MCP, CLI and visitor metadata read the same record fields for purpose, input
+schema, replay command, receipt format, evidence class and claim boundary.
+
+The same local spine also carries a small allowlisted Lean proof-revision
+route. It records a flawed attempt and the actual diagnostic, accepts a
+corrected source against the frozen target, rejects a changed target, and
+replays the accepted receipt in a fresh process. This is a proof-workflow
+demonstration, not an English-to-Lean formalizer.
+
+Local verification at `e58bb447` is green: the full Python suite reports 190
+tests with 26 dependency-gated skips in both normal and optimized modes; the
+registered-replay suite reports 44/44; registry and visitor generated-index
+checks pass; Node visitor checks, Go tests/vet and whitespace checks pass. The
+branch is local pending the owner’s public release decision.
+
 ## Milestone 45 — M31 selection replay joins the bridge
 
 The existing `collatz-m31-lift-v1` selection checker is now declared in
@@ -39,7 +62,7 @@ priority claim.
 
 The registry now contains **81 packages** (**25 runnable, 56 documented,
 0 true orphans**), with **34 shared adapters** (**24 live, 10 package-replay**)
-and **14 explicit bridge records**. The six-mark census and cycle-chain
+and **34 explicit bridge records**. The six-mark census and cycle-chain
 certificate are intentionally package-replay because they are not wired into
 the top-level runner; their common MCP/CLI envelopes remain available for
 explicit local replays. The audit still reports **8 receiptless-with-evidence**
