@@ -47,7 +47,7 @@ class OverviewTests(unittest.TestCase):
         self.assertIn("data.pipeline.receipt", guidance)
 
     def test_question_search_surfaces_registry_status_without_promoting_archives(self):
-        result = catalog.find_case("Paley")["data"]
+        result = catalog.find_case("Paley R(6,6) graph")["data"]
         self.assertEqual([row["case_id"] for row in result["registry_matches"]], ["ramsey-r66-paley101-v1"])
         row = result["registry_matches"][0]
         self.assertEqual(row["availability"], "package-replay")

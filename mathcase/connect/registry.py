@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -51,11 +52,17 @@ def search(query: str = "") -> list[dict[str, Any]]:
     needle = query.strip().casefold()
     if not needle:
         return list(load()["entries"])
+    # Match meaningful words rather than requiring a whole natural-language
+    # question to occur verbatim.  This keeps discovery useful for phrases
+    # such as "Paley R(6,6) graph" while avoiding one-letter punctuation noise.
+    tokens = [token for token in re.findall(r"[a-z0-9]+", needle) if len(token) >= 2]
+    if not tokens:
+        return []
     return [
         row for row in load()["entries"]
-        if needle in " ".join(
+        if all(token in " ".join(
             (row.get("id", ""), row.get("title", ""), row.get("purpose", ""), row.get("path", ""))
-        ).casefold()
+        ).casefold() for token in tokens)
     ]
 
 
