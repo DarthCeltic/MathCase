@@ -2106,6 +2106,45 @@ window.MathCaseRegistryIndex = {
       "title": "A Lean-checked witness for R(6,6) \u2265 102"
     },
     {
+      "bridge": {
+        "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build.",
+        "command": [
+          "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
+          "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
+          "--out-dir",
+          "{output}/run"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the verifier checks the pinned 101-vertex certificate and searches both the Paley graph and its complement.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "process-envelope",
+          "native_receipt": "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/receipt.json",
+          "schema": "mathcase-r66-paley101-v1",
+          "verification_command": [
+            "python -I -B reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir <fresh-output>/run"
+          ]
+        },
+        "source": {
+          "license": "MathCase package terms apply to the copied verifier; the cited Pages evidence and upstream graph provenance remain authoritative.",
+          "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+          "repository": "DarthCeltic/DarthCeltic.github.io",
+          "revision": "558625c51c3a083826681222728ae0b296906da7"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -2120,13 +2159,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "The vertices are integers modulo 101. Two vertices are joined when their difference is a nonzero quadratic residue. The verifier searches both this graph and its complement. An exhaustive search with no six-clique in either graph establishes the known lower bound R(6,6) \u2265 102....",
       "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "process-envelope",
+        "native_receipt": "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/receipt.json",
+        "schema": "mathcase-r66-paley101-v1",
+        "verification_command": [
+          "python -I -B reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir <fresh-output>/run"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir {output}/run",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ramsey-r66-paley101-v1",
       "status": "runnable",
       "title": "Paley graph on 101 vertices"
@@ -2663,7 +2703,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "fa044852d4586070aecc502dd6003895442490a4bc6276188bfd302464204bab",
+  "registry_sha256": "7aa7ba12b8b3f62a1d879542069bc616d340484fa8e5c0660f0ae33fdbdcd723",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

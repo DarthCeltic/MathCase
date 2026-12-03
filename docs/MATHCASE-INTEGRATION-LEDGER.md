@@ -647,6 +647,14 @@ optimized mode, with registry, visitor, manifest, Node, Go and whitespace
 checks green. The workflow's depth-one fetch now names both provenance commits;
 the historical receipt bytes remain unchanged.
 
+## Milestone 42 — Paley certificate becomes a record-driven live route
+
+The existing `ramsey-r66-paley101-v1` finite certificate now loads its command,
+certificate input, receipt normalization, source citation, toolchain and claim
+boundary from `reproduction/CASE_BRIDGE.json`. Its previous hard-coded adapter+row was removed. The registered runner still executes the independent Python+search over the 101-vertex Paley graph and its complement, and the catalog+replays the resulting envelope. A rehashed stdout alteration is rejected.
+
+This remains a finite certificate with no monochromatic K6, not the exact value+of `R(6,6)`, a global Ramsey proof, or a fresh Lean build. The bridge remains+**32 adapters** (**24 live / 8 package-replay**); ten routes are now explicit+machine-readable records. The native certificate and recorded run are unchanged.
+
 ## Milestone 40 — shallow provenance and invalidated-evidence display repair
 
 Commit `935807d3` adds a targeted fetch of the pinned cubic source revision to

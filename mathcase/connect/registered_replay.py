@@ -325,19 +325,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "stdout_normalization": ["output", "timing_seconds.*"],
         "claim_boundary": "One finite 9-by-3 Ising histogram and fixed-up profiles; no thermodynamic-limit theorem.",
     },
-    "ramsey-r66-paley101-v1": {
-        "title": "Paley graph R(6,6) finite certificate",
-        "category": "discrete",
-        "command": [
-            "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
-            "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
-            "--out-dir",
-            "{output}/run",
-        ],
-        "output_normalization": {"run/receipt.json": ["elapsed_seconds"]},
-        "stdout_json_suffix_normalization": ["elapsed_seconds"],
-        "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6).",
-    },
     "collatz-twelve-of-twenty-v1": {
         "title": "Collatz twelve-of-twenty Lean replay",
         "category": "number-theory",

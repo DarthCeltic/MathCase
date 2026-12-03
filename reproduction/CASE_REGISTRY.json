@@ -4211,7 +4211,8 @@
       "pointers": {
         "documentation": [
           "reproduction/README.md",
-          "DATASETS.md"
+          "DATASETS.md",
+          "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
           "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py"

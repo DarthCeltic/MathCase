@@ -348,6 +348,56 @@
         "dependencies": []
       },
       "claim_boundary": "No single additional unit vector extends this fixed D5 configuration; not the unrestricted five-dimensional kissing number or a claim that tau(5)=40."
+    },
+    {
+      "package_id": "ramsey-r66-paley101-v1",
+      "title": "Paley graph R(6,6) finite certificate",
+      "category": "discrete",
+      "command": [
+        "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
+        "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
+        "--out-dir",
+        "{output}/run"
+      ],
+      "output_normalization": {
+        "run/receipt.json": [
+          "elapsed_seconds"
+        ]
+      },
+      "stdout_json_suffix_normalization": [
+        "elapsed_seconds"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the verifier checks the pinned 101-vertex certificate and searches both the Paley graph and its complement."
+      },
+      "receipt_format": {
+        "schema": "mathcase-r66-paley101-v1",
+        "kind": "process-envelope",
+        "native_receipt": "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir <fresh-output>/run"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/DarthCeltic.github.io",
+        "revision": "558625c51c3a083826681222728ae0b296906da7",
+        "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+        "license": "MathCase package terms apply to the copied verifier; the cited Pages evidence and upstream graph provenance remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build."
     }
   ]
 }
