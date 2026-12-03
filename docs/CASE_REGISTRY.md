@@ -11,7 +11,7 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 ## Audit totals
 
 - Exact tracked-file duplicate groups: **73** (725 files, 652 extras). Historical evidence is retained.
-- Package directories without a literal root `README.md`: **1** (an alternate package note may still be indexed).
+- Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
 - Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
 
@@ -80,7 +80,7 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 | `kissing-5d-antipodal-lp-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay | `reproduction/kissing-5d-antipodal-lp-v1/README.md` | `reproduction/kissing-5d-antipodal-lp-v1/verify.py` |
 | `kissing-5d-d5-local-max-v1` | `documented` | `package-replay` | exact-finite-computation, source-replay | `reproduction/kissing-5d-d5-local-max-v1/README.md` | `reproduction/kissing-5d-d5-local-max-v1/verify.py` |
 | `m15-m20-r2` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/m15-m20-r2/README.md` | `reproduction/m15-m20-r2/tools/replay_pinned_shards_lake.py` |
-| `m20-public-source-replay-v1` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/m20-public-source-replay-v1/ORIGINAL_REPLAY.md` | `reproduction/m20-public-source-replay-v1/replay_original.py` |
+| `m20-public-source-replay-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/m20-public-source-replay-v1/README.md` | `reproduction/m20-public-source-replay-v1/replay_original.py` |
 | `m20-source-replay-2026-11-18` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/m20-source-replay-2026-11-18/README.md` | `(see package files)` |
 | `m31-step34-crlf-binding-v1` | `documented` | `explain-only` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/m31-step34-crlf-binding-v1/README.md` | `(see package files)` |
 | `math-at-f2-surface-homology-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/math-at-f2-surface-homology-v1/README.md` | `reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/verify_integer_cw.py` |

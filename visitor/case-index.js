@@ -1615,7 +1615,7 @@ window.MathCaseRegistryIndex = {
       "title": "MathCase replay evidence package candidate (r2)"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1626,8 +1626,8 @@ window.MathCaseRegistryIndex = {
       "id": "m20-public-source-replay-v1",
       "live_checker": false,
       "path": "reproduction/m20-public-source-replay-v1",
-      "purpose": "This replay compiles the original 363 historical Lean source files and runs their 23 axiom-query groups. The input manifests fix every source SHA-256. The 32-step statement concerns 2,652 listed progressions. The related small symbolic proof has its own runner and different so...",
-      "readme": "reproduction/m20-public-source-replay-v1/ORIGINAL_REPLAY.md",
+      "purpose": "This package is a documented, hash-bound replay of the historical M20 Lean source build and its 23 axiom-query groups. It is not a live MathCase checker and it does not claim a general Collatz theorem.",
+      "readme": "reproduction/m20-public-source-replay-v1/README.md",
       "receipt_format": {
         "extensions": [
           ".json"
@@ -1638,7 +1638,7 @@ window.MathCaseRegistryIndex = {
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/m20-public-source-replay-v1",
       "status": "documented",
-      "title": "Build the original M20 Collatz proof from public sources"
+      "title": "M20 public source replay"
     },
     {
       "capability": "explain-only",
@@ -2335,7 +2335,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "f75d5774cda534aeaa5089edbf2fd2b615f6ae8b4149d9642af002b1af543104",
+  "registry_sha256": "344004011dcd7a9f3640524930e97678842b1d0c893c1d62732ccb1ab17f4859",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

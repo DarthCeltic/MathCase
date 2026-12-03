@@ -3703,7 +3703,7 @@
       "title": "MathCase replay evidence package candidate (r2)"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "cataloged": false,
       "evidence_class": [
         "lean/formal-check",
@@ -3742,7 +3742,7 @@
           "reproduction/m20-public-source-replay-v1/runs/2026-11-27-windows-recovery-r1/stages.jsonl",
           "reproduction/m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/stages.jsonl"
         ],
-        "readme": "reproduction/m20-public-source-replay-v1/ORIGINAL_REPLAY.md",
+        "readme": "reproduction/m20-public-source-replay-v1/README.md",
         "receipt_format": {
           "extensions": [
             ".json"
@@ -3763,10 +3763,10 @@
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
-      "purpose": "This replay compiles the original 363 historical Lean source files and runs their 23 axiom-query groups. The input manifests fix every source SHA-256. The 32-step statement concerns 2,652 listed progressions. The related small symbolic proof has its own runner and different so...",
+      "purpose": "This package is a documented, hash-bound replay of the historical M20 Lean source build and its 23 axiom-query groups. It is not a live MathCase checker and it does not claim a general Collatz theorem.",
       "runner_wired": false,
       "status": "documented",
-      "title": "Build the original M20 Collatz proof from public sources"
+      "title": "M20 public source replay"
     },
     {
       "capability": "explain-only",
@@ -4509,7 +4509,7 @@
     "orphaned": 0,
     "packages": 79,
     "packages_without_native_receipts": 8,
-    "packages_without_root_readme": 1,
+    "packages_without_root_readme": 0,
     "receiptless_with_evidence": 8,
     "receiptless_without_evidence": 0,
     "runnable": 25,

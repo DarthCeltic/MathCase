@@ -67,8 +67,8 @@ local integration results; the publication freeze, hosted account deployment,
 and real mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There is **1** runnable
-package outside the live/shared bridge (the prime/√2 saved-receipt replay), **38** documented
-`package-replay` entries outside it, and **11** `explain-only` entries. The registry also records **15** entries
+package outside the live/shared bridge (the prime/√2 saved-receipt replay), **39** documented
+`package-replay` entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
 evidence: the registry now binds explicit retained evidence files for the
@@ -422,3 +422,15 @@ checks that the beta namespace contains no checkpoint. Normal and optimized
 focused tests pass. This closes the private operator isolation seam; a hosted
 second-device walkthrough, secret rotation runbook, and public multi-user
 deployment remain open and are not implied by this code.
+
+## Milestone 29 — close the last package README gap
+
+The M20 public-source replay package now has a root `README.md` that points to
+its hash-bound `ORIGINAL_REPLAY.md`, clean-clone commands, source/toolchain
+pins, preserved failure and recovery evidence, and exact claim boundary. The
+generated registry therefore classifies it honestly as `documented` and
+`package-replay` rather than `explain-only`, without making it live or adding a
+shared checker. The authoritative inventory now reports **79 packages / 0
+root-README gaps / 0 true orphans / 39 package-replay entries / 10
+explain-only entries**. Registry and visitor derivatives plus catalog and
+pipeline tests pass in both modes.
