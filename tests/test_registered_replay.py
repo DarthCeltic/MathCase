@@ -18,12 +18,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 33)
+        self.assertEqual(len(rows), 34)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 33)
+        self.assertEqual(len(registered_replay.summary()), 34)
 
     def test_d28_documented_replay_is_not_live(self):
         package_id = "ising-d28-transition-v1"
@@ -329,6 +329,19 @@ class RegisteredReplayTests(unittest.TestCase):
             self.assertEqual(packet["exit_code"], 1)
         else:
             self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
+
+    def test_cycle_chain_operator_packet_is_record_driven_and_finite(self):
+        package_id = "ising-cycle-chain-k6-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-cycle-chain-k6-operator-certificates-v1")
+        self.assertEqual(row["source"]["revision"], "839fdde23132312bf064f407a1caea774bf77b74")
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["availability"], "package-replay")

@@ -529,6 +529,44 @@
         ]
       },
       "claim_boundary": "Finite derived census of all six-vertex subsets in the named 251-row archive; not all cubic graphs, not an unrestricted log-concavity theorem, and not a priority claim."
+    },
+    {
+      "package_id": "ising-cycle-chain-k6-v1",
+      "title": "Six-mark operator certificates for triangle and square chains",
+      "category": "discrete-graph-enumeration",
+      "command": [
+        "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker validates the pinned exact operator receipts and direct-count controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-cycle-chain-k6-operator-certificates-v1",
+        "kind": "operator-certificate-replay",
+        "native_receipt": "reproduction/ising-cycle-chain-k6-v1/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "operator-certificate",
+        "source-replay",
+        "bounded-proof-candidate"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "839fdde23132312bf064f407a1caea774bf77b74",
+        "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
+        "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "Exact operator and direct-count certificate for connected paths of triangles or squares joined by bridges with six marked sites; not a theorem for arbitrary graphs or a priority claim."
     }
   ]
 }

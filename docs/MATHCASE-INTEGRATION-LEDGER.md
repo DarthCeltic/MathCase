@@ -25,15 +25,26 @@ margins, not a theorem about all cubic graphs and not a priority claim.
 The upstream graph bytes are not copied into MathCase; attribution and source
 terms remain attached to the record.
 
+## Milestone 47 — six-mark cycle-chain thresholds are replayable
+
+The explicit triangle/square cycle-chain packet now has a portable bridge
+record. It checks exact 56- and 70-dimensional operators, rational tail
+polynomials, direct six-mark counts, and normal/optimized byte identity. The
+first positive adjacent-bin margins are `m=29` for triangle chains and `m=34`
+for square chains. A changed receipt is rejected. This is a bounded result for
+the two named bridged-cycle families, not an arbitrary-graph theorem or a
+priority claim.
+
 ## Current checkpoint — 2026-12-03 release candidate
 
-The registry now contains **80 packages** (**25 runnable, 55 documented,
-0 true orphans**), with **33 shared adapters** (**24 live, 9 package-replay**)
-and **13 explicit bridge records**. The six-mark census is intentionally
-package-replay because it is not wired into the top-level runner; its common
-MCP/CLI envelope remains available for an explicit local replay. The audit
-still reports **8 receiptless-with-evidence** entries and **0** without
-evidence. Historical duplicate hashes remain retained rather than deleted.
+The registry now contains **81 packages** (**25 runnable, 56 documented,
+0 true orphans**), with **34 shared adapters** (**24 live, 10 package-replay**)
+and **14 explicit bridge records**. The six-mark census and cycle-chain
+certificate are intentionally package-replay because they are not wired into
+the top-level runner; their common MCP/CLI envelopes remain available for
+explicit local replays. The audit still reports **8 receiptless-with-evidence**
+entries and **0** without evidence. Historical duplicate hashes remain
+retained rather than deleted.
 
 The focused registered-replay suite is green in normal and optimized modes;
 the full integration suite is the final publication gate for this candidate.

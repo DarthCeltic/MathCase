@@ -44,6 +44,13 @@ general English formalizer or proof-search service.
 
 ## Whole-system audit: the five-step loop
 
+**Current release checkpoint (3 December 2026):** the generated registry now
+tracks 81 packages (25 runnable, 56 documented, 0 true orphans), with 34
+shared adapters (24 live, 10 package-replay) and 14 explicit bridge records.
+The six-mark cubic census and the six-mark triangle/square cycle-chain
+certificates are public, bounded package-replay evidence; neither is presented
+as a general theorem or priority claim.
+
 The registry is the inventory, not a promise that every directory is a live
 checker. The current integration checkpoint is deliberately explicit:
 
@@ -57,14 +64,14 @@ checker. The current integration checkpoint is deliberately explicit:
 
 ### Inventory numbers, not impressions
 
-- **79** reproduction packages are tracked: **25 runnable**, **54 documented**;
+- **81** reproduction packages are tracked: **25 runnable**, **56 documented**;
   **0 true zero-reference orphans**. The four former omissions have explicit
   package-local dispositions.
-- **32** shared replay adapters exist: **24 runnable/live** and **8
+- **34** shared replay adapters exist: **24 runnable/live** and **10
   documented/package-replay**. The registry has **0 runnable packages
   outside that live/shared bridge**, **36 package-replay packages outside it**, and **10
   explain-only entries**.
-- The registry has **47 cataloged**, **50 indexed**, and **25 runner-wired**
+- The registry has **49 cataloged**, **50 indexed**, and **25 runner-wired**
   entries. Every package has a README or equivalent except one
   (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
 - Exact-byte grouping finds **73 duplicate hash groups**, **725 participating
@@ -448,4 +455,5 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-03:** The existing `collatz-m31-lift-v1` selection replay now travels through the machine-readable bridge. It checks the pinned 3,860-candidate membership table against the 860 selected progression families; the finite representative-family scope and separate Lean rebuild limitation remain explicit.
 - **2026-12-03:** The six-mark order-28 cubic census is now a public derived-data packet and bridge route. Its NumPy checker fetches and hashes the original 251-row graph archive, recomputes all 94,561,740 six-subset pairs, and rejects a changed derived table; 32 rows have a positive cut-6 margin. The graph bytes remain at the cited upstream host, and no general theorem or priority claim is made.
 - **2026-12-03:** Current local integration checkpoint: 80 packages (25 runnable, 55 documented, 0 true orphans), 33 shared adapters (24 live, 9 package-replay), 13 explicit bridge records, 8 receiptless-with-evidence entries and 0 receiptless-without-evidence. The six-mark census is intentionally package-replay rather than a top-level live action.
+- **2026-12-03:** Public research release advanced to 81 packages (25 runnable, 56 documented, 0 true orphans), 34 shared adapters (24 live, 10 package-replay), and 14 explicit bridge records. The six-mark cubic census and the triangle/square cycle-chain operator packet are bounded package-replay evidence with exact source, receipt and changed-input boundaries.
 - **2026-12-03:** Current local audit checkpoint `008c5aea` reports 79 packages (25 runnable, 54 documented, 0 true orphans), 32 shared adapters (24 live, 8 package-replay), 44 package-replay entries total with 36 still package-local, 10 explain-only entries, 73 duplicate hash groups across 725 files (652 extras retained), and 8 receiptless-with-evidence entries with none receiptless without evidence. Normal and optimized suites each pass 196 tests; publication remains frozen.

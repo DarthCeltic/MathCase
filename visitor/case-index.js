@@ -1111,6 +1111,68 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "claim_boundary": "Exact operator and direct-count certificate for connected paths of triangles or squares joined by bridges with six marked sites; not a theorem for arbitrary graphs or a priority claim.",
+        "command": [
+          "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "operator-certificate",
+          "source-replay",
+          "bounded-proof-candidate"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker validates the pinned exact operator receipts and direct-count controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "operator-certificate-replay",
+          "native_receipt": "reproduction/ising-cycle-chain-k6-v1/receipt.json",
+          "schema": "mathcase-cycle-chain-k6-operator-certificates-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited.",
+          "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "839fdde23132312bf064f407a1caea774bf77b74"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
+      "capability": "package-replay",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "evidence_files": [],
+      "id": "ising-cycle-chain-k6-v1",
+      "live_checker": false,
+      "path": "reproduction/ising-cycle-chain-k6-v1",
+      "purpose": "This packet records an exact, bounded result for one explicit family of connected graphs: a path of m disjoint cycles of length g, with one bridge between the distinguished root of each adjacent pair. Exactly six vertices",
+      "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
+      "receipt_format": {
+        "kind": "operator-certificate-replay",
+        "native_receipt": "reproduction/ising-cycle-chain-k6-v1/receipt.json",
+        "schema": "mathcase-cycle-chain-k6-operator-certificates-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
+        ]
+      },
+      "replay_command": "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-cycle-chain-k6-v1",
+      "status": "documented",
+      "title": "Six-mark cycle-chain operator certificates"
+    },
+    {
+      "bridge": {
         "claim_boundary": "Algebra-only consequence of the released CAP30 formulas; no board enumeration, all-width theorem, or thermodynamic claim.",
         "command": [
           "reproduction/ising-d28-sign-audit-v1/check_sign.py"
@@ -2861,7 +2923,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "b1aa28e237c03f8439aa6fc046c69b2e48f70570f0f8049630477c2a8e1547a1",
+  "registry_sha256": "b23edf8bb39564722f64b5c073358557c116e8ab77ccdd533071febf59da96c6",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

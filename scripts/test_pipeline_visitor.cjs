@@ -12,8 +12,8 @@ const vm = require("node:vm");
   const indexContext = vm.createContext({ window: {} });
   vm.runInContext(indexSource, indexContext, { filename: "visitor/case-index.js" });
   const indexEntries = indexContext.window.MathCaseRegistryIndex.entries;
-  assert.equal(indexEntries.length, 88);
-  assert.equal(indexEntries.filter((entry) => entry.receipt_format).length, 88);
+  assert.equal(indexEntries.length, 89);
+  assert.equal(indexEntries.filter((entry) => entry.receipt_format).length, 89);
   const context = vm.createContext({
     window: { MathCaseRegistryIndex: { entries: [
       { id: "right-triangle-midpoint", title: "Check a right triangle's midpoint", purpose: "integer-coordinate triangle", live_checker: true, capability: "live-connector" },
