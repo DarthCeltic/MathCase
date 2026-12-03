@@ -16,7 +16,7 @@
       },
       "receipt_format": {
         "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
-        "kind": "saved-native-receipt",
+        "kind": "package-native",
         "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
         "verification_command": [
           "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"

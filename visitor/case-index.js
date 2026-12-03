@@ -3026,7 +3026,7 @@ window.MathCaseRegistryIndex = {
           "type": "object"
         },
         "receipt_format": {
-          "kind": "saved-native-receipt",
+          "kind": "package-native",
           "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
           "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
           "verification_command": [
@@ -3060,7 +3060,7 @@ window.MathCaseRegistryIndex = {
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
       "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
       "receipt_format": {
-        "kind": "saved-native-receipt",
+        "kind": "package-native",
         "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
         "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
         "verification_command": [
