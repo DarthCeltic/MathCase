@@ -32,6 +32,7 @@ const vm = require("node:vm");
   assert.match(html, /id="selected-case-replay"/);
   assert.match(html, /id="selected-case-copy-replay"/);
   assert.match(html, /id="pipeline-copy-share"/);
+  assert.match(html, /id="pipeline-share-evidence"/);
   assert.match(html, /id="pipeline-suggestion-status"/);
   assert.match(html, /id="selected-case-boundary"/);
   assert.match(workbench, /replayCommand \|\| selected\?\.replay_command/);
@@ -39,6 +40,8 @@ const vm = require("node:vm");
   assert.match(workbench, /Open it on another device to resume the claim/);
   assert.match(workbench, /No bounded catalog route matched this clarification/);
   assert.match(workbench, /Use the package's changed-input control/);
+  assert.match(workbench, /maxPipelineShareEvents/);
+  assert.match(workbench, /Full diagnostics stay in the exported case or native receipt/);
   console.log("pipeline visitor checks passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 

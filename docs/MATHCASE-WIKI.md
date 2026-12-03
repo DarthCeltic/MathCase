@@ -97,11 +97,17 @@ The board also accepts a full connector envelope or native receipt from that sam
 
 Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type the question in **Put the problem in your words**, and pause for about 1.4 seconds—or press **Ctrl+Enter** or select **Start the local pipeline**. MathCase keeps the original sentence, assigns a routing category, explains the next checks, and either proposes a small exact arithmetic target or opens a review card with the missing assumptions. The answer, subject, assumptions, and candidate are shown beside the working board, so the visitor can inspect the Lean candidate, add a result, report a bug, ask for an explanation, or revise the question. Nothing is sent to a provider and no paid credit is consumed. General English is deliberately not silently “corrected”: the user and a connected AI can refine the exact proposition before a pinned Lean checker is allowed to produce a proof receipt.
 
+The local integration spine also offers a bounded share link after a pipeline
+starts. It carries the original wording, selected route, short continuation
+history and (when available) the pipeline receipt digest into a fresh tab. Full
+diagnostics and imported receipt bytes remain in the exported case/native
+receipt; reopening the link never runs a checker.
+
 ### Latest public release state
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration [`27f00176`](https://github.com/DarthCeltic/MathCase/tree/27f00176) (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import and twenty-nine replay adapters (24 live, 5 package-replay) |
+| MathCase source | [`de78ade`](https://github.com/DarthCeltic/MathCase/tree/de78ade) public baseline · local integration `3542731b` (not released) | Public baseline remains unchanged; local spine adds phrase-aware registry discovery, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries and twenty-nine replay adapters (24 live, 5 package-replay) |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 54 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |

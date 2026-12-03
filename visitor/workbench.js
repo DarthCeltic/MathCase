@@ -7,6 +7,9 @@ const prefix = "mathcase.visitor.v1.case.";
 const selectionKey = "mathcase.visitor.v1.selection";
 const guideLevelKey = "mathcase.visitor.v1.guide-level";
 const maxCaseBytes = 4 * 1024 * 1024;
+const maxPipelineShareEvents = 24;
+const maxPipelineShareEventNote = 240;
+const maxPipelineShareText = 1200;
 const cases = new Map();
 const unsaved = new Set();
 const registryIndex = window.MathCaseRegistryIndex &&
@@ -344,10 +347,22 @@ function renderPipeline(state) {
   const commandButton = elements["selected-case-copy-command"];
   const replayButton = elements["selected-case-copy-replay"];
   const shareButton = elements["pipeline-copy-share"];
+  const shareEvidence = elements["pipeline-share-evidence"];
   if (shareButton) {
-    const shareUrl = state ? encodePipelineShare(state) : "";
+    const shareUrl = state ? encodePipelineShare(state, active()?.catalogReceipt) : "";
     shareButton.hidden = !shareUrl;
     shareButton.dataset.copyValue = shareUrl;
+  }
+  if (shareEvidence) {
+    const totalEvents = Array.isArray(state.events) ? state.events.length : 0;
+    const shareEvents = Math.min(totalEvents, maxPipelineShareEvents);
+    const receipt = state.receiptSummary || state.receipt || active()?.catalogReceipt;
+    const receiptDigest = receipt && typeof receipt.receipt_sha256 === "string"
+      ? receipt.receipt_sha256 : "";
+    shareEvidence.hidden = !state;
+    shareEvidence.textContent = state
+      ? `The share link carries this claim, its bounded clarification, ${shareEvents}${shareEvents < totalEvents ? ` of ${totalEvents}` : ""} continuation event${shareEvents === 1 ? "" : "s"}${receiptDigest ? `, and receipt digest ${receiptDigest}` : ""}. Full diagnostics stay in the exported case or native receipt.`
+      : "";
   }
   if (actionPanel && actionCopy && exampleBlock && inputButton && commandButton) {
     const example = selected?.exampleInput || selected?.example_input || null;
@@ -610,6 +625,38 @@ function decodePipelineShare() {
     const clarification = formalization.clarification || null;
     const selectedCase = parsed.selected_case && typeof parsed.selected_case === "object"
       ? parsed.selected_case : {};
+    const rawEvents = Array.isArray(parsed.events) ? parsed.events : [];
+    const events = rawEvents.slice(0, maxPipelineShareEvents).flatMap((event) => {
+      if (!event || typeof event !== "object" || Array.isArray(event) ||
+          typeof event.type !== "string" || event.type.length > 80) return [];
+      const normalized = { type: event.type, iteration: Number.isInteger(event.iteration) ? event.iteration : 0 };
+      for (const field of ["caseId", "availability", "note", "noteSha256"]) {
+        if (typeof event[field] === "string" && event[field].length <= (field === "note" ? maxPipelineShareEventNote : 200)) {
+          normalized[field] = event[field];
+        }
+      }
+      if (event.clarification && typeof event.clarification === "object" && !Array.isArray(event.clarification)) {
+        const clarification = event.clarification;
+        normalized.clarification = {
+          meaning: typeof clarification.meaning === "string" ? clarification.meaning.slice(0, maxPipelineShareText) : "",
+          domain: typeof clarification.domain === "string" ? clarification.domain.slice(0, 160) : "",
+          assumptions: Array.isArray(clarification.assumptions)
+            ? clarification.assumptions.filter((value) => typeof value === "string").slice(0, 12).map((value) => value.slice(0, 300)) : [],
+          exact_target: typeof clarification.exact_target === "string" ? clarification.exact_target.slice(0, maxPipelineShareText) : ""
+        };
+      }
+      return [normalized];
+    });
+    const receipt = parsed.receipt && typeof parsed.receipt === "object" && !Array.isArray(parsed.receipt)
+      ? parsed.receipt : null;
+    const receiptSummary = receipt && typeof receipt.receipt_sha256 === "string" && /^[0-9a-f]{64}$/iu.test(receipt.receipt_sha256)
+      ? {
+        schema: typeof receipt.schema === "string" ? receipt.schema.slice(0, 160) : "",
+        receipt_sha256: receipt.receipt_sha256.toLowerCase(),
+        status: typeof receipt.status === "string" ? receipt.status.slice(0, 120) : "",
+        deterministic_verdict: typeof receipt.deterministic_verdict === "string" ? receipt.deterministic_verdict.slice(0, 120) : "",
+        case_id: typeof receipt.case_id === "string" ? receipt.case_id.slice(0, 160) : ""
+      } : null;
     const state = {
       schema: parsed.schema || "mathcase-plain-pipeline-v1",
       pipelineId: parsed.pipeline_id || parsed.pipelineId || "shared",
@@ -626,14 +673,18 @@ function decodePipelineShare() {
       assumptions: Array.isArray(formalization.assumptions) ? formalization.assumptions : [],
       exactTarget: formalization.exact_target || formalization.exactTarget || "",
       clarificationStatus: formalization.clarification_status || formalization.clarificationStatus || "",
+      clarificationRequired: Boolean(formalization.clarification_required || formalization.clarificationRequired),
       clarification,
       caseSuggestions: Array.isArray(formalization.case_suggestions)
         ? formalization.case_suggestions : [],
+      breakdown: Array.isArray(formalization.breakdown) ? formalization.breakdown : [],
+      aiGuidance: formalization.ai_guidance || formalization.aiGuidance || null,
       selectedCaseId: typeof selectedCase.case_id === "string" ? selectedCase.case_id : "",
       selectedCaseAvailability: typeof selectedCase.availability === "string" ? selectedCase.availability : "",
       teaching: formalization.teaching || "Review the interpretation before continuing.",
       questions: Array.isArray(formalization.questions) ? formalization.questions : [],
-      events: [{ type: "shared_link_opened", iteration: 0 }],
+      events: [{ type: "shared_link_opened", iteration: 0 }, ...events],
+      receiptSummary,
       claimSha256: ""
     };
     return state;
@@ -642,25 +693,77 @@ function decodePipelineShare() {
   }
 }
 
-function encodePipelineShare(state) {
+function encodePipelineShare(state, catalogReceipt = null) {
   if (!state || typeof state.claim !== "string" || !state.claim.trim()) return "";
   const formalization = state.formalization && typeof state.formalization === "object"
     ? state.formalization : {};
-  const fields = [
-    "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
-    "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required", "case_suggestions",
-  ];
+  const fields = {
+    formalization_status: ["formalization_status", "status"],
+    deterministic_verdict: ["deterministic_verdict", "deterministicVerdict"],
+    formal_target: ["formal_target", "formalTarget"],
+    lean_source: ["lean_source", "leanSource"],
+    teaching: ["teaching"],
+    questions: ["questions"],
+    proposed_meaning: ["proposed_meaning", "proposedMeaning"],
+    assumptions: ["assumptions"],
+    domain: ["domain"],
+    exact_target: ["exact_target", "exactTarget"],
+    clarification_required: ["clarification_required", "clarificationRequired"],
+    clarification_status: ["clarification_status", "clarificationStatus"],
+    clarification: ["clarification"],
+    case_suggestions: ["case_suggestions", "caseSuggestions"],
+    problem_category: ["problem_category", "problemCategory"],
+    problem_subcategory: ["problem_subcategory", "problemSubcategory"],
+    breakdown: ["breakdown"],
+    ai_guidance: ["ai_guidance", "aiGuidance"]
+  };
+  const formalizationPayload = {};
+  for (const [wireName, names] of Object.entries(fields)) {
+    const name = names.find((candidate) => Object.hasOwn(formalization, candidate) || Object.hasOwn(state, candidate));
+    if (name) formalizationPayload[wireName] = Object.hasOwn(formalization, name) ? formalization[name] : state[name];
+  }
   const compact = {
     pipeline_id: state.pipelineId || state.pipeline_id || "shared",
     claim: state.claim,
-    formalization: Object.fromEntries(fields.filter((key) => Object.hasOwn(formalization, key)
-      || Object.hasOwn(state, key)).map((key) => [key, Object.hasOwn(formalization, key) ? formalization[key] : state[key]])),
+    formalization: formalizationPayload,
   };
   const selected = state.selectedCase || state.selected_case;
   if (selected && (selected.caseId || selected.case_id)) {
     compact.selected_case = {
       case_id: selected.caseId || selected.case_id,
       availability: selected.availability || "review",
+    };
+  }
+  const events = Array.isArray(state.events) ? state.events.slice(-maxPipelineShareEvents).flatMap((event) => {
+    if (!event || typeof event !== "object" || Array.isArray(event) || typeof event.type !== "string") return [];
+    const normalized = { type: event.type.slice(0, 80), iteration: Number.isInteger(event.iteration) ? event.iteration : 0 };
+    for (const field of ["caseId", "availability", "note", "noteSha256"]) {
+      if (typeof event[field] === "string" && event[field].length <= (field === "note" ? maxPipelineShareEventNote : 200)) {
+        normalized[field] = event[field];
+      }
+    }
+    if (event.clarification && typeof event.clarification === "object" && !Array.isArray(event.clarification)) {
+      normalized.clarification = {
+        meaning: typeof event.clarification.meaning === "string" ? event.clarification.meaning.slice(0, maxPipelineShareText) : "",
+        domain: typeof event.clarification.domain === "string" ? event.clarification.domain.slice(0, 160) : "",
+        assumptions: Array.isArray(event.clarification.assumptions)
+          ? event.clarification.assumptions.filter((value) => typeof value === "string").slice(0, 12).map((value) => value.slice(0, 300)) : [],
+        exact_target: typeof event.clarification.exact_target === "string" ? event.clarification.exact_target.slice(0, maxPipelineShareText) : ""
+      };
+    }
+    return [normalized];
+  }) : [];
+  if (events.length) compact.events = events;
+  const receipt = state.receiptSummary || state.receipt || catalogReceipt;
+  if (receipt && typeof receipt === "object" && typeof receipt.receipt_sha256 === "string" && /^[0-9a-f]{64}$/iu.test(receipt.receipt_sha256)) {
+    compact.receipt = {
+      schema: typeof receipt.schema === "string" ? receipt.schema.slice(0, 160)
+        : typeof receipt.receipt_schema === "string" ? receipt.receipt_schema.slice(0, 160) : "",
+      receipt_sha256: receipt.receipt_sha256.toLowerCase(),
+      status: typeof receipt.status === "string" ? receipt.status.slice(0, 120)
+        : typeof receipt.verdict === "string" ? receipt.verdict.slice(0, 120) : "",
+      deterministic_verdict: typeof receipt.deterministic_verdict === "string" ? receipt.deterministic_verdict.slice(0, 120) : "",
+      case_id: typeof receipt.case_id === "string" ? receipt.case_id.slice(0, 160) : ""
     };
   }
   try {

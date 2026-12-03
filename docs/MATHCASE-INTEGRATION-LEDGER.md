@@ -48,13 +48,13 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `e521f3c3` (with the preceding
+The current local integration spine is `3542731b` (with the preceding
 registry, bridge, CLI/MCP parity, clarification, and evidence-boundary
 commits in its history). Its shared replay bridge exposes **29** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and five documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **136 tests, 24 skipped, OK** in each
+Python normal and optimized suites at **163 tests, 24 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; and Go tests plus `go vet` **OK**. A changed receipt
 or output hash is rejected, and a natural-language registry query returns the
@@ -241,8 +241,10 @@ of a checked step in a second claim. A selection records its availability
 (`live` or `package-replay`) and source pointer; it never executes a checker
 implicitly. A reused step carries the first receipt digest into the second
 claim tree so the dependency is visible and replayable. The portable share
-fragment carries only the original wording, review state, and selected case
-identity; receipts, inputs, notes, and private paths stay out of the URL.
+fragment carries the original wording, review state, selected case identity,
+a bounded continuation-event summary, and (when available) the pipeline receipt
+digest. Full receipt diagnostics, imported inputs, and private paths stay out
+of the URL; those remain in the exported case packet or native receipt.
 
 The local integration spine has **79 registry packages** (25 runnable,
 54 documented/package-replay), **29 shared adapters** (24 live, 5 replay),
@@ -291,3 +293,13 @@ regressions both pass (**163 tests, OK** in each mode). A local browser
 selection of the live midpoint connector rendered the new boundary text next
 to its example request and source link. This is a local rendered check; it
 does not close hosted second-device acceptance or the public-release gate.
+
+## Milestone 21 — bounded portable evidence summary
+
+Share links now retain the bounded continuation history (including clarification
+and short user notes) and the pipeline receipt identity when one exists. A
+fresh tab reconstructs the same claim, selected case, unresolved status and
+receipt digest. The link deliberately omits full diagnostics and imported
+receipt payloads; the board tells the user to share the exported case/native
+receipt for those bytes. This is portable evidence exchange, not account-backed
+storage, and it does not execute a checker while reopening a link.
