@@ -29,7 +29,7 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 | --- | --- | --- |
 | A budget, rate or quantity decision | Translate the assumptions into closed rational equalities, check each one and compare alternatives. | Each equality has a replayable JSON receipt. [Worked ordering decision](../examples/kit-order/README.md) |
 | A fraction identity or coordinate triangle | Run the dedicated checker and try a changed input. | Original board URL, verdict and [versioned case packet](exact-case.md) |
-| A bounded linear implication about integers | Run Z3 on typed premises and the negated conclusion. | Solver version, exact claim and a replayable verdict. A failed implication includes a counterexample. |
+| A linear implication about integers | Run Z3 on the premises and the negated conclusion, over all integers or with explicitly supplied bounds. | Solver version, exact claim and a replayable verdict. A failed implication includes a counterexample. |
 | A research claim or external Lean proof | Prepare a case, identify the exact statement, and consult the relevant source or published replay. Larger Lean checks require a compatible runner. | The pipeline records its review status. A proof receipt requires an actual compiler run for the named target. |
 | An underspecified question | Keep the original wording and identify the information needed to proceed. | Open assumptions and questions. Add the missing information in the next turn. |
 
@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-The hosted 1.6.0 preview and the 1.4.0 download advertise eight tools each. Call `mathcase_find_case` with `{}` to list cases. The first five rows below are available on both connections. The hosted 1.6.0 catalog adds the other six. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The four other tools open the interactive fraction card or work with a pipeline.
+The hosted 1.8.0 preview and the 1.4.0 download advertise eight tools each. Call `mathcase_find_case` with `{}` to list cases. The first five rows below are available on both connections. The others are available in the hosted preview. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The four other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -56,6 +56,8 @@ The hosted 1.6.0 preview and the 1.4.0 download advertise eight tools each. Call
 | `integer-primality-factorization` | Is this integer prime, and what is its prime factorization? The input is bounded by 10^12. |
 | `quadratic-rational-roots` | What are the rational roots of this linear or quadratic equation with integer coefficients? |
 | `odd-sum-parity` | Is the sum of two odd integers even? The checker replays the symbolic identity for all odd integers. |
+| `diagonal-quadratic-modular-descent` | Can a residue check at a small prime rule out every nonzero integer solution to a homogeneous diagonal quadratic equation? Surviving primitive residues leave the question open. |
+| `ising-fixed-eight-by-eight-cut-counts` | What are the exact cut counts at 116, 118 and 120 for the half-filled 8×8 square torus? The server recomputes the fixed histogram using cyclic row transfer. |
 
 The source checkout advertises 14 tools. Its empty catalog search also returns `finite-binomial-probability`, `polynomial-derivative` and `orbital-escape-speed-squared`. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
 
@@ -66,6 +68,24 @@ Try this in a connected chat.
 The first claim holds. The changed claim fails for x = y, and any such pair in bounds is a counterexample. Z3 runs on the submitted data each time. It checks feasibility first and reports infeasible premises and timeouts separately. The hosted checker accepts up to eight integer variables and sixteen affine premises. `mathcase_get_evidence` returns `unbounded_example_input` for claims quantified over all integers. In that form each variable has a name and type `Int`. The separate bounded form takes explicit lower and upper bounds. External Lean proofs still require the appropriate Lean toolchain.
 
 > Use `mathcase_start_pipeline` for “If x < 5 and y < 3, is x + y < 8 for integers?” and “The sum of two odd numbers is always even.” Replay each result from `data.typed_checks` with `mathcase_replay`.
+
+## Replay a research computation
+
+> Use MathCase to find the half-filled 8×8 Ising torus. Read the case evidence, run the check with its example inputs, and pass the returned receipt to `mathcase_replay`. Give me the three counts and explain which log-concavity inequality they test.
+
+The counts at cuts 116, 118 and 120 are 37,504, 2,048 and 1,920. Their neighbor product exceeds the middle count squared by 67,813,376. This calculation fixes the number of marked sites at 32. It establishes a finite instance. See the separate package for the general claim and its proof status. [Public 8×8 research replay](ising-8x8-replay.md)
+
+For a separate number theory check, ask `mathcase_start_pipeline` whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution and replay its receipt. The checker exhausts residues modulo 25 and uses divisibility by 5 and homogeneity to establish that only the zero integer solution exists. The question as written here specifies both the integer domain and what to check.
+
+## Explain a checked result
+
+Check `quadratic-rational-roots` with `{"coefficients":[1,-5,6]}`. The receipt records the discriminant, exact formula values, roots with multiplicities and the polynomial value at each root. `mathcase_replay` recomputes the witness and returns the same explanation. Roots-only receipts from earlier versions still replay.
+
+`request_explanation` reports whether current checker receipts are available, a saved Lean trace is available, or the claim still lacks checked evidence. Its response points to the actual evidence. Treat any extra reasoning supplied by the client as an interpretation.
+
+> Use MathCase to find the saved Lean goal trace for natural-number addition associativity. Read its evidence. Walk me through the recorded goals and show why replacing the final rewrite failed.
+
+For `r0b-nat-add-assoc-v1`, `mathcase_get_evidence` returns Lean's three recorded goal states, their source lines, compiler identity and the rejected rewrite control. The hosted tool reads the pinned record. The packet can rerun Lean with the recorded compiler build. [Proof, trace and local replay](https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1)
 
 ## Check a minimum order
 
@@ -114,10 +134,10 @@ The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) ex
 
 ## Reproduce the public service check
 
-Save [`verify_host.py` from the hosted source](https://github.com/DarthCeltic/MathCase/blob/e553c14c3e657556f010fbd3f6af237d810127ea/verify_host.py) and run it with Python 3.11 or newer.
+Save [`verify_host.py` from the hosted source](https://github.com/DarthCeltic/MathCase/blob/28a54a226d98d670e83b246aa844bc417687c23a/verify_host.py) and run it with Python 3.11 or newer.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.6.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.8.0
 ```
 
-The expected status is `PASS_PUBLIC_HTTPS_CATALOG_ELEVEN`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+The expected status is `PASS_PUBLIC_HTTPS_CATALOG_THIRTEEN`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
