@@ -73,7 +73,7 @@ documented and orphaned entries are therefore discoverable and explainable,
 but `mathcase_check_case` refuses them with `PACKAGE_NOT_LIVE`; no archive is
 presented as a live checker.
 
-The shared replay bridge now allowlists thirteen
+The shared replay bridge now allowlists eighteen
 existing flagship packages. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,

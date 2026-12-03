@@ -12,12 +12,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 13)
+        self.assertEqual(len(rows), 18)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 13)
+        self.assertEqual(len(registered_replay.summary()), 18)
 
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")
@@ -50,6 +50,20 @@ class RegisteredReplayTests(unittest.TestCase):
             "ising-width10-transfer-v1", "receipt.json", changed
         )
         self.assertNotEqual(normalized, changed_normalized)
+
+    def test_declared_nested_dict_wildcard_normalization_is_explicit(self):
+        raw = json.dumps({
+            "timing_seconds": {"direct": 1.0, "transfer": 0.5},
+            "results": {"first": {"direct_seconds": 0.2, "value": 7}},
+        }).encode("utf-8")
+        normalized, description = registered_replay._stable_output_bytes(
+            "ising-width6-joint-density-v1", "receipt.json", raw
+        )
+        self.assertEqual(json.loads(normalized), {
+            "results": {"first": {"direct_seconds": 0.2, "value": 7}},
+            "timing_seconds": {},
+        })
+        self.assertEqual(description["removed_fields"], ["receipt", "timing_seconds.*"])
 
     def test_runner_refuses_unknown_receipt_without_running_code(self):
         with self.assertRaises(ConnectRefusal) as error:

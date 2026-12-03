@@ -171,6 +171,68 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence.",
     },
+    "coordinate-right-triangle-midpoint-general-v1": {
+        "title": "General coordinate right-triangle midpoint replay",
+        "category": "geometry",
+        "command": ["reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"],
+        "claim_boundary": "Pinned package integrity, examples, and saved audit records; no fresh general Lean build in this bridge.",
+    },
+    "ising-width6-joint-density-v1": {
+        "title": "Periodic width-six Ising finite check",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width6-joint-density-v1/check_width6.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {"receipt.json": ["receipt", "timing_seconds.*"]},
+        "stdout_normalization": ["receipt", "timing_seconds.*"],
+        "claim_boundary": "One finite 6-by-3 Ising histogram and controls; no thermodynamic-limit or general log-concavity theorem.",
+    },
+    "ising-width7-joint-density-v1": {
+        "title": "Periodic width-seven Ising finite check",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width7-joint-density-v1/check_width7x3.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {"receipt.json": ["output", "timing_seconds.*", "receipt_sha256_self_excluded"]},
+        "stdout_normalization": ["output", "timing_seconds.*"],
+        "claim_boundary": "One finite 7-by-3 Ising histogram and fixed-up profiles; no thermodynamic-limit theorem.",
+    },
+    "ising-width8-joint-density-v1": {
+        "title": "Periodic width-eight Ising finite check",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width8-joint-density-v1/check_width8x3.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {"receipt.json": ["output", "timing_seconds.*", "receipt_sha256_self_excluded"]},
+        "stdout_normalization": ["output", "timing_seconds.*"],
+        "claim_boundary": "One finite 8-by-3 Ising histogram and fixed-up profiles; no thermodynamic-limit theorem.",
+    },
+    "ising-width9-joint-density-v1": {
+        "title": "Periodic width-nine Ising finite check",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width9-joint-density-v1/check_width9x3.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {"receipt.json": ["output", "timing_seconds.*", "receipt_sha256_self_excluded"]},
+        "stdout_normalization": ["output", "timing_seconds.*"],
+        "claim_boundary": "One finite 9-by-3 Ising histogram and fixed-up profiles; no thermodynamic-limit theorem.",
+    },
 }
 
 
@@ -199,9 +261,17 @@ def _remove_json_path(value: Any, parts: list[str]) -> None:
     head, *tail = parts
     if not tail:
         if isinstance(value, dict):
-            value.pop(head, None)
+            if head == "*":
+                value.clear()
+            else:
+                value.pop(head, None)
+        elif isinstance(value, list) and head == "*":
+            value.clear()
         return
-    if isinstance(value, dict) and head in value:
+    if isinstance(value, dict) and head == "*":
+        for item in list(value.values()):
+            _remove_json_path(item, tail)
+    elif isinstance(value, dict) and head in value:
         _remove_json_path(value[head], tail)
     elif isinstance(value, list) and head == "*":
         for item in value:
