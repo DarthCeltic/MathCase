@@ -247,12 +247,18 @@ def _package_evidence(case_id: str) -> dict:
                     "capability": package["capability"],
                     "evidence_class": package["evidence_class"],
                     "replay_command": package["pointers"].get("replay_command", ""),
+                    "receipt_format": package["pointers"].get("receipt_format", {
+                        "kind": "package-native-undisclosed",
+                        "extensions": [],
+                        "verification": "Use the package README and its pinned checker.",
+                    }),
                 },
                 "replay": {
                     "availability": row["availability"],
                     "readme_path": readme,
                     "command": replay_command,
                     "receipt_paths": list(package["pointers"].get("receipts", [])),
+                    "receipt_format": package["pointers"].get("receipt_format"),
                 },
                 "changed_input": changed_input,
             },

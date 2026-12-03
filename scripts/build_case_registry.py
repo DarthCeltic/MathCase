@@ -162,13 +162,30 @@ def _inputs(package: Path) -> list[str]:
 def _receipts(package: Path) -> list[str]:
     found: list[str] = []
     for path in sorted(package.rglob("*")):
+        name = path.name.casefold()
+        replay_json = path.suffix.casefold() == ".json" and "replay" in name
         if (
             path.is_file()
             and path.suffix.casefold() not in SCRIPT_SUFFIXES
-            and any(word in path.name.casefold() for word in RECEIPT_WORDS)
+            and (any(word in name for word in RECEIPT_WORDS) or replay_json)
         ):
             found.append(_relative(path))
     return found[:24]
+
+
+def _receipt_format(receipts: list[str]) -> dict[str, object]:
+    """Describe the native receipt boundary without guessing a schema.
+
+    Package receipts are deliberately not normalized into the shared envelope
+    here.  The registry only records what a reviewer can expect to find and
+    where the package-local verifier is documented.
+    """
+    extensions = sorted({Path(path).suffix.casefold() for path in receipts if Path(path).suffix})
+    return {
+        "kind": "package-native" if receipts else "package-native-undisclosed",
+        "extensions": extensions,
+        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema.",
+    }
 
 
 def _evidence_classes(text: str) -> list[str]:
@@ -266,6 +283,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
                 "entrypoints": entrypoints[:24],
                 "inputs": inputs,
                 "receipts": receipts,
+                "receipt_format": _receipt_format(receipts),
                 "documentation": docs,
                 "replay_command": _replay_command(package_id, entrypoints),
             },

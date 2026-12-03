@@ -778,6 +778,13 @@
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/version.txt"
         ],
         "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json",
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json"
@@ -816,6 +823,11 @@
           "reproduction/collatz-23-14-monotone-envelope-v1/small-crosscheck.json"
         ],
         "readme": "reproduction/collatz-23-14-monotone-envelope-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -852,6 +864,14 @@
           "reproduction/collatz-23-14-residue-aware-screen-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-23-14-residue-aware-screen-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".txt"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-23-14-residue-aware-screen-v1/run-receipt-public.json",
           "reproduction/collatz-23-14-residue-aware-screen-v1/verification-summary.txt"
@@ -886,6 +906,13 @@
           "reproduction/collatz-24-15-residue-screen-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-24-15-residue-screen-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-24-15-residue-screen-v1/cpp-result.json",
           "reproduction/collatz-24-15-residue-screen-v1/python-result.json",
@@ -929,8 +956,18 @@
           "reproduction/collatz-affine-family-replay-v1/runs/source-eof-cleanup.json"
         ],
         "readme": "reproduction/collatz-affine-family-replay-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
-          "reproduction/collatz-affine-family-replay-v1/replay-receipt.json"
+          "reproduction/collatz-affine-family-replay-v1/replay-receipt.json",
+          "reproduction/collatz-affine-family-replay-v1/runs/fresh-public-replay-2026-11-23-eof-clean.json",
+          "reproduction/collatz-affine-family-replay-v1/runs/fresh-public-replay-2026-11-23-original-bytes-recheck.json",
+          "reproduction/collatz-affine-family-replay-v1/runs/fresh-public-replay-2026-11-23.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -962,6 +999,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/damaged-receipt.json",
           "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/receipt.json",
@@ -1000,6 +1044,13 @@
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/statement.txt"
         ],
         "readme": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/bundle-manifest.json",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/replay-receipt.json"
@@ -1033,6 +1084,13 @@
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/census-receipt.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/replay-receipt.json"
@@ -1074,7 +1132,16 @@
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/statement.txt"
         ],
         "readme": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".md"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
+          "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/public-case-route-replay.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/REPLAY-RESULTS.md",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verification-summary.json"
         ],
@@ -1108,7 +1175,16 @@
           "reproduction/collatz-at-most-twelve-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-at-most-twelve-v1/README.md",
-        "receipts": [],
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json"
+        ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
       "purpose": "For every natural number n >= 3, if the first 20 accelerated Collatz steps contain at most 12 odd inputs, then the value after exactly 20 + h ordinary steps is smaller than n, where h is that odd-input count. This iterate lies between steps 20 and 32. The qualifying parity pat...",
@@ -1146,6 +1222,13 @@
           "reproduction/collatz-coefficient-cutoff-v1/source-pins.json"
         ],
         "readme": "reproduction/collatz-coefficient-cutoff-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-coefficient-cutoff-v1/evidence/context-source-verification.json",
           "reproduction/collatz-coefficient-cutoff-v1/evidence/replay-receipt.json",
@@ -1180,6 +1263,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-envelope-frontier-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-envelope-frontier-v1/receipt.json",
           "reproduction/collatz-envelope-frontier-v1/verification.json"
@@ -1215,6 +1305,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-envelope-frontier-v2/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-envelope-frontier-v2/receipt.json",
           "reproduction/collatz-envelope-frontier-v2/verification.json"
@@ -1246,6 +1343,13 @@
           "reproduction/collatz-m20-23-14-cross-analysis-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-m20-23-14-cross-analysis-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-m20-23-14-cross-analysis-v1/result-independent.json"
         ],
@@ -1278,6 +1382,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/bridge-receipt.json"
         ],
@@ -1316,6 +1427,13 @@
           "reproduction/collatz-m31-lift-v1/selection/candidate-membership.tsv"
         ],
         "readme": "reproduction/collatz-m31-lift-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-m31-lift-v1/evidence/independent-verification-v3.json",
           "reproduction/collatz-m31-lift-v1/evidence/lean-replay/lean-replay-receipt-attempt-08.json",
@@ -1352,6 +1470,11 @@
           "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3.json"
         ],
         "readme": "reproduction/collatz-parity-basis-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -1381,6 +1504,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-j26-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-j26-v1/receipt-damaged-control.json",
           "reproduction/collatz-parity-bridge-j26-v1/receipt.json",
@@ -1418,6 +1548,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-j27-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-j27-v1/receipt-damaged-control.json",
           "reproduction/collatz-parity-bridge-j27-v1/receipt.json",
@@ -1451,6 +1588,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v1/receipt.json",
           "reproduction/collatz-parity-bridge-v1/verification.json"
@@ -1483,6 +1627,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v2/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v2/receipt.json",
           "reproduction/collatz-parity-bridge-v2/verification-o.json",
@@ -1516,6 +1667,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v3/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v3/receipt.json",
           "reproduction/collatz-parity-bridge-v3/verification-o.json",
@@ -1549,6 +1707,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v4/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v4/receipt.json",
           "reproduction/collatz-parity-bridge-v4/verification-o.json",
@@ -1582,6 +1747,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v5/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v5/receipt.json",
           "reproduction/collatz-parity-bridge-v5/verification-o.json",
@@ -1615,6 +1787,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v6/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-bridge-v6/receipt.json",
           "reproduction/collatz-parity-bridge-v6/verification-o.json",
@@ -1685,6 +1864,13 @@
           "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/source-hashes.json"
         ],
         "readme": "reproduction/collatz-parity-envelopes-2026-11-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/run-receipt.json",
           "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/23-14-official-replay/execution-receipt.json",
@@ -1735,7 +1921,15 @@
           "reproduction/collatz-six-of-ten-lean-v1/evidence/public-replay-2026-11-27/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-six-of-ten-lean-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
+          "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
           "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-verification.json",
           "reproduction/collatz-six-of-ten-lean-v1/evidence/public-replay-2026-11-27/negative-control-result.json",
           "reproduction/collatz-six-of-ten-lean-v1/evidence/public-replay-2026-11-27/replay-receipt.json",
@@ -1779,9 +1973,19 @@
           "reproduction/collatz-twelve-of-twenty-v1/runs/word-replay-preflight-failure-2026-11-23.txt"
         ],
         "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-twelve-of-twenty-v1/count-receipt.json",
-          "reproduction/collatz-twelve-of-twenty-v1/receipt.json"
+          "reproduction/collatz-twelve-of-twenty-v1/receipt.json",
+          "reproduction/collatz-twelve-of-twenty-v1/runs/census-replay-2026-11-23.json",
+          "reproduction/collatz-twelve-of-twenty-v1/runs/count-replay-2026-11-23.json",
+          "reproduction/collatz-twelve-of-twenty-v1/runs/word-replay-2026-11-23.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -1813,6 +2017,13 @@
           "reproduction/collatz-two-window-first-drop-2026-11-v1/independent-residue-scan.csv"
         ],
         "readme": "reproduction/collatz-two-window-first-drop-2026-11-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/collatz-two-window-first-drop-2026-11-v1/receipt.json"
         ],
@@ -1852,6 +2063,11 @@
           "reproduction/collatz-window-atlas-v1/atlas-8-16.json"
         ],
         "readme": "reproduction/collatz-window-atlas-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -1900,8 +2116,20 @@
           "reproduction/coordinate-right-triangle-midpoint-general-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".txt"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/public-package-replay-r1-failure.json",
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/public-replay-context.json",
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/public-replay.json",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/r04/run-status.txt",
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/r04-source-replay.json",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/lake-manifest.json"
         ],
         "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/replay.py  # read the package README for required options"
@@ -1942,7 +2170,16 @@
           "reproduction/coordinate-right-triangle-midpoint-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
+          "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json",
           "reproduction/coordinate-right-triangle-midpoint-v1/lake-manifest.json"
         ],
         "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-v1/replay.py  # read the package README for required options"
@@ -1970,6 +2207,13 @@
         "entrypoints": [],
         "inputs": [],
         "readme": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/receipt.json"
         ],
@@ -1999,6 +2243,11 @@
           "reproduction/egyptian-fractions-v9/inventory.json"
         ],
         "readme": "reproduction/egyptian-fractions-v9/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -2030,6 +2279,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/hadamard-2396-legendre-gate-v1/result-damaged.json",
           "reproduction/hadamard-2396-legendre-gate-v1/result.json"
@@ -2064,6 +2320,13 @@
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/evidence/runs/3x3-main-replay-2026-11-27/receipt.json",
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/evidence/runs/3x3-main-replay-2026-11-27-r2/receipt.json",
@@ -2106,6 +2369,13 @@
           "reproduction/ising-d28-sign-audit-v1/optimized.txt"
         ],
         "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-d28-sign-audit-v1/receipt.json"
         ],
@@ -2138,6 +2408,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/ising-d28-transition-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-d28-transition-v1/damaged-receipt.json",
           "reproduction/ising-d28-transition-v1/receipt.json"
@@ -2186,6 +2463,14 @@
           "reproduction/ising-first-cycle-cubic-archive-v1/four-five/damaged-all-graphs-k45.json"
         ],
         "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".md"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-first-cycle-cubic-archive-v1/all-slices-receipt.json",
           "reproduction/ising-first-cycle-cubic-archive-v1/general-degree-receipt.json",
@@ -2230,6 +2515,11 @@
           "reproduction/ising-fixed-cardinality-log-concavity-v1/replay/formulas-final.json"
         ],
         "readme": "reproduction/ising-fixed-cardinality-log-concavity-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "python -I -B reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py  # read the package README for required options"
       },
@@ -2269,6 +2559,13 @@
           "reproduction/ising-fixed-density-log-concavity-v1/metadata.json"
         ],
         "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json",
           "reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
@@ -2316,6 +2613,14 @@
           "reproduction/ising-fixed-density-rectangles-v1/verify-optimized.json"
         ],
         "readme": "reproduction/ising-fixed-density-rectangles-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".md"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-fixed-density-rectangles-v1/independent-receipt.json",
           "reproduction/ising-fixed-density-rectangles-v1/PUBLIC-STAGING-MANIFEST.md"
@@ -2350,6 +2655,13 @@
           "reproduction/ising-fixed-density-transfer-v1/fixtures/low8.json"
         ],
         "readme": "reproduction/ising-fixed-density-transfer-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-fixed-density-transfer-v1/verification.json"
         ],
@@ -2387,8 +2699,16 @@
           "reproduction/ising-joint-density-3x10-v1/evidence/joint-density-3x10.json"
         ],
         "readme": "reproduction/ising-joint-density-3x10-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-joint-density-3x10-v1/evidence/fresh-public-branch/run-receipt.json",
+          "reproduction/ising-joint-density-3x10-v1/evidence/fresh-public-branch-replay.json",
           "reproduction/ising-joint-density-3x10-v1/evidence/run-receipt.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -2421,6 +2741,13 @@
           "reproduction/ising-profile-log-concavity-counterexample-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-profile-log-concavity-counterexample-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-profile-log-concavity-counterexample-v1/evidence/runs/4x3-main-replay-2026-11-27/receipt.json"
         ],
@@ -2452,6 +2779,11 @@
           "reproduction/ising-square-grid-data-comparison-v1/comparison.json"
         ],
         "readme": "reproduction/ising-square-grid-data-comparison-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -2490,6 +2822,13 @@
           "reproduction/ising-square-torus-dos-v1/evidence/wide-rectangle-ground-states.json"
         ],
         "readme": "reproduction/ising-square-torus-dos-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-square-torus-dos-v1/evidence/verification.json"
         ],
@@ -2527,6 +2866,13 @@
           "reproduction/ising-triangular-c66-boundary-v1/c66-boundary-damaged.json"
         ],
         "readme": "reproduction/ising-triangular-c66-boundary-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-triangular-c66-boundary-v1/c66-boundary-receipt.json"
         ],
@@ -2563,6 +2909,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/ising-triangular-d28-cap30-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-triangular-d28-cap30-v1/damaged-receipt.json",
           "reproduction/ising-triangular-d28-cap30-v1/receipt.json"
@@ -2636,11 +2989,19 @@
           "reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/first-and-preceding-physical.json"
         ],
         "readme": "reproduction/ising-triangular-fixed-height-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-triangular-fixed-height-v1/author-review/redteam-receipt.json",
           "reproduction/ising-triangular-fixed-height-v1/damaged-receipt.json",
           "reproduction/ising-triangular-fixed-height-v1/middle-coefficient-receipt.json",
           "reproduction/ising-triangular-fixed-height-v1/middle-extension-receipt.json",
+          "reproduction/ising-triangular-fixed-height-v1/optimized-replay.json",
           "reproduction/ising-triangular-fixed-height-v1/physical-h7-threshold-v1/physical-receipt.json",
           "reproduction/ising-triangular-fixed-height-v1/physical-h7-threshold-v1/verification.json",
           "reproduction/ising-triangular-fixed-height-v1/physical-h8-threshold-v1/physical-receipt.json",
@@ -2683,6 +3044,13 @@
         "entrypoints": [],
         "inputs": [],
         "readme": "reproduction/ising-triangular-tori-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-triangular-tori-v1/compressed-template-receipt.json",
           "reproduction/ising-triangular-tori-v1/finite-transfer-receipt.json"
@@ -2718,6 +3086,13 @@
           "reproduction/ising-width10-transfer-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width10-transfer-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width10-transfer-v1/receipt.json",
           "reproduction/ising-width10-transfer-v1/three-up-formula-receipt.json",
@@ -2757,6 +3132,13 @@
           "reproduction/ising-width3-transfer-identity-v1/SOURCE-SHA256SUMS-original.txt"
         ],
         "readme": "reproduction/ising-width3-transfer-identity-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width3-transfer-identity-v1/evidence/trufflehog-package-2026-11-27/receipt.json",
           "reproduction/ising-width3-transfer-identity-v1/result.json"
@@ -2793,6 +3175,13 @@
           "reproduction/ising-width4-joint-density-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width4-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width4-joint-density-v1/evidence/runs/final-clean-replay-2026-11-27/receipt.json",
           "reproduction/ising-width4-joint-density-v1/evidence/runs/final-clean-replay-2026-11-27/run-manifest.json"
@@ -2827,6 +3216,13 @@
           "reproduction/ising-width41-three-up-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width41-three-up-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width41-three-up-v1/receipt.json"
         ],
@@ -2861,6 +3257,13 @@
           "reproduction/ising-width5-joint-density-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width5-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width5-joint-density-v1/receipt.json"
         ],
@@ -2897,6 +3300,13 @@
           "reproduction/ising-width6-joint-density-v1/independent-check.json"
         ],
         "readme": "reproduction/ising-width6-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width6-joint-density-v1/receipt.json"
         ],
@@ -2928,6 +3338,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/ising-width7-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width7-joint-density-v1/receipt.json"
         ],
@@ -2958,6 +3375,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/ising-width8-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width8-joint-density-v1/receipt.json"
         ],
@@ -2989,6 +3413,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/ising-width9-joint-density-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ising-width9-joint-density-v1/receipt.json"
         ],
@@ -3025,6 +3456,13 @@
           "reproduction/kissing-5d-antipodal-lp-v1/damaged.json"
         ],
         "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
         ],
@@ -3059,6 +3497,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/kissing-5d-d5-local-max-v1/result-damaged.json",
           "reproduction/kissing-5d-d5-local-max-v1/result.json"
@@ -3125,6 +3570,17 @@
           "reproduction/m15-m20-r2/evidence/knowledge-graph/public-slice-v1/records.jsonl"
         ],
         "readme": "reproduction/m15-m20-r2/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".jsonl",
+            ".md",
+            ".sha256",
+            ".tsv"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/m15-m20-r2/BUILD_CONTEXT_STATUS.md",
           "reproduction/m15-m20-r2/DOSSIER_STATUS.md",
@@ -3198,6 +3654,13 @@
           "reproduction/m20-public-source-replay-v1/runs/2026-11-28-clean-stranger-r1/stages.jsonl"
         ],
         "readme": "reproduction/m20-public-source-replay-v1/ORIGINAL_REPLAY.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/m20-public-source-replay-v1/runs/2026-11-23-artifact-audit/saved-status.json",
           "reproduction/m20-public-source-replay-v1/runs/2026-11-26-full-r2/status.json",
@@ -3252,11 +3715,21 @@
           "reproduction/m20-source-replay-2026-11-18/PUBLIC_REPLAY_INVENTORY.json"
         ],
         "readme": "reproduction/m20-source-replay-2026-11-18/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".tsv",
+            ".txt"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/m20-source-replay-2026-11-18/phase-1/output-manifest.tsv",
           "reproduction/m20-source-replay-2026-11-18/phase-1/run-status.txt",
           "reproduction/m20-source-replay-2026-11-18/phase-2/output-manifest.tsv",
-          "reproduction/m20-source-replay-2026-11-18/phase-2/run-status.txt"
+          "reproduction/m20-source-replay-2026-11-18/phase-2/run-status.txt",
+          "reproduction/m20-source-replay-2026-11-18/PUBLIC_REPLAY_INVENTORY.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -3291,6 +3764,17 @@
           "reproduction/m31-step34-crlf-binding-v1/SHA256SUMS.json"
         ],
         "readme": "reproduction/m31-step34-crlf-binding-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".bin",
+            ".json",
+            ".log",
+            ".md",
+            ".txt"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/m31-step34-crlf-binding-v1/primary-run-manifest.json",
           "reproduction/m31-step34-crlf-binding-v1/verification-attempt-start.json",
@@ -3339,6 +3823,13 @@
           "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/evidence/cw-model-crosscheck.json"
         ],
         "readme": "reproduction/math-at-f2-surface-homology-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/evidence/independent-minors-receipt.json",
           "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/evidence/independent-minors-result.json",
@@ -3381,6 +3872,13 @@
           "reproduction/matrix-exponent-2x2-v1/worked-example.json"
         ],
         "readme": "reproduction/matrix-exponent-2x2-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/matrix-exponent-2x2-v1/package-manifest.json"
         ],
@@ -3409,6 +3907,13 @@
         "entrypoints": [],
         "inputs": [],
         "readme": "reproduction/monomial-branch-intersections-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/monomial-branch-intersections-v1/verification.json"
         ],
@@ -3444,7 +3949,17 @@
           "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
         ],
         "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
-        "receipts": [],
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-anonymous-replay-2026-11-23.json",
+          "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
+        ],
         "replay_command": "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output prime-sqrt2-replay.json --stage-timeout 600"
       },
       "purpose": "The runner compiles the pinned prime-divisibility parent source and then the square-root-of-two child source, in a fresh temporary directory against official Mathlib 4.33.1. It checks the exact parent and child target declarations, prints their axioms, and requires Lean to rej...",
@@ -3498,6 +4013,13 @@
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_020.json"
         ],
         "readme": "reproduction/ramsey-r55-lean-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ramsey-r55-lean-v1/evidence/pair-chunk-manifest-v2.json",
           "reproduction/ramsey-r55-lean-v1/lake-manifest.json",
@@ -3547,12 +4069,22 @@
           "reproduction/ramsey-r66-lean-v1/verification/source-to-kernel-r3b-provenance.json"
         ],
         "readme": "reproduction/ramsey-r66-lean-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ramsey-r66-lean-v1/lake-manifest.json",
           "reproduction/ramsey-r66-lean-v1/lake-replay-receipt.json",
           "reproduction/ramsey-r66-lean-v1/source-manifest.json",
           "reproduction/ramsey-r66-lean-v1/source-replay-receipt.json",
-          "reproduction/ramsey-r66-lean-v1/verification/current-lock-replay-manifest.json"
+          "reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-replay-2026-11-28.json",
+          "reproduction/ramsey-r66-lean-v1/verification/current-lock-replay-manifest.json",
+          "reproduction/ramsey-r66-lean-v1/verification/current-lock-replay-r1-encoding-failure-summary.json",
+          "reproduction/ramsey-r66-lean-v1/verification/current-lock-replay-r2-pass.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -3585,6 +4117,13 @@
           "reproduction/ramsey-r66-paley101-v1/graph-certificate.json"
         ],
         "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/receipt.json"
         ],
@@ -3618,6 +4157,11 @@
           "reproduction/riemann-source-audit-v1/source-check.json"
         ],
         "readme": "reproduction/riemann-source-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -3650,6 +4194,13 @@
           "reproduction/snf-method-audit-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/snf-method-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/snf-method-audit-v1/evidence/runs/corrected-replay-2026-11-27/receipt.json",
           "reproduction/snf-method-audit-v1/evidence/runs/post-clone-2026-11-27/receipt.json"
@@ -3686,7 +4237,18 @@
           "reproduction/visitor-board-lean-check-v1/proved.replay.json"
         ],
         "readme": "reproduction/visitor-board-lean-check-v1/README.md",
-        "receipts": [],
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/visitor-board-lean-check-v1/changed-target.replay.json",
+          "reproduction/visitor-board-lean-check-v1/disproved.replay.json",
+          "reproduction/visitor-board-lean-check-v1/proved.replay.json"
+        ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
       "purpose": "These packets came from the visitor board in Chrome and were replayed with Lean 4.33.1. The first preserves the statement (2 + 2 : Nat) = 4. The second preserves the proposition Lean actually accepted, ¬ ((2 + 3 : Nat) = 6), along with the original claim and the board's interp...",
@@ -3718,6 +4280,13 @@
         ],
         "inputs": [],
         "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/vp-vnp-source-audit-v1/PUBLIC_MANIFEST.json",
           "reproduction/vp-vnp-source-audit-v1/source-audit-receipt.json"
@@ -3752,6 +4321,11 @@
           "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
         ],
         "readme": "reproduction/weak-schur-5-candidate-checker-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
@@ -3784,6 +4358,13 @@
           "reproduction/weak-schur-positive-anchors-v1/inputs/vicenzi.json"
         ],
         "readme": "reproduction/weak-schur-positive-anchors-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
         "receipts": [
           "reproduction/weak-schur-positive-anchors-v1/verification.json"
         ],

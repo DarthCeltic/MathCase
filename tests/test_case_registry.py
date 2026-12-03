@@ -30,6 +30,10 @@ class CaseRegistryTests(unittest.TestCase):
                     self.assertTrue((root / pointers["readme"]).is_file())
                 for pointer in pointers["entrypoints"] + pointers["inputs"] + pointers["receipts"]:
                     self.assertTrue((root / pointer).is_file(), pointer)
+                receipt_format = pointers["receipt_format"]
+                self.assertIn(receipt_format["kind"], {"package-native", "package-native-undisclosed"})
+                self.assertIsInstance(receipt_format["extensions"], list)
+                self.assertTrue(receipt_format["verification"])
 
     def test_generator_is_deterministic_at_the_pinned_revision(self):
         result = subprocess.run(
