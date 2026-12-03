@@ -36,9 +36,16 @@ private volume and set `MATHCASE_PIPELINE_STORE` explicitly:
 docker volume create mathcase-pipeline
 docker run --rm -e MATHCASE_MCP_TOOLSET=extended \
   -e MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline \
-  -v mathcase-pipeline:/var/lib/mathcase/pipeline \
+  -v mathcase-pipeline:/var/lib/mathcase \
   -p 127.0.0.1:7860:7860 mathcase-fractions-mcp
 ```
+
+The image pre-creates `/var/lib/mathcase/pipeline` as UID 1000 before the
+volume is first mounted. Use a new empty volume (or fix ownership on an older
+volume) so the non-root service user can create its atomic checkpoint files.
+The image smoke test covers health, bearer rejection, tenant separation, and
+ID recovery after a container restart; it does not turn this private operator
+configuration into a hosted account service.
 
 The store keeps only the current hash-checked checkpoint for each bounded
 pipeline ID and is local operator state, not authentication, tenant isolation,
@@ -57,7 +64,7 @@ characters:
 docker run --rm -e MATHCASE_MCP_TOOLSET=extended \
   -e MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline \
   -e 'MATHCASE_PIPELINE_TENANT_TOKENS={"alpha":"replace-with-a-random-secret"}' \
-  -v mathcase-pipeline:/var/lib/mathcase/pipeline \
+  -v mathcase-pipeline:/var/lib/mathcase \
   -p 127.0.0.1:7860:7860 mathcase-fractions-mcp
 ```
 

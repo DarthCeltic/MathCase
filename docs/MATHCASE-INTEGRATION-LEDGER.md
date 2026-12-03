@@ -435,3 +435,23 @@ shared checker. The authoritative inventory now reports **79 packages / 0
 root-README gaps / 0 true orphans / 39 package-replay entries / 10
 explain-only entries**. Registry and visitor derivatives plus catalog and
 pipeline tests pass in both modes.
+
+## Milestone 30 — deployment image parity and writable private store
+
+The HTTP image now includes every connector module imported by the current
+catalog and pipeline (`calculus`, `orbital`, `probability`, `prime_sqrt2`,
+`registered_replay`, `registry`, and `pipeline_store`), rather than the older
+fraction-only copy list. It also creates `/var/lib/mathcase/pipeline` as the
+non-root service UID before a new Docker volume is mounted. This closes two
+deployment-only failures that source/uvicorn tests could not see: the image
+previously exited on `cannot import name 'calculus'`, and a fresh named volume
+was root-owned and therefore rejected by the UID-1000 process.
+
+The private image replay built from this spine and ran over loopback with
+`MATHCASE_MCP_TOOLSET=extended`, a two-tenant bearer map, and a named volume.
+It passed health and discovery, rejected unauthenticated `/mcp` with
+`MATHCASE_AUTH_REQUIRED`, started an alpha pipeline, denied beta's lookup,
+restarted the container, recovered alpha's ID, and left beta's tenant
+directory without a checkpoint. This is a deployment-layer operator check,
+not public Render acceptance or a hosted account service. The public
+credential-free service remains stateless and unchanged.
