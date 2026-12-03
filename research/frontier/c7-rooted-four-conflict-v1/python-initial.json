@@ -1,0 +1,2961 @@
+{
+  "candidate": null,
+  "degree4_unions": 2553820,
+  "eligible_masks_by_size": {
+    "1": 8,
+    "2": 254,
+    "3": 1505,
+    "4": 3039
+  },
+  "eligible_outsiders": 4806,
+  "mask_cap": 4,
+  "required_selected_degree": 4,
+  "root_status": {
+    "0": {
+      "degree4_unions": 21120,
+      "elapsed_seconds": 1.108647,
+      "pools": 21120,
+      "status": "EXHAUSTED",
+      "unions": 30052
+    },
+    "1": {
+      "degree4_unions": 20423,
+      "elapsed_seconds": 1.02215,
+      "pools": 20423,
+      "status": "EXHAUSTED",
+      "unions": 28840
+    },
+    "10": {
+      "degree4_unions": 17545,
+      "elapsed_seconds": 0.960445,
+      "pools": 17545,
+      "status": "EXHAUSTED",
+      "unions": 23013
+    },
+    "100": {
+      "degree4_unions": 872,
+      "elapsed_seconds": 0.036147,
+      "pools": 872,
+      "status": "EXHAUSTED",
+      "unions": 872
+    },
+    "101": {
+      "degree4_unions": 4320,
+      "elapsed_seconds": 0.219879,
+      "pools": 4320,
+      "status": "EXHAUSTED",
+      "unions": 5641
+    },
+    "102": {
+      "degree4_unions": 837,
+      "elapsed_seconds": 0.037757,
+      "pools": 837,
+      "status": "EXHAUSTED",
+      "unions": 837
+    },
+    "103": {
+      "degree4_unions": 1293,
+      "elapsed_seconds": 0.05861,
+      "pools": 1293,
+      "status": "EXHAUSTED",
+      "unions": 1350
+    },
+    "104": {
+      "degree4_unions": 1314,
+      "elapsed_seconds": 0.06627,
+      "pools": 1314,
+      "status": "EXHAUSTED",
+      "unions": 1314
+    },
+    "105": {
+      "degree4_unions": 1194,
+      "elapsed_seconds": 0.059408,
+      "pools": 1194,
+      "status": "EXHAUSTED",
+      "unions": 1482
+    },
+    "106": {
+      "degree4_unions": 7185,
+      "elapsed_seconds": 0.382126,
+      "pools": 7185,
+      "status": "EXHAUSTED",
+      "unions": 10523
+    },
+    "107": {
+      "degree4_unions": 4273,
+      "elapsed_seconds": 0.190425,
+      "pools": 4273,
+      "status": "EXHAUSTED",
+      "unions": 4991
+    },
+    "108": {
+      "degree4_unions": 2947,
+      "elapsed_seconds": 0.164417,
+      "pools": 2947,
+      "status": "EXHAUSTED",
+      "unions": 5180
+    },
+    "109": {
+      "degree4_unions": 4701,
+      "elapsed_seconds": 0.232986,
+      "pools": 4701,
+      "status": "EXHAUSTED",
+      "unions": 5968
+    },
+    "11": {
+      "degree4_unions": 13948,
+      "elapsed_seconds": 0.75264,
+      "pools": 13948,
+      "status": "EXHAUSTED",
+      "unions": 20875
+    },
+    "110": {
+      "degree4_unions": 2587,
+      "elapsed_seconds": 0.142034,
+      "pools": 2587,
+      "status": "EXHAUSTED",
+      "unions": 3956
+    },
+    "111": {
+      "degree4_unions": 5227,
+      "elapsed_seconds": 0.29844,
+      "pools": 5227,
+      "status": "EXHAUSTED",
+      "unions": 9232
+    },
+    "112": {
+      "degree4_unions": 6908,
+      "elapsed_seconds": 0.376717,
+      "pools": 6908,
+      "status": "EXHAUSTED",
+      "unions": 10846
+    },
+    "113": {
+      "degree4_unions": 6630,
+      "elapsed_seconds": 0.323163,
+      "pools": 6630,
+      "status": "EXHAUSTED",
+      "unions": 9517
+    },
+    "114": {
+      "degree4_unions": 3644,
+      "elapsed_seconds": 0.15871,
+      "pools": 3644,
+      "status": "EXHAUSTED",
+      "unions": 4296
+    },
+    "115": {
+      "degree4_unions": 4029,
+      "elapsed_seconds": 0.188109,
+      "pools": 4029,
+      "status": "EXHAUSTED",
+      "unions": 5140
+    },
+    "116": {
+      "degree4_unions": 1947,
+      "elapsed_seconds": 0.082156,
+      "pools": 1947,
+      "status": "EXHAUSTED",
+      "unions": 2112
+    },
+    "117": {
+      "degree4_unions": 1950,
+      "elapsed_seconds": 0.083134,
+      "pools": 1950,
+      "status": "EXHAUSTED",
+      "unions": 1950
+    },
+    "118": {
+      "degree4_unions": 16438,
+      "elapsed_seconds": 1.060385,
+      "pools": 16438,
+      "status": "EXHAUSTED",
+      "unions": 29268
+    },
+    "119": {
+      "degree4_unions": 4293,
+      "elapsed_seconds": 0.245538,
+      "pools": 4293,
+      "status": "EXHAUSTED",
+      "unions": 6375
+    },
+    "12": {
+      "degree4_unions": 18834,
+      "elapsed_seconds": 1.251219,
+      "pools": 18834,
+      "status": "EXHAUSTED",
+      "unions": 35108
+    },
+    "120": {
+      "degree4_unions": 3547,
+      "elapsed_seconds": 0.15564,
+      "pools": 3547,
+      "status": "EXHAUSTED",
+      "unions": 4059
+    },
+    "121": {
+      "degree4_unions": 8609,
+      "elapsed_seconds": 0.602397,
+      "pools": 8609,
+      "status": "EXHAUSTED",
+      "unions": 17015
+    },
+    "122": {
+      "degree4_unions": 5147,
+      "elapsed_seconds": 0.320676,
+      "pools": 5147,
+      "status": "EXHAUSTED",
+      "unions": 9161
+    },
+    "123": {
+      "degree4_unions": 5409,
+      "elapsed_seconds": 0.308915,
+      "pools": 5409,
+      "status": "EXHAUSTED",
+      "unions": 8911
+    },
+    "124": {
+      "degree4_unions": 3309,
+      "elapsed_seconds": 0.254906,
+      "pools": 3309,
+      "status": "EXHAUSTED",
+      "unions": 7771
+    },
+    "125": {
+      "degree4_unions": 3945,
+      "elapsed_seconds": 0.224723,
+      "pools": 3945,
+      "status": "EXHAUSTED",
+      "unions": 6501
+    },
+    "126": {
+      "degree4_unions": 4164,
+      "elapsed_seconds": 0.248096,
+      "pools": 4164,
+      "status": "EXHAUSTED",
+      "unions": 7195
+    },
+    "127": {
+      "degree4_unions": 10597,
+      "elapsed_seconds": 0.789406,
+      "pools": 10597,
+      "status": "EXHAUSTED",
+      "unions": 23705
+    },
+    "128": {
+      "degree4_unions": 11153,
+      "elapsed_seconds": 0.732658,
+      "pools": 11153,
+      "status": "EXHAUSTED",
+      "unions": 20062
+    },
+    "129": {
+      "degree4_unions": 7830,
+      "elapsed_seconds": 0.729503,
+      "pools": 7830,
+      "status": "EXHAUSTED",
+      "unions": 20329
+    },
+    "13": {
+      "degree4_unions": 17645,
+      "elapsed_seconds": 1.059137,
+      "pools": 17645,
+      "status": "EXHAUSTED",
+      "unions": 29035
+    },
+    "130": {
+      "degree4_unions": 10255,
+      "elapsed_seconds": 0.555297,
+      "pools": 10255,
+      "status": "EXHAUSTED",
+      "unions": 14756
+    },
+    "131": {
+      "degree4_unions": 4330,
+      "elapsed_seconds": 0.2202,
+      "pools": 4330,
+      "status": "EXHAUSTED",
+      "unions": 6480
+    },
+    "132": {
+      "degree4_unions": 3921,
+      "elapsed_seconds": 0.182544,
+      "pools": 3921,
+      "status": "EXHAUSTED",
+      "unions": 4684
+    },
+    "133": {
+      "degree4_unions": 12309,
+      "elapsed_seconds": 0.939429,
+      "pools": 12309,
+      "status": "EXHAUSTED",
+      "unions": 27111
+    },
+    "134": {
+      "degree4_unions": 3639,
+      "elapsed_seconds": 0.199483,
+      "pools": 3639,
+      "status": "EXHAUSTED",
+      "unions": 4538
+    },
+    "135": {
+      "degree4_unions": 6666,
+      "elapsed_seconds": 0.327189,
+      "pools": 6666,
+      "status": "EXHAUSTED",
+      "unions": 9485
+    },
+    "136": {
+      "degree4_unions": 12323,
+      "elapsed_seconds": 1.058581,
+      "pools": 12323,
+      "status": "EXHAUSTED",
+      "unions": 29534
+    },
+    "137": {
+      "degree4_unions": 3998,
+      "elapsed_seconds": 0.217729,
+      "pools": 3998,
+      "status": "EXHAUSTED",
+      "unions": 5877
+    },
+    "138": {
+      "degree4_unions": 4087,
+      "elapsed_seconds": 0.213071,
+      "pools": 4087,
+      "status": "EXHAUSTED",
+      "unions": 5970
+    },
+    "139": {
+      "degree4_unions": 5075,
+      "elapsed_seconds": 0.364459,
+      "pools": 5075,
+      "status": "EXHAUSTED",
+      "unions": 9999
+    },
+    "14": {
+      "degree4_unions": 25316,
+      "elapsed_seconds": 1.792853,
+      "pools": 25316,
+      "status": "EXHAUSTED",
+      "unions": 50458
+    },
+    "140": {
+      "degree4_unions": 10250,
+      "elapsed_seconds": 0.849366,
+      "pools": 10250,
+      "status": "EXHAUSTED",
+      "unions": 22756
+    },
+    "141": {
+      "degree4_unions": 1909,
+      "elapsed_seconds": 0.115754,
+      "pools": 1909,
+      "status": "EXHAUSTED",
+      "unions": 3061
+    },
+    "142": {
+      "degree4_unions": 2970,
+      "elapsed_seconds": 0.170491,
+      "pools": 2970,
+      "status": "EXHAUSTED",
+      "unions": 4808
+    },
+    "143": {
+      "degree4_unions": 4149,
+      "elapsed_seconds": 0.309059,
+      "pools": 4149,
+      "status": "EXHAUSTED",
+      "unions": 8570
+    },
+    "144": {
+      "degree4_unions": 4730,
+      "elapsed_seconds": 0.253213,
+      "pools": 4730,
+      "status": "EXHAUSTED",
+      "unions": 5572
+    },
+    "145": {
+      "degree4_unions": 8246,
+      "elapsed_seconds": 0.555287,
+      "pools": 8246,
+      "status": "EXHAUSTED",
+      "unions": 15798
+    },
+    "146": {
+      "degree4_unions": 1369,
+      "elapsed_seconds": 0.071141,
+      "pools": 1369,
+      "status": "EXHAUSTED",
+      "unions": 1369
+    },
+    "147": {
+      "degree4_unions": 2730,
+      "elapsed_seconds": 0.17399,
+      "pools": 2730,
+      "status": "EXHAUSTED",
+      "unions": 4150
+    },
+    "148": {
+      "degree4_unions": 1299,
+      "elapsed_seconds": 0.058953,
+      "pools": 1299,
+      "status": "EXHAUSTED",
+      "unions": 1397
+    },
+    "149": {
+      "degree4_unions": 2413,
+      "elapsed_seconds": 0.173636,
+      "pools": 2413,
+      "status": "EXHAUSTED",
+      "unions": 5342
+    },
+    "15": {
+      "degree4_unions": 20660,
+      "elapsed_seconds": 1.716237,
+      "pools": 20660,
+      "status": "EXHAUSTED",
+      "unions": 48194
+    },
+    "150": {
+      "degree4_unions": 2843,
+      "elapsed_seconds": 0.154605,
+      "pools": 2843,
+      "status": "EXHAUSTED",
+      "unions": 3225
+    },
+    "151": {
+      "degree4_unions": 5812,
+      "elapsed_seconds": 0.389,
+      "pools": 5812,
+      "status": "EXHAUSTED",
+      "unions": 11707
+    },
+    "152": {
+      "degree4_unions": 1991,
+      "elapsed_seconds": 0.166928,
+      "pools": 1991,
+      "status": "EXHAUSTED",
+      "unions": 5107
+    },
+    "153": {
+      "degree4_unions": 4299,
+      "elapsed_seconds": 0.325853,
+      "pools": 4299,
+      "status": "EXHAUSTED",
+      "unions": 7999
+    },
+    "154": {
+      "degree4_unions": 1004,
+      "elapsed_seconds": 0.043635,
+      "pools": 1004,
+      "status": "EXHAUSTED",
+      "unions": 1004
+    },
+    "155": {
+      "degree4_unions": 950,
+      "elapsed_seconds": 0.041795,
+      "pools": 950,
+      "status": "EXHAUSTED",
+      "unions": 950
+    },
+    "156": {
+      "degree4_unions": 1666,
+      "elapsed_seconds": 0.108321,
+      "pools": 1666,
+      "status": "EXHAUSTED",
+      "unions": 3337
+    },
+    "157": {
+      "degree4_unions": 965,
+      "elapsed_seconds": 0.045697,
+      "pools": 965,
+      "status": "EXHAUSTED",
+      "unions": 1043
+    },
+    "158": {
+      "degree4_unions": 8051,
+      "elapsed_seconds": 0.739565,
+      "pools": 8051,
+      "status": "EXHAUSTED",
+      "unions": 18358
+    },
+    "159": {
+      "degree4_unions": 950,
+      "elapsed_seconds": 0.04865,
+      "pools": 950,
+      "status": "EXHAUSTED",
+      "unions": 1285
+    },
+    "16": {
+      "degree4_unions": 20989,
+      "elapsed_seconds": 2.000782,
+      "pools": 20989,
+      "status": "EXHAUSTED",
+      "unions": 63900
+    },
+    "160": {
+      "degree4_unions": 7696,
+      "elapsed_seconds": 0.448897,
+      "pools": 7696,
+      "status": "EXHAUSTED",
+      "unions": 12520
+    },
+    "161": {
+      "degree4_unions": 14551,
+      "elapsed_seconds": 0.938759,
+      "pools": 14551,
+      "status": "EXHAUSTED",
+      "unions": 26868
+    },
+    "162": {
+      "degree4_unions": 3386,
+      "elapsed_seconds": 0.159483,
+      "pools": 3386,
+      "status": "EXHAUSTED",
+      "unions": 3613
+    },
+    "163": {
+      "degree4_unions": 8786,
+      "elapsed_seconds": 0.607549,
+      "pools": 8786,
+      "status": "EXHAUSTED",
+      "unions": 15184
+    },
+    "164": {
+      "degree4_unions": 2817,
+      "elapsed_seconds": 0.129998,
+      "pools": 2817,
+      "status": "EXHAUSTED",
+      "unions": 2817
+    },
+    "165": {
+      "degree4_unions": 10302,
+      "elapsed_seconds": 0.615117,
+      "pools": 10302,
+      "status": "EXHAUSTED",
+      "unions": 15143
+    },
+    "166": {
+      "degree4_unions": 5541,
+      "elapsed_seconds": 0.31271,
+      "pools": 5541,
+      "status": "EXHAUSTED",
+      "unions": 8365
+    },
+    "167": {
+      "degree4_unions": 9379,
+      "elapsed_seconds": 0.502837,
+      "pools": 9379,
+      "status": "EXHAUSTED",
+      "unions": 11699
+    },
+    "168": {
+      "degree4_unions": 5063,
+      "elapsed_seconds": 0.298313,
+      "pools": 5063,
+      "status": "EXHAUSTED",
+      "unions": 7610
+    },
+    "169": {
+      "degree4_unions": 2738,
+      "elapsed_seconds": 0.123909,
+      "pools": 2738,
+      "status": "EXHAUSTED",
+      "unions": 2738
+    },
+    "17": {
+      "degree4_unions": 17508,
+      "elapsed_seconds": 1.371263,
+      "pools": 17508,
+      "status": "EXHAUSTED",
+      "unions": 35249
+    },
+    "170": {
+      "degree4_unions": 10771,
+      "elapsed_seconds": 0.607529,
+      "pools": 10771,
+      "status": "EXHAUSTED",
+      "unions": 13802
+    },
+    "171": {
+      "degree4_unions": 2400,
+      "elapsed_seconds": 0.100476,
+      "pools": 2400,
+      "status": "EXHAUSTED",
+      "unions": 2400
+    },
+    "172": {
+      "degree4_unions": 11032,
+      "elapsed_seconds": 0.662616,
+      "pools": 11032,
+      "status": "EXHAUSTED",
+      "unions": 16016
+    },
+    "173": {
+      "degree4_unions": 9324,
+      "elapsed_seconds": 0.636483,
+      "pools": 9324,
+      "status": "EXHAUSTED",
+      "unions": 15481
+    },
+    "174": {
+      "degree4_unions": 5309,
+      "elapsed_seconds": 0.29621,
+      "pools": 5309,
+      "status": "EXHAUSTED",
+      "unions": 7327
+    },
+    "175": {
+      "degree4_unions": 10115,
+      "elapsed_seconds": 0.787889,
+      "pools": 10115,
+      "status": "EXHAUSTED",
+      "unions": 20400
+    },
+    "176": {
+      "degree4_unions": 7349,
+      "elapsed_seconds": 0.527098,
+      "pools": 7349,
+      "status": "EXHAUSTED",
+      "unions": 15382
+    },
+    "177": {
+      "degree4_unions": 3864,
+      "elapsed_seconds": 0.217563,
+      "pools": 3864,
+      "status": "EXHAUSTED",
+      "unions": 6041
+    },
+    "178": {
+      "degree4_unions": 7713,
+      "elapsed_seconds": 0.505022,
+      "pools": 7713,
+      "status": "EXHAUSTED",
+      "unions": 13297
+    },
+    "179": {
+      "degree4_unions": 5393,
+      "elapsed_seconds": 0.386253,
+      "pools": 5393,
+      "status": "EXHAUSTED",
+      "unions": 10002
+    },
+    "18": {
+      "degree4_unions": 11424,
+      "elapsed_seconds": 0.616172,
+      "pools": 11424,
+      "status": "EXHAUSTED",
+      "unions": 16285
+    },
+    "180": {
+      "degree4_unions": 5181,
+      "elapsed_seconds": 0.464441,
+      "pools": 5181,
+      "status": "EXHAUSTED",
+      "unions": 9684
+    },
+    "181": {
+      "degree4_unions": 8705,
+      "elapsed_seconds": 0.660136,
+      "pools": 8705,
+      "status": "EXHAUSTED",
+      "unions": 17330
+    },
+    "182": {
+      "degree4_unions": 6537,
+      "elapsed_seconds": 0.357586,
+      "pools": 6537,
+      "status": "EXHAUSTED",
+      "unions": 8993
+    },
+    "183": {
+      "degree4_unions": 8225,
+      "elapsed_seconds": 0.711947,
+      "pools": 8225,
+      "status": "EXHAUSTED",
+      "unions": 17108
+    },
+    "184": {
+      "degree4_unions": 2894,
+      "elapsed_seconds": 0.185576,
+      "pools": 2894,
+      "status": "EXHAUSTED",
+      "unions": 4123
+    },
+    "185": {
+      "degree4_unions": 16864,
+      "elapsed_seconds": 1.298871,
+      "pools": 16864,
+      "status": "EXHAUSTED",
+      "unions": 33502
+    },
+    "186": {
+      "degree4_unions": 7887,
+      "elapsed_seconds": 0.497793,
+      "pools": 7887,
+      "status": "EXHAUSTED",
+      "unions": 13554
+    },
+    "187": {
+      "degree4_unions": 5021,
+      "elapsed_seconds": 0.400247,
+      "pools": 5021,
+      "status": "EXHAUSTED",
+      "unions": 12053
+    },
+    "188": {
+      "degree4_unions": 3544,
+      "elapsed_seconds": 0.280061,
+      "pools": 3544,
+      "status": "EXHAUSTED",
+      "unions": 6910
+    },
+    "189": {
+      "degree4_unions": 9471,
+      "elapsed_seconds": 0.997995,
+      "pools": 9471,
+      "status": "EXHAUSTED",
+      "unions": 26660
+    },
+    "19": {
+      "degree4_unions": 56894,
+      "elapsed_seconds": 5.005947,
+      "pools": 56894,
+      "status": "TIMEOUT",
+      "unions": 134507
+    },
+    "190": {
+      "degree4_unions": 9773,
+      "elapsed_seconds": 0.660397,
+      "pools": 9773,
+      "status": "EXHAUSTED",
+      "unions": 18742
+    },
+    "191": {
+      "degree4_unions": 3371,
+      "elapsed_seconds": 0.252304,
+      "pools": 3371,
+      "status": "EXHAUSTED",
+      "unions": 5916
+    },
+    "192": {
+      "degree4_unions": 3119,
+      "elapsed_seconds": 0.299041,
+      "pools": 3119,
+      "status": "EXHAUSTED",
+      "unions": 7697
+    },
+    "193": {
+      "degree4_unions": 4755,
+      "elapsed_seconds": 0.450716,
+      "pools": 4755,
+      "status": "EXHAUSTED",
+      "unions": 9639
+    },
+    "194": {
+      "degree4_unions": 11396,
+      "elapsed_seconds": 1.151013,
+      "pools": 11396,
+      "status": "EXHAUSTED",
+      "unions": 30370
+    },
+    "195": {
+      "degree4_unions": 10961,
+      "elapsed_seconds": 1.038349,
+      "pools": 10961,
+      "status": "EXHAUSTED",
+      "unions": 27291
+    },
+    "196": {
+      "degree4_unions": 5514,
+      "elapsed_seconds": 0.443871,
+      "pools": 5514,
+      "status": "EXHAUSTED",
+      "unions": 11189
+    },
+    "197": {
+      "degree4_unions": 2900,
+      "elapsed_seconds": 0.194883,
+      "pools": 2900,
+      "status": "EXHAUSTED",
+      "unions": 4807
+    },
+    "198": {
+      "degree4_unions": 3190,
+      "elapsed_seconds": 0.166882,
+      "pools": 3190,
+      "status": "EXHAUSTED",
+      "unions": 4154
+    },
+    "199": {
+      "degree4_unions": 1205,
+      "elapsed_seconds": 0.056494,
+      "pools": 1205,
+      "status": "EXHAUSTED",
+      "unions": 1205
+    },
+    "2": {
+      "degree4_unions": 22062,
+      "elapsed_seconds": 1.211864,
+      "pools": 22062,
+      "status": "EXHAUSTED",
+      "unions": 34471
+    },
+    "20": {
+      "degree4_unions": 19496,
+      "elapsed_seconds": 1.465261,
+      "pools": 19496,
+      "status": "EXHAUSTED",
+      "unions": 40116
+    },
+    "200": {
+      "degree4_unions": 5885,
+      "elapsed_seconds": 0.473981,
+      "pools": 5885,
+      "status": "EXHAUSTED",
+      "unions": 11396
+    },
+    "201": {
+      "degree4_unions": 2197,
+      "elapsed_seconds": 0.133926,
+      "pools": 2197,
+      "status": "EXHAUSTED",
+      "unions": 2607
+    },
+    "202": {
+      "degree4_unions": 3173,
+      "elapsed_seconds": 0.203869,
+      "pools": 3173,
+      "status": "EXHAUSTED",
+      "unions": 4840
+    },
+    "203": {
+      "degree4_unions": 1729,
+      "elapsed_seconds": 0.101316,
+      "pools": 1729,
+      "status": "EXHAUSTED",
+      "unions": 2541
+    },
+    "204": {
+      "degree4_unions": 2592,
+      "elapsed_seconds": 0.167812,
+      "pools": 2592,
+      "status": "EXHAUSTED",
+      "unions": 4711
+    },
+    "205": {
+      "degree4_unions": 4647,
+      "elapsed_seconds": 0.272172,
+      "pools": 4647,
+      "status": "EXHAUSTED",
+      "unions": 6848
+    },
+    "206": {
+      "degree4_unions": 941,
+      "elapsed_seconds": 0.041503,
+      "pools": 941,
+      "status": "EXHAUSTED",
+      "unions": 941
+    },
+    "207": {
+      "degree4_unions": 2610,
+      "elapsed_seconds": 0.220915,
+      "pools": 2610,
+      "status": "EXHAUSTED",
+      "unions": 6300
+    },
+    "208": {
+      "degree4_unions": 1413,
+      "elapsed_seconds": 0.102833,
+      "pools": 1413,
+      "status": "EXHAUSTED",
+      "unions": 3085
+    },
+    "209": {
+      "degree4_unions": 6115,
+      "elapsed_seconds": 0.447432,
+      "pools": 6115,
+      "status": "EXHAUSTED",
+      "unions": 12298
+    },
+    "21": {
+      "degree4_unions": 17076,
+      "elapsed_seconds": 1.086101,
+      "pools": 17076,
+      "status": "EXHAUSTED",
+      "unions": 29367
+    },
+    "210": {
+      "degree4_unions": 6802,
+      "elapsed_seconds": 0.753612,
+      "pools": 6802,
+      "status": "EXHAUSTED",
+      "unions": 19879
+    },
+    "211": {
+      "degree4_unions": 2608,
+      "elapsed_seconds": 0.221452,
+      "pools": 2608,
+      "status": "EXHAUSTED",
+      "unions": 6121
+    },
+    "212": {
+      "degree4_unions": 15407,
+      "elapsed_seconds": 1.463782,
+      "pools": 15407,
+      "status": "EXHAUSTED",
+      "unions": 38280
+    },
+    "213": {
+      "degree4_unions": 3414,
+      "elapsed_seconds": 0.162851,
+      "pools": 3414,
+      "status": "EXHAUSTED",
+      "unions": 4364
+    },
+    "214": {
+      "degree4_unions": 4592,
+      "elapsed_seconds": 0.290759,
+      "pools": 4592,
+      "status": "EXHAUSTED",
+      "unions": 8408
+    },
+    "215": {
+      "degree4_unions": 3710,
+      "elapsed_seconds": 0.267193,
+      "pools": 3710,
+      "status": "EXHAUSTED",
+      "unions": 7756
+    },
+    "216": {
+      "degree4_unions": 3730,
+      "elapsed_seconds": 0.248363,
+      "pools": 3730,
+      "status": "EXHAUSTED",
+      "unions": 6538
+    },
+    "217": {
+      "degree4_unions": 9263,
+      "elapsed_seconds": 0.920993,
+      "pools": 9263,
+      "status": "EXHAUSTED",
+      "unions": 24454
+    },
+    "218": {
+      "degree4_unions": 4321,
+      "elapsed_seconds": 0.292685,
+      "pools": 4321,
+      "status": "EXHAUSTED",
+      "unions": 8218
+    },
+    "219": {
+      "degree4_unions": 6060,
+      "elapsed_seconds": 0.458407,
+      "pools": 6060,
+      "status": "EXHAUSTED",
+      "unions": 11769
+    },
+    "22": {
+      "degree4_unions": 28194,
+      "elapsed_seconds": 2.647481,
+      "pools": 28194,
+      "status": "EXHAUSTED",
+      "unions": 70232
+    },
+    "220": {
+      "degree4_unions": 4702,
+      "elapsed_seconds": 0.264336,
+      "pools": 4702,
+      "status": "EXHAUSTED",
+      "unions": 6908
+    },
+    "221": {
+      "degree4_unions": 8652,
+      "elapsed_seconds": 0.502594,
+      "pools": 8652,
+      "status": "EXHAUSTED",
+      "unions": 13293
+    },
+    "222": {
+      "degree4_unions": 6344,
+      "elapsed_seconds": 0.523323,
+      "pools": 6344,
+      "status": "EXHAUSTED",
+      "unions": 14674
+    },
+    "223": {
+      "degree4_unions": 4340,
+      "elapsed_seconds": 0.291169,
+      "pools": 4340,
+      "status": "EXHAUSTED",
+      "unions": 7018
+    },
+    "224": {
+      "degree4_unions": 5662,
+      "elapsed_seconds": 0.356827,
+      "pools": 5662,
+      "status": "EXHAUSTED",
+      "unions": 8735
+    },
+    "225": {
+      "degree4_unions": 11783,
+      "elapsed_seconds": 1.065891,
+      "pools": 11783,
+      "status": "EXHAUSTED",
+      "unions": 27222
+    },
+    "226": {
+      "degree4_unions": 4038,
+      "elapsed_seconds": 0.256664,
+      "pools": 4038,
+      "status": "EXHAUSTED",
+      "unions": 6613
+    },
+    "227": {
+      "degree4_unions": 4583,
+      "elapsed_seconds": 0.35517,
+      "pools": 4583,
+      "status": "EXHAUSTED",
+      "unions": 9827
+    },
+    "228": {
+      "degree4_unions": 5087,
+      "elapsed_seconds": 0.551644,
+      "pools": 5087,
+      "status": "EXHAUSTED",
+      "unions": 15261
+    },
+    "229": {
+      "degree4_unions": 2732,
+      "elapsed_seconds": 0.204872,
+      "pools": 2732,
+      "status": "EXHAUSTED",
+      "unions": 4789
+    },
+    "23": {
+      "degree4_unions": 28219,
+      "elapsed_seconds": 1.825861,
+      "pools": 28219,
+      "status": "EXHAUSTED",
+      "unions": 51795
+    },
+    "230": {
+      "degree4_unions": 3026,
+      "elapsed_seconds": 0.23045,
+      "pools": 3026,
+      "status": "EXHAUSTED",
+      "unions": 5680
+    },
+    "231": {
+      "degree4_unions": 6902,
+      "elapsed_seconds": 0.631715,
+      "pools": 6902,
+      "status": "EXHAUSTED",
+      "unions": 16845
+    },
+    "232": {
+      "degree4_unions": 4840,
+      "elapsed_seconds": 0.457566,
+      "pools": 4840,
+      "status": "EXHAUSTED",
+      "unions": 11297
+    },
+    "233": {
+      "degree4_unions": 6192,
+      "elapsed_seconds": 0.623413,
+      "pools": 6192,
+      "status": "EXHAUSTED",
+      "unions": 15609
+    },
+    "234": {
+      "degree4_unions": 2948,
+      "elapsed_seconds": 0.31859,
+      "pools": 2948,
+      "status": "EXHAUSTED",
+      "unions": 8902
+    },
+    "235": {
+      "degree4_unions": 7158,
+      "elapsed_seconds": 0.606825,
+      "pools": 7158,
+      "status": "EXHAUSTED",
+      "unions": 14745
+    },
+    "236": {
+      "degree4_unions": 10552,
+      "elapsed_seconds": 1.215878,
+      "pools": 10552,
+      "status": "EXHAUSTED",
+      "unions": 25921
+    },
+    "237": {
+      "degree4_unions": 6631,
+      "elapsed_seconds": 0.816655,
+      "pools": 6631,
+      "status": "EXHAUSTED",
+      "unions": 15907
+    },
+    "238": {
+      "degree4_unions": 2944,
+      "elapsed_seconds": 0.269844,
+      "pools": 2944,
+      "status": "EXHAUSTED",
+      "unions": 5284
+    },
+    "239": {
+      "degree4_unions": 6627,
+      "elapsed_seconds": 0.57142,
+      "pools": 6627,
+      "status": "EXHAUSTED",
+      "unions": 14433
+    },
+    "24": {
+      "degree4_unions": 30707,
+      "elapsed_seconds": 2.149358,
+      "pools": 30707,
+      "status": "EXHAUSTED",
+      "unions": 57759
+    },
+    "240": {
+      "degree4_unions": 3515,
+      "elapsed_seconds": 0.493015,
+      "pools": 3515,
+      "status": "EXHAUSTED",
+      "unions": 13609
+    },
+    "241": {
+      "degree4_unions": 3618,
+      "elapsed_seconds": 0.313785,
+      "pools": 3618,
+      "status": "EXHAUSTED",
+      "unions": 8095
+    },
+    "242": {
+      "degree4_unions": 1839,
+      "elapsed_seconds": 0.13719,
+      "pools": 1839,
+      "status": "EXHAUSTED",
+      "unions": 3256
+    },
+    "243": {
+      "degree4_unions": 5571,
+      "elapsed_seconds": 0.501398,
+      "pools": 5571,
+      "status": "EXHAUSTED",
+      "unions": 10468
+    },
+    "244": {
+      "degree4_unions": 8953,
+      "elapsed_seconds": 0.822689,
+      "pools": 8953,
+      "status": "EXHAUSTED",
+      "unions": 20285
+    },
+    "245": {
+      "degree4_unions": 2038,
+      "elapsed_seconds": 0.150932,
+      "pools": 2038,
+      "status": "EXHAUSTED",
+      "unions": 4070
+    },
+    "246": {
+      "degree4_unions": 3631,
+      "elapsed_seconds": 0.325643,
+      "pools": 3631,
+      "status": "EXHAUSTED",
+      "unions": 7105
+    },
+    "247": {
+      "degree4_unions": 5266,
+      "elapsed_seconds": 0.445998,
+      "pools": 5266,
+      "status": "EXHAUSTED",
+      "unions": 9489
+    },
+    "248": {
+      "degree4_unions": 6368,
+      "elapsed_seconds": 0.668282,
+      "pools": 6368,
+      "status": "EXHAUSTED",
+      "unions": 17708
+    },
+    "249": {
+      "degree4_unions": 4671,
+      "elapsed_seconds": 0.50431,
+      "pools": 4671,
+      "status": "EXHAUSTED",
+      "unions": 12586
+    },
+    "25": {
+      "degree4_unions": 32166,
+      "elapsed_seconds": 3.130883,
+      "pools": 32166,
+      "status": "EXHAUSTED",
+      "unions": 92092
+    },
+    "250": {
+      "degree4_unions": 3090,
+      "elapsed_seconds": 0.312159,
+      "pools": 3090,
+      "status": "EXHAUSTED",
+      "unions": 8017
+    },
+    "251": {
+      "degree4_unions": 3391,
+      "elapsed_seconds": 0.244882,
+      "pools": 3391,
+      "status": "EXHAUSTED",
+      "unions": 5186
+    },
+    "252": {
+      "degree4_unions": 5928,
+      "elapsed_seconds": 0.413112,
+      "pools": 5928,
+      "status": "EXHAUSTED",
+      "unions": 9789
+    },
+    "253": {
+      "degree4_unions": 4518,
+      "elapsed_seconds": 0.379392,
+      "pools": 4518,
+      "status": "EXHAUSTED",
+      "unions": 9517
+    },
+    "254": {
+      "degree4_unions": 1159,
+      "elapsed_seconds": 0.079166,
+      "pools": 1159,
+      "status": "EXHAUSTED",
+      "unions": 1895
+    },
+    "255": {
+      "degree4_unions": 1395,
+      "elapsed_seconds": 0.102982,
+      "pools": 1395,
+      "status": "EXHAUSTED",
+      "unions": 2406
+    },
+    "256": {
+      "degree4_unions": 1719,
+      "elapsed_seconds": 0.217074,
+      "pools": 1719,
+      "status": "EXHAUSTED",
+      "unions": 6352
+    },
+    "257": {
+      "degree4_unions": 2856,
+      "elapsed_seconds": 0.212516,
+      "pools": 2856,
+      "status": "EXHAUSTED",
+      "unions": 5222
+    },
+    "258": {
+      "degree4_unions": 2234,
+      "elapsed_seconds": 0.206749,
+      "pools": 2234,
+      "status": "EXHAUSTED",
+      "unions": 5363
+    },
+    "259": {
+      "degree4_unions": 2150,
+      "elapsed_seconds": 0.203344,
+      "pools": 2150,
+      "status": "EXHAUSTED",
+      "unions": 4662
+    },
+    "26": {
+      "degree4_unions": 36636,
+      "elapsed_seconds": 2.820326,
+      "pools": 36636,
+      "status": "EXHAUSTED",
+      "unions": 70778
+    },
+    "260": {
+      "degree4_unions": 1982,
+      "elapsed_seconds": 0.153404,
+      "pools": 1982,
+      "status": "EXHAUSTED",
+      "unions": 3565
+    },
+    "261": {
+      "degree4_unions": 1412,
+      "elapsed_seconds": 0.101004,
+      "pools": 1412,
+      "status": "EXHAUSTED",
+      "unions": 2023
+    },
+    "262": {
+      "degree4_unions": 3094,
+      "elapsed_seconds": 0.208845,
+      "pools": 3094,
+      "status": "EXHAUSTED",
+      "unions": 4784
+    },
+    "263": {
+      "degree4_unions": 1901,
+      "elapsed_seconds": 0.112716,
+      "pools": 1901,
+      "status": "EXHAUSTED",
+      "unions": 2664
+    },
+    "264": {
+      "degree4_unions": 1480,
+      "elapsed_seconds": 0.148517,
+      "pools": 1480,
+      "status": "EXHAUSTED",
+      "unions": 3538
+    },
+    "265": {
+      "degree4_unions": 1349,
+      "elapsed_seconds": 0.161227,
+      "pools": 1349,
+      "status": "EXHAUSTED",
+      "unions": 3907
+    },
+    "266": {
+      "degree4_unions": 1314,
+      "elapsed_seconds": 0.168897,
+      "pools": 1314,
+      "status": "EXHAUSTED",
+      "unions": 4008
+    },
+    "267": {
+      "degree4_unions": 3634,
+      "elapsed_seconds": 0.323752,
+      "pools": 3634,
+      "status": "EXHAUSTED",
+      "unions": 7613
+    },
+    "268": {
+      "degree4_unions": 1919,
+      "elapsed_seconds": 0.153563,
+      "pools": 1919,
+      "status": "EXHAUSTED",
+      "unions": 3644
+    },
+    "269": {
+      "degree4_unions": 1615,
+      "elapsed_seconds": 0.152801,
+      "pools": 1615,
+      "status": "EXHAUSTED",
+      "unions": 3779
+    },
+    "27": {
+      "degree4_unions": 27971,
+      "elapsed_seconds": 2.043246,
+      "pools": 27971,
+      "status": "EXHAUSTED",
+      "unions": 49149
+    },
+    "270": {
+      "degree4_unions": 344,
+      "elapsed_seconds": 0.025734,
+      "pools": 344,
+      "status": "EXHAUSTED",
+      "unions": 511
+    },
+    "271": {
+      "degree4_unions": 741,
+      "elapsed_seconds": 0.106157,
+      "pools": 741,
+      "status": "EXHAUSTED",
+      "unions": 1751
+    },
+    "272": {
+      "degree4_unions": 794,
+      "elapsed_seconds": 0.071563,
+      "pools": 794,
+      "status": "EXHAUSTED",
+      "unions": 1837
+    },
+    "273": {
+      "degree4_unions": 4159,
+      "elapsed_seconds": 0.504652,
+      "pools": 4159,
+      "status": "EXHAUSTED",
+      "unions": 12307
+    },
+    "274": {
+      "degree4_unions": 912,
+      "elapsed_seconds": 0.129824,
+      "pools": 912,
+      "status": "EXHAUSTED",
+      "unions": 3104
+    },
+    "275": {
+      "degree4_unions": 827,
+      "elapsed_seconds": 0.13601,
+      "pools": 827,
+      "status": "EXHAUSTED",
+      "unions": 2460
+    },
+    "276": {
+      "degree4_unions": 487,
+      "elapsed_seconds": 0.060907,
+      "pools": 487,
+      "status": "EXHAUSTED",
+      "unions": 1176
+    },
+    "277": {
+      "degree4_unions": 465,
+      "elapsed_seconds": 0.062535,
+      "pools": 465,
+      "status": "EXHAUSTED",
+      "unions": 1233
+    },
+    "278": {
+      "degree4_unions": 1080,
+      "elapsed_seconds": 0.151267,
+      "pools": 1080,
+      "status": "EXHAUSTED",
+      "unions": 3482
+    },
+    "279": {
+      "degree4_unions": 1419,
+      "elapsed_seconds": 0.213399,
+      "pools": 1419,
+      "status": "EXHAUSTED",
+      "unions": 5009
+    },
+    "28": {
+      "degree4_unions": 34986,
+      "elapsed_seconds": 2.961273,
+      "pools": 34986,
+      "status": "EXHAUSTED",
+      "unions": 79728
+    },
+    "280": {
+      "degree4_unions": 582,
+      "elapsed_seconds": 0.065491,
+      "pools": 582,
+      "status": "EXHAUSTED",
+      "unions": 1441
+    },
+    "281": {
+      "degree4_unions": 1006,
+      "elapsed_seconds": 0.142175,
+      "pools": 1006,
+      "status": "EXHAUSTED",
+      "unions": 3248
+    },
+    "282": {
+      "degree4_unions": 738,
+      "elapsed_seconds": 0.105274,
+      "pools": 738,
+      "status": "EXHAUSTED",
+      "unions": 2238
+    },
+    "283": {
+      "degree4_unions": 500,
+      "elapsed_seconds": 0.040569,
+      "pools": 500,
+      "status": "EXHAUSTED",
+      "unions": 865
+    },
+    "284": {
+      "degree4_unions": 71,
+      "elapsed_seconds": 0.034344,
+      "pools": 71,
+      "status": "EXHAUSTED",
+      "unions": 775
+    },
+    "285": {
+      "degree4_unions": 230,
+      "elapsed_seconds": 0.039106,
+      "pools": 230,
+      "status": "EXHAUSTED",
+      "unions": 825
+    },
+    "286": {
+      "degree4_unions": 363,
+      "elapsed_seconds": 0.029233,
+      "pools": 363,
+      "status": "EXHAUSTED",
+      "unions": 597
+    },
+    "287": {
+      "degree4_unions": 874,
+      "elapsed_seconds": 0.102373,
+      "pools": 874,
+      "status": "EXHAUSTED",
+      "unions": 2217
+    },
+    "288": {
+      "degree4_unions": 732,
+      "elapsed_seconds": 0.143066,
+      "pools": 732,
+      "status": "EXHAUSTED",
+      "unions": 3567
+    },
+    "289": {
+      "degree4_unions": 411,
+      "elapsed_seconds": 0.08721,
+      "pools": 411,
+      "status": "EXHAUSTED",
+      "unions": 2073
+    },
+    "29": {
+      "degree4_unions": 40475,
+      "elapsed_seconds": 3.316188,
+      "pools": 40475,
+      "status": "EXHAUSTED",
+      "unions": 79271
+    },
+    "290": {
+      "degree4_unions": 706,
+      "elapsed_seconds": 0.112285,
+      "pools": 706,
+      "status": "EXHAUSTED",
+      "unions": 2444
+    },
+    "291": {
+      "degree4_unions": 225,
+      "elapsed_seconds": 0.029301,
+      "pools": 225,
+      "status": "EXHAUSTED",
+      "unions": 609
+    },
+    "292": {
+      "degree4_unions": 362,
+      "elapsed_seconds": 0.108889,
+      "pools": 362,
+      "status": "EXHAUSTED",
+      "unions": 2050
+    },
+    "293": {
+      "degree4_unions": 215,
+      "elapsed_seconds": 0.043281,
+      "pools": 215,
+      "status": "EXHAUSTED",
+      "unions": 818
+    },
+    "294": {
+      "degree4_unions": 603,
+      "elapsed_seconds": 0.141262,
+      "pools": 603,
+      "status": "EXHAUSTED",
+      "unions": 2747
+    },
+    "295": {
+      "degree4_unions": 908,
+      "elapsed_seconds": 0.146916,
+      "pools": 908,
+      "status": "EXHAUSTED",
+      "unions": 2697
+    },
+    "296": {
+      "degree4_unions": 604,
+      "elapsed_seconds": 0.049043,
+      "pools": 604,
+      "status": "EXHAUSTED",
+      "unions": 976
+    },
+    "297": {
+      "degree4_unions": 125,
+      "elapsed_seconds": 0.013033,
+      "pools": 125,
+      "status": "EXHAUSTED",
+      "unions": 150
+    },
+    "298": {
+      "degree4_unions": 287,
+      "elapsed_seconds": 0.026785,
+      "pools": 287,
+      "status": "EXHAUSTED",
+      "unions": 476
+    },
+    "299": {
+      "degree4_unions": 399,
+      "elapsed_seconds": 0.056604,
+      "pools": 399,
+      "status": "EXHAUSTED",
+      "unions": 884
+    },
+    "3": {
+      "degree4_unions": 9804,
+      "elapsed_seconds": 0.424884,
+      "pools": 9804,
+      "status": "EXHAUSTED",
+      "unions": 10753
+    },
+    "30": {
+      "degree4_unions": 38514,
+      "elapsed_seconds": 3.129078,
+      "pools": 38514,
+      "status": "EXHAUSTED",
+      "unions": 87798
+    },
+    "300": {
+      "degree4_unions": 506,
+      "elapsed_seconds": 0.071197,
+      "pools": 506,
+      "status": "EXHAUSTED",
+      "unions": 1400
+    },
+    "301": {
+      "degree4_unions": 1291,
+      "elapsed_seconds": 0.178388,
+      "pools": 1291,
+      "status": "EXHAUSTED",
+      "unions": 3125
+    },
+    "302": {
+      "degree4_unions": 119,
+      "elapsed_seconds": 0.035787,
+      "pools": 119,
+      "status": "EXHAUSTED",
+      "unions": 567
+    },
+    "303": {
+      "degree4_unions": 131,
+      "elapsed_seconds": 0.022763,
+      "pools": 131,
+      "status": "EXHAUSTED",
+      "unions": 416
+    },
+    "304": {
+      "degree4_unions": 37,
+      "elapsed_seconds": 0.010416,
+      "pools": 37,
+      "status": "EXHAUSTED",
+      "unions": 89
+    },
+    "305": {
+      "degree4_unions": 78,
+      "elapsed_seconds": 0.012443,
+      "pools": 78,
+      "status": "EXHAUSTED",
+      "unions": 129
+    },
+    "306": {
+      "degree4_unions": 40,
+      "elapsed_seconds": 0.008026,
+      "pools": 40,
+      "status": "EXHAUSTED",
+      "unions": 40
+    },
+    "307": {
+      "degree4_unions": 1,
+      "elapsed_seconds": 0.007799,
+      "pools": 1,
+      "status": "EXHAUSTED",
+      "unions": 42
+    },
+    "308": {
+      "degree4_unions": 54,
+      "elapsed_seconds": 0.01528,
+      "pools": 54,
+      "status": "EXHAUSTED",
+      "unions": 144
+    },
+    "309": {
+      "degree4_unions": 10,
+      "elapsed_seconds": 0.010289,
+      "pools": 10,
+      "status": "EXHAUSTED",
+      "unions": 112
+    },
+    "31": {
+      "degree4_unions": 32905,
+      "elapsed_seconds": 2.779799,
+      "pools": 32905,
+      "status": "EXHAUSTED",
+      "unions": 77135
+    },
+    "310": {
+      "degree4_unions": 100,
+      "elapsed_seconds": 0.015848,
+      "pools": 100,
+      "status": "EXHAUSTED",
+      "unions": 207
+    },
+    "311": {
+      "degree4_unions": 16,
+      "elapsed_seconds": 0.010246,
+      "pools": 16,
+      "status": "EXHAUSTED",
+      "unions": 125
+    },
+    "312": {
+      "degree4_unions": 19,
+      "elapsed_seconds": 0.006662,
+      "pools": 19,
+      "status": "EXHAUSTED",
+      "unions": 19
+    },
+    "313": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006732,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 21
+    },
+    "314": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006161,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 8
+    },
+    "315": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.007114,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 38
+    },
+    "316": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005399,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "317": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.011507,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 139
+    },
+    "318": {
+      "degree4_unions": 9,
+      "elapsed_seconds": 0.012519,
+      "pools": 9,
+      "status": "EXHAUSTED",
+      "unions": 151
+    },
+    "319": {
+      "degree4_unions": 11,
+      "elapsed_seconds": 0.009571,
+      "pools": 11,
+      "status": "EXHAUSTED",
+      "unions": 106
+    },
+    "32": {
+      "degree4_unions": 32978,
+      "elapsed_seconds": 2.759709,
+      "pools": 32978,
+      "status": "EXHAUSTED",
+      "unions": 77201
+    },
+    "320": {
+      "degree4_unions": 1,
+      "elapsed_seconds": 0.009562,
+      "pools": 1,
+      "status": "EXHAUSTED",
+      "unions": 78
+    },
+    "321": {
+      "degree4_unions": 184,
+      "elapsed_seconds": 0.031751,
+      "pools": 184,
+      "status": "EXHAUSTED",
+      "unions": 554
+    },
+    "322": {
+      "degree4_unions": 1,
+      "elapsed_seconds": 0.008403,
+      "pools": 1,
+      "status": "EXHAUSTED",
+      "unions": 37
+    },
+    "323": {
+      "degree4_unions": 149,
+      "elapsed_seconds": 0.040109,
+      "pools": 149,
+      "status": "EXHAUSTED",
+      "unions": 654
+    },
+    "324": {
+      "degree4_unions": 12,
+      "elapsed_seconds": 0.01386,
+      "pools": 12,
+      "status": "EXHAUSTED",
+      "unions": 146
+    },
+    "325": {
+      "degree4_unions": 26,
+      "elapsed_seconds": 0.013026,
+      "pools": 26,
+      "status": "EXHAUSTED",
+      "unions": 124
+    },
+    "326": {
+      "degree4_unions": 2,
+      "elapsed_seconds": 0.007186,
+      "pools": 2,
+      "status": "EXHAUSTED",
+      "unions": 30
+    },
+    "327": {
+      "degree4_unions": 28,
+      "elapsed_seconds": 0.009442,
+      "pools": 28,
+      "status": "EXHAUSTED",
+      "unions": 49
+    },
+    "328": {
+      "degree4_unions": 30,
+      "elapsed_seconds": 0.009733,
+      "pools": 30,
+      "status": "EXHAUSTED",
+      "unions": 67
+    },
+    "329": {
+      "degree4_unions": 34,
+      "elapsed_seconds": 0.01348,
+      "pools": 34,
+      "status": "EXHAUSTED",
+      "unions": 125
+    },
+    "33": {
+      "degree4_unions": 38963,
+      "elapsed_seconds": 3.953929,
+      "pools": 38963,
+      "status": "EXHAUSTED",
+      "unions": 106902
+    },
+    "330": {
+      "degree4_unions": 47,
+      "elapsed_seconds": 0.014252,
+      "pools": 47,
+      "status": "EXHAUSTED",
+      "unions": 99
+    },
+    "331": {
+      "degree4_unions": 11,
+      "elapsed_seconds": 0.008691,
+      "pools": 11,
+      "status": "EXHAUSTED",
+      "unions": 21
+    },
+    "332": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.007459,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 15
+    },
+    "333": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005986,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "334": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.009684,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "335": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006455,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 9
+    },
+    "336": {
+      "degree4_unions": 7,
+      "elapsed_seconds": 0.011352,
+      "pools": 7,
+      "status": "EXHAUSTED",
+      "unions": 9
+    },
+    "337": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.010613,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "338": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006334,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "339": {
+      "degree4_unions": 2,
+      "elapsed_seconds": 0.007776,
+      "pools": 2,
+      "status": "EXHAUSTED",
+      "unions": 3
+    },
+    "34": {
+      "degree4_unions": 14762,
+      "elapsed_seconds": 0.95134,
+      "pools": 14762,
+      "status": "EXHAUSTED",
+      "unions": 24698
+    },
+    "340": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005795,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "341": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005928,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "342": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005801,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "343": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005528,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "344": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.010433,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 2
+    },
+    "345": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006841,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "346": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005818,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "347": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005958,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 2
+    },
+    "348": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006522,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "349": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.00576,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "35": {
+      "degree4_unions": 46929,
+      "elapsed_seconds": 5.005633,
+      "pools": 46929,
+      "status": "TIMEOUT",
+      "unions": 133974
+    },
+    "350": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006606,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "351": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005693,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "352": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005672,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "353": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005692,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "354": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.00542,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "355": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006161,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "356": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005583,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "357": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.010219,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "358": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006165,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "359": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006223,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "36": {
+      "degree4_unions": 41283,
+      "elapsed_seconds": 4.125633,
+      "pools": 41283,
+      "status": "EXHAUSTED",
+      "unions": 109140
+    },
+    "360": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005476,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "361": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006011,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "362": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006079,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "363": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.005809,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "364": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006126,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "365": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.00631,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "366": {
+      "degree4_unions": 0,
+      "elapsed_seconds": 0.006622,
+      "pools": 0,
+      "status": "EXHAUSTED",
+      "unions": 0
+    },
+    "37": {
+      "degree4_unions": 19393,
+      "elapsed_seconds": 1.285458,
+      "pools": 19393,
+      "status": "EXHAUSTED",
+      "unions": 36353
+    },
+    "38": {
+      "degree4_unions": 33880,
+      "elapsed_seconds": 3.165893,
+      "pools": 33880,
+      "status": "EXHAUSTED",
+      "unions": 90762
+    },
+    "39": {
+      "degree4_unions": 18464,
+      "elapsed_seconds": 1.693408,
+      "pools": 18464,
+      "status": "EXHAUSTED",
+      "unions": 46455
+    },
+    "4": {
+      "degree4_unions": 59731,
+      "elapsed_seconds": 5.009246,
+      "pools": 59731,
+      "status": "TIMEOUT",
+      "unions": 142466
+    },
+    "40": {
+      "degree4_unions": 43283,
+      "elapsed_seconds": 3.476502,
+      "pools": 43283,
+      "status": "EXHAUSTED",
+      "unions": 102937
+    },
+    "41": {
+      "degree4_unions": 16695,
+      "elapsed_seconds": 1.094769,
+      "pools": 16695,
+      "status": "EXHAUSTED",
+      "unions": 28849
+    },
+    "42": {
+      "degree4_unions": 5911,
+      "elapsed_seconds": 0.370763,
+      "pools": 5911,
+      "status": "EXHAUSTED",
+      "unions": 9407
+    },
+    "43": {
+      "degree4_unions": 11172,
+      "elapsed_seconds": 0.873539,
+      "pools": 11172,
+      "status": "EXHAUSTED",
+      "unions": 23471
+    },
+    "44": {
+      "degree4_unions": 11477,
+      "elapsed_seconds": 0.691332,
+      "pools": 11477,
+      "status": "EXHAUSTED",
+      "unions": 19169
+    },
+    "45": {
+      "degree4_unions": 15642,
+      "elapsed_seconds": 1.414427,
+      "pools": 15642,
+      "status": "EXHAUSTED",
+      "unions": 40456
+    },
+    "46": {
+      "degree4_unions": 15542,
+      "elapsed_seconds": 1.056746,
+      "pools": 15542,
+      "status": "EXHAUSTED",
+      "unions": 29052
+    },
+    "47": {
+      "degree4_unions": 6597,
+      "elapsed_seconds": 0.467309,
+      "pools": 6597,
+      "status": "EXHAUSTED",
+      "unions": 12096
+    },
+    "48": {
+      "degree4_unions": 16240,
+      "elapsed_seconds": 1.066871,
+      "pools": 16240,
+      "status": "EXHAUSTED",
+      "unions": 25372
+    },
+    "49": {
+      "degree4_unions": 7787,
+      "elapsed_seconds": 0.365359,
+      "pools": 7787,
+      "status": "EXHAUSTED",
+      "unions": 9995
+    },
+    "5": {
+      "degree4_unions": 44399,
+      "elapsed_seconds": 5.0046,
+      "pools": 44399,
+      "status": "TIMEOUT",
+      "unions": 114140
+    },
+    "50": {
+      "degree4_unions": 11068,
+      "elapsed_seconds": 0.797463,
+      "pools": 11068,
+      "status": "EXHAUSTED",
+      "unions": 24186
+    },
+    "51": {
+      "degree4_unions": 6040,
+      "elapsed_seconds": 0.412317,
+      "pools": 6040,
+      "status": "EXHAUSTED",
+      "unions": 10844
+    },
+    "52": {
+      "degree4_unions": 10710,
+      "elapsed_seconds": 0.898924,
+      "pools": 10710,
+      "status": "EXHAUSTED",
+      "unions": 26921
+    },
+    "53": {
+      "degree4_unions": 8214,
+      "elapsed_seconds": 0.543289,
+      "pools": 8214,
+      "status": "EXHAUSTED",
+      "unions": 15763
+    },
+    "54": {
+      "degree4_unions": 26828,
+      "elapsed_seconds": 2.280425,
+      "pools": 26828,
+      "status": "EXHAUSTED",
+      "unions": 65995
+    },
+    "55": {
+      "degree4_unions": 16377,
+      "elapsed_seconds": 1.112246,
+      "pools": 16377,
+      "status": "EXHAUSTED",
+      "unions": 31338
+    },
+    "56": {
+      "degree4_unions": 3161,
+      "elapsed_seconds": 0.140305,
+      "pools": 3161,
+      "status": "EXHAUSTED",
+      "unions": 3161
+    },
+    "57": {
+      "degree4_unions": 8725,
+      "elapsed_seconds": 0.588719,
+      "pools": 8725,
+      "status": "EXHAUSTED",
+      "unions": 14196
+    },
+    "58": {
+      "degree4_unions": 2727,
+      "elapsed_seconds": 0.141071,
+      "pools": 2727,
+      "status": "EXHAUSTED",
+      "unions": 3050
+    },
+    "59": {
+      "degree4_unions": 12199,
+      "elapsed_seconds": 0.868506,
+      "pools": 12199,
+      "status": "EXHAUSTED",
+      "unions": 18814
+    },
+    "6": {
+      "degree4_unions": 14726,
+      "elapsed_seconds": 1.451735,
+      "pools": 14726,
+      "status": "EXHAUSTED",
+      "unions": 22151
+    },
+    "60": {
+      "degree4_unions": 9747,
+      "elapsed_seconds": 0.48504,
+      "pools": 9747,
+      "status": "EXHAUSTED",
+      "unions": 13162
+    },
+    "61": {
+      "degree4_unions": 5265,
+      "elapsed_seconds": 0.321404,
+      "pools": 5265,
+      "status": "EXHAUSTED",
+      "unions": 8567
+    },
+    "62": {
+      "degree4_unions": 6267,
+      "elapsed_seconds": 0.269817,
+      "pools": 6267,
+      "status": "EXHAUSTED",
+      "unions": 7193
+    },
+    "63": {
+      "degree4_unions": 11123,
+      "elapsed_seconds": 0.591336,
+      "pools": 11123,
+      "status": "EXHAUSTED",
+      "unions": 14395
+    },
+    "64": {
+      "degree4_unions": 2041,
+      "elapsed_seconds": 0.076868,
+      "pools": 2041,
+      "status": "EXHAUSTED",
+      "unions": 2041
+    },
+    "65": {
+      "degree4_unions": 4458,
+      "elapsed_seconds": 0.230534,
+      "pools": 4458,
+      "status": "EXHAUSTED",
+      "unions": 6569
+    },
+    "66": {
+      "degree4_unions": 4500,
+      "elapsed_seconds": 0.212816,
+      "pools": 4500,
+      "status": "EXHAUSTED",
+      "unions": 5470
+    },
+    "67": {
+      "degree4_unions": 6665,
+      "elapsed_seconds": 0.308491,
+      "pools": 6665,
+      "status": "EXHAUSTED",
+      "unions": 8089
+    },
+    "68": {
+      "degree4_unions": 4411,
+      "elapsed_seconds": 0.407813,
+      "pools": 4411,
+      "status": "EXHAUSTED",
+      "unions": 13163
+    },
+    "69": {
+      "degree4_unions": 19597,
+      "elapsed_seconds": 1.480974,
+      "pools": 19597,
+      "status": "EXHAUSTED",
+      "unions": 42154
+    },
+    "7": {
+      "degree4_unions": 38209,
+      "elapsed_seconds": 3.968494,
+      "pools": 38209,
+      "status": "EXHAUSTED",
+      "unions": 74562
+    },
+    "70": {
+      "degree4_unions": 3673,
+      "elapsed_seconds": 0.201999,
+      "pools": 3673,
+      "status": "EXHAUSTED",
+      "unions": 5960
+    },
+    "71": {
+      "degree4_unions": 7505,
+      "elapsed_seconds": 0.571376,
+      "pools": 7505,
+      "status": "EXHAUSTED",
+      "unions": 17286
+    },
+    "72": {
+      "degree4_unions": 2342,
+      "elapsed_seconds": 0.12835,
+      "pools": 2342,
+      "status": "EXHAUSTED",
+      "unions": 3101
+    },
+    "73": {
+      "degree4_unions": 7568,
+      "elapsed_seconds": 0.430417,
+      "pools": 7568,
+      "status": "EXHAUSTED",
+      "unions": 12111
+    },
+    "74": {
+      "degree4_unions": 6856,
+      "elapsed_seconds": 0.444867,
+      "pools": 6856,
+      "status": "EXHAUSTED",
+      "unions": 13683
+    },
+    "75": {
+      "degree4_unions": 9353,
+      "elapsed_seconds": 0.629434,
+      "pools": 9353,
+      "status": "EXHAUSTED",
+      "unions": 19209
+    },
+    "76": {
+      "degree4_unions": 12919,
+      "elapsed_seconds": 0.959001,
+      "pools": 12919,
+      "status": "EXHAUSTED",
+      "unions": 25294
+    },
+    "77": {
+      "degree4_unions": 14876,
+      "elapsed_seconds": 1.274128,
+      "pools": 14876,
+      "status": "EXHAUSTED",
+      "unions": 35860
+    },
+    "78": {
+      "degree4_unions": 7865,
+      "elapsed_seconds": 0.356621,
+      "pools": 7865,
+      "status": "EXHAUSTED",
+      "unions": 8866
+    },
+    "79": {
+      "degree4_unions": 6111,
+      "elapsed_seconds": 0.350194,
+      "pools": 6111,
+      "status": "EXHAUSTED",
+      "unions": 9817
+    },
+    "8": {
+      "degree4_unions": 24950,
+      "elapsed_seconds": 1.957302,
+      "pools": 24950,
+      "status": "EXHAUSTED",
+      "unions": 45251
+    },
+    "80": {
+      "degree4_unions": 6331,
+      "elapsed_seconds": 0.324449,
+      "pools": 6331,
+      "status": "EXHAUSTED",
+      "unions": 9052
+    },
+    "81": {
+      "degree4_unions": 14398,
+      "elapsed_seconds": 1.140677,
+      "pools": 14398,
+      "status": "EXHAUSTED",
+      "unions": 34936
+    },
+    "82": {
+      "degree4_unions": 17775,
+      "elapsed_seconds": 1.645335,
+      "pools": 17775,
+      "status": "EXHAUSTED",
+      "unions": 43994
+    },
+    "83": {
+      "degree4_unions": 8339,
+      "elapsed_seconds": 0.603316,
+      "pools": 8339,
+      "status": "EXHAUSTED",
+      "unions": 15836
+    },
+    "84": {
+      "degree4_unions": 5275,
+      "elapsed_seconds": 0.252394,
+      "pools": 5275,
+      "status": "EXHAUSTED",
+      "unions": 7176
+    },
+    "85": {
+      "degree4_unions": 10607,
+      "elapsed_seconds": 0.822831,
+      "pools": 10607,
+      "status": "EXHAUSTED",
+      "unions": 24661
+    },
+    "86": {
+      "degree4_unions": 1637,
+      "elapsed_seconds": 0.081762,
+      "pools": 1637,
+      "status": "EXHAUSTED",
+      "unions": 1972
+    },
+    "87": {
+      "degree4_unions": 8226,
+      "elapsed_seconds": 0.526246,
+      "pools": 8226,
+      "status": "EXHAUSTED",
+      "unions": 14835
+    },
+    "88": {
+      "degree4_unions": 4230,
+      "elapsed_seconds": 0.230856,
+      "pools": 4230,
+      "status": "EXHAUSTED",
+      "unions": 6694
+    },
+    "89": {
+      "degree4_unions": 4656,
+      "elapsed_seconds": 0.279485,
+      "pools": 4656,
+      "status": "EXHAUSTED",
+      "unions": 7416
+    },
+    "9": {
+      "degree4_unions": 26430,
+      "elapsed_seconds": 1.439486,
+      "pools": 26430,
+      "status": "EXHAUSTED",
+      "unions": 40300
+    },
+    "90": {
+      "degree4_unions": 17149,
+      "elapsed_seconds": 2.038064,
+      "pools": 17149,
+      "status": "EXHAUSTED",
+      "unions": 48911
+    },
+    "91": {
+      "degree4_unions": 3109,
+      "elapsed_seconds": 0.220429,
+      "pools": 3109,
+      "status": "EXHAUSTED",
+      "unions": 5805
+    },
+    "92": {
+      "degree4_unions": 4733,
+      "elapsed_seconds": 0.31326,
+      "pools": 4733,
+      "status": "EXHAUSTED",
+      "unions": 6169
+    },
+    "93": {
+      "degree4_unions": 2221,
+      "elapsed_seconds": 0.13273,
+      "pools": 2221,
+      "status": "EXHAUSTED",
+      "unions": 3352
+    },
+    "94": {
+      "degree4_unions": 2558,
+      "elapsed_seconds": 0.150353,
+      "pools": 2558,
+      "status": "EXHAUSTED",
+      "unions": 3568
+    },
+    "95": {
+      "degree4_unions": 4695,
+      "elapsed_seconds": 0.372311,
+      "pools": 4695,
+      "status": "EXHAUSTED",
+      "unions": 8885
+    },
+    "96": {
+      "degree4_unions": 16518,
+      "elapsed_seconds": 1.706744,
+      "pools": 16518,
+      "status": "EXHAUSTED",
+      "unions": 45496
+    },
+    "97": {
+      "degree4_unions": 8248,
+      "elapsed_seconds": 0.764008,
+      "pools": 8248,
+      "status": "EXHAUSTED",
+      "unions": 21388
+    },
+    "98": {
+      "degree4_unions": 5576,
+      "elapsed_seconds": 0.424314,
+      "pools": 5576,
+      "status": "EXHAUSTED",
+      "unions": 12479
+    },
+    "99": {
+      "degree4_unions": 1161,
+      "elapsed_seconds": 0.124005,
+      "pools": 1161,
+      "status": "EXHAUSTED",
+      "unions": 3500
+    }
+  },
+  "roots_requested": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269,
+    270,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    322,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    351,
+    352,
+    353,
+    354,
+    355,
+    356,
+    357,
+    358,
+    359,
+    360,
+    361,
+    362,
+    363,
+    364,
+    365,
+    366
+  ],
+  "schema": "mathcase-c7-rooted-four-conflict-v1",
+  "source_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "started_at": 1796068269.9146748,
+  "status": "PARTIAL_UNKNOWN",
+  "target": 8,
+  "total_pools": 2553820,
+  "total_unions": 5230356,
+  "union_cap": 7
+}

@@ -1,0 +1,100 @@
+{
+  "seed_file_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "exchanges": [],
+  "seed_size": 367,
+  "radius": 6,
+  "outsiders_by_conflict_count": {
+    "1": 8,
+    "2": 254,
+    "3": 1505,
+    "4": 3039,
+    "5": 3712,
+    "6": 3897,
+    "7": 2842,
+    "8": 921,
+    "9": 199,
+    "10": 61,
+    "11": 2
+  },
+  "completed_levels": [
+    {
+      "deleted": 1,
+      "connected_unions": 8,
+      "pool_size_histogram": {
+        "1": 8
+      }
+    },
+    {
+      "deleted": 2,
+      "connected_unions": 244,
+      "pool_size_histogram": {
+        "1": 184,
+        "2": 60
+      }
+    },
+    {
+      "deleted": 3,
+      "connected_unions": 1984,
+      "pool_size_histogram": {
+        "1": 1141,
+        "2": 463,
+        "3": 329,
+        "4": 43,
+        "5": 8
+      }
+    },
+    {
+      "deleted": 4,
+      "connected_unions": 12387,
+      "pool_size_histogram": {
+        "1": 1629,
+        "2": 5287,
+        "3": 2849,
+        "4": 1900,
+        "5": 530,
+        "6": 149,
+        "7": 41,
+        "8": 2
+      }
+    },
+    {
+      "deleted": 5,
+      "connected_unions": 87291,
+      "pool_size_histogram": {
+        "1": 890,
+        "2": 18155,
+        "3": 26853,
+        "4": 20752,
+        "5": 13000,
+        "6": 4951,
+        "7": 1719,
+        "8": 778,
+        "9": 175,
+        "10": 13,
+        "11": 5
+      }
+    },
+    {
+      "deleted": 6,
+      "connected_unions": 691126,
+      "pool_size_histogram": {
+        "1": 5,
+        "2": 46104,
+        "3": 145335,
+        "4": 169192,
+        "5": 152670,
+        "6": 100251,
+        "7": 45725,
+        "8": 18470,
+        "9": 9098,
+        "10": 3212,
+        "11": 794,
+        "12": 217,
+        "13": 41,
+        "14": 12
+      }
+    }
+  ],
+  "witness": null,
+  "status": "NO_GAIN_WITHIN_DELETION_RADIUS"
+}

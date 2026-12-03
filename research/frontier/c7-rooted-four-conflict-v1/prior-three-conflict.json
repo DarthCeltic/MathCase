@@ -1,0 +1,10 @@
+{
+  "candidate": null,
+  "checkpoint_sha256": "5ecc166cfbcca326d80cc3fc50ca1f2029cd69c98aa2f3b97c616a8112c970c6",
+  "connected_unions": 3328071,
+  "eligible_outsiders": 1767,
+  "local_pools": 3328071,
+  "roots": 367,
+  "source_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "status": "VERIFIED_ROOTED_NO_EIGHT"
+}

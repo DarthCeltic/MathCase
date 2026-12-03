@@ -1,0 +1,57 @@
+{
+  "candidate": null,
+  "degree4_unions": 247421,
+  "eligible_masks_by_size": {
+    "1": 8,
+    "2": 254,
+    "3": 1505,
+    "4": 3039
+  },
+  "eligible_outsiders": 4806,
+  "mask_cap": 4,
+  "required_selected_degree": 4,
+  "root_status": {
+    "19": {
+      "degree4_unions": 65225,
+      "elapsed_seconds": 6.37492,
+      "pools": 65225,
+      "status": "EXHAUSTED",
+      "unions": 147878
+    },
+    "35": {
+      "degree4_unions": 48159,
+      "elapsed_seconds": 6.093869,
+      "pools": 48159,
+      "status": "EXHAUSTED",
+      "unions": 136178
+    },
+    "4": {
+      "degree4_unions": 81540,
+      "elapsed_seconds": 7.396874,
+      "pools": 81540,
+      "status": "EXHAUSTED",
+      "unions": 189210
+    },
+    "5": {
+      "degree4_unions": 52497,
+      "elapsed_seconds": 5.728181,
+      "pools": 52497,
+      "status": "EXHAUSTED",
+      "unions": 131109
+    }
+  },
+  "roots_requested": [
+    4,
+    5,
+    19,
+    35
+  ],
+  "schema": "mathcase-c7-rooted-four-conflict-v1",
+  "source_sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b",
+  "started_at": 1796068775.3236651,
+  "status": "EXHAUSTED_NO_DEGREE4_GAIN",
+  "target": 8,
+  "total_pools": 247421,
+  "total_unions": 604375,
+  "union_cap": 7
+}
