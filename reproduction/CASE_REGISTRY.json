@@ -6,10 +6,10 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 653,
+    "extra_files": 661,
     "groups": [
       {
-        "count": 505,
+        "count": 507,
         "paths": [
           ".nojekyll",
           "docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/stderr.txt",
@@ -515,12 +515,14 @@
           "reproduction/m31-step34-crlf-binding-v1/primary-stderr.log",
           "reproduction/m31-step34-crlf-binding-v1/verification-stderr.log",
           "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/stderr.log",
-          "research/frontier-2026-11/weak-schur-5/repair-radius-three-v1/solver-stderr.txt"
+          "research/frontier-2026-11/weak-schur-5/repair-radius-three-v1/solver-stderr.txt",
+          "research/frontier/ising-six-up-width-scan-v1/verify-normal.stderr.txt",
+          "research/frontier/ising-six-up-width-scan-v1/verify-optimized.stderr.txt"
         ],
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       {
-        "count": 11,
+        "count": 12,
         "paths": [
           "research/frontier-2026-11/shannon-c7-368-equal-seed-persist-v1/base_c7.json",
           "research/frontier-2026-11/shannon-c7-368-multiseed-ejection-v1/base_c7.json",
@@ -532,7 +534,8 @@
           "research/frontier/c7-five-symbol-ejection-v1/base_c7.json",
           "research/frontier/c7-five-symbol-greedy-v1/base_c7.json",
           "research/frontier/c7-five-symbol-surplus-v1/base_c7.json",
-          "research/frontier/c7-rooted-degree8-v1/base_c7.json"
+          "research/frontier/c7-rooted-degree8-v1/base_c7.json",
+          "research/frontier/c7-rooted-four-conflict-v1/base_c7.json"
         ],
         "sha256": "2395d9ce16e068010a5f2a57f3fbfec5a607fa9272b02afd6c9e4a95fc70016b"
       },
@@ -744,8 +747,8 @@
         "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 74,
-    "participating_files": 727
+    "hash_groups": 78,
+    "participating_files": 739
   },
   "entries": [
     {
