@@ -2224,6 +2224,7 @@
           "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
           "reproduction/coordinate-right-triangle-midpoint-v1/evidence/exit-codes.txt",
           "reproduction/coordinate-right-triangle-midpoint-v1/evidence/r06-replay-summary.json",
+          "reproduction/coordinate-right-triangle-midpoint-v1/mathcase-package.json",
           "reproduction/coordinate-right-triangle-midpoint-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/coordinate-right-triangle-midpoint-v1/README.md",

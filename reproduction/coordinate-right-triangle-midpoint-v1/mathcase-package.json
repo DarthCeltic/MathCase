@@ -1,0 +1,33 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "coordinate-right-triangle-midpoint-v1",
+  "version": "v1",
+  "statement": "For positive a and b in the normalized coordinate right triangle A=(0,0), B=(a,0), C=(0,b), the midpoint of BC has equal squared distances to A, B, and C.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "4d9f3c5f865881f44978e988434ff0b09230a5fcc8fd68b87b8f229e0c5cfde6"},
+    {"path": "Audit.lean", "sha256": "ce304794c34dba1d6e76617e3a20a4e7fe28448643d9878049e31ac8923f248e"},
+    {"path": "GeometryMidpoint.lean", "sha256": "831db7bfe3ec643eea8ae02e129d87e926bbdc51186566c9dae46d3842e69dcf"},
+    {"path": "lake-manifest.json", "sha256": "a1fc30ff9eea129dd11b2c86b1fec70785fe086390a0d857d741199aac48fefb"},
+    {"path": "lakefile.toml", "sha256": "5db1caca737560627fa992f0cd2ec007d8e5ed91df1e1bce8fd8a2160ef3ac4f"},
+    {"path": "lean-toolchain", "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"},
+    {"path": "replay.py", "sha256": "957c2565f76b23a74c1e84bfde35cfcf9828682ab1f82bc7ed99e56c3bd87f99"},
+    {"path": "verify_package.py", "sha256": "9bf29ede5ed3c5d41515d775e0c6b493a5a38edf159022d33770ff17752feb88"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "verify_package.py"],
+    "runtime": "Python",
+    "version": "3.11+"
+  },
+  "outputs": [
+    {"path": "evidence/GeometryMidpoint.olean", "sha256": "be1e43bd6ca55ee0435aa22e0fa5d1c28ebafd81f32c4572da687bfb1e49ce0e"},
+    {"path": "evidence/Audit.olean", "sha256": "9f8a8e45aeb953e5fde8235b60d5af613d58a6ff799dcb3db55beff4b62f680f"},
+    {"path": "evidence/audit.stdout.txt", "sha256": "0fe3177bd51e4c7dd6cf86974016746b543f7b8dbfa0c57dec787bf7490d71d5"},
+    {"path": "evidence/source.stdout.log", "sha256": "7bffe7274d7555499fa37f892398a0eb5e6d0ca7c8870cec20173ec0b4b8ce43"},
+    {"path": "evidence/exit-codes.txt", "sha256": "7abb521aaa65cc6be23b1f7ebceb280b7002a1dbdb4693b182a8c3c77ca8959c"},
+    {"path": "evidence/r06-replay-summary.json", "sha256": "150745e4a0f4e02f737dc5072b587f1a15d7f796df6220dc1e40a6f55a9e80b6"},
+    {"path": "evidence/anonymous-public-clone-r1-setup-failure.json", "sha256": "043e33f925a58b1e97fcec4f3394464ddd618f047967060ec23bd4202efb0714"},
+    {"path": "evidence/anonymous-public-clone-r2-replay.json", "sha256": "9f82b82992346af9c0a9061413482c50dd09be36ea2dde0ee887c902edffe9a0"}
+  ]
+}

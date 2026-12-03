@@ -840,3 +840,14 @@ theorems. Hash-only verification returns `PASS_INTEGRITY`; the nested release
 checker returns `PASS`; changing `STATEMENTS.md` in a copied package is
 rejected by the manifest. The package index now discovers **5** current
 manifests, with the same explicit checker opt-in boundary.
+
+## Milestone 48 — normalized coordinate midpoint package contract
+
+The normalized right-triangle midpoint package now has its own package-v1
+contract, separate from the general dot-product package. It binds the exact
+Lean source/project, saved theorem and axiom outputs, the public-clone replay,
+and both the setup-failure and successful replay records. Hash-only verification
+returns `PASS_INTEGRITY`; the package-local verifier returns `PASS`; changing
+the README in a copied package is rejected by the manifest. This is a known
+coordinate identity in the displayed model, not a claim about every abstract
+Euclidean plane. The package index now discovers **6** current manifests.
