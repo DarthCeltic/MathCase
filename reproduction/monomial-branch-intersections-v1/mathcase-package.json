@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "monomial-branch-intersections-v1",
+  "version": "v1",
+  "statement": "Finite exact checks of the classical binomial-plane-curve local-intersection formula over F2, F3, and F5: eleven explicit cases use a Macaulay quotient calculation, while a separate monomial-graph checker sweeps 1,701 parameter choices and distinguishes isolated intersections from common components. This is not a general symbolic-algebra system or a new formula.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "55473bab016051acb344e2e9e44919abf7b11ef26bd2e266349a879025cf423e"},
+    {"path": "intersections.py", "sha256": "315bdb4771504a20d384c8e94156efb3d05f7c8d8d17171c6612082887751407"},
+    {"path": "monomial_graph_control.py", "sha256": "9fcad069ae11a8c7262a6acb036c303a9bdd5440c1b9f21600e930ec9499d440"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "intersections.py"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "verification.json", "sha256": "fe3ca3e813e5ecab0a4014dcca9c45625537e66681cff19d4d824edf1cdabb90"}
+  ]
+}

@@ -1062,6 +1062,21 @@ not an all-width theorem, a proof of the transfer formulas, or a priority claim.
 The package index now discovers **19** current manifests; the remaining **62**
 registry rows stay in their existing evidence classes until migrated honestly.
 
+## Milestone 67 — binomial branch-intersection package contract
+
+The existing binomial plane-curve intersection case now has a portable
+`mathcase-package-v1` contract. It binds the eleven explicit Macaulay quotient
+checks and the independent monomial-graph sweep over 1,701 finite parameter
+choices in `F2`, `F3`, and `F5`. Normal and optimized runs agree; common
+components are separated from isolated intersections, and the graph control
+provides the independent finite-length check. The package is
+`historical_saved_receipt`: the primary checker regenerates its JSON receipt,
+so reviewers should use a scratch copy to preserve the archived bytes. This
+reproduces a classical resultant/local-intersection formula for the listed
+cases, not a general symbolic-algebra system or a new theorem. The package
+index now discovers **24** current manifests; the remaining **57** registry
+rows stay in their existing evidence classes until migrated honestly.
+
 ## Milestone 63 — 4x66 triangular boundary receipt contract
 
 The existing 4x66 triangular-torus boundary packet now has a portable

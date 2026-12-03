@@ -4118,7 +4118,9 @@
         ],
         "entrypoints": [],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/monomial-branch-intersections-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/monomial-branch-intersections-v1/README.md",
         "receipt_format": {
           "extensions": [
