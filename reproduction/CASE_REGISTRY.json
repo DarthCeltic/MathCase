@@ -2562,7 +2562,9 @@
           "reproduction/ising-d28-transition-v1/check_transition.cpp"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/ising-d28-transition-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/ising-d28-transition-v1/README.md",
         "receipt_format": {
           "extensions": [

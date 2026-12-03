@@ -1046,3 +1046,18 @@ of those combinatorial formulas, thermodynamic claim, novelty claim, or
 priority claim. The package index now discovers **18** current manifests; the
 remaining **63** registry rows stay in their existing evidence classes until
 migrated honestly.
+
+## Milestone 62 — finite 4xC D28 transition package contract
+
+The saved 4xC triangular-torus D28 transition packet now has a portable
+`mathcase-package-v1` contract. Its pinned independent C++ producer source and
+captured receipt cover positive rows at `C=46,48,...,64` and the sealed negative
+`C=66` row. The portable Python verifier rechecks every captured row and the
+sign transition in normal and optimized mode; the deliberate damaged receipt
+is rejected with exit 1. Hash-only package verification returns
+`PASS_INTEGRITY`, while the package deliberately labels its checker as a
+saved-receipt replay rather than a fresh C++ run. This locates a finite 64/66
+boundary only; it is not an all-width theorem, a proof of the transfer formulas,
+or a priority claim. The package index now discovers **19** current manifests;
+the remaining **62** registry rows stay in their existing evidence classes
+until migrated honestly.

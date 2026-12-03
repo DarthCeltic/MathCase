@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-d28-transition-v1",
+  "version": "v1",
+  "statement": "The saved independent transfer audit verifies positive D28 rows for the 4xC half-filled triangular torus at C=46,48,...,64 and a sealed negative C=66 row, locating the observed finite 64/66 sign change. The portable checker validates those captured rows; it does not claim a fresh C++ transfer run, an all-width theorem, or priority.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "e752595fe43a2c8479f19690e46bc2103acb6356b1dc323de3fdea83c232f417"},
+    {"path": "check_transition.cpp", "sha256": "cdd2d0971fc64f7832a8697552511a49cb037034941a64ec77938f344dfeef71"},
+    {"path": "verify_receipt.py", "sha256": "ca9afe649e697879816eef1859e4804104600b89d9f04e43402c6899412615c0"},
+    {"path": "SHA256SUMS", "sha256": "3f7bc993084ef2dd9b81345be5bd68a9192b7acbebfb8a631022b29e181ab79d"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_receipt.py", "receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "3b5cca157d2f881e02d43ec95ca6be98588d2511c50bfbe68506ecbf10e0b365"},
+    {"path": "damaged-receipt.json", "sha256": "b55316907e841c2afec33a713cdd86201d32c856644e6711026b6eb81742ee26"},
+    {"path": "cpp-transition.out", "sha256": "cb3e191e3edfd5934123b1261e32b7f51a7f2227e48def5af5a69f9e97cbd165"}
+  ]
+}
