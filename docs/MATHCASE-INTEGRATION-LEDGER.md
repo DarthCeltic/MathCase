@@ -1,4 +1,19 @@
 # MathCase integration ledger
+## Milestone 37 — saved Lean record moves into the shared bridge
+
+The existing `anthropic-nc-eval-one-line-v1` package is now declared in
+`reproduction/CASE_BRIDGE.json`. Its record binds the no-input saved-record
+checker, the package-evidence receipt paths, the pinned upstream revision
+`11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, the recorded Lean/Mathlib
+toolchain, upstream license/notice and its narrow claim boundary. It remains
+`package-replay`: the checker validates the accepted target, changed-target
+diagnostic and saved metadata without pretending to perform a fresh Mathlib
+build. The native evidence files are unchanged and the generated visitor
+index reads the record directly.
+
+This is a record-and-replay consolidation, not a new Lean proof or an
+English-to-Lean formalizer.
+
 ## Milestone 36 — cubic short-cycle replay moves into the shared bridge
 
 The existing `ising-first-cycle-cubic-archive-v1` package is now declared in
@@ -119,7 +134,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `e4911ce3` on the
+The current local integration spine is `54560fe6` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
