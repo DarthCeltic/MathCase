@@ -15,6 +15,7 @@ from mathcase.connect import (
     orbital,
     probability,
     projection,
+    prime_sqrt2,
     receipt_adapter,
     receipt_tools,
     registered_replay,
@@ -342,6 +343,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return calculus.replay(packet)
     if schema == orbital.SCHEMA:
         return orbital.replay(packet)
+    if schema == prime_sqrt2.SCHEMA:
+        return prime_sqrt2.replay(packet)
     if schema == fractions.SCHEMA:
         inputs = {key: packet.get(key) for key in ("n", "denominators")}
         result = check_case(fractions.CASE_ID, inputs)
