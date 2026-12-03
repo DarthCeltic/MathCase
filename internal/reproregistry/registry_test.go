@@ -20,6 +20,22 @@ func TestLoadCommittedRegistry(t *testing.T) {
 	if len(registry.OrphanPackages) != 0 {
 		t.Fatalf("orphans = %#v, want none", registry.OrphanPackages)
 	}
+	var prime ReceiptFormat
+	for _, entry := range registry.Entries {
+		format := entry.Pointers.ReceiptFormat
+		if format.Kind != "package-native" && format.Kind != "package-native-undisclosed" {
+			t.Fatalf("entry %s receipt format kind = %q", entry.ID, format.Kind)
+		}
+		if strings.TrimSpace(format.Verification) == "" {
+			t.Fatalf("entry %s has no receipt verification boundary", entry.ID)
+		}
+		if entry.ID == "prime-sqrt2-source-replay-v1" {
+			prime = format
+		}
+	}
+	if prime.Kind != "package-native" || !equalStrings(prime.Extensions, []string{".json"}) {
+		t.Fatalf("prime receipt format = %#v, want native JSON", prime)
+	}
 }
 
 func TestValidateRejectsTamperedSummaryAndUnknownFields(t *testing.T) {
