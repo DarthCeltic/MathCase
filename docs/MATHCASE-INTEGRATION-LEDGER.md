@@ -1,4 +1,15 @@
 # MathCase integration ledger
+## Milestone 32 — documented bridge records stay non-live
+
+The shared replay summary now requires a registry row to be `runnable` before
+it can report `availability=live`. This closes a status leak in which a
+documented package with a subprocess recipe could appear executable in compact
+discovery even though the catalog correctly refused it. The current bridge
+therefore reports **24 live** and **6 package-replay** entries. The regression
+is covered for every documented flagship, and the normal/optimized suites each
+report **150 tests, 26 skipped, OK**. No archive code is executed by the
+static board, and no native receipt bytes changed.
+
 
 This is the consolidation view for the five-step MathCase loop. It is an
 integration status document, not a claim that every area of mathematics has a
