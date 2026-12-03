@@ -1,0 +1,68 @@
+package reproregistry
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestLoadCommittedRegistry(t *testing.T) {
+	path := filepath.Join("..", "..", "reproduction", "CASE_REGISTRY.json")
+	registry, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	if registry.Summary.Packages != 79 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 50 || registry.Summary.Orphaned != 4 {
+		t.Fatalf("summary = %#v, want current audited counts", registry.Summary)
+	}
+	want := []string{"collatz-coefficient-cutoff-v1", "collatz-m20-23-14-cross-analysis-v1", "ising-d28-transition-v1", "visitor-board-lean-check-v1"}
+	if !equalStrings(registry.OrphanPackages, want) {
+		t.Fatalf("orphans = %#v, want %#v", registry.OrphanPackages, want)
+	}
+}
+
+func TestValidateRejectsTamperedSummaryAndUnknownFields(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "registry.json")
+	valid := `{"schema":"mathcase-case-registry-v1","project":"MathCase","source_revision":"rev","summary":{"packages":1,"runnable":1,"documented":0,"orphaned":0,"cataloged":1,"indexed":1,"runner_wired":1,"packages_without_root_readme":0},"orphan_packages":[],"duplicate_audit":{"hash_groups":0,"participating_files":0,"extra_files":0},"entries":[{"id":"case-a","path":"reproduction/case-a","title":"Case A","purpose":"A","status":"runnable","capability":"top-level-check","evidence_class":["exact-finite-computation"],"cataloged":true,"indexed":true,"runner_wired":true,"pointers":{"readme":"reproduction/case-a/README.md","entrypoints":[],"inputs":[],"receipts":[],"documentation":[],"replay_command":"python -I -B check.py"}}]}`
+	if err := os.WriteFile(path, []byte(valid), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err != nil {
+		t.Fatalf("valid registry rejected: %v", err)
+	}
+	var value map[string]any
+	if err := json.Unmarshal([]byte(valid), &value); err != nil {
+		t.Fatal(err)
+	}
+	value["summary"].(map[string]any)["runnable"] = float64(0)
+	tampered, _ := json.Marshal(value)
+	if err := os.WriteFile(path, tampered, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "summary does not match") {
+		t.Fatalf("tampered summary error = %v", err)
+	}
+	value["summary"].(map[string]any)["runnable"] = float64(1)
+	value["unexpected"] = true
+	tampered, _ = json.Marshal(value)
+	if err := os.WriteFile(path, tampered, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "unknown field") {
+		t.Fatalf("unknown field error = %v", err)
+	}
+}
+
+func equalStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}

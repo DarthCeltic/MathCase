@@ -40,7 +40,7 @@ Open the [visitor board](https://darthceltic.github.io/mathcase/visitor/), type 
 | --- | --- | --- |
 | MathCase source | [`9ec94ad`](https://github.com/DarthCeltic/MathCase/tree/9ec94ad) · [pipeline release](https://github.com/DarthCeltic/MathCase/tree/19a04d7e4d140c532b02699b280eb14b2f58adf2) | Pipeline, MCP package, wiki, receipts, paper cleanup, and public replay guides |
 | MathCase Pages | [`5009316`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/5009316) | Visitor pipeline, compact board, smaller hero, calmer home metadata, and count-check wording |
-| Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) | 79 packages: 25 runnable, 50 documented, 4 true orphans |
+| Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 79 packages: 25 runnable, 50 documented, 4 true orphans; the Go and Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
 
 These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.

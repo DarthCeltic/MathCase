@@ -59,8 +59,13 @@ The consolidation target is one repeatable path:
 5. Show the result, one changed input, the claim boundary and a replay link.
 6. Reopen the case on another device and reuse a checked step with its source.
 
-Current implementation work wires the registry into catalog discovery and the
-overview/read models. The first shared replay bridge now allowlists ten
+Current implementation work wires the registry into catalog discovery, the
+overview/read models, and the Go backend. A fresh checkout can validate the
+same inventory without executing package code:
+
+`go run ./cmd/mathcase registry-validate --registry reproduction/CASE_REGISTRY.json`
+
+The first shared replay bridge now allowlists ten
 existing flagship packages. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -69,3 +74,10 @@ status and output hashes; the package's own checker remains authoritative and
 the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
+
+The transport contract is [mathcase-registered-replay-v1](../schemas/mathcase-registered-replay-v1.schema.json).
+It is deliberately an envelope, not a replacement for package-native receipts:
+old receipt bytes remain unchanged, the adapter version is explicit, and a
+changed result must fail the replay comparison. The Go validator and Python
+bridge therefore share the inventory/contract boundary while keeping their
+runtime-specific checkers and historical compatibility paths intact.
