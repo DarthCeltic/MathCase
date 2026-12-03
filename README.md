@@ -1,10 +1,10 @@
 # MathCase
 
-[![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
+I tested MathCase by changing one number in a claim and giving Lean the same proof both times. In a lemma from Anthropic's `formal-math` project, a polynomial is evaluated along a line at parameter **1**. Lean 4.33.1 accepted the original claim and rejected the same proof at **0**. For the polynomial *p(x) = x* on the line from 0 to 1, the changed claim would say *0 = 1*. MathCase saves the exact target, the compiler's verdict and its diagnostic so someone else can inspect the decision. [Original lemma](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp/Nc/LowDegree.lean#L43) · [Accepted receipt](https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json) · [Rejected receipt](https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json)
 
-MathCase lets you test a mathematical claim, change an input, and give someone the evidence to check your answer.
+I'm **Ryan J. Gurganious**, a student changing careers and looking for fully remote work in AI evaluation, verification tooling or research software engineering. I design MathCase and choose the changes a checker should catch. AI agents help me write code, formalize claims and draft documentation. [Email me](mailto:darthceltic1985@gmail.com) · [Portfolio](https://darthceltic.github.io/) · [About MathCase](https://darthceltic.github.io/mathcase/about.html)
 
-**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Meet Ryan](https://darthceltic.github.io/mathcase/about.html) · [Contact](https://darthceltic.github.io/#contact)
+**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect your AI client to the hosted preview](docs/hosted-mcp.md) · [Recount an 8×8 grid in Python](docs/ising-8x8-replay.md)
 
 ## Try MathCase in your AI client
 
@@ -32,7 +32,7 @@ To replay someone else’s saved fraction or midpoint case, pass the same [versi
 
 Does 4 dividing a square mean 4 divides its root? Try 2. Its square is 4, yet 4 does not divide 2. The [saved case reader](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1) follows that counterexample, the corrected theorem about prime divisors, and its reuse in a proof about √2.
 
-Ryan Gurganious built MathCase with AI-assisted development and proof search. The saved prime-divisibility case shows the model's first attempt, Lean's rejection, and the accepted correction. Human review still matters when deciding whether a formal statement expresses the intended question. [Proof walkthrough](docs/RESULTS_EXPLAINED.md) · [2:57 demo](https://www.youtube.com/watch?v=-zTEJr35Q2k) · [Devpost judges](https://devpost.com/software/mathcase)
+The prime-divisibility case is a scaffolded proof repair. The first prompt included the relevant Mathlib signature and a suggested proof. The case preserves the model's first attempt, Lean's rejection and the accepted correction. [Original model request](docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json) · [Proof walkthrough](docs/RESULTS_EXPLAINED.md) · [2:57 demo](https://www.youtube.com/watch?v=-zTEJr35Q2k) · [Devpost judges](https://devpost.com/software/mathcase)
 
 ## Reproduce a result
 
@@ -40,7 +40,7 @@ Ryan Gurganious built MathCase with AI-assisted development and proof search. Th
 | --- | --- |
 | Can MathCase replay a theorem from another project? | Anthropic’s polynomial evaluation lemma, with the original statement accepted and a one-number change rejected. [Lean record and replay](reproduction/anthropic-nc-eval-one-line-v1/README.md) |
 | When do four-cycle counts force a dip? | The four-vertex slice in triangle-free cubic graphs, a 64-vertex sharpness witness, and the published counting antecedents. [Note and checker](reproduction/ising-first-cycle-cubic-archive-v1/FOUR-CYCLE-CUTOFF.md) |
-| What happens on an 8×8 Ising grid at half filling? | Exact counts, a replay command, and an [outside software replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). [Square-torus packet](reproduction/ising-fixed-density-log-concavity-v1/README.md) |
+| What happens on an 8×8 Ising grid at half filling? | At boundary lengths 116, 118 and 120, a separate row transfer counts 37,504, 2,048 and 1,920 arrangements. [One-command recount and altered-count check](docs/ising-8x8-replay.md) · [Flagship receipt](reproduction/ising-fixed-density-log-concavity-v1/receipt.json) · [Outside replay of the flagship Python checker](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |
 
 [All replay packages](reproduction/README.md) · [Machine-readable case registry](reproduction/CASE_REGISTRY.json) · [Registry view](docs/CASE_REGISTRY.md) · [Integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md) · [Replay envelope schema](schemas/mathcase-registered-replay-v1.schema.json) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
@@ -50,3 +50,5 @@ Ryan Gurganious built MathCase with AI-assisted development and proof search. Th
 Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The pinned checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
 
 [Collaborate or report a replay](CONTRIBUTING.md) · [Case catalog](research/public-question-catalog-v1/README.md) · [What ships](PUBLIC_SNAPSHOT_SCOPE.md) · [Cite MathCase](CITATION.cff) · [License](LICENSE) · [Third-party credits](NOTICE)
+
+[![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
