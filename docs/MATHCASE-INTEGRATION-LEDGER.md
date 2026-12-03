@@ -674,6 +674,26 @@ build, independent review, or exact Ramsey-number claim. The bridge remains
 **32 adapters** (**24 live / 8 package-replay**); eleven routes are now explicit
 machine-readable records.
 
+## Current checkpoint — 2026-12-03
+
+The current local spine is `008c5aeaac200452910c3c200fc213dfc926d1ed` on
+`codex/integration-spine`; publication remains frozen. The generated inventory
+has **79 packages**: **25 runnable**, **54 documented**, and **0 true orphans**.
+The shared bridge has **32 adapters** (**24 live / 8 package-replay**), with
+**11** machine-readable records. The registry has **44 package-replay** entries
+in total (**36 outside the bridge**) and **10 explain-only** entries. Exact-byte
+audit grouping finds **73 duplicate hash groups**, **725 participating files**,
+and **652 extras**; these are retained evidence/log/input files, not a deletion
+list. The **8** entries without native receipt pointers each bind retained
+evidence, so the audit is **8 receiptless-with-evidence / 0 without evidence**.
+
+Normal and optimized dependency-complete suites each pass **196 tests**. Registry
+and visitor checks report 79 packages and 87 cases; the SHA audit reports 69
+manifests and 773 entries; Node visitor, Go tests, Go vet and whitespace checks
+pass. The Paley and R(5,5) record-driven routes each pass an authentic catalog
+replay and reject a rehashed changed result. A true unfiltered depth-one checkout
+also fetched and resolved both historical provenance commits required by CI.
+
 ## Milestone 40 — shallow provenance and invalidated-evidence display repair
 
 Commit `935807d3` adds a targeted fetch of the pinned cubic source revision to
