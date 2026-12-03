@@ -102,14 +102,14 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `1c57a98a` on the
+The current local integration spine is `a66df663` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
 pipeline store, archive evidence cards, tenant authentication, the final
 root-README package documentation fix, the saved-native prime/√2 bridge, and
-the machine-readable D28 bridge records and the corrected source-revision
-pins for both D28 records),
+the machine-readable D28/VP-VNP bridge records and the corrected source-revision
+pins for those records),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
 evidence-boundary commits in its history. Its shared replay bridge exposes **32** existing
 packages across arithmetic, geometry, discrete mathematics, research
