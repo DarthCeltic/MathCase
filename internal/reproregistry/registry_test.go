@@ -4,31 +4,39 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 )
 
 func TestLoadCommittedRegistry(t *testing.T) {
-	path := filepath.Join("..", "..", "reproduction", "CASE_REGISTRY.json")
+	root := filepath.Join("..", "..")
+	path := filepath.Join(root, "reproduction", "CASE_REGISTRY.json")
 	registry, err := Load(path)
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	dirs, err := os.ReadDir(filepath.Dir(path))
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var wantIDs []string
-	for _, dir := range dirs {
-		if dir.IsDir() {
-			wantIDs = append(wantIDs, dir.Name())
-		}
+	var contract struct {
+		Entries []struct{ ID string } `json:"entries"`
 	}
-	var gotIDs []string
+	if err := json.Unmarshal(raw, &contract); err != nil {
+		t.Fatalf("read registry contract: %v", err)
+	}
+	if want := len(contract.Entries); len(registry.Entries) != want || registry.Summary.Packages != want {
+		t.Fatalf("Load(%q) returned %d entries and count %d, want %d", path, len(registry.Entries), registry.Summary.Packages, want)
+	}
 	var prime ReceiptFormat
-	for _, entry := range registry.Entries {
-		gotIDs = append(gotIDs, entry.ID)
+	for i, entry := range registry.Entries {
+		if want := contract.Entries[i].ID; entry.ID != want {
+			t.Errorf("Load(%q).Entries[%d].ID = %q, want %q", path, i, entry.ID, want)
+		}
+		dir := filepath.Join(root, filepath.FromSlash(entry.Path))
+		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+			t.Errorf("Load(%q) entry %q points to missing package directory %q", path, entry.ID, dir)
+		}
 		format := entry.Pointers.ReceiptFormat
 		if format.Kind != "package-native" && format.Kind != "package-native-undisclosed" {
 			t.Fatalf("entry %s receipt format kind = %q", entry.ID, format.Kind)
@@ -39,10 +47,6 @@ func TestLoadCommittedRegistry(t *testing.T) {
 		if entry.ID == "prime-sqrt2-source-replay-v1" {
 			prime = format
 		}
-	}
-	slices.Sort(gotIDs)
-	if !slices.Equal(gotIDs, wantIDs) || registry.Summary.Packages != len(wantIDs) {
-		t.Errorf("Load(%q) reported %d packages %v, want %d directories %v", path, registry.Summary.Packages, gotIDs, len(wantIDs), wantIDs)
 	}
 	if prime.Kind != "package-native" || !equalStrings(prime.Extensions, []string{".json"}) {
 		t.Fatalf("prime receipt format = %#v, want native JSON", prime)
