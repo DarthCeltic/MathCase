@@ -50,12 +50,17 @@ class OverviewTests(unittest.TestCase):
         result = catalog.find_case("Paley R(6,6) graph")["data"]
         self.assertEqual([row["case_id"] for row in result["registry_matches"]], ["ramsey-r66-paley101-v1"])
         row = result["registry_matches"][0]
-        self.assertEqual(row["availability"], "package-replay")
-        self.assertFalse(row["live_checker"])
-        self.assertEqual(row["tool"], "mathcase_get_evidence")
+        self.assertEqual(row["availability"], "live")
+        self.assertTrue(row["live_checker"])
+        self.assertEqual(row["tool"], "mathcase_check_case")
         self.assertEqual(result["matches"][0]["case_id"], "ramsey-r66-paley101-v1")
+        self.assertEqual(catalog.check_case(row["case_id"], {"action": "run"})["data"]["status"], "PASS")
+
+        archive = catalog.get_evidence("collatz-m31-lift-v1")["data"]
+        self.assertEqual(archive["availability"], "package-replay")
+        self.assertFalse(archive["live_checker"])
         with self.assertRaises(ConnectRefusal) as error:
-            catalog.check_case(row["case_id"], {})
+            catalog.check_case("collatz-m31-lift-v1", {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
 

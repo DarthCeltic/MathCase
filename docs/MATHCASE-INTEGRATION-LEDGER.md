@@ -33,7 +33,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. | Registry-backed assumptions/domain editor and a clarification queue for non-arithmetic questions. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. | Route more retained packages through the registry without pretending that category labels are formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; eighteen package adapters now share one replay envelope, with thirteen runnable/live routes and five documented package-replay routes. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; twenty-two package adapters now share one replay envelope, with seventeen runnable/live routes and five documented package-replay routes. | Continue only where a retained package earns a deterministic adapter; preserve native receipts and legacy bytes. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. | Add a hosted durable cross-device store; exported checkpoint files already resume in a fresh process. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. | Give each retained package a short explanation card, changed-input action and exact replay link. |
 
@@ -111,8 +111,8 @@ selection points to the bounded checker action; a `package-replay` or
 pretended to have run. This closes the routing seam without turning the static
 visitor page into a hard-coded list of 79 packages.
 
-The shared replay bridge now allowlists eighteen
-existing flagship packages: thirteen runnable/live routes and five documented
+The shared replay bridge now allowlists twenty-two
+existing flagship packages: seventeen runnable/live routes and five documented
 package-replay routes. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,

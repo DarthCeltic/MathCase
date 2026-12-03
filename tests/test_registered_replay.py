@@ -12,12 +12,25 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 18)
+        self.assertEqual(len(rows), 22)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 18)
+        self.assertEqual(len(registered_replay.summary()), 22)
+
+    def test_second_wave_commands_bind_inputs_and_claim_limits(self):
+        for package_id in (
+            "ramsey-r66-paley101-v1",
+            "vp-vnp-source-audit-v1",
+            "riemann-source-audit-v1",
+            "collatz-twelve-of-twenty-v1",
+        ):
+            with self.subTest(package_id=package_id):
+                row = registered_replay.describe(package_id)
+                self.assertTrue(row["command"])
+                self.assertTrue(row["claim_boundary"])
+                self.assertEqual(row["registry"]["status"], "runnable")
 
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")
@@ -64,6 +77,15 @@ class RegisteredReplayTests(unittest.TestCase):
             "timing_seconds": {},
         })
         self.assertEqual(description["removed_fields"], ["receipt", "timing_seconds.*"])
+
+    def test_declared_json_suffix_stdout_normalization_keeps_text_prefix(self):
+        raw = b'PASS\n{"elapsed_seconds":1.0,"value":7}\n'
+        with patch(
+            "mathcase.connect.registered_replay.describe",
+            return_value={"stdout_json_suffix_normalization": ["elapsed_seconds"]},
+        ):
+            normalized = registered_replay._stable_stdout_bytes("test-suffix", raw)
+        self.assertEqual(normalized, b'PASS\n{"value":7}\n')
 
     def test_runner_refuses_unknown_receipt_without_running_code(self):
         with self.assertRaises(ConnectRefusal) as error:

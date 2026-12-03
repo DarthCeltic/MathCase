@@ -97,18 +97,18 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(restored["claim_tree"], data["claim_tree"])
 
     def test_pipeline_can_select_a_registry_case_without_faking_a_run(self):
-        state = pipeline.start_pipeline("Can the Paley construction avoid a monochromatic K6?")["data"]["pipeline"]
+        state = pipeline.start_pipeline("Can the listed Collatz families be replayed?")["data"]["pipeline"]
         selected = pipeline.continue_pipeline(
-            state["pipeline_id"], "select_case", note="ramsey-r66-paley101-v1"
+            state["pipeline_id"], "select_case", note="collatz-m31-lift-v1"
         )["data"]
         current = selected["pipeline"]
         self.assertEqual(current["status"], "CASE_SELECTED_REVIEW")
         self.assertEqual(current["selected_case"]["availability"], "package-replay")
         self.assertFalse(current["selected_case"]["case_id"] in {""})
-        self.assertEqual(current["receipt"]["selected_case_id"], "ramsey-r66-paley101-v1")
+        self.assertEqual(current["receipt"]["selected_case_id"], "collatz-m31-lift-v1")
         self.assertEqual(current["receipt"]["selected_case_availability"], "package-replay")
         node = next(item for item in selected["claim_tree"] if item["kind"] == "case-selection")
-        self.assertEqual(node["evidence"]["case_id"], "ramsey-r66-paley101-v1")
+        self.assertEqual(node["evidence"]["case_id"], "collatz-m31-lift-v1")
         restored = pipeline.pipeline_status(checkpoint=selected["checkpoint"])["data"]
         self.assertEqual(restored["pipeline"]["selected_case"], current["selected_case"])
         with self.assertRaises(projection.ConnectRefusal) as refused:

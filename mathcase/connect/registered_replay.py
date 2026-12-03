@@ -233,6 +233,42 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "stdout_normalization": ["output", "timing_seconds.*"],
         "claim_boundary": "One finite 9-by-3 Ising histogram and fixed-up profiles; no thermodynamic-limit theorem.",
     },
+    "ramsey-r66-paley101-v1": {
+        "title": "Paley graph R(6,6) finite certificate",
+        "category": "discrete",
+        "command": [
+            "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
+            "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
+            "--out-dir",
+            "{output}/run",
+        ],
+        "output_normalization": {"run/receipt.json": ["elapsed_seconds"]},
+        "stdout_json_suffix_normalization": ["elapsed_seconds"],
+        "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6).",
+    },
+    "vp-vnp-source-audit-v1": {
+        "title": "VP versus VNP source-manifest audit",
+        "category": "formal-research",
+        "command": ["reproduction/vp-vnp-source-audit-v1/verify_manifest.py"],
+        "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof.",
+    },
+    "riemann-source-audit-v1": {
+        "title": "Riemann source and statement audit",
+        "category": "formal-research",
+        "command": ["reproduction/riemann-source-audit-v1/check_sources.py"],
+        "stdout_normalization": ["checked_utc"],
+        "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification.",
+    },
+    "collatz-twelve-of-twenty-v1": {
+        "title": "Collatz twelve-of-twenty Lean replay",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-twelve-of-twenty-v1/verify_count.py",
+            "--output",
+            "{output}/count.json",
+        ],
+        "claim_boundary": "Pinned Lean replay of the twelve-of-twenty parity-conditioned descent and count; not global Collatz convergence.",
+    },
 }
 
 
@@ -297,6 +333,23 @@ def _stable_output_bytes(package_id: str, name: str, raw: bytes) -> tuple[bytes,
 
 def _stable_stdout_bytes(package_id: str, raw: bytes) -> bytes:
     rules = describe(package_id).get("stdout_normalization", [])
+    suffix_rules = describe(package_id).get("stdout_json_suffix_normalization", [])
+    if suffix_rules:
+        try:
+            text = raw.decode("utf-8")
+            marker = text.find("{")
+            if marker < 0:
+                raise ValueError("JSON suffix is missing")
+            prefix, suffix = text[:marker], text[marker:]
+            value = json.loads(suffix)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise projection.ConnectRefusal(
+                "REGISTERED_REPLAY_INVALID",
+                "Declared JSON stdout suffix could not be normalized.",
+            ) from exc
+        for dotted in suffix_rules:
+            _remove_json_path(value, dotted.split("."))
+        return prefix.encode("utf-8") + _canonical(value)
     if not rules:
         return raw
     try:
@@ -365,7 +418,7 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
             )
             status = "PASS" if completed.returncode == 0 else "FAIL"
             exit_code = completed.returncode
-            if describe(package_id).get("stdout_normalization"):
+            if describe(package_id).get("stdout_normalization") or describe(package_id).get("stdout_json_suffix_normalization"):
                 stdout = _stable_stdout_bytes(package_id, completed.stdout)
             else:
                 stdout = _normalize(completed.stdout, output_dir)
@@ -373,7 +426,7 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
         except subprocess.TimeoutExpired as exc:
             status = "TIMEOUT"
             exit_code = 124
-            if describe(package_id).get("stdout_normalization"):
+            if describe(package_id).get("stdout_normalization") or describe(package_id).get("stdout_json_suffix_normalization"):
                 stdout = _stable_stdout_bytes(package_id, exc.stdout or b"")
             else:
                 stdout = _normalize(exc.stdout or b"", output_dir)
