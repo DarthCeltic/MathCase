@@ -4,7 +4,7 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-Version 1.6.0 advertises eight tools across eleven cases. The affine integer checker accepts a domain of all integers or explicit finite bounds. The odd-sum checker verifies the symbolic parity identity. Decimal literals use exact rational parsing and a separate receipt schema; no binary floating point is involved. The number, polynomial and decimal checks do not call Lean. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
+Version 1.7.0 keeps the same eight generic tools and includes the previous exact-arithmetic, geometry, probability, calculus, integer, and parity checks. It adds a live finite recount for one fixed half-filled 8×8 Ising torus and a bounded modular-descent check for one exact Diophantine claim. Ask for the 8×8 Ising boundary counts at 116, 118 and 120, then pass the returned receipt to `mathcase_replay`. The computation returns 37,504, 2,048 and 1,920 and checks the finite log-concavity inequality. It does not prove the all-rectangles theorem. The modular check searches every residue triple modulo 25 and replays its receipt; it is an elementary finite modular-descent argument, not a Lean proof. The cited Ising paper and its saved Lean receipt are separate evidence; the hosted service does not compile Lean. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/2b4d4fbe27544dcc7e54941efc41cbf29c1384ba/docs/hosted-mcp.md) includes the scope of the Lean workflow.
 
 ## Connect your client
 
@@ -25,10 +25,10 @@ Paste this in the fresh chat to test the connection:
 
 The Render Blueprint provisions one free Docker web service, generates its diagnostics token, and sets the extended toolset. Its health route is `/healthz`. Free instances can sleep. An ID-only pipeline uses the process cache. Save its latest checkpoint to restore it after a restart.
 
-Run the following with Python 3.11 or later. It checks the ten catalog cases, exact-decimal receipts and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. The 1.4.0 verification profile remains available for archived deployments.
+Run the following with Python 3.11 or later. It checks the thirteen catalog cases, exact-decimal receipts, the fixed finite Ising recomputation and replay, the exact modular-descent prompt and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. Historical verification profiles remain available for archived deployments.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.6.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.7.0
 ```
 
 ## Operator diagnostics

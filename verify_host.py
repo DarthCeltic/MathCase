@@ -36,6 +36,9 @@ V15_CASE_IDS = CASE_IDS | {
     "orbital-escape-speed-squared", "integer-primality-factorization", "quadratic-rational-roots",
 }
 V16_CASE_IDS = V15_CASE_IDS | {"odd-sum-parity"}
+ISING = "ising-fixed-eight-by-eight-cut-counts"
+MODULAR = "diagonal-quadratic-modular-descent"
+V17_CASE_IDS = V16_CASE_IDS | {ISING, MODULAR}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -103,7 +106,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V17_CASE_IDS if release == "1.7.0" else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
     examples = {}
@@ -119,14 +122,14 @@ def catalog_replays(tool, release):
         data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
         native = data["receipt"]
         expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
-        if case_id == LINEAR and release == "1.6.0":
+        if case_id == LINEAR and release in {"1.6.0", "1.7.0"}:
             expect("legacy bounded integer receipt unchanged", native["receipt_sha256"],
                    "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a")
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
         results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
 
-    if release in {"1.5.0", "1.6.0"}:
+    if release in {"1.5.0", "1.6.0", "1.7.0"}:
         for case_id, wanted in V15_VERDICTS.items():
             checked = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
             expect("catalog " + case_id, checked.get("verdict", checked.get("status")), wanted)
@@ -191,7 +194,7 @@ def catalog_replays(tool, release):
                            changed_verdict=failed["verdict"], vacuous=empty["verdict"],
                            altered_receipt_code=rejection["code"])
 
-    if release == "1.6.0":
+    if release in {"1.6.0", "1.7.0"}:
         affine_question = "If x < 5 and y < 3, is x + y < 8 for integers?"
         affine_matches = tool("find_case", question=affine_question)["data"]["matches"]
         affine_route = next((row for row in affine_matches if row["case_id"] == LINEAR), None)
@@ -272,6 +275,52 @@ def catalog_replays(tool, release):
             "partial_bounds_refused": refusal["code"],
             "altered_parity_refused": rejected_parity["code"],
         }
+
+    if release == "1.7.0":
+        matches = tool("find_case")["data"]["matches"]
+        expect("empty catalog research first", matches[0]["case_id"], ISING)
+        question = "What are the 8x8 Ising boundary counts at 116, 118 and 120?"
+        natural = tool("find_case", question=question)["data"]["matches"]
+        expect("natural Ising discovery", natural[0]["case_id"], ISING)
+        broad_ising = tool("find_case", question="Does the two-dimensional Ising model have a phase transition?")["data"]["matches"]
+        expect("broad Ising theorem not routed to finite recount", ISING not in [row["case_id"] for row in broad_ising], True)
+        other_grid = tool("find_case", question="What are the counts on a 12x12 Ising torus?")["data"]["matches"]
+        expect("other grid not routed to fixed recount", ISING not in [row["case_id"] for row in other_grid], True)
+        evidence = tool("get_evidence", case_id=ISING)["data"]
+        expect("Ising live finite boundary", evidence["availability"], "live-finite-computation")
+        expect("Ising pinned source revision", evidence["source_commit"], "4d1aea2f1124e60371a50265e739b740f03bcdbe")
+        checked = tool("check_case", case_id=ISING, inputs=evidence["example_input"])["data"]
+        native = checked["receipt"]
+        expect("live Ising verdict", checked["verdict"], "FINITE_COUNTS_VERIFIED")
+        expect("live 8x8 counts", native["cut_counts"], {"116":37504, "118":2048, "120":1920})
+        expect("finite log-concavity violation", native["log_concavity_violation"], True)
+        replayed = tool("replay", packet=native)["data"]
+        expect("live Ising receipt replay", replayed["verdict"], "RECEIPT_VERIFIED")
+        expect("live Ising receipt unchanged", replayed["receipt"], native)
+        damaged = deepcopy(native)
+        damaged["cut_counts"]["118"] = 2049
+        refusal = tool("replay", packet=damaged)
+        expect("altered Ising receipt refusal", refusal.get("code"), "ISING_REPLAY_MISMATCH")
+        invalid = tool("check_case", case_id=ISING, inputs={"side":10,"marked_sites":50,"max_deficit":12})
+        expect("variable Ising size refusal", invalid.get("code"), "ISING_INPUT_INVALID")
+        results[ISING] = {"cut_counts": native["cut_counts"], "receipt_sha256": native["receipt_sha256"],
+                          "altered_receipt_code": refusal["code"], "variable_size_code": invalid["code"]}
+        claim = "Prove that the equation 5y² − 4x² = 2z² has no non-zero integer solutions."
+        modular_matches = tool("find_case", question=claim)["data"]["matches"]
+        expect("exact Diophantine discovery", modular_matches[0]["case_id"], MODULAR)
+        raw_equation = tool("find_case", question="5y^2 - 4x^2 = 2z^2")
+        expect("raw Diophantine equation remains unsupported", raw_equation["data"]["matches"], [])
+        modular_evidence = tool("get_evidence", case_id=MODULAR)["data"]
+        descent = tool("check_case", case_id=MODULAR, inputs=modular_evidence["example_input"])["data"]
+        expect("modular descent exact verdict", descent["verdict"], "ONLY_ZERO_INTEGER_SOLUTION")
+        expect("modular descent finite residue search", descent["receipt"]["residue_triples_checked"], 15625)
+        expect("modular descent receipt replay", tool("replay", packet=descent["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        modular_pipeline = tool("start_pipeline", claim=claim)["data"]
+        expect("pipeline keeps modular typed result separate", modular_pipeline["typed_checks"]["diagonal_quadratic_modular_descent"]["verdict"], "ONLY_ZERO_INTEGER_SOLUTION")
+        expect("pipeline does not claim a Lean compile", modular_pipeline["typed_checks"]["diagonal_quadratic_modular_descent"]["lean_status"], "NOT_RUN")
+        expect("pipeline checkpoint excludes modular projection", "typed_checks" not in modular_pipeline["checkpoint"], True)
+        results[MODULAR] = {"verdict": descent["verdict"], "receipt_sha256": descent["receipt"]["receipt_sha256"],
+                            "raw_equation_matches": [], "pipeline_lean_status": "NOT_RUN"}
     return results
 
 
@@ -371,8 +420,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
         release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0", "1.6.0"}, True)
-        if release in {"1.3.2", "1.4.0", "1.5.0", "1.6.0"}:
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0", "1.6.0", "1.7.0"}, True)
+        if release in {"1.3.2", "1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -405,7 +454,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             }
         )
 
-    if catalog and release in {"1.4.0", "1.5.0", "1.6.0"}:
+    if catalog and release in {"1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
         kit_id = "kit-order"
         original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
         kit_records = []
@@ -614,7 +663,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
     version = receipt["server"].get("version")
-    surface = "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    surface = "CATALOG_THIRTEEN" if catalog and version == "1.7.0" else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
     receipt["status"] = prefix + surface
 
 

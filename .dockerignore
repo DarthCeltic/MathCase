@@ -26,6 +26,9 @@
 !mathcase/connect/kit_order.py
 !mathcase/connect/integer_factors.py
 !mathcase/connect/integer_parity.py
+!mathcase/connect/ising_recount.py
+!mathcase/connect/ising_low_boundary_transfer.cpp
+!mathcase/connect/modular_descent.py
 !mathcase/connect/orbital.py
 !mathcase/connect/probability.py
 !mathcase/connect/quadratic_roots.py

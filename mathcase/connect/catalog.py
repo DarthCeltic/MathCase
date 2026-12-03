@@ -11,10 +11,12 @@ from mathcase.connect import (
     calculus,
     decimal_arithmetic,
     fractions,
+    ising_recount,
     integer_factors,
     integer_parity,
     kit_order,
     midpoint,
+    modular_descent,
     orbital,
     probability,
     projection,
@@ -30,6 +32,8 @@ LINEAR = "linear-integer-implication"
 PRIME_SQRT2_EVIDENCE = "prime-sqrt2-source-replay-v1"
 PRIME_SQRT2_README = "https://github.com/DarthCeltic/MathCase/blob/47288da6d3c536bbaec8f8d2f2a680a23fee1f24/reproduction/prime-sqrt2-source-replay-v1/README.md"
 TITLES = {
+    ising_recount.CASE_ID: "Recount the finite half-filled 8x8 Ising torus",
+    modular_descent.CASE_ID: "Check one diagonal quadratic by modular descent",
     fractions.CASE_ID: "Check a unit-fraction identity",
     midpoint.CASE_ID: "Check a right triangle's midpoint",
     ARITHMETIC: "Check an exact rational equality",
@@ -89,6 +93,10 @@ def find_case(question: str = "") -> dict:
     if query:
         unbounded_claim = unbounded_linear.parse_question(question)
         parity_claim = integer_parity.parse_question(question)
+        descent_claim = modular_descent.parse_question(question)
+        if descent_claim is not None:
+            add(modular_descent.CASE_ID, availability="live-finite-computation",
+                routing_note="Checks this exact homogeneous quadratic by a complete finite search modulo p^2; a surviving primitive residue is inconclusive.")
         if re.search(r"(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2).{0,32}\b(rational|irrational)\b|\b(rational|irrational)\b.{0,32}(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2)", query):
             matches.append({
                 "case_id": PRIME_SQRT2_EVIDENCE,
@@ -98,7 +106,7 @@ def find_case(question: str = "") -> dict:
                 "reason": "This is a pinned saved-source replay handoff, not a hosted checker or a fresh Lean/Mathlib compile.",
             })
             seen.add(PRIME_SQRT2_EVIDENCE)
-        for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots):
+        for module in (ising_recount, fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots):
             if module is fractions and not re.search(r"\b(fraction|fractions|egyptian|denominator)\b|unit fraction", query):
                 continue
             if module is calculus and not re.search(r"\b(derivative|differentiate|differentiate)\b", query):
@@ -144,8 +152,11 @@ def find_case(question: str = "") -> dict:
             }
         return projection.envelope(data, sources=[])
 
-    return projection.envelope({"matches": [{"case_id": key, "title": title, "tool": "mathcase_check_case"}
-                                             for key, title in TITLES.items()]}, sources=[])
+    matches = [{"case_id": key, "title": title, "tool": "mathcase_check_case"}
+               for key, title in TITLES.items()]
+    matches[0].update({"availability": "live-finite-computation",
+                       "reason": "Recomputes a fixed 8x8 Ising example; not a proof of the general theorem."})
+    return projection.envelope({"matches": matches}, sources=[ising_recount.SOURCE_URL, ising_recount.README_URL])
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -185,6 +196,10 @@ def get_evidence(case_id: str) -> dict:
         return result
     if case_id == integer_parity.CASE_ID:
         return integer_parity.evidence()
+    if case_id == modular_descent.CASE_ID:
+        return modular_descent.evidence()
+    if case_id == ising_recount.CASE_ID:
+        return ising_recount.get_evidence(case_id)
     if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
                    integer_factors.CASE_ID, quadratic_roots.CASE_ID):
         module = {
@@ -226,6 +241,10 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return linear_smt.check(inputs)
     if case_id == integer_parity.CASE_ID:
         return integer_parity.check(inputs)
+    if case_id == modular_descent.CASE_ID:
+        return modular_descent.check(inputs)
+    if case_id == ising_recount.CASE_ID:
+        return ising_recount.check(inputs)
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
     if case_id == probability.CASE_ID:
@@ -259,6 +278,10 @@ def replay(packet: dict[str, Any]) -> dict:
         return unbounded_linear.replay(packet)
     if schema == integer_parity.SCHEMA:
         return integer_parity.replay(packet)
+    if schema == modular_descent.SCHEMA:
+        return modular_descent.replay(packet)
+    if schema == ising_recount.SCHEMA:
+        return ising_recount.replay(packet)
     for module in (probability, calculus, orbital, integer_factors, quadratic_roots):
         if schema == module.SCHEMA:
             return module.replay(packet)

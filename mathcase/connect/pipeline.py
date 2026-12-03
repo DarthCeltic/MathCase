@@ -310,7 +310,7 @@ def _question_guidance_projection(claim: str) -> dict[str, Any]:
 
 def _typed_question_checks(claim: str) -> dict[str, Any]:
     """Add exact closed-family checks to the response, never to checkpoint state."""
-    from mathcase.connect import integer_parity, unbounded_linear
+    from mathcase.connect import integer_parity, modular_descent, unbounded_linear
 
     checks: dict[str, Any] = {}
     affine = unbounded_linear.parse_question(claim)
@@ -332,6 +332,17 @@ def _typed_question_checks(claim: str) -> dict[str, Any]:
             "status": "EXACT_SYMBOLIC_IDENTITY_CHECKED",
             "verdict": checked["verdict"],
             "explanation": "(2a + 1) + (2b + 1) = 2(a + b + 1). This fixed symbolic check is not a Lean proof.",
+            "receipt": checked["receipt"],
+            "lean_status": "NOT_RUN",
+        }
+    descent = modular_descent.parse_question(claim)
+    if descent is not None:
+        checked = modular_descent.check(descent)["data"]
+        checks["diagonal_quadratic_modular_descent"] = {
+            "case_id": modular_descent.CASE_ID,
+            "status": "EXACT_MODULAR_DESCENT_CHECKED" if checked["verdict"] == modular_descent.PROVED else "MODULAR_TEST_INCONCLUSIVE",
+            "verdict": checked["verdict"],
+            "explanation": checked["explanation"],
             "receipt": checked["receipt"],
             "lean_status": "NOT_RUN",
         }
