@@ -56,11 +56,11 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["case_id"], "ramsey-r66-paley101-v1")
         self.assertEqual(catalog.check_case(row["case_id"], {"action": "run"})["data"]["status"], "PASS")
 
-        archive = catalog.get_evidence("collatz-m31-lift-v1")["data"]
+        archive = catalog.get_evidence("anthropic-nc-eval-one-line-v1")["data"]
         self.assertEqual(archive["availability"], "package-replay")
         self.assertFalse(archive["live_checker"])
         with self.assertRaises(ConnectRefusal) as error:
-            catalog.check_case("collatz-m31-lift-v1", {"action": "run"})
+            catalog.check_case("anthropic-nc-eval-one-line-v1", {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
 

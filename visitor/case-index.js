@@ -271,7 +271,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search"
       ],
       "id": "collatz-m31-lift-v1",
-      "live_checker": false,
+      "live_checker": true,
       "path": "reproduction/collatz-m31-lift-v1",
       "purpose": "For each of 860 listed starting-number patterns, Lean checked that every number in that pattern becomes smaller after a stated finite number of ordinary Collatz steps. Each pattern has the form r + 2^d k, for every natural number k. The package lists the residue r, step count...",
       "readme": "reproduction/collatz-m31-lift-v1/README.md",
