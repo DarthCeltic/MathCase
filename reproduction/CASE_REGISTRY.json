@@ -2717,6 +2717,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-fixed-density-log-concavity-v1/mathcase-package.json",
           "reproduction/ising-fixed-density-log-concavity-v1/metadata.json"
         ],
         "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",

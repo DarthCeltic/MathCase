@@ -1,0 +1,29 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-fixed-density-log-concavity-v1",
+  "version": "v1",
+  "statement": "The pinned finite Python checker reproduces positive fixed-density log-concavity violations on the named wrapped square rectangles, including the 8x8 half-filled counts 37504, 2048, and 1920; its changed-hypothesis controls are rejected. The saved Lean receipt is preserved separately.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "f746637f6c5698a48b62c8dad8dadced3a7cc5ea92b44c7cb8144cc560110170"},
+    {"path": "CITATION.cff", "sha256": "8caf67e5570d239912dbb6cbc30d5a316c6eb279e553af4e2e594bc70b49e8b4"},
+    {"path": "CheckerboardCut.lean", "sha256": "0e3c34b83d28f6d4d052724dc0eea02509aa62bba9884c6c463403414f50a139"},
+    {"path": "metadata.json", "sha256": "0743da852002306b07da7a110e0c8612d9abeea4ba594734e80f3ab6d7aac1dd"},
+    {"path": "paper.pdf", "sha256": "799ddfd1d39713d137763847e182ffc2c5d7c389210d1c361978f81e2ce45fb8"},
+    {"path": "paper.tex", "sha256": "ac7230e02e73807b2075c40aa3211b6e9482b5a9c8971da4d1ca97f8bdab9f9d"},
+    {"path": "replay_lean.py", "sha256": "b3fa58a890caecf96303c6a9da330093e35ef532673604887d720856903c6281"},
+    {"path": "verify.py", "sha256": "f6f261bc9877f7e2d0cc64f1b4ceeb9f0b520e1990bd715fa6c3c074b419662a"},
+    {"path": "SHA256SUMS", "sha256": "a88d5e5135f15351814e7ca39ac9c59d0a0d65927ea7d4943d7620f023740658"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify.py", "--verify", "receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "09ddc90145387abe9d48f07152829fa0d07d7788c51b4ebe6dc7249a1c2e765f"},
+    {"path": "lean-receipt.json", "sha256": "c0f2cd9760b798729ba0952cbb7aeffa4131111968aea6beae400aaf8fd12b40"}
+  ]
+}

@@ -938,3 +938,18 @@ nonzero on the manifest mismatch. The mathematical claim remains finite:
 cross-check, and formula screen. The package index now discovers **11**
 current manifests; the remaining **70** registry rows stay in their existing
 evidence classes until migrated.
+
+## Milestone 55 — fixed-density Ising package contract
+
+The existing fixed-density Ising replay now has a portable `mathcase-package-v1`
+contract. It binds the cited paper/source, metadata, Python checker, Lean
+source/replay, source sums and the saved Python and Lean receipts. Hash-only
+verification returns `PASS_INTEGRITY`; the opt-in Python checker returns
+`PASS` and exercises the named finite rectangles, the 8x8 positive violation,
+and changed-hypothesis controls. Changing the README in a copied package
+exits nonzero on the manifest mismatch. The package preserves the saved Lean
+receipt as a separate evidence class; the portable checker does not claim a
+fresh Lean build. This is finite fixed-density evidence, not a general
+thermodynamic theorem or priority claim. The package index now discovers
+**12** current manifests; the remaining **69** registry rows stay in their
+existing evidence classes until migrated.
