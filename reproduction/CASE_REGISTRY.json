@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 652,
+    "extra_files": 653,
     "groups": [
       {
         "count": 505,
@@ -744,8 +744,8 @@
         "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 73,
-    "participating_files": 725
+    "hash_groups": 74,
+    "participating_files": 727
   },
   "entries": [
     {
@@ -2440,6 +2440,50 @@
       "runner_wired": false,
       "status": "documented",
       "title": "Six-mark census on 251 order-28 cubic graphs"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": true,
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "ising-cycle-chain-k6-v1",
+      "indexed": false,
+      "path": "reproduction/ising-cycle-chain-k6-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
+        "entrypoints": [
+          "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py",
+          "reproduction/ising-cycle-chain-k6-v1/run_cycle_chain_k6_replay.py"
+        ],
+        "evidence": [],
+        "inputs": [
+          "reproduction/ising-cycle-chain-k6-v1/replay-summary.json"
+        ],
+        "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/ising-cycle-chain-k6-v1/receipt-optimized.json",
+          "reproduction/ising-cycle-chain-k6-v1/receipt.json",
+          "reproduction/ising-cycle-chain-k6-v1/replay-summary.json"
+        ],
+        "replay_command": "python -I -B reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py  # read the package README for required options"
+      },
+      "purpose": "This packet records an exact, bounded result for one explicit family of connected graphs: a path of m disjoint cycles of length g, with one bridge between the distinguished root of each adjacent pair. Exactly six vertices",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Six-mark cycle-chain operator certificates"
     },
     {
       "capability": "package-replay",
@@ -4553,11 +4597,11 @@
     "runnable": "A top-level public runner names this package."
   },
   "summary": {
-    "cataloged": 48,
-    "documented": 55,
+    "cataloged": 49,
+    "documented": 56,
     "indexed": 50,
     "orphaned": 0,
-    "packages": 80,
+    "packages": 81,
     "packages_without_native_receipts": 8,
     "packages_without_root_readme": 0,
     "receiptless_with_evidence": 8,

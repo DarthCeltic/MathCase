@@ -2,15 +2,15 @@
 
 Generated from `de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190` by `scripts/build_case_registry.py`.
 
-This index is derived from the 80 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
+This index is derived from the 81 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
 
 | Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 80 | 25 | 55 | 0 | 48 | 50 | 25 |
+| 81 | 25 | 56 | 0 | 49 | 50 | 25 |
 
 ## Audit totals
 
-- Exact tracked-file duplicate groups: **73** (725 files, 652 extras). Historical evidence is retained.
+- Exact tracked-file duplicate groups: **74** (727 files, 653 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
 - Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
@@ -54,6 +54,7 @@ This index is derived from the 80 tracked `reproduction/` package directories. `
 | `hadamard-2396-legendre-gate-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation | `reproduction/hadamard-2396-legendre-gate-v1/README.md` | `reproduction/hadamard-2396-legendre-gate-v1/verify.py` |
 | `ising-3x3-fixed-up-logconcavity-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation | `reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md` | `reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py` |
 | `ising-cubic-k6-n28-census-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ising-cubic-k6-n28-census-v1/README.md` | `reproduction/ising-cubic-k6-n28-census-v1/verify.py` |
+| `ising-cycle-chain-k6-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ising-cycle-chain-k6-v1/README.md` | `reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py` |
 | `ising-d28-sign-audit-v1` | `documented` | `package-replay` | exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/ising-d28-sign-audit-v1/README.md` | `reproduction/ising-d28-sign-audit-v1/check_sign.py` |
 | `ising-d28-transition-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, proof-candidate, product/protocol | `reproduction/ising-d28-transition-v1/README.md` | `reproduction/ising-d28-transition-v1/verify_receipt.py` |
 | `ising-first-cycle-cubic-archive-v1` | `documented` | `package-replay` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, proof-candidate | `reproduction/ising-first-cycle-cubic-archive-v1/README.md` | `reproduction/ising-first-cycle-cubic-archive-v1/replay.py` |

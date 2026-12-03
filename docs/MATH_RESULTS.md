@@ -15,6 +15,18 @@ table and an independent NumPy replay, not the upstream graph6 bytes. This is
 finite evidence for the named archive, not a theorem about all cubic graphs,
 an unrestricted log-concavity claim, or a priority claim.
 
+## Six-mark cycle-chain thresholds
+
+The [cycle-chain operator packet](../reproduction/ising-cycle-chain-k6-v1/README.md)
+gives exact rational certificates for two explicit connected graph families:
+paths of triangles or squares joined by bridges between distinguished roots.
+For six marked vertices, the first positive adjacent-bin margin occurs at
+`m=29` triangles (`A_1 A_3 - A_2^2`) and `m=34` squares
+(`A_2 A_4 - A_3^2`). Normal and optimized producer receipts are byte-identical;
+an independent verifier repeats direct counts and rejects a changed formula.
+This is a bounded family result and proof candidate, not a theorem for all
+graphs, a cactus-graph classification, or a priority claim.
+
 ## Four additional parity-conditioned first drops
 
 For every natural start `n ≥ 3`, if at most 14 of the first 23 accelerated Collatz inputs are odd, the ordinary sequence is below `n` at step `23+h`, at most step 37. Lean counted exactly **7,507,638 of 8,388,608** residue classes modulo `2^23` and checked the combined count-and-descent statement. The descent theorem reports `[propext, Quot.sound]`; the count and combined theorem report `[Classical.choice, propext, Quot.sound]`. No `sorryAx` was reported. The recorded M0 decision is bound to packet SHA-256 `cab441ca8079f71a6c9dbaadcea53a8e38cc8d4e9ee68f18f874f6bf39fb66bb`; the exact source, receipt, and replay instructions are in the [23/14 package](../reproduction/collatz-parity-envelopes-2026-11-v1/README.md). The review reply was reported at Nov 23, 21:57 ET; its hash-bound record was generated at 23:53 ET.
