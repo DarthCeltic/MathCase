@@ -148,7 +148,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `ea58e6d7` on the
+The current local integration spine is `935807d3` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
@@ -622,3 +622,17 @@ The registered envelope and catalog replay match, the evidence card remains
 `package-replay` rather than live, and the bridge is now **24 live / 8 package-replay**
 with **32** explicit adapters. The remaining documented package-replay entries stay
 package-local until their commands and receipt contracts are individually audited.
+
+## Milestone 40 — shallow provenance and invalidated-evidence display repair
+
+Commit `935807d3` adds a targeted fetch of the pinned cubic source revision to
+the public test workflow. A genuine depth-one checkout fails the Git object
+integrity test before that fetch and passes after it; the source and receipt
+blob comparison remains mandatory.
+
+The Python claim tree now marks observations stale after a semantic
+clarification, while the board share encoder/decoder carries bounded
+`evidence_status` and `evidence_invalidated` context and displays invalidated
+evidence as non-current. Normal and optimized dependency-complete suites each
+pass **193 tests**; registry/index, manifest, Node visitor, Go test/vet and
+diff checks pass. This remains local under the publication freeze.
