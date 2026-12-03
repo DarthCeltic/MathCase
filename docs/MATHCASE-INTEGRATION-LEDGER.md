@@ -1,4 +1,20 @@
 # MathCase integration ledger
+## Milestone 36 — cubic short-cycle replay moves into the shared bridge
+
+The existing `ising-first-cycle-cubic-archive-v1` package is now declared in
+`reproduction/CASE_BRIDGE.json`, rather than requiring a Python adapter-table
+entry. The record binds its exact local checker command, empty input schema,
+native `mathcase-first-girth-cut-counts-v1` receipt, source revision
+`5579b4738e39c7d9d6334a0f153bc6340434cea4`, Python runtime and finite
+claim boundary. The route remains `package-replay`: it checks the pinned
+synthetic controls without presenting the external Markström archive as a
+live service. A registered envelope replays successfully, and a changed
+output hash is rejected after rehashing the envelope. The generated visitor
+index now carries the same record-driven metadata.
+
+This is a wiring change only. It does not rewrite the native receipt, broaden
+the cubic theorem, or claim priority for the short-cycle consequence.
+
 ## Milestone 35 — local Lean proof revision through MCP
 
 The local MCP now exposes one deliberately allowlisted proof-revision case,
@@ -103,7 +119,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `c0bd3a13` on the
+The current local integration spine is `d5e3916c` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
@@ -112,7 +128,8 @@ root-README package documentation fix, the saved-native prime/√2 bridge, and
 the machine-readable D28/VP-VNP bridge records and the corrected source-revision
 pins for those records),
 with the preceding registry, bridge, CLI/MCP parity, clarification, and
-evidence-boundary commits in its history. Its shared replay bridge exposes **32** existing
+evidence-boundary commits in its history, including the record-driven cubic
+short-cycle replay. Its shared replay bridge exposes **32** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and eight documented package-replay routes. The current clean checks are the
