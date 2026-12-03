@@ -4254,6 +4254,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ramsey-r66-lean-v1/mathcase-package.json",
           "reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-hashes-2026-11-28.json",
           "reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-replay-2026-11-28.json",
           "reproduction/ramsey-r66-lean-v1/verification/axiom-audit.txt",

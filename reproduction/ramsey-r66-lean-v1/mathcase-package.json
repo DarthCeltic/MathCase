@@ -1,0 +1,42 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ramsey-r66-lean-v1",
+  "version": "v1",
+  "statement": "Lean checks a concrete graph on 101 labeled vertices with no six-clique and no independent six-set, reproducing the known finite lower bound R(6,6) >= 102; this is not an exact Ramsey-number theorem.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "aedd9d74a68b88f4b9e71c55ad8aa02632719a38ef6777e22204d92e98d5a503"},
+    {"path": "MathCase.lean", "sha256": "1f94da3ecbd6c573282b2097ed1f85c3cd6cdb6ed42b433a7a82ea7249f6dda3"},
+    {"path": "Audit.lean", "sha256": "0e2a380ae8d0a565605e1165131be33463832f1de4f64491c13226ef27b4a0fd"},
+    {"path": "MathCase/R66/Foundation.lean", "sha256": "aa71e1234b703296552bae55e642b58773165fa4c1b883ff0d752682a834299a"},
+    {"path": "MathCase/R66/Composition.lean", "sha256": "f635c55b5a616a797961a504558cdcf27ee78c2deff408ef986baa651112a12b"},
+    {"path": "MathCase/R66/Rows/Representative.lean", "sha256": "f760d30f68c5f81fdf19bc59f19e75b5ccff0560f2f56a8e8f245bd7b1f1b733"},
+    {"path": "lakefile.toml", "sha256": "4feaaa441879090046cf724545ad6e6424b76496ae1d10e95f690a5de59c912c"},
+    {"path": "lake-manifest.json", "sha256": "958b34400c85f0e6e9e1a3ec9c2c67e3df25fcfed9195c53d50302af588f3c0f"},
+    {"path": "lean-toolchain", "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"},
+    {"path": "source-manifest.json", "sha256": "b8c9eefb0813b3da44618add183088b53b0cb889e55cbf38a364f9f2c8c58a1e"},
+    {"path": "replay_r66.py", "sha256": "6321ad449856d4655dadc8738ed10de0beff1a22694e0e49b953a49747e1d807"},
+    {"path": "test_replay_r66_cleanliness.py", "sha256": "01535dd81937f26fe91bc10fe93d39cafdff85e37237418750f349ba413d79f8"},
+    {"path": "test_replay_r66_current_receipt.py", "sha256": "884404070a7fef895471f33ed3ee9c2c99531118288e1379c1b1822c6bf9042c"},
+    {"path": "attempt-history.md", "sha256": "dfb7943ba3d434f8b9ddd9f1152eaa47a6cff6469dfcf1ee8764e4663c7077da"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "replay_r66.py", "--verify-recorded"],
+    "runtime": "Python",
+    "version": "3.11+"
+  },
+  "outputs": [
+    {"path": "lake-replay-receipt.json", "sha256": "410c20ed1931d120c534f8ca8b2e2cbc9d7e64749cd5d79ffa1b4f772277c0bf"},
+    {"path": "source-replay-receipt.json", "sha256": "fdc8ddc05377c4313d1eacab5bb343f6d44c089a55989f737541a5c2b00db7b5"},
+    {"path": "verification/current-lock-replay-manifest.json", "sha256": "0d422c6480ccb72f8ebf13c221f41bc339deb8118c9d9ffaeef950748fd0e338"},
+    {"path": "verification/current-lock-replay-r2-pass.json", "sha256": "063fa8bb61a1c48d53158879d5eed3120995bcfd49be270d1290697e397530aa"},
+    {"path": "verification/anonymous-public-main-replay-2026-11-28.json", "sha256": "ba7ee72d69359aca07164a1ae0398e25a262a8473b422129519a56f1c6dffd10"},
+    {"path": "verification/anonymous-public-main-hashes-2026-11-28.json", "sha256": "674ecad45a2f98977b815fa0a97390bd843da9e036cec16d8940c79c606c31b4"},
+    {"path": "verification/axiom-audit.txt", "sha256": "da65d5ce131035e869af692697a2d5fd84133424eace77664d93ef359758766a"},
+    {"path": "verification/current-lock-audit-r2.txt", "sha256": "5dc2619cfc1323829e85eaab6fce425c194a29bfdb4a81a4fb514b8491d11ffc"},
+    {"path": "verification/source-to-kernel-r3b-provenance.json", "sha256": "3f93603047c0618b091be9d8029651b39fe435a37251a9648755d7546cb062c3"},
+    {"path": "verification/package-cache-normalization-failure.json", "sha256": "fcfb9a9c1a2d16bf74b4a81dff232d57d20b5cdac827e3d8266a68d1f331e034"},
+    {"path": "verification/current-lock-replay-r1-encoding-failure-summary.json", "sha256": "9e6ea6d7524a0120c6554d7246cde75b90d6ad00983420c2dfa5ea20236536d6"}
+  ]
+}

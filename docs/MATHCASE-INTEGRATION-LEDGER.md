@@ -851,3 +851,15 @@ returns `PASS_INTEGRITY`; the package-local verifier returns `PASS`; changing
 the README in a copied package is rejected by the manifest. This is a known
 coordinate identity in the displayed model, not a claim about every abstract
 Euclidean plane. The package index now discovers **6** current manifests.
+
+## Milestone 49 — R(6,6) Lean witness package contract
+
+The current R(6,6) Lean witness replay now has a package-v1 contract. It binds
+the three source modules, current Lake lock, source manifest, recorded current
+replay, public-clone replay, axiom audit, and the preserved encoding/cache
+failure records. `replay_r66.py --verify-recorded` is the bounded checker: it
+verifies saved bytes and does not start a fresh Lean build. Hash-only
+verification returns `PASS_INTEGRITY`; the recorded-replay checker returns
+`PASS`; changing the README in a copied package is rejected by the manifest.
+The result remains the known finite lower bound, not an exact Ramsey number or
+a new theorem. The package index now discovers **7** current manifests.
