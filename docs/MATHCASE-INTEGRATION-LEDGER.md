@@ -69,11 +69,16 @@ durability, and real mobile/second-device walkthrough gates remain in force.
 The bridge does not cover every registry entry yet. There is **1** runnable
 package outside the live/shared bridge (the prime/√2 saved-receipt replay), **38** documented
 `package-replay` entries outside it, and **11** `explain-only` entries. The registry also records **15** entries
-with a concrete default replay command and **71** with receipt pointers; the
-remaining **8** have no receipt pointer. Entries without a default command
-point to package-local README instructions or preserve source/context without
-a single default receipt. This is the honest adapter
-backlog, not a new orphan count.
+with a concrete default replay command and **71** with native receipt pointers; the
+remaining **8** have no package-native receipt pointer. The eight are not missing
+evidence: the registry now binds explicit retained evidence files for the
+23/14 envelope, parity-basis screen, parity-window atlases, Egyptian-fraction
+inventory, wrapped-rectangle formulas/control, square-grid comparison, Riemann
+source check, and Weak-Schur search record. Thus the receiptless audit is **8
+with evidence / 0 without evidence**, while entries without a default command
+still point to package-local README instructions or preserve source/context
+without a single default receipt. This is the honest adapter backlog, not a new
+orphan count.
 
 ## Coverage boundary
 
@@ -370,3 +375,21 @@ tampered stored JSON, and the unchanged stateless default. The package is a
 local operator trust boundary only: it does not provide authentication,
 tenant isolation, backups, or a public multi-user store. A hosted second-device
 account service and the required human walkthrough therefore remain open.
+
+## Milestone 26 — receiptless evidence audit
+
+The registry generator now distinguishes package-native receipts from retained
+audit evidence. The eight entries that have no native receipt pointer are the
+23/14 envelope, parity-basis screen, parity-window atlases, Egyptian-fraction
+inventory, wrapped-rectangle formulas/control, square-grid comparison, Riemann
+source check, and Weak-Schur search record. Each has explicit machine-readable
+evidence paths in `pointers.evidence`; no file was renamed, rewritten, or
+promoted to a receipt. The resulting audit is **79 packages / 0 orphans / 8
+receiptless-with-evidence / 0 receiptless-without-evidence**, with the existing
+**73 duplicate groups / 725 files / 652 extras** preserved.
+
+Python and Go registry readers, the generated visitor index, normal and
+optimized full suites (**169 tests, 24 skipped, OK** each), Node visitor
+checks, Go tests, Go vet, and manifest/diff checks all pass locally. This
+closes the inventory ambiguity; it does not make an evidence-only package a
+live checker.

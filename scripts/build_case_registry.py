@@ -36,6 +36,54 @@ RECEIPT_WORDS = ("receipt", "manifest", "verification", "status", "checkpoint", 
 INPUT_DIRS = {"input", "inputs", "fixture", "fixtures", "data", "sources"}
 INPUT_SUFFIXES = {".g6", ".graph6", ".tsv", ".seq", ".json", ".jsonl", ".txt", ".csv", ".yaml", ".yml"}
 
+# These packages intentionally preserve audit tables, source checks, inventories,
+# or search records rather than a package-native receipt.  Keep the distinction
+# explicit in the registry instead of making a result file look like an input or
+# pretending that a shared receipt adapter can replay it.  Paths are reviewed
+# package-local names and are fail-closed if a future edit removes one.
+RETAINED_EVIDENCE = {
+    "collatz-23-14-monotone-envelope-v1": (
+        "basis-run.json",
+        "small-audit.json",
+        "small-crosscheck.json",
+    ),
+    "collatz-parity-basis-audit-v1": (
+        "evidence/screen-v1-failure-audit.json",
+        "evidence/screen-v1-invalid.json",
+        "evidence/screen-v2.json",
+        "evidence/screen-v3-byte-binding.json",
+        "evidence/screen-v3.json",
+        "evidence/screen-v3.original-crlf.bin",
+    ),
+    "collatz-window-atlas-v1": (
+        "atlas-12-12.json",
+        "atlas-16-8.json",
+        "atlas-8-16.json",
+        "affine-audit-12-12.csv",
+        "affine-audit-16-8.csv",
+        "affine-audit-8-16.csv",
+    ),
+    "egyptian-fractions-v9": ("inventory.json",),
+    "ising-fixed-cardinality-log-concavity-v1": (
+        "replay/formulas-final.json",
+        "controls/altered-coefficient-control.json",
+    ),
+    "ising-square-grid-data-comparison-v1": ("comparison.json",),
+    "riemann-source-audit-v1": ("source-check.json",),
+    "weak-schur-5-candidate-checker-v1": ("adaptive-run.json",),
+}
+
+
+def _retained_evidence(package_id: str, package: Path) -> list[str]:
+    """Return explicitly reviewed non-receipt evidence paths for a package."""
+    paths: list[str] = []
+    for relative in RETAINED_EVIDENCE.get(package_id, ()):
+        path = package / Path(relative)
+        if not path.is_file():
+            raise RuntimeError(f"retained evidence path is missing: {package_id}/{relative}")
+        paths.append(_relative(path))
+    return paths
+
 
 def _read(path: Path) -> str:
     try:
@@ -184,7 +232,11 @@ def _receipt_format(receipts: list[str]) -> dict[str, object]:
     return {
         "kind": "package-native" if receipts else "package-native-undisclosed",
         "extensions": extensions,
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema.",
+        "verification": (
+            "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+            if receipts
+            else "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        ),
     }
 
 
@@ -246,6 +298,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         all_text = package_blob + "\n" + _search_blob(package_files[:80])
         entrypoints = _entrypoints(package)
         receipts = _receipts(package)
+        evidence = _retained_evidence(package_id, package)
         inputs = _inputs(package)
         cataloged = package_id in reference_blobs[REFERENCE_FILES[0]]
         indexed = package_id in reference_blobs[REFERENCE_FILES[1]]
@@ -283,6 +336,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
                 "entrypoints": entrypoints[:24],
                 "inputs": inputs,
                 "receipts": receipts,
+                "evidence": evidence,
                 "receipt_format": _receipt_format(receipts),
                 "documentation": docs,
                 "replay_command": _replay_command(package_id, entrypoints),
@@ -301,6 +355,17 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         "packages_without_root_readme": sum(
             entry["pointers"]["readme"] is None
             or Path(entry["pointers"]["readme"]).name != "README.md"
+            for entry in entries
+        ),
+        "packages_without_native_receipts": sum(
+            not entry["pointers"]["receipts"] for entry in entries
+        ),
+        "receiptless_with_evidence": sum(
+            not entry["pointers"]["receipts"] and bool(entry["pointers"]["evidence"])
+            for entry in entries
+        ),
+        "receiptless_without_evidence": sum(
+            not entry["pointers"]["receipts"] and not entry["pointers"]["evidence"]
             for entry in entries
         ),
     }
@@ -353,6 +418,9 @@ def render_markdown(registry: dict) -> str:
         "(an alternate package note may still be indexed).",
         f"- True zero-reference package directories: **{summary['orphaned']}**; see the `orphan_packages` "
         "field in JSON before assigning a catalog/archive disposition.",
+        f"- Packages without a package-native receipt: **{summary['packages_without_native_receipts']}**; "
+        f"of these, **{summary['receiptless_with_evidence']}** have explicit retained evidence pointers "
+        f"and **{summary['receiptless_without_evidence']}** have none.",
         "",
         "| Package | Status | Capability | Evidence | README | Replay/check entry point |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -371,7 +439,7 @@ def render_markdown(registry: dict) -> str:
         "## Reading the fields",
         "",
         "Each JSON entry includes the package purpose, selected documentation pointers, "
-        "candidate entry points, input files, receipt/manifest files, and a conservative "
+        "candidate entry points, input files, retained evidence files, receipt/manifest files, and a conservative "
         "replay-command description. A command marked “see README” is intentionally not "
         "pretended to be a safe one-command runner.",
         "",

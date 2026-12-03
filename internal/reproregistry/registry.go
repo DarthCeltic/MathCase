@@ -19,14 +19,17 @@ const (
 )
 
 type Summary struct {
-	Packages                  int `json:"packages"`
-	Runnable                  int `json:"runnable"`
-	Documented                int `json:"documented"`
-	Orphaned                  int `json:"orphaned"`
-	Cataloged                 int `json:"cataloged"`
-	Indexed                   int `json:"indexed"`
-	RunnerWired               int `json:"runner_wired"`
-	PackagesWithoutRootReadme int `json:"packages_without_root_readme"`
+	Packages                      int `json:"packages"`
+	Runnable                      int `json:"runnable"`
+	Documented                    int `json:"documented"`
+	Orphaned                      int `json:"orphaned"`
+	Cataloged                     int `json:"cataloged"`
+	Indexed                       int `json:"indexed"`
+	RunnerWired                   int `json:"runner_wired"`
+	PackagesWithoutRootReadme     int `json:"packages_without_root_readme"`
+	PackagesWithoutNativeReceipts int `json:"packages_without_native_receipts"`
+	ReceiptlessWithEvidence       int `json:"receiptless_with_evidence"`
+	ReceiptlessWithoutEvidence    int `json:"receiptless_without_evidence"`
 }
 
 type DuplicateAudit struct {
@@ -41,6 +44,7 @@ type Pointers struct {
 	Entrypoints   []string      `json:"entrypoints"`
 	Inputs        []string      `json:"inputs"`
 	Receipts      []string      `json:"receipts"`
+	Evidence      []string      `json:"evidence"`
 	Documentation []string      `json:"documentation"`
 	ReplayCommand string        `json:"replay_command"`
 	ReceiptFormat ReceiptFormat `json:"receipt_format"`
@@ -165,6 +169,14 @@ func (r Registry) Validate() error {
 		}
 		if entry.Pointers.Readme == nil || filepath.Base(filepath.FromSlash(*entry.Pointers.Readme)) != "README.md" {
 			counts.PackagesWithoutRootReadme++
+		}
+		if len(entry.Pointers.Receipts) == 0 {
+			counts.PackagesWithoutNativeReceipts++
+			if len(entry.Pointers.Evidence) > 0 {
+				counts.ReceiptlessWithEvidence++
+			} else {
+				counts.ReceiptlessWithoutEvidence++
+			}
 		}
 	}
 	if counts != r.Summary {

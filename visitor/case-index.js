@@ -9,6 +9,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "anthropic-nc-eval-one-line-v1",
       "live_checker": false,
       "path": "reproduction/anthropic-nc-eval-one-line-v1",
@@ -32,6 +33,11 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [
+        "reproduction/collatz-23-14-monotone-envelope-v1/basis-run.json",
+        "reproduction/collatz-23-14-monotone-envelope-v1/small-audit.json",
+        "reproduction/collatz-23-14-monotone-envelope-v1/small-crosscheck.json"
+      ],
       "id": "collatz-23-14-monotone-envelope-v1",
       "live_checker": false,
       "path": "reproduction/collatz-23-14-monotone-envelope-v1",
@@ -40,7 +46,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-23-14-monotone-envelope-v1",
@@ -55,6 +61,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-23-14-residue-aware-screen-v1",
       "live_checker": false,
       "path": "reproduction/collatz-23-14-residue-aware-screen-v1",
@@ -80,6 +87,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "collatz-24-15-residue-screen-v1",
       "live_checker": false,
       "path": "reproduction/collatz-24-15-residue-screen-v1",
@@ -105,6 +113,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-affine-family-replay-v1",
       "live_checker": true,
       "path": "reproduction/collatz-affine-family-replay-v1",
@@ -128,6 +137,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
       "live_checker": false,
       "path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
@@ -152,6 +162,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-at-most-seventeen-of-twenty-seven-v1",
       "live_checker": true,
       "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
@@ -177,6 +188,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-at-most-thirteen-of-twenty-one-v1",
       "live_checker": true,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
@@ -203,6 +215,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "collatz-at-most-thirteen-of-twenty-two-v2",
       "live_checker": true,
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
@@ -228,6 +241,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-at-most-twelve-v1",
       "live_checker": true,
       "path": "reproduction/collatz-at-most-twelve-v1",
@@ -253,6 +267,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-coefficient-cutoff-v1",
       "live_checker": false,
       "path": "reproduction/collatz-coefficient-cutoff-v1",
@@ -277,6 +292,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-envelope-frontier-v1",
       "live_checker": false,
       "path": "reproduction/collatz-envelope-frontier-v1",
@@ -301,6 +317,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-envelope-frontier-v2",
       "live_checker": false,
       "path": "reproduction/collatz-envelope-frontier-v2",
@@ -325,6 +342,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "collatz-m20-23-14-cross-analysis-v1",
       "live_checker": false,
       "path": "reproduction/collatz-m20-23-14-cross-analysis-v1",
@@ -350,6 +368,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-m20-twelve-of-twenty-bridge-v1",
       "live_checker": true,
       "path": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
@@ -375,6 +394,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-m31-lift-v1",
       "live_checker": true,
       "path": "reproduction/collatz-m31-lift-v1",
@@ -399,6 +419,14 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-failure-audit.json",
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-invalid.json",
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v2.json",
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3-byte-binding.json",
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3.json",
+        "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3.original-crlf.bin"
+      ],
       "id": "collatz-parity-basis-audit-v1",
       "live_checker": false,
       "path": "reproduction/collatz-parity-basis-audit-v1",
@@ -407,7 +435,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-parity-basis-audit-v1",
@@ -420,6 +448,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-j26-v1",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-j26-v1",
@@ -444,6 +473,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-j27-v1",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-j27-v1",
@@ -467,6 +497,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v1",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v1",
@@ -490,6 +521,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v2",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v2",
@@ -513,6 +545,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v3",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v3",
@@ -536,6 +569,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v4",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v4",
@@ -559,6 +593,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v5",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v5",
@@ -582,6 +617,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-bridge-v6",
       "live_checker": false,
       "path": "reproduction/collatz-parity-bridge-v6",
@@ -607,6 +643,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-parity-envelopes-2026-11-v1",
       "live_checker": true,
       "path": "reproduction/collatz-parity-envelopes-2026-11-v1",
@@ -632,6 +669,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-six-of-ten-lean-v1",
       "live_checker": true,
       "path": "reproduction/collatz-six-of-ten-lean-v1",
@@ -657,6 +695,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-twelve-of-twenty-v1",
       "live_checker": true,
       "path": "reproduction/collatz-twelve-of-twenty-v1",
@@ -681,6 +720,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "collatz-two-window-first-drop-2026-11-v1",
       "live_checker": false,
       "path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
@@ -704,6 +744,14 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [
+        "reproduction/collatz-window-atlas-v1/atlas-12-12.json",
+        "reproduction/collatz-window-atlas-v1/atlas-16-8.json",
+        "reproduction/collatz-window-atlas-v1/atlas-8-16.json",
+        "reproduction/collatz-window-atlas-v1/affine-audit-12-12.csv",
+        "reproduction/collatz-window-atlas-v1/affine-audit-16-8.csv",
+        "reproduction/collatz-window-atlas-v1/affine-audit-8-16.csv"
+      ],
       "id": "collatz-window-atlas-v1",
       "live_checker": false,
       "path": "reproduction/collatz-window-atlas-v1",
@@ -712,7 +760,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-window-atlas-v1",
@@ -727,6 +775,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "coordinate-right-triangle-midpoint-general-v1",
       "live_checker": true,
       "path": "reproduction/coordinate-right-triangle-midpoint-general-v1",
@@ -753,6 +802,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "coordinate-right-triangle-midpoint-v1",
       "live_checker": true,
       "path": "reproduction/coordinate-right-triangle-midpoint-v1",
@@ -777,6 +827,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
       "live_checker": false,
       "path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
@@ -800,6 +851,9 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [
+        "reproduction/egyptian-fractions-v9/inventory.json"
+      ],
       "id": "egyptian-fractions-v9",
       "live_checker": false,
       "path": "reproduction/egyptian-fractions-v9",
@@ -808,7 +862,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/egyptian-fractions-v9",
@@ -821,6 +875,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "hadamard-2396-legendre-gate-v1",
       "live_checker": false,
       "path": "reproduction/hadamard-2396-legendre-gate-v1",
@@ -844,6 +899,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "ising-3x3-fixed-up-logconcavity-v1",
       "live_checker": false,
       "path": "reproduction/ising-3x3-fixed-up-logconcavity-v1",
@@ -869,6 +925,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-d28-sign-audit-v1",
       "live_checker": false,
       "path": "reproduction/ising-d28-sign-audit-v1",
@@ -894,6 +951,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-d28-transition-v1",
       "live_checker": false,
       "path": "reproduction/ising-d28-transition-v1",
@@ -920,6 +978,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "proof-candidate"
       ],
+      "evidence_files": [],
       "id": "ising-first-cycle-cubic-archive-v1",
       "live_checker": false,
       "path": "reproduction/ising-first-cycle-cubic-archive-v1",
@@ -948,6 +1007,10 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [
+        "reproduction/ising-fixed-cardinality-log-concavity-v1/replay/formulas-final.json",
+        "reproduction/ising-fixed-cardinality-log-concavity-v1/controls/altered-coefficient-control.json"
+      ],
       "id": "ising-fixed-cardinality-log-concavity-v1",
       "live_checker": false,
       "path": "reproduction/ising-fixed-cardinality-log-concavity-v1",
@@ -956,7 +1019,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "python -I -B reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py  # read the package README for required options",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-cardinality-log-concavity-v1",
@@ -973,6 +1036,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-fixed-density-log-concavity-v1",
       "live_checker": true,
       "path": "reproduction/ising-fixed-density-log-concavity-v1",
@@ -997,6 +1061,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-fixed-density-rectangles-v1",
       "live_checker": false,
       "path": "reproduction/ising-fixed-density-rectangles-v1",
@@ -1021,6 +1086,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-fixed-density-transfer-v1",
       "live_checker": false,
       "path": "reproduction/ising-fixed-density-transfer-v1",
@@ -1046,6 +1112,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-joint-density-3x10-v1",
       "live_checker": false,
       "path": "reproduction/ising-joint-density-3x10-v1",
@@ -1070,6 +1137,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "ising-profile-log-concavity-counterexample-v1",
       "live_checker": false,
       "path": "reproduction/ising-profile-log-concavity-counterexample-v1",
@@ -1094,6 +1162,9 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "product/protocol"
       ],
+      "evidence_files": [
+        "reproduction/ising-square-grid-data-comparison-v1/comparison.json"
+      ],
       "id": "ising-square-grid-data-comparison-v1",
       "live_checker": false,
       "path": "reproduction/ising-square-grid-data-comparison-v1",
@@ -1102,7 +1173,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-square-grid-data-comparison-v1",
@@ -1116,6 +1187,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-square-torus-dos-v1",
       "live_checker": false,
       "path": "reproduction/ising-square-torus-dos-v1",
@@ -1142,6 +1214,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-triangular-c66-boundary-v1",
       "live_checker": false,
       "path": "reproduction/ising-triangular-c66-boundary-v1",
@@ -1169,6 +1242,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-triangular-d28-cap30-v1",
       "live_checker": false,
       "path": "reproduction/ising-triangular-d28-cap30-v1",
@@ -1196,6 +1270,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-triangular-fixed-height-v1",
       "live_checker": false,
       "path": "reproduction/ising-triangular-fixed-height-v1",
@@ -1222,6 +1297,7 @@ window.MathCaseRegistryIndex = {
         "proof-candidate",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "ising-triangular-tori-v1",
       "live_checker": false,
       "path": "reproduction/ising-triangular-tori-v1",
@@ -1245,6 +1321,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "ising-width10-transfer-v1",
       "live_checker": true,
       "path": "reproduction/ising-width10-transfer-v1",
@@ -1268,6 +1345,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "ising-width3-transfer-identity-v1",
       "live_checker": false,
       "path": "reproduction/ising-width3-transfer-identity-v1",
@@ -1292,6 +1370,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-width4-joint-density-v1",
       "live_checker": false,
       "path": "reproduction/ising-width4-joint-density-v1",
@@ -1315,6 +1394,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "ising-width41-three-up-v1",
       "live_checker": false,
       "path": "reproduction/ising-width41-three-up-v1",
@@ -1339,6 +1419,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-width5-joint-density-v1",
       "live_checker": true,
       "path": "reproduction/ising-width5-joint-density-v1",
@@ -1363,6 +1444,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-width6-joint-density-v1",
       "live_checker": true,
       "path": "reproduction/ising-width6-joint-density-v1",
@@ -1386,6 +1468,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ising-width7-joint-density-v1",
       "live_checker": true,
       "path": "reproduction/ising-width7-joint-density-v1",
@@ -1409,6 +1492,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "ising-width8-joint-density-v1",
       "live_checker": true,
       "path": "reproduction/ising-width8-joint-density-v1",
@@ -1432,6 +1516,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "ising-width9-joint-density-v1",
       "live_checker": true,
       "path": "reproduction/ising-width9-joint-density-v1",
@@ -1456,6 +1541,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "kissing-5d-antipodal-lp-v1",
       "live_checker": false,
       "path": "reproduction/kissing-5d-antipodal-lp-v1",
@@ -1479,6 +1565,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "kissing-5d-d5-local-max-v1",
       "live_checker": false,
       "path": "reproduction/kissing-5d-d5-local-max-v1",
@@ -1505,6 +1592,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "m15-m20-r2",
       "live_checker": false,
       "path": "reproduction/m15-m20-r2",
@@ -1534,6 +1622,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "m20-public-source-replay-v1",
       "live_checker": false,
       "path": "reproduction/m20-public-source-replay-v1",
@@ -1558,6 +1647,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "m20-source-replay-2026-11-18",
       "live_checker": false,
       "path": "reproduction/m20-source-replay-2026-11-18",
@@ -1586,6 +1676,7 @@ window.MathCaseRegistryIndex = {
         "bounded-search",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "m31-step34-crlf-binding-v1",
       "live_checker": false,
       "path": "reproduction/m31-step34-crlf-binding-v1",
@@ -1615,6 +1706,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "math-at-f2-surface-homology-v1",
       "live_checker": false,
       "path": "reproduction/math-at-f2-surface-homology-v1",
@@ -1640,6 +1732,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "matrix-exponent-2x2-v1",
       "live_checker": true,
       "path": "reproduction/matrix-exponent-2x2-v1",
@@ -1663,6 +1756,7 @@ window.MathCaseRegistryIndex = {
         "lean/formal-check",
         "exact-finite-computation"
       ],
+      "evidence_files": [],
       "id": "monomial-branch-intersections-v1",
       "live_checker": false,
       "path": "reproduction/monomial-branch-intersections-v1",
@@ -1688,6 +1782,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "prime-sqrt2-source-replay-v1",
       "live_checker": false,
       "path": "reproduction/prime-sqrt2-source-replay-v1",
@@ -1713,6 +1808,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ramsey-r55-lean-v1",
       "live_checker": true,
       "path": "reproduction/ramsey-r55-lean-v1",
@@ -1738,6 +1834,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ramsey-r66-lean-v1",
       "live_checker": false,
       "path": "reproduction/ramsey-r66-lean-v1",
@@ -1763,6 +1860,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "ramsey-r66-paley101-v1",
       "live_checker": true,
       "path": "reproduction/ramsey-r66-paley101-v1",
@@ -1787,6 +1885,9 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [
+        "reproduction/riemann-source-audit-v1/source-check.json"
+      ],
       "id": "riemann-source-audit-v1",
       "live_checker": true,
       "path": "reproduction/riemann-source-audit-v1",
@@ -1795,7 +1896,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/riemann-source-audit-v1",
@@ -1809,6 +1910,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "source-replay"
       ],
+      "evidence_files": [],
       "id": "snf-method-audit-v1",
       "live_checker": false,
       "path": "reproduction/snf-method-audit-v1",
@@ -1833,6 +1935,7 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "product/protocol"
       ],
+      "evidence_files": [],
       "id": "visitor-board-lean-check-v1",
       "live_checker": false,
       "path": "reproduction/visitor-board-lean-check-v1",
@@ -1858,6 +1961,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "vp-vnp-source-audit-v1",
       "live_checker": true,
       "path": "reproduction/vp-vnp-source-audit-v1",
@@ -1881,6 +1985,9 @@ window.MathCaseRegistryIndex = {
         "exact-finite-computation",
         "bounded-search"
       ],
+      "evidence_files": [
+        "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
+      ],
       "id": "weak-schur-5-candidate-checker-v1",
       "live_checker": false,
       "path": "reproduction/weak-schur-5-candidate-checker-v1",
@@ -1889,7 +1996,7 @@ window.MathCaseRegistryIndex = {
       "receipt_format": {
         "extensions": [],
         "kind": "package-native-undisclosed",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/weak-schur-5-candidate-checker-v1",
@@ -1904,6 +2011,7 @@ window.MathCaseRegistryIndex = {
         "source-replay",
         "bounded-search"
       ],
+      "evidence_files": [],
       "id": "weak-schur-positive-anchors-v1",
       "live_checker": false,
       "path": "reproduction/weak-schur-positive-anchors-v1",
@@ -2227,7 +2335,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "3b7860b5b2eaa921504515769b552389995a7024c5e6e216a941ef6a4bb3265d",
+  "registry_sha256": "f75d5774cda534aeaa5089edbf2fd2b615f6ae8b4149d9642af002b1af543104",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

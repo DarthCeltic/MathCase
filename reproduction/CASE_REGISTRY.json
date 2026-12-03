@@ -769,6 +769,7 @@
           "reproduction/anthropic-nc-eval-one-line-v1/replay.py",
           "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/anthropic-nc-eval-one-line-v1/cases/eval-0.mathcase.json",
           "reproduction/anthropic-nc-eval-one-line-v1/cases/eval-1.mathcase.json",
@@ -816,6 +817,11 @@
           "reproduction/collatz-23-14-monotone-envelope-v1/check_small.py",
           "reproduction/collatz-23-14-monotone-envelope-v1/check_small_crosscheck.py"
         ],
+        "evidence": [
+          "reproduction/collatz-23-14-monotone-envelope-v1/basis-run.json",
+          "reproduction/collatz-23-14-monotone-envelope-v1/small-audit.json",
+          "reproduction/collatz-23-14-monotone-envelope-v1/small-crosscheck.json"
+        ],
         "inputs": [
           "reproduction/collatz-23-14-monotone-envelope-v1/basis-run.json",
           "reproduction/collatz-23-14-monotone-envelope-v1/SHA256SUMS.txt",
@@ -826,7 +832,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -857,6 +863,7 @@
           "reproduction/collatz-23-14-residue-aware-screen-v1/LeanPrefixCheck16384.lean",
           "reproduction/collatz-23-14-residue-aware-screen-v1/LeanPrefixCheck16384Optimized.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-23-14-residue-aware-screen-v1/python-envelope.json",
           "reproduction/collatz-23-14-residue-aware-screen-v1/residue-aware-cpp.txt",
@@ -901,6 +908,7 @@
         "entrypoints": [
           "reproduction/collatz-24-15-residue-screen-v1/verify_screen.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-24-15-residue-screen-v1/execution-timings.json",
           "reproduction/collatz-24-15-residue-screen-v1/SHA256SUMS.txt"
@@ -945,6 +953,7 @@
         "entrypoints": [
           "reproduction/collatz-affine-family-replay-v1/verify_parity.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-affine-family-replay-v1/inputs/PREDICTIONS.json",
           "reproduction/collatz-affine-family-replay-v1/inputs/SPLIT.json",
@@ -997,6 +1006,7 @@
           "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/check_all_residues.py",
           "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/sample_crosscheck.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/README.md",
         "receipt_format": {
@@ -1038,6 +1048,7 @@
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/audit_frontier.py",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/sources/CountWords.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/ATTEMPT-BINDING.json",
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/evidence/arithmetic-audit.json",
@@ -1080,6 +1091,7 @@
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/CountWords.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/SHA256SUMS.txt"
         ],
@@ -1124,6 +1136,7 @@
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/CountWords.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/ATTEMPT-BINDING.json",
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/attempt-v1-failed/failure-summary.json",
@@ -1170,6 +1183,7 @@
           "reproduction/collatz-at-most-twelve-v1/AtMostCount.lean",
           "reproduction/collatz-at-most-twelve-v1/CountWords.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-at-most-twelve-v1/runs/owner-local-replay-2026-11-23.json",
           "reproduction/collatz-at-most-twelve-v1/SHA256SUMS.txt"
@@ -1214,6 +1228,7 @@
           "reproduction/collatz-coefficient-cutoff-v1/verify_cutoffs.py",
           "reproduction/collatz-coefficient-cutoff-v1/verify_package.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-coefficient-cutoff-v1/evidence/failed-drafts.json",
           "reproduction/collatz-coefficient-cutoff-v1/evidence/lean-version.txt",
@@ -1261,6 +1276,7 @@
           "reproduction/collatz-envelope-frontier-v1/verify_frontier.py",
           "reproduction/collatz-envelope-frontier-v1/check_frontier.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-envelope-frontier-v1/README.md",
         "receipt_format": {
@@ -1303,6 +1319,7 @@
           "reproduction/collatz-envelope-frontier-v2/verify_frontier.py",
           "reproduction/collatz-envelope-frontier-v2/check_frontier.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-envelope-frontier-v2/README.md",
         "receipt_format": {
@@ -1339,6 +1356,7 @@
           "reproduction/CASE_CATALOG.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-m20-23-14-cross-analysis-v1/SHA256SUMS.txt"
         ],
@@ -1380,6 +1398,7 @@
         "entrypoints": [
           "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/README.md",
         "receipt_format": {
@@ -1422,6 +1441,7 @@
           "reproduction/collatz-m31-lift-v1/selection/verify_selection.py",
           "reproduction/collatz-m31-lift-v1/tests/test_verify_m31_lift.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-m31-lift-v1/family-certificate.json",
           "reproduction/collatz-m31-lift-v1/selection/candidate-membership.tsv"
@@ -1462,6 +1482,14 @@
           "reproduction/README.md"
         ],
         "entrypoints": [],
+        "evidence": [
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-failure-audit.json",
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-invalid.json",
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v2.json",
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3-byte-binding.json",
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3.json",
+          "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v3.original-crlf.bin"
+        ],
         "inputs": [
           "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-failure-audit.json",
           "reproduction/collatz-parity-basis-audit-v1/evidence/screen-v1-invalid.json",
@@ -1473,7 +1501,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -1502,6 +1530,7 @@
           "reproduction/collatz-parity-bridge-j26-v1/verify_bridge_j26.py",
           "reproduction/collatz-parity-bridge-j26-v1/check_bridge_j26.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-j26-v1/README.md",
         "receipt_format": {
@@ -1546,6 +1575,7 @@
           "reproduction/collatz-parity-bridge-j27-v1/verify_bridge_j27.py",
           "reproduction/collatz-parity-bridge-j27-v1/check_bridge_j27.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-j27-v1/README.md",
         "receipt_format": {
@@ -1586,6 +1616,7 @@
           "reproduction/collatz-parity-bridge-v1/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v1/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v1/README.md",
         "receipt_format": {
@@ -1625,6 +1656,7 @@
           "reproduction/collatz-parity-bridge-v2/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v2/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v2/README.md",
         "receipt_format": {
@@ -1665,6 +1697,7 @@
           "reproduction/collatz-parity-bridge-v3/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v3/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v3/README.md",
         "receipt_format": {
@@ -1705,6 +1738,7 @@
           "reproduction/collatz-parity-bridge-v4/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v4/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v4/README.md",
         "receipt_format": {
@@ -1745,6 +1779,7 @@
           "reproduction/collatz-parity-bridge-v5/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v5/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v5/README.md",
         "receipt_format": {
@@ -1785,6 +1820,7 @@
           "reproduction/collatz-parity-bridge-v6/verify_bridge.py",
           "reproduction/collatz-parity-bridge-v6/check_bridge.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/collatz-parity-bridge-v6/README.md",
         "receipt_format": {
@@ -1837,6 +1873,7 @@
           "reproduction/collatz-parity-envelopes-2026-11-v1/CountWords.lean",
           "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/EnvelopeAudit.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/evidence/elapsed-seconds.txt",
           "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/evidence/exit-code.txt",
@@ -1915,6 +1952,7 @@
           "reproduction/collatz-six-of-ten-lean-v1/replay.py",
           "reproduction/collatz-six-of-ten-lean-v1/verify_receipt.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-six-of-ten-lean-v1/evidence/official-lean-4.33.1-replay.json",
           "reproduction/collatz-six-of-ten-lean-v1/evidence/public-replay-2026-11-27/context.json",
@@ -1964,6 +2002,7 @@
           "reproduction/collatz-twelve-of-twenty-v1/check_word_bound.py",
           "reproduction/collatz-twelve-of-twenty-v1/CountWords.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-twelve-of-twenty-v1/census.json",
           "reproduction/collatz-twelve-of-twenty-v1/inputs/m20-pairs.tsv",
@@ -2013,6 +2052,7 @@
         "entrypoints": [
           "reproduction/collatz-two-window-first-drop-2026-11-v1/check_all_residues.cpp"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/collatz-two-window-first-drop-2026-11-v1/independent-residue-scan.csv"
         ],
@@ -2054,6 +2094,14 @@
           "reproduction/collatz-window-atlas-v1/verify_small_oracle.py",
           "reproduction/collatz-window-atlas-v1/affine_audit.cpp"
         ],
+        "evidence": [
+          "reproduction/collatz-window-atlas-v1/atlas-12-12.json",
+          "reproduction/collatz-window-atlas-v1/atlas-16-8.json",
+          "reproduction/collatz-window-atlas-v1/atlas-8-16.json",
+          "reproduction/collatz-window-atlas-v1/affine-audit-12-12.csv",
+          "reproduction/collatz-window-atlas-v1/affine-audit-16-8.csv",
+          "reproduction/collatz-window-atlas-v1/affine-audit-8-16.csv"
+        ],
         "inputs": [
           "reproduction/collatz-window-atlas-v1/affine-audit-12-12.csv",
           "reproduction/collatz-window-atlas-v1/affine-audit-16-8.csv",
@@ -2066,7 +2114,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -2102,6 +2150,7 @@
           "reproduction/coordinate-right-triangle-midpoint-general-v1/check_stress.py",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/Audit.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/attempt-history.json",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/independent-integer-control-2026-11-29.json",
@@ -2162,6 +2211,7 @@
           "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py",
           "reproduction/coordinate-right-triangle-midpoint-v1/Audit.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r1-setup-failure.json",
           "reproduction/coordinate-right-triangle-midpoint-v1/evidence/anonymous-public-clone-r2-replay.json",
@@ -2205,6 +2255,7 @@
           "reproduction/CASE_CATALOG.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/README.md",
         "receipt_format": {
@@ -2239,6 +2290,9 @@
           "reproduction/README.md"
         ],
         "entrypoints": [],
+        "evidence": [
+          "reproduction/egyptian-fractions-v9/inventory.json"
+        ],
         "inputs": [
           "reproduction/egyptian-fractions-v9/inventory.json"
         ],
@@ -2246,7 +2300,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -2277,6 +2331,7 @@
           "reproduction/hadamard-2396-legendre-gate-v1/verify.py",
           "reproduction/hadamard-2396-legendre-gate-v1/check_gate.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/hadamard-2396-legendre-gate-v1/README.md",
         "receipt_format": {
@@ -2316,6 +2371,7 @@
         "entrypoints": [
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/SHA256SUMS.txt"
         ],
@@ -2361,6 +2417,7 @@
         "entrypoints": [
           "reproduction/ising-d28-sign-audit-v1/check_sign.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-d28-sign-audit-v1/damaged.txt",
           "reproduction/ising-d28-sign-audit-v1/existing-path.txt",
@@ -2406,6 +2463,7 @@
           "reproduction/ising-d28-transition-v1/verify_receipt.py",
           "reproduction/ising-d28-transition-v1/check_transition.cpp"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-d28-transition-v1/README.md",
         "receipt_format": {
@@ -2454,6 +2512,7 @@
           "reproduction/ising-first-cycle-cubic-archive-v1/general_degree_audit.py",
           "reproduction/ising-first-cycle-cubic-archive-v1/k24_cut_replay.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-first-cycle-cubic-archive-v1/archive-histograms.csv",
           "reproduction/ising-first-cycle-cubic-archive-v1/controls/normal.json",
@@ -2510,6 +2569,10 @@
           "reproduction/ising-fixed-cardinality-log-concavity-v1/sources/verify_shortest_cycles.py",
           "reproduction/ising-fixed-cardinality-log-concavity-v1/sources/check_narrow_rectangles.py"
         ],
+        "evidence": [
+          "reproduction/ising-fixed-cardinality-log-concavity-v1/replay/formulas-final.json",
+          "reproduction/ising-fixed-cardinality-log-concavity-v1/controls/altered-coefficient-control.json"
+        ],
         "inputs": [
           "reproduction/ising-fixed-cardinality-log-concavity-v1/controls/altered-coefficient-control.json",
           "reproduction/ising-fixed-cardinality-log-concavity-v1/replay/formulas-final.json"
@@ -2518,7 +2581,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "python -I -B reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py  # read the package README for required options"
@@ -2555,6 +2618,7 @@
           "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
           "reproduction/ising-fixed-density-log-concavity-v1/CheckerboardCut.lean"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-fixed-density-log-concavity-v1/metadata.json"
         ],
@@ -2597,6 +2661,7 @@
         "entrypoints": [
           "reproduction/ising-fixed-density-rectangles-v1/verify_rect_transfer.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-fixed-density-rectangles-v1/rect10x8.json",
           "reproduction/ising-fixed-density-rectangles-v1/rect6x10-python.json",
@@ -2649,6 +2714,7 @@
         "entrypoints": [
           "reproduction/ising-fixed-density-transfer-v1/verify_low_boundary_transfer.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-fixed-density-transfer-v1/fixtures/low10.json",
           "reproduction/ising-fixed-density-transfer-v1/fixtures/low6.json",
@@ -2693,6 +2759,7 @@
         "entrypoints": [
           "reproduction/ising-joint-density-3x10-v1/verify_saved.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-joint-density-3x10-v1/evidence/fresh-public-branch-replay.json",
           "reproduction/ising-joint-density-3x10-v1/evidence/gray-joint-density-3x10.json",
@@ -2737,6 +2804,7 @@
         "entrypoints": [
           "reproduction/ising-profile-log-concavity-counterexample-v1/verify_counterexample.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-profile-log-concavity-counterexample-v1/SHA256SUMS.txt"
         ],
@@ -2775,6 +2843,9 @@
           "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [],
+        "evidence": [
+          "reproduction/ising-square-grid-data-comparison-v1/comparison.json"
+        ],
         "inputs": [
           "reproduction/ising-square-grid-data-comparison-v1/comparison.json"
         ],
@@ -2782,7 +2853,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -2814,6 +2885,7 @@
           "reproduction/ising-square-torus-dos-v1/verify_rectangular_ground_states.py",
           "reproduction/ising-square-torus-dos-v1/verify_wide_rectangles.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-square-torus-dos-v1/evidence/density-3x10.json",
           "reproduction/ising-square-torus-dos-v1/evidence/density-of-states.json",
@@ -2862,6 +2934,7 @@
           "reproduction/ising-triangular-c66-boundary-v1/verify_nextbins_c66_boundary.py",
           "reproduction/ising-triangular-c66-boundary-v1/audit_nextbins_c66_boundary.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-triangular-c66-boundary-v1/c66-boundary-damaged.json"
         ],
@@ -2907,6 +2980,7 @@
           "reproduction/ising-triangular-d28-cap30-v1/verify_cap30.py",
           "reproduction/ising-triangular-d28-cap30-v1/audit_cap30_complete.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-triangular-d28-cap30-v1/README.md",
         "receipt_format": {
@@ -2962,6 +3036,7 @@
           "reproduction/ising-triangular-fixed-height-v1/physical-h9-uniform-run-v1/check_h9_control.py",
           "reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/check_boundary.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-triangular-fixed-height-v1/author-review/seven-row-attempt.json",
           "reproduction/ising-triangular-fixed-height-v1/direct-subset-control.json",
@@ -3042,6 +3117,7 @@
           "reproduction/CASE_CATALOG.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-triangular-tori-v1/README.md",
         "receipt_format": {
@@ -3082,6 +3158,7 @@
           "reproduction/ising-width10-transfer-v1/check_width10x3.py",
           "reproduction/ising-width10-transfer-v1/check_width40_three_up.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width10-transfer-v1/SHA256SUMS.txt"
         ],
@@ -3126,6 +3203,7 @@
         "entrypoints": [
           "reproduction/ising-width3-transfer-identity-v1/transfer_check.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width3-transfer-identity-v1/density-3x10-public.json",
           "reproduction/ising-width3-transfer-identity-v1/SHA256SUMS.txt",
@@ -3170,6 +3248,7 @@
         "entrypoints": [
           "reproduction/ising-width4-joint-density-v1/verify_width4.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width4-joint-density-v1/evidence/runs/final-clean-replay-2026-11-27/square-l4-crosscheck.json",
           "reproduction/ising-width4-joint-density-v1/SHA256SUMS.txt"
@@ -3212,6 +3291,7 @@
         "entrypoints": [
           "reproduction/ising-width41-three-up-v1/verify_width41.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width41-three-up-v1/SHA256SUMS.txt"
         ],
@@ -3253,6 +3333,7 @@
         "entrypoints": [
           "reproduction/ising-width5-joint-density-v1/check_width5.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width5-joint-density-v1/SHA256SUMS.txt"
         ],
@@ -3295,6 +3376,7 @@
           "reproduction/ising-width6-joint-density-v1/check_width6.py",
           "reproduction/ising-width6-joint-density-v1/independent_gray_crosscheck.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ising-width6-joint-density-v1/independent-check-r2.json",
           "reproduction/ising-width6-joint-density-v1/independent-check.json"
@@ -3336,6 +3418,7 @@
         "entrypoints": [
           "reproduction/ising-width7-joint-density-v1/check_width7x3.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-width7-joint-density-v1/README.md",
         "receipt_format": {
@@ -3373,6 +3456,7 @@
         "entrypoints": [
           "reproduction/ising-width8-joint-density-v1/check_width8x3.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-width8-joint-density-v1/README.md",
         "receipt_format": {
@@ -3411,6 +3495,7 @@
         "entrypoints": [
           "reproduction/ising-width9-joint-density-v1/check_width9x3.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/ising-width9-joint-density-v1/README.md",
         "receipt_format": {
@@ -3452,6 +3537,7 @@
           "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
           "reproduction/kissing-5d-antipodal-lp-v1/check_antipodal.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/kissing-5d-antipodal-lp-v1/damaged.json"
         ],
@@ -3495,6 +3581,7 @@
           "reproduction/kissing-5d-d5-local-max-v1/check_d5.py",
           "reproduction/kissing-5d-d5-local-max-v1/audit_independent.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
         "receipt_format": {
@@ -3543,6 +3630,7 @@
           "reproduction/m15-m20-r2/tools/serve_pinned_collatz_replay.py",
           "reproduction/m15-m20-r2/ui/collatz-pinned-replay.js"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/m15-m20-r2/evidence/collatz/m15-m20-pinned-replay/axiom-audit/inputs/group-manifest.tsv",
           "reproduction/m15-m20-r2/evidence/collatz/m15-m20-pinned-replay/axiom-audit/outputs/container-exit-code.txt",
@@ -3638,6 +3726,7 @@
           "reproduction/m20-public-source-replay-v1/audit_saved_run.py",
           "reproduction/m20-public-source-replay-v1/test_replay_original.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/m20-public-source-replay-v1/runs/2026-11-23-artifact-audit/artifact-audit.json",
           "reproduction/m20-public-source-replay-v1/runs/2026-11-23-artifact-audit/saved-stages.jsonl",
@@ -3695,6 +3784,7 @@
           "reproduction/README.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [
           "reproduction/m20-source-replay-2026-11-18/axiom-cross-check.tsv",
           "reproduction/m20-source-replay-2026-11-18/candidate-source-check.json",
@@ -3756,6 +3846,7 @@
           "docs/diagnostics/README.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [
           "reproduction/m31-step34-crlf-binding-v1/crlf-input-rebinding-v1.json",
           "reproduction/m31-step34-crlf-binding-v1/primary-attempt-start.json",
@@ -3816,6 +3907,7 @@
           "reproduction/math-at-f2-surface-homology-v1/integer-simplicial-v1/verify_package.py",
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/independent_check.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/evidence/independent-run.json",
           "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/evidence/primary-run.json",
@@ -3866,6 +3958,7 @@
           "reproduction/matrix-exponent-2x2-v1/verify_package.py",
           "reproduction/matrix-exponent-2x2-v1/check_matrix_example.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/matrix-exponent-2x2-v1/attempt-02-summary.json",
           "reproduction/matrix-exponent-2x2-v1/source-audit.json",
@@ -3905,6 +3998,7 @@
           "docs/MATHCASE_RESEARCH_ROADMAP.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/monomial-branch-intersections-v1/README.md",
         "receipt_format": {
@@ -3944,6 +4038,7 @@
         "entrypoints": [
           "reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-anonymous-replay-2026-11-23.json",
           "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
@@ -3986,6 +4081,7 @@
         "entrypoints": [
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ramsey-r55-lean-v1/evidence/public-evidence.json",
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6",
@@ -4056,6 +4152,7 @@
           "reproduction/ramsey-r66-lean-v1/test_replay_r66_cleanliness.py",
           "reproduction/ramsey-r66-lean-v1/test_replay_r66_current_receipt.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-hashes-2026-11-28.json",
           "reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-replay-2026-11-28.json",
@@ -4113,6 +4210,7 @@
         "entrypoints": [
           "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/ramsey-r66-paley101-v1/graph-certificate.json"
         ],
@@ -4153,6 +4251,9 @@
           "reproduction/riemann-source-audit-v1/check_sources.py",
           "reproduction/riemann-source-audit-v1/test_check_sources.py"
         ],
+        "evidence": [
+          "reproduction/riemann-source-audit-v1/source-check.json"
+        ],
         "inputs": [
           "reproduction/riemann-source-audit-v1/source-check.json"
         ],
@@ -4160,7 +4261,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -4189,6 +4290,7 @@
         "entrypoints": [
           "reproduction/snf-method-audit-v1/check_snf_random.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/snf-method-audit-v1/evidence/attempt-01-import-failure.txt",
           "reproduction/snf-method-audit-v1/SHA256SUMS.txt"
@@ -4228,6 +4330,7 @@
           "reproduction/CASE_CATALOG.md"
         ],
         "entrypoints": [],
+        "evidence": [],
         "inputs": [
           "reproduction/visitor-board-lean-check-v1/changed-target.mathcase.json",
           "reproduction/visitor-board-lean-check-v1/changed-target.replay.json",
@@ -4278,6 +4381,7 @@
           "reproduction/vp-vnp-source-audit-v1/example_check.py",
           "reproduction/vp-vnp-source-audit-v1/test_audit_sources.py"
         ],
+        "evidence": [],
         "inputs": [],
         "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
         "receipt_format": {
@@ -4317,6 +4421,9 @@
           "reproduction/weak-schur-5-candidate-checker-v1/verify_candidate.py",
           "reproduction/weak-schur-5-candidate-checker-v1/test_verify_candidate.py"
         ],
+        "evidence": [
+          "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
+        ],
         "inputs": [
           "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
         ],
@@ -4324,7 +4431,7 @@
         "receipt_format": {
           "extensions": [],
           "kind": "package-native-undisclosed",
-          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
         },
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
@@ -4353,6 +4460,7 @@
         "entrypoints": [
           "reproduction/weak-schur-positive-anchors-v1/positive_anchor_check.py"
         ],
+        "evidence": [],
         "inputs": [
           "reproduction/weak-schur-positive-anchors-v1/inputs/rowley.seq",
           "reproduction/weak-schur-positive-anchors-v1/inputs/vicenzi.json"
@@ -4400,7 +4508,10 @@
     "indexed": 50,
     "orphaned": 0,
     "packages": 79,
+    "packages_without_native_receipts": 8,
     "packages_without_root_readme": 1,
+    "receiptless_with_evidence": 8,
+    "receiptless_without_evidence": 0,
     "runnable": 25,
     "runner_wired": 25
   }

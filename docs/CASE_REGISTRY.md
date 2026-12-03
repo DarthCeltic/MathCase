@@ -13,6 +13,7 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 - Exact tracked-file duplicate groups: **73** (725 files, 652 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **1** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
+- Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
 
 | Package | Status | Capability | Evidence | README | Replay/check entry point |
 | --- | --- | --- | --- | --- | --- |
@@ -98,4 +99,4 @@ This index is derived from the 79 tracked `reproduction/` package directories. `
 
 ## Reading the fields
 
-Each JSON entry includes the package purpose, selected documentation pointers, candidate entry points, input files, receipt/manifest files, and a conservative replay-command description. A command marked “see README” is intentionally not pretended to be a safe one-command runner.
+Each JSON entry includes the package purpose, selected documentation pointers, candidate entry points, input files, retained evidence files, receipt/manifest files, and a conservative replay-command description. A command marked “see README” is intentionally not pretended to be a safe one-command runner.

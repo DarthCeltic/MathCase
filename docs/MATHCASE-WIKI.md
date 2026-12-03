@@ -65,8 +65,12 @@ checker. The current integration checkpoint is deliberately explicit:
   toolchains and copied inputs—not a deletion list.
 - The current bridge metadata has a default command for **15** package entries;
   the rest point readers to package-local README instructions. **71** entries
-  expose receipt pointers; **8** do not. These are the next documentation
-  clean-up counts, not evidence that the underlying work is absent.
+  expose native receipt pointers; **8** do not. Those eight now expose explicit
+  retained evidence pointers in the machine-readable registry (audit outputs,
+  atlases, inventories, source checks, formulas, or search records), so the
+  audited count is **8 receiptless-with-evidence / 0 receiptless-without-evidence**.
+  These are adapter/documentation boundaries, not evidence that the underlying
+  work is absent.
 
 MathCase therefore has the five stages for selected cases, not a general
 English-to-theorem engine or “all normal math.” Unsupported questions stop at
@@ -418,3 +422,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-03:** The registry-backed visitor case picker now carries and displays each route's declared receipt contract and verification instruction. Live connectors, package replays, and explanation-only entries remain visibly distinct; the board still never executes a checker implicitly.
 - **2026-12-03:** A fresh-browser-tab walkthrough reconstructed a shared plain-language claim, exact target, category, teaching state, and digest, then displayed the selected connector's receipt contract and changed-input boundary. Hosted durable storage and true second-device acceptance remain open.
 - **2026-12-03:** Self-hosted operators can opt into an atomic file-backed pipeline checkpoint store with `MATHCASE_PIPELINE_STORE`; the default public service remains stateless and portable-checkpoint based. Authentication, tenant isolation, and a public second-device account service remain open.
+- **2026-12-03:** The registry audit resolved the apparent receipt gap: all **8** entries without native receipt pointers now bind explicit retained evidence files, leaving **0** receiptless-without-evidence entries and no change to the **0** true-orphan count. Native receipt bytes and the **73** duplicate hash groups remain preserved.

@@ -18,7 +18,24 @@ class CaseRegistryTests(unittest.TestCase):
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
         self.assertEqual(summary["orphaned"], 0)
+        self.assertEqual(summary["packages_without_native_receipts"], 8)
+        self.assertEqual(summary["receiptless_with_evidence"], 8)
+        self.assertEqual(summary["receiptless_without_evidence"], 0)
         self.assertEqual(registry.entries(status="orphaned"), [])
+        expected_receiptless = {
+            "collatz-23-14-monotone-envelope-v1",
+            "collatz-parity-basis-audit-v1",
+            "collatz-window-atlas-v1",
+            "egyptian-fractions-v9",
+            "ising-fixed-cardinality-log-concavity-v1",
+            "ising-square-grid-data-comparison-v1",
+            "riemann-source-audit-v1",
+            "weak-schur-5-candidate-checker-v1",
+        }
+        actual_receiptless = {
+            row["id"] for row in registry.entries() if not row["pointers"]["receipts"]
+        }
+        self.assertEqual(actual_receiptless, expected_receiptless)
 
     def test_pointers_are_inside_the_checkout(self):
         root = registry.PROJECT_ROOT
@@ -28,7 +45,12 @@ class CaseRegistryTests(unittest.TestCase):
                 pointers = row["pointers"]
                 if pointers["readme"]:
                     self.assertTrue((root / pointers["readme"]).is_file())
-                for pointer in pointers["entrypoints"] + pointers["inputs"] + pointers["receipts"]:
+                for pointer in (
+                    pointers["entrypoints"]
+                    + pointers["inputs"]
+                    + pointers["receipts"]
+                    + pointers["evidence"]
+                ):
                     self.assertTrue((root / pointer).is_file(), pointer)
                 receipt_format = pointers["receipt_format"]
                 self.assertIn(receipt_format["kind"], {"package-native", "package-native-undisclosed"})

@@ -14,7 +14,7 @@ func TestLoadCommittedRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if registry.Summary.Packages != 79 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 54 || registry.Summary.Orphaned != 0 {
+	if registry.Summary.Packages != 79 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 54 || registry.Summary.Orphaned != 0 || registry.Summary.PackagesWithoutNativeReceipts != 8 || registry.Summary.ReceiptlessWithEvidence != 8 || registry.Summary.ReceiptlessWithoutEvidence != 0 {
 		t.Fatalf("summary = %#v, want current audited counts", registry.Summary)
 	}
 	if len(registry.OrphanPackages) != 0 {
@@ -40,7 +40,7 @@ func TestLoadCommittedRegistry(t *testing.T) {
 
 func TestValidateRejectsTamperedSummaryAndUnknownFields(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "registry.json")
-	valid := `{"schema":"mathcase-case-registry-v1","project":"MathCase","source_revision":"rev","summary":{"packages":1,"runnable":1,"documented":0,"orphaned":0,"cataloged":1,"indexed":1,"runner_wired":1,"packages_without_root_readme":0},"orphan_packages":[],"duplicate_audit":{"hash_groups":0,"participating_files":0,"extra_files":0},"entries":[{"id":"case-a","path":"reproduction/case-a","title":"Case A","purpose":"A","status":"runnable","capability":"top-level-check","evidence_class":["exact-finite-computation"],"cataloged":true,"indexed":true,"runner_wired":true,"pointers":{"readme":"reproduction/case-a/README.md","entrypoints":[],"inputs":[],"receipts":[],"documentation":[],"replay_command":"python -I -B check.py"}}]}`
+	valid := `{"schema":"mathcase-case-registry-v1","project":"MathCase","source_revision":"rev","summary":{"packages":1,"runnable":1,"documented":0,"orphaned":0,"cataloged":1,"indexed":1,"runner_wired":1,"packages_without_root_readme":0,"packages_without_native_receipts":1,"receiptless_with_evidence":0,"receiptless_without_evidence":1},"orphan_packages":[],"duplicate_audit":{"hash_groups":0,"participating_files":0,"extra_files":0},"entries":[{"id":"case-a","path":"reproduction/case-a","title":"Case A","purpose":"A","status":"runnable","capability":"top-level-check","evidence_class":["exact-finite-computation"],"cataloged":true,"indexed":true,"runner_wired":true,"pointers":{"readme":"reproduction/case-a/README.md","entrypoints":[],"inputs":[],"receipts":[],"evidence":[],"documentation":[],"replay_command":"python -I -B check.py"}}]}`
 	if err := os.WriteFile(path, []byte(valid), 0o600); err != nil {
 		t.Fatal(err)
 	}

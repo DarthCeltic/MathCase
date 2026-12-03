@@ -133,6 +133,7 @@ def build() -> bytes:
                 ),
                 "readme": pointers.get("readme"),
                 "replay_command": pointers.get("replay_command"),
+                "evidence_files": pointers.get("evidence", []),
                 # Keep the receipt contract next to the status and replay
                 # pointer.  The visitor must be able to tell a package-native
                 # archive from a live route before opening it.
