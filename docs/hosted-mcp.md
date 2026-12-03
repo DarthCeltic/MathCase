@@ -64,6 +64,11 @@ Ask for the evidence for `kit-order`, confirm the fixed loss per pack, then call
 
 To continue a pipeline in another chat or on a restarted server, save the latest `data.checkpoint` privately and pass it as `checkpoint` to `mathcase_pipeline_status` or `mathcase_continue_pipeline`. It contains your claim and edits. The server reconstructs the work and checks the digests. Use `action="clarify_claim"` with a JSON note containing `meaning`, `domain`, `assumptions`, and optional `exact_target` to record the front-half decision without calling it a proof. If clarification yields one bounded catalog suggestion, `accept_case` can bind that sole reviewed match; with several, name one suggested ID or use `select_case` for the explicit review path. Neither action executes a checker. A `pipeline_id` alone is a shortcut on the same running server. [Checkpoint format and limits](mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart).
 
+The public credential-free preview keeps its ID cache process-local and does
+not enable `MATHCASE_PIPELINE_STORE`. Use the checkpoint for cross-client or
+restart recovery. The opt-in file-backed store is documented for a private,
+self-hosted operator; it is not an account or tenant service.
+
 The [1.4.0 live protocol receipt](../deploy/mcp-http/verification/1.4.0.json)
 records 52 MCP requests against the [deployed revision](https://github.com/DarthCeltic/MathCase/tree/3ee61af255b5d1b8944333c12448889f45338837).
 It checks both kit-order receipts, refuses a rehashed wrong minimum and an average-only loss assumption, and reads back all three linked board routes.
