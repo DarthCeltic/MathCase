@@ -48,7 +48,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `4f2cf46d` (its history includes the
+The current local integration spine is `243536e1` (its history includes the
 share-field regression guard, registry receipt metadata, the prime/√2
 package-replay adapter, Go reader parity, the opt-in durable pipeline store,
 archive evidence cards, tenant authentication, and the final root-README
@@ -58,7 +58,7 @@ evidence-boundary commits in its history. Its shared replay bridge exposes **30*
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and six documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **149 tests, 26 skipped, OK** in each
+Python normal and optimized suites at **150 tests, 26 skipped, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
