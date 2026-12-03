@@ -283,6 +283,36 @@ class CatalogTests(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("mcp") and find_spec("z3"), "Install requirements-mcp.txt for protocol checks.")
 class NativeCompatibilityTests(unittest.TestCase):
+    def test_source_search_preserves_research_case_metadata(self):
+        import anyio
+        from mcp import Client, StdioServerParameters
+
+        async def exercise():
+            package = "anthropic-nc-eval-one-line-v1"
+            transport = StdioServerParameters(command=sys.executable, cwd=ROOT,
+                                               args=["-B", "-m", "mathcase.connect.mcp_server"])
+            async with Client(transport) as client:
+                found = await client.call_tool("mathcase_find_case", {"question": package})
+                self.assertFalse(found.is_error)
+                row, = found.structured_content["data"]["matches"]
+                self.assertEqual(row["case_id"], package)
+                self.assertEqual(row, catalog.find_case(package)["data"]["matches"][0])
+                self.assertEqual(row["availability"], "package-replay")
+                self.assertIsInstance(row["evidence_class"], list)
+                self.assertIn("lean/formal-check", row["evidence_class"])
+                self.assertIs(row["runner_wired"], False)
+                self.assertIs(row["live_checker"], False)
+                self.assertEqual(row["tool"], "mathcase_get_evidence")
+
+                evidence = await client.call_tool(row["tool"], {"case_id": package})
+                self.assertFalse(evidence.is_error)
+                self.assertCountEqual(evidence.structured_content["data"]["pointers"]["receipts"], [
+                    f"reproduction/{package}/evidence/eval-1.receipt.json",
+                    f"reproduction/{package}/evidence/eval-0.receipt.json",
+                ])
+
+        anyio.run(exercise)
+
     def test_public_and_source_connectors_describe_each_catalog_argument(self):
         import anyio
         from mcp import Client, StdioServerParameters

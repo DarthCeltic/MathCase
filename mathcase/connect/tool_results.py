@@ -13,6 +13,12 @@ class Matches(Payload):
     matches: list[dict[str, str]]
 
 
+class CatalogMatches(Payload):
+    """Registry rows include Boolean availability flags and a list of evidence classes."""
+
+    matches: list[dict[str, str | bool | list[str]]]
+
+
 class Evidence(Payload):
     case_id: str
     scope: str
