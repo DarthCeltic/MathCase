@@ -592,3 +592,19 @@ catalog, and a changed output-file hash with a recomputed envelope digest is
 refused. The source package and two pinned proof files are included in the
 private operator image so this read-only replay remains available there; a
 fresh Mathlib compilation and a public second-device walkthrough remain open.
+
+## Integration repair gate — semantic invalidation, wire contract, provenance
+
+Commit `4e51946d` closes three review findings without rewriting historical
+receipts. Clarifying a claim now marks dependent formal targets, Lean sources,
+selected checkers and prior results stale; the pipeline refuses `run_check` until
+the new proposal is reviewed. The dependency-complete MCP wire test asserts the
+actual 14-tool compatibility surface and runs the fraction/midpoint altered-input
+controls. The cubic bridge provenance pin resolves to Git commit
+`5579b4738e39c7d9d6334a0f153bc6340434cea2`, and a regression test resolves that
+object and compares its tracked `verify.py` and `receipt.json` blobs byte-for-byte
+with the working package.
+
+Normal and optimized dependency-complete suites each pass 191 tests. Registry and
+visitor checks report 79 packages and 87 cases; the SHA manifest audit reports 69
+manifests and 773 entries. This remains local pending the publication freeze.
