@@ -1,0 +1,27 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width3-transfer-identity-v1",
+  "version": "v1",
+  "statement": "The standalone 8-state transfer checker and direct enumeration agree for every periodic width-three length L=3,4,5,6, and its L=10 trace agrees with both saved public rows. The built-in damaged-transition control is rejected. This is an elementary finite identity check, not a new Ising result or thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "88bae7dae0d6ae8128517dcb3d96ee9b5bd67162ecba9520df973e71a0bf49ac"},
+    {"path": "transfer_check.py", "sha256": "b0f466e7ef87dcb0ab46672805635c17acec4ea8326d76213abdabc0b13108c4"},
+    {"path": "density-3x10-public.json", "sha256": "5f6b2bb9e0450c5cb56ee970b7678c72f8901eb3144e12100fba7242a1511e14"},
+    {"path": "SOURCE-SHA256SUMS-original.txt", "sha256": "11f1ce738ad6311b3cc3e67fbd643d66b7eae03972e1248a3e964a2dce792520"},
+    {"path": "SHA256SUMS.txt", "sha256": "8039fdb4c249ea3210f5b0cdb01b78919cac28d9bd625762255e52d1f600ef7b"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "transfer_check.py", "--output", "mathcase-package-check.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "result.json", "sha256": "a9c188c03ab6fb6806b3ce7eccc50615180e69a183480d42954a97a71d41491d"},
+    {"path": "evidence/trufflehog-package-2026-11-27/README.md", "sha256": "dfeb64347cd583c3c59038f243688d01c553c9c862d7e4af4c02c8601c5b8aa7"},
+    {"path": "evidence/trufflehog-package-2026-11-27/receipt.json", "sha256": "5d9e00a7113fdc78ed0cad5579c44f6566c302297d7274ccd2f0947f4203cf65"},
+    {"path": "evidence/trufflehog-package-2026-11-27/stderr.txt", "sha256": "c124a7db261dae55954b1f5578e318b20678d579b57e5b96ad6ed49967237683"}
+  ]
+}

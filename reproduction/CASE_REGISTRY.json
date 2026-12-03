@@ -3308,6 +3308,7 @@
         "evidence": [],
         "inputs": [
           "reproduction/ising-width3-transfer-identity-v1/density-3x10-public.json",
+          "reproduction/ising-width3-transfer-identity-v1/mathcase-package.json",
           "reproduction/ising-width3-transfer-identity-v1/SHA256SUMS.txt",
           "reproduction/ising-width3-transfer-identity-v1/SOURCE-SHA256SUMS-original.txt"
         ],

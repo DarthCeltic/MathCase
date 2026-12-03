@@ -1001,3 +1001,17 @@ This is finite width-four computation only, not a new Ising result,
 thermodynamic claim, or priority claim. The package index now discovers
 **15** current manifests; the remaining **66** registry rows stay in their
 existing evidence classes until migrated.
+
+## Milestone 59 — width-three Ising transfer identity contract
+
+The standalone width-three Ising checker now has a portable
+`mathcase-package-v1` contract. Its eight-state transfer calculation agrees
+with direct enumeration for every periodic width-three length `L=3,4,5,6`,
+and its `L=10` trace agrees with both saved public rows. The checker also
+contains a damaged-transition control and rejects it. Normal and optimized
+replays each passed all 17 checks; package verification returns
+`PASS_INTEGRITY`, and the explicit checker run returns `PASS`. This is an
+elementary finite identity check, not a new Ising result, thermodynamic claim,
+or priority claim. The package index now discovers **16** current manifests;
+the remaining **65** registry rows stay in their existing evidence classes
+until their inputs and checker boundaries are migrated honestly.
