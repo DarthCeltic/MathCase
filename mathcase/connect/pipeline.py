@@ -31,6 +31,8 @@ MAX_CLAIM_CHARS = 4_000
 MAX_EVENT_CHARS = 4_000
 MAX_SESSIONS = 256
 CHECKPOINT_SCHEMA = "mathcase-pipeline-checkpoint-v1"
+HOSTED_V15_RECEIPT_PROFILE = "hosted-v1.5"
+_RECEIPT_PROFILE_KEY = "_checkpoint_receipt_profile"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
@@ -454,7 +456,8 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     }
 
 
-def _receipt(state: dict[str, Any]) -> dict[str, Any]:
+def _receipt(state: dict[str, Any], *, profile: str | None = None) -> dict[str, Any]:
+    profile = profile or state.get(_RECEIPT_PROFILE_KEY, "canonical")
     core = {
         "schema": SCHEMA,
         "pipeline_id": state["pipeline_id"],
@@ -476,7 +479,8 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     suggestions = state["formalization"].get("case_suggestions", [])
     if suggestions:
         core["case_suggestions_sha256"] = _sha(suggestions)
-    if state["formalization"].get("case_suggestion_status"):
+    suggestion_status = state["formalization"].get("case_suggestion_status")
+    if suggestion_status and (profile != HOSTED_V15_RECEIPT_PROFILE or suggestion_status != "NOT_REQUESTED"):
         core["case_suggestion_status"] = state["formalization"]["case_suggestion_status"]
         core["case_suggestion_explanation_sha256"] = _sha(
             state["formalization"].get("case_suggestion_explanation", "")
@@ -588,7 +592,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
     result = {
-        "pipeline": state,
+        "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
         "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
@@ -1009,7 +1013,7 @@ def _apply_action(
     state["events"].append(event)
 
 
-def _checkpoint(state: dict[str, Any]) -> dict[str, Any]:
+def _checkpoint(state: dict[str, Any], *, receipt_profile: str | None = None) -> dict[str, Any]:
     actions = []
     for event in state["events"][1:]:
         item = {"action": event["type"]}
@@ -1025,7 +1029,7 @@ def _checkpoint(state: dict[str, Any]) -> dict[str, Any]:
         "original_claim": state["events"][0]["claim"],
         "actions": actions,
         "state_sha256": _sha({"title": state["title"], "events": state["events"],
-                              "receipt": _receipt(state)}),
+                              "receipt": _receipt(state, profile=receipt_profile)}),
     }
     packet = {**body, "checkpoint_sha256": _sha(body)}
     if len(_canonical(packet)) > MAX_CHECKPOINT_BYTES:
@@ -1063,9 +1067,15 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
     state = _initial_state(pipeline_id, packet["original_claim"], packet["title"])
     for item in actions:
         _apply_action(state, **item)
-    if _checkpoint(state) != packet:
-        raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
-    return state
+    if _checkpoint(state) == packet:
+        return state
+    if _checkpoint(state, receipt_profile=HOSTED_V15_RECEIPT_PROFILE) == packet:
+        # Hosted v1.5 omitted catalog-suggestion fields when none had been
+        # requested. Infer that historical receipt profile only after the
+        # full checkpoint regenerates exactly; it is never supplied by callers.
+        state[_RECEIPT_PROFILE_KEY] = HOSTED_V15_RECEIPT_PROFILE
+        return state
+    raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
 
 
 def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]:
