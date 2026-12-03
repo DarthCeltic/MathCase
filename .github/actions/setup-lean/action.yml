@@ -1,0 +1,13 @@
+name: Set up pinned Lean
+description: Verify the official Lean 4.33.1 release archive before adding its compiler to PATH.
+runs:
+  using: composite
+  steps:
+    - name: Cache the compressed Lean release
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ${{ runner.temp }}/mathcase-lean-archive
+        key: mathcase-lean-4.33.1-${{ runner.os }}-${{ runner.arch }}
+    - name: Verify and install the compiler
+      shell: bash
+      run: python "$GITHUB_ACTION_PATH/install.py"
