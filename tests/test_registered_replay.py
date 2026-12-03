@@ -48,6 +48,15 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(row["source"]["revision"], "6f4668a6")
         self.assertEqual(row["toolchain"]["dependencies"], [])
 
+    def test_vp_vnp_route_is_record_driven_without_flagship_entry(self):
+        row = registered_replay.describe("vp-vnp-source-audit-v1")
+        self.assertIn("vp-vnp-source-audit-v1", registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-vp-vnp-pinned-source-audit-v1")
+        self.assertEqual(row["source"]["revision"], "11b6c7e3c927df2658f513b6b68ea7f8929c62c5")
+        packet = registered_replay.run("vp-vnp-source-audit-v1")
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {

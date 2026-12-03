@@ -20,13 +20,13 @@ original informal question.
 
 ## Milestone 34 — machine-readable bridge records
 
-The two retained Ising D28 routes are now declared in
+The two retained Ising D28 routes and the VP/VNP source-audit route are now declared in
 `reproduction/CASE_BRIDGE.json`, rather than requiring an adapter-table edit
 for each compatible package. The record schema requires the checker command,
 input schema, native receipt format, evidence class, source/license pointer,
 toolchain and claim boundary, and rejects package IDs absent from the generated
 79-entry registry. Catalog, CLI, MCP and visitor discovery expose that same
-metadata; the two records remain finite package replays, not live checkers.
+metadata; each record retains its own finite/source-replay claim boundary.
 
 ## Milestone 33 — Ising D28 package replay and cross-platform receipts
 

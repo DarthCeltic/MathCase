@@ -2023,6 +2023,41 @@ window.MathCaseRegistryIndex = {
       "title": "Replay a Lean check downloaded from the MathCase board"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof.",
+        "command": [
+          "reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker verifies the pinned package manifest and worked example.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "native_receipt": "reproduction/vp-vnp-source-audit-v1/source-audit-receipt.json",
+          "schema": "mathcase-vp-vnp-pinned-source-audit-v1",
+          "verification_command": [
+            "python -I -B reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
+          ]
+        },
+        "source": {
+          "license": "Package README and upstream repository terms govern source handling; MathCase checks pinned bytes only",
+          "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
+          "repository": "anthropics/formal-math",
+          "revision": "11b6c7e3c927df2658f513b6b68ea7f8929c62c5"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.11+"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -2037,13 +2072,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "Take the 2 by 2 matrix whose entries are all 1. Its permanent counts the two ways to match each row with a different column, so the answer is 1\u00d71 + 1\u00d71 = 2. The determinant subtracts one matching, so it is 1\u00d71 \u2212 1\u00d71 = 0. This is a worked example, not a proof of the large resul...",
       "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/vp-vnp-source-audit-v1/source-audit-receipt.json",
+        "schema": "mathcase-vp-vnp-pinned-source-audit-v1",
+        "verification_command": [
+          "python -I -B reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/vp-vnp-source-audit-v1/verify_manifest.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/vp-vnp-source-audit-v1",
       "status": "runnable",
       "title": "VP versus VNP: a small calculation, then an un-replayed proof"

@@ -75,6 +75,44 @@
         "dependencies": []
       },
       "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim."
+    },
+    {
+      "package_id": "vp-vnp-source-audit-v1",
+      "title": "VP versus VNP source-manifest audit",
+      "category": "formal-research",
+      "command": [
+        "reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker verifies the pinned package manifest and worked example."
+      },
+      "receipt_format": {
+        "schema": "mathcase-vp-vnp-pinned-source-audit-v1",
+        "native_receipt": "reproduction/vp-vnp-source-audit-v1/source-audit-receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "anthropics/formal-math",
+        "revision": "11b6c7e3c927df2658f513b6b68ea7f8929c62c5",
+        "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
+        "license": "Package README and upstream repository terms govern source handling; MathCase checks pinned bytes only"
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+",
+        "dependencies": []
+      },
+      "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof."
     }
   ]
 }

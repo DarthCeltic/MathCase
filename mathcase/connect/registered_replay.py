@@ -372,12 +372,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "stdout_json_suffix_normalization": ["elapsed_seconds"],
         "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6).",
     },
-    "vp-vnp-source-audit-v1": {
-        "title": "VP versus VNP source-manifest audit",
-        "category": "formal-research",
-        "command": ["reproduction/vp-vnp-source-audit-v1/verify_manifest.py"],
-        "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof.",
-    },
     "riemann-source-audit-v1": {
         "title": "Riemann source and statement audit",
         "category": "formal-research",

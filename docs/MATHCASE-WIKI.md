@@ -33,7 +33,7 @@ The local Case Desk is deliberately provider-free. It reads saved public records
 Every registry row also declares a package-native receipt-format boundary and
 verification instruction. This describes historical bytes without pretending
 that package-local receipts share the `mathcase-connect-v1` envelope.
-The retained D28 adapters additionally use the machine-readable
+The retained D28 and VP/VNP adapters additionally use the machine-readable
 `reproduction/CASE_BRIDGE.json` contract for checker command, input schema,
 receipt format, source/license, toolchain and claim-boundary metadata.
 The local MCP also has one fixed Lean-core proof-revision route:
