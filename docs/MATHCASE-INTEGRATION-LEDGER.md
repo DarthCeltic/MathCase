@@ -780,3 +780,26 @@ clarification, while the board share encoder/decoder carries bounded
 evidence as non-current. Normal and optimized dependency-complete suites each
 pass **193 tests**; registry/index, manifest, Node visitor, Go test/vet and
 diff checks pass. This remains local under the publication freeze.
+
+## Milestone 44 — current-spine portable package verifier (local)
+
+On the current integration spine, the portable `mathcase-package-v1` verifier
+and read-only `mathcase package-index` were integrated without merging the
+older package branch. That older branch referenced moved files and stale hashes,
+so its manifests were not copied. Three manifests were generated from current
+bytes and current registry records: `ramsey-r66-paley101-v1`,
+`matrix-exponent-2x2-v1`, and `collatz-at-most-thirteen-of-twenty-two-v2`.
+
+`go run ./cmd/mathcase package-index --root .` discovers exactly those three
+records. Each passes `PASS_INTEGRITY`; explicit `--run-checker` replay passes
+for all three (the Collatz route runs the four Lean 4.33.1 modules and its
+arithmetic audit). Mutating a bound graph, statement, or expected matrix
+control in a copied package exits nonzero on the manifest mismatch; the matrix
+checker’s deliberate wrong-result control also exits nonzero. The index says
+`EXPLICIT_OPT_IN_RECORDED_CHECKER`; discovery never executes a checker.
+
+Local tip: `75c3e1f7966abcd893a92128738555943115f4c7` (the following wiki-only
+note is `c093312`). `go test ./...`, `go vet ./...`, registry/index checks, and
+whitespace checks are green. The package migration is intentionally incomplete:
+the remaining registry/bridge records stay in their existing evidence classes
+until each current path, receipt, and checker is rebound deliberately.
