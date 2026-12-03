@@ -1,4 +1,18 @@
 # MathCase integration ledger
+## Milestone 38 — Hadamard arithmetic gate moves into the shared bridge
+
+The existing `hadamard-2396-legendre-gate-v1` package is now declared in
+`reproduction/CASE_BRIDGE.json`. Its record binds the fail-closed verifier and
+`result.json`, the finite arithmetic-gate schema, source revision
+`4d1aea2f1124e60371a50265e739b740f03bcdbe`, Python runtime and the exact
+Legendre-pair/even-multiplier claim boundary. The registered route is still
+`package-replay`; it does not turn a conditional arithmetic obstruction into
+unrestricted Hadamard nonexistence or a constructed matrix. The native result
+and damaged control remain untouched.
+
+The authentic registered replay passes and the catalog envelope replays as a
+match. This is consolidation only, with no new theorem or priority claim.
+
 ## Milestone 37 — saved Lean record moves into the shared bridge
 
 The existing `anthropic-nc-eval-one-line-v1` package is now declared in
@@ -134,7 +148,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `54560fe6` on the
+The current local integration spine is `6a54ceab` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
