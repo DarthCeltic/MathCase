@@ -13,7 +13,7 @@ Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp
 
 Ask your client to do this in a new conversation.
 
-> Use mathcase_preview to call mathcase_check_fraction with n=157 and denominators 40, 2094, 6575160. Return the verdict, receipt SHA-256, and original board link. Increase the last denominator by one and return the second verdict and board link.
+> Use mathcase_preview to call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Return the verdict, receipt SHA-256 and board link. Change the last denominator to `"6575161"` and call the same tool again.
 
 Open the first board and check that the verdict is `IDENTITY_VERIFIED`. The changed claim gives `IDENTITY_FALSE`. Each link contains the inputs, so its recipient can repeat the calculation. The hosted service receives the data you submit. Use the [local bundle](mathcase-mcp-fractions.md#download-a-local-mcp-bundle) for offline calculations after installation.
 
@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-Version 1.4.0 advertises eight tools across the case catalog and pipeline. Its discovery response describes all sixteen arguments, including which fields accept a JSON object and how to resume a pipeline from a checkpoint. Four tools work across the case catalog. Call `mathcase_find_case` with an empty object to list supported cases; the list includes the retained package-backed cases and the connector-only probability, polynomial-derivative, and orbital model examples. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass that ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or exact-case packet to `mathcase_replay` to run the check again. The remaining tools are the interactive fraction card and the three pipeline actions. The 1.2 tool names still accept direct calls from saved prompts.
+The hosted preview and the 1.4.0 download advertise eight tools each. Call `mathcase_find_case` with `{}` on either connection to get the five cases below. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The four other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -49,6 +49,9 @@ Version 1.4.0 advertises eight tools across the case catalog and pipeline. Its d
 | `right-triangle-midpoint` | For these integer coordinates, is the angle at A right and is the midpoint of BC equidistant from A, B and C? |
 | `rational-arithmetic` | Are these two closed rational expressions equal? |
 | `linear-integer-implication` | For all integers in the specified bounds, do these linear assumptions imply the proposed inequality or equality? |
+| `kit-order` | What is the minimum number of packs needed to reach the kit target after a fixed loss per pack? |
+
+The source checkout advertises 14 tools. Its empty catalog search also returns `finite-binomial-probability`, `polynomial-derivative` and `orbital-escape-speed-squared`. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
 
 Try this in a connected chat.
 

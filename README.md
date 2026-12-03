@@ -14,11 +14,11 @@ The same four tools find a case, describe its assumptions, run its checker and r
 | --- | ---: | --- |
 | Hosted preview | 8 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. [Client instructions and public test record](docs/hosted-mcp.md) |
 | Download 1.4.0 | 8 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.4.0/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
-| Source checkout | 11 | The [local stdio connector](docs/mathcase-mcp-fractions.md) also provides project and saved-evidence lookup. |
+| Source checkout | 14 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
 
-> Use mathcase_check_fraction to check 4/157 = 1/40 + 1/2094 + 1/6575160. Give me the verdict and board link. Change only the last denominator to 6575161 and check again.
+> Call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Give me the verdict and board link. Change the last denominator to `"6575161"` and call the same tool again.
 
 The first receipt says `IDENTITY_VERIFIED`. Both integer products equal 2,202,941,606,400. The second says `IDENTITY_FALSE`. Open either board link to see the inputs and repeat the comparison. Send the link to someone else to replay.
 
