@@ -32,6 +32,7 @@
 !mathcase/connect/orbital.py
 !mathcase/connect/probability.py
 !mathcase/connect/quadratic_roots.py
+!mathcase/connect/recorded_lean.py
 !mathcase/connect/unbounded_linear.py
 !mathcase/connect/fractions.py
 !mathcase/connect/pipeline.py
@@ -48,3 +49,7 @@
 !research/
 !research/public-question-catalog-v1/
 !research/public-question-catalog-v1/catalog.json
+!proofs/
+!proofs/r0b/
+!proofs/r0b/teaching-trace-v1/
+!proofs/r0b/teaching-trace-v1/trace-receipt.json

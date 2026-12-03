@@ -38,7 +38,9 @@ V15_CASE_IDS = CASE_IDS | {
 V16_CASE_IDS = V15_CASE_IDS | {"odd-sum-parity"}
 ISING = "ising-fixed-eight-by-eight-cut-counts"
 MODULAR = "diagonal-quadratic-modular-descent"
+LEAN_TRACE = "r0b-nat-add-assoc-v1"
 V17_CASE_IDS = V16_CASE_IDS | {ISING, MODULAR}
+RESEARCH_RELEASES = {"1.7.0", "1.8.0"}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -106,9 +108,9 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V17_CASE_IDS if release == "1.7.0" else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
-    expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
+    expect("live catalog case IDs", sorted(row["case_id"] for row in matches if row["tool"] == "mathcase_check_case"), sorted(case_ids))
     examples = {}
     for case_id in sorted(case_ids):
         data = tool("get_evidence", case_id=case_id)["data"]
@@ -122,14 +124,14 @@ def catalog_replays(tool, release):
         data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
         native = data["receipt"]
         expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
-        if case_id == LINEAR and release in {"1.6.0", "1.7.0"}:
+        if case_id == LINEAR and release in {"1.6.0", *RESEARCH_RELEASES}:
             expect("legacy bounded integer receipt unchanged", native["receipt_sha256"],
                    "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a")
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
         results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
 
-    if release in {"1.5.0", "1.6.0", "1.7.0"}:
+    if release in {"1.5.0", "1.6.0", *RESEARCH_RELEASES}:
         for case_id, wanted in V15_VERDICTS.items():
             checked = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
             expect("catalog " + case_id, checked.get("verdict", checked.get("status")), wanted)
@@ -194,7 +196,7 @@ def catalog_replays(tool, release):
                            changed_verdict=failed["verdict"], vacuous=empty["verdict"],
                            altered_receipt_code=rejection["code"])
 
-    if release in {"1.6.0", "1.7.0"}:
+    if release in {"1.6.0", *RESEARCH_RELEASES}:
         affine_question = "If x < 5 and y < 3, is x + y < 8 for integers?"
         affine_matches = tool("find_case", question=affine_question)["data"]["matches"]
         affine_route = next((row for row in affine_matches if row["case_id"] == LINEAR), None)
@@ -276,7 +278,7 @@ def catalog_replays(tool, release):
             "altered_parity_refused": rejected_parity["code"],
         }
 
-    if release == "1.7.0":
+    if release in RESEARCH_RELEASES:
         matches = tool("find_case")["data"]["matches"]
         expect("empty catalog research first", matches[0]["case_id"], ISING)
         question = "What are the 8x8 Ising boundary counts at 116, 118 and 120?"
@@ -321,6 +323,47 @@ def catalog_replays(tool, release):
         expect("pipeline checkpoint excludes modular projection", "typed_checks" not in modular_pipeline["checkpoint"], True)
         results[MODULAR] = {"verdict": descent["verdict"], "receipt_sha256": descent["receipt"]["receipt_sha256"],
                             "raw_equation_matches": [], "pipeline_lean_status": "NOT_RUN"}
+
+    if release == "1.8.0":
+        equation = tool("check_case", case_id="quadratic-rational-roots", inputs={"coefficients": [1, -5, 6]})["data"]
+        native = equation["receipt"]
+        expect("quadratic witness", native["witness"]["discriminant"], "1")
+        expect("quadratic roots", native["roots"], ["2", "3"])
+        expect("explanation binds receipt", equation["explanation"]["receipt_sha256"], native["receipt_sha256"])
+        expect("replay renders the same steps", tool("replay", packet=native)["data"]["explanation"], equation["explanation"])
+        damaged = deepcopy(native)
+        del damaged["receipt_sha256"]
+        damaged["witness"]["discriminant"] = "9"
+        encoded = (json.dumps(damaged, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        damaged["receipt_sha256"] = hashlib.sha256(encoded).hexdigest()
+        expect("rehashed wrong witness refused", tool("replay", packet=damaged).get("code"), "EQUATION_RECEIPT_MISMATCH")
+
+        known = tool("start_pipeline", claim="Is 0.1 + 0.2 = 0.3?")["data"]
+        explained = tool("continue_pipeline", action="request_explanation", checkpoint=known["checkpoint"])["data"]
+        evidence = explained["explanation_evidence"]
+        expect("checked explanation status", evidence["status"], "CHECKED_EVIDENCE_AVAILABLE")
+        expect("checked explanation receipt", evidence["evidence"][0]["receipt_sha256"],
+               known["bounded_check"]["receipt"]["receipt_sha256"])
+        unknown = tool("start_pipeline", claim="Prove Goldbach's conjecture.")["data"]
+        explanation = tool("continue_pipeline", action="request_explanation", checkpoint=unknown["checkpoint"])["data"]
+        expect("unresolved explanation stays open", explanation["explanation_evidence"]["status"], "NO_CHECKED_EVIDENCE")
+        trace_question = "Show the saved Lean goal trace for natural-number addition associativity."
+        trace_discovery = tool("find_case", question=trace_question)["data"]["matches"]
+        expect("Lean trace discovery", (trace_discovery[0]["case_id"], trace_discovery[0]["tool"]), (LEAN_TRACE, "mathcase_get_evidence"))
+        trace = tool("get_evidence", case_id=LEAN_TRACE)["data"]
+        expect("Lean trace is recorded evidence", trace["execution_status"], "SAVED_RECORD_READ")
+        expect("compiler runs belonged to the recorded replay", trace["lean_status"], "NOT_RUN_ON_HOST")
+        runs = trace["trace_receipt"]["runs"]
+        expect("saved trace original and changed exits", [runs[name]["exit_code"] for name in ("MathCaseR0b.lean", "R0bTrace.lean", "R0bBroken.lean")], [0, 0, 1])
+        expect("saved compiler checkpoints", len(runs["R0bTrace.lean"]["checkpoints"]), 3)
+        expect("saved trace does not offer new Lean execution", tool("check_case", case_id=LEAN_TRACE, inputs={}).get("code"), "CASE_SAVED_EVIDENCE_ONLY")
+        proof = tool("start_pipeline", claim=trace_question)["data"]
+        proof_explanation = tool("continue_pipeline", action="request_explanation", checkpoint=proof["checkpoint"])["data"]["explanation_evidence"]
+        expect("request explanation links the saved Lean trace", proof_explanation["status"], "SAVED_LEAN_TRACE_AVAILABLE")
+        results["verified_explanation"] = {"quadratic_receipt": native["receipt_sha256"],
+                                            "supported_pipeline": evidence["status"],
+                                            "unresolved_pipeline": explanation["explanation_evidence"]["status"],
+                                            "lean_trace_receipt": trace["receipt_file_sha256"]}
     return results
 
 
@@ -420,8 +463,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
         release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0", "1.6.0", "1.7.0"}, True)
-        if release in {"1.3.2", "1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0", "1.6.0", *RESEARCH_RELEASES}, True)
+        if release in {"1.3.2", "1.4.0", "1.5.0", "1.6.0", *RESEARCH_RELEASES}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -454,7 +497,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             }
         )
 
-    if catalog and release in {"1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
+    if catalog and release in {"1.4.0", "1.5.0", "1.6.0", *RESEARCH_RELEASES}:
         kit_id = "kit-order"
         original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
         kit_records = []
@@ -663,7 +706,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
     version = receipt["server"].get("version")
-    surface = "CATALOG_THIRTEEN" if catalog and version == "1.7.0" else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    surface = "CATALOG_THIRTEEN" if catalog and version in RESEARCH_RELEASES else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
     receipt["status"] = prefix + surface
 
 

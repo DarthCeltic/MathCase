@@ -21,6 +21,7 @@ from mathcase.connect import (
     probability,
     projection,
     quadratic_roots,
+    recorded_lean,
     receipt_adapter,
     receipt_tools,
     unbounded_linear,
@@ -91,6 +92,9 @@ def find_case(question: str = "") -> dict:
         matches.append({"case_id": case_id, "title": TITLES[case_id], "tool": "mathcase_check_case", **details})
 
     if query:
+        if recorded_lean.matches(query):
+            matches.append(recorded_lean.discovery_row())
+            seen.add(recorded_lean.CASE_ID)
         unbounded_claim = unbounded_linear.parse_question(question)
         parity_claim = integer_parity.parse_question(question)
         descent_claim = modular_descent.parse_question(question)
@@ -156,7 +160,8 @@ def find_case(question: str = "") -> dict:
                for key, title in TITLES.items()]
     matches[0].update({"availability": "live-finite-computation",
                        "reason": "Recomputes a fixed 8x8 Ising example; not a proof of the general theorem."})
-    return projection.envelope({"matches": matches}, sources=[ising_recount.SOURCE_URL, ising_recount.README_URL])
+    matches.append(recorded_lean.discovery_row())
+    return projection.envelope({"matches": matches}, sources=[ising_recount.SOURCE_URL, ising_recount.README_URL, recorded_lean.PACKAGE_URL])
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -164,6 +169,8 @@ def _unsupported() -> projection.ConnectRefusal:
 
 
 def get_evidence(case_id: str) -> dict:
+    if case_id == recorded_lean.CASE_ID:
+        return recorded_lean.get_evidence()
     if case_id == PRIME_SQRT2_EVIDENCE:
         return projection.envelope({
             "case_id": PRIME_SQRT2_EVIDENCE,
@@ -221,6 +228,8 @@ def get_evidence(case_id: str) -> dict:
 
 
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
+    if case_id == recorded_lean.CASE_ID:
+        raise projection.ConnectRefusal("CASE_SAVED_EVIDENCE_ONLY", "Use mathcase_get_evidence to read the saved proof trace and its pinned local Lean replay command.")
     if not isinstance(inputs, dict):
         raise projection.ConnectRefusal("CASE_INPUT_INVALID", "Supply inputs as a JSON object.")
     if case_id in case.CASES:
@@ -282,7 +291,9 @@ def replay(packet: dict[str, Any]) -> dict:
         return modular_descent.replay(packet)
     if schema == ising_recount.SCHEMA:
         return ising_recount.replay(packet)
-    for module in (probability, calculus, orbital, integer_factors, quadratic_roots):
+    if schema in quadratic_roots.RECEIPT_SCHEMAS:
+        return quadratic_roots.replay(packet)
+    for module in (probability, calculus, orbital, integer_factors):
         if schema == module.SCHEMA:
             return module.replay(packet)
     if schema == fractions.SCHEMA:

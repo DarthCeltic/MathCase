@@ -22,6 +22,8 @@ COPY mathcase/connect/ising_recount.py mathcase/connect/ising_low_boundary_trans
 COPY --from=ising-build --chmod=0555 /mathcase-ising-low-boundary-transfer /usr/local/bin/mathcase-ising-low-boundary-transfer
 COPY mathcase/connect/__init__.py mathcase/connect/fractions.py mathcase/connect/pipeline.py mathcase/connect/projection.py mathcase/connect/mcp_http.py mathcase/connect/http_diagnostics.py mathcase/connect/fraction_server.py mathcase/connect/tool_results.py mathcase/connect/midpoint.py mathcase/connect/receipt_tools.py mathcase/connect/fraction_app.py mathcase/connect/fraction_app.html mathcase/connect/
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
+COPY mathcase/connect/recorded_lean.py mathcase/connect/
+COPY proofs/r0b/teaching-trace-v1/trace-receipt.json proofs/r0b/teaching-trace-v1/
 
 EXPOSE 7860
 USER 1000:1000

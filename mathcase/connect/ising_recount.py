@@ -179,7 +179,9 @@ def replay(receipt: dict[str, Any]) -> dict[str, Any]:
     try:
         fresh = check(receipt.get("input"))["data"]["receipt"]
     except projection.ConnectRefusal as error:
-        raise projection.ConnectRefusal("ISING_REPLAY_MISMATCH", "The finite Ising receipt input is invalid or unavailable.") from error
+        if error.code != "ISING_INPUT_INVALID":
+            raise
+        raise projection.ConnectRefusal("ISING_REPLAY_MISMATCH", "The finite Ising receipt input is invalid.") from error
     if not _same_json_shape(receipt, fresh):
         raise projection.ConnectRefusal("ISING_REPLAY_MISMATCH", "The receipt differs from exact finite recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh}, sources=[SOURCE_URL, README_URL])

@@ -379,6 +379,23 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     bounded = _bounded_check_projection(state["claim"])
     if bounded is not None:
         result["bounded_check"] = bounded
+    explanation = projection.pipeline_explanation(result)
+    result["verification"] = {
+        "checker_status": explanation["status"],
+        "lean_status": "NOT_RUN",
+        "checks": explanation["evidence"],
+    }
+    if state["status"] == "EXPLANATION_READY":
+        if not explanation["evidence"]:
+            for row in guidance["matches"]:
+                if row.get("availability") == "saved-lean-goal-trace":
+                    explanation = {
+                        "status": "SAVED_LEAN_TRACE_AVAILABLE",
+                        "evidence": [row],
+                        "guidance": "Use mathcase_get_evidence to read the recorded theorem and its Lean goal states. Compare the recorded theorem with this question before explaining it.",
+                    }
+                    break
+        result["explanation_evidence"] = explanation
     return result
 
 

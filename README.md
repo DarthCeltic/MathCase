@@ -4,7 +4,11 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-Version 1.7.0 keeps the same eight generic tools and includes the previous exact-arithmetic, geometry, probability, calculus, integer, and parity checks. The affine integer checker handles all-integer or explicitly bounded domains, and the odd-sum check is a fixed symbolic parity identity. It adds a live finite recount for one fixed half-filled 8×8 Ising torus and a bounded modular-descent check for one exact Diophantine claim. Ask for the 8×8 Ising boundary counts at 116, 118 and 120, then pass the returned receipt to `mathcase_replay`. The computation returns 37,504, 2,048 and 1,920 and checks the finite log-concavity inequality. It does not prove the all-rectangles theorem. The modular check searches every residue triple modulo 25 and replays its receipt; it is an elementary finite modular-descent argument, not a Lean proof. The cited Ising paper and its saved Lean receipt are separate evidence; the hosted service does not compile Lean. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md) includes the scope of the Lean workflow.
+Version 1.8.0 keeps eight generic tools and thirteen live cases. Ask for the half-filled 8×8 Ising counts, or whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution. The live checkers recompute and replay those exact results. [Client guide and full scope](https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md)
+
+For a checked explanation, use `quadratic-rational-roots` with coefficients `[1, -5, 6]`. The receipt now includes the discriminant, exact formula values and root substitutions. Replay recomputes the witness and returns the same explanation. A pipeline explanation reports whether current checker evidence exists.
+
+Ask for the saved Lean goal trace for natural-number addition associativity. The evidence tool returns three recorded goal states and the failed rewrite control. The original and instrumented proofs passed in pinned Lean, which can rerun the public packet locally. [Lean trace and replay](https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1)
 
 ## Connect your client
 
@@ -28,7 +32,7 @@ The Render Blueprint provisions one free Docker web service, generates its diagn
 Run the following with Python 3.11 or later. It checks the thirteen catalog cases, exact-decimal receipts, the fixed finite Ising recomputation and replay, the exact modular-descent prompt and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. Historical verification profiles remain available for archived deployments.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.7.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.8.0
 ```
 
 ## Operator diagnostics

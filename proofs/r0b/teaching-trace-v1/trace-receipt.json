@@ -1,0 +1,85 @@
+{
+  "schema": "mathcase-r0b-teaching-trace-v1",
+  "repository": "https://github.com/DarthCeltic/MathCase",
+  "revision": "17004de20cde4cb3727400745cb41c8e72e932bf",
+  "source_path": "proofs/r0b/MathCaseR0b.lean",
+  "source_git_blob": "9f56699db85e0103847e46e1d2e422368cbe3a31",
+  "historical_receipt_path": "proofs/r0b/verification_receipt_r0b_passed.json",
+  "historical_receipt_git_blob": "99b6593cb14e54e20ee1d12b63d651458966cc72",
+  "source_sha256_after_trace_removal": "8685769463bbde843f4646e08b0b78938cb795dade0403a7a46aeaaf11bd5131",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "lean_executable_sha256": "af49bacfabaa1fea71332ca0feae0fa1a60912219d5902291adc79f905bffb8d",
+  "runs": {
+    "MathCaseR0b.lean": {
+      "argv_after_lean": [
+        "--json",
+        "MathCaseR0b.lean"
+      ],
+      "source_sha256": "8685769463bbde843f4646e08b0b78938cb795dade0403a7a46aeaaf11bd5131",
+      "exit_code": 0,
+      "stdout_path": "MathCaseR0b.lean.stdout.jsonl",
+      "stdout_sha256": "13aa625e13fa85f4df74b8ed648adeccafaa463761c1244b9ee2916836765192",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "axiom_output": "'mathcaseNatAddAssoc' does not depend on any axioms"
+    },
+    "R0bTrace.lean": {
+      "argv_after_lean": [
+        "--json",
+        "R0bTrace.lean"
+      ],
+      "source_sha256": "2f86d1df23ef3b574cfef3ef7885c87f5e510f0b278d21bcb613e31b9b59aab2",
+      "exit_code": 0,
+      "stdout_path": "R0bTrace.lean.stdout.jsonl",
+      "stdout_sha256": "aba26a66affff5fe835742b863df796fdf7ff919e49207fb1b520e650a75b244",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "axiom_output": "'mathcaseNatAddAssoc' does not depend on any axioms",
+      "checkpoints": [
+        {
+          "label": "before-induction",
+          "original_line": 10,
+          "next_tactic": "induction k with",
+          "traced_line": 10,
+          "column": 2,
+          "goal_text": "n m k : Nat\n⊢ n + m + k = n + (m + k)",
+          "goal_utf8_sha256": "c785902532c2f05881a919a42c79269eb899ee909a57967802f1bdaaad6eb77f"
+        },
+        {
+          "label": "successor-before-simp",
+          "original_line": 13,
+          "next_tactic": "simp only [Nat.add_succ]",
+          "traced_line": 14,
+          "column": 4,
+          "goal_text": "case succ\nn m k : Nat\nih : n + m + k = n + (m + k)\n⊢ n + m + (k + 1) = n + (m + (k + 1))",
+          "goal_utf8_sha256": "62d4969f75d9981ebab9fcae04b01c7aa2147cadd9de693a907a1ec5586ae4fc"
+        },
+        {
+          "label": "successor-before-rewrite",
+          "original_line": 14,
+          "next_tactic": "rw [ih]",
+          "traced_line": 16,
+          "column": 4,
+          "goal_text": "case succ\nn m k : Nat\nih : n + m + k = n + (m + k)\n⊢ (n + m + k).succ = (n + (m + k)).succ",
+          "goal_utf8_sha256": "990f045f25b66c226511e0b00df0bbe27520a11f412994f7b8dda736841f9d41"
+        }
+      ]
+    },
+    "R0bBroken.lean": {
+      "argv_after_lean": [
+        "--json",
+        "R0bBroken.lean"
+      ],
+      "source_sha256": "2decad8e84fadb6f64b32f30936f9e165d6c3f8e74f6e805856fcfcc7cf9d74e",
+      "exit_code": 1,
+      "stdout_path": "R0bBroken.lean.stdout.jsonl",
+      "stdout_sha256": "b956ef100e58284a7ed3c5a675f45ae58ecc8deefc74fae278b30268e4b61371",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "axiom_output": "'mathcaseNatAddAssoc' depends on axioms: [sorryAx]",
+      "error_line": 17,
+      "error_utf8_sha256": "7573743b3a9ecac8d34dc7cca8e4100d3b399f4c388d76723e8c06fe552d66f7"
+    }
+  }
+}
