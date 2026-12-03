@@ -2335,7 +2335,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "344004011dcd7a9f3640524930e97678842b1d0c893c1d62732ccb1ab17f4859",
+  "registry_sha256": "90e362b3a03736d613f56532b7219251d2cfa391a66f22026062e019464c3fb2",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

@@ -2457,7 +2457,8 @@
       "path": "reproduction/ising-d28-transition-v1",
       "pointers": {
         "documentation": [
-          "reproduction/CASE_CATALOG.md"
+          "reproduction/CASE_CATALOG.md",
+          "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
           "reproduction/ising-d28-transition-v1/verify_receipt.py",
