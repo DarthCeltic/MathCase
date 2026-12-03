@@ -255,10 +255,63 @@ def _board_url(state: dict[str, Any]) -> str:
     return f"{BOARD_URL}#pipeline={token}"
 
 
+def _bounded_check_projection(claim: str) -> dict[str, Any] | None:
+    """Expose exact arithmetic as response data, outside checkpoint and receipt state."""
+    from mathcase.connect import catalog
+
+    if not catalog._closed_numeric_equality(claim):
+        return None
+    try:
+        checked = catalog.check_case(catalog.ARITHMETIC, {"claim": claim})["data"]
+    except projection.ConnectRefusal as error:
+        return {"case_id": catalog.ARITHMETIC, "status": "INPUT_REFUSED", **error.as_dict()}
+    receipt = checked["receipt"]
+    return {
+        "case_id": catalog.ARITHMETIC,
+        "status": "EXACT_RATIONAL_EQUALITY_CHECKED",
+        "verdict": checked["verdict"],
+        "explanation": (
+            f"Exact rational comparison: left = {receipt['left']}, right = {receipt['right']}. "
+            "This receipt checks only the stated equality; it is not a Lean proof."
+        ),
+        "receipt": receipt,
+    }
+
+
+def _question_guidance_projection(claim: str) -> dict[str, Any]:
+    """Expose current discovery guidance without storing it in the pipeline checkpoint."""
+    from mathcase.connect import catalog
+
+    try:
+        data = catalog.find_case(claim)["data"]
+    except projection.ConnectRefusal:
+        return {
+            "discovery_tool": "mathcase_find_case",
+            "status": "QUESTION_OUTSIDE_DISCOVERY_LIMIT",
+            "next_step": "Use a focused query of at most 500 characters; no checker ran.",
+            "matches": [],
+        }
+    matches = []
+    for row in data.get("matches", []):
+        if isinstance(row, dict):
+            matches.append({key: row[key] for key in (
+                "case_id", "title", "tool", "availability", "reason", "routing_note"
+            ) if key in row})
+    if data.get("question_routing"):
+        return {"discovery_tool": "mathcase_find_case", **data["question_routing"], "matches": matches}
+    return {
+        "discovery_tool": "mathcase_find_case",
+        "status": "CANDIDATE_ROUTES" if matches else "NO_MATCH",
+        "next_step": "Review the route and assumptions, then call its declared tool; no checker ran." if matches
+        else "No supported checker matched; clarify the target or keep it open for review.",
+        "matches": matches,
+    }
+
+
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
-    return {
+    result = {
         "pipeline": state,
         "checkpoint": checkpoint,
         "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
@@ -272,6 +325,12 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
     }
+    guidance = _question_guidance_projection(state["claim"])
+    result["question_guidance"] = guidance
+    bounded = _bounded_check_projection(state["claim"])
+    if bounded is not None:
+        result["bounded_check"] = bounded
+    return result
 
 
 def _envelope(state: dict[str, Any]) -> dict[str, Any]:

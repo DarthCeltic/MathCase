@@ -19,9 +19,15 @@
 !mathcase/connect/
 !mathcase/connect/__init__.py
 !mathcase/connect/catalog.py
+!mathcase/connect/calculus.py
+!mathcase/connect/decimal_arithmetic.py
 !mathcase/connect/formal_verifier.py
 !mathcase/connect/linear_smt.py
 !mathcase/connect/kit_order.py
+!mathcase/connect/integer_factors.py
+!mathcase/connect/orbital.py
+!mathcase/connect/probability.py
+!mathcase/connect/quadratic_roots.py
 !mathcase/connect/fractions.py
 !mathcase/connect/pipeline.py
 !mathcase/connect/projection.py

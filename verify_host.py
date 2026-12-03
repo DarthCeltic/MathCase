@@ -31,6 +31,17 @@ CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
 LINEAR = "linear-integer-implication"
 CASE_IDS = {"egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", LINEAR}
+V15_CASE_IDS = CASE_IDS | {
+    "kit-order", "finite-binomial-probability", "polynomial-derivative",
+    "orbital-escape-speed-squared", "integer-primality-factorization", "quadratic-rational-roots",
+}
+V15_VERDICTS = {
+    "finite-binomial-probability": "PROBABILITY_VERIFIED",
+    "polynomial-derivative": "DERIVATIVE_VERIFIED",
+    "orbital-escape-speed-squared": "MODEL_RELATION_VERIFIED",
+    "integer-primality-factorization": "COMPOSITE",
+    "quadratic-rational-roots": "EXACT_RATIONAL_SOLUTIONS",
+}
 
 
 def expect(label, actual, wanted):
@@ -79,7 +90,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("catalog case IDs", sorted(row["case_id"] for row in matches), sorted(case_ids))
     examples = {}
@@ -98,6 +109,31 @@ def catalog_replays(tool, release):
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
         results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
+
+    if release == "1.5.0":
+        for case_id, wanted in V15_VERDICTS.items():
+            checked = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
+            expect("catalog " + case_id, checked.get("verdict", checked.get("status")), wanted)
+            native = checked["receipt"]
+            replay = tool("replay", packet=native)["data"]
+            expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
+            results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
+
+        probes = []
+        for claim, verdict, left, right in (
+            ("0.1 + 0.2 = 0.3", "ARITHMETIC_TRUE", "3/10", "3/10"),
+            ("10/4 = 2.5", "ARITHMETIC_TRUE", "5/2", "5/2"),
+            ("0.1 + 0.2 = 0.30000000000000004", "ARITHMETIC_FALSE", "3/10", "7500000000000001/25000000000000000"),
+        ):
+            checked = tool("check_case", case_id="rational-arithmetic", inputs={"claim": claim})["data"]
+            expect("exact decimal verdict " + claim, checked["verdict"], verdict)
+            native = checked["receipt"]
+            expect("exact decimal left " + claim, native["left"], left)
+            expect("exact decimal right " + claim, native["right"], right)
+            replay = tool("replay", packet=native)["data"]
+            expect("exact decimal replay " + claim, replay["verdict"], "RECEIPT_VERIFIED")
+            probes.append({"claim": claim, "verdict": verdict, "receipt_sha256": native["receipt_sha256"]})
+        results["rational-arithmetic"]["exact_decimal_probes"] = probes
 
     claim = examples[LINEAR]
     expect("Z3 integer bounds", claim["variables"], [
@@ -237,8 +273,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
         release = receipt["server"].get("version")
-        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0"}, True)
-        if release in {"1.3.2", "1.4.0"}:
+        expect("catalog release", release in {"1.3.0", "1.3.1", "1.3.2", "1.4.0", "1.5.0"}, True)
+        if release in {"1.3.2", "1.4.0", "1.5.0"}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -271,7 +307,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             }
         )
 
-    if catalog and release == "1.4.0":
+    if catalog and release in {"1.4.0", "1.5.0"}:
         kit_id = "kit-order"
         original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
         kit_records = []
@@ -430,12 +466,12 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         (
             "egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]},
             "IDENTITY_VERIFIED", "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
-            "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6",
+            "02384855e6d4168552f75cd5293682e5ef68f76e09f6289bcd1d63dafcad8f94",
         ),
         (
             "right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]},
             "NOT_RIGHT_ANGLE", "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
-            "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c",
+            "3213d315179b09f824b9d1d693c9d2691a9d0b43cafb771da41acfd2153a71c2",
         ),
     ):
         expected = {"verdict": verdict, "receipt_sha256": native_hash, "checker_sha256": checker_hash}
@@ -471,7 +507,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
             pages[link.path] = status
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
-    receipt["status"] = prefix + ("CATALOG_EIGHT" if catalog else "TWELVE")
+    surface = "CATALOG_TEN" if catalog and receipt["server"].get("version") == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    receipt["status"] = prefix + surface
 
 
 def main():

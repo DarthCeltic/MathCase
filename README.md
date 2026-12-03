@@ -4,7 +4,7 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-Version 1.4.0 advertises eight tools across five cases. It retains the bounded Z3 checker and adds a fixed-loss kit-order check with an editable browser receipt. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/2b4d4fbe27544dcc7e54941efc41cbf29c1384ba/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
+Version 1.5.0 advertises the same eight tools across ten bounded cases: fractions, midpoint geometry, exact rational arithmetic, bounded integer implications, kit orders, exact binomial probabilities, polynomial derivatives, an orbital model relation, bounded integer factorization/primality, and rational roots of a single linear or quadratic equation. Decimal literals use exact rational parsing and a separate receipt schema; no binary floating point is involved. The number, polynomial and decimal checks do not call Lean. Save a returned pipeline checkpoint to continue in another chat or after a restart. The [case guide](https://github.com/DarthCeltic/MathCase/blob/2b4d4fbe27544dcc7e54941efc41cbf29c1384ba/docs/hosted-mcp.md) includes a solver example, its counterexample and the scope of the Lean workflow.
 
 ## Connect your client
 
@@ -25,10 +25,10 @@ Paste this in the fresh chat to test the connection:
 
 The Render Blueprint provisions one free Docker web service, generates its diagnostics token, and sets the extended toolset. Its health route is `/healthz`. Free instances can sleep. An ID-only pipeline uses the process cache. Save its latest checkpoint to restore it after a restart.
 
-Run the following with Python 3.11 or later. It calls each of the eight advertised tools and their compatibility aliases, verifies the receipt fingerprints and checks the changed-input controls.
+Run the following with Python 3.11 or later. It checks the ten catalog cases, exact-decimal receipts and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. The 1.4.0 verification profile remains available for archived deployments.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.4.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.5.0
 ```
 
 ## Operator diagnostics

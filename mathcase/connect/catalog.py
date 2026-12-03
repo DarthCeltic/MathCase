@@ -7,39 +7,134 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools
+from mathcase.connect import (
+    calculus,
+    decimal_arithmetic,
+    fractions,
+    integer_factors,
+    kit_order,
+    midpoint,
+    orbital,
+    probability,
+    projection,
+    quadratic_roots,
+    receipt_adapter,
+    receipt_tools,
+)
 
 
 ARITHMETIC = "rational-arithmetic"
 LINEAR = "linear-integer-implication"
+PRIME_SQRT2_EVIDENCE = "prime-sqrt2-source-replay-v1"
+PRIME_SQRT2_README = "https://github.com/DarthCeltic/MathCase/blob/47288da6d3c536bbaec8f8d2f2a680a23fee1f24/reproduction/prime-sqrt2-source-replay-v1/README.md"
 TITLES = {
     fractions.CASE_ID: "Check a unit-fraction identity",
     midpoint.CASE_ID: "Check a right triangle's midpoint",
     ARITHMETIC: "Check an exact rational equality",
     LINEAR: "Prove an integer linear implication or find a counterexample",
     kit_order.CASE_ID: "Find the minimum whole-pack order for usable kits",
+    probability.CASE_ID: "Check an exact fair-trial probability",
+    calculus.CASE_ID: "Check an exact derivative of a polynomial",
+    orbital.CASE_ID: "Check a units-aware orbital model relation",
+    integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
+    quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
 }
+
+
+def _closed_numeric_equality(query: str) -> bool:
+    candidate = decimal_arithmetic.normalize_claim(query)
+    if candidate.count("=") != 1:
+        return False
+    left, right = (part.strip().strip("?.,! ") for part in candidate.split("="))
+    allowed = re.compile(r"[0-9.()+*/^ \t-]+")
+    return bool(left and right and allowed.fullmatch(left) and allowed.fullmatch(right))
+
+
+def _requires_extended_arithmetic(claim: Any) -> bool:
+    if not isinstance(claim, str):
+        return False
+    normalized = decimal_arithmetic.normalize_claim(claim)
+    return normalized != claim.strip() or decimal_arithmetic.DECIMAL_LITERAL.search(normalized) is not None
+
+
+def _symbolic_or_theorem_intent(query: str) -> bool:
+    return bool(re.search(
+        r"[√²³]|\b(polynomial|irrational|prime|theorem|prove|proof|goldbach|sqrt|rationality)\b"
+        r"|\b[xy]\s*(?:\^\s*[0-9]+|[²³])|\b[0-9]+\s*[xy]|\b[xy]\s*[0-9]+",
+        query,
+    ))
+
+
+def _plain_integer_question(query: str) -> bool:
+    match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
+    return bool(match and re.fullmatch(r"[0-9()+*^ \t]+", match.group(1).strip()))
 
 
 def find_case(question: str = "") -> dict:
     if not isinstance(question, str) or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     query = question.strip().casefold()
+    matches: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def add(case_id: str, **details: Any) -> None:
+        if case_id in seen:
+            return
+        seen.add(case_id)
+        matches.append({"case_id": case_id, "title": TITLES[case_id], "tool": "mathcase_check_case", **details})
+
     if query:
-        candidates = []
-        for module in (fractions, midpoint):
-            if module.find_case(query)["data"]["matches"]:
-                candidates.append(module.CASE_ID)
-        if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
-            candidates.append(ARITHMETIC)
-        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
-            candidates.append(LINEAR)
+        if re.search(r"(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2).{0,32}\b(rational|irrational)\b|\b(rational|irrational)\b.{0,32}(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2)", query):
+            matches.append({
+                "case_id": PRIME_SQRT2_EVIDENCE,
+                "title": "Saved source evidence for the square-root-of-two claim",
+                "tool": "mathcase_get_evidence",
+                "availability": "package-replay",
+                "reason": "This is a pinned saved-source replay handoff, not a hosted checker or a fresh Lean/Mathlib compile.",
+            })
+            seen.add(PRIME_SQRT2_EVIDENCE)
+        for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots):
+            if module is fractions and not re.search(r"\b(fraction|fractions|egyptian|denominator)\b|unit fraction", query):
+                continue
+            if module is calculus and not re.search(r"\b(derivative|differentiate|differentiate)\b", query):
+                continue
+            for row in module.find_case(query)["data"]["matches"]:
+                case_id = row["case_id"]
+                add(case_id, **{key: value for key, value in row.items() if key not in {"case_id", "title", "tool"}})
+
+        arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
+        if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+            add(ARITHMETIC, **({"routing_note": "Exact rational arithmetic candidate; decimal literals use the separate exact-decimal receipt schema."} if _closed_numeric_equality(query) else {}))
+
+        explicit_integer_inequality = bool(
+            re.search(r"\b(integer|integers)\b", query)
+            and re.search(r"<=|>=|<|>|\b(inequality|inequalities|implies)\b", query)
+        )
+        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
+            add(LINEAR, routing_note="Supply finite lower and upper bounds for every variable; discovery does not infer them.")
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
-            candidates.append(kit_order.CASE_ID)
-    else:
-        candidates = list(TITLES)
-    matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
-    return projection.envelope({"matches": matches}, sources=[])
+            add(kit_order.CASE_ID)
+        if _plain_integer_question(query):
+            matches.insert(0, {
+                "case_id": "plain-text-pipeline", "title": "Evaluate a closed integer arithmetic question",
+                "tool": "mathcase_start_pipeline", "availability": "candidate",
+                "reason": "Start a pipeline for an exact deterministic pre-check; this is not a Lean receipt.",
+            })
+        data: dict[str, Any] = {"matches": matches}
+        if not matches:
+            broad = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
+            data["question_routing"] = {
+                "status": "NO_TYPED_CHECKER_MATCH",
+                "reason_code": "BROAD_THEOREM_NOT_SUPPORTED" if broad else "NO_SUPPORTED_CHECKER_MATCH",
+                "next_step": (
+                    "No whole-theorem checker is routed here. Reduce this to a specific finite or bounded claim; no theorem was checked."
+                    if broad else "Clarify the variables, domains, assumptions and exact requested conclusion; no checker ran."
+                ),
+            }
+        return projection.envelope(data, sources=[])
+
+    return projection.envelope({"matches": [{"case_id": key, "title": title, "tool": "mathcase_check_case"}
+                                             for key, title in TITLES.items()]}, sources=[])
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -47,6 +142,16 @@ def _unsupported() -> projection.ConnectRefusal:
 
 
 def get_evidence(case_id: str) -> dict:
+    if case_id == PRIME_SQRT2_EVIDENCE:
+        return projection.envelope({
+            "case_id": PRIME_SQRT2_EVIDENCE,
+            "availability": "package-replay",
+            "scope": "Pinned saved Lean source replay for the prime-divisibility parent and square-root-of-two child, including a negative control.",
+            "source_revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a",
+            "replay_readme": PRIME_SQRT2_README,
+            "replay_command": "python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600",
+            "boundary": "Saved evidence only. This hosted service does not run Lean/Mathlib for this item; the cited command requires the pinned local Mathlib checkout and is not an advertised mathcase_check_case action.",
+        }, sources=[PRIME_SQRT2_README])
     if case_id == fractions.CASE_ID:
         return fractions.get_evidence(case_id)
     if case_id == midpoint.CASE_ID:
@@ -60,6 +165,13 @@ def get_evidence(case_id: str) -> dict:
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return linear_smt.evidence()
+    if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
+                   integer_factors.CASE_ID, quadratic_roots.CASE_ID):
+        module = {
+            probability.CASE_ID: probability, calculus.CASE_ID: calculus, orbital.CASE_ID: orbital,
+            integer_factors.CASE_ID: integer_factors, quadratic_roots.CASE_ID: quadratic_roots,
+        }[case_id]
+        return module.get_evidence(case_id)
     if case_id == kit_order.CASE_ID:
         return kit_order.evidence()
     if case_id != ARITHMETIC:
@@ -68,7 +180,9 @@ def get_evidence(case_id: str) -> dict:
         "case_id": ARITHMETIC, "scope": "Closed equalities of exact rational expressions.",
         "example_input": {"claim": "(7/12 + 5/18) * 36 = 31"},
         "citation": receipt_tools.SOURCE,
-    }, sources=[receipt_tools.SOURCE])
+        "decimal_schema": decimal_arithmetic.SCHEMA,
+        "decimal_source": decimal_arithmetic.SOURCE,
+    }, sources=[receipt_tools.SOURCE, decimal_arithmetic.SOURCE])
 
 
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
@@ -82,12 +196,24 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if case_id == ARITHMETIC:
         if inputs.keys() != {"claim"}:
             raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
+        if _requires_extended_arithmetic(inputs["claim"]):
+            return decimal_arithmetic.check_arithmetic(inputs["claim"])
         return receipt_tools.check_arithmetic(inputs["claim"])
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return linear_smt.check(inputs)
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
+    if case_id == probability.CASE_ID:
+        return probability.check(inputs)
+    if case_id == calculus.CASE_ID:
+        return calculus.check(inputs)
+    if case_id == orbital.CASE_ID:
+        return orbital.check(inputs)
+    if case_id == integer_factors.CASE_ID:
+        return integer_factors.check(inputs)
+    if case_id == quadratic_roots.CASE_ID:
+        return quadratic_roots.check(inputs)
     raise _unsupported()
 
 
@@ -103,6 +229,11 @@ def replay(packet: dict[str, Any]) -> dict:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:
         return receipt_tools.verify_arithmetic_receipt(packet)
+    if schema == decimal_arithmetic.SCHEMA:
+        return decimal_arithmetic.verify_arithmetic_receipt(packet)
+    for module in (probability, calculus, orbital, integer_factors, quadratic_roots):
+        if schema == module.SCHEMA:
+            return module.replay(packet)
     if schema == fractions.SCHEMA:
         inputs = {key: packet.get(key) for key in ("n", "denominators")}
         result = check_case(fractions.CASE_ID, inputs)
