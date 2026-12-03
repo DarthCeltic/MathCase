@@ -102,7 +102,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `6fe52163` on the
+The current local integration spine is `7b9c38d7` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
