@@ -1,6 +1,47 @@
 window.MathCaseRegistryIndex = {
   "entries": [
     {
+      "bridge": {
+        "claim_boundary": "Saved upstream Nc.eval_one_line module, accepted target and changed-target rejection record; no fresh upstream build, independent theorem contribution, or general English-to-Lean formalizer.",
+        "command": [
+          "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "source-replay",
+          "bounded-search",
+          "product/protocol"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker verifies the pinned upstream source record, accepted target, changed-target diagnostic and saved Lean metadata.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "evidence_paths": [
+            "reproduction/anthropic-nc-eval-one-line-v1/evidence/lean-run.json",
+            "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json",
+            "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json"
+          ],
+          "kind": "package-evidence-json",
+          "native_receipt": null,
+          "schema": "mathcase-anthropic-nc-eval-one-line-record-v1",
+          "verification_command": [
+            "python -I -B reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
+          ]
+        },
+        "source": {
+          "license": "Upstream license and notice accompany the saved source; MathCase verifies pinned bytes and does not claim ownership of the theorem.",
+          "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
+          "repository": "anthropics/formal-math",
+          "revision": "11b6c7e3c927df2658f513b6b68ea7f8929c62c5"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "recorded_lean": "Lean 4.33.1 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474",
+          "runtime": "Python 3.10+ for the saved-record checker"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -16,13 +57,19 @@ window.MathCaseRegistryIndex = {
       "purpose": "Choose a point u and draw the line from the origin to u. At parameter 1 you arrive at u, so evaluating a polynomial along that line gives the same value as evaluating it at u. At parameter 0, you are at the origin. For the polynomial p(x) = x and point u = 1, the two values ar...",
       "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "evidence_paths": [
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/lean-run.json",
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json",
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "package-evidence-json",
+        "native_receipt": null,
+        "schema": "mathcase-anthropic-nc-eval-one-line-record-v1",
+        "verification_command": [
+          "python -I -B reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/anthropic-nc-eval-one-line-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/anthropic-nc-eval-one-line-v1",
       "status": "documented",
       "title": "Replaying Anthropic\u2019s polynomial evaluation lemma"

@@ -195,6 +195,50 @@
         "dependencies": []
       },
       "claim_boundary": "Pinned finite cubic archive and four-vertex/selected-slice checks under the stated graph assumptions; no unrestricted graph theorem, all-order claim, or new priority claim."
+    },
+    {
+      "package_id": "anthropic-nc-eval-one-line-v1",
+      "title": "External Lean theorem record",
+      "category": "formal-research",
+      "command": [
+        "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker verifies the pinned upstream source record, accepted target, changed-target diagnostic and saved Lean metadata."
+      },
+      "receipt_format": {
+        "schema": "mathcase-anthropic-nc-eval-one-line-record-v1",
+        "kind": "package-evidence-json",
+        "native_receipt": null,
+        "evidence_paths": [
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/lean-run.json",
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-1.receipt.json",
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/eval-0.receipt.json"
+        ],
+        "verification_command": [
+          "python -I -B reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "anthropics/formal-math",
+        "revision": "11b6c7e3c927df2658f513b6b68ea7f8929c62c5",
+        "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
+        "license": "Upstream license and notice accompany the saved source; MathCase verifies pinned bytes and does not claim ownership of the theorem."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ for the saved-record checker",
+        "dependencies": [],
+        "recorded_lean": "Lean 4.33.1 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474"
+      },
+      "claim_boundary": "Saved upstream Nc.eval_one_line module, accepted target and changed-target rejection record; no fresh upstream build, independent theorem contribution, or general English-to-Lean formalizer."
     }
   ]
 }

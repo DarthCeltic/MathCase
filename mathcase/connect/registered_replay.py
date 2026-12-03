@@ -221,12 +221,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "command": ["reproduction/hadamard-2396-legendre-gate-v1/verify.py"],
         "claim_boundary": "Finite arithmetic obstruction under the cited Legendre-pair hypotheses.",
     },
-    "anthropic-nc-eval-one-line-v1": {
-        "title": "External Lean theorem record",
-        "category": "formal-research",
-        "command": ["reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"],
-        "claim_boundary": "Saved upstream module and changed-target record; no fresh upstream build in this bridge.",
-    },
     "ising-width5-joint-density-v1": {
         "title": "Periodic width-five Ising finite check",
         "category": "research-physics",

@@ -77,6 +77,17 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
+    def test_anthropic_lean_record_is_record_driven(self):
+        package_id = "anthropic-nc-eval-one-line-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["kind"], "package-evidence-json")
+        self.assertIsNone(row["receipt_format"]["native_receipt"])
+        self.assertEqual(row["source"]["revision"], "11b6c7e3c927df2658f513b6b68ea7f8929c62c5")
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {
