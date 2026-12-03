@@ -50,3 +50,10 @@ Ryan Gurganious built MathCase with AI-assisted development and proof search. Th
 Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The pinned checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
 
 [Collaborate or report a replay](CONTRIBUTING.md) · [Case catalog](research/public-question-catalog-v1/README.md) · [What ships](PUBLIC_SNAPSHOT_SCOPE.md) · [Cite MathCase](CITATION.cff) · [License](LICENSE) · [Third-party credits](NOTICE)
+
+Portable evidence packages can be checked through one bounded manifest entry
+point. From the repository root, run `go run ./cmd/mathcase verify PACKAGE` for
+hash-only integrity verification, or add `--run-checker` to execute the
+package's recorded checker explicitly. See [the package format](docs/PACKAGE_FORMAT.md)
+for the claim and safety boundary. A package verifier pass confirms that the
+saved bytes match; it does not silently turn a saved receipt into a new proof.

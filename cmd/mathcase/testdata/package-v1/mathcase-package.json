@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "example-package-v1",
+  "version": "v1",
+  "statement": "The saved output is bound to the exact input.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "computed",
+  "inputs": [
+    {
+      "path": "input.json",
+      "sha256": "5a711d86cc77a33db3f6cea20eb4fb2dd474973c835e63ca963d2f6476b480d6"
+    }
+  ],
+  "checker": {
+    "command": ["go", "version"],
+    "runtime": "go",
+    "version": "go1.27+"
+  },
+  "outputs": [
+    {
+      "path": "output.json",
+      "sha256": "423b0a945a73ecb5ab748c7c796af9328a4639bf6921af982e71ad00924f46e9"
+    }
+  ]
+}
