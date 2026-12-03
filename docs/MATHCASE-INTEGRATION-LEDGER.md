@@ -1305,3 +1305,19 @@ convergence, a claim about every natural number, or a priority result. The
 package index now discovers **36** current manifests; the remaining **45**
 registry rows stay in their existing evidence classes until their inputs and
 checker boundaries are migrated honestly.
+
+## Milestone 79 — saved Anthropic `Nc.eval_one_line` record package
+
+The existing external Lean example now has a portable
+`mathcase-package-v1` contract. It binds the upstream license and notice, the
+unchanged and changed Lean wrappers, both board packets, the saved receipts,
+axiom and diagnostic reports, the pinned upstream run record, and the
+dependency-free `verify_record.py` checker. Normal and optimized checker runs
+pass the source, packet, verdict, axiom and changed-target relationships; a
+copied packet mutation is rejected by its bound SHA. The package deliberately
+does not claim a fresh Lean/Mathlib replay: the README records the external
+cache and long upstream compile as a separate, optional operation. Its scope
+is this one saved lemma and control, not a 13-million-line formalization or a
+general proof assistant. The package index now discovers **37** current
+manifests; the remaining **44** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.

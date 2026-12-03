@@ -1,0 +1,35 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "anthropic-nc-eval-one-line-v1",
+  "version": "v1",
+  "statement": "This package preserves a pinned external Lean record for Anthropic's Nc.eval_one_line polynomial-evaluation lemma and a changed-target rejection. The local checker verifies the saved source, packets, receipts, axiom report and verdict relationships; it does not rerun Lean, download Mathlib, or turn this one lemma into a broader formal-mathematics claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": ".gitattributes", "sha256": "72125925c843fba96a6091491291e0113963e7efce30958cb6021a9a47395f87"},
+    {"path": "Changed.lean", "sha256": "909b60e27fc629677e308f8fe6bbf9fcafe6e20e2094a3220f3a3b304ca0c6e4"},
+    {"path": "Exact.lean", "sha256": "e5ad354ec41726af63b7e1ef04cec9da22d40fa50e98ef471cfcefb039ed41f6"},
+    {"path": "README.md", "sha256": "ef94952150635738c975dc5e099c461057e4261694fabbbe69ed65dab8f43a64"},
+    {"path": "UPSTREAM-LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+    {"path": "UPSTREAM-NOTICE", "sha256": "42b2fe65085baead3d52c97df1d951f82b3d6d7e14e2ac42692b37f31b236fd2"},
+    {"path": "replay.py", "sha256": "0e3525a5c6dd2dc1c05f649ed9828cb1357d801edfaaa4e46677f0eaa93c158f"},
+    {"path": "verify_record.py", "sha256": "dabf6d230d2bc9330a684c1be851ca038299114a755f491a5932a56cc769a5b5"},
+    {"path": "SHA256SUMS", "sha256": "219539ae6a4c407294e0e474c576c51ac5b6fc249d2f551caeceb89a9d153690"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_record.py"],
+    "runtime": "Python 3",
+    "version": "saved Lean 4.33.1 record; no Lean or network invoked",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "cases/eval-0.mathcase.json", "sha256": "03a548d656fb587666a33912fe704debc95f54d7506f0224d4133ca252ddc8cc"},
+    {"path": "cases/eval-1.mathcase.json", "sha256": "83863a47bcd159370e564efb6878d9a748cb97946b60235e39ec24471c277ab1"},
+    {"path": "evidence/axioms.txt", "sha256": "28976cdece1955917e9db40ee6a4595148651513d7d0d8edf2cbb44628fdcb0f"},
+    {"path": "evidence/changed-target.txt", "sha256": "d309065f8125baeeb362b0eefb1f9f37d1654046c955d1e57e6aaf50ab072096"},
+    {"path": "evidence/eval-0.receipt.json", "sha256": "25bc4fda73cd778ba2498dc6ac0a2d4bfcf034963d504ce231ccf6dd429d5124"},
+    {"path": "evidence/eval-1.receipt.json", "sha256": "2e5790f49bad2ba046d9a71fc0cdd130235d97327a30b19a4f240baf900ee63c"},
+    {"path": "evidence/lean-run.json", "sha256": "42a46fb1d892ea14606acbf39334643f7e36877b8c2e89a9880a9f5c1c3c62b4"},
+    {"path": "evidence/version.txt", "sha256": "89c79d9c5b24343255f93bb0203ae89e6b8715c652def77008a34f37656c9c82"}
+  ]
+}

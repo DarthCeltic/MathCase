@@ -780,7 +780,8 @@
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/axioms.txt",
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/changed-target.txt",
           "reproduction/anthropic-nc-eval-one-line-v1/evidence/lean-run.json",
-          "reproduction/anthropic-nc-eval-one-line-v1/evidence/version.txt"
+          "reproduction/anthropic-nc-eval-one-line-v1/evidence/version.txt",
+          "reproduction/anthropic-nc-eval-one-line-v1/mathcase-package.json"
         ],
         "readme": "reproduction/anthropic-nc-eval-one-line-v1/README.md",
         "receipt_format": {
