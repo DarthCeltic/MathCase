@@ -38,6 +38,6 @@ The [full case catalog](reproduction/CASE_CATALOG.md) also covers geometry, topo
 
 Some exhaustive checks, such as the J = 27 Collatz bridge, record aggregate tables. Their guides give the inputs and commands to recompute those totals. The [public snapshot scope](PUBLIC_SNAPSHOT_SCOPE.md) documents the provenance and redistribution boundaries of source material.
 
-When sharing a result, cite its paper or case and record the release tag or commit and the relevant file SHA-256. The [MathCase citation](CITATION.cff) credits Ryan (DarthCeltic). To report an independent replay, include the command, platform, and result or first failing step.
+When sharing a result, cite its paper or case and record the release tag or commit and the relevant file SHA-256. The [MathCase citation](CITATION.cff) credits Ryan J. Gurganious. To report an independent replay, include the command, platform, and result or first failing step.
 
 For each new released computation, put the saved mathematical inputs and outputs at a stable commit or release tag and link the verifier, result scope, and file digests from its case guide.

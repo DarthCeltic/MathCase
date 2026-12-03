@@ -62,5 +62,5 @@ This follows [TheoremOS’s outside replay and feedback](https://github.com/Dart
 A reviewer can report a software replay, check the written mathematics, or
 investigate prior work. Record which of those they did.
 
-The [citation record](CITATION.cff) credits Ryan (DarthCeltic). The
+The [citation record](CITATION.cff) credits Ryan J. Gurganious. The
 [license](LICENSE) and [notice](NOTICE) cover reuse of the repository materials.
