@@ -127,6 +127,30 @@ public multi-tenant store. A public deployment should keep it disabled until
 an authenticated, tenant-scoped service is added. The portable checkpoint
 route remains the interoperable cross-device path.
 
+### Optional authenticated tenant namespaces
+
+An operator who needs ID-only recovery for more than one trusted tenant can
+enable the opt-in bearer boundary as well as the file store. Set
+`MATHCASE_PIPELINE_TENANT_TOKENS` to a JSON object whose keys are short tenant
+names and whose values are bearer tokens of at least 16 characters. The service
+requires `MATHCASE_PIPELINE_STORE` when this setting is present:
+
+```sh
+export MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline
+export MATHCASE_PIPELINE_TENANT_TOKENS='{"alpha":"replace-with-a-random-secret"}'
+uv run --no-project --with-requirements requirements-mcp.txt \
+  uvicorn mathcase.connect.mcp_http:app --host 127.0.0.1 --port 55136
+```
+
+Send `Authorization: Bearer <token>` on `/mcp`. Missing or invalid tokens are
+rejected before MCP processing. Each tenant receives a separate hashed
+directory under `MATHCASE_PIPELINE_STORE/tenants/`; a pipeline ID from one
+tenant is therefore not visible to another, including after a process restart.
+The tokens are operator configuration, not MathCase accounts, identity proof,
+backup, or a public hosted multi-user service. Keep this mode behind an
+operator-controlled HTTPS proxy and rotate secrets using the host's secret
+manager. The credential-free public preview leaves both settings disabled.
+
 MathCase rebuilds each candidate and its deterministic arithmetic verdict from
 the original inputs. The digest detects edits relative to the saved record.
 Anyone can create a new valid history from different inputs. Authorship and

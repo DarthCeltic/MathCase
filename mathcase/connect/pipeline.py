@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import ast
 import base64
+from contextvars import ContextVar, Token
 import hashlib
 import json
 import os
 import re
 import uuid
 from copy import deepcopy
+from pathlib import Path
 from threading import RLock
 from typing import Any
 
@@ -44,8 +46,24 @@ _EQUALITY = re.compile(
     re.IGNORECASE,
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*^]*)\s*[?!.]?\s*$", re.IGNORECASE)
-_SESSIONS: dict[str, dict[str, Any]] = {}
+_SESSIONS: dict[object, dict[str, Any]] = {}
 _STORE_ENV = "MATHCASE_PIPELINE_STORE"
+_TENANT_CONTEXT: ContextVar[str] = ContextVar("mathcase_pipeline_tenant", default="")
+
+
+def set_tenant_context(tenant: str) -> Token[str]:
+    """Bind an authenticated HTTP tenant for the current request context."""
+    return _TENANT_CONTEXT.set(tenant)
+
+
+def reset_tenant_context(token: Token[str]) -> None:
+    """Restore the previous request tenant after a transport call."""
+    _TENANT_CONTEXT.reset(token)
+
+
+def _session_key(pipeline_id: str) -> object:
+    tenant = _TENANT_CONTEXT.get()
+    return (tenant, pipeline_id) if tenant else pipeline_id
 
 
 def _configured_store() -> FilePipelineStore | None:
@@ -53,6 +71,10 @@ def _configured_store() -> FilePipelineStore | None:
     root = os.environ.get(_STORE_ENV, "").strip()
     if not root:
         return None
+    tenant = _TENANT_CONTEXT.get()
+    if tenant:
+        tenant_root = Path(root) / "tenants" / hashlib.sha256(tenant.encode("utf-8")).hexdigest()
+        root = str(tenant_root)
     try:
         return FilePipelineStore(root)
     except PipelineStoreError as exc:
@@ -853,11 +875,11 @@ def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]
         return state
     if not isinstance(pipeline_id, str) or not re.fullmatch(r"[0-9a-f-]{36}", pipeline_id):
         raise _refusal("PIPELINE_ID_INVALID", "Supply the pipeline_id or the checkpoint returned by start_pipeline.")
-    state = _SESSIONS.get(pipeline_id)
+    state = _SESSIONS.get(_session_key(pipeline_id))
     if state is None:
         state = _load_persisted(pipeline_id)
         if state is not None:
-            _SESSIONS[pipeline_id] = deepcopy(state)
+            _SESSIONS[_session_key(pipeline_id)] = deepcopy(state)
     if state is None:
         raise _refusal("PIPELINE_NOT_FOUND", "This server no longer has that run. Pass its saved checkpoint to resume.")
     # Failed actions or abandoned copies must never mutate a committed cache entry.
@@ -871,7 +893,7 @@ def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
     with _SESSION_LOCK:
         if len(_SESSIONS) >= MAX_SESSIONS:
             _SESSIONS.pop(next(iter(_SESSIONS)))
-        _SESSIONS[state["pipeline_id"]] = deepcopy(state)
+        _SESSIONS[_session_key(state["pipeline_id"])] = deepcopy(state)
     return result
 
 
@@ -888,6 +910,6 @@ def continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", r
         result = _envelope(state)
         if checkpoint is None:
             _persist(state)
-            _SESSIONS[pipeline_id] = deepcopy(state)
+            _SESSIONS[_session_key(pipeline_id)] = deepcopy(state)
         return result
 

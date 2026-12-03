@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from functools import wraps
+import hmac
 import json
 import os
 import re
@@ -23,6 +24,77 @@ MAX_HTTP_TRANSITIONS = pipeline.MAX_TRANSITIONS
 # Room for the saved packet plus fresh tool arguments and JSON-RPC metadata.
 MAX_RESUME_REQUEST_BYTES = pipeline.MAX_CHECKPOINT_BYTES + MAX_REQUEST_BYTES * 2
 _PIPELINE_LOCK = Lock()
+_TENANT_HEADER = "authorization"
+_TENANT_TOKENS_ENV = "MATHCASE_PIPELINE_TENANT_TOKENS"
+_TENANT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+
+
+def _tenant_tokens() -> dict[str, str]:
+    """Parse the opt-in tenant -> bearer-token map without exposing secrets."""
+    raw = os.environ.get(_TENANT_TOKENS_ENV, "").strip()
+    if not raw:
+        return {}
+    try:
+        value = json.loads(raw)
+    except (UnicodeError, ValueError, RecursionError) as exc:
+        raise ValueError(f"{_TENANT_TOKENS_ENV} must be a JSON object") from exc
+    if not isinstance(value, dict) or not value or len(value) > 64:
+        raise ValueError(f"{_TENANT_TOKENS_ENV} must map 1..64 tenants to tokens")
+    parsed: dict[str, str] = {}
+    seen_tokens: set[str] = set()
+    for tenant, token in value.items():
+        if not isinstance(tenant, str) or not _TENANT_ID.fullmatch(tenant):
+            raise ValueError("tenant IDs must be short alphanumeric names")
+        if not isinstance(token, str) or not 16 <= len(token) <= 512:
+            raise ValueError("tenant bearer tokens must be 16..512 characters")
+        if token in seen_tokens:
+            raise ValueError("tenant bearer tokens must be unique")
+        seen_tokens.add(token)
+        parsed[tenant] = token
+    if not os.environ.get("MATHCASE_PIPELINE_STORE", "").strip():
+        raise ValueError(f"{_TENANT_TOKENS_ENV} requires MATHCASE_PIPELINE_STORE")
+    return parsed
+
+
+class _TenantAuth:
+    """Optional bearer authentication and tenant context for /mcp only."""
+
+    def __init__(self, app: ASGIApp, tenants: dict[str, str]) -> None:
+        self.app = app
+        self.tenants = tenants
+
+    @staticmethod
+    def _token(scope: Scope) -> str:
+        for name, value in scope.get("headers", []):
+            if name.decode("latin-1").casefold() == _TENANT_HEADER:
+                text = value.decode("latin-1")
+                scheme, separator, token = text.partition(" ")
+                if separator and scheme.casefold() == "bearer":
+                    return token.strip()
+        return ""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] != "/mcp":
+            await self.app(scope, receive, send)
+            return
+        supplied = self._token(scope)
+        tenant = next(
+            (name for name, expected in self.tenants.items() if hmac.compare_digest(supplied, expected)),
+            None,
+        )
+        if tenant is None:
+            response = JSONResponse(
+                {"error": "MATHCASE_AUTH_REQUIRED", "message": "Use the configured tenant bearer token."},
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            await response(scope, receive, send)
+            return
+        context = pipeline.set_tenant_context(tenant)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            pipeline.reset_tenant_context(context)
 
 
 def _serialize_pipeline(tool):
@@ -53,6 +125,8 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         raise ValueError("MATHCASE_MCP_TOOLSET must be core, extended or legacy-extended.")
     if public_host and not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?", public_host):
         raise ValueError("MATHCASE_MCP_PUBLIC_HOST must be a hostname with an optional port.")
+
+    tenant_tokens = _tenant_tokens()
 
     # Keep loopback available for local health checks and add only the actual public host.
     loopbacks = ("127.0.0.1", "localhost", "[::1]")
@@ -95,6 +169,8 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         transport_security=security,
     )
     http_app.add_middleware(_PostOnlyMCP, security=security)
+    if tenant_tokens:
+        http_app.add_middleware(_TenantAuth, tenants=tenant_tokens)
     http_app.add_middleware(HTTPDiagnostics, security=security, toolset=toolset,
                             token=os.environ.get("MATHCASE_DEBUG_TOKEN", ""))
     return http_app

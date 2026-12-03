@@ -404,3 +404,21 @@ while the card still says that the static board did not execute a checker.
 Live connectors keep their existing input/CLI/MCP actions and changed-input
 boundary. This is a presentation and provenance connection, not a new checker
 or a claim that archive evidence is live.
+
+## Milestone 28 — opt-in authenticated tenant persistence
+
+The self-hosted pipeline store now has a separate, opt-in bearer boundary for
+operators who need ID-only recovery across trusted tenant namespaces. A JSON
+`MATHCASE_PIPELINE_TENANT_TOKENS` map is required together with
+`MATHCASE_PIPELINE_STORE`; `/mcp` rejects missing or invalid credentials before
+MCP processing, binds the authenticated tenant only for the request, and stores
+its checkpoints below a hashed tenant directory. The default public service is
+unchanged: no account database, no token, and portable checkpoints remain the
+cross-client path.
+
+The real loopback test starts two tenant-authenticated HTTP clients, proves an
+alpha pipeline survives a fresh app/process, proves beta cannot read it, and
+checks that the beta namespace contains no checkpoint. Normal and optimized
+focused tests pass. This closes the private operator isolation seam; a hosted
+second-device walkthrough, secret rotation runbook, and public multi-user
+deployment remain open and are not implied by this code.

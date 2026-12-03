@@ -69,6 +69,22 @@ not enable `MATHCASE_PIPELINE_STORE`. Use the checkpoint for cross-client or
 restart recovery. The opt-in file-backed store is documented for a private,
 self-hosted operator; it is not an account or tenant service.
 
+For a private operator deployment that needs ID-only recovery per trusted
+tenant, enable the store and bearer map together:
+
+```sh
+MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline
+MATHCASE_PIPELINE_TENANT_TOKENS='{"alpha":"replace-with-a-random-secret"}'
+```
+
+Pass the matching `Authorization: Bearer ...` header on `/mcp`. The app rejects
+missing or invalid credentials before the MCP request is parsed and stores each
+tenant under a hashed directory below `MATHCASE_PIPELINE_STORE/tenants/`.
+This is an operator-owned boundary, not MathCase account authentication or a
+credential-free hosted feature. Keep the public Render service in its current
+stateless mode; do not put bearer tokens in a client prompt, repository, or
+public deployment log.
+
 The [1.4.0 live protocol receipt](../deploy/mcp-http/verification/1.4.0.json)
 records 52 MCP requests against the [deployed revision](https://github.com/DarthCeltic/MathCase/tree/3ee61af255b5d1b8944333c12448889f45338837).
 It checks both kit-order receipts, refuses a rehashed wrong minimum and an average-only loss assumption, and reads back all three linked board routes.

@@ -46,6 +46,28 @@ backup, or a safe public multi-user database. Keep it disabled on the public
 credential-free service until an authenticated tenant boundary exists. Portable
 checkpoints remain the recommended cross-client interchange.
 
+### Private tenant-scoped deployment
+
+The image also supports an opt-in bearer map for a private operator deployment.
+Set both variables; the tenant map is JSON and each token must be at least 16
+characters:
+
+```sh
+docker run --rm -e MATHCASE_MCP_TOOLSET=extended \
+  -e MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline \
+  -e 'MATHCASE_PIPELINE_TENANT_TOKENS={"alpha":"replace-with-a-random-secret"}' \
+  -v mathcase-pipeline:/var/lib/mathcase/pipeline \
+  -p 127.0.0.1:7860:7860 mathcase-fractions-mcp
+```
+
+Clients must send `Authorization: Bearer <token>` on `/mcp`. Missing or wrong
+tokens receive `401` before MCP processing. Checkpoints are written below a
+hashed tenant directory, so a valid pipeline ID from one configured tenant is
+not readable by another after restart. This is not MathCase account login,
+identity verification, backup, or safe public multi-tenant hosting; keep the
+token map in the host secret manager and leave it disabled on the public
+credential-free preview.
+
 ## Host and verify
 
 Deploy the image to an HTTPS container host using internal port 7860 and `GET /healthz` for the health check. Set `MATHCASE_MCP_PUBLIC_HOST` to the exact public hostname, with a port only when the proxy sends one in `Host`. The app enforces that value along with loopback values. Put ingress rate limits and request timeouts at the host. The container runs without credentials and copies only the public catalog, checker, adapter and license files. The visitor uses only the HTTPS endpoint in an MCP client.
