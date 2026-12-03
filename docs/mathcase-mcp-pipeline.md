@@ -35,6 +35,8 @@ conclusion. That is a safety feature, not a failed guess.
 - `add_result` records a user result;
 - `report_issue` records a debugging issue;
 - `request_explanation` asks for the teaching boundary again;
+- `select_case` records a registry-backed live or package-replay choice;
+- `reuse_checked_step` carries a prior receipt digest into the claim tree;
 - `revise_claim` starts the next iteration from new wording.
 
 ## Resume in a fresh chat or after a restart
@@ -50,6 +52,23 @@ and replay them. Keep private work on your device.
 3. Call `mathcase_continue_pipeline` with the same `checkpoint`,
    `action="revise_claim"` and `revision="2+3=6"`. Save the **new** checkpoint.
    Replaying the first one still gives the earlier result.
+
+The dependency-free CLI exposes the same continuation actions. In particular,
+`select_case` never makes an archive look live, and `reuse_checked_step` keeps
+the source receipt digest attached to the portable claim tree. Pass the saved
+envelope with `--checkpoint-file` so these actions also work after a restart:
+
+```sh
+python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file case.json \
+  select_case --note matrix-exponent-2x2-v1 --output selected.json
+python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file selected.json \
+  reuse_checked_step --note '{"source_case":"...","step_id":"arithmetic-result","source_receipt_sha256":"..."}' \
+  --output reused.json
+```
+
+The CLI and MCP use the same action validator and checkpoint schema. A
+package-replay selection remains a review/replay route rather than becoming a
+live checker.
 
 The version 1 checkpoint can carry up to 32 transitions and 64 KiB of canonical
 JSON. An oversized edit receives a refusal and preserves the last good state.

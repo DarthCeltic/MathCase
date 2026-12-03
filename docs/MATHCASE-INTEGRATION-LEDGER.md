@@ -164,6 +164,13 @@ The checkpoint is independently hashed and replayed; a changed claim or title
 is refused. This is a portable file handoff, not yet a hosted account-backed
 case store.
 
+The dependency-free CLI now exposes the same continuation actions as MCP,
+including `select_case` and `reuse_checked_step`. A clean-checkpoint test covers
+both actions across process boundaries: a registry selection retains its
+live/package-replay status, and a second case carries the first case's receipt
+digest into its claim tree. This closes the CLI/MCP action-parity seam without
+changing native receipt bytes.
+
 The generic catalog has the same terminal entry point as the MCP tools:
 `python -B scripts/mathcase_case_cli.py find`,
 `python -B scripts/mathcase_case_cli.py evidence <case-id>`,

@@ -65,6 +65,63 @@ class PipelineCliPortableFileTests(unittest.TestCase):
             refusal = json.loads(rejected.stdout)
             self.assertEqual(refusal["code"], "PIPELINE_CHECKPOINT_MISMATCH")
 
+    def test_cli_continues_case_selection_and_evidence_reuse(self):
+        with tempfile.TemporaryDirectory(prefix="mathcase-pipeline-cli-actions-") as temporary:
+            folder = Path(temporary)
+            first_path = folder / "first.json"
+            second_path = folder / "second.json"
+            selected_path = folder / "selected.json"
+            reused_path = folder / "reused.json"
+
+            first = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "start", "2 + 2 = 4", "--output", str(first_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            first_data = json.loads(first.stdout)["data"]
+            first_receipt = first_data["pipeline"]["receipt"]["receipt_sha256"]
+
+            second = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "start", "Can the saved matrix case be reused?", "--output", str(second_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+
+            selected = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "continue", "--checkpoint-file", str(second_path), "select_case",
+                 "--note", "matrix-exponent-2x2-v1",
+                 "--output", str(selected_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(selected.returncode, 0, selected.stdout + selected.stderr)
+            selected_data = json.loads(selected.stdout)["data"]
+            self.assertEqual(
+                selected_data["pipeline"]["selected_case"]["case_id"],
+                "matrix-exponent-2x2-v1",
+            )
+
+            reuse_note = json.dumps({
+                "source_case": first_data["pipeline"]["pipeline_id"],
+                "step_id": "arithmetic-result",
+                "source_receipt_sha256": first_receipt,
+            }, sort_keys=True)
+            reused = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "continue", "--checkpoint-file", str(selected_path), "reuse_checked_step",
+                 "--note", reuse_note, "--output", str(reused_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(reused.returncode, 0, reused.stdout + reused.stderr)
+            reused_data = json.loads(reused.stdout)["data"]
+            self.assertEqual(reused_data["pipeline"]["status"], "STEP_REUSED")
+            self.assertEqual(
+                reused_data["claim_tree"][-1]["evidence"]["source_receipt_sha256"],
+                first_receipt,
+            )
+
 
 class CheckpointTests(unittest.TestCase):
     def test_replay_binds_actions_and_independently_recomputes(self):
