@@ -127,6 +127,52 @@
       "claim_boundary": "Pinned package integrity, exact examples and bounded integer controls, plus saved Lean source-replay identity; this adapter does not claim a fresh Lean build, independent stranger replay, or a general Euclidean-plane formalization."
     },
     {
+      "package_id": "ising-fixed-density-log-concavity-v1",
+      "title": "Finite fixed-density Ising count replay",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
+        "--verify",
+        "reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker replays the pinned finite-rectangle receipt and its changed-hypothesis controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-fixed-density-replay-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ],
+        "native_receipts": [
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+          "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "8506e16998c6a6574950c0c43818133426d93a64",
+        "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+        "license": "Article and LaTeX CC BY 4.0; code and replay artifacts Apache-2.0 repository license."
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+ finite checker; recorded Lean 4.33.1 receipt",
+        "dependencies": [
+          "Recorded Mathlib/Lean source replay and external Python replay; no thermodynamic-limit build in this adapter"
+        ]
+      },
+      "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

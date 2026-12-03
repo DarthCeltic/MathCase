@@ -1465,6 +1465,49 @@ window.MathCaseRegistryIndex = {
       "title": "Fixed-cardinality boundary counts on wrapped rectangles"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim.",
+        "command": [
+          "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
+          "--verify",
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search",
+          "proof-candidate"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the checker replays the pinned finite-rectangle receipt and its changed-hypothesis controls.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipts": [
+            "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+            "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
+          ],
+          "schema": "mathcase-ising-fixed-density-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Article and LaTeX CC BY 4.0; code and replay artifacts Apache-2.0 repository license.",
+          "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "8506e16998c6a6574950c0c43818133426d93a64"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Recorded Mathlib/Lean source replay and external Python replay; no thermodynamic-limit build in this adapter"
+          ],
+          "runtime": "Python 3.11+ finite checker; recorded Lean 4.33.1 receipt"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -1481,13 +1524,17 @@ window.MathCaseRegistryIndex = {
       "purpose": "Ryan (DarthCeltic) \u00b7 MathCase replay package v1 \u00b7 29 November 2026 Mark half the squares on an even wrapped rectangle. Count how many arrangements have each possible boundary length. On every such rectangle with both sides",
       "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
+        "kind": "subprocess",
+        "native_receipts": [
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+          "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
         ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "schema": "mathcase-ising-fixed-density-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ]
       },
-      "replay_command": "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-fixed-density-log-concavity-v1",
       "status": "runnable",
       "title": "Failure of boundary-count log-concavity at fixed density on discrete tori"

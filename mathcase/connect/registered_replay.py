@@ -34,16 +34,6 @@ _PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
 # checker.  A command with a required output file receives a fresh path at run
 # time and the path is never placed in the portable packet.
 FLAGSHIPS: dict[str, dict[str, Any]] = {
-    "ising-fixed-density-log-concavity-v1": {
-        "title": "Finite fixed-density Ising count replay",
-        "category": "research-physics",
-        "command": [
-            "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
-            "--verify",
-            "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
-        ],
-        "claim_boundary": "Pinned finite rectangles and controls; not a thermodynamic-limit theorem.",
-    },
     "collatz-m20-twelve-of-twenty-bridge-v1": {
         "title": "M20 rows against the 12-of-20 bridge",
         "category": "number-theory",
