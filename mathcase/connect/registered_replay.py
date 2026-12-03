@@ -1,0 +1,237 @@
+"""Run and replay a small, explicit bridge of existing package checkers.
+
+This layer does not reinterpret native mathematical receipts.  It records the
+package, exact command, process result and output digests in a versioned
+envelope, so the CLI and MCP replay path can carry the same evidence while the
+package's own checker remains authoritative.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+from mathcase.connect import projection, registry
+
+
+SCHEMA = "mathcase-registered-replay-v1"
+VERSION = "1.0.0"
+ROOT = Path(__file__).resolve().parents[2]
+_PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
+
+
+# These are deliberately small, read-only package-local commands.  They span
+# arithmetic, geometry, discrete mathematics and research; none is a new
+# checker.  A command with a required output file receives a fresh path at run
+# time and the path is never placed in the portable packet.
+FLAGSHIPS: dict[str, dict[str, Any]] = {
+    "matrix-exponent-2x2-v1": {
+        "title": "Ordinary versus Strassen 2x2 multiplication",
+        "category": "arithmetic",
+        "command": ["reproduction/matrix-exponent-2x2-v1/check_matrix_example.py"],
+        "claim_boundary": "Finite 2x2 multiplication example; no matrix-exponent theorem replay.",
+    },
+    "coordinate-right-triangle-midpoint-v1": {
+        "title": "Pinned coordinate midpoint package identity",
+        "category": "geometry",
+        "command": ["reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"],
+        "claim_boundary": "Package-file and saved Lean replay identity; no fresh Lean compilation in this bridge.",
+    },
+    "ramsey-r55-lean-v1": {
+        "title": "Finite R(5,5) witness graph check",
+        "category": "discrete",
+        "command": [
+            "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
+            "--lean-source",
+            "reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean",
+        ],
+        "claim_boundary": "Finite graph6 and recorded Lean rows for the 42-vertex witness; no fresh theorem build.",
+    },
+    "ising-fixed-density-log-concavity-v1": {
+        "title": "Finite fixed-density Ising count replay",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
+            "--verify",
+            "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+        ],
+        "claim_boundary": "Pinned finite rectangles and controls; not a thermodynamic-limit theorem.",
+    },
+    "collatz-m20-twelve-of-twenty-bridge-v1": {
+        "title": "M20 rows against the 12-of-20 bridge",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
+            "--output",
+            "{output}/bridge.json",
+        ],
+        "claim_boundary": "Finite audit of the saved 2,652 rows against a separate checked rule; not convergence.",
+    },
+    "kissing-5d-d5-local-max-v1": {
+        "title": "Fixed 5D 40-vector nonextendibility check",
+        "category": "geometry-research",
+        "command": ["reproduction/kissing-5d-d5-local-max-v1/verify.py"],
+        "claim_boundary": "No extra vector extends this fixed configuration; not the unrestricted kissing number.",
+    },
+    "kissing-5d-antipodal-lp-v1": {
+        "title": "Antipodal 5D LP certificate",
+        "category": "geometry-research",
+        "command": [
+            "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
+            "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+        ],
+        "claim_boundary": "Restricted antipodal LP bound and integrality obstruction; not the global bound.",
+    },
+    "hadamard-2396-legendre-gate-v1": {
+        "title": "Hadamard order-2396 arithmetic gate",
+        "category": "discrete-number-theory",
+        "command": ["reproduction/hadamard-2396-legendre-gate-v1/verify.py"],
+        "claim_boundary": "Finite arithmetic obstruction under the cited Legendre-pair hypotheses.",
+    },
+    "ising-first-cycle-cubic-archive-v1": {
+        "title": "Cubic short-cycle induced-edge replay",
+        "category": "discrete-research",
+        "command": [
+            "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
+            "--expect",
+            "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
+        ],
+        "claim_boundary": "Pinned finite cubic archive and four-vertex slice; no unrestricted graph theorem.",
+    },
+    "anthropic-nc-eval-one-line-v1": {
+        "title": "External Lean theorem record",
+        "category": "formal-research",
+        "command": ["reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"],
+        "claim_boundary": "Saved upstream module and changed-target record; no fresh upstream build in this bridge.",
+    },
+}
+
+
+def _canonical(value: object) -> bytes:
+    try:
+        return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise projection.ConnectRefusal("REGISTERED_REPLAY_INVALID", "Use finite JSON values.") from exc
+
+
+def _digest(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def _normalize(raw: bytes, output_dir: Path) -> bytes:
+    text = raw.decode("utf-8", errors="replace").replace(str(output_dir), "<run-output>")
+    text = text.replace(str(ROOT), "<checkout>")
+    text = _PATH_RE.sub("<path>", text)
+    return text.encode("utf-8")
+
+
+def describe(package_id: str | None = None) -> list[dict[str, Any]] | dict[str, Any]:
+    if package_id is not None:
+        if package_id not in FLAGSHIPS:
+            raise projection.ConnectRefusal("REGISTERED_CASE_UNKNOWN", "This package is not in the flagship bridge.")
+        row = FLAGSHIPS[package_id]
+        entry = registry.get(package_id)
+        if entry is None:
+            raise projection.ConnectRefusal("REGISTERED_CASE_UNKNOWN", "The flagship package is absent from the registry.")
+        return {"package_id": package_id, **row, "registry": entry}
+    return [describe(package_id) for package_id in sorted(FLAGSHIPS)]
+
+
+def summary() -> list[dict[str, Any]]:
+    """Return compact discovery rows without embedding full registry pointers."""
+    return [
+        {
+            "package_id": package_id,
+            "title": row["title"],
+            "category": row["category"],
+            "claim_boundary": row["claim_boundary"],
+            "status": registry.get(package_id)["status"],
+            "replay_schema": SCHEMA,
+        }
+        for package_id, row in sorted(FLAGSHIPS.items())
+    ]
+
+
+def _command(package_id: str, output_dir: Path) -> list[str]:
+    row = describe(package_id)
+    command: list[str] = []
+    for token in row["command"]:
+        command.append(token.replace("{output}", str(output_dir)))
+    return [sys.executable, "-B", *command]
+
+
+def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
+    row = describe(package_id)
+    entry = row["registry"]
+    if entry["status"] == "orphaned":
+        raise projection.ConnectRefusal("REGISTERED_CASE_NOT_RUNNABLE", "An orphaned package cannot be presented as a live checker.")
+    with tempfile.TemporaryDirectory(prefix=f"mathcase-{package_id}-") as raw_dir:
+        output_dir = Path(raw_dir)
+        command = _command(package_id, output_dir)
+        started = time.perf_counter()
+        try:
+            completed = subprocess.run(
+                command,
+                cwd=ROOT,
+                capture_output=True,
+                timeout=timeout_seconds,
+                check=False,
+            )
+            status = "PASS" if completed.returncode == 0 else "FAIL"
+            exit_code = completed.returncode
+            stdout = _normalize(completed.stdout, output_dir)
+            stderr = _normalize(completed.stderr, output_dir)
+        except subprocess.TimeoutExpired as exc:
+            status = "TIMEOUT"
+            exit_code = 124
+            stdout = _normalize(exc.stdout or b"", output_dir)
+            stderr = _normalize(exc.stderr or b"", output_dir)
+        elapsed = round(time.perf_counter() - started, 6)
+        output_files = []
+        for path in sorted(output_dir.rglob("*")):
+            if path.is_file():
+                output_files.append({"name": path.relative_to(output_dir).as_posix(), "sha256": _digest(path.read_bytes())})
+        core = {
+            "schema": SCHEMA,
+            "adapter_version": VERSION,
+            "package_id": package_id,
+            "source_revision": registry.summary()["source_revision"],
+            "command": row["command"],
+            "status": status,
+            "exit_code": exit_code,
+            "stdout_sha256": _digest(stdout),
+            "stderr_sha256": _digest(stderr),
+            "output_files": output_files,
+            "evidence_class": entry["evidence_class"],
+            "claim_boundary": row["claim_boundary"],
+            "elapsed_seconds": elapsed,
+        }
+        return {**core, "receipt_sha256": _digest(_canonical(core))}
+
+
+def verify(packet: object) -> dict[str, Any]:
+    if not isinstance(packet, dict):
+        raise projection.ConnectRefusal("REGISTERED_REPLAY_INVALID", "Supply a registered replay receipt object.")
+    expected_digest = packet.get("receipt_sha256")
+    if not isinstance(expected_digest, str) or _digest(_canonical({key: value for key, value in packet.items() if key != "receipt_sha256"})) != expected_digest:
+        raise projection.ConnectRefusal("REGISTERED_REPLAY_MISMATCH", "The registered replay receipt hash is invalid.")
+    package_id = packet.get("package_id")
+    if not isinstance(package_id, str) or package_id not in FLAGSHIPS:
+        raise projection.ConnectRefusal("REGISTERED_CASE_UNKNOWN", "The receipt package is not in the flagship bridge.")
+    fresh = run(package_id)
+    comparable = ("schema", "adapter_version", "package_id", "source_revision", "command", "status", "exit_code",
+                  "stdout_sha256", "stderr_sha256", "output_files", "evidence_class", "claim_boundary")
+    if any(packet.get(key) != fresh.get(key) for key in comparable):
+        raise projection.ConnectRefusal("REGISTERED_REPLAY_MISMATCH", "The package replay differs from the saved receipt.")
+    return projection.envelope(
+        {"status": "REGISTERED_REPLAY_MATCH", "package_id": package_id, "receipt": fresh,
+         "claim_boundary": fresh["claim_boundary"], "board_url": None},
+        sources=[f"reproduction/{package_id}/README.md"],
+    )

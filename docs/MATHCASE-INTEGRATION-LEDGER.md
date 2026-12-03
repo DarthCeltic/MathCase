@@ -60,7 +60,12 @@ The consolidation target is one repeatable path:
 6. Reopen the case on another device and reuse a checked step with its source.
 
 Current implementation work wires the registry into catalog discovery and the
-overview/read models. The next code slice is the common replay adapter for ten
-existing flagship packages; no new mathematical lane is required for that
-work. The publication freeze remains in force until the full normal/optimized
-release checks and a real mobile/second-device walkthrough are recorded.
+overview/read models. The first shared replay bridge now allowlists ten
+existing flagship packages. Inspect them with
+`python -B scripts/replay_registered_case.py list`, run one with
+`python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
+and replay the resulting envelope with `verify`. The bridge records process
+status and output hashes; the package's own checker remains authoritative and
+the envelope never upgrades a finite result into a theorem. The publication
+freeze remains in force until the full normal/optimized release checks and a
+real mobile/second-device walkthrough are recorded.

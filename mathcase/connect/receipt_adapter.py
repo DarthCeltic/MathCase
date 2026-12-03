@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from mathcase.connect import fractions, midpoint, projection, receipt_tools
+from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_tools
 
 
 SCHEMA = "mathcase-receipt-adapter-v1"
@@ -77,6 +77,13 @@ _BINDINGS = {
         ("mathcase/connect/formal_verifier.py",),
         "normalized_claim",
         "linear-valid-witness",
+    ),
+    kit_order.CASE_ID: _Binding(
+        kit_order.SCHEMA,
+        "mathcase.connect.kit_order.check",
+        ((kit_order.SOURCE, "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be"),),
+        (kit_order.SOURCE,),
+        "inputs",
     ),
 }
 

@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from mathcase import case
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools, registry
+from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_adapter, receipt_tools, registered_replay, registry
 
 
 ARITHMETIC = "rational-arithmetic"
@@ -61,7 +61,10 @@ def find_case(question: str = "") -> dict:
     else:
         candidates = list(TITLES)
     matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case"} for key in candidates]
-    return projection.envelope({"matches": matches, "registry": registry.summary()}, sources=["reproduction/CASE_REGISTRY.json"])
+    return projection.envelope(
+        {"matches": matches, "registry": registry.summary(), "flagship_replays": registered_replay.summary()},
+        sources=["reproduction/CASE_REGISTRY.json"],
+    )
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -134,6 +137,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:
         return receipt_tools.verify_arithmetic_receipt(packet)
+    if schema == registered_replay.SCHEMA:
+        return registered_replay.verify(packet)
     if schema == fractions.SCHEMA:
         inputs = {key: packet.get(key) for key in ("n", "denominators")}
         result = check_case(fractions.CASE_ID, inputs)
