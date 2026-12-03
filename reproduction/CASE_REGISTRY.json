@@ -2060,7 +2060,8 @@
         ],
         "evidence": [],
         "inputs": [
-          "reproduction/collatz-two-window-first-drop-2026-11-v1/independent-residue-scan.csv"
+          "reproduction/collatz-two-window-first-drop-2026-11-v1/independent-residue-scan.csv",
+          "reproduction/collatz-two-window-first-drop-2026-11-v1/mathcase-package.json"
         ],
         "readme": "reproduction/collatz-two-window-first-drop-2026-11-v1/README.md",
         "receipt_format": {

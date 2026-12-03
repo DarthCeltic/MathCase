@@ -1062,6 +1062,21 @@ not an all-width theorem, a proof of the transfer formulas, or a priority claim.
 The package index now discovers **19** current manifests; the remaining **62**
 registry rows stay in their existing evidence classes until migrated honestly.
 
+## Milestone 68 — two-window Collatz first-drop package contract
+
+The existing two-window Collatz comparison now has a portable
+`mathcase-package-v1` contract. It binds the exact Python dynamic program,
+affine all-start bounds, finite small-start controls, residue witnesses, and
+the independent C++ residue scan for the `9+6`, `6+9`, and `6+12` filters.
+Normal and optimized Python runs agree on the stated counts and maxima, and
+the C++ CSV matches the saved independent scan. The evidence class is
+`historical_saved_receipt`: the runner regenerates a timestamped receipt, so
+replay belongs in a scratch copy and does not replace the archived bytes. This
+is a bounded parity-filter result, not a Lean theorem or a global Collatz
+convergence claim. The package index now discovers **25** current manifests;
+the remaining **56** registry rows stay in their existing evidence classes
+until migrated honestly.
+
 ## Milestone 67 — binomial branch-intersection package contract
 
 The existing binomial plane-curve intersection case now has a portable

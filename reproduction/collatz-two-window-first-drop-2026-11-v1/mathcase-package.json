@@ -1,0 +1,23 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-two-window-first-drop-v1",
+  "version": "v1",
+  "statement": "Exact finite comparison of three 24-step accelerated-Collatz parity filters: 9+6, 6+9, and first-window-only 6+12. The Python dynamic program, affine all-start bounds, finite small-start checks, witnesses, and independent residue scan establish only the stated bounded first-drop maxima; no global convergence claim follows.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "79ff9838db54e67ce75c45c22f47e9df79766e97a9244cf8490449558a872635"},
+    {"path": "analyze_two_windows.py", "sha256": "0016b05e506a003b6197292aaabeb8e9d5f46ec8cfc72ab8e16f2d3e84a323ab"},
+    {"path": "check_all_residues.cpp", "sha256": "7094088ec360742f62e94af6eb333c66768fe4fb1cde1af7d369da4d309a6f12"},
+    {"path": "independent-residue-scan.csv", "sha256": "f9e2b86d1b1cf42270c9f57c84e1da085303bad39820df22de22fd9983ac42c7"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "analyze_two_windows.py"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "0c3d47ab503469224ab0da27dd860a1606a10b807b19e07f217e5761bfa6b633"}
+  ]
+}
