@@ -48,18 +48,19 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `48a2bbfd` (adapter implementation
-`34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
-**26** existing packages across arithmetic, geometry, discrete mathematics,
-research physics, number theory and formal research: twenty-one runnable/live
-routes and five documented package-replay routes. The current clean checks
-are: dependency-complete Python normal/optimized **154 tests, OK**; the
-dependency-light suite **132 tests, 23 skipped, OK**; registry check **79
-packages**; Go tests (normal and no-opt) and `go vet` **OK**. A changed
-width-six output hash is rejected, and a natural-language registry query now
-returns the package status without making a package-local replay look live.
-These are local integration results; the publication freeze and real
-mobile/second-device walkthrough gate remain in force.
+The current local integration spine is `94aed63e` (with the preceding
+registry, bridge, CLI/MCP parity, clarification, and evidence-boundary
+commits in its history). Its shared replay bridge exposes **29** existing
+packages across arithmetic, geometry, discrete mathematics, research
+physics, number theory and formal research: twenty-four runnable/live routes
+and five documented package-replay routes. The current clean checks are the
+Python normal and optimized suites at **136 tests, 24 skipped, OK** in each
+mode; registry check **79 packages**; visitor index check **87 cases**; Node
+visitor checks **OK**; and Go tests plus `go vet` **OK**. A changed receipt
+or output hash is rejected, and a natural-language registry query returns the
+package status without making a package-local replay look live. These are
+local integration results; the publication freeze and real mobile/second-
+device walkthrough gate remain in force.
 
 The bridge does not cover every registry entry yet. There is **1** runnable
 package outside the bridge (the prime/√2 replay), **38** documented
