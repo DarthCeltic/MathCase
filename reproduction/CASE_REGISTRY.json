@@ -2168,6 +2168,7 @@
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/r04/toolchain.txt",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/r04/wall_seconds.txt",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/evidence/r04-source-replay.json",
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/mathcase-package.json",
           "reproduction/coordinate-right-triangle-midpoint-general-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",

@@ -1,0 +1,36 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "coordinate-right-triangle-midpoint-general-v1",
+  "version": "v1",
+  "statement": "For A, B, C in R^2 with (B-A) dot (C-A) = 0, the midpoint of B and C has equal squared distances to A, B, and C, including degenerate points.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "aba194d9e92fcb721520d962d9be198e636dcfb57bb23dfcad59daee376f5147"},
+    {"path": "statement.md", "sha256": "76fcc0fcb32bc7ff2eb9e433b68a0c03764507da728fe8409703dddf1bd1927b"},
+    {"path": "GeometryGeneral.lean", "sha256": "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261"},
+    {"path": "Audit.lean", "sha256": "eb27f11996ff0c5cd2314ad3c34c23efb385e1640bae6d2746ade0b5cb5be03e"},
+    {"path": "lakefile.toml", "sha256": "e7698276e3e9f441ff221c1d3fac21f1963c255ee87856be7ff030a9ea63a63b"},
+    {"path": "lake-manifest.json", "sha256": "473a29cba8a3e09010572bc7da29cde05056d3fcdc635742b18b21d52a9e025f"},
+    {"path": "lean-toolchain", "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"},
+    {"path": "check_examples.py", "sha256": "bbea1fafc2475f1ccd885073fe1a5ade9b5a60415b5d3cbdc8feea2c352df4cc"},
+    {"path": "verify_package.py", "sha256": "d14c78fc201903d267a0bda76f6a51eed900f50b4c3e7a3b1fd8bf48b832af9c"},
+    {"path": "replay.py", "sha256": "fdd41e63628f28e9079aa157ba61ea412b935d853adcf493e4758ab36bd474d3"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "verify_package.py"],
+    "runtime": "Python",
+    "version": "3.11+"
+  },
+  "outputs": [
+    {"path": "evidence/r04/GeometryGeneral.olean", "sha256": "37a60c62309b4d79a80921905668c5d2510ebd0e39d53bf470f8237f60f3fcac"},
+    {"path": "evidence/r04/audit.stdout", "sha256": "5c6b16f0226e99d8eaa6958877663b1a1ad0c7d9b60b34051d0fd9a021f99197"},
+    {"path": "evidence/r04-source-replay.json", "sha256": "8866ef2ce308829744e58b2acf47a8fbc86e5585ffb64af0ea6b21fcd23c7ed3"},
+    {"path": "evidence/public-replay.json", "sha256": "0ed0d2c7abd23f6e24bef4b4589fe7bac9e32247e0abc9d15b9587490c3a6546"},
+    {"path": "evidence/public-replay-context.json", "sha256": "2881a6c3d68c6da51bc841a70492d38eedf8deed49af93462aafc066e5403467"},
+    {"path": "evidence/attempt-history.json", "sha256": "c6eb276225bc16425290334a9f85b357f01b7d8c89d8e8b2e2f837d5adac72ed"},
+    {"path": "evidence/public-package-replay-r1-failure.json", "sha256": "21f76f3f113bc82d543e33674be1ddf45c696156202a6d13a2510d70dba9ac90"},
+    {"path": "evidence/independent-integer-control-2026-11-29.json", "sha256": "8f906cc27ddea37e1d8dc499c6f512763b44779e8ef8708da062dfbc7c8724e3"},
+    {"path": "evidence/independent-stress-2026-11-28.json", "sha256": "f11847df4a2cc05756cfe90b7fa1d5aa6a68695f8f24df114e7e0839d5836c32"}
+  ]
+}

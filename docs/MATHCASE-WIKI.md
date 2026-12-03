@@ -53,8 +53,9 @@ as a general theorem or priority claim.
 
 The portable `mathcase-package-v1` migration is intentionally incremental. On
 the current spine, `go run ./cmd/mathcase package-index --root .` discovers
-three current manifests (the Paley finite graph certificate, the 2x2 matrix
-worked example, and the 13-of-22 Collatz Lean replay). Each passes
+four current manifests (the Paley finite graph certificate, the 2x2 matrix
+worked example, the 13-of-22 Collatz Lean replay, and the general coordinate
+midpoint Lean evidence package). Each passes
 `PASS_INTEGRITY`; executing a recorded checker remains an explicit opt-in.
 The other registry rows are not silently promoted by this index: they remain
 CASE_REGISTRY/bridge records until their current bytes and checker boundaries

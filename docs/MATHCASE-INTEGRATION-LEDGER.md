@@ -816,3 +816,16 @@ exactly **3** current package manifests, each `PASS_INTEGRITY` with checker
 execution explicit opt-in. `python scripts/build_case_registry.py --check`,
 `go run ./cmd/mathcase package-index --root .`, `go test ./...`, `go vet ./...`,
 and `git diff --check` all pass on this local branch.
+
+## Milestone 46 — general coordinate midpoint package contract
+
+The current general coordinate midpoint package now has a portable
+`mathcase-package-v1` manifest. It binds the exact statement, Lean 4.33.1
+project inputs, checker, saved OLEAN/axiom output, public-clone receipt,
+independent integer controls, and preserved setup failure. Hash-only
+verification returns `PASS_INTEGRITY`; the package-local checker returns
+`PASS`; changing the statement in a copied package is rejected by the manifest.
+The package remains a saved Lean-kernel/evidence record: the checker does not
+pretend to be an independent stranger build, and the two historical timeout
+records remain visible. The package index now discovers **4** current
+manifests; the remaining registry/bridge rows are still not promoted.
