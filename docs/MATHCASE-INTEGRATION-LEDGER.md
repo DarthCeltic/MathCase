@@ -1337,3 +1337,20 @@ argument, not a new theorem, convergence claim, density result, or Lean
 formalization. The package index now discovers **38** current manifests; the
 remaining **43** registry rows stay in their existing evidence classes until
 their inputs and checker boundaries are migrated honestly.
+
+## Milestone 81 — triangle/square cycle-chain operator certificate package
+
+The existing cycle-chain packet now has a portable `mathcase-package-v1`
+contract. Its standard-library producer and independent verifier bind the
+operator formulas, normal and optimized receipts, replay summary, and source
+sum record. The verifier directly recomputes every six-mark count for
+`m=2,...,6`, checks the saved polynomial identities and first-positive tails,
+and exercises the deliberately damaged coefficient control. Both normal and
+optimized runs pass with byte-identical receipts; the shared package verifier
+returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied README mutation is
+rejected by its bound SHA. The result is restricted to the named path of
+triangle and square cycles joined by bridges: it is not a theorem for general
+graphs, all cactus families, or a priority claim. The package index now
+discovers **39** current manifests; the remaining **42** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.

@@ -2487,6 +2487,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-cycle-chain-k6-v1/mathcase-package.json",
           "reproduction/ising-cycle-chain-k6-v1/replay-summary.json"
         ],
         "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",

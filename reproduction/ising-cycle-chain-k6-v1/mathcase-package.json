@@ -1,0 +1,26 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-cycle-chain-k6-v1",
+  "version": "v1",
+  "statement": "For the explicit path of m disjoint g-cycles joined by bridges, the saved transfer certificates and independent direct six-mark counts establish the first positive adjacent-bin margins at m=29 for g=3 and m=34 for g=4; this is a finite result for these two named families only.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "321acf57d15c4fccf965274698ec81ac367ce20911e1848db0ab03c7a98479eb"},
+    {"path": "prove_cycle_chain_k6_operators.py", "sha256": "a8da55f33185adec463581b6ab21d47234d926a75fefe59303f2d7a4fbf09dcf"},
+    {"path": "run_cycle_chain_k6_replay.py", "sha256": "ed415264e3e26a7e3c3bf7f04c69110441b446644af359df92347570886a3e99"},
+    {"path": "verify_cycle_chain_k6_replay.py", "sha256": "607efa7aa42f49974351487f9bbe113944f9bdb864f348c43a764fb7b74d30ad"},
+    {"path": "SHA256SUMS", "sha256": "2aa1012324c678b7e940a8a6e1dad568be9cf4276576097e7a757d1058a74cee"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_cycle_chain_k6_replay.py"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2"},
+    {"path": "receipt-optimized.json", "sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2"},
+    {"path": "replay-summary.json", "sha256": "f47441557163d30a746cef616826f73ec9a0cb4341a82f7a55caf377262b2b20"}
+  ]
+}
