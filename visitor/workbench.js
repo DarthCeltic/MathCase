@@ -375,6 +375,31 @@ function renderPipeline(state) {
       : "";
   }
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
+  const suggestionsPanel = elements["pipeline-suggestions"];
+  const suggestionList = elements["pipeline-suggestion-list"];
+  const suggestions = state.caseSuggestions || state.case_suggestions || [];
+  if (suggestionsPanel && suggestionList) {
+    suggestionsPanel.hidden = !suggestions.length;
+    suggestionList.replaceChildren(...suggestions.map((suggestion) => {
+      const article = document.createElement("article");
+      article.className = "registry-result";
+      const copy = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = suggestion.title || suggestion.caseId || suggestion.case_id || "Catalog case";
+      const detail = document.createElement("small");
+      detail.textContent = `${suggestion.caseId || suggestion.case_id || "case"} · ${suggestion.availability || "review"}`;
+      copy.append(title, detail);
+      const entry = registryIndex?.entries?.find((candidate) => candidate.id === (suggestion.caseId || suggestion.case_id));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = entry ? "Review this case" : "Open evidence";
+      button.disabled = !entry;
+      if (entry) button.addEventListener("click", () => selectRegistryCase(entry));
+      article.append(copy, button);
+      return article;
+    }));
+  }
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
   elements["pipeline-lean-details"].hidden = !state.formalTarget;
@@ -432,6 +457,13 @@ function recordPipelineClarification() {
   next.questions = exactTarget
     ? ["Does this exact target faithfully express the clarified question?", "Which pinned checker or proof source should test it?"]
     : ["What exact conclusion should the selected checker or Lean proposition test?"];
+  next.caseSuggestions = window.MathCasePipeline.suggestCases([
+    next.claim, meaning, domain, exactTarget, ...assumptions
+  ].join(" "));
+  if (next.caseSuggestions.length) {
+    next.teaching += ` I found ${next.caseSuggestions.length} bounded catalog suggestion${next.caseSuggestions.length === 1 ? "" : "s"}; review the scope before selecting one.`;
+    next.questions.push("Does one of the suggested bounded cases match your clarified question?");
+  }
   next.breakdown = [
     "Preserve the original question",
     `Record the clarified meaning and domain (${domain})`,

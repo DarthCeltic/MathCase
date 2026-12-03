@@ -6,6 +6,7 @@
 window.MathCasePipeline = (() => {
   const equality = /^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)?\s*(.*?)\s*(?:=|equals|is\s+equal\s+to)\s*(.*?)\s*[.!?]?\s*$/iu;
   const expressionQuestion = /^\s*(?:what\s+is|calculate|compute|evaluate)\s+([0-9\s()+*^]+)\s*[?!.]?\s*$/iu;
+  const suggestionStopWords = new Set(["about", "after", "before", "check", "does", "from", "have", "into", "that", "this", "what", "with", "your"]);
 
   function tokens(text) {
     const compact = text.replace(/\s+/gu, "");
@@ -69,6 +70,27 @@ window.MathCasePipeline = (() => {
     const bytes = new TextEncoder().encode(text);
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function suggestCases(text) {
+    const entries = window.MathCaseRegistryIndex && Array.isArray(window.MathCaseRegistryIndex.entries)
+      ? window.MathCaseRegistryIndex.entries : [];
+    const tokens = (String(text || "").toLocaleLowerCase().match(/[a-z0-9]+/gu) || [])
+      .filter((token) => token.length > 3 && !suggestionStopWords.has(token));
+    if (!tokens.length) return [];
+    return entries.filter((entry) => {
+      const haystack = [entry.id, entry.title, entry.purpose, entry.path, entry.category,
+        entry.status, entry.capability, ...(entry.evidence_class || [])]
+        .join(" ").toLocaleLowerCase();
+      return tokens.some((token) => haystack.includes(token));
+    }).sort((left, right) => Number(right.live_checker) - Number(left.live_checker) ||
+      String(left.title).localeCompare(String(right.title))).slice(0, 5).map((entry) => ({
+        caseId: entry.id,
+        title: entry.title,
+        availability: entry.live_checker ? "live" : "package-replay",
+        tool: entry.live_checker ? "mathcase_check_case" : "mathcase_get_evidence",
+        reason: "Catalog keyword match; review scope and assumptions before selecting."
+      }));
   }
 
   function review(claim) {
@@ -140,6 +162,7 @@ window.MathCasePipeline = (() => {
     }
     if (!match) {
       const state = decorate(text, review(text));
+      state.caseSuggestions = suggestCases(text);
       state.claimSha256 = await digest(text);
       return state;
     }
@@ -148,6 +171,7 @@ window.MathCasePipeline = (() => {
     if (!left || !right) {
       const state = decorate(text, review(text));
       state.teaching = "I recognized an equality shape, but one side is outside the small exact arithmetic language. I left it unchanged for review.";
+      state.caseSuggestions = suggestCases(text);
       state.claimSha256 = await digest(text);
       return state;
     }
@@ -165,12 +189,13 @@ window.MathCasePipeline = (() => {
       questions: ["Does the natural-number interpretation match what you meant?", "Run the generated source in the pinned Lean environment for a kernel receipt."],
       events: [{ type: "intake", claim: text }]
     });
+    state.caseSuggestions = suggestCases(text);
     state.claimSha256 = await digest(text);
     state.formalTargetSha256 = await digest(target);
     state.leanSourceSha256 = await digest(source);
     return state;
   }
 
-  return { start, digest };
+  return { start, digest, suggestCases };
 })();
 

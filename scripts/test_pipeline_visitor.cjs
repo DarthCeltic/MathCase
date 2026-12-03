@@ -6,7 +6,12 @@ const vm = require("node:vm");
 
 (async () => {
   const source = await readFile(path.join(__dirname, "..", "visitor", "pipeline.js"), "utf8");
-  const context = vm.createContext({ window: {}, crypto: webcrypto, TextEncoder, BigInt });
+  const context = vm.createContext({
+    window: { MathCaseRegistryIndex: { entries: [
+      { id: "right-triangle-midpoint", title: "Check a right triangle's midpoint", purpose: "integer-coordinate triangle", live_checker: true, capability: "live-connector" },
+    ] } },
+    crypto: webcrypto, TextEncoder, BigInt,
+  });
   vm.runInContext(source, context, { filename: "visitor/pipeline.js" });
   const api = context.window.MathCasePipeline;
   assert.ok(api);
@@ -20,6 +25,8 @@ const vm = require("node:vm");
   const general = await api.start("Every prime divides a square");
   assert.equal(general.status, "NEEDS_FORMALIZATION_REVIEW");
   assert.equal(general.formalTarget, "");
+  assert.equal((await api.start("Can the triangle midpoint be checked?"))
+    .caseSuggestions[0].caseId, "right-triangle-midpoint");
   console.log("pipeline visitor checks passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 
