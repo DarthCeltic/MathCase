@@ -19,7 +19,7 @@ from mathcase.connect.projection import ConnectRefusal
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    list_command = commands.add_parser("list", help="list the ten bridged flagship packages")
+    list_command = commands.add_parser("list", help="list the bridged flagship packages")
     list_command.set_defaults(package_id=None)
     create = commands.add_parser("create", help="run one native package checker and print its envelope")
     create.add_argument("package_id", choices=sorted(registered_replay.FLAGSHIPS))

@@ -111,6 +111,42 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "command": ["reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"],
         "claim_boundary": "Saved upstream module and changed-target record; no fresh upstream build in this bridge.",
     },
+    "ising-width5-joint-density-v1": {
+        "title": "Periodic width-five Ising finite check",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width5-joint-density-v1/check_width5.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {
+            "receipt.json": [
+                "receipt",
+                "runtime_seconds",
+                "results.*.direct_seconds",
+                "results.*.transfer_seconds",
+            ],
+        },
+        "stdout_normalization": [
+            "receipt",
+            "runtime_seconds",
+        ],
+        "claim_boundary": "Two finite 5-by-L tori with direct/transfer agreement and a damaged transfer rejection; no thermodynamic-limit theorem.",
+    },
+    "ising-width10-transfer-v1": {
+        "title": "Periodic three-row Ising transfer formula screen",
+        "category": "research-physics",
+        "command": [
+            "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
+            "--output",
+            "{output}/receipt.json",
+        ],
+        "output_normalization": {"receipt.json": ["elapsed_seconds"]},
+        "stdout_normalization": ["elapsed_seconds", "output"],
+        "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula; no unrestricted Ising theorem.",
+    },
 }
 
 
@@ -130,6 +166,55 @@ def _normalize(raw: bytes, output_dir: Path) -> bytes:
     text = text.replace(str(ROOT), "<checkout>")
     text = _PATH_RE.sub("<path>", text)
     return text.encode("utf-8")
+
+
+def _remove_json_path(value: Any, parts: list[str]) -> None:
+    """Remove one explicitly declared JSON path, supporting ``*`` in lists."""
+    if not parts:
+        return
+    head, *tail = parts
+    if not tail:
+        if isinstance(value, dict):
+            value.pop(head, None)
+        return
+    if isinstance(value, dict) and head in value:
+        _remove_json_path(value[head], tail)
+    elif isinstance(value, list) and head == "*":
+        for item in value:
+            _remove_json_path(item, tail)
+
+
+def _stable_output_bytes(package_id: str, name: str, raw: bytes) -> tuple[bytes, dict[str, Any] | None]:
+    rules = describe(package_id).get("output_normalization", {}).get(name)
+    if not rules:
+        return raw, None
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise projection.ConnectRefusal(
+            "REGISTERED_REPLAY_INVALID",
+            f"Declared JSON output {name} could not be normalized.",
+        ) from exc
+    for dotted in rules:
+        _remove_json_path(value, dotted.split("."))
+    normalized = _canonical(value)
+    return normalized, {"schema": "json-canonical-v1", "removed_fields": list(rules)}
+
+
+def _stable_stdout_bytes(package_id: str, raw: bytes) -> bytes:
+    rules = describe(package_id).get("stdout_normalization", [])
+    if not rules:
+        return raw
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise projection.ConnectRefusal(
+            "REGISTERED_REPLAY_INVALID",
+            "Declared JSON stdout could not be normalized.",
+        ) from exc
+    for dotted in rules:
+        _remove_json_path(value, dotted.split("."))
+    return _canonical(value)
 
 
 def describe(package_id: str | None = None) -> list[dict[str, Any]] | dict[str, Any]:
@@ -186,18 +271,29 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
             )
             status = "PASS" if completed.returncode == 0 else "FAIL"
             exit_code = completed.returncode
-            stdout = _normalize(completed.stdout, output_dir)
+            if describe(package_id).get("stdout_normalization"):
+                stdout = _stable_stdout_bytes(package_id, completed.stdout)
+            else:
+                stdout = _normalize(completed.stdout, output_dir)
             stderr = _normalize(completed.stderr, output_dir)
         except subprocess.TimeoutExpired as exc:
             status = "TIMEOUT"
             exit_code = 124
-            stdout = _normalize(exc.stdout or b"", output_dir)
+            if describe(package_id).get("stdout_normalization"):
+                stdout = _stable_stdout_bytes(package_id, exc.stdout or b"")
+            else:
+                stdout = _normalize(exc.stdout or b"", output_dir)
             stderr = _normalize(exc.stderr or b"", output_dir)
         elapsed = round(time.perf_counter() - started, 6)
         output_files = []
         for path in sorted(output_dir.rglob("*")):
             if path.is_file():
-                output_files.append({"name": path.relative_to(output_dir).as_posix(), "sha256": _digest(path.read_bytes())})
+                name = path.relative_to(output_dir).as_posix()
+                stable, normalization = _stable_output_bytes(package_id, name, path.read_bytes())
+                output = {"name": name, "sha256": _digest(stable)}
+                if normalization is not None:
+                    output["normalization"] = normalization
+                output_files.append(output)
         core = {
             "schema": SCHEMA,
             "adapter_version": VERSION,

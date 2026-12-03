@@ -73,7 +73,7 @@ documented and orphaned entries are therefore discoverable and explainable,
 but `mathcase_check_case` refuses them with `PACKAGE_NOT_LIVE`; no archive is
 presented as a live checker.
 
-The first shared replay bridge now allowlists ten
+The shared replay bridge now allowlists twelve
 existing flagship packages. Inspect them with
 `python -B scripts/replay_registered_case.py list`, run one with
 `python -B scripts/replay_registered_case.py create matrix-exponent-2x2-v1`,
@@ -82,6 +82,11 @@ status and output hashes; the package's own checker remains authoritative and
 the envelope never upgrades a finite result into a theorem. The publication
 freeze remains in force until the full normal/optimized release checks and a
 real mobile/second-device walkthrough are recorded.
+
+The two added width-five/width-ten Ising adapters declare their native
+runtime-only JSON fields explicitly (timings and output paths) and hash a
+canonical projection; counts, formulas, controls, and source pins remain
+bound. Historical native receipt bytes are not rewritten.
 
 The plain-text pipeline can now be carried between processes without relying
 on its in-memory session ID. Save a start or continuation envelope, then pass

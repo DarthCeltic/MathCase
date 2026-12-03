@@ -10,14 +10,14 @@ from mathcase.connect.projection import ConnectRefusal
 
 
 class RegisteredReplayTests(unittest.TestCase):
-    def test_ten_flagships_are_real_registry_entries(self):
+    def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(rows), 12)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 10)
+        self.assertEqual(len(registered_replay.summary()), 12)
 
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")
@@ -34,6 +34,22 @@ class RegisteredReplayTests(unittest.TestCase):
         with self.assertRaises(ConnectRefusal) as error:
             catalog.replay(changed)
         self.assertEqual(error.exception.code, "REGISTERED_REPLAY_MISMATCH")
+
+    def test_declared_timing_normalization_is_explicit_and_content_bound(self):
+        raw = json.dumps({
+            "elapsed_seconds": 1.0,
+            "rows": [{"value": 7, "seconds": 0.2}],
+        }).encode("utf-8")
+        normalized, description = registered_replay._stable_output_bytes(
+            "ising-width10-transfer-v1", "receipt.json", raw
+        )
+        self.assertEqual(json.loads(normalized), {"rows": [{"value": 7, "seconds": 0.2}]})
+        self.assertEqual(description["schema"], "json-canonical-v1")
+        changed = raw.replace(b"7", b"8")
+        changed_normalized, _ = registered_replay._stable_output_bytes(
+            "ising-width10-transfer-v1", "receipt.json", changed
+        )
+        self.assertNotEqual(normalized, changed_normalized)
 
     def test_runner_refuses_unknown_receipt_without_running_code(self):
         with self.assertRaises(ConnectRefusal) as error:
