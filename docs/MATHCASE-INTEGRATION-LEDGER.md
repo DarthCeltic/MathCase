@@ -1165,3 +1165,21 @@ This is an exact finite calculation, not a general topology prover or a claim
 about every surface triangulation. The package index now discovers **22**
 current manifests; the remaining **59** registry rows stay in their existing
 evidence classes until migrated honestly.
+
+## Milestone 70 — five-dimensional kissing certificate packages
+
+Two existing five-dimensional kissing records now have portable
+`mathcase-package-v1` contracts. The D5 package independently reconstructs the
+40 integer roots, checks all 40 norms and 780 pairwise bounds, and replays the
+elementary exact inequality that prevents adding one more unit vector to that
+specific configuration. Normal and optimized verifiers and the independent
+audit pass; the damaged pair-summary receipt is rejected. The separate
+antipodal package replays the exact rational Boyvalenkov/Anstreicher
+certificate: the LP bound is 42 before integrality, and the equality moment
+calculation forces `128/5` half-inner-product neighbors. Normal and optimized
+replays pass and the damaged certificate is rejected. These packages preserve
+the restricted scopes: they do not prove the unrestricted five-dimensional
+kissing number, construct a 41-vector code, or make a priority claim. The
+portable package index now discovers **28** current manifests; the remaining
+**53** registry rows stay in their existing evidence classes until their inputs
+and checker boundaries are migrated honestly.

@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "kissing-5d-d5-local-max-v1",
+  "version": "v1",
+  "statement": "The exact 40-vector D5 root configuration has norm 2 and pairwise integer dot products at most 1, and the supplied elementary inequality certifies that no single additional unit vector can be appended to this particular configuration. This is local maximality of one configuration, not the unrestricted five-dimensional kissing number.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "6bbb730e870b275151e1f894832e4a98d5a6bddc944966e8955569ab98afdc6c"},
+    {"path": "check_d5.py", "sha256": "97b23e8583cdc26160a7ee04802ce5efbcc6de5b7717f82819ea4bd5dc4fe6cd"},
+    {"path": "verify.py", "sha256": "7444d832a4dfb55192b483ac14c4baf6f5cd3daed09ae3e2d3729a4b46ba6b45"},
+    {"path": "audit_independent.py", "sha256": "8f7ab3228978a3b8e6f8f094b3be2830e5eb1f441eac9b8f93aa78df4a872963"},
+    {"path": "SHA256SUMS", "sha256": "9db8a922b4cc650a24a641bde796608dee9f630ebb0f9279d7bb492e2fc14206"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify.py", "result.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "result.json", "sha256": "7461452281f0669593658ef13f40c6239d9f89512a1fc72d8f514873d6106eef"},
+    {"path": "result-damaged.json", "sha256": "0f053ffbe9b39dfcf84af71c736c56f67464d47869de8ccdc56bab54d04199b1"}
+  ]
+}

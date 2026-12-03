@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "kissing-5d-antipodal-lp-v1",
+  "version": "v1",
+  "statement": "The exact rational Boyvalenkov/Anstreicher certificate gives an antipodal five-dimensional kissing bound of 42 before integrality, and its equality moment equations force 128/5 half-inner-product neighbors, an impossibility. This is restricted to antipodal configurations and does not prove the unrestricted five-dimensional kissing number.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "154b2f0cb3b409a4dd222914be5400913def2ad170a8bb52107b37657e25ea6e"},
+    {"path": "check_antipodal.py", "sha256": "7966bf9eb9ca7fef9dbef46126dc4463c9de6d7a3dae553aa42de74c3ea03929"},
+    {"path": "verify.py", "sha256": "dff3c0581c92a9cc73769da74793bf1b083d8c05a6816421cc6b15f1eaa98e1b"},
+    {"path": "make_damage.py", "sha256": "884d7a46c5a504dbe5cba6d55e90e1dff29deecae26aee45a2c3ebc3296302d5"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify.py", "antipodal-lp-receipt.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "antipodal-lp-receipt.json", "sha256": "d18ba64734ad30c70e230595d396c11bb888d75d3d8aeb15755991cb8896818e"},
+    {"path": "damaged.json", "sha256": "bbbdc037cfa4d1afa0db58bd1a8ec5efb4de4881c9870560fac061c7520028c5"}
+  ]
+}

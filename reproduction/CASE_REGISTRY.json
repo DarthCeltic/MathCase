@@ -3657,7 +3657,8 @@
         ],
         "evidence": [],
         "inputs": [
-          "reproduction/kissing-5d-antipodal-lp-v1/damaged.json"
+          "reproduction/kissing-5d-antipodal-lp-v1/damaged.json",
+          "reproduction/kissing-5d-antipodal-lp-v1/mathcase-package.json"
         ],
         "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
         "receipt_format": {
@@ -3700,7 +3701,9 @@
           "reproduction/kissing-5d-d5-local-max-v1/audit_independent.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/kissing-5d-d5-local-max-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
         "receipt_format": {
           "extensions": [
