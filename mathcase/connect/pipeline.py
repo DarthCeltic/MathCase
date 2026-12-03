@@ -13,6 +13,7 @@ import ast
 import base64
 import hashlib
 import json
+import os
 import re
 import uuid
 from copy import deepcopy
@@ -20,6 +21,7 @@ from threading import RLock
 from typing import Any
 
 from mathcase.connect import projection, registered_replay, registry
+from mathcase.connect.pipeline_store import FilePipelineStore, PipelineStoreError
 
 
 SCHEMA = "mathcase-plain-pipeline-v1"
@@ -43,6 +45,46 @@ _EQUALITY = re.compile(
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*^]*)\s*[?!.]?\s*$", re.IGNORECASE)
 _SESSIONS: dict[str, dict[str, Any]] = {}
+_STORE_ENV = "MATHCASE_PIPELINE_STORE"
+
+
+def _configured_store() -> FilePipelineStore | None:
+    """Return the opt-in local store, preserving the stateless default."""
+    root = os.environ.get(_STORE_ENV, "").strip()
+    if not root:
+        return None
+    try:
+        return FilePipelineStore(root)
+    except PipelineStoreError as exc:
+        raise _refusal("PIPELINE_STORE_INVALID", str(exc)) from exc
+
+
+def _persist(state: dict[str, Any]) -> None:
+    store = _configured_store()
+    if store is None:
+        return
+    try:
+        store.put(state["pipeline_id"], _checkpoint(state))
+    except PipelineStoreError as exc:
+        raise _refusal("PIPELINE_STORE_WRITE", str(exc)) from exc
+
+
+def _load_persisted(pipeline_id: str) -> dict[str, Any] | None:
+    store = _configured_store()
+    if store is None:
+        return None
+    try:
+        packet = store.get(pipeline_id)
+    except PipelineStoreError as exc:
+        raise _refusal("PIPELINE_STORE_READ", str(exc)) from exc
+    if packet is None:
+        return None
+    try:
+        return _restore(packet)
+    except projection.ConnectRefusal:
+        raise
+    except Exception as exc:  # pragma: no cover - defensive store boundary
+        raise _refusal("PIPELINE_STORE_CORRUPT", "Stored pipeline checkpoint could not be restored.") from exc
 
 
 def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
@@ -813,6 +855,10 @@ def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]
         raise _refusal("PIPELINE_ID_INVALID", "Supply the pipeline_id or the checkpoint returned by start_pipeline.")
     state = _SESSIONS.get(pipeline_id)
     if state is None:
+        state = _load_persisted(pipeline_id)
+        if state is not None:
+            _SESSIONS[pipeline_id] = deepcopy(state)
+    if state is None:
         raise _refusal("PIPELINE_NOT_FOUND", "This server no longer has that run. Pass its saved checkpoint to resume.")
     # Failed actions or abandoned copies must never mutate a committed cache entry.
     return deepcopy(state)
@@ -821,6 +867,7 @@ def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]
 def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
     state = _initial_state(str(uuid.uuid4()), claim, title)
     result = _envelope(state)
+    _persist(state)
     with _SESSION_LOCK:
         if len(_SESSIONS) >= MAX_SESSIONS:
             _SESSIONS.pop(next(iter(_SESSIONS)))
@@ -840,6 +887,7 @@ def continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", r
         _apply_action(state, action, note, revision)
         result = _envelope(state)
         if checkpoint is None:
+            _persist(state)
             _SESSIONS[pipeline_id] = deepcopy(state)
         return result
 

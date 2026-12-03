@@ -6,6 +6,9 @@ allowlisted evidence, deterministic fraction and coordinate-midpoint checks,
 and a conservative plain-text pipeline with user-visible actions.
 
 Run with ``python -m mathcase.connect.mcp_server`` from the repository root.
+A self-hosted HTTP process may set ``MATHCASE_PIPELINE_STORE`` to a private
+directory to retain current pipeline checkpoints by ID across restarts. The
+default remains portable-checkpoint-only and does not create a store.
 """
 
 from __future__ import annotations

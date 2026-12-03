@@ -43,7 +43,12 @@ def _serialize_pipeline(tool):
 
 
 def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
-    """Serve the public catalog or an explicitly selected compatibility surface."""
+    """Serve the selected surface with optional operator-owned persistence.
+
+    ``MATHCASE_PIPELINE_STORE`` is read by the pipeline only when explicitly
+    configured. The default HTTP service remains stateless and checkpoint
+    portable; the optional directory is not an account or tenant store.
+    """
     if toolset not in {"core", "extended", "legacy-extended"}:
         raise ValueError("MATHCASE_MCP_TOOLSET must be core, extended or legacy-extended.")
     if public_host and not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]{1,5})?", public_host):

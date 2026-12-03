@@ -96,6 +96,37 @@ its returned checkpoint again to resume that branch. If you supply both fields,
 their IDs must agree. Historical responses from before checkpoint support
 contain ordinary receipts and events.
 
+### Optional self-hosted durable IDs
+
+The default server is intentionally stateless across restarts: a caller saves
+the checkpoint, and no account or server database is implied. A self-hosted
+operator may opt into a small private file store by setting
+`MATHCASE_PIPELINE_STORE` to a directory owned by the service before starting
+the HTTP process:
+
+```sh
+MATHCASE_PIPELINE_STORE=/var/lib/mathcase/pipeline \
+  uv run --no-project --with-requirements requirements-mcp.txt \
+  uvicorn mathcase.connect.mcp_http:app --host 127.0.0.1 --port 55136
+```
+
+PowerShell equivalent:
+
+```powershell
+$env:MATHCASE_PIPELINE_STORE = "$PWD\.mathcase-pipeline-store"
+uv run --no-project --with-requirements requirements-mcp.txt `
+  uvicorn mathcase.connect.mcp_http:app --host 127.0.0.1 --port 55136
+```
+
+Each pipeline ID is stored as the same bounded, hash-checked checkpoint that a
+caller can export. A fresh process can then use the ID alone; the store refuses
+invalid IDs, symlinked records, oversized/corrupt JSON, and failed checkpoint
+replays. The default remains off, and the directory is a local operator trust
+boundary: this is not authentication, account isolation, backup, or a safe
+public multi-tenant store. A public deployment should keep it disabled until
+an authenticated, tenant-scoped service is added. The portable checkpoint
+route remains the interoperable cross-device path.
+
 MathCase rebuilds each candidate and its deterministic arithmetic verdict from
 the original inputs. The digest detects edits relative to the saved record.
 Anyone can create a new valid history from different inputs. Authorship and

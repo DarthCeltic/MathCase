@@ -350,3 +350,21 @@ pointer, and changed-input boundary. A reader can see why a route is relevant
 and what kind of evidence it represents before copying an input or replay
 command. This remains explanatory metadata; it does not execute or strengthen
 the underlying mathematical claim.
+
+## Milestone 25 — opt-in durable pipeline IDs
+
+The pipeline now has a narrow self-hosted persistence boundary. When an
+operator sets `MATHCASE_PIPELINE_STORE` to a private directory, the current
+checkpoint for each pipeline ID is written atomically as the same canonical,
+64 KiB-limited packet returned by MCP and the CLI. A fresh process can recover
+an ID, replay the checkpoint, and continue it; corrupt, oversized, symlinked,
+or non-replayable records fail closed. The default remains the bounded
+in-memory cache plus portable checkpoints, so the public stateless service
+does not silently create an account database. Explicit checkpoint continuations
+remain independent branches and do not overwrite the ID-backed current state.
+
+The new persistence tests cover memory removal, a separate Python process,
+tampered stored JSON, and the unchanged stateless default. The package is a
+local operator trust boundary only: it does not provide authentication,
+tenant isolation, backups, or a public multi-user store. A hosted second-device
+account service and the required human walkthrough therefore remain open.

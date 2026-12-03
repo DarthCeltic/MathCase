@@ -269,9 +269,15 @@ or revise the claim and continue. The visitor board exposes that clarification
 step in a compact disclosure; its optional exact target is still labeled a
 proposal. A receipt binds the claim, iteration, formalization status, and
 candidate source, with the clarification digest included when one is recorded.
-The session store is intentionally bounded and in-memory; export the returned
-JSON when durable evidence is needed. No provider calls or paid credits are
-used. General English is never silently converted into Lean: unsupported or
+The default session store is intentionally bounded and in-memory; export the
+returned JSON when durable evidence is needed. A self-hosted operator may opt
+into `MATHCASE_PIPELINE_STORE=/private/path` for a small file-backed current
+checkpoint per pipeline ID. It uses the same hash-checked checkpoint packet,
+survives a process restart, and rejects corrupt, oversized, symlinked, or
+non-replayable records. It is not an account database, tenant boundary,
+backup, or public multi-tenant store; the portable checkpoint remains the
+cross-device interchange. No provider calls or paid credits are used.
+General English is never silently converted into Lean: unsupported or
 ambiguous wording is labeled `NEEDS_FORMALIZATION_REVIEW` with questions that
 teach the next step. A generated source becomes a proof only after the pinned
 Lean checker produces its own receipt.
@@ -286,8 +292,9 @@ python -B -m mathcase.connect.pipeline_cli status --checkpoint-file next.json
 ```
 
 The file is hashed and replayed on load, so a changed claim or title is
-refused. This is portable evidence exchange; a hosted durable account store
-is still an open integration gate.
+refused. This is portable evidence exchange. The optional self-hosted store
+survives an operator restart, but authenticated durable accounts and a public
+second-device service remain open integration gates.
 
 ## What is verified versus still open
 
@@ -410,3 +417,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-01:** The no-credit plain-text pipeline reached MathCase main and the active MCP Registry release: local arithmetic candidates, problem categories, six-step teaching breakdowns, user result/debug/explanation events, and explicit no-provider/no-paid-credit boundaries are now public. General English remains a review stage until an exact target is proposed and checked.
 - **2026-12-03:** The registry-backed visitor case picker now carries and displays each route's declared receipt contract and verification instruction. Live connectors, package replays, and explanation-only entries remain visibly distinct; the board still never executes a checker implicitly.
 - **2026-12-03:** A fresh-browser-tab walkthrough reconstructed a shared plain-language claim, exact target, category, teaching state, and digest, then displayed the selected connector's receipt contract and changed-input boundary. Hosted durable storage and true second-device acceptance remain open.
+- **2026-12-03:** Self-hosted operators can opt into an atomic file-backed pipeline checkpoint store with `MATHCASE_PIPELINE_STORE`; the default public service remains stateless and portable-checkpoint based. Authentication, tenant isolation, and a public second-device account service remain open.
