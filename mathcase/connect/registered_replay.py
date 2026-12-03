@@ -164,16 +164,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence.",
     },
-    "collatz-twelve-of-twenty-v1": {
-        "title": "Collatz twelve-of-twenty Lean replay",
-        "category": "number-theory",
-        "command": [
-            "reproduction/collatz-twelve-of-twenty-v1/verify_count.py",
-            "--output",
-            "{output}/count.json",
-        ],
-        "claim_boundary": "Pinned Lean replay of the twelve-of-twenty parity-conditioned descent and count; not global Collatz convergence.",
-    },
 }
 
 

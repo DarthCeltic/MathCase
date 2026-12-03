@@ -406,6 +406,14 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["exit_code"], 0)
         self.assertEqual(packet["stderr_sha256"], registered_replay._digest(b""))
 
+    def test_collatz_twelve_of_twenty_declares_pinned_lean(self):
+        package_id = "collatz-twelve-of-twenty-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(registered_replay.is_live(package_id))
+        self.assertTrue(row["requires_pinned_lean"])
+        self.assertIn("PATH_TO_LEAN_4_33_1", row["receipt_format"]["verification_command"][0])
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

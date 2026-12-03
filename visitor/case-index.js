@@ -871,6 +871,47 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz six-of-ten: Lean checked first descent"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned Lean replay and finite census for the twelve-of-twenty parity-conditioned descent; not global Collatz convergence, novelty or priority claim.",
+        "command": [
+          "reproduction/collatz-twelve-of-twenty-v1/verify_count.py",
+          "--lean",
+          "{lean}",
+          "--output",
+          "{output}/count.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the runner compiles the pinned twelve-of-twenty target and rejects a one-off count.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "native_receipt": "reproduction/collatz-twelve-of-twenty-v1/count-receipt.json",
+          "schema": "mathcase-collatz-twelve-of-twenty-count-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/count.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; Lean/Mathlib source terms remain authoritative.",
+          "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned source modules, saved count receipt and independent census are package-local"
+          ],
+          "runtime": "Lean 4.33.1 required at runtime; no automatic download"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -885,13 +926,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "For every natural number whose first 20 accelerated Collatz inputs contain exactly 12 odd values, the value after 32 ordinary Collatz steps is smaller than the start. There are exactly 125,970 such residue classes modulo 1,048,576, and every natural-number progression in each...",
       "readme": "reproduction/collatz-twelve-of-twenty-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "native_receipt": "reproduction/collatz-twelve-of-twenty-v1/count-receipt.json",
+        "schema": "mathcase-collatz-twelve-of-twenty-count-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean PATH_TO_LEAN_4_33_1 --output PATH_TO_OUTPUT/count.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": "reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean {lean} --output {output}/count.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/collatz-twelve-of-twenty-v1",
       "status": "runnable",
       "title": "Twelve odd accelerated inputs give a checked 32-step descent"
