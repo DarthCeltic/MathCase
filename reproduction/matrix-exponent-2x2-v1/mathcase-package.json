@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "matrix-exponent-2x2-v1",
+  "version": "v1",
+  "statement": "For the pinned integer 2x2 matrices, ordinary multiplication and the seven-product Strassen identities produce the same exact product, with the recorded operation counts.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "a255b1f196ef0dc77f3c53799423f859075fb83d4f3f6a769639368325027607"},
+    {"path": "check_matrix_example.py", "sha256": "22b5a28d42046028e1d0e2d9ee6f5d2bcb057c5dc64e9c29c2a8d30a2f0cffa0"},
+    {"path": "source-audit.json", "sha256": "382b2c61634c586fb6e2aed55ad12afccc6b76d618a7317bdcd7e5ba7fa4a178"},
+    {"path": "test_matrix_example.py", "sha256": "3044dc3a4a76926e672b8f0d3c2b6f9423556d65907d69857434f938f04cb0aa"},
+    {"path": "verify_package.py", "sha256": "6e727e2015dc871984f3207bc90873fea1aa968d32be19cb9f01c057c16babd9"}
+  ],
+  "checker": {
+    "command": ["python", "check_matrix_example.py"],
+    "runtime": "python",
+    "version": "3.10+"
+  },
+  "outputs": [
+    {"path": "worked-example.json", "sha256": "4cf1736708899b10e5403ef68b12bd6a0f794778856577cc527f58c4c16541a8"},
+    {"path": "attempt-02-summary.json", "sha256": "ab5b33538c88d4661f3d143ca0b8e8b905bc32a454d8467da5bc7897b0be19e7"}
+  ]
+}
