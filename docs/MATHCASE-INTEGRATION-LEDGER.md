@@ -48,7 +48,8 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `34c471f2`. Its shared replay bridge exposes
+The local integration spine is `f46b2327` (adapter implementation
+`34c471f2`). Its shared replay bridge exposes
 **18** existing packages across arithmetic, geometry, discrete mathematics,
 research physics, number theory and formal research. The current clean checks
 are: Python normal/optimized **124 tests, 21 skipped, OK**; focused bridge
