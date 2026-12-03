@@ -558,7 +558,7 @@
       ],
       "source": {
         "repository": "DarthCeltic/MathCase",
-        "revision": "839fdde23132312bf064f407a1caea774bf77b74",
+        "revision": "28d1edcc88061b1883f978fdbceb230ad996cdb5",
         "readme": "reproduction/ising-cycle-chain-k6-v1/README.md",
         "license": "Apache-2.0 repository license; broader Ising and short-cycle sources remain separately credited."
       },

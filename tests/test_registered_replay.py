@@ -339,7 +339,7 @@ class RegisteredReplayTests(unittest.TestCase):
         row = registered_replay.describe(package_id)
         self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
         self.assertEqual(row["receipt_format"]["schema"], "mathcase-cycle-chain-k6-operator-certificates-v1")
-        self.assertEqual(row["source"]["revision"], "839fdde23132312bf064f407a1caea774bf77b74")
+        self.assertEqual(row["source"]["revision"], "28d1edcc88061b1883f978fdbceb230ad996cdb5")
         packet = registered_replay.run(package_id)
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
