@@ -48,15 +48,17 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The local integration spine is `f46b2327` (adapter implementation
-`34c471f2`). Its shared replay bridge exposes
+The local integration spine is `da42ea1e` (adapter implementation
+`34c471f2`, catalog route/tests `b6847c42`). Its shared replay bridge exposes
 **18** existing packages across arithmetic, geometry, discrete mathematics,
 research physics, number theory and formal research. The current clean checks
-are: Python normal/optimized **124 tests, 21 skipped, OK**; focused bridge
-**6/6, OK**; registry check **79 packages**; Go tests (normal and no-opt) and
-`go vet` **OK**. A changed width-six output hash is rejected. These are local
-integration results; the publication freeze and real mobile/second-device
-walkthrough gate remain in force.
+are: dependency-complete Python normal/optimized **150 tests, OK**; the
+dependency-light suite **127 tests, 22 skipped, OK**; registry check **79
+packages**; Go tests (normal and no-opt) and `go vet` **OK**. A changed
+width-six output hash is rejected, and a natural-language registry query now
+returns the package status without making a package-local replay look live.
+These are local integration results; the publication freeze and real
+mobile/second-device walkthrough gate remain in force.
 
 ## Coverage boundary
 
