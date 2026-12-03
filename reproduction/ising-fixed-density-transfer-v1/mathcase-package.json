@@ -1,0 +1,26 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-fixed-density-transfer-v1",
+  "version": "v1",
+  "statement": "Saved finite transfer receipts for the half-filled 6x6, 8x8, and 10x10 square Ising tori pass the pinned low-boundary verifier with 40/40 conditions and the stated strict inequalities. The C++ producer and exact fixture bytes are preserved; this is not a general result or thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "5a1540d7c41f511695907d8bbb4d94cd7dede9cc3c98caf782b10057a7adc6d0"},
+    {"path": "low_boundary_transfer.cpp", "sha256": "077fda881ea5b6afe2247c01bef8a5cf64f6fe824fb3388763e1f120e78c4f86"},
+    {"path": "verify_low_boundary_transfer.py", "sha256": "386d585f6c91d937f0e5fd946a034f55d646c87b011b923d5ae8de32b2a5df1e"},
+    {"path": "SHA256SUMS", "sha256": "0d9996e3cfaf09c67b5ad0e5e893d0b051c765e95887c69f4481d8591153e580"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_low_boundary_transfer.py", "--output", "mathcase-package-check.json", "fixtures/low6.json", "fixtures/low8.json", "fixtures/low10.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "fixtures/low6.json", "sha256": "d0dafa2932b1d6cb3e03a533afc983395f71e5bd8221e1c74c437c1a42277e6c"},
+    {"path": "fixtures/low8.json", "sha256": "170f2c328a14b407c1cc4c4b1fe963d9c448824896bf54914720d23fd6064bd4"},
+    {"path": "fixtures/low10.json", "sha256": "f6761ad391c67ce96b1ae5822bfa41094752fee3b2d9dcfd8f6b71666c7cf924"},
+    {"path": "verification.json", "sha256": "47b77fc7762877efa3294594e953573bc2ae6911c34089a7dbaac169ad8509fd"}
+  ]
+}

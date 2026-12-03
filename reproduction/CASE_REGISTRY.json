@@ -2817,7 +2817,8 @@
         "inputs": [
           "reproduction/ising-fixed-density-transfer-v1/fixtures/low10.json",
           "reproduction/ising-fixed-density-transfer-v1/fixtures/low6.json",
-          "reproduction/ising-fixed-density-transfer-v1/fixtures/low8.json"
+          "reproduction/ising-fixed-density-transfer-v1/fixtures/low8.json",
+          "reproduction/ising-fixed-density-transfer-v1/mathcase-package.json"
         ],
         "readme": "reproduction/ising-fixed-density-transfer-v1/README.md",
         "receipt_format": {
