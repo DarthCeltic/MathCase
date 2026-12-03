@@ -986,3 +986,18 @@ the half-filled 6x6, 8x8, and 10x10 square tori; no general result,
 thermodynamic claim, or priority claim is made. The package index now
 discovers **14** current manifests; the remaining **67** registry rows stay
 in their existing evidence classes until migrated.
+
+## Milestone 58 — width-four Ising transfer contract
+
+The existing width-four Ising transfer check now has a portable
+`mathcase-package-v1` contract. Its standalone checker recomputes direct
+enumeration and a separate 16-state dynamic program for periodic 4xL tori at
+L=3, 4, and 5, checks the structural invariants, and rejects an omitted-
+vertical-bonds control. A fresh normal run completed in 6.44 seconds; the
+optimized run also passed. Hash-only package verification returns
+`PASS_INTEGRITY`; the opt-in checker returns `PASS`. The saved receipt and
+checkout-bound square-L4 comparison are preserved as supplemental evidence.
+This is finite width-four computation only, not a new Ising result,
+thermodynamic claim, or priority claim. The package index now discovers
+**15** current manifests; the remaining **66** registry rows stay in their
+existing evidence classes until migrated.

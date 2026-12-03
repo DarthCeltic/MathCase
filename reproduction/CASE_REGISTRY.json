@@ -3353,6 +3353,7 @@
         "evidence": [],
         "inputs": [
           "reproduction/ising-width4-joint-density-v1/evidence/runs/final-clean-replay-2026-11-27/square-l4-crosscheck.json",
+          "reproduction/ising-width4-joint-density-v1/mathcase-package.json",
           "reproduction/ising-width4-joint-density-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-width4-joint-density-v1/README.md",

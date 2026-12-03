@@ -1,0 +1,28 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-width4-joint-density-v1",
+  "version": "v1",
+  "statement": "The standalone width-four checker recomputes direct enumeration and an independent 16-state transfer dynamic program for periodic 4xL square tori at L=3,4,5, including the saved damaged-transfer rejection. This is a finite bounded check, not a new Ising result, thermodynamic claim, or priority claim; the square-L4 comparison remains supplemental and checkout-bound.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "37f7309f621b69a9bf9b66d5994510e47f6a05f3a92899ce54a0b33696d87ea6"},
+    {"path": "verify_width4.py", "sha256": "d2ad28561df2b4d31aebf5498fd3c970b71c9deef365bf28e9e1aeb9cedce274"},
+    {"path": "compare_square_l4.py", "sha256": "6483ad7b3b15de72939e6a6d87ae3109864e5c76c9d6a23702fb6e947c67432e"},
+    {"path": "evidence/implementation-corrections.md", "sha256": "3e69fc150bfa5bb1bc1b35b7542c28567df78265910284d1f6aa61df19c17dae"},
+    {"path": "SHA256SUMS.txt", "sha256": "34c6c6dcf144ecc01078e8442fd1aa3e2303308f4aef6e6591a16f0f92bfac7f"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_width4.py", "--max-length", "5", "--max-seconds", "120", "--output", "mathcase-package-check.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "evidence/runs/final-clean-replay-2026-11-27/receipt.json", "sha256": "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab"},
+    {"path": "evidence/runs/final-clean-replay-2026-11-27/run-manifest.json", "sha256": "a406125620be2ca5acdc7d4a5e01d13379496aa7c2d93eeff89e60638da44806"},
+    {"path": "evidence/runs/final-clean-replay-2026-11-27/crosscheck-stdout.txt", "sha256": "6de92dcd3b7b6969f7262ab4682f7566701d08869a695710ae4a9f20096da7ff"},
+    {"path": "evidence/runs/final-clean-replay-2026-11-27/square-l4-crosscheck.json", "sha256": "63c49c377e0e6ada73ecddc2036e4a8ea18fa81f28af8b2cb1c1a8b6fdcb24d1"},
+    {"path": "evidence/runs/final-clean-replay-2026-11-27/stdout.txt", "sha256": "2a9def0c69e454adb1d8e519767b5684e946c363525c7cac1148d69e075f3c6d"}
+  ]
+}
