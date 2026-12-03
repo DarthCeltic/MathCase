@@ -275,3 +275,19 @@ the visitor index 87 cases. The local browser check covered one matched and one
 genuinely unmatched clarification. Hosted durable storage, a true second-device
 walkthrough, richer semantic routing, and public release remain open. No
 historical receipt bytes or public references are changed by this milestone.
+
+## Milestone 20 — changed-input boundaries on board cards
+
+Every selected registry card now exposes a separate changed-input boundary in
+the visitor UI. A live connector tells the reader to alter one bounded input,
+run the shared checker, and compare the resulting receipt; a package-replay or
+explain-only entry points to its documented negative control and explicitly
+says that the board will not execute package code. The examples and replay
+commands remain copyable, while the board continues to preserve the original
+question and never presents a static selection as a result.
+
+The focused visitor/syntax checks and the full MCP-aware normal/optimized
+regressions both pass (**163 tests, OK** in each mode). A local browser
+selection of the live midpoint connector rendered the new boundary text next
+to its example request and source link. This is a local rendered check; it
+does not close hosted second-device acceptance or the public-release gate.
