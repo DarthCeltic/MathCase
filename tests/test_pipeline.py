@@ -18,6 +18,10 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["formal_target"], "(2 + 2 : Nat) = 4")
         self.assertIn("norm_num", state["formalization"]["lean_source"])
         self.assertEqual(state["formalization"]["problem_category"], "arithmetic")
+        self.assertEqual(state["formalization"]["domain"], "Nat")
+        self.assertFalse(state["formalization"]["clarification_required"])
+        self.assertEqual(state["formalization"]["exact_target"], state["formalization"]["formal_target"])
+        self.assertEqual(data["claim_tree"][0]["status"], "CAPTURED")
         self.assertEqual(len(state["formalization"]["breakdown"]), 6)
         self.assertIn("must_preserve", state["formalization"]["ai_guidance"])
         self.assertEqual(data["cost_policy"]["paid_credits_used"], 0)
@@ -34,6 +38,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["formal_target"], "")
         self.assertEqual(state["formalization"]["problem_category"], "number theory")
+        self.assertTrue(state["formalization"]["clarification_required"])
+        self.assertEqual(state["formalization"]["domain"], "unspecified")
         self.assertIn("ask clarifying questions", state["formalization"]["ai_guidance"]["may_do"])
         self.assertTrue(state["formalization"]["questions"])
 
@@ -71,6 +77,24 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(revised["iteration"], 1)
         self.assertEqual(revised["formalization"]["formal_target"], "(3 * 3 : Nat) = 9")
         self.assertEqual(len(revised["events"]), 4)
+
+    def test_checked_step_can_be_reused_in_a_second_case_and_survives_checkpoint(self):
+        first = pipeline.start_pipeline("2 + 2 = 4")["data"]
+        first_receipt = first["pipeline"]["receipt"]["receipt_sha256"]
+        second = pipeline.start_pipeline("3 * 3 = 9")["data"]["pipeline"]
+        note = json.dumps({
+            "source_case": first["pipeline"]["pipeline_id"],
+            "step_id": "arithmetic-result",
+            "source_receipt_sha256": first_receipt,
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(second["pipeline_id"], "reuse_checked_step", note=note)
+        data = result["data"]
+        self.assertEqual(data["pipeline"]["status"], "STEP_REUSED")
+        reused = [node for node in data["claim_tree"] if node["kind"] == "reused-step"]
+        self.assertEqual(reused[0]["evidence"]["source_receipt_sha256"], first_receipt)
+        restored = pipeline.pipeline_status(checkpoint=data["checkpoint"])["data"]
+        self.assertEqual(restored["pipeline"]["status"], "STEP_REUSED")
+        self.assertEqual(restored["claim_tree"], data["claim_tree"])
 
     def test_limits_and_unknown_session_are_fail_closed(self):
         with self.assertRaises(projection.ConnectRefusal) as refused:

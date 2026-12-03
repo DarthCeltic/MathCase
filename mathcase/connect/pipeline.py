@@ -31,7 +31,7 @@ MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
-            "revise_claim", "request_explanation")
+            "revise_claim", "request_explanation", "reuse_checked_step")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -66,8 +66,23 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     else:
         category, subcategory = "open formalization", "objects, assumptions, and conclusion"
     exact_stage = "Run the pinned Lean checker and save a receipt" if formalization.get("formal_target") else "Choose an exact proposition before running Lean"
+    if formalization.get("kind") == "arithmetic":
+        interpretation = "A closed equality over natural-number arithmetic."
+        domain = "Nat"
+        assumptions = ["The numerals and operations use the small exact arithmetic grammar.", "No units or variables were supplied."]
+        clarification_required = False
+    else:
+        interpretation = "No unique exact proposition has been selected from the wording."
+        domain = "unspecified"
+        assumptions = []
+        clarification_required = True
     return {
         **formalization,
+        "proposed_meaning": interpretation,
+        "assumptions": assumptions,
+        "domain": domain,
+        "exact_target": formalization.get("formal_target", ""),
+        "clarification_required": clarification_required,
         "problem_category": category,
         "problem_subcategory": subcategory,
         "breakdown": [
@@ -243,7 +258,10 @@ def _board_url(state: dict[str, Any]) -> str:
     # The browser restores these six fields. The complete teaching plan and
     # session history stay in the MCP response, outside the share URL.
     formalization = state["formalization"]
-    board_fields = ("formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions")
+    board_fields = (
+        "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
+        "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
+    )
     compact = {
         "pipeline_id": state["pipeline_id"],
         "claim": state["claim"],
@@ -260,6 +278,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     checkpoint = _checkpoint(state)
     return {
         "pipeline": state,
+        "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
         "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
         "cost_policy": {
@@ -272,6 +291,69 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
     }
+
+
+def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
+    """Project a small, portable claim tree from the event history."""
+    formalization = state["formalization"]
+    nodes: list[dict[str, Any]] = [
+        {
+            "id": "original-question",
+            "kind": "root",
+            "statement": state["events"][0]["claim"],
+            "status": "CAPTURED",
+            "evidence": {"claim_sha256": state["events"][0]["claim_sha256"]},
+        },
+        {
+            "id": f"interpretation-{state['iteration']}",
+            "kind": "interpretation",
+            "statement": formalization.get("exact_target") or formalization.get("proposed_meaning", ""),
+            "status": "NEEDS_CLARIFICATION" if formalization.get("clarification_required") else "PROPOSED",
+            "domain": formalization.get("domain", "unspecified"),
+            "assumptions": list(formalization.get("assumptions", [])),
+            "evidence": {
+                "formalization_status": formalization.get("formalization_status"),
+                "deterministic_verdict": formalization.get("deterministic_verdict"),
+            },
+        },
+    ]
+    reuse_index = 0
+    result_index = 0
+    issue_index = 0
+    for event in state["events"][1:]:
+        if event["type"] == "reuse_checked_step":
+            reuse = event.get("reuse", {})
+            nodes.append({
+                "id": f"reused-step-{reuse_index}",
+                "kind": "reused-step",
+                "statement": f"Reuse checked step {reuse.get('step_id', '')} from {reuse.get('source_case', '')}.",
+                "status": "REUSED_USER_SUPPLIED_EVIDENCE",
+                "evidence": {
+                    "source_case": reuse.get("source_case"),
+                    "step_id": reuse.get("step_id"),
+                    "source_receipt_sha256": reuse.get("source_receipt_sha256"),
+                },
+            })
+            reuse_index += 1
+        elif event["type"] == "add_result":
+            nodes.append({
+                "id": f"result-{result_index}",
+                "kind": "observation",
+                "statement": event.get("note", ""),
+                "status": "USER_RESULT_ATTACHED",
+                "evidence": {"note_sha256": event.get("note_sha256")},
+            })
+            result_index += 1
+        elif event["type"] == "report_issue":
+            nodes.append({
+                "id": f"issue-{issue_index}",
+                "kind": "debug",
+                "statement": event.get("note", ""),
+                "status": "DEBUG_REVIEW",
+                "evidence": {"note_sha256": event.get("note_sha256")},
+            })
+            issue_index += 1
+    return nodes
 
 
 def _envelope(state: dict[str, Any]) -> dict[str, Any]:
@@ -356,6 +438,22 @@ def _apply_action(
         state["status"] = "DEBUG_REVIEW"
     elif action == "request_explanation":
         state["status"] = "EXPLANATION_READY"
+    elif action == "reuse_checked_step":
+        if not note:
+            raise _refusal("PIPELINE_REUSE_REQUIRED", "Supply a JSON note with source_case, step_id and source_receipt_sha256.")
+        try:
+            reuse = json.loads(note)
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise _refusal("PIPELINE_REUSE_INVALID", "The reuse note must be a JSON object.") from exc
+        if not isinstance(reuse, dict) or set(reuse) != {"source_case", "step_id", "source_receipt_sha256"}:
+            raise _refusal("PIPELINE_REUSE_INVALID", "Reuse requires source_case, step_id and source_receipt_sha256.")
+        for key in ("source_case", "step_id"):
+            if not isinstance(reuse[key], str) or not reuse[key].strip() or len(reuse[key]) > 200:
+                raise _refusal("PIPELINE_REUSE_INVALID", f"{key} must be non-empty text up to 200 characters.")
+        if not isinstance(reuse["source_receipt_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", reuse["source_receipt_sha256"]):
+            raise _refusal("PIPELINE_REUSE_INVALID", "source_receipt_sha256 must be a lowercase SHA-256 digest.")
+        event["reuse"] = reuse
+        state["status"] = "STEP_REUSED"
     state["events"].append(event)
 
 
