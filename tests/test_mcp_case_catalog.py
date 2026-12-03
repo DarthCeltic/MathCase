@@ -325,6 +325,41 @@ class CatalogTests(unittest.TestCase):
             "quadratic-rational-roots", {"coefficients": [1, 0, 0, 1]},
         )
 
+    def test_quadratic_replay_binds_every_witness_and_preserves_v1_receipts(self):
+        case_id = "quadratic-rational-roots"
+        checked = catalog.check_case(case_id, {"coefficients": [1, -5, 6]})["data"]
+        receipt = checked["receipt"]
+        self.assertEqual(receipt["schema"], "mathcase-rational-polynomial-roots-v2")
+        self.assertEqual(receipt["witness"], {
+            "method": "quadratic_formula", "discriminant": "1", "discriminant_square_root": "1",
+            "numerators": ["4", "6"], "denominator": "2",
+            "substitutions": [{"root": "2", "polynomial_value": "0", "multiplicity": 1},
+                              {"root": "3", "polynomial_value": "0", "multiplicity": 1}],
+        })
+        self.assertEqual(checked["explanation"]["receipt_sha256"], receipt["receipt_sha256"])
+        self.assertEqual(catalog.replay(receipt)["data"]["explanation"], checked["explanation"])
+
+        altered = deepcopy(receipt)
+        del altered["receipt_sha256"]
+        altered["witness"]["discriminant"] = "9"
+        encoded = (json.dumps(altered, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        altered["receipt_sha256"] = hashlib.sha256(encoded).hexdigest()
+        self.refusal("EQUATION_RECEIPT_MISMATCH", catalog.replay, altered)
+
+        legacy = {"schema": "mathcase-rational-polynomial-roots-v1", "case_id": case_id,
+                  "input": {"coefficients": [1, -5, 6]}, "verdict": "EXACT_RATIONAL_SOLUTIONS",
+                  "roots": ["2", "3"],
+                  "receipt_sha256": "2da9b7fff2c367df4db26e53ba0b936552f52895132329876fbc966b206a4cc5"}
+        self.assertEqual(catalog.replay(legacy)["data"], {"verdict": "RECEIPT_VERIFIED", "receipt": legacy})
+
+        for coefficients, root, multiplicity in (([0, -2, 3], "3/2", 1), ([-4, 12, -9], "3/2", 2)):
+            with self.subTest(coefficients=coefficients):
+                receipt = catalog.check_case(case_id, {"coefficients": coefficients})["data"]["receipt"]
+                self.assertEqual(receipt["witness"]["substitutions"], [
+                    {"root": root, "polynomial_value": "0", "multiplicity": multiplicity},
+                ])
+                self.assertEqual(catalog.replay(receipt)["data"]["receipt"], receipt)
+
     def test_registry_entries_are_explainable_but_not_live_checkers(self):
         package_id = "collatz-coefficient-cutoff-v1"
         evidence = catalog.get_evidence(package_id)["data"]

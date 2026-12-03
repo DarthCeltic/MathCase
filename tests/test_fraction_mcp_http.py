@@ -408,8 +408,11 @@ class CatalogHTTPTests(FractionHTTPTests):
                 equation = await client.call_tool("mathcase_check_case", {
                     "case_id": "quadratic-rational-roots", "inputs": {"coefficients": [1, -5, 6]},
                 })
-                equation_receipt = equation.structured_content["data"]["receipt"]
+                equation_data = equation.structured_content["data"]
+                equation_receipt = equation_data["receipt"]
                 self.assertEqual(equation_receipt["roots"], ["2", "3"])
+                self.assertEqual(equation_receipt["witness"]["discriminant"], "1")
+                self.assertEqual(equation_data["explanation"]["receipt_sha256"], equation_receipt["receipt_sha256"])
                 self.assertEqual((await client.call_tool(
                     "mathcase_replay", {"packet": equation_receipt},
                 )).structured_content["data"]["verdict"], "RECEIPT_VERIFIED")

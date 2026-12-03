@@ -13,7 +13,9 @@ from mathcase.connect import projection
 
 
 CASE_ID = "quadratic-rational-roots"
-SCHEMA = "mathcase-rational-polynomial-roots-v1"
+LEGACY_SCHEMA = "mathcase-rational-polynomial-roots-v1"
+SCHEMA = "mathcase-rational-polynomial-roots-v2"
+RECEIPT_SCHEMAS = (LEGACY_SCHEMA, SCHEMA)
 SOURCE = "mathcase/connect/quadratic_roots.py"
 MAX_COEFFICIENT = 10**12
 
@@ -45,6 +47,8 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         "case_id": CASE_ID,
         "scope": "One equation a*x^2 + b*x + c = 0 with integer coefficients; linear cases use a=0. Returns roots only when they are rational.",
         "example_input": {"coefficients": [1, -5, 6]},
+        "receipt_schema": SCHEMA,
+        "witness": "The receipt seals the exact linear or quadratic formula values, root multiplicities and substitutions. Replay recomputes each value.",
         "assumptions": "Coefficients are integers with magnitude at most 10^12. Degree above two, non-rational roots, complex roots and the zero polynomial are refused.",
         "source": SOURCE,
     }, sources=[SOURCE])
@@ -73,10 +77,11 @@ def _same_json_shape(left: Any, right: Any) -> bool:
         return False
 
 
-def check(inputs: dict[str, Any]) -> dict[str, Any]:
+def _receipt(inputs: Any, schema: str) -> dict[str, Any]:
     a, b, c = _coefficients(inputs)
     if a == 0:
-        roots = [str(Fraction(-c, b))]
+        candidates = [Fraction(-c, b)]
+        witness = {"method": "linear_isolation", "numerator": str(-c), "denominator": str(b)}
     else:
         discriminant = b * b - 4 * a * c
         if discriminant < 0:
@@ -84,26 +89,68 @@ def check(inputs: dict[str, Any]) -> dict[str, Any]:
         square_root = isqrt(discriminant)
         if square_root * square_root != discriminant:
             raise projection.ConnectRefusal("EQUATION_IRRATIONAL_ROOTS_UNSUPPORTED", "The discriminant is not a square, so this case does not return irrational roots.")
-        roots = sorted({str(Fraction(-b + sign * square_root, 2 * a)) for sign in (-1, 1)}, key=Fraction)
+        numerators = (-b - square_root, -b + square_root)
+        denominator = 2 * a
+        candidates = [Fraction(numerator, denominator) for numerator in numerators]
+        witness = {
+            "method": "quadratic_formula",
+            "discriminant": str(discriminant),
+            "discriminant_square_root": str(square_root),
+            "numerators": [str(numerator) for numerator in numerators],
+            "denominator": str(denominator),
+        }
+    roots = sorted(set(candidates))
     core = {
-        "schema": SCHEMA,
+        "schema": schema,
         "case_id": CASE_ID,
         "input": {"coefficients": [a, b, c]},
         "verdict": "EXACT_RATIONAL_SOLUTIONS",
-        "roots": roots,
+        "roots": [str(root) for root in roots],
     }
+    if schema == SCHEMA:
+        core["witness"] = {
+            **witness,
+            "substitutions": [
+                {"root": str(root), "polynomial_value": str((a * root + b) * root + c),
+                 "multiplicity": candidates.count(root)}
+                for root in roots
+            ],
+        }
     digest = hashlib.sha256((json.dumps(core, sort_keys=True, separators=(",", ":")) + "\n").encode()).hexdigest()
-    receipt = {**core, "receipt_sha256": digest}
-    return projection.envelope({"case_id": CASE_ID, "verdict": core["verdict"], "receipt": receipt}, sources=[SOURCE])
+    return {**core, "receipt_sha256": digest}
+
+
+def _explanation(receipt: dict[str, Any]) -> dict[str, Any]:
+    witness = receipt["witness"]
+    if witness["method"] == "linear_isolation":
+        steps = [f"Isolate x as -c/b to get {witness['numerator']}/{witness['denominator']}."]
+    else:
+        steps = [
+            f"Compute b^2 - 4ac to get {witness['discriminant']}, whose square root is {witness['discriminant_square_root']}.",
+            f"The quadratic formula gives numerators {witness['numerators'][0]} and {witness['numerators'][1]} over {witness['denominator']}.",
+        ]
+    for row in witness["substitutions"]:
+        multiplicity = " This is a double root." if row["multiplicity"] == 2 else ""
+        steps.append(f"At x = {row['root']}, the polynomial equals {row['polynomial_value']}.{multiplicity}")
+    return {"status": "RECOMPUTED_WITNESS", "receipt_sha256": receipt["receipt_sha256"], "steps": steps}
+
+
+def check(inputs: dict[str, Any]) -> dict[str, Any]:
+    receipt = _receipt(inputs, SCHEMA)
+    return projection.envelope({"case_id": CASE_ID, "verdict": receipt["verdict"], "receipt": receipt,
+                                "explanation": _explanation(receipt)}, sources=[SOURCE])
 
 
 def replay(receipt: dict[str, Any]) -> dict[str, Any]:
-    if not isinstance(receipt, dict) or receipt.get("schema") != SCHEMA:
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("schema"), str) or receipt["schema"] not in RECEIPT_SCHEMAS:
         raise projection.ConnectRefusal("EQUATION_RECEIPT_MISMATCH", "Supply the complete rational-root receipt.")
     try:
-        fresh = check(receipt.get("input"))["data"]["receipt"]
+        fresh = _receipt(receipt.get("input"), receipt["schema"])
     except projection.ConnectRefusal:
         fresh = None
     if fresh is None or not _same_json_shape(receipt, fresh):
         raise projection.ConnectRefusal("EQUATION_RECEIPT_MISMATCH", "The receipt differs from exact equation recomputation.")
-    return projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh}, sources=[SOURCE])
+    data = {"verdict": "RECEIPT_VERIFIED", "receipt": fresh}
+    if fresh["schema"] == SCHEMA:
+        data["explanation"] = _explanation(fresh)
+    return projection.envelope(data, sources=[SOURCE])

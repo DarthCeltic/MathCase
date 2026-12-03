@@ -170,6 +170,8 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(state["formalization"]["problem_category"], category)
                 self.assertEqual(state["receipt"]["deterministic_verdict"], "NOT_INTERPRETED")
                 self.assertEqual(state["status"], "EXPLANATION_READY")
+                self.assertEqual(data["explanation_evidence"]["status"], "NO_CHECKED_EVIDENCE")
+                self.assertEqual(data["explanation_evidence"]["evidence"], [])
                 token = data["board_url"].split("#pipeline=", 1)[1]
                 board = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
                 self.assertLess(len(data["board_url"]), 1500)
@@ -177,6 +179,20 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(board["pipeline_id"], state["pipeline_id"])
                 self.assertEqual(board["formalization"]["formal_target"], "")
                 self.assertEqual(board["formalization"]["questions"], state["formalization"]["questions"])
+
+    def test_explanation_points_to_current_checker_receipt(self):
+        started = pipeline.start_pipeline("Is 0.1 + 0.2 = 0.3?")["data"]
+        explained = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "request_explanation",
+            checkpoint=started["checkpoint"],
+        )["data"]
+        explanation = explained["explanation_evidence"]
+        self.assertEqual(explanation["status"], "CHECKED_EVIDENCE_AVAILABLE")
+        receipt = explained["bounded_check"]["receipt"]
+        self.assertEqual(explanation["evidence"][0]["receipt_sha256"], receipt["receipt_sha256"])
+        self.assertEqual(explanation["evidence"][0]["receipt_field"], "data.bounded_check.receipt")
+        restored = pipeline.pipeline_status(checkpoint=explained["checkpoint"])["data"]
+        self.assertEqual(restored, explained)
 
     def test_continuation_records_results_issues_and_revision(self):
         state = pipeline.start_pipeline("2 + 2 = 4")["data"]["pipeline"]

@@ -537,7 +537,7 @@ def replay(packet: dict[str, Any]) -> dict:
         return orbital.replay(packet)
     if schema == integer_factors.SCHEMA:
         return integer_factors.replay(packet)
-    if schema == quadratic_roots.SCHEMA:
+    if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return quadratic_roots.replay(packet)
     if schema == prime_sqrt2.SCHEMA:
         return prime_sqrt2.replay(packet)

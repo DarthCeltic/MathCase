@@ -615,6 +615,8 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         result["bounded_check"] = bounded_check
     if not state["formalization"].get("clarification"):
         result["question_guidance"] = _question_guidance_projection(state["claim"])
+    if state["status"] == "EXPLANATION_READY":
+        result["explanation_evidence"] = projection.pipeline_explanation(result)
     return result
 
 

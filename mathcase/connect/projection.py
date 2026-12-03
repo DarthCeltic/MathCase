@@ -51,6 +51,36 @@ def envelope(
     return result
 
 
+def pipeline_explanation(result: dict[str, Any]) -> dict[str, Any]:
+    """Identify current checker evidence for a requested explanation."""
+    evidence = []
+    checks = {f"typed_checks.{name}": value for name, value in result.get("typed_checks", {}).items()}
+    checks["bounded_check"] = result.get("bounded_check")
+    for field, check in checks.items():
+        if not isinstance(check, dict) or not isinstance(check.get("receipt"), dict):
+            continue
+        receipt = check["receipt"]
+        evidence.append({
+            "case_id": check["case_id"],
+            "verdict": check["verdict"],
+            "receipt_field": f"data.{field}.receipt",
+            "receipt_schema": receipt["schema"],
+            "receipt_sha256": receipt["receipt_sha256"],
+        })
+
+    if evidence:
+        return {
+            "status": "CHECKED_EVIDENCE_AVAILABLE",
+            "evidence": evidence,
+            "guidance": "Explain the values and witnesses in these receipts. Label any added derivation as unverified.",
+        }
+    return {
+        "status": "NO_CHECKED_EVIDENCE",
+        "evidence": [],
+        "guidance": "There is no current checker receipt attached to this response. Clarify the question or run a supported check before presenting a verified explanation.",
+    }
+
+
 def overview() -> dict[str, Any]:
     """Describe the integrated product and the connector's fixed read surface."""
     # Case checkers import this module to build their result envelopes.
