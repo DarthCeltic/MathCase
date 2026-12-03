@@ -506,9 +506,17 @@ function renderPipeline(state) {
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
-  elements["pipeline-status"].textContent = state.status === "READY_FOR_LEAN_CHECK"
-    ? "The local pre-check found a concrete arithmetic target. Review it, then open Lean or add your own result."
-    : "This claim is saved as a reviewable starting point. Add an interpretation, result, or issue to keep going.";
+  const evidenceStatus = state.evidenceStatus || state.evidence_status || state.formalization?.evidence_status || "CURRENT";
+  if (evidenceStatus === "INVALIDATED") {
+    const invalidation = state.evidenceInvalidated || state.evidence_invalidated || state.formalization?.evidence_invalidated || {};
+    const reason = typeof invalidation.reason === "string" && invalidation.reason
+      ? ` ${invalidation.reason}` : " Review the changed interpretation before relying on older results.";
+    elements["pipeline-status"].textContent = `Earlier evidence is invalidated; it is not a current verdict.${reason}`;
+  } else {
+    elements["pipeline-status"].textContent = state.status === "READY_FOR_LEAN_CHECK"
+      ? "The local pre-check found a concrete arithmetic target. Review it, then open Lean or add your own result."
+      : "This claim is saved as a reviewable starting point. Add an interpretation, result, or issue to keep going.";
+  }
 }
 
 function recordPipelineClarification() {
@@ -538,9 +546,24 @@ function recordPipelineClarification() {
   next.domain = domain;
   next.assumptions = assumptions;
   next.exactTarget = exactTarget;
+  const priorResultEvents = Array.isArray(next.events)
+    ? next.events.filter((event) => event && event.type === "add_result") : [];
+  const hadEvidence = Boolean(
+    next.formalTarget || next.leanSource ||
+    (next.deterministicVerdict && next.deterministicVerdict !== "NOT_INTERPRETED") ||
+    next.evidenceStatus === "INVALIDATED"
+  );
   next.formalTarget = "";
   next.leanSource = "";
+  next.events = Array.isArray(next.events) ? next.events : [];
   next.deterministicVerdict = "NOT_INTERPRETED";
+  next.evidenceStatus = priorResultEvents.length || hadEvidence ? "INVALIDATED" : "CURRENT";
+  next.evidenceInvalidated = priorResultEvents.length || hadEvidence ? {
+    reason: "Clarification may change the meaning, domain, assumptions or exact target.",
+    fields: ["deterministicVerdict", "formalTarget", "leanSource"].concat(priorResultEvents.length ? ["results"] : []),
+    stale_result_count: priorResultEvents.length,
+  } : null;
+  for (const event of priorResultEvents) event.status = "STALE_AFTER_CLARIFICATION";
   next.status = exactTarget ? "FORMALIZATION_PROPOSED" : "CLARIFICATION_RECORDED";
   next.teaching = exactTarget
     ? "I recorded your meaning, domain and assumptions and kept the exact target as a proposal. Review it against the original wording, then choose a pinned checker or proof source."
@@ -563,7 +586,6 @@ function recordPipelineClarification() {
     exactTarget ? "Choose a pinned checker and save its receipt" : "Choose an exact proposition before running Lean",
     "Record a result, explanation request, or debugging issue and iterate"
   ];
-  next.events = Array.isArray(next.events) ? next.events : [];
   next.events.push({ type: "clarify_claim", clarification });
   updateCase(activeId, { pipeline: next });
   renderPipeline(next);
@@ -658,14 +680,31 @@ function decodePipelineShare() {
     const formalTarget = formalization.formal_target || formalization.formalTarget || "";
     const leanSource = formalization.lean_source || formalization.leanSource || "";
     const clarification = formalization.clarification || null;
+    const rawEvidenceStatus = formalization.evidence_status || formalization.evidenceStatus;
+    const evidenceStatus = rawEvidenceStatus === "INVALIDATED" ? "INVALIDATED" : "CURRENT";
     const selectedCase = parsed.selected_case && typeof parsed.selected_case === "object"
       ? parsed.selected_case : {};
+    const normalizeEvidenceInvalidated = (value) => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const fields = Array.isArray(value.fields)
+        ? value.fields.filter((field) => typeof field === "string").slice(0, 24).map((field) => field.slice(0, 120))
+        : [];
+      const staleResultCount = Number.isInteger(value.stale_result_count)
+        ? Math.max(0, Math.min(value.stale_result_count, 1000))
+        : Number.isInteger(value.staleResultCount)
+          ? Math.max(0, Math.min(value.staleResultCount, 1000)) : 0;
+      return {
+        reason: typeof value.reason === "string" ? value.reason.slice(0, 500) : "",
+        fields,
+        stale_result_count: staleResultCount,
+      };
+    };
     const rawEvents = Array.isArray(parsed.events) ? parsed.events : [];
     const events = rawEvents.slice(0, maxPipelineShareEvents).flatMap((event) => {
       if (!event || typeof event !== "object" || Array.isArray(event) ||
           typeof event.type !== "string" || event.type.length > 80) return [];
       const normalized = { type: event.type, iteration: Number.isInteger(event.iteration) ? event.iteration : 0 };
-      for (const field of ["caseId", "availability", "note", "noteSha256"]) {
+      for (const field of ["caseId", "availability", "note", "noteSha256", "status"]) {
         if (typeof event[field] === "string" && event[field].length <= (field === "note" ? maxPipelineShareEventNote : 200)) {
           normalized[field] = event[field];
         }
@@ -699,6 +738,8 @@ function decodePipelineShare() {
       status: formalization.formalization_status === "READY_FOR_LEAN_CHECK" || formalTarget
         ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW",
       deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
+      evidenceStatus,
+      evidenceInvalidated: normalizeEvidenceInvalidated(formalization.evidence_invalidated || formalization.evidenceInvalidated),
       formalTarget,
       leanSource,
       problemCategory: formalization.problem_category || formalization.problemCategory || "",
@@ -750,12 +791,33 @@ function encodePipelineShare(state, catalogReceipt = null) {
     problem_category: ["problem_category", "problemCategory"],
     problem_subcategory: ["problem_subcategory", "problemSubcategory"],
     breakdown: ["breakdown"],
-    ai_guidance: ["ai_guidance", "aiGuidance"]
+    ai_guidance: ["ai_guidance", "aiGuidance"],
+    evidence_status: ["evidence_status", "evidenceStatus"],
+    evidence_invalidated: ["evidence_invalidated", "evidenceInvalidated"]
   };
   const formalizationPayload = {};
   for (const [wireName, names] of Object.entries(fields)) {
     const name = names.find((candidate) => Object.hasOwn(formalization, candidate) || Object.hasOwn(state, candidate));
-    if (name) formalizationPayload[wireName] = Object.hasOwn(formalization, name) ? formalization[name] : state[name];
+    if (name) {
+      const value = Object.hasOwn(formalization, name) ? formalization[name] : state[name];
+      if (wireName === "evidence_invalidated") {
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+          formalizationPayload[wireName] = {
+            reason: typeof value.reason === "string" ? value.reason.slice(0, 500) : "",
+            fields: Array.isArray(value.fields)
+              ? value.fields.filter((field) => typeof field === "string").slice(0, 24).map((field) => field.slice(0, 120)) : [],
+            stale_result_count: Number.isInteger(value.stale_result_count)
+              ? Math.max(0, Math.min(value.stale_result_count, 1000))
+              : Number.isInteger(value.staleResultCount)
+                ? Math.max(0, Math.min(value.staleResultCount, 1000)) : 0,
+          };
+        }
+      } else if (wireName === "evidence_status") {
+        if (value === "INVALIDATED" || value === "CURRENT") formalizationPayload[wireName] = value;
+      } else {
+        formalizationPayload[wireName] = value;
+      }
+    }
   }
   const compact = {
     pipeline_id: state.pipelineId || state.pipeline_id || "shared",
@@ -772,7 +834,7 @@ function encodePipelineShare(state, catalogReceipt = null) {
   const events = Array.isArray(state.events) ? state.events.slice(-maxPipelineShareEvents).flatMap((event) => {
     if (!event || typeof event !== "object" || Array.isArray(event) || typeof event.type !== "string") return [];
     const normalized = { type: event.type.slice(0, 80), iteration: Number.isInteger(event.iteration) ? event.iteration : 0 };
-    for (const field of ["caseId", "availability", "note", "noteSha256"]) {
+    for (const field of ["caseId", "availability", "note", "noteSha256", "status"]) {
       if (typeof event[field] === "string" && event[field].length <= (field === "note" ? maxPipelineShareEventNote : 200)) {
         normalized[field] = event[field];
       }

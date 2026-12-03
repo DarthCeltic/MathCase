@@ -1746,6 +1746,39 @@ window.MathCaseRegistryIndex = {
       "title": "5D antipodal kissing certificate replay"
     },
     {
+      "bridge": {
+        "claim_boundary": "No single additional unit vector extends this fixed D5 configuration; not the unrestricted five-dimensional kissing number or a claim that tau(5)=40.",
+        "command": [
+          "reproduction/kissing-5d-d5-local-max-v1/verify.py"
+        ],
+        "evidence_class": [
+          "exact-finite-computation",
+          "source-replay"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the verifier replays the pinned 40-vector D5 receipt.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-native",
+          "native_receipt": "reproduction/kissing-5d-d5-local-max-v1/result.json",
+          "schema": "mathcase-kissing-5d-d5-local-max-v1",
+          "verification_command": [
+            "python -I -B reproduction/kissing-5d-d5-local-max-v1/verify.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; cited spherical-code sources remain external context",
+          "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe"
+        },
+        "toolchain": {
+          "dependencies": [],
+          "runtime": "Python 3.10+"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "exact-finite-computation",
@@ -1758,13 +1791,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "This public packet verifies the standard 40-point (D5) kissing configuration and proves, with exact inequalities, that no single additional unit vector can be appended to that particular configuration.",
       "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
         "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/kissing-5d-d5-local-max-v1/result.json",
+        "schema": "mathcase-kissing-5d-d5-local-max-v1",
+        "verification_command": [
+          "python -I -B reproduction/kissing-5d-d5-local-max-v1/verify.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/kissing-5d-d5-local-max-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/kissing-5d-d5-local-max-v1/verify.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/kissing-5d-d5-local-max-v1",
       "status": "documented",
       "title": "Five-dimensional kissing: exact D5 local-maximality audit"

@@ -616,6 +616,11 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
     reuse_index = 0
     result_index = 0
     issue_index = 0
+    result_status_by_sha = {
+        item.get("sha256"): item.get("status", "USER_RESULT_ATTACHED")
+        for item in state.get("results", [])
+        if item.get("sha256")
+    }
     for event in state["events"][1:]:
         if event["type"] == "reuse_checked_step":
             reuse = event.get("reuse", {})
@@ -632,12 +637,24 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             })
             reuse_index += 1
         elif event["type"] == "add_result":
+            result_status = result_status_by_sha.get(
+                event.get("note_sha256"), "USER_RESULT_ATTACHED"
+            )
+            if (
+                result_status == "USER_RESULT_ATTACHED"
+                and formalization.get("evidence_status") == "INVALIDATED"
+            ):
+                result_status = "STALE_AFTER_CLARIFICATION"
             nodes.append({
                 "id": f"result-{result_index}",
                 "kind": "observation",
                 "statement": event.get("note", ""),
-                "status": "USER_RESULT_ATTACHED",
-                "evidence": {"note_sha256": event.get("note_sha256")},
+                "status": result_status,
+                "evidence": {
+                    "note_sha256": event.get("note_sha256"),
+                    "evidence_status": formalization.get("evidence_status", "CURRENT"),
+                    "evidence_invalidated": formalization.get("evidence_invalidated"),
+                },
             })
             result_index += 1
         elif event["type"] == "report_issue":

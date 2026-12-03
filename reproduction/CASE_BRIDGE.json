@@ -276,6 +276,42 @@
         "dependencies": []
       },
       "claim_boundary": "Finite arithmetic obstruction under the cited length-1197 Legendre-pair and even-multiplier hypotheses; not unrestricted Hadamard nonexistence, a new order-2396 theorem, or a constructed matrix."
+    },
+    {
+      "package_id": "kissing-5d-d5-local-max-v1",
+      "title": "Five-dimensional kissing: exact D5 local-maximality audit",
+      "category": "geometry-research",
+      "command": [
+        "reproduction/kissing-5d-d5-local-max-v1/verify.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the verifier replays the pinned 40-vector D5 receipt."
+      },
+      "receipt_format": {
+        "schema": "mathcase-kissing-5d-d5-local-max-v1",
+        "kind": "package-native",
+        "native_receipt": "reproduction/kissing-5d-d5-local-max-v1/result.json",
+        "verification_command": [
+          "python -I -B reproduction/kissing-5d-d5-local-max-v1/verify.py"
+        ]
+      },
+      "evidence_class": [
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "4d1aea2f1124e60371a50265e739b740f03bcdbe",
+        "readme": "reproduction/kissing-5d-d5-local-max-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; cited spherical-code sources remain external context"
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "No single additional unit vector extends this fixed D5 configuration; not the unrestricted five-dimensional kissing number or a claim that tau(5)=40."
     }
   ]
 }

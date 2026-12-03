@@ -133,7 +133,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one, and explicitly records `NO_MATCH` with a next-step explanation when none applies. | Richer semantic matching and domain-specific disambiguation remain open; category labels and keyword suggestions are never presented as formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-two package adapters now share one replay envelope, with twenty-four runnable/live routes and eight documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition and its algebra-only sign audit are available as cross-platform package replays. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-two package adapters now share one replay envelope, with twenty-four runnable/live routes and eight documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition, its algebra-only sign audit, and the fixed D5 local-maximality audit are available as package replays. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE` and bearer-authenticated tenant namespaces; the public preview remains portable/stateless. | A hosted account service and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
@@ -148,7 +148,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `6a54ceab` on the
+The current local integration spine is `ea58e6d7` on the
 `codex/integration-spine` branch (local and not published; its
 history includes the share-field regression guard, registry receipt metadata,
 the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
@@ -162,7 +162,7 @@ short-cycle replay. Its shared replay bridge exposes **32** existing
 packages across arithmetic, geometry, discrete mathematics, research
 physics, number theory and formal research: twenty-four runnable/live routes
 and eight documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **158 tests, 26 skipped, OK** in each
+Python normal and optimized suites at **193 tests, OK** in each
 mode; registry check **79 packages**; visitor index check **87 cases**; Node
 visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
 hosted restart test with the opt-in store **OK**. A changed receipt
@@ -605,6 +605,20 @@ controls. The cubic bridge provenance pin resolves to Git commit
 object and compares its tracked `verify.py` and `receipt.json` blobs byte-for-byte
 with the working package.
 
-Normal and optimized dependency-complete suites each pass 191 tests. Registry and
+Normal and optimized dependency-complete suites each pass 193 tests. Registry and
 visitor checks report 79 packages and 87 cases; the SHA manifest audit reports 69
 manifests and 773 entries. This remains local pending the publication freeze.
+
+## Milestone 39 — fixed D5 audit moves into the shared bridge
+
+The documented `kissing-5d-d5-local-max-v1` packet now has a record-driven
+package-replay adapter. Its exact checker replays the pinned 40-vector D5
+configuration and keeps the claim boundary explicit: no single extra unit vector
+extends that fixed configuration, but this is not the unrestricted five-dimensional
+kissing-number problem. The source revision and tracked `verify.py`/`result.json`
+blobs are checked against Git, and the native receipt remains unchanged.
+
+The registered envelope and catalog replay match, the evidence card remains
+`package-replay` rather than live, and the bridge is now **24 live / 8 package-replay**
+with **32** explicit adapters. The remaining documented package-replay entries stay
+package-local until their commands and receipt contracts are individually audited.

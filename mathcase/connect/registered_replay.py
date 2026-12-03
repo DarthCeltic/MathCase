@@ -200,12 +200,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
     },
-    "kissing-5d-d5-local-max-v1": {
-        "title": "Fixed 5D 40-vector nonextendibility check",
-        "category": "geometry-research",
-        "command": ["reproduction/kissing-5d-d5-local-max-v1/verify.py"],
-        "claim_boundary": "No extra vector extends this fixed configuration; not the unrestricted kissing number.",
-    },
     "kissing-5d-antipodal-lp-v1": {
         "title": "Antipodal 5D LP certificate",
         "category": "geometry-research",

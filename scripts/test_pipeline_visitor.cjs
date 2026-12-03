@@ -61,6 +61,10 @@ const vm = require("node:vm");
   assert.match(workbench, /Full diagnostics stay in the exported case or native receipt/);
   assert.match(workbench, /formalization_status: \["formalization_status", "status"\]/);
   assert.match(workbench, /deterministic_verdict: \["deterministic_verdict", "deterministicVerdict"\]/);
+  assert.match(workbench, /evidence_status: \["evidence_status", "evidenceStatus"\]/);
+  assert.match(workbench, /evidence_invalidated: \["evidence_invalidated", "evidenceInvalidated"\]/);
+  assert.match(workbench, /STALE_AFTER_CLARIFICATION/);
+  assert.match(workbench, /Earlier evidence is invalidated/);
   console.log("pipeline visitor checks passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 

@@ -72,6 +72,9 @@ class PipelineTests(unittest.TestCase):
         selected = pipeline.continue_pipeline(
             started["pipeline"]["pipeline_id"], "select_case", note="matrix-exponent-2x2-v1",
         )["data"]
+        attached = pipeline.continue_pipeline(
+            selected["pipeline"]["pipeline_id"], "add_result", note="The original arithmetic target was checked.",
+        )["data"]
         clarification = json.dumps({
             "meaning": "Treat the proposed result as a claim to review, not as the original calculation.",
             "domain": "natural-number arithmetic",
@@ -79,7 +82,7 @@ class PipelineTests(unittest.TestCase):
             "exact_target": "2 + 2 = 5",
         }, sort_keys=True)
         result = pipeline.continue_pipeline(
-            selected["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+            attached["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
         )["data"]
         state = result["pipeline"]
         self.assertEqual(state["formalization"]["exact_target"], "2 + 2 = 5")
@@ -94,6 +97,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(board["formalization"]["formal_target"], "")
         self.assertEqual(board["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
         self.assertEqual(board["formalization"]["evidence_status"], "INVALIDATED")
+        observation = next(item for item in result["claim_tree"] if item["kind"] == "observation")
+        self.assertEqual(observation["status"], "STALE_AFTER_CLARIFICATION")
+        self.assertEqual(observation["evidence"]["evidence_status"], "INVALIDATED")
         with self.assertRaises(projection.ConnectRefusal) as refused:
             pipeline.continue_pipeline(
                 checkpoint=result["checkpoint"], action="run_check",

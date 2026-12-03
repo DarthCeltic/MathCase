@@ -126,6 +126,46 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
+    def test_d5_route_is_record_driven_and_not_live(self):
+        package_id = "kissing-5d-d5-local-max-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertEqual(row["receipt_format"]["schema"], "mathcase-kissing-5d-d5-local-max-v1")
+        self.assertEqual(row["source"]["revision"], "4d1aea2f1124e60371a50265e739b740f03bcdbe")
+        self.assertIn("fixed D5 configuration", row["claim_boundary"])
+        packet = registered_replay.run(package_id)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        evidence = catalog.get_evidence(package_id)["data"]
+        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertFalse(evidence["live_checker"])
+
+    def test_d5_source_revision_and_receipt_blob_resolve_in_git(self):
+        row = registered_replay.describe("kissing-5d-d5-local-max-v1")
+        revision = row["source"]["revision"]
+        git_env = os.environ.copy()
+        for key in tuple(git_env):
+            if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
+                git_env.pop(key, None)
+        resolved = subprocess.run(
+            ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+            cwd=registered_replay.ROOT,
+            env=git_env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(resolved.returncode, 0, resolved.stderr)
+        for relative in (
+            "reproduction/kissing-5d-d5-local-max-v1/verify.py",
+            "reproduction/kissing-5d-d5-local-max-v1/result.json",
+        ):
+            expected = subprocess.check_output(
+                ["git", "show", f"{revision}:{relative}"],
+                cwd=registered_replay.ROOT,
+                env=git_env,
+            )
+            self.assertEqual(expected, (registered_replay.ROOT / relative).read_bytes(), relative)
+
     def test_second_compatible_case_can_be_added_by_record_only(self):
         payload = {"schema": "mathcase-case-bridge-v1", "entries": []}
         added = {
