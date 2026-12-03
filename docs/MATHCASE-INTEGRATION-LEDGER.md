@@ -908,3 +908,17 @@ exits nonzero on the manifest mismatch. This is one finite 7x3 torus, not a
 general Ising theorem, thermodynamic claim, novelty claim, or priority claim.
 The package index now discovers **10** current manifests; the remaining **71**
 registry rows stay in their existing evidence classes until migrated.
+
+## Milestone 53 — width-ten Ising package gate held for checksum repair
+
+The existing width-ten Ising directory was audited before migration. Its
+primary 10x3 transfer check, width-3-through-40 sweep, direct 120-vertex
+three-up cross-check, and formula screen all completed successfully in the
+bounded local runs. The package gate is intentionally held: the committed
+`SHA256SUMS.txt` records `receipt.json` as
+`c4c2fc4b3500e0a4bc4ca56340e70a735f5742f4ebe1f57aef4718cd8d8c43ba`, while
+the actual committed receipt bytes hash
+`555bfd8633d9c52345ff983e4bcacd3d0f2b59be51ee9eb5967923dc1896bf98`.
+No receipt bytes were changed and no package-v1 manifest was added. The old
+checksum line remains a preserved failure until a deliberate metadata repair
+can bind the original bytes and correction record together.
