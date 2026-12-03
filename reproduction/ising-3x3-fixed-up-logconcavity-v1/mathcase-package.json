@@ -1,0 +1,30 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-3x3-fixed-up-logconcavity-v1",
+  "version": "v1",
+  "statement": "For the periodic 3x3 square-lattice torus, the checker enumerates every spin assignment and independently reproduces all fixed-up-spin profiles with an 8-state column transfer; the positive-middle 45,36,45 failure and the damaged interior-zero control are recorded. This is one finite computation, not a general Ising or thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "b7edbd7da8acb54120c44a429f907aa639df95ad8eb7850943cc32c3ca6c14ae"},
+    {"path": "CROSSCHECK.md", "sha256": "663d8fea2de11172ca42874ece4921899ccd1781c60d3422c20ae4ff553293d3"},
+    {"path": "verify_width3_fixed_up.py", "sha256": "ea46161137c09ffb1b84d2cf835d6eb56d7ebe7496c26de1defe6e094f7daac1"},
+    {"path": "SHA256SUMS.txt", "sha256": "49a815a4f5b9389af26d322cd9de3c8b64e798007cbf3b954392fd43e3ab5a3a"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify_width3_fixed_up.py", "--output", "mathcase-package-check.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "precomputed-receipt.json", "sha256": "3ec0ab1e932c5c3b636d40c6f2a634e10001970ae776d403432419ee69e68451"},
+    {"path": "evidence/runs/3x3-main-replay-2026-11-27/receipt.json", "sha256": "3ec0ab1e932c5c3b636d40c6f2a634e10001970ae776d403432419ee69e68451"},
+    {"path": "evidence/runs/3x3-main-replay-2026-11-27-r2/receipt.json", "sha256": "de4f6319444058f320faca356616c4fabfd1ebcb60c885a3484310b497442855"},
+    {"path": "evidence/runs/3x3-main-replay-2026-11-28/receipt.json", "sha256": "cf3245034aebf80464348f17849d9bc014ea8f45b17126b54befdb181f921335"},
+    {"path": "evidence/runs/3x3-main-replay-2026-11-27/failed-attempt-v1.md", "sha256": "177a6f57a8fb14f37054f302fb4ab67f7e6621867871a34546b8257dec232d82"},
+    {"path": "evidence/trufflehog-package-2026-11-27/README.md", "sha256": "014924cdae07eea58d45b22f8156d311c6d4ef3988780faeeff5a06ebcf6d38d"},
+    {"path": "evidence/trufflehog-package-2026-11-27/receipt.json", "sha256": "66548881cc6319390111477f94787a186c5bbb344aa88d52762ba19d35aeef59"},
+    {"path": "evidence/trufflehog-package-2026-11-27/stderr.txt", "sha256": "324104ca77f4852b337661d614c4de50253be6090d3289ed52078f8fa6b30a2c"}
+  ]
+}

@@ -1015,3 +1015,18 @@ elementary finite identity check, not a new Ising result, thermodynamic claim,
 or priority claim. The package index now discovers **16** current manifests;
 the remaining **65** registry rows stay in their existing evidence classes
 until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 60 — 3x3 fixed-up-spin Ising package contract
+
+The existing 3x3 fixed-up-spin Ising checker now has a portable
+`mathcase-package-v1` contract. It enumerates all `2^9` assignments and
+independently reproduces every fixed-up-spin row with an 8-state column
+transfer. The finite positive-middle profile `45,36,45` at 8,10,12 broken
+bonds gives `36^2 < 45*45`; the checker also exercises the binomial row totals,
+the raw profile, and a deliberately damaged interior-zero control. Normal and
+optimized runs pass, package verification returns `PASS_INTEGRITY`, and the
+opt-in checker returns `PASS_EXACT_FINITE_SCREEN`. This is one finite torus,
+not a general Ising theorem, thermodynamic claim, novelty claim, or priority
+claim. The package index now discovers **17** current manifests; the remaining
+**64** registry rows stay in their existing evidence classes until migrated
+honestly.

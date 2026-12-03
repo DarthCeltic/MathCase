@@ -2382,6 +2382,7 @@
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-3x3-fixed-up-logconcavity-v1/mathcase-package.json",
           "reproduction/ising-3x3-fixed-up-logconcavity-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md",
