@@ -972,9 +972,7 @@ window.MathCaseRegistryIndex = {
           "python -I -B reproduction/ising-d28-sign-audit-v1/check_sign.py"
         ]
       },
-      "replay_command": [
-        "reproduction/ising-d28-sign-audit-v1/check_sign.py"
-      ],
+      "replay_command": "reproduction/ising-d28-sign-audit-v1/check_sign.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-sign-audit-v1",
       "status": "documented",
       "title": "CAP30 D28 algebra-only sign audit"
@@ -1035,10 +1033,7 @@ window.MathCaseRegistryIndex = {
           "python -I -B reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json"
         ]
       },
-      "replay_command": [
-        "reproduction/ising-d28-transition-v1/verify_receipt.py",
-        "reproduction/ising-d28-transition-v1/receipt.json"
-      ],
+      "replay_command": "reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-transition-v1",
       "status": "documented",
       "title": "Finite D28 sign transition on 4-by-C triangular tori"
