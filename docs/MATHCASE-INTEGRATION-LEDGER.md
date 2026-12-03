@@ -66,10 +66,11 @@ device walkthrough gate remain in force.
 
 The bridge does not cover every registry entry yet. There is **1** runnable
 package outside the live/shared bridge (the prime/√2 saved-receipt replay), **38** documented
-`package-replay` entries outside it, and **11** `explain-only` entries. The registry also records **14** entries
-with a concrete default replay command and **68** with receipt pointers; the
-remaining entries point to package-local README instructions or preserve
-source/context without a single default receipt. This is the honest adapter
+`package-replay` entries outside it, and **11** `explain-only` entries. The registry also records **15** entries
+with a concrete default replay command and **71** with receipt pointers; the
+remaining **8** have no receipt pointer. Entries without a default command
+point to package-local README instructions or preserve source/context without
+a single default receipt. This is the honest adapter
 backlog, not a new orphan count.
 
 ## Coverage boundary

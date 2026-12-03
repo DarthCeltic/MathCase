@@ -63,9 +63,9 @@ checker. The current integration checkpoint is deliberately explicit:
 - Exact-byte grouping finds **73 duplicate hash groups**, **725 participating
   files**, and **652 extras**. These are preserved evidence, logs, manifests,
   toolchains and copied inputs—not a deletion list.
-- The current bridge metadata has a default command for **17** package entries;
-  the rest point readers to package-local README instructions. **68** entries
-  expose receipt pointers; **11** do not. These are the next documentation
+- The current bridge metadata has a default command for **15** package entries;
+  the rest point readers to package-local README instructions. **71** entries
+  expose receipt pointers; **8** do not. These are the next documentation
   clean-up counts, not evidence that the underlying work is absent.
 
 MathCase therefore has the five stages for selected cases, not a general
