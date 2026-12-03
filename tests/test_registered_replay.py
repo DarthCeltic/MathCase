@@ -325,6 +325,20 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertIn("2,652", packet["claim_boundary"])
         self.assertEqual(registered_replay.verify(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
 
+    def test_kissing_5d_certificate_is_record_driven_replay_only(self):
+        package_id = "kissing-5d-antipodal-lp-v1"
+        row = registered_replay.describe(package_id)
+        self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
+        self.assertTrue(row["package_replay_only"])
+        self.assertFalse(registered_replay.is_live(package_id))
+        self.assertEqual(
+            next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+            "package-replay",
+        )
+        packet = registered_replay.run(package_id, timeout_seconds=30)
+        self.assertEqual(packet["status"], "PASS")
+        self.assertEqual(packet["exit_code"], 0)
+
     def test_documented_flagships_stay_package_replay(self):
         documented = [
             row["package_id"]

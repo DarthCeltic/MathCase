@@ -2068,6 +2068,43 @@ window.MathCaseRegistryIndex = {
       "title": "Periodic 9\u00d73 Ising joint histogram"
     },
     {
+      "bridge": {
+        "claim_boundary": "Restricted antipodal 5D LP bound and integrality obstruction, with cited literature; not the global kissing-number bound, a 41-vector construction, novelty or priority claim.",
+        "command": [
+          "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
+          "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the exact rational certificate, literature sources and preserved damaged control.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "package-replay",
+          "native_receipt": "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+          "schema": "mathcase-5d-antipodal-lp-replay-v1",
+          "verification_command": [
+            "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license; cited Boyvalenkov and Anstreicher sources remain authoritative.",
+          "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "79b8d80730945e6368061b91e7ff1ef82e472833"
+        },
+        "toolchain": {
+          "dependencies": [
+            "No third-party runtime dependency; published literature certificate is replayed, not rederived from a global solver"
+          ],
+          "runtime": "Python 3.10+ exact Fraction verifier"
+        }
+      },
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
@@ -2081,13 +2118,14 @@ window.MathCaseRegistryIndex = {
       "purpose": "This public packet replays the exact rational antipodal linear-programming certificate used in the published 5D kissing-number literature. For an antipodal kissing configuration in R^5, the polynomial",
       "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "package-replay",
+        "native_receipt": "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+        "schema": "mathcase-5d-antipodal-lp-replay-v1",
+        "verification_command": [
+          "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+        ]
       },
-      "replay_command": "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py  # read the package README for required options",
+      "replay_command": "reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/kissing-5d-antipodal-lp-v1",
       "status": "documented",
       "title": "5D antipodal kissing certificate replay"

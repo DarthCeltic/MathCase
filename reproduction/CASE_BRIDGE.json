@@ -229,6 +229,47 @@
       "claim_boundary": "Finite audit of the saved 2,652 rows against the separately checked 12-of-20 rule and Lean receipt; not a new Lean run, global Collatz convergence, novelty or priority claim."
     },
     {
+      "package_id": "kissing-5d-antipodal-lp-v1",
+      "title": "Antipodal 5D LP certificate",
+      "category": "geometry-research",
+      "command": [
+        "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
+        "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the package verifier checks the exact rational certificate, literature sources and preserved damaged control."
+      },
+      "receipt_format": {
+        "schema": "mathcase-5d-antipodal-lp-replay-v1",
+        "kind": "package-replay",
+        "native_receipt": "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
+        ]
+      },
+      "package_replay_only": true,
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "79b8d80730945e6368061b91e7ff1ef82e472833",
+        "readme": "reproduction/kissing-5d-antipodal-lp-v1/README.md",
+        "license": "Apache-2.0 repository license; cited Boyvalenkov and Anstreicher sources remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ exact Fraction verifier",
+        "dependencies": [
+          "No third-party runtime dependency; published literature certificate is replayed, not rederived from a global solver"
+        ]
+      },
+      "claim_boundary": "Restricted antipodal 5D LP bound and integrality obstruction, with cited literature; not the global kissing-number bound, a 41-vector construction, novelty or priority claim."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

@@ -148,15 +148,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and its recorded exploratory companions; not a fresh compile and not Collatz convergence.",
     },
-    "kissing-5d-antipodal-lp-v1": {
-        "title": "Antipodal 5D LP certificate",
-        "category": "geometry-research",
-        "command": [
-            "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
-            "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
-        ],
-        "claim_boundary": "Restricted antipodal LP bound and integrality obstruction; not the global bound.",
-    },
     "ising-width5-joint-density-v1": {
         "title": "Periodic width-five Ising finite check",
         "category": "research-physics",
