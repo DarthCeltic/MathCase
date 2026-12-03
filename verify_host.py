@@ -42,6 +42,18 @@ V15_VERDICTS = {
     "integer-primality-factorization": "COMPOSITE",
     "quadratic-rational-roots": "EXACT_RATIONAL_SOLUTIONS",
 }
+# Each pair is the immutable Git LF blob hash and the equivalent CRLF checkout
+# hash for the pinned checker source in this preview release.
+CHECKER_SOURCE_HASHES = {
+    "egyptian-fractions": {
+        "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6",
+        "02384855e6d4168552f75cd5293682e5ef68f76e09f6289bcd1d63dafcad8f94",
+    },
+    "right-triangle-midpoint": {
+        "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c",
+        "3213d315179b09f824b9d1d693c9d2691a9d0b43cafb771da41acfd2153a71c2",
+    },
+}
 
 
 def expect(label, actual, wanted):
@@ -462,20 +474,28 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     # Fixed expectations match the public exact-case-v1 fixtures, so the
     # deployment cannot supply both sides of its own comparison.
     receipt["case_replays"] = []
-    for case_id, inputs, verdict, native_hash, checker_hash in (
+    for case_id, inputs, verdict, native_hash in (
         (
             "egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]},
             "IDENTITY_VERIFIED", "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
-            "02384855e6d4168552f75cd5293682e5ef68f76e09f6289bcd1d63dafcad8f94",
         ),
         (
             "right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]},
             "NOT_RIGHT_ANGLE", "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
-            "3213d315179b09f824b9d1d693c9d2691a9d0b43cafb771da41acfd2153a71c2",
         ),
     ):
-        expected = {"verdict": verdict, "receipt_sha256": native_hash, "checker_sha256": checker_hash}
-        packet = {"schema": "mathcase-exact-case-v1", "case_id": case_id, "input": inputs, "expected": expected}
+        captured = tool("check_case", case_id=case_id, inputs=inputs)["data"]
+        packet = captured.get("case_packet")
+        expect("captured exact-case packet", isinstance(packet, dict), True)
+        expect("captured packet schema", packet.get("schema"), "mathcase-exact-case-v1")
+        expect("captured packet case", packet.get("case_id"), case_id)
+        expect("captured packet input", packet.get("input"), inputs)
+        expected = packet.get("expected")
+        expect("captured packet expected fields", isinstance(expected, dict), True)
+        expect("captured packet verdict", expected.get("verdict"), verdict)
+        expect("captured packet native receipt", expected.get("receipt_sha256"), native_hash)
+        expect("captured packet checker source", expected.get("checker_sha256") in CHECKER_SOURCE_HASHES[case_id], True)
+        checker_hash = expected["checker_sha256"]
         canonical = json.dumps(packet, separators=(",", ":"), sort_keys=True).encode()
         case_hash = hashlib.sha256(canonical).hexdigest()
         data = tool("verify_case", packet=packet)["data"]
