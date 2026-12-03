@@ -341,3 +341,12 @@ connector and displayed its `connector-native` receipt contract and changed-inpu
 boundary. This proves the fragment-based handoff in a fresh browser context;
 it is not being promoted to hosted second-device acceptance or durable account
 storage.
+
+## Milestone 24 — selected routes explain their evidence
+
+The selected-case card now carries the registry purpose and evidence class into
+the visitor board, alongside the live/replay status, receipt contract, source
+pointer, and changed-input boundary. A reader can see why a route is relevant
+and what kind of evidence it represents before copying an input or replay
+command. This remains explanatory metadata; it does not execute or strengthen
+the underlying mathematical claim.
