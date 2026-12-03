@@ -147,6 +147,30 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         "stdout_normalization": ["elapsed_seconds", "output"],
         "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula; no unrestricted Ising theorem.",
     },
+    "collatz-affine-family-replay-v1": {
+        "title": "Collatz affine-family Lean replay",
+        "category": "number-theory",
+        "command": [
+            "reproduction/collatz-affine-family-replay-v1/verify_parity.py",
+            "--receipt",
+            "{output}/receipt.json",
+            "--timeout",
+            "180",
+        ],
+        "output_normalization": {
+            "receipt.json": [
+                "started_utc",
+                "ended_utc",
+                "modules.*.wall_seconds",
+            ],
+        },
+        "stdout_normalization": [
+            "started_utc",
+            "ended_utc",
+            "modules.*.wall_seconds",
+        ],
+        "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence.",
+    },
 }
 
 

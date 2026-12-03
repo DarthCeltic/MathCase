@@ -12,12 +12,12 @@ from mathcase.connect.projection import ConnectRefusal
 class RegisteredReplayTests(unittest.TestCase):
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 13)
         self.assertEqual({row["package_id"] for row in rows}, set(registered_replay.FLAGSHIPS))
         for row in rows:
             self.assertTrue((registered_replay.ROOT / row["registry"]["path"]).is_dir())
             self.assertTrue(row["claim_boundary"])
-        self.assertEqual(len(registered_replay.summary()), 12)
+        self.assertEqual(len(registered_replay.summary()), 13)
 
     def test_matrix_replay_creates_and_replays_shared_envelope(self):
         packet = registered_replay.run("matrix-exponent-2x2-v1")
