@@ -141,6 +141,8 @@ def build() -> bytes:
             "evidence_class": row["evidence_class"],
         }
         if bridge is not None:
+            entry["replay_command"] = bridge["command"]
+            entry["receipt_format"] = bridge.get("receipt_format")
             entry["bridge"] = {
                 "command": bridge["command"],
                 "input_schema": bridge.get("input_schema"),

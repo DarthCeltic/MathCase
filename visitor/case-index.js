@@ -966,13 +966,15 @@ window.MathCaseRegistryIndex = {
       "purpose": "This small package independently expands the three CAP30 formulas and checks their sign transition. It does not enumerate boards and does not import the CAP30 producer, so it is an algebraic consequence check rather than a second",
       "readme": "reproduction/ising-d28-sign-audit-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/ising-d28-sign-audit-v1/receipt.json",
+        "schema": "mathcase-ising-d28-sign-audit-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-d28-sign-audit-v1/check_sign.py"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": [
+        "reproduction/ising-d28-sign-audit-v1/check_sign.py"
+      ],
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-sign-audit-v1",
       "status": "documented",
       "title": "CAP30 D28 algebra-only sign audit"
@@ -1027,13 +1029,16 @@ window.MathCaseRegistryIndex = {
       "purpose": "This package records an exact, finite transfer audit for the half-filled periodic triangular torus with four rows and even circumference C. Let Bd(C) count labeled half-filled boards with d crossing edges and define",
       "readme": "reproduction/ising-d28-transition-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "native_receipt": "reproduction/ising-d28-transition-v1/receipt.json",
+        "schema": "mathcase-ising-d28-transition-v1",
+        "verification_command": [
+          "python -I -B reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json"
+        ]
       },
-      "replay_command": "See the package README; no single default replay command is inferred.",
+      "replay_command": [
+        "reproduction/ising-d28-transition-v1/verify_receipt.py",
+        "reproduction/ising-d28-transition-v1/receipt.json"
+      ],
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/ising-d28-transition-v1",
       "status": "documented",
       "title": "Finite D28 sign transition on 4-by-C triangular tori"
