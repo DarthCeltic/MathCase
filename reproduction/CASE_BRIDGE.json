@@ -88,6 +88,45 @@
       "claim_boundary": "Package-file and saved Lean replay identity for the normalized coordinate midpoint theorem; no fresh Lean compilation or general Euclidean formalization in this bridge."
     },
     {
+      "package_id": "coordinate-right-triangle-midpoint-general-v1",
+      "title": "General coordinate right-triangle midpoint replay",
+      "category": "geometry",
+      "command": [
+        "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the package verifier checks the pinned theorem source, examples, stress controls and saved replay evidence."
+      },
+      "receipt_format": {
+        "schema": "mathcase-coordinate-midpoint-general-package-check-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "efc62fd8c091b92c46bd55ed0486327897d4d78c",
+        "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; pinned Lean/Mathlib sources and upstream terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+ package verifier; recorded Lean 4.33.1 source replay",
+        "dependencies": [
+          "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (saved replay evidence; adapter does not compile Lean)"
+        ]
+      },
+      "claim_boundary": "Pinned package integrity, exact examples and bounded integer controls, plus saved Lean source-replay identity; this adapter does not claim a fresh Lean build, independent stranger replay, or a general Euclidean-plane formalization."
+    },
+    {
       "package_id": "matrix-exponent-2x2-v1",
       "title": "Ordinary versus Strassen 2x2 multiplication",
       "category": "arithmetic",

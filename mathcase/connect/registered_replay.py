@@ -237,12 +237,6 @@ FLAGSHIPS: dict[str, dict[str, Any]] = {
         ],
         "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence.",
     },
-    "coordinate-right-triangle-midpoint-general-v1": {
-        "title": "General coordinate right-triangle midpoint replay",
-        "category": "geometry",
-        "command": ["reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"],
-        "claim_boundary": "Pinned package integrity, examples, and saved audit records; no fresh general Lean build in this bridge.",
-    },
     "ising-width6-joint-density-v1": {
         "title": "Periodic width-six Ising finite check",
         "category": "research-physics",

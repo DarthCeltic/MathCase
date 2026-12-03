@@ -859,6 +859,42 @@ window.MathCaseRegistryIndex = {
       "title": "Collatz parity-window first-descent atlas"
     },
     {
+      "bridge": {
+        "claim_boundary": "Pinned package integrity, exact examples and bounded integer controls, plus saved Lean source-replay identity; this adapter does not claim a fresh Lean build, independent stranger replay, or a general Euclidean-plane formalization.",
+        "command": [
+          "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+        ],
+        "evidence_class": [
+          "lean/formal-check",
+          "exact-finite-computation",
+          "source-replay",
+          "bounded-search"
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "description": "No user inputs: the package verifier checks the pinned theorem source, examples, stress controls and saved replay evidence.",
+          "type": "object"
+        },
+        "receipt_format": {
+          "kind": "subprocess",
+          "schema": "mathcase-coordinate-midpoint-general-package-check-v1",
+          "verification_command": [
+            "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+          ]
+        },
+        "source": {
+          "license": "Apache-2.0 repository license where marked; pinned Lean/Mathlib sources and upstream terms remain authoritative.",
+          "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
+          "repository": "DarthCeltic/MathCase",
+          "revision": "efc62fd8c091b92c46bd55ed0486327897d4d78c"
+        },
+        "toolchain": {
+          "dependencies": [
+            "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (saved replay evidence; adapter does not compile Lean)"
+          ],
+          "runtime": "Python 3.10+ package verifier; recorded Lean 4.33.1 source replay"
+        }
+      },
       "capability": "top-level-check",
       "evidence_class": [
         "lean/formal-check",
@@ -873,14 +909,13 @@ window.MathCaseRegistryIndex = {
       "purpose": "If the two sides meeting at a right angle start at A, then the midpoint of the opposite side is equally far from A, B, and C. This result is about points with real coordinates; it includes the zero-length edge cases allowed by the formal statement. Take A=(0,0), B=(6,0), and C...",
       "readme": "reproduction/coordinate-right-triangle-midpoint-general-v1/README.md",
       "receipt_format": {
-        "extensions": [
-          ".json",
-          ".txt"
-        ],
-        "kind": "package-native",
-        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        "kind": "subprocess",
+        "schema": "mathcase-coordinate-midpoint-general-package-check-v1",
+        "verification_command": [
+          "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
+        ]
       },
-      "replay_command": "python -I -B reproduction/coordinate-right-triangle-midpoint-general-v1/replay.py  # read the package README for required options",
+      "replay_command": "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/coordinate-right-triangle-midpoint-general-v1",
       "status": "runnable",
       "title": "Why is a right triangle's hypotenuse midpoint equally far from its corners?"
