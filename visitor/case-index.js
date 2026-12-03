@@ -1150,7 +1150,7 @@ window.MathCaseRegistryIndex = {
           "license": "Apache-2.0 repository license where marked; package README governs external archive provenance",
           "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
           "repository": "DarthCeltic/MathCase",
-          "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea4"
+          "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea2"
         },
         "toolchain": {
           "dependencies": [],
@@ -2596,7 +2596,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "b0e05dba15589cf5f1d74d96d6f67656898f9f7aa0c0c1d8ac1f4829d514f136",
+  "registry_sha256": "41332e5dc92392329c681cb63262695766e197eed5de2679c4aadebbdf806e01",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

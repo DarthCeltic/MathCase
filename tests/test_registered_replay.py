@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -71,11 +73,37 @@ class RegisteredReplayTests(unittest.TestCase):
         row = registered_replay.describe(package_id)
         self.assertIn(package_id, registered_replay.BRIDGE_RECORDS)
         self.assertEqual(row["receipt_format"]["schema"], "mathcase-first-girth-cut-counts-v1")
-        self.assertEqual(row["source"]["revision"], "5579b4738e39c7d9d6334a0f153bc6340434cea4")
+        self.assertEqual(row["source"]["revision"], "5579b4738e39c7d9d6334a0f153bc6340434cea2")
         self.assertIn("four-vertex", row["claim_boundary"])
         packet = registered_replay.run(package_id)
         self.assertEqual(packet["status"], "PASS")
         self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
+    def test_cubic_source_revision_and_blobs_resolve_in_git(self):
+        row = registered_replay.describe("ising-first-cycle-cubic-archive-v1")
+        revision = row["source"]["revision"]
+        git_env = os.environ.copy()
+        for key in tuple(git_env):
+            if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
+                git_env.pop(key, None)
+        resolved = subprocess.run(
+            ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+            cwd=registered_replay.ROOT,
+            env=git_env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(resolved.returncode, 0, resolved.stderr)
+        for relative in (
+            "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
+            "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
+        ):
+            expected = subprocess.check_output(
+                ["git", "show", f"{revision}:{relative}"],
+                cwd=registered_replay.ROOT,
+                env=git_env,
+            )
+            self.assertEqual(expected, (registered_replay.ROOT / relative).read_bytes(), relative)
 
     def test_anthropic_lean_record_is_record_driven(self):
         package_id = "anthropic-nc-eval-one-line-v1"

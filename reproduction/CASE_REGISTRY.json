@@ -763,7 +763,8 @@
       "path": "reproduction/anthropic-nc-eval-one-line-v1",
       "pointers": {
         "documentation": [
-          "README.md"
+          "README.md",
+          "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
           "reproduction/anthropic-nc-eval-one-line-v1/replay.py",
@@ -2325,6 +2326,7 @@
           "reproduction/CASE_CATALOG.md",
           "reproduction/README.md",
           "DATASETS.md",
+          "docs/MATHCASE-WIKI.md",
           "docs/MATHCASE_RESEARCH_ROADMAP.md"
         ],
         "entrypoints": [
@@ -2502,7 +2504,8 @@
       "pointers": {
         "documentation": [
           "README.md",
-          "DATASETS.md"
+          "DATASETS.md",
+          "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
           "reproduction/ising-first-cycle-cubic-archive-v1/replay.py",

@@ -477,6 +477,11 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
         core["case_suggestion_explanation_sha256"] = _sha(
             state["formalization"].get("case_suggestion_explanation", "")
         )
+    if state["formalization"].get("evidence_status") == "INVALIDATED":
+        core["evidence_status"] = "INVALIDATED"
+        core["evidence_invalidated_sha256"] = _sha(
+            state["formalization"].get("evidence_invalidated", {})
+        )
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -488,6 +493,7 @@ def _board_url(state: dict[str, Any]) -> str:
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
+        "evidence_status", "evidence_invalidated",
     )
     compact = {
         "pipeline_id": state["pipeline_id"],
@@ -556,6 +562,7 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
             "evidence": {
                 "formalization_status": formalization.get("formalization_status"),
                 "deterministic_verdict": formalization.get("deterministic_verdict"),
+                "evidence_status": formalization.get("evidence_status", "CURRENT"),
                 "clarification_sha256": _sha(formalization["clarification"])
                 if formalization.get("clarification") is not None else None,
             },
@@ -681,6 +688,43 @@ def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
     }
 
 
+def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], reason: str) -> None:
+    """Clear results that depended on an interpretation which just changed.
+
+    The original question and event history remain intact.  The current
+    formalization must not continue to display a verdict, Lean source, or
+    selected checker that was computed for a different meaning or target.
+    """
+    formalization = state["formalization"]
+    fields = [
+        name
+        for name in ("deterministic_verdict", "formal_target", "lean_source")
+        if formalization.get(name)
+        and not (name == "deterministic_verdict" and formalization.get(name) == "NOT_INTERPRETED")
+    ]
+    selected = state.get("selected_case")
+    if selected is not None:
+        fields.append("selected_case")
+    stale_results = sum(1 for item in state.get("results", []) if item.get("status") != "STALE_AFTER_CLARIFICATION")
+    if stale_results:
+        fields.append("results")
+        for item in state["results"]:
+            item["status"] = "STALE_AFTER_CLARIFICATION"
+    if not fields:
+        return
+    formalization["deterministic_verdict"] = "NOT_INTERPRETED"
+    formalization["formal_target"] = ""
+    formalization["lean_source"] = ""
+    formalization["evidence_status"] = "INVALIDATED"
+    formalization["evidence_invalidated"] = {
+        "reason": reason,
+        "fields": fields,
+        "stale_result_count": stale_results,
+    }
+    state["selected_case"] = None
+    event["invalidated_evidence"] = formalization["evidence_invalidated"]
+
+
 def _apply_action(
     state: dict[str, Any],
     action: str,
@@ -705,6 +749,9 @@ def _apply_action(
         state["iteration"] += 1
         state["claim"] = revision
         state["formalization"] = _decorate(revision, _decode_claim(revision))
+        state["selected_case"] = None
+        for item in state.get("results", []):
+            item["status"] = "STALE_AFTER_REVISION"
         state["status"] = "READY_FOR_LEAN_CHECK" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
         event["iteration"] = state["iteration"]
         event["claim"] = revision
@@ -714,6 +761,11 @@ def _apply_action(
             raise _refusal("PIPELINE_FORMALIZATION_UNAVAILABLE", "There is no conservative formalization to accept yet.")
         state["status"] = "FORMALIZATION_ACCEPTED"
     elif action == "run_check":
+        if not state["formalization"].get("formal_target"):
+            raise _refusal(
+                "PIPELINE_FORMALIZATION_UNAVAILABLE",
+                "Clarification changed the proposed meaning or target; review it before running a checker.",
+            )
         state["status"] = "CHECK_READY_LOCAL_ONLY" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
         event["check_boundary"] = "The deterministic pre-check ran locally; no Lean process or provider was started by MCP."
     elif action == "add_result":
@@ -766,6 +818,12 @@ def _apply_action(
         }
         suggestions = _suggest_cases(state["claim"], normalized)
         suggestion_status, suggestion_explanation = _case_suggestion_explanation(suggestions)
+        formalization = state["formalization"]
+        _invalidate_semantic_evidence(
+            state,
+            event,
+            "Clarification may change the meaning, domain, assumptions or exact target.",
+        )
         formalization = state["formalization"]
         formalization["clarification"] = normalized
         formalization["clarification_status"] = "RECORDED"

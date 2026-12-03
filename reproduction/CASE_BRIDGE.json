@@ -186,7 +186,7 @@
       ],
       "source": {
         "repository": "DarthCeltic/MathCase",
-        "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea4",
+        "revision": "5579b4738e39c7d9d6334a0f153bc6340434cea2",
         "readme": "reproduction/ising-first-cycle-cubic-archive-v1/README.md",
         "license": "Apache-2.0 repository license where marked; package README governs external archive provenance"
       },

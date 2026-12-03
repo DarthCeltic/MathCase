@@ -67,6 +67,39 @@ class PipelineTests(unittest.TestCase):
         restored = pipeline.pipeline_status(checkpoint=result["checkpoint"])["data"]
         self.assertEqual(restored, result)
 
+    def test_clarification_invalidates_old_arithmetic_verdict_and_selected_case(self):
+        started = pipeline.start_pipeline("What is 2 + 2?")["data"]
+        selected = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "select_case", note="matrix-exponent-2x2-v1",
+        )["data"]
+        clarification = json.dumps({
+            "meaning": "Treat the proposed result as a claim to review, not as the original calculation.",
+            "domain": "natural-number arithmetic",
+            "assumptions": ["The exact target is supplied by the user."],
+            "exact_target": "2 + 2 = 5",
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(
+            selected["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        state = result["pipeline"]
+        self.assertEqual(state["formalization"]["exact_target"], "2 + 2 = 5")
+        self.assertEqual(state["formalization"]["formal_target"], "")
+        self.assertEqual(state["formalization"]["lean_source"], "")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertEqual(state["formalization"]["evidence_status"], "INVALIDATED")
+        self.assertIsNone(state["selected_case"])
+        self.assertEqual(result["pipeline"]["receipt"]["evidence_status"], "INVALIDATED")
+        token = result["board_url"].split("#pipeline=", 1)[1]
+        board = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+        self.assertEqual(board["formalization"]["formal_target"], "")
+        self.assertEqual(board["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertEqual(board["formalization"]["evidence_status"], "INVALIDATED")
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(
+                checkpoint=result["checkpoint"], action="run_check",
+            )
+        self.assertEqual(refused.exception.code, "PIPELINE_FORMALIZATION_UNAVAILABLE")
+
     def test_clarification_requires_structured_choices(self):
         state = pipeline.start_pipeline("Explain this graph claim")['data']["pipeline"]
         with self.assertRaises(projection.ConnectRefusal) as refused:

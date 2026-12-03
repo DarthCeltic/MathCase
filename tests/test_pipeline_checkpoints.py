@@ -135,6 +135,42 @@ class PipelineCliPortableFileTests(unittest.TestCase):
                 first_receipt,
             )
 
+    def test_cli_clarification_cannot_reuse_old_arithmetic_verdict(self):
+        with tempfile.TemporaryDirectory(prefix="mathcase-pipeline-cli-clarify-") as temporary:
+            folder = Path(temporary)
+            start_path = folder / "start.json"
+            clarified_path = folder / "clarified.json"
+            start = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "start", "What is 2 + 2?", "--output", str(start_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(start.returncode, 0, start.stdout + start.stderr)
+            clarified = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "continue", "--checkpoint-file", str(start_path), "clarify_claim",
+                 "--note", json.dumps({
+                     "meaning": "Review a user-supplied arithmetic target.",
+                     "domain": "natural-number arithmetic",
+                     "assumptions": ["The target is a proposal."],
+                     "exact_target": "2 + 2 = 5",
+                 }, sort_keys=True), "--output", str(clarified_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(clarified.returncode, 0, clarified.stdout + clarified.stderr)
+            data = json.loads(clarified.stdout)["data"]
+            self.assertEqual(data["pipeline"]["formalization"]["formal_target"], "")
+            self.assertEqual(data["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+            resumed = subprocess.run(
+                [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
+                 "status", "--checkpoint-file", str(clarified_path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+            restored = json.loads(resumed.stdout)["data"]
+            self.assertEqual(restored["pipeline"]["receipt"]["evidence_status"], "INVALIDATED")
+            self.assertEqual(restored["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
 
 class CheckpointTests(unittest.TestCase):
     def test_replay_binds_actions_and_independently_recomputes(self):

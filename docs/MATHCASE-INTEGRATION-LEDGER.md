@@ -34,7 +34,7 @@ The existing `ising-first-cycle-cubic-archive-v1` package is now declared in
 `reproduction/CASE_BRIDGE.json`, rather than requiring a Python adapter-table
 entry. The record binds its exact local checker command, empty input schema,
 native `mathcase-first-girth-cut-counts-v1` receipt, source revision
-`5579b4738e39c7d9d6334a0f153bc6340434cea4`, Python runtime and finite
+`5579b4738e39c7d9d6334a0f153bc6340434cea2`, Python runtime and finite
 claim boundary. The route remains `package-replay`: it checks the pinned
 synthetic controls without presenting the external Markström archive as a
 live service. A registered envelope replays successfully, and a changed
