@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ramsey-r66-paley101-v1",
+  "version": "v1",
+  "statement": "The Paley graph on 101 vertices has no clique of size six and no independent set of size six.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "f1a8b2ba22a81d224f6ed58b619cbd15d57bc8c7eea89dc14b96c1eb0e8ffdad"},
+    {"path": "graph-certificate.json", "sha256": "330196fd61554c66c7a3305a8257ea0a33b1b2722da95750819271438289073e"},
+    {"path": "verify_paley101_independent.py", "sha256": "a80935a27a04e80bbd405a75fbbfe3d3e8452856b307eed0fc256514c566c7b3"}
+  ],
+  "checker": {
+    "command": ["python", "verify_paley101_independent.py", "graph-certificate.json", "--out-dir", "verification/mathcase-package-run"],
+    "runtime": "python",
+    "version": "3.11+"
+  },
+  "outputs": [
+    {"path": "runs/2026-11-24/receipt.json", "sha256": "45b4652065e8049998c8e85aab28e0cd13221083ed634ec5fb5b0ee83429611b"},
+    {"path": "runs/2026-11-24/stdout.log", "sha256": "91e2b93ebe30eecd66f2081d0f5b5d87bdf23584bc1dc04233db7616ac1d67e0"}
+  ]
+}
