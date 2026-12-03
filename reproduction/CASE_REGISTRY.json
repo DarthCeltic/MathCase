@@ -2517,6 +2517,7 @@
         "inputs": [
           "reproduction/ising-d28-sign-audit-v1/damaged.txt",
           "reproduction/ising-d28-sign-audit-v1/existing-path.txt",
+          "reproduction/ising-d28-sign-audit-v1/mathcase-package.json",
           "reproduction/ising-d28-sign-audit-v1/normal.txt",
           "reproduction/ising-d28-sign-audit-v1/optimized.json",
           "reproduction/ising-d28-sign-audit-v1/optimized.txt"

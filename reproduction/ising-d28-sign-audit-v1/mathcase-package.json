@@ -1,0 +1,27 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-d28-sign-audit-v1",
+  "version": "v1",
+  "statement": "The algebra-only audit expands the released CAP30 formulas, verifies the exact D28 factorization, all even C=10..64 positive margins, and the positive q, q', q'' tail checks from C=66. It rejects a damaged B30 coefficient. This is a consequence check for the supplied formulas, not a board enumeration, proof of those formulas, or a thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "41319c7bc606012e549e8f5b51d0def622358304977c566f291a6a80696d85e9"},
+    {"path": "check_sign.py", "sha256": "c958a7edec59bd4e706526ef55763cc4350142c5dc8eeba51ab1714807ca2c9a"},
+    {"path": "SHA256SUMS", "sha256": "5c1974474d52334784a038d3dcce13eab49348f1c5b34c7cb09d8462e780b59b"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "check_sign.py", "--output", "mathcase-package-check.json"],
+    "runtime": "Python",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"},
+    {"path": "optimized.json", "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"},
+    {"path": "normal.txt", "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"},
+    {"path": "optimized.txt", "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"},
+    {"path": "damaged.txt", "sha256": "7ccbd7279df92143a76edfd091b2b5d4d7d12d0041f565e8275f3ff1a62fd017"},
+    {"path": "existing-path.txt", "sha256": "00fcffc903931dd230bcaa3e517cd687f63b291369e3d285ba7218ac4ef542b6"}
+  ]
+}

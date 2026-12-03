@@ -1030,3 +1030,19 @@ not a general Ising theorem, thermodynamic claim, novelty claim, or priority
 claim. The package index now discovers **17** current manifests; the remaining
 **64** registry rows stay in their existing evidence classes until migrated
 honestly.
+
+## Milestone 61 — algebra-only D28 sign-audit package contract
+
+The existing CAP30 algebra-only sign audit now has a portable
+`mathcase-package-v1` contract. It expands the supplied `B26`, `B28`, and
+`B30` formulas, checks the exact `D28(C) = -16 C^2 q(C)` factorization, verifies
+positive margins for every even `C=10..64`, and checks `q(66)`, `q'(66)`, and
+`q''(66)` for the monotone positive tail. Normal and optimized runs return
+`PASS_EXACT_D28_SIGN`; the deliberately changed `B30` coefficient returns
+`REJECTED_DAMAGED_FORMULA` with exit 1. Package verification returns
+`PASS_INTEGRITY`, and the checker is explicit opt-in. This is an algebraic
+consequence check for the released formulas, not a board enumeration, proof
+of those combinatorial formulas, thermodynamic claim, novelty claim, or
+priority claim. The package index now discovers **18** current manifests; the
+remaining **63** registry rows stay in their existing evidence classes until
+migrated honestly.
