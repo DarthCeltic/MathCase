@@ -40,7 +40,7 @@ class ArithmeticTests(unittest.TestCase):
             "1 2 = 12": "ARITHMETIC_INPUT_INVALID",
             "1//2 = 0": "ARITHMETIC_INPUT_INVALID",
             "2**3 = 8": "ARITHMETIC_INPUT_INVALID",
-            "2.4 = 12/5": "ARITHMETIC_INPUT_INVALID",
+            "2.4.1 = 12/5": "ARITHMETIC_INPUT_INVALID",
             "1 == 1": "ARITHMETIC_INPUT_INVALID",
             "foo() = 1": "ARITHMETIC_INPUT_INVALID",
         }

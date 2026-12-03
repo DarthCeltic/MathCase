@@ -13,6 +13,8 @@ from time import monotonic
 from urllib.parse import urlsplit
 
 PROTOCOL = "2025-11-25"
+MAX_RESPONSE_BYTES = 262_144
+CANDIDATE_RESPONSE_BYTES = 1_048_576
 TOOLS = {
     "find_fraction_case",
     "get_fraction_evidence",
@@ -30,9 +32,10 @@ TOOLS = {
 CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
 LINEAR = "linear-integer-implication"
+ARITHMETIC = "rational-arithmetic"
 CURRENT_RELEASE = "1.4.0"
 RELEASES = {"1.2.0", "1.3.0", "1.3.1", "1.3.2", CURRENT_RELEASE}
-PROFILES = ("released", "integrated", "legacy")
+PROFILES = ("released", "integrated", "legacy", "candidate")
 BASE_VERDICTS = {
     "egyptian-fractions": "IDENTITY_VERIFIED",
     "right-triangle-midpoint": "RIGHT_ANGLE_EQUAL_DISTANCES",
@@ -44,6 +47,10 @@ INTEGRATED_VERDICTS = {
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
     "orbital-escape-speed-squared": "MODEL_RELATION_VERIFIED",
 }
+CANDIDATE_VERDICTS = {
+    "integer-primality-factorization": "COMPOSITE",
+    "quadratic-rational-roots": "EXACT_RATIONAL_SOLUTIONS",
+}
 
 
 def expect(label, actual, wanted):
@@ -51,7 +58,7 @@ def expect(label, actual, wanted):
         raise ValueError(f"{label}: expected {wanted!r}, received {actual!r}")
 
 
-def request(url, method, path, body=None, headers=None):
+def request(url, method, path, body=None, headers=None, max_response_bytes=MAX_RESPONSE_BYTES):
     transport = (
         http.client.HTTPSConnection
         if url.scheme == "https"
@@ -61,9 +68,9 @@ def request(url, method, path, body=None, headers=None):
     try:
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
-        payload = response.read(262145)
-        if len(payload) > 262144:
-            raise ValueError(f"Response exceeds 256 KiB for {method} {path}")
+        payload = response.read(max_response_bytes + 1)
+        if len(payload) > max_response_bytes:
+            raise ValueError(f"Response exceeds {max_response_bytes} bytes for {method} {path}")
         return response.status, payload, response.getheader("X-Request-ID")
     finally:
         connection.close()
@@ -96,13 +103,20 @@ def verification_profile(requested, release, loopback):
         raise ValueError(f"Unsupported verification version: {release}")
     if requested is None:
         return "integrated" if loopback and release == CURRENT_RELEASE else "released"
-    if requested not in PROFILES or (requested == "integrated" and release != CURRENT_RELEASE):
+    if requested not in PROFILES or (requested in {"integrated", "candidate"} and release != CURRENT_RELEASE):
         raise ValueError(f"Unsupported verification profile for {release}: {requested}")
+    if requested == "candidate" and not loopback:
+        raise ValueError("The candidate profile is loopback-only; it is not a released hosted profile.")
     return requested
 
 
 def check_catalog(tool, release, profile):
-    verdicts = BASE_VERDICTS | INTEGRATED_VERDICTS if profile == "integrated" else BASE_VERDICTS
+    if profile == "integrated":
+        verdicts = BASE_VERDICTS | INTEGRATED_VERDICTS
+    elif profile == "candidate":
+        verdicts = BASE_VERDICTS | INTEGRATED_VERDICTS | CANDIDATE_VERDICTS
+    else:
+        verdicts = BASE_VERDICTS
     case_ids = set(verdicts)
     if release == CURRENT_RELEASE:
         case_ids.add("kit-order")  # Checked separately with its published board and controls.
@@ -127,6 +141,30 @@ def catalog_replays(tool, release, profile):
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
         results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
+
+    if profile == "candidate":
+        decimal_probes = []
+        for claim, verdict, left, right in (
+            ("0.1 + 0.2 = 0.3", "ARITHMETIC_TRUE", "3/10", "3/10"),
+            ("10/4 = 2.5", "ARITHMETIC_TRUE", "5/2", "5/2"),
+            ("0.1 + 0.2 = 0.30000000000000004", "ARITHMETIC_FALSE", "3/10", "7500000000000001/25000000000000000"),
+        ):
+            checked = tool("check_case", case_id=ARITHMETIC, inputs={"claim": claim})["data"]
+            expect("decimal equality verdict " + claim, checked["verdict"], verdict)
+            receipt = checked["receipt"]
+            expect("decimal equality left " + claim, receipt["left"], left)
+            expect("decimal equality right " + claim, receipt["right"], right)
+            replayed = tool("replay", packet=receipt)["data"]
+            expect("decimal receipt replay " + claim, replayed["verdict"], "RECEIPT_VERIFIED")
+            decimal_probes.append({
+                "claim": claim,
+                "verdict": verdict,
+                "left": left,
+                "right": right,
+                "receipt_sha256": receipt["receipt_sha256"],
+                "replay": replayed["verdict"],
+            })
+        results[ARITHMETIC]["exact_decimal_probes"] = decimal_probes
 
     claim = examples[LINEAR]
     expect("Z3 integer bounds", claim["variables"], [
@@ -211,7 +249,12 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
         label = params.get("name", method)
         start = monotonic()
         status, raw, request_id = request(
-            url, "POST", "/mcp", json.dumps(message), headers
+            url,
+            "POST",
+            "/mcp",
+            json.dumps(message),
+            headers,
+            CANDIDATE_RESPONSE_BYTES if profile == "candidate" else MAX_RESPONSE_BYTES,
         )
         receipt["requests"].append(
             {
@@ -489,7 +532,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
 
     status, _, _ = request(url, "GET", "/diagnostics")
     receipt["unauthenticated_diagnostics_http"] = status
-    expect("operator diagnostics gate", status, 401)
+    expect("operator diagnostics gate", status, 404 if profile == "candidate" else 401)
     pages = {}
     for board in receipt["boards"]:
         link = urlsplit(board["board_url"])
@@ -501,7 +544,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
             pages[link.path] = status
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
-    receipt["status"] = prefix + ("CATALOG_EIGHT" if catalog else "TWELVE")
+    surface = "CATALOG_CANDIDATE" if profile == "candidate" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    receipt["status"] = prefix + surface
 
 
 def main():

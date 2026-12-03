@@ -19,6 +19,21 @@ from mathcase.connect.projection import ConnectRefusal
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Frozen from public main 47288da6 before intent routing changed. Checkpoint v1
+# suggestions are replayed with that historical projection to preserve this hash.
+LEGACY_DISCOVERY_CHECKPOINT = {
+    "schema": "mathcase-pipeline-checkpoint-v1",
+    "pipeline_id": "f7adedaf-c51b-41db-b2ed-b9b6abb39e74",
+    "title": "legacy discovery checkpoint",
+    "original_claim": "Check whether x^2 - 5x + 6 = 0",
+    "actions": [{
+        "action": "clarify_claim",
+        "note": '{"assumptions": [], "domain": "integers", "meaning": "The integer roots of x^2 - 5x + 6 = 0"}',
+    }],
+    "state_sha256": "f5ae872f107f28fd99917f84cef2e1b18045b677dab87cdb7ffc2583893b03c4",
+    "checkpoint_sha256": "56f17f0f25ea11ef645d11fd4f614c778b8a9fd058e7d4c0b0cb6f423f037b0c",
+}
+
 
 class PipelineCliPortableFileTests(unittest.TestCase):
     def test_saved_checkpoint_reopens_across_processes_and_rejects_mutation(self):
@@ -173,6 +188,15 @@ class PipelineCliPortableFileTests(unittest.TestCase):
 
 
 class CheckpointTests(unittest.TestCase):
+    def test_historic_discovery_checkpoint_keeps_its_v1_fingerprint(self):
+        data = p.pipeline_status(checkpoint=LEGACY_DISCOVERY_CHECKPOINT)["data"]
+        self.assertEqual(data["checkpoint"], LEGACY_DISCOVERY_CHECKPOINT)
+        self.assertEqual(
+            [row["case_id"] for row in data["pipeline"]["formalization"]["case_suggestions"]],
+            ["rational-arithmetic"],
+        )
+        self.assertEqual(data["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
     def test_replay_binds_actions_and_independently_recomputes(self):
         data = p.start_pipeline("What is 2+3?", "My audit")["data"]
         original = data["checkpoint"]

@@ -181,7 +181,8 @@ def mathcase_check_midpoint(A: PointArgument, B: PointArgument, C: PointArgument
 @_guard
 def mathcase_check_arithmetic(claim: str) -> Result[ArithmeticCheck]:
     """Evaluate a closed equality of signed rational numbers and return a portable arithmetic receipt.
-    Example: claim="(7/12 + 5/18) * 36 = 31". Use integers, +, -, *, /, ^ and parentheses.
+    Example: claim="0.1 + 0.2 = 0.3". Decimal literals are parsed exactly, without binary floats.
+    Also supports integers, +, -, *, /, ^ and parentheses.
     Use the pipeline for word problems or proof candidates. This check does not run Lean."""
     return receipt_tools.check_arithmetic(claim)
 

@@ -33,6 +33,7 @@ class HostedVerifierProfiles(unittest.TestCase):
             ("released", "1.4.0", True, "released"),
             (None, "1.3.2", True, "released"),
             ("legacy", "1.4.0", True, "legacy"),
+            ("candidate", "1.4.0", True, "candidate"),
         ]:
             with self.subTest(requested=requested, version=version, loopback=loopback):
                 self.assertEqual(verifier.verification_profile(requested, version, loopback), expected)
@@ -40,6 +41,10 @@ class HostedVerifierProfiles(unittest.TestCase):
             verifier.verification_profile("integrated", "1.3.2", True)
         with self.assertRaisesRegex(ValueError, "Unsupported verification version"):
             verifier.verification_profile(None, "0.0.0", False)
+        with self.assertRaisesRegex(ValueError, "loopback-only"):
+            verifier.verification_profile("candidate", "1.4.0", False)
+        with self.assertRaisesRegex(ValueError, "Unsupported verification profile"):
+            verifier.verification_profile("candidate", "1.3.2", True)
 
     def test_each_catalog_requires_its_exact_case_ids(self):
         for version, profile, ids in [
@@ -60,6 +65,43 @@ class HostedVerifierProfiles(unittest.TestCase):
         for profile, ids in [("released", INTEGRATED), ("integrated", RELEASED)]:
             with self.subTest(profile=profile), self.assertRaisesRegex(ValueError, "catalog case IDs"):
                 self.check_ids(ids, "1.4.0", profile)
+
+    def test_decimal_probe_report_is_candidate_only(self):
+        from mathcase.connect import catalog
+
+        ids = sorted(set(verifier.BASE_VERDICTS) | {"kit-order"})
+
+        def tool(name, **arguments):
+            if name == "find_case":
+                return {"data": {"matches": [{"case_id": case_id} for case_id in ids]}}
+            if name == "get_evidence":
+                return catalog.get_evidence(arguments["case_id"])
+            if name == "check_case":
+                return catalog.check_case(arguments["case_id"], arguments["inputs"])
+            if name == "replay":
+                try:
+                    return catalog.replay(arguments["packet"])
+                except Exception as error:
+                    if hasattr(error, "as_dict"):
+                        return error.as_dict()
+                    raise
+            raise AssertionError(name)
+
+        released, _ = verifier.catalog_replays(tool, "1.4.0", "released")
+        self.assertNotIn("exact_decimal_probes", released[verifier.ARITHMETIC])
+        ids[:] = sorted(set(verifier.BASE_VERDICTS) | set(verifier.INTEGRATED_VERDICTS)
+                        | set(verifier.CANDIDATE_VERDICTS) | {"kit-order"})
+        candidate, candidate_ids = verifier.catalog_replays(tool, "1.4.0", "candidate")
+        self.assertEqual(
+            set(candidate_ids),
+            set(verifier.BASE_VERDICTS) | set(verifier.INTEGRATED_VERDICTS)
+            | set(verifier.CANDIDATE_VERDICTS) | {"kit-order"},
+        )
+        self.assertEqual(len(candidate[verifier.ARITHMETIC]["exact_decimal_probes"]), 3)
+        self.assertEqual(
+            [row["verdict"] for row in candidate[verifier.ARITHMETIC]["exact_decimal_probes"]],
+            ["ARITHMETIC_TRUE", "ARITHMETIC_TRUE", "ARITHMETIC_FALSE"],
+        )
 
     def test_public_verifier_rejects_legacy_discovery_on_the_current_release(self):
         def response(payload):

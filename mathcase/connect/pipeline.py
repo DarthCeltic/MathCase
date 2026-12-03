@@ -281,7 +281,11 @@ def _suggest_cases(claim: str, clarification: dict[str, Any]) -> list[dict[str, 
         # catalog initialization until a user has explicitly clarified a case.
         from mathcase.connect import catalog
 
-        matches = catalog.find_case(query)["data"].get("matches", [])
+        # Checkpoint v1 fingerprints the suggestions derived at the time of
+        # clarification. Keep its original discovery semantics for both fresh
+        # and restored pipeline transitions; richer routing stays in the
+        # separate catalog projection.
+        matches = catalog._find_case_legacy(query)["data"].get("matches", [])
     except (KeyError, TypeError, ValueError, projection.ConnectRefusal):
         return []
     suggestions: list[dict[str, Any]] = []
@@ -515,10 +519,75 @@ def _board_url(state: dict[str, Any]) -> str:
     return f"{BOARD_URL}#pipeline={token}"
 
 
+def _bounded_check_projection(claim: str) -> dict[str, Any] | None:
+    """Expose an exact equality check without changing stored pipeline state."""
+    from mathcase.connect import catalog
+
+    if not catalog._closed_numeric_equality(claim):
+        return None
+    try:
+        checked = catalog.check_case(catalog.ARITHMETIC, {"claim": claim})["data"]
+    except projection.ConnectRefusal as error:
+        return {"case_id": "rational-arithmetic", "status": "INPUT_REFUSED", **error.as_dict()}
+    receipt = checked["receipt"]
+    return {
+        "case_id": "rational-arithmetic",
+        "status": "EXACT_RATIONAL_EQUALITY_CHECKED",
+        "verdict": checked["verdict"],
+        "explanation": (
+            f"Exact rational comparison: left = {receipt['left']}, right = {receipt['right']}. "
+            "This receipt checks only the stated equality; it is not a Lean proof."
+        ),
+        "receipt": receipt,
+    }
+
+
+def _question_guidance_projection(claim: str) -> dict[str, Any]:
+    """Project bounded discovery guidance without storing it in checkpoint v1."""
+    from mathcase.connect import catalog
+
+    try:
+        data = catalog.find_case(claim)["data"]
+    except projection.ConnectRefusal:
+        return {
+            "discovery_tool": "mathcase_find_case",
+            "status": "QUESTION_OUTSIDE_DISCOVERY_LIMIT",
+            "next_step": "Use mathcase_find_case with a focused question of at most 500 characters; no checker ran.",
+            "matches": [],
+        }
+    matches = []
+    for row in data.get("matches", []):
+        if not isinstance(row, dict):
+            continue
+        matches.append({
+            key: row[key]
+            for key in ("case_id", "title", "availability", "tool", "reason", "routing_note")
+            if key in row
+        })
+    reason = data.get("question_routing", {})
+    if reason:
+        return {
+            "discovery_tool": "mathcase_find_case",
+            "status": reason["reason_code"],
+            "next_step": reason["next_step"],
+            "matches": matches,
+        }
+    return {
+        "discovery_tool": "mathcase_find_case",
+        "status": "CANDIDATE_ROUTES_FOUND" if matches else "NO_TYPED_MATCH",
+        "next_step": (
+            "Review the listed evidence, assumptions and availability before calling a checker. No checker ran."
+            if matches
+            else "Clarify the variables, domain and exact requested conclusion; no checker ran."
+        ),
+        "matches": matches,
+    }
+
+
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
-    return {
+    result = {
         "pipeline": state,
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
@@ -533,6 +602,16 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
     }
+    bounded_check = (
+        None
+        if state["formalization"].get("clarification")
+        else _bounded_check_projection(state["claim"])
+    )
+    if bounded_check is not None:
+        result["bounded_check"] = bounded_check
+    if not state["formalization"].get("clarification"):
+        result["question_guidance"] = _question_guidance_projection(state["claim"])
+    return result
 
 
 def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
