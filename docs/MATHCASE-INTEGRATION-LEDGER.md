@@ -61,9 +61,9 @@ returns the package status without making a package-local replay look live.
 These are local integration results; the publication freeze and real
 mobile/second-device walkthrough gate remain in force.
 
-The bridge does not cover every registry entry yet. There are **4** runnable
-packages outside the bridge, **38** documented `package-replay` entries outside
-it, and **11** `explain-only` entries. The registry also records **14** entries
+The bridge does not cover every registry entry yet. There is **1** runnable
+package outside the bridge (the prime/√2 replay), **38** documented
+`package-replay` entries outside it, and **11** `explain-only` entries. The registry also records **14** entries
 with a concrete default replay command and **68** with receipt pointers; the
 remaining entries point to package-local README instructions or preserve
 source/context without a single default receipt. This is the honest adapter
