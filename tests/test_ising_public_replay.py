@@ -26,9 +26,30 @@ def load_module(name, path):
 
 launcher = load_module("ising_public_launcher", ROOT / "scripts/run_public_case.py")
 lean_replay = load_module("ising_package_replay", ISING / "replay_lean.py")
+recount = load_module("ising_8x8_recount", ROOT / "scripts/check_ising_8x8.py")
 
 
 class IsingPublicReplayTests(unittest.TestCase):
+    def test_8x8_comparison_rejects_an_edit_to_each_exact_count(self):
+        fixture = ROOT / "reproduction/ising-fixed-density-transfer-v1/fixtures/low8.json"
+        bins = json.loads(fixture.read_bytes())["boundary_counts"]
+        counts = {116: bins["12"], 118: bins["10"], 120: bins["8"]}
+        row = recount.read_row(ISING / "receipt.json")
+        self.assertIsNone(recount.count_difference(row, counts))
+        for cut, field in ((116, "B12_exact"), (118, "B10"), (120, "B8")):
+            with self.subTest(cut=cut):
+                damaged = {**row, field: row[field] + 1}
+                self.assertIn(f"cut {cut}:", recount.count_difference(damaged, counts))
+
+    def test_8x8_comparison_refuses_ambiguous_receipts(self):
+        saved = (ISING / "receipt.json").read_text(encoding="utf-8")
+        duplicate = saved.replace('"B10": 2048', '"B10": 2049, "B10": 2048')
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "duplicate.json"
+            receipt.write_text(duplicate, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate receipt field"):
+                recount.read_row(receipt)
+
     def test_python_launcher_writes_the_exact_finite_receipt(self):
         with tempfile.TemporaryDirectory() as parent, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(launcher.main(["ising-fixed-density-python", "--out", parent]), 0)
