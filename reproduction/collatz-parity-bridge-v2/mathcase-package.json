@@ -1,0 +1,26 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-parity-bridge-v2",
+  "version": "v1",
+  "statement": "This package preserves the finite actual-state Collatz bridge through J=21: every residue n < 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 4,194,302 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "383e65ae1feb6425915eb6d8857faf54f5f9ba14d060a93a9f6dd9667efdcc8c"},
+    {"path": "check_bridge.py", "sha256": "fbf4ffb9ce4148fa61c2ccb6f1805f2bc18d62568462601674947d11c8288545"},
+    {"path": "verify_bridge.py", "sha256": "33ffeeca8898d195a8ee2be7df98e27e90cced3a05cb7763c84636758ba304a1"},
+    {"path": "SHA256SUMS", "sha256": "10542707357585d82e863da8eaf571aecd7421d694eb567b14881c68e7a93861"},
+    {"path": "mathcase-package-check.py", "sha256": "dd9a3595d557abd4a3f5ee7ad612e6f59bb97fd612e26e6693d31d792b3fd432"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "8a841d09d95ef347c71377f5fcdbb564addaf3863d9a3c23c06d8d392194c4cb"},
+    {"path": "verification.json", "sha256": "f130ac552262248582bbfa821d35b541c108ff623823142ab9fd57430c9b3712"},
+    {"path": "verification-o.json", "sha256": "f130ac552262248582bbfa821d35b541c108ff623823142ab9fd57430c9b3712"}
+  ]
+}
