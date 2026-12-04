@@ -9,14 +9,17 @@ from typing import Any
 from mathcase import case
 from mathcase.connect import (
     calculus,
+    decimal_arithmetic,
     concrete_math,
     fractions,
+    integer_factors,
     kit_order,
     midpoint,
     orbital,
     probability,
     projection,
     prime_sqrt2,
+    quadratic_roots,
     receipt_adapter,
     receipt_tools,
     registered_replay,
@@ -35,8 +38,14 @@ TITLES = {
     probability.CASE_ID: "Check an exact fair-trial probability",
     calculus.CASE_ID: "Check an exact derivative of a polynomial",
     orbital.CASE_ID: "Check a units-aware orbital model relation",
+    integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
+    quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
     concrete_math.CASE_ID: "Check exact everyday integer and unit operations",
 }
+_LEGACY_TITLES = {key: TITLES[key] for key in (
+    fractions.CASE_ID, midpoint.CASE_ID, ARITHMETIC, LINEAR, kit_order.CASE_ID,
+    probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
+)}
 
 
 def _registry_pointer(case_id: str) -> dict[str, Any]:
@@ -53,13 +62,84 @@ def _registry_pointer(case_id: str) -> dict[str, Any]:
         "status": package["status"],
         "capability": package["capability"],
         "evidence_class": package["evidence_class"],
-        "package_contract": package.get("package_contract"),
         "pointers": package["pointers"],
     }
 
 
 def registry_summary() -> dict[str, Any]:
     return registry.summary()
+
+
+def _closed_numeric_equality(query: str) -> bool:
+    """Recognize only closed numeric syntax for the rational arithmetic route."""
+    candidate = decimal_arithmetic.normalize_claim(query)
+    if candidate.count("=") != 1:
+        return False
+    left, right = (part.strip().strip("?.,! ") for part in candidate.split("="))
+    allowed = re.compile(r"[0-9.()+*/^ \t-]+")
+    return bool(left and right and allowed.fullmatch(left) and allowed.fullmatch(right))
+
+
+def _requires_extended_arithmetic(claim: Any) -> bool:
+    if not isinstance(claim, str):
+        return False
+    normalized = decimal_arithmetic.normalize_claim(claim)
+    return normalized != claim.strip() or decimal_arithmetic.DECIMAL_LITERAL.search(normalized) is not None
+
+
+def _symbolic_or_theorem_intent(query: str) -> bool:
+    return bool(
+        re.search(r"[√²³]|\b(polynomial|irrational|primality|prime|theorem|prove|proof|goldbach|sqrt)\b", query)
+        or re.search(r"\b[xy]\s*(?:\^\s*[0-9]+|[²³])|\b[0-9]+\s*[xy]|\b[xy]\s*[0-9]+", query)
+    )
+
+
+def _plain_integer_question(query: str) -> bool:
+    match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
+    if not match:
+        return False
+    return bool(re.fullmatch(r"[0-9()+*^ \t]+", match.group(1).strip()))
+
+
+def _sqrt2_rationality_intent(query: str) -> bool:
+    root_two = re.search(r"√\s*2|sqrt\s*\(?\s*2|square root of two", query)
+    rationality = re.search(r"\b(rational|irrational|rationality|irrationality)\b", query)
+    return bool(root_two and rationality)
+
+
+def _find_case_legacy(question: str = "") -> dict:
+    """Preserve the version-1 pipeline's original suggestion projection on replay."""
+    if not isinstance(question, str) or len(question) > 500:
+        raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
+    query = question.strip().casefold()
+    registry_matches = []
+    if query:
+        candidates = []
+        for module in (fractions, midpoint, probability, calculus, orbital):
+            if module.find_case(query)["data"]["matches"]:
+                candidates.append(module.CASE_ID)
+        if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
+            candidates.append(ARITHMETIC)
+        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
+            candidates.append(LINEAR)
+        if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
+            candidates.append(kit_order.CASE_ID)
+        registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+    else:
+        candidates = list(_LEGACY_TITLES)
+    matches = [
+        {"case_id": key, "title": _LEGACY_TITLES[key], "tool": "mathcase_check_case", "availability": "live"}
+        for key in candidates
+    ]
+    known = {row["case_id"] for row in matches}
+    matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    return projection.envelope({
+        "matches": matches,
+        "registry_matches": registry_matches,
+        "registry": registry.summary(),
+        "registry_cases": _registry_cases(),
+        "flagship_replays": registered_replay.summary(),
+    }, sources=["reproduction/CASE_REGISTRY.json"])
 
 
 def _registry_cases() -> list[dict[str, Any]]:
@@ -78,7 +158,7 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "live"
         tool = "mathcase_check_case"
         checker_surface = "mathcase_check_case with inputs {action: run}"
-    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable" or row.get("package_contract"):
+    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable":
         availability = "package-replay"
         tool = "mathcase_get_evidence"
         checker_surface = "package-local replay; not a live catalog checker"
@@ -101,7 +181,6 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "checker_surface": checker_surface,
         "path": row["path"],
         "replay_command": row["pointers"].get("replay_command", ""),
-        "package_contract": registry.package_contract_summary(row.get("package_contract")),
     }
 
 
@@ -117,7 +196,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "live"
         tool = "mathcase_check_case"
         checker_surface = "mathcase_check_case with inputs {action: run}"
-    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable" or row.get("package_contract"):
+    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable":
         availability = "package-replay"
         tool = "mathcase_get_evidence"
         checker_surface = "package-local replay; not a live catalog checker"
@@ -141,7 +220,6 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         "path": row["path"],
         "pointers": row["pointers"],
         "replay_command": row["pointers"].get("replay_command", ""),
-        "package_contract": row.get("package_contract"),
     }
 
 
@@ -151,30 +229,84 @@ def find_case(question: str = "") -> dict:
     query = question.strip().casefold()
     registry_matches = []
     if query:
+        broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         candidates = []
-        for module in (fractions, midpoint, probability, calculus, orbital, concrete_math):
-            if module.find_case(query)["data"]["matches"]:
-                candidates.append(module.CASE_ID)
-        if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
-            candidates.append(ARITHMETIC)
-        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
-            candidates.append(LINEAR)
-        if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
-            candidates.append(kit_order.CASE_ID)
-        registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+        if not broad_theorem:
+            for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
+                if module is fractions and not re.search(
+                    r"\b(fraction|fractions|egyptian|denominator)\b|4\s*/\s*n|unit fraction", query
+                ):
+                    continue
+                if module is calculus and not (
+                    calculus.CASE_ID in query or re.search(r"\b(derivative|differentiate|differentiat(?:e|ing))\b", query)
+                ):
+                    continue
+                if module.find_case(query)["data"]["matches"]:
+                    candidates.append(module.CASE_ID)
+            arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
+            if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+                candidates.append(ARITHMETIC)
+            explicit_integer_inequality = (
+                re.search(r"\b(integer|integers)\b", query)
+                and (re.search(r"<=|>=|<|>|\b(inequality|inequalities|implies)\b", query))
+            )
+            if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
+                candidates.append(LINEAR)
+            if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
+                candidates.append(kit_order.CASE_ID)
+        if _closed_numeric_equality(query):
+            registry_matches = []
+        elif _sqrt2_rationality_intent(query):
+            package = registry.get("prime-sqrt2-source-replay-v1")
+            registry_matches = [_registry_discovery_case(package)] if package is not None else []
+        elif not broad_theorem:
+            registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+        plain_integer_question = _plain_integer_question(query)
     else:
         candidates = list(TITLES)
-    matches = [{"case_id": key, "title": TITLES[key], "tool": "mathcase_check_case", "availability": "live"} for key in candidates]
+        plain_integer_question = False
+    candidates = list(dict.fromkeys(candidates))
+    matches = [
+        {
+            "case_id": key,
+            "title": TITLES[key],
+            "tool": "mathcase_check_case",
+            "availability": "live",
+            **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
+            **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
+        }
+        for key in candidates
+    ]
+    if query and plain_integer_question:
+        matches.insert(0, {
+            "case_id": "plain-text-pipeline",
+            "title": "Evaluate a closed integer arithmetic question",
+            "tool": "mathcase_start_pipeline",
+            "availability": "candidate",
+            "reason": "Start a pipeline for an exact deterministic pre-check; this is not a Lean receipt.",
+        })
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    data = {
+        "matches": matches,
+        "registry_matches": registry_matches,
+        "registry": registry.summary(),
+        "registry_cases": _registry_cases(),
+        "flagship_replays": registered_replay.summary(),
+    }
+    if query and not candidates and not plain_integer_question and not _sqrt2_rationality_intent(query):
+        broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
+        data["question_routing"] = {
+            "status": "NO_TYPED_CHECKER_MATCH",
+            "reason_code": "BROAD_THEOREM_NOT_SUPPORTED" if broad_theorem else "NO_SUPPORTED_CHECKER_MATCH",
+            "next_step": (
+                "No whole-theorem checker is routed here. Reduce the question to a specific finite or bounded claim; no general theorem was checked."
+                if broad_theorem
+                else "Clarify the variables, domains, assumptions, and exact requested conclusion; no checker ran."
+            ),
+        }
     return projection.envelope(
-        {
-            "matches": matches,
-            "registry_matches": registry_matches,
-            "registry": registry.summary(),
-            "registry_cases": _registry_cases(),
-            "flagship_replays": registered_replay.summary(),
-        },
+        data,
         sources=["reproduction/CASE_REGISTRY.json"],
     )
 
@@ -197,11 +329,14 @@ def get_evidence(case_id: str) -> dict:
         }
         result["data"]["registry"] = _registry_pointer(case_id)
         return result
-    if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID):
+    if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
+                   integer_factors.CASE_ID, quadratic_roots.CASE_ID):
         module = {
             probability.CASE_ID: probability,
             calculus.CASE_ID: calculus,
             orbital.CASE_ID: orbital,
+            integer_factors.CASE_ID: integer_factors,
+            quadratic_roots.CASE_ID: quadratic_roots,
         }[case_id]
         result = module.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
@@ -285,7 +420,6 @@ def _package_evidence(case_id: str) -> dict:
             "status": package["status"],
             "capability": package["capability"],
             "evidence_class": package["evidence_class"],
-            "package_contract": package.get("package_contract"),
             "path": package["path"],
             "pointers": package["pointers"],
             "bridge": bridge_contract,
@@ -304,7 +438,6 @@ def _package_evidence(case_id: str) -> dict:
                     "status": package["status"],
                     "capability": package["capability"],
                     "evidence_class": package["evidence_class"],
-                    "package_contract": package.get("package_contract"),
                     "replay_command": replay_command,
                     "receipt_format": (bridge_contract or {}).get("receipt_format", package["pointers"].get("receipt_format", {
                         "kind": "package-native-undisclosed",
@@ -343,6 +476,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if case_id == ARITHMETIC:
         if inputs.keys() != {"claim"}:
             raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
+        if _requires_extended_arithmetic(inputs["claim"]):
+            return decimal_arithmetic.check_arithmetic(inputs["claim"])
         return receipt_tools.check_arithmetic(inputs["claim"])
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
@@ -355,6 +490,10 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return calculus.check(inputs)
     if case_id == orbital.CASE_ID:
         return orbital.check(inputs)
+    if case_id == integer_factors.CASE_ID:
+        return integer_factors.check(inputs)
+    if case_id == quadratic_roots.CASE_ID:
+        return quadratic_roots.check(inputs)
     if case_id == concrete_math.CASE_ID:
         return concrete_math.check(inputs)
     package = registry.get(case_id)
@@ -396,6 +535,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:
         return receipt_tools.verify_arithmetic_receipt(packet)
+    if schema == decimal_arithmetic.SCHEMA:
+        return decimal_arithmetic.verify_arithmetic_receipt(packet)
     if schema == registered_replay.SCHEMA:
         return registered_replay.verify(packet)
     if schema == probability.SCHEMA:
@@ -404,6 +545,10 @@ def replay(packet: dict[str, Any]) -> dict:
         return calculus.replay(packet)
     if schema == orbital.SCHEMA:
         return orbital.replay(packet)
+    if schema == integer_factors.SCHEMA:
+        return integer_factors.replay(packet)
+    if schema in quadratic_roots.RECEIPT_SCHEMAS:
+        return quadratic_roots.replay(packet)
     if schema == concrete_math.SCHEMA:
         return concrete_math.replay(packet)
     if schema == prime_sqrt2.SCHEMA:

@@ -188,7 +188,8 @@ class PipelineTests(unittest.TestCase):
         result = pipeline.continue_pipeline(pid, "revise_claim", revision="3 * 3 = 9")
         revised = result["data"]["pipeline"]
         self.assertEqual(revised["iteration"], 1)
-        self.assertEqual(revised["formalization"]["formal_target"], "(3 * 3 : Nat) = 9")
+        self.assertEqual(revised["formalization"]["formal_target"], "")
+        self.assertEqual(revised["formalization"]["native_case_id"], "rational-arithmetic")
         self.assertEqual(len(revised["events"]), 4)
 
     def test_checked_step_can_be_reused_in_a_second_case_and_survives_checkpoint(self):

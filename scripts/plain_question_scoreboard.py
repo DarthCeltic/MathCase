@@ -40,10 +40,10 @@ class Question:
 QUESTIONS = (
     Question(1, "Is 91 prime?", "result", False, "Is 92 prime?"),
     Question(2, "What is the derivative of x^3?"),
-    Question(3, "Is 0.1 + 0.2 equal to 0.3?"),
+    Question(3, "Is 0.1 + 0.2 equal to 0.3?", "verdict", "ARITHMETIC_TRUE", "Is 0.1 + 0.2 equal to 0.4?"),
     Question(4, "Is the sum of two odd numbers always even?"),
     Question(5, "How many ways can I choose 3 people from 10?", "result", 120, "How many ways can I choose 4 people from 10?"),
-    Question(6, "Solve x^2 - 5x + 6 = 0"),
+    Question(6, "Solve x^2 - 5x + 6 = 0", "roots", ["2", "3"], "Solve x^2 - 5x + 7 = 0"),
     Question(7, "What is the probability of exactly two heads in three coin flips?", "result", {"numerator": "3", "denominator": "8"}, "What is the probability of exactly one head in three coin flips?"),
     Question(8, "Is every even number greater than 2 the sum of two primes?"),
     Question(9, "Is 1/3 + 1/6 = 1/2?", "verdict", "ARITHMETIC_TRUE", "Is 1/3 + 1/6 = 2/3?"),
@@ -54,17 +54,17 @@ QUESTIONS = (
     Question(14, "Convert 5 miles to kilometers", "result", {"numerator": "25146", "denominator": "3125"}, "Convert 6 miles to kilometers"),
     Question(15, "What is 2 + 2?", "verdict", "ARITHMETIC_TRUE", "What is 2 + 3?"),
     Question(16, "Is 7 times 8 equal to 54?", "verdict", "ARITHMETIC_FALSE", "Is 7 times 8 equal to 56?"),
-    Question(17, "Factor 1001"),
+    Question(17, "Factor 1001", "factors", [{"prime": "7", "exponent": 1}, {"prime": "11", "exponent": 1}, {"prime": "13", "exponent": 1}], "Factor 1003"),
     Question(18, "Is 97 a prime number?", "result", True, "Is 99 a prime number?"),
     Question(19, "What is 3/4 + 1/8?", "result", {"left": "7/8", "right": "7/8"}, "What is 3/4 + 1/4?"),
-    Question(20, "What is the area of a circle with radius 3?"),
+    Question(20, "What is the area of a circle with radius 3?", "result", {"coefficient": {"numerator": "9", "denominator": "1"}, "symbol": "pi"}, "What is the area of a circle with radius 4?"),
     Question(21, "Is 2^10 equal to 1024?", "verdict", "ARITHMETIC_TRUE", "Is 2^10 equal to 1023?"),
     Question(22, "What is the gcd of 84 and 126?", "result", 42, "What is the gcd of 85 and 126?"),
     Question(23, "Is the sum of the angles in a triangle 180 degrees?"),
-    Question(24, "Solve 3x + 7 = 22"),
+    Question(24, "Solve 3x + 7 = 22", "roots", ["5"], "Solve 3x + 7 = 23"),
     Question(25, "What is 12 factorial?", "result", 479001600, "What is 11 factorial?"),
     Question(26, "Is 0.999... equal to 1?"),
-    Question(27, "What is the average of 4, 8 and 15?"),
+    Question(27, "What is the average of 4, 8 and 15?", "result", {"numerator": "9", "denominator": "1"}, "What is the average of 4, 8 and 16?"),
     Question(28, "If I flip 10 coins what is the chance of exactly 5 heads?", "result", {"numerator": "63", "denominator": "256"}, "If I flip 10 coins what is the chance of exactly 4 heads?"),
     Question(29, "Is there a largest prime number?"),
     Question(30, "What is the derivative of 4x^5 - 2x?"),
@@ -95,7 +95,30 @@ def _match_expected(question: Question, receipt: dict[str, Any]) -> bool:
             return receipt.get("exact_probability") == question.expected
         if receipt.get("schema") == "mathcase-rational-equality-v1":
             return {"left": receipt.get("left"), "right": receipt.get("right")} == question.expected
+        if receipt.get("schema") == "mathcase-decimal-rational-equality-v1":
+            return {"left": receipt.get("left"), "right": receipt.get("right")} == question.expected
+        if receipt.get("operation") == "mean":
+            return result == question.expected
+        if receipt.get("operation") == "circle_area":
+            return result == question.expected
+    if question.expected_kind == "roots":
+        return receipt.get("roots") == question.expected
+    if question.expected_kind == "factors":
+        return receipt.get("factors") == question.expected
     return False
+
+
+def _display_result(receipt: dict[str, Any]) -> Any:
+    """Project the case-specific answer without hiding roots or factors."""
+    if "result" in receipt:
+        return receipt["result"]
+    if "roots" in receipt:
+        return receipt["roots"]
+    if "factors" in receipt:
+        return receipt["factors"]
+    if "exact_probability" in receipt:
+        return receipt["exact_probability"]
+    return {"left": receipt.get("left"), "right": receipt.get("right")}
 
 
 def run_scoreboard() -> dict[str, Any]:
@@ -113,8 +136,14 @@ def run_scoreboard() -> dict[str, Any]:
             status = "checked_right" if right else "checked_wrong"
             counts[status] += 1
             if question.changed_question:
-                changed = pipeline.start_pipeline(question.changed_question)["data"]["pipeline"]["formalization"].get("native_receipt")
-                control_passed = isinstance(changed, dict) and changed.get("receipt_sha256") != receipt.get("receipt_sha256")
+                changed_formalization = pipeline.start_pipeline(question.changed_question)["data"]["pipeline"]["formalization"]
+                changed = changed_formalization.get("native_receipt")
+                # A changed input may be safely declined (for example, an
+                # irrational quadratic root outside this connector's scope),
+                # which is still a fail-closed changed-input control.
+                control_passed = changed is None or (
+                    isinstance(changed, dict) and changed.get("receipt_sha256") != receipt.get("receipt_sha256")
+                )
                 if control_passed:
                     changed_controls += 1
             rows.append({
@@ -123,7 +152,7 @@ def run_scoreboard() -> dict[str, Any]:
                 "status": status,
                 "case_id": formalization.get("native_case_id"),
                 "verdict": receipt.get("verdict"),
-                "result": receipt.get("result", receipt.get("exact_probability", {"left": receipt.get("left"), "right": receipt.get("right")})),
+                "result": _display_result(receipt),
                 "receipt_sha256": receipt.get("receipt_sha256"),
                 "replay": replayed.get("verdict") == "RECEIPT_VERIFIED",
                 "changed_control": control_passed if question.changed_question else None,

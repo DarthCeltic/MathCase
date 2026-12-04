@@ -1754,10 +1754,13 @@ unknown units, symbolic calculus, broad universal claims and ambiguous wording
 remain useful declines. No provider or paid call is made.
 
 `docs/MATHCASE-SCOREBOARD.md` and `scripts/plain_question_scoreboard.py` add a
-30-question deterministic baseline. The current run is 13 checked/right, 0
-checked/wrong, 17 useful declines, 13/13 changed-input controls, all checked
-receipts replayed, and 0 provider calls/paid credits. This is measurement and
-front-door coverage, not a claim that the 20/30 roadmap target is complete.
+30-question deterministic baseline. The current run is 20 checked/right, 0
+checked/wrong, 10 useful declines, 20/20 changed-input controls, all checked
+receipts replayed, and 0 provider calls/paid credits. It now includes exact
+finite-decimal equality, one factorization, one linear and one quadratic
+rational equation, an exact arithmetic mean, and a symbolic circle-area
+coefficient. This is measurement and front-door coverage; the remaining ten
+rows stay as explicit declines until their assumptions and checkers are ready.
 
 Focused concrete/catalog/pipeline/scoreboard tests pass; existing registry,
 visitor and Go checks remain the release gates. No package or historical

@@ -14,6 +14,8 @@ class ConcreteMathTests(unittest.TestCase):
             {"operation": "choose", "arguments": {"n": 10, "k": 3}, "expected": None},
             {"operation": "percent", "arguments": {"percent": "15", "amount": "80"}, "expected": None},
             {"operation": "unit_convert", "arguments": {"value": "5", "from_unit": "miles", "to_unit": "kilometers"}, "expected": None},
+            {"operation": "mean", "arguments": {"values": ["4", "8", "15"]}, "expected": None},
+            {"operation": "circle_area", "arguments": {"radius": "3"}, "expected": None},
         ]
         for inputs in examples:
             with self.subTest(operation=inputs["operation"]):
@@ -58,6 +60,9 @@ class ConcreteMathTests(unittest.TestCase):
         state = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+        for question in ("What is the area of a triangle with base 3 and height 4?", "What is the sum of the angles in a triangle?"):
+            ids = {row["case_id"] for row in catalog.find_case(question)["data"]["matches"]}
+            self.assertNotIn(concrete_math.CASE_ID, ids)
 
     def test_plain_arithmetic_aliases_keep_a_replayable_receipt(self):
         state = pipeline.start_pipeline("Is 7 times 8 equal to 54?")["data"]["pipeline"]
@@ -67,6 +72,13 @@ class ConcreteMathTests(unittest.TestCase):
         state = pipeline.start_pipeline("What is the derivative of x^3?")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_circle_area_is_exact_symbolic_pi_and_changes_with_radius(self):
+        state = pipeline.start_pipeline("What is the area of a circle with radius 3?")["data"]["pipeline"]
+        self.assertEqual(state["formalization"]["native_result"], {"coefficient": {"numerator": "9", "denominator": "1"}, "symbol": "pi"})
+        self.assertEqual(state["formalization"]["native_receipt"]["operation"], "circle_area")
+        changed = pipeline.start_pipeline("What is the area of a circle with radius 4?")["data"]["pipeline"]
+        self.assertNotEqual(changed["formalization"]["native_receipt"]["receipt_sha256"], state["formalization"]["native_receipt"]["receipt_sha256"])
 
 
 if __name__ == "__main__":

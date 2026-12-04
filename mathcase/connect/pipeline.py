@@ -24,7 +24,17 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from mathcase.connect import concrete_math, probability, projection, receipt_tools, registered_replay, registry
+from mathcase.connect import (
+    concrete_math,
+    decimal_arithmetic,
+    integer_factors,
+    probability,
+    projection,
+    quadratic_roots,
+    receipt_tools,
+    registered_replay,
+    registry,
+)
 from mathcase.connect.pipeline_store import FilePipelineStore, PipelineStoreError
 
 
@@ -33,6 +43,13 @@ MAX_CLAIM_CHARS = 4_000
 MAX_EVENT_CHARS = 4_000
 MAX_SESSIONS = 256
 CHECKPOINT_SCHEMA = "mathcase-pipeline-checkpoint-v1"
+HOSTED_V15_RECEIPT_PROFILE = "hosted-v1.5"
+# A short-lived source-side profile used only to reopen the canonical
+# ddeb11e-era checkpoint.  Those bytes predate native connector projections;
+# keeping the profile explicit lets new checkpoints carry native receipts
+# without rewriting the historical packet.
+LEGACY_CANONICAL_RECEIPT_PROFILE = "canonical-v1-legacy"
+_RECEIPT_PROFILE_KEY = "_checkpoint_receipt_profile"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
@@ -55,6 +72,11 @@ _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factoria
 _CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*%\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
+_LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
+_CIRCLE_AREA_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?area\s+of\s+a\s+circle\s+with\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
 _RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*/^.-]*)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -310,7 +332,11 @@ def _suggest_cases(claim: str, clarification: dict[str, Any]) -> list[dict[str, 
         # catalog initialization until a user has explicitly clarified a case.
         from mathcase.connect import catalog
 
-        matches = catalog.find_case(query)["data"].get("matches", [])
+        # Checkpoint v1 fingerprints the suggestions derived at the time of
+        # clarification. Keep its original discovery semantics for both fresh
+        # and restored pipeline transitions; richer routing stays in the
+        # separate catalog projection.
+        matches = catalog._find_case_legacy(query)["data"].get("matches", [])
     except (KeyError, TypeError, ValueError, projection.ConnectRefusal):
         return []
     suggestions: list[dict[str, Any]] = []
@@ -427,7 +453,11 @@ def _native_formalization(
         elif case_id == probability.CASE_ID:
             checked = probability.check(inputs)
         elif case_id == "rational-arithmetic":
-            checked = receipt_tools.check_arithmetic(inputs["claim"])
+            checked = decimal_arithmetic.check_arithmetic(inputs["claim"])
+        elif case_id == integer_factors.CASE_ID:
+            checked = integer_factors.check(inputs)
+        elif case_id == quadratic_roots.CASE_ID:
+            checked = quadratic_roots.check(inputs)
         else:  # pragma: no cover - all call sites are explicit allowlisted cases
             raise ValueError(f"unsupported native case {case_id}")
     except projection.ConnectRefusal:
@@ -438,10 +468,16 @@ def _native_formalization(
     data = checked["data"]
     receipt = data["receipt"]
     verdict = data["verdict"]
+    pipeline_verdict = (
+        "DETERMINISTIC_CHECKED_TRUE" if verdict.endswith("_TRUE") else
+        "DETERMINISTIC_CHECKED_FALSE" if verdict.endswith("_FALSE") else
+        verdict
+    ) if case_id == "rational-arithmetic" else verdict
     return {
         "kind": "concrete",
         "formalization_status": "NATIVE_CHECKED",
-        "deterministic_verdict": verdict,
+        "deterministic_verdict": pipeline_verdict,
+        "native_verdict": verdict,
         "formal_target": "",
         "lean_source": "",
         "native_case_id": case_id,
@@ -535,6 +571,69 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
             target=f"convert({value}, {from_unit}, {to_unit})",
+        )
+    match = _MEAN_QUESTION.fullmatch(claim)
+    if match:
+        raw_values = [part.strip() for part in re.split(r",|\band\b", match.group("values"), flags=re.IGNORECASE) if part.strip()]
+        if len(raw_values) >= 2 and all(re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", value) for value in raw_values):
+            inputs = {"operation": "mean", "arguments": {"values": raw_values}, "expected": None}
+            return _native_formalization(
+                claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+                meaning=f"Compute the exact arithmetic mean of {', '.join(raw_values)}.", domain="exact rational arithmetic",
+                assumptions=["Each listed value is exact and all values receive equal weight."],
+                target=f"mean({', '.join(raw_values)})",
+            )
+    match = _CIRCLE_AREA_QUESTION.fullmatch(claim)
+    if match:
+        radius = match.group("radius")
+        inputs = {"operation": "circle_area", "arguments": {"radius": radius}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute the exact area of a circle of radius {radius}, represented as a coefficient of pi.",
+            domain="Euclidean plane geometry",
+            assumptions=["The figure is a Euclidean circle and pi is kept symbolic; no measurement uncertainty is inferred."],
+            target=f"area(circle, radius={radius}) = pi*({radius})^2",
+        )
+    match = _FACTOR_QUESTION.fullmatch(claim)
+    if match:
+        n = match.group("n")
+        return _native_formalization(
+            claim, case_id=integer_factors.CASE_ID, inputs={"n": n},
+            meaning=f"Factor the exact positive integer {n}.", domain="positive integers",
+            assumptions=["The input is the exact positive base-10 integer written in the question."],
+            target=f"factor({n})",
+        )
+    match = _QUADRATIC_QUESTION.fullmatch(claim)
+    if match:
+        b = int(match.group("b").replace(" ", ""))
+        c = int(match.group("c").replace(" ", ""))
+        inputs = {"coefficients": [1, b, c]}
+        return _native_formalization(
+            claim, case_id=quadratic_roots.CASE_ID, inputs=inputs,
+            meaning=f"Solve x^2 {b:+d}x {c:+d} = 0 over the rationals.", domain="rational roots",
+            assumptions=["x is a rational variable and the equation has rational roots."],
+            target=f"x^2 {b:+d}*x {c:+d} = 0",
+        )
+    match = _LINEAR_QUESTION.fullmatch(claim)
+    if match:
+        a = int(match.group("a").replace(" ", ""))
+        b = int(match.group("b").replace(" ", ""))
+        c = int(match.group("c").replace(" ", ""))
+        inputs = {"coefficients": [0, a, b - c]}
+        return _native_formalization(
+            claim, case_id=quadratic_roots.CASE_ID, inputs=inputs,
+            meaning=f"Solve {a}x {b:+d} = {c} over the rationals.", domain="rational roots",
+            assumptions=["x is a rational variable and the coefficient of x is nonzero."],
+            target=f"{a}*x {b:+d} = {c}",
+        )
+    normalized_equality = decimal_arithmetic.normalize_claim(claim)
+    normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
+    if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
+        return _native_formalization(
+            claim, case_id="rational-arithmetic", inputs={"claim": normalized_equality},
+            meaning="Compare the two exact rational expressions in the question.", domain="exact rational arithmetic",
+            assumptions=["Finite decimal literals are interpreted exactly, not as binary floating-point values."],
+            target=normalized_equality,
         )
     normalized_coin_claim = claim
     for word, number in _NUMBER_WORDS.items():
@@ -638,7 +737,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "The generated source is a candidate for the pinned Lean checker."
     )
     native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
-    native_receipt = receipt_tools.check_arithmetic(native_claim)["data"]["receipt"]
+    native_receipt = decimal_arithmetic.check_arithmetic(native_claim)["data"]["receipt"]
     return {
         "kind": "arithmetic",
         "formalization_status": "READY_FOR_LEAN_CHECK",
@@ -657,7 +756,8 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     }
 
 
-def _receipt(state: dict[str, Any]) -> dict[str, Any]:
+def _receipt(state: dict[str, Any], *, profile: str | None = None) -> dict[str, Any]:
+    profile = profile or state.get(_RECEIPT_PROFILE_KEY, "canonical")
     core = {
         "schema": SCHEMA,
         "pipeline_id": state["pipeline_id"],
@@ -671,9 +771,14 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
         core["formal_target_sha256"] = _sha(state["formalization"]["formal_target"])
         core["lean_source_sha256"] = _sha(state["formalization"]["lean_source"])
     native_receipt = state["formalization"].get("native_receipt")
-    if native_receipt:
+    if native_receipt and profile not in {
+        HOSTED_V15_RECEIPT_PROFILE,
+        LEGACY_CANONICAL_RECEIPT_PROFILE,
+    }:
         core["native_case_id"] = state["formalization"].get("native_case_id")
-        core["native_verdict"] = state["formalization"].get("deterministic_verdict")
+        core["native_verdict"] = state["formalization"].get(
+            "native_verdict", state["formalization"].get("deterministic_verdict")
+        )
         core["native_receipt_sha256"] = native_receipt.get("receipt_sha256")
     if state.get("selected_case"):
         core["selected_case_id"] = state["selected_case"]["case_id"]
@@ -684,7 +789,8 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     suggestions = state["formalization"].get("case_suggestions", [])
     if suggestions:
         core["case_suggestions_sha256"] = _sha(suggestions)
-    if state["formalization"].get("case_suggestion_status"):
+    suggestion_status = state["formalization"].get("case_suggestion_status")
+    if suggestion_status and (profile != HOSTED_V15_RECEIPT_PROFILE or suggestion_status != "NOT_REQUESTED"):
         core["case_suggestion_status"] = state["formalization"]["case_suggestion_status"]
         core["case_suggestion_explanation_sha256"] = _sha(
             state["formalization"].get("case_suggestion_explanation", "")
@@ -728,11 +834,76 @@ def _board_url(state: dict[str, Any]) -> str:
     return f"{BOARD_URL}#pipeline={token}"
 
 
+def _bounded_check_projection(claim: str) -> dict[str, Any] | None:
+    """Expose an exact equality check without changing stored pipeline state."""
+    from mathcase.connect import catalog
+
+    if not catalog._closed_numeric_equality(claim):
+        return None
+    try:
+        checked = catalog.check_case(catalog.ARITHMETIC, {"claim": claim})["data"]
+    except projection.ConnectRefusal as error:
+        return {"case_id": "rational-arithmetic", "status": "INPUT_REFUSED", **error.as_dict()}
+    receipt = checked["receipt"]
+    return {
+        "case_id": "rational-arithmetic",
+        "status": "EXACT_RATIONAL_EQUALITY_CHECKED",
+        "verdict": checked["verdict"],
+        "explanation": (
+            f"Exact rational comparison: left = {receipt['left']}, right = {receipt['right']}. "
+            "This receipt checks only the stated equality; it is not a Lean proof."
+        ),
+        "receipt": receipt,
+    }
+
+
+def _question_guidance_projection(claim: str) -> dict[str, Any]:
+    """Project bounded discovery guidance without storing it in checkpoint v1."""
+    from mathcase.connect import catalog
+
+    try:
+        data = catalog.find_case(claim)["data"]
+    except projection.ConnectRefusal:
+        return {
+            "discovery_tool": "mathcase_find_case",
+            "status": "QUESTION_OUTSIDE_DISCOVERY_LIMIT",
+            "next_step": "Use mathcase_find_case with a focused question of at most 500 characters; no checker ran.",
+            "matches": [],
+        }
+    matches = []
+    for row in data.get("matches", []):
+        if not isinstance(row, dict):
+            continue
+        matches.append({
+            key: row[key]
+            for key in ("case_id", "title", "availability", "tool", "reason", "routing_note")
+            if key in row
+        })
+    reason = data.get("question_routing", {})
+    if reason:
+        return {
+            "discovery_tool": "mathcase_find_case",
+            "status": reason["reason_code"],
+            "next_step": reason["next_step"],
+            "matches": matches,
+        }
+    return {
+        "discovery_tool": "mathcase_find_case",
+        "status": "CANDIDATE_ROUTES_FOUND" if matches else "NO_TYPED_MATCH",
+        "next_step": (
+            "Review the listed evidence, assumptions and availability before calling a checker. No checker ran."
+            if matches
+            else "Clarify the variables, domain and exact requested conclusion; no checker ran."
+        ),
+        "matches": matches,
+    }
+
+
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
-    return {
-        "pipeline": state,
+    result = {
+        "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
         "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
@@ -746,6 +917,18 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
     }
+    bounded_check = (
+        None
+        if state["formalization"].get("clarification")
+        else _bounded_check_projection(state["claim"])
+    )
+    if bounded_check is not None:
+        result["bounded_check"] = bounded_check
+    if not state["formalization"].get("clarification"):
+        result["question_guidance"] = _question_guidance_projection(state["claim"])
+    if state["status"] == "EXPLANATION_READY":
+        result["explanation_evidence"] = projection.pipeline_explanation(result)
+    return result
 
 
 def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
@@ -935,7 +1118,7 @@ def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], 
     fields = [
         name
         for name in (
-            "deterministic_verdict", "formal_target", "lean_source", "native_case_id",
+            "deterministic_verdict", "native_verdict", "formal_target", "lean_source", "native_case_id",
             "native_inputs", "native_result", "native_receipt",
         )
         if formalization.get(name)
@@ -1163,7 +1346,7 @@ def _apply_action(
     state["events"].append(event)
 
 
-def _checkpoint(state: dict[str, Any]) -> dict[str, Any]:
+def _checkpoint(state: dict[str, Any], *, receipt_profile: str | None = None) -> dict[str, Any]:
     actions = []
     for event in state["events"][1:]:
         item = {"action": event["type"]}
@@ -1179,7 +1362,7 @@ def _checkpoint(state: dict[str, Any]) -> dict[str, Any]:
         "original_claim": state["events"][0]["claim"],
         "actions": actions,
         "state_sha256": _sha({"title": state["title"], "events": state["events"],
-                              "receipt": _receipt(state)}),
+                              "receipt": _receipt(state, profile=receipt_profile)}),
     }
     packet = {**body, "checkpoint_sha256": _sha(body)}
     if len(_canonical(packet)) > MAX_CHECKPOINT_BYTES:
@@ -1217,9 +1400,20 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
     state = _initial_state(pipeline_id, packet["original_claim"], packet["title"])
     for item in actions:
         _apply_action(state, **item)
-    if _checkpoint(state) != packet:
-        raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
-    return state
+    if _checkpoint(state) == packet:
+        return state
+    if _checkpoint(state, receipt_profile=HOSTED_V15_RECEIPT_PROFILE) == packet:
+        # Hosted v1.5 omitted catalog-suggestion fields when none had been
+        # requested. Infer that historical receipt profile only after the
+        # full checkpoint regenerates exactly; it is never supplied by callers.
+        state[_RECEIPT_PROFILE_KEY] = HOSTED_V15_RECEIPT_PROFILE
+        return state
+    if _checkpoint(state, receipt_profile=LEGACY_CANONICAL_RECEIPT_PROFILE) == packet:
+        # The canonical ddeb11e source profile retained the suggestion fields
+        # but had not yet projected native connector receipt metadata.
+        state[_RECEIPT_PROFILE_KEY] = LEGACY_CANONICAL_RECEIPT_PROFILE
+        return state
+    raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
 
 
 def _load(pipeline_id: str, checkpoint: dict[str, Any] | None) -> dict[str, Any]:

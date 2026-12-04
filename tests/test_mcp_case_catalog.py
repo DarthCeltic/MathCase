@@ -10,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from mathcase.connect import catalog
+from mathcase.connect import catalog, pipeline
 from mathcase.connect.projection import ConnectRefusal
 
 
@@ -24,6 +24,8 @@ CASES = {
     "finite-binomial-probability": ("probability of exactly two heads", "PROBABILITY_VERIFIED"),
     "polynomial-derivative": ("differentiate a polynomial", "DERIVATIVE_VERIFIED"),
     "orbital-escape-speed-squared": ("orbital escape velocity", "MODEL_RELATION_VERIFIED"),
+    "integer-primality-factorization": ("prime factorization of 360", "COMPOSITE"),
+    "quadratic-rational-roots": ("solve x^2 - 5x + 6 = 0", "EXACT_RATIONAL_SOLUTIONS"),
     "bounded-concrete-math": ("What is the gcd of 84 and 126?", "CONCRETE_COMPUTED"),
 }
 LINEAR = "linear-integer-implication"
@@ -36,6 +38,158 @@ def rehash(receipt):
 
 
 class OverviewTests(unittest.TestCase):
+    def test_decimal_equalities_are_exact_and_replayable(self):
+        for claim, verdict, left, right in (
+            ("0.1 + 0.2 = 0.3", "ARITHMETIC_TRUE", "3/10", "3/10"),
+            ("10/4 = 2.5.", "ARITHMETIC_TRUE", "5/2", "5/2"),
+            ("Evaluate 10/4 = 2.5.", "ARITHMETIC_TRUE", "5/2", "5/2"),
+            ("10/4 = 2.5", "ARITHMETIC_TRUE", "5/2", "5/2"),
+            ("0.1 + 0.2 = 0.30000000000000004", "ARITHMETIC_FALSE", "3/10", "7500000000000001/25000000000000000"),
+            ("Is 2 + 2 = 5?", "ARITHMETIC_FALSE", "4", "5"),
+        ):
+            with self.subTest(claim=claim):
+                discovery = catalog.find_case(claim)["data"]
+                self.assertEqual([row["case_id"] for row in discovery["matches"]], ["rational-arithmetic"])
+                receipt = catalog.check_case("rational-arithmetic", {"claim": claim})["data"]["receipt"]
+                self.assertEqual(receipt["schema"], "mathcase-decimal-rational-equality-v1")
+                self.assertEqual((receipt["verdict"], receipt["left"], receipt["right"]), (verdict, left, right))
+                self.assertEqual(receipt["claim"], claim)
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertNotIn("bounded_check", discovery)
+                altered = {**receipt, "claim": claim.replace("=", "= ")}
+                with self.assertRaises(ConnectRefusal) as refusal:
+                    catalog.replay(altered)
+                self.assertEqual(refusal.exception.code, "ARITHMETIC_RECEIPT_MISMATCH")
+
+        old_receipt = catalog.check_case("rational-arithmetic", {"claim": "1/2+1/2=1"})["data"]["receipt"]
+        self.assertEqual(old_receipt["schema"], "mathcase-rational-equality-v1")
+        self.assertEqual(old_receipt["receipt_sha256"], "d36b11cb820c4f47df01646f54878aa04391521324f97ca17b13e309fb99ac0d")
+        self.assertEqual(catalog.replay(old_receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+        spaced_receipt = catalog.check_case("rational-arithmetic", {"claim": "  1/2+1/2=1  "})["data"]["receipt"]
+        self.assertEqual(spaced_receipt["schema"], "mathcase-rational-equality-v1")
+
+    def test_intent_first_discovery_avoids_arithmetic_false_routes(self):
+        for question in (
+            "Solve x^2 - 5x + 6 = 0",
+            "Is sqrt(2) rational?",
+            "Is 1/3 + 1/6 = 1/2?",
+            "Is 0.1 + 0.2 = 0.3?",
+            "Is 2 + 2 = 5?",
+        ):
+            with self.subTest(question=question):
+                rows = catalog.find_case(question)["data"]["matches"]
+                ids = {row["case_id"] for row in rows}
+                self.assertNotIn("egyptian-fractions", ids)
+                if "=" in question and not any(token in question for token in ("x^2", "sqrt")):
+                    self.assertEqual([row["case_id"] for row in rows], ["rational-arithmetic"])
+                else:
+                    self.assertNotIn("rational-arithmetic", ids)
+        sqrt2 = catalog.find_case("Is √2 rational?")["data"]["matches"]
+        self.assertEqual([row["case_id"] for row in sqrt2], ["prime-sqrt2-source-replay-v1"])
+        self.assertEqual(sqrt2[0]["availability"], "package-replay")
+        self.assertFalse(sqrt2[0]["live_checker"])
+        route = catalog.find_case(
+            "If x < 5 and y < 3, is x + y < 8 for integers?"
+        )["data"]["matches"]
+        linear = next(row for row in route if row["case_id"] == LINEAR)
+        self.assertIn("Supply finite lower and upper bounds", linear["routing_note"])
+        goldbach = {row["case_id"] for row in catalog.find_case(
+            "Is every even integer greater than 2 the sum of two primes?"
+        )["data"]["matches"]}
+        self.assertNotIn(LINEAR, goldbach)
+        goldbach_response = catalog.find_case(
+            "Is every even integer greater than 2 the sum of two primes?"
+        )["data"]
+        self.assertEqual(goldbach_response["question_routing"]["reason_code"], "BROAD_THEOREM_NOT_SUPPORTED")
+        ambiguous = catalog.find_case("Can you solve this?")["data"]
+        self.assertEqual(ambiguous["question_routing"]["reason_code"], "NO_SUPPORTED_CHECKER_MATCH")
+
+    def test_plain_integer_question_points_to_pipeline_precheck(self):
+        result = catalog.find_case("What is 2 + 2?")["data"]["matches"]
+        path = next(row for row in result if row["case_id"] == "plain-text-pipeline")
+        self.assertEqual(path["tool"], "mathcase_start_pipeline")
+        self.assertEqual(path["availability"], "candidate")
+        self.assertIn("not a Lean receipt", path["reason"])
+
+    def test_pipeline_bounded_check_is_a_projection_not_checkpoint_state(self):
+        started = pipeline.start_pipeline("Is 2 + 2 = 5?")["data"]
+        state = started["pipeline"]
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
+        self.assertEqual(state["formalization"]["lean_source"], "")
+        bounded = started["bounded_check"]
+        self.assertEqual((bounded["status"], bounded["verdict"]), (
+            "EXACT_RATIONAL_EQUALITY_CHECKED", "ARITHMETIC_FALSE",
+        ))
+        self.assertIn("left = 4, right = 5", bounded["explanation"])
+        checkpoint = started["checkpoint"]
+        self.assertNotIn("bounded_check", checkpoint)
+        resumed = pipeline.pipeline_status(checkpoint=checkpoint)["data"]
+        self.assertEqual(resumed["checkpoint"], checkpoint)
+        self.assertEqual(resumed["bounded_check"], bounded)
+        self.assertEqual(catalog.replay(bounded["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+        clarified = pipeline.continue_pipeline(
+            state["pipeline_id"],
+            "clarify_claim",
+            note=json.dumps({
+                "meaning": "A different claim with a new interpretation",
+                "domain": "review needed",
+                "assumptions": [],
+            }),
+        )["data"]
+        self.assertNotIn("bounded_check", clarified)
+        self.assertNotIn("bounded_check", pipeline.pipeline_status(checkpoint=clarified["checkpoint"])["data"])
+
+    def test_pipeline_question_guidance_separates_routes_from_formalization(self):
+        polynomial = pipeline.start_pipeline("Solve x^2 - 5x + 6 = 0")["data"]
+        self.assertEqual(polynomial["question_guidance"]["discovery_tool"], "mathcase_find_case")
+        self.assertEqual(polynomial["question_guidance"]["matches"][0]["case_id"], "quadratic-rational-roots")
+        self.assertEqual(polynomial["pipeline"]["formalization"]["deterministic_verdict"], "EXACT_RATIONAL_SOLUTIONS")
+        self.assertEqual(polynomial["pipeline"]["formalization"]["native_case_id"], "quadratic-rational-roots")
+        self.assertNotIn("question_guidance", polynomial["checkpoint"])
+
+        broad = pipeline.start_pipeline(
+            "Is every even integer greater than 2 the sum of two primes?"
+        )["data"]
+        self.assertEqual(broad["question_guidance"]["status"], "BROAD_THEOREM_NOT_SUPPORTED")
+        self.assertIn("Reduce the question", broad["question_guidance"]["next_step"])
+        self.assertEqual(broad["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
+        integer_inequality = pipeline.start_pipeline(
+            "If x < 5 and y < 3, is x + y < 8 for integers?"
+        )["data"]["question_guidance"]
+        linear = next(row for row in integer_inequality["matches"] if row["case_id"] == LINEAR)
+        self.assertIn("Supply finite lower and upper bounds", linear["routing_note"])
+
+        square_root = pipeline.start_pipeline("Is √2 rational?")["data"]["question_guidance"]
+        self.assertEqual(square_root["matches"][0]["case_id"], "prime-sqrt2-source-replay-v1")
+        self.assertEqual(square_root["matches"][0]["availability"], "package-replay")
+
+    def test_exact_integer_and_polynomial_intents_are_bounded(self):
+        prime = catalog.find_case("Is 97 prime?")["data"]["matches"]
+        self.assertIn("integer-primality-factorization", {row["case_id"] for row in prime})
+        self.assertNotIn("integer-primality-factorization", {
+            row["case_id"] for row in catalog.find_case("Is the prime number theorem true?")["data"]["matches"]
+        })
+        self.assertNotIn("integer-primality-factorization", {
+            row["case_id"] for row in catalog.find_case("Can every even integer be a sum of two primes?")["data"]["matches"]
+        })
+        factor_polynomial = {
+            row["case_id"] for row in catalog.find_case("Factor x^2 - 5x + 6")["data"]["matches"]
+        }
+        self.assertNotIn("integer-primality-factorization", factor_polynomial)
+        self.assertIn("quadratic-rational-roots", factor_polynomial)
+        for unsupported in (
+            "Solve x^3 = 8",
+            "Solve x³ = 8",
+            "Solve sin(x) = 0",
+            "Solve y^2 - 5y + 6 = 0",
+            "Prove every quadratic equation has rational roots",
+        ):
+            with self.subTest(unsupported=unsupported):
+                ids = {row["case_id"] for row in catalog.find_case(unsupported)["data"]["matches"]}
+                self.assertNotIn("quadratic-rational-roots", ids)
+
     def test_family_lists_and_checkpoint_guidance_match_available_tools(self):
         from mathcase.application import MathCaseApplication
 
@@ -71,20 +225,6 @@ class OverviewTests(unittest.TestCase):
         self.assertTrue(rows)
         self.assertNotIn("pointers", rows[0])
         self.assertTrue(rows[0]["replay_command"] or rows[0]["availability"] == "explain-only")
-
-    def test_package_contract_metadata_is_visible_without_promoting_saved_records(self):
-        rows = catalog.find_case()["data"]["registry_cases"]
-        visitor = next(row for row in rows if row["case_id"] == "visitor-board-lean-check-v1")
-        self.assertEqual(visitor["availability"], "package-replay")
-        self.assertFalse(visitor["live_checker"])
-        self.assertEqual(visitor["package_contract"]["schema"], "mathcase-package-v1")
-        self.assertEqual(visitor["package_contract"]["execution_mode"], "EXPLICIT_OPT_IN_RECORDED_CHECKER")
-        evidence = catalog.get_evidence("visitor-board-lean-check-v1")["data"]
-        self.assertEqual(evidence["package_contract"]["path"], visitor["package_contract"]["path"])
-        self.assertEqual(
-            evidence["presentation"]["technical_detail"]["package_contract"]["sha256"],
-            visitor["package_contract"]["sha256"],
-        )
 
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
@@ -149,12 +289,84 @@ class CatalogTests(unittest.TestCase):
                 self.refusal("REPLAY_MISMATCH", catalog.replay, damaged)
                 self.refusal("REPLAY_MISMATCH", catalog.replay, {**receipt, "receipt_sha256": "0" * 64})
 
+    def test_integer_factor_and_rational_root_receipts_refuse_changes(self):
+        factor = catalog.check_case("integer-primality-factorization", {"n": "360"})["data"]["receipt"]
+        self.assertEqual(factor["factors"], [
+            {"prime": "2", "exponent": 3}, {"prime": "3", "exponent": 2}, {"prime": "5", "exponent": 1},
+        ])
+        self.assertEqual(catalog.replay(factor)["data"]["verdict"], "RECEIPT_VERIFIED")
+        self.refusal(
+            "INTEGER_FACTOR_RECEIPT_MISMATCH", catalog.replay,
+            {**factor, "input": {"n": "361"}},
+        )
+        prime_two = catalog.check_case("integer-primality-factorization", {"n": "2"})["data"]["receipt"]
+        self.refusal(
+            "INTEGER_FACTOR_RECEIPT_MISMATCH", catalog.replay,
+            {**prime_two, "factors": [{"prime": "2", "exponent": True}]},
+        )
+
+        roots = catalog.check_case("quadratic-rational-roots", {"coefficients": [1, -5, 6]})["data"]["receipt"]
+        self.assertEqual(roots["roots"], ["2", "3"])
+        self.assertEqual(catalog.replay(roots)["data"]["verdict"], "RECEIPT_VERIFIED")
+        self.refusal("EQUATION_RECEIPT_MISMATCH", catalog.replay, {**roots, "roots": ["1", "6"]})
+        self.refusal(
+            "EQUATION_RECEIPT_MISMATCH", catalog.replay,
+            {**roots, "input": {"coefficients": [1.0, -5, 6]}},
+        )
+        self.refusal(
+            "EQUATION_IRRATIONAL_ROOTS_UNSUPPORTED", catalog.check_case,
+            "quadratic-rational-roots", {"coefficients": [1, 0, -2]},
+        )
+        self.refusal(
+            "EQUATION_COMPLEX_ROOTS_UNSUPPORTED", catalog.check_case,
+            "quadratic-rational-roots", {"coefficients": [1, 0, 1]},
+        )
+        self.refusal(
+            "EQUATION_INPUT_INVALID", catalog.check_case,
+            "quadratic-rational-roots", {"coefficients": [1, 0, 0, 1]},
+        )
+
+    def test_quadratic_replay_binds_every_witness_and_preserves_v1_receipts(self):
+        case_id = "quadratic-rational-roots"
+        checked = catalog.check_case(case_id, {"coefficients": [1, -5, 6]})["data"]
+        receipt = checked["receipt"]
+        self.assertEqual(receipt["schema"], "mathcase-rational-polynomial-roots-v2")
+        self.assertEqual(receipt["witness"], {
+            "method": "quadratic_formula", "discriminant": "1", "discriminant_square_root": "1",
+            "numerators": ["4", "6"], "denominator": "2",
+            "substitutions": [{"root": "2", "polynomial_value": "0", "multiplicity": 1},
+                              {"root": "3", "polynomial_value": "0", "multiplicity": 1}],
+        })
+        self.assertEqual(checked["explanation"]["receipt_sha256"], receipt["receipt_sha256"])
+        self.assertEqual(catalog.replay(receipt)["data"]["explanation"], checked["explanation"])
+
+        altered = deepcopy(receipt)
+        del altered["receipt_sha256"]
+        altered["witness"]["discriminant"] = "9"
+        encoded = (json.dumps(altered, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        altered["receipt_sha256"] = hashlib.sha256(encoded).hexdigest()
+        self.refusal("EQUATION_RECEIPT_MISMATCH", catalog.replay, altered)
+
+        legacy = {"schema": "mathcase-rational-polynomial-roots-v1", "case_id": case_id,
+                  "input": {"coefficients": [1, -5, 6]}, "verdict": "EXACT_RATIONAL_SOLUTIONS",
+                  "roots": ["2", "3"],
+                  "receipt_sha256": "2da9b7fff2c367df4db26e53ba0b936552f52895132329876fbc966b206a4cc5"}
+        self.assertEqual(catalog.replay(legacy)["data"], {"verdict": "RECEIPT_VERIFIED", "receipt": legacy})
+
+        for coefficients, root, multiplicity in (([0, -2, 3], "3/2", 1), ([-4, 12, -9], "3/2", 2)):
+            with self.subTest(coefficients=coefficients):
+                receipt = catalog.check_case(case_id, {"coefficients": coefficients})["data"]["receipt"]
+                self.assertEqual(receipt["witness"]["substitutions"], [
+                    {"root": root, "polynomial_value": "0", "multiplicity": multiplicity},
+                ])
+                self.assertEqual(catalog.replay(receipt)["data"]["receipt"], receipt)
+
     def test_registry_entries_are_explainable_but_not_live_checkers(self):
         package_id = "collatz-coefficient-cutoff-v1"
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["package_id"], package_id)
         self.assertFalse(evidence["live_checker"])
-        self.assertEqual(evidence["availability"], "package-replay")
+        self.assertEqual(evidence["availability"], "explain-only")
         self.assertEqual(len(evidence["presentation"]["guided_path"]), 4)
         self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
         self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})
@@ -298,6 +510,36 @@ class CatalogTests(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("mcp") and find_spec("z3"), "Install requirements-mcp.txt for protocol checks.")
 class NativeCompatibilityTests(unittest.TestCase):
+    def test_source_search_preserves_research_case_metadata(self):
+        import anyio
+        from mcp import Client, StdioServerParameters
+
+        async def exercise():
+            package = "anthropic-nc-eval-one-line-v1"
+            transport = StdioServerParameters(command=sys.executable, cwd=ROOT,
+                                               args=["-B", "-m", "mathcase.connect.mcp_server"])
+            async with Client(transport) as client:
+                found = await client.call_tool("mathcase_find_case", {"question": package})
+                self.assertFalse(found.is_error)
+                row, = found.structured_content["data"]["matches"]
+                self.assertEqual(row["case_id"], package)
+                self.assertEqual(row, catalog.find_case(package)["data"]["matches"][0])
+                self.assertEqual(row["availability"], "package-replay")
+                self.assertIsInstance(row["evidence_class"], list)
+                self.assertIn("lean/formal-check", row["evidence_class"])
+                self.assertIs(row["runner_wired"], False)
+                self.assertIs(row["live_checker"], False)
+                self.assertEqual(row["tool"], "mathcase_get_evidence")
+
+                evidence = await client.call_tool(row["tool"], {"case_id": package})
+                self.assertFalse(evidence.is_error)
+                self.assertCountEqual(evidence.structured_content["data"]["pointers"]["receipts"], [
+                    f"reproduction/{package}/evidence/eval-1.receipt.json",
+                    f"reproduction/{package}/evidence/eval-0.receipt.json",
+                ])
+
+        anyio.run(exercise)
+
     def test_public_and_source_connectors_describe_each_catalog_argument(self):
         import anyio
         from mcp import Client, StdioServerParameters

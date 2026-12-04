@@ -336,5 +336,111 @@ class ExtendedHTTPTests(FractionHTTPTests):
         self.assertEqual(call("verify_case", packet=packet)["code"], "CASE_REPLAY_MISMATCH")
 
 
+class CatalogHTTPTests(FractionHTTPTests):
+    """Exercise the catalog-enabled Streamable HTTP deployment profile locally."""
+    toolset = "extended"
+    expected_tools = {
+        "mathcase_find_case", "mathcase_get_evidence", "mathcase_check_case", "mathcase_replay",
+        "mathcase_check_fraction", "mathcase_start_pipeline", "mathcase_continue_pipeline",
+        "mathcase_pipeline_status",
+    }
+
+    def test_catalog_exact_decimal_question_over_streamable_http(self):
+        async def check():
+            from mcp import Client
+
+            url = f"http://127.0.0.1:{self.port}/mcp"
+            async with Client(url, read_timeout_seconds=4) as client:
+                listed = {tool.name for tool in (await client.list_tools()).tools}
+                self.assertEqual(listed, self.expected_tools)
+                discovered = await client.call_tool("mathcase_find_case", {"question": "0.1 + 0.2 = 0.3"})
+                self.assertFalse(discovered.is_error)
+                self.assertEqual(
+                    [row["case_id"] for row in discovered.structured_content["data"]["matches"]],
+                    ["rational-arithmetic"],
+                )
+                evidence = await client.call_tool("mathcase_get_evidence", {"case_id": "rational-arithmetic"})
+                self.assertFalse(evidence.is_error)
+                checked = await client.call_tool(
+                    "mathcase_check_case", {"case_id": "rational-arithmetic", "inputs": {"claim": "0.1 + 0.2 = 0.3"}},
+                )
+                self.assertFalse(checked.is_error)
+                receipt = checked.structured_content["data"]["receipt"]
+                self.assertEqual((receipt["left"], receipt["right"]), ("3/10", "3/10"))
+                replayed = await client.call_tool("mathcase_replay", {"packet": receipt})
+                self.assertEqual(replayed.structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
+                altered = {**receipt, "claim": "0.1 + 0.2 = 0.30000000000000004"}
+                refused = await client.call_tool("mathcase_replay", {"packet": altered})
+                self.assertEqual(refused.structured_content["code"], "ARITHMETIC_RECEIPT_MISMATCH")
+
+                false_question = "Is 2 + 2 = 5?"
+                false_match = await client.call_tool("mathcase_find_case", {"question": false_question})
+                self.assertEqual(
+                    false_match.structured_content["data"]["matches"][0]["case_id"],
+                    "rational-arithmetic",
+                )
+                self.assertNotIn("bounded_check", false_match.structured_content["data"])
+                false_check = await client.call_tool("mathcase_check_case", {
+                    "case_id": "rational-arithmetic", "inputs": {"claim": false_question},
+                })
+                self.assertEqual(false_check.structured_content["data"]["verdict"], "ARITHMETIC_FALSE")
+                pipeline_result = await client.call_tool(
+                    "mathcase_start_pipeline", {"claim": false_question},
+                )
+                pipeline_data = pipeline_result.structured_content["data"]
+                self.assertEqual(pipeline_data["bounded_check"]["verdict"], "ARITHMETIC_FALSE")
+                bounded_replay = await client.call_tool(
+                    "mathcase_replay", {"packet": pipeline_data["bounded_check"]["receipt"]},
+                )
+                self.assertEqual(bounded_replay.structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(
+                    pipeline_data["pipeline"]["formalization"]["deterministic_verdict"],
+                    "DETERMINISTIC_CHECKED_FALSE",
+                )
+                self.assertEqual(pipeline_data["pipeline"]["formalization"]["lean_source"], "")
+
+                equation_match = await client.call_tool(
+                    "mathcase_find_case", {"question": "Solve x^2 - 5x + 6 = 0"},
+                )
+                self.assertIn("quadratic-rational-roots", {
+                    row["case_id"] for row in equation_match.structured_content["data"]["matches"]
+                })
+                equation = await client.call_tool("mathcase_check_case", {
+                    "case_id": "quadratic-rational-roots", "inputs": {"coefficients": [1, -5, 6]},
+                })
+                equation_data = equation.structured_content["data"]
+                equation_receipt = equation_data["receipt"]
+                self.assertEqual(equation_receipt["roots"], ["2", "3"])
+                self.assertEqual(equation_receipt["witness"]["discriminant"], "1")
+                self.assertEqual(equation_data["explanation"]["receipt_sha256"], equation_receipt["receipt_sha256"])
+                self.assertEqual((await client.call_tool(
+                    "mathcase_replay", {"packet": equation_receipt},
+                )).structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
+
+                factor_match = await client.call_tool("mathcase_find_case", {"question": "Is 97 prime?"})
+                self.assertIn("integer-primality-factorization", {
+                    row["case_id"] for row in factor_match.structured_content["data"]["matches"]
+                })
+                factor = await client.call_tool("mathcase_check_case", {
+                    "case_id": "integer-primality-factorization", "inputs": {"n": "97"},
+                })
+                factor_receipt = factor.structured_content["data"]["receipt"]
+                self.assertEqual(factor_receipt["verdict"], "PRIME")
+                self.assertEqual((await client.call_tool(
+                    "mathcase_replay", {"packet": factor_receipt},
+                )).structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
+
+        anyio.run(check)
+
+    def test_domain_validation_and_unknown_tool(self):
+        result = self.rpc("tools/call", {
+            "name": "mathcase_check_case",
+            "arguments": {"case_id": "rational-arithmetic", "inputs": {"claim": "0.1 + 0.2 = 0.3"}},
+        })
+        self.assertFalse(result[2]["result"].get("isError"))
+        unknown = self.rpc("tools/call", {"name": "mathcase_not_a_tool", "arguments": {}})
+        self.assertTrue(unknown[2]["result"].get("isError"))
+
+
 if __name__ == "__main__":
     unittest.main()
