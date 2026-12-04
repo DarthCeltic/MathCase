@@ -1,0 +1,38 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-coefficient-cutoff-v1",
+  "version": "v1",
+  "statement": "This package preserves a Lean 4.33.1 saved run for the exact coefficient cutoff used by eight recorded Collatz parity windows (20/12, 21/13, 22/13, 23/14, 24/15, 27/17, 31/19 and 32/20). Its standard-library checker replays the independent eight-row integer table and binds the saved Lean receipt, including rejection of the deliberately false 23/14 cutoff 678. It is a reusable inequality and proof-structure aid only: no fresh Lean compile, new Collatz descent family, M0 review, global convergence, novelty or priority claim is made.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": ".gitattributes", "sha256": "730a35ae3d558080083c3103d9ac8100c3f6561678092abe341701dfa331eb1d"},
+    {"path": "CoefficientCutoff.lean", "sha256": "7fa2115f07fbb990f24e35c133205dd44372d68865c297b9d16596de1a4ed525"},
+    {"path": "EnvelopeLemma.lean", "sha256": "bcec9121e2519ffd4cb48ecd11181ac64f0e16be2fadd7b3f481a98fcc23db3c"},
+    {"path": "evidence/CoefficientCutoff.stdout.txt", "sha256": "03eced2298608827a66e71775611d0127b25e7946add128e5315f7144169b67d"},
+    {"path": "evidence/context-source-verification.json", "sha256": "e5bef5bffb58f586199a5ce413674603b53a8f455e6ea359c2d7e140b3b29b38"},
+    {"path": "evidence/failed-drafts.json", "sha256": "6f2a4375a5cd69ef66e5e89d0b1650fd1e31b47803443db9fb75973201bf1625"},
+    {"path": "evidence/lean-version.txt", "sha256": "ed48af7b3a60bededd7d6981799a85b0c864758b5c5d0aa7159900b8680aaf2f"},
+    {"path": "evidence/WrongCutoff.stdout.txt", "sha256": "875c504e9585ebf58f0a8913a98b9449f9b28eba3e6f84c29742958dff9cbac5"},
+    {"path": "negative-control/WrongCutoff.lean", "sha256": "b06d4013bde3a130b183eedf90fc7e06e0b6dc4224811af3b393eaf9e8a2d3a4"},
+    {"path": "README.md", "sha256": "85f3f0f11e999754dfa2ae61e7ad8f78cece8a17b20e8fc26c18a81797d51191"},
+    {"path": "replay.py", "sha256": "fc6e8aa74c482725bc80a64ab42b7763abb1defee953da61e2ea11e1654cac9e"},
+    {"path": "source-pins.json", "sha256": "ed15e36792cb2947a2ef3163a64b64cf088344cca04556a933c4ae67a759fa2b"},
+    {"path": "verify_context_sources.py", "sha256": "8745800e6c21974a10c326d942abe9208218aa4f3d81a255e4eb3ea92286901e"},
+    {"path": "verify_cutoffs.py", "sha256": "5f9cb048e663d3d6a1f06f27140345bc11d99406d019b174753d74f5f722cebd"},
+    {"path": "verify_package.py", "sha256": "987e48f3bbe418387d3fd813784029997e769e1d0f80c815ebb3c91038589fa5"},
+    {"path": "SHA256SUMS.txt", "sha256": "20e1217259bae61cdc80fba5b0061b4c2813a3851e559f83da3b55aa322ec6de"},
+    {"path": "mathcase-package-check.py", "sha256": "b2f9f14529010d986e5dbc36cd25af9dd6ac21cba6bf70849f3e8d3eaf7b8929"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "evidence/replay-receipt.json", "sha256": "d6ff06b78f6c7fd934f64b8d6d78c8e72bebaa5596400f399ecaa46f85ad887e"},
+    {"path": "evidence/verification.json", "sha256": "275d564c701fb73eea8b14313e0589425534f14dd2e7f8c1bfcc0882cbb92c92"},
+    {"path": "evidence/python-independent-check.json", "sha256": "b8ba427a6022a4092408dff590310c964703c76a43e860088729b4e799096ca1"}
+  ]
+}

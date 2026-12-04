@@ -1245,13 +1245,15 @@
           "reproduction/collatz-coefficient-cutoff-v1/replay.py",
           "reproduction/collatz-coefficient-cutoff-v1/verify_context_sources.py",
           "reproduction/collatz-coefficient-cutoff-v1/verify_cutoffs.py",
-          "reproduction/collatz-coefficient-cutoff-v1/verify_package.py"
+          "reproduction/collatz-coefficient-cutoff-v1/verify_package.py",
+          "reproduction/collatz-coefficient-cutoff-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
           "reproduction/collatz-coefficient-cutoff-v1/evidence/failed-drafts.json",
           "reproduction/collatz-coefficient-cutoff-v1/evidence/lean-version.txt",
           "reproduction/collatz-coefficient-cutoff-v1/evidence/python-independent-check.json",
+          "reproduction/collatz-coefficient-cutoff-v1/mathcase-package.json",
           "reproduction/collatz-coefficient-cutoff-v1/SHA256SUMS.txt",
           "reproduction/collatz-coefficient-cutoff-v1/source-pins.json"
         ],
