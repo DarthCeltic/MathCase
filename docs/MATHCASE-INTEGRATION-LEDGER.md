@@ -222,7 +222,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `5fe6d3d4` on the
+The current local integration spine is `41125c91` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **57 manifests**, `go test ./...`,
+check **89 cases**, package-index check **58 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1665,3 +1665,23 @@ now discovers **57** manifests: **56** correspond to top-level registry rows
 and one is a nested companion; **25** top-level registry rows remain in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 100 — 23/14 residue-aware finite screen package
+
+The existing 23/14 Collatz record now has a portable `mathcase-package-v1`
+contract. Its package-local checker validates all 25 entries in the source
+`SHA256SUMS.txt`, reruns the independent Python split-word and C++17
+direct-mask implementations, and requires agreement on all **7,507,638**
+parity masks with at most 14 odd bits. It rechecks all 15 minimum-margin rows,
+the worst-mask trajectory/coefficient/residue controls, the damaged zero-margin
+control, and the altered-residue control; normal and optimized checker output
+is byte-identical. The failed coefficient-only compression remains recorded,
+as do the Lean 16,384-mask prefix and the two earlier failed prototypes. This
+is finite computational evidence for the existing bounded result: the full
+screen is not Lean-checked, the residue-to-parity bridge is not a separate
+Lean theorem in this package, and no global convergence, novelty or priority
+claim is made. A copied package mutation is rejected by the manifest. The
+package index now discovers **58** manifests: **57** correspond to top-level
+registry rows and one is a nested companion; **24** top-level registry rows
+remain in their existing evidence classes until their inputs and checker
+boundaries are migrated honestly.
