@@ -17,6 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from mathcase.connect.claim_labels import connector_labels
 from mathcase.connect import registered_replay, registry as registry_reader
 
 
@@ -149,6 +150,8 @@ def build() -> bytes:
             # may explain a recorded checker, but it must not turn that
             # metadata into a live execution route.
             "package_contract": registry_reader.package_contract_summary(row.get("package_contract")),
+            "claim_class": row["claim_class"],
+            "check_class": row["check_class"],
         }
         if bridge is not None:
             entry["replay_command"] = " ".join(bridge["command"])
@@ -158,6 +161,8 @@ def build() -> bytes:
                 "input_schema": bridge.get("input_schema"),
                 "receipt_format": bridge.get("receipt_format"),
                 "evidence_class": bridge.get("evidence_class"),
+                "claim_class": row["claim_class"],
+                "check_class": row["check_class"],
                 "source": bridge.get("source"),
                 "toolchain": bridge.get("toolchain"),
                 "claim_boundary": bridge.get("claim_boundary"),
@@ -190,6 +195,7 @@ def build() -> bytes:
                     "verification": "Run the bounded shared checker, then replay its returned native receipt.",
                 },
                 "evidence_class": ["exact-finite-computation", "connector-receipt"],
+                **connector_labels(case_id),
             }
         )
     payload = {

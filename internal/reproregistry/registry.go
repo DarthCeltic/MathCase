@@ -99,6 +99,8 @@ type Entry struct {
 	Status          string           `json:"status"`
 	Capability      string           `json:"capability"`
 	EvidenceClass   []string         `json:"evidence_class"`
+	ClaimClass      string           `json:"claim_class"`
+	CheckClass      string           `json:"check_class"`
 	Cataloged       bool             `json:"cataloged"`
 	Indexed         bool             `json:"indexed"`
 	RunnerWired     bool             `json:"runner_wired"`
@@ -166,6 +168,16 @@ func (r Registry) Validate() error {
 	for _, entry := range r.Entries {
 		if strings.TrimSpace(entry.ID) == "" || strings.TrimSpace(entry.Title) == "" || strings.TrimSpace(entry.Path) == "" {
 			return errors.New("reproduction registry: each entry needs id, title, and path")
+		}
+		switch entry.ClaimClass {
+		case "lean_kernel_checked", "bounded_computation":
+		default:
+			return fmt.Errorf("reproduction registry: entry %q has unsupported claim class %q", entry.ID, entry.ClaimClass)
+		}
+		switch entry.CheckClass {
+		case "independently_recomputed", "historical_saved_receipt":
+		default:
+			return fmt.Errorf("reproduction registry: entry %q has unsupported check class %q", entry.ID, entry.CheckClass)
 		}
 		if _, ok := seen[entry.ID]; ok {
 			return fmt.Errorf("reproduction registry: duplicate entry %q", entry.ID)

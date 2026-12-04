@@ -222,6 +222,8 @@ def summary() -> list[dict[str, Any]]:
             "availability": "live" if is_live(package_id) else "package-replay",
             "replay_mode": "saved-native-receipt" if row.get("saved_native_receipt") else "subprocess",
             "replay_schema": SCHEMA,
+            "claim_class": registry.get(package_id)["claim_class"],
+            "check_class": registry.get(package_id)["check_class"],
         }
         for package_id, row in sorted(FLAGSHIPS.items())
     ]
@@ -402,6 +404,7 @@ def verify(packet: object) -> dict[str, Any]:
         raise projection.ConnectRefusal("REGISTERED_REPLAY_MISMATCH", "The package replay differs from the saved receipt.")
     return projection.envelope(
         {"status": "REGISTERED_REPLAY_MATCH", "package_id": package_id, "receipt": fresh,
-         "claim_boundary": fresh["claim_boundary"], "board_url": None},
+         "claim_boundary": fresh["claim_boundary"], "claim_class": registry.get(package_id)["claim_class"],
+         "check_class": registry.get(package_id)["check_class"], "board_url": None},
         sources=[f"reproduction/{package_id}/README.md"],
     )

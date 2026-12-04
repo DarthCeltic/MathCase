@@ -754,6 +754,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -830,6 +832,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -902,6 +906,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -977,6 +983,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1049,6 +1057,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1130,6 +1140,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -1201,6 +1213,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1274,6 +1288,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1346,6 +1362,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1422,6 +1440,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1491,6 +1511,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1568,6 +1590,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1637,6 +1661,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1708,6 +1734,8 @@
     {
       "capability": "explain-only",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1747,6 +1775,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1788,6 +1818,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1838,6 +1870,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1884,6 +1918,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1955,6 +1991,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2000,6 +2038,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -2070,6 +2110,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2140,6 +2182,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2210,6 +2254,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2280,6 +2326,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2350,6 +2398,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2420,6 +2470,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2534,6 +2586,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2584,6 +2638,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2664,6 +2720,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2731,6 +2789,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2809,6 +2869,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2897,6 +2959,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2972,6 +3036,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3037,6 +3103,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -3073,6 +3141,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -3143,6 +3213,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -3216,6 +3288,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3285,6 +3359,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3355,6 +3431,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay",
@@ -3430,6 +3508,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3500,6 +3580,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3562,6 +3644,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3610,6 +3694,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3688,6 +3774,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3777,6 +3865,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "product/protocol"
@@ -3849,6 +3939,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3897,6 +3989,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3964,6 +4058,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay",
@@ -4002,6 +4098,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4079,6 +4177,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4151,6 +4251,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4225,6 +4327,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4324,6 +4428,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4393,6 +4499,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -4468,6 +4576,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay"
@@ -4539,6 +4649,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4615,6 +4727,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -4657,6 +4771,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4728,6 +4844,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -4801,6 +4919,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -4870,6 +4990,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -4909,6 +5031,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -4949,6 +5073,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5020,6 +5146,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay"
@@ -5091,6 +5219,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5192,6 +5322,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5259,6 +5391,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5320,6 +5454,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5376,6 +5512,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5457,6 +5595,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5526,6 +5666,8 @@
     {
       "capability": "explain-only",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -5589,6 +5731,8 @@
     {
       "capability": "top-level-check",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5634,6 +5778,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5725,6 +5871,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5812,6 +5960,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5881,6 +6031,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "source-replay",
@@ -5946,6 +6098,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -5990,6 +6144,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -6066,6 +6222,8 @@
     {
       "capability": "top-level-check",
       "cataloged": false,
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -6137,6 +6295,8 @@
     {
       "capability": "package-replay",
       "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -6205,6 +6365,8 @@
     {
       "capability": "package-replay",
       "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",

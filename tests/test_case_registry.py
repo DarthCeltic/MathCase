@@ -105,3 +105,29 @@ class CaseRegistryTests(unittest.TestCase):
         self.assertEqual(evidence["data"]["registry"]["kind"], "connector-only")
         self.assertEqual(evidence["data"]["case_id"], "kit-order")
 
+    def test_claim_and_check_labels_are_separate_from_search_tags(self):
+        allowed_claims = {"lean_kernel_checked", "bounded_computation"}
+        allowed_checks = {"independently_recomputed", "historical_saved_receipt"}
+        rows = {row["id"]: row for row in registry.entries()}
+        for row in rows.values():
+            self.assertIn(row["claim_class"], allowed_claims)
+            self.assertIn(row["check_class"], allowed_checks)
+            self.assertIsInstance(row["evidence_class"], list)
+        # A saved Lean record must not be promoted merely by its old tag.
+        self.assertEqual(rows["anthropic-nc-eval-one-line-v1"]["claim_class"], "bounded_computation")
+        self.assertEqual(rows["anthropic-nc-eval-one-line-v1"]["check_class"], "historical_saved_receipt")
+        # A pinned Lean executable route can carry the stronger claim and a
+        # rerun check, without changing the native receipt.
+        self.assertEqual(rows["collatz-twelve-of-twenty-v1"]["claim_class"], "lean_kernel_checked")
+        self.assertEqual(rows["collatz-twelve-of-twenty-v1"]["check_class"], "independently_recomputed")
+
+    def test_connector_and_tool_results_expose_the_same_labels(self):
+        evidence = catalog.get_evidence("kit-order")["data"]
+        self.assertEqual(evidence["registry"]["claim_class"], "bounded_computation")
+        self.assertEqual(evidence["registry"]["check_class"], "independently_recomputed")
+        result = catalog.check_case("rational-arithmetic", {"claim": "1/2 + 1/2 = 1"})["data"]
+        self.assertEqual(result["claim_class"], "bounded_computation")
+        self.assertEqual(result["check_class"], "independently_recomputed")
+        self.assertNotIn("claim_class", result["receipt"])
+        self.assertNotIn("check_class", result["receipt"])
+
