@@ -13,7 +13,7 @@ This index is derived from the 81 tracked `reproduction/` package directories. `
 - Exact tracked-file duplicate groups: **78** (739 files, 661 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
-- Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
+- Packages without a package-native receipt: **7**; of these, **7** have explicit retained evidence pointers and **0** have none.
 
 | Package | Status | Capability | Evidence | README | Replay/check entry point |
 | --- | --- | --- | --- | --- | --- |

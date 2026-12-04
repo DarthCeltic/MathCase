@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "weak-schur-5-candidate-checker-v1",
+  "version": "v1",
+  "statement": "The saved five-color assignment for 1..208 is a finite near-miss: exhaustive checking of all 10,712 distinct-addend triples finds exactly the conflict 4+8=12 in color 3. The package does not provide a valid 208-coloring or determine WS(5).",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "ed8869dd2b4af6f3cd24e6250f89e35c982f0f6dc740b0e15688dbe2649800ca"},
+    {"path": "adaptive-run.json", "sha256": "9845e0f695f5550b9f36f1da546a532ba09f5ada166db90ac1ce4f247db02247"},
+    {"path": "evidence/candidate.json", "sha256": "6785bedcdd3e37ce2733f977d3fe19674bbbeb5ade0b6d80822884cd73ed5b1e"},
+    {"path": "verify_candidate.py", "sha256": "7c6f04ec4f5aff71d6df9c2a3ab9eb08d75fea2e65c47f5d7be872444be3d8b3"},
+    {"path": "test_verify_candidate.py", "sha256": "472cf6dbda1b0c7123787b6acaf587667ec4bea77f7585c1b599721b9185fc19"},
+    {"path": "mathcase-package-check.py", "sha256": "9a7bcb96638f6ca85cca0bad84dbf718f144db8918ab2faf7198e46a521aa918"}
+  ],
+  "checker": {
+    "command": ["python", "mathcase-package-check.py"],
+    "runtime": "python",
+    "version": "3.10+"
+  },
+  "outputs": [
+    {"path": "evidence/verification.json", "sha256": "eeba13d62c45315703e41a99544690f9e189280b447f3a51ceed60043a0070eb"}
+  ]
+}

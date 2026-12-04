@@ -4614,21 +4614,28 @@
         ],
         "entrypoints": [
           "reproduction/weak-schur-5-candidate-checker-v1/verify_candidate.py",
+          "reproduction/weak-schur-5-candidate-checker-v1/mathcase-package-check.py",
           "reproduction/weak-schur-5-candidate-checker-v1/test_verify_candidate.py"
         ],
         "evidence": [
           "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
         ],
         "inputs": [
-          "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json"
+          "reproduction/weak-schur-5-candidate-checker-v1/adaptive-run.json",
+          "reproduction/weak-schur-5-candidate-checker-v1/evidence/candidate.json",
+          "reproduction/weak-schur-5-candidate-checker-v1/mathcase-package.json"
         ],
         "readme": "reproduction/weak-schur-5-candidate-checker-v1/README.md",
         "receipt_format": {
-          "extensions": [],
-          "kind": "package-native-undisclosed",
-          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+          "extensions": [
+            ".json"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
         },
-        "receipts": [],
+        "receipts": [
+          "reproduction/weak-schur-5-candidate-checker-v1/evidence/verification.json"
+        ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
       "purpose": "Use this small offline checker to test your own proposed five-color assignment of the numbers 1 through 208. It checks every pair of distinct addends a < b with a + b <= 208; a violation is a same-color triple a, b, a+b. Python 3.10+ is enough; there are no third-party package...",
@@ -4703,9 +4710,9 @@
     "indexed": 50,
     "orphaned": 0,
     "packages": 81,
-    "packages_without_native_receipts": 8,
+    "packages_without_native_receipts": 7,
     "packages_without_root_readme": 0,
-    "receiptless_with_evidence": 8,
+    "receiptless_with_evidence": 7,
     "receiptless_without_evidence": 0,
     "runnable": 25,
     "runner_wired": 25

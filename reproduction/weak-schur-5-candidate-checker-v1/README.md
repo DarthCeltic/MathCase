@@ -26,6 +26,19 @@ python -B verify_candidate.py ../../research/frontier-2026-11/weak-schur-5/repai
 
 It returns exit code 1 and a single conflict in color 3.
 
+For a self-contained replay, this package keeps an exact byte copy at
+`evidence/candidate.json`. From the repository root, run:
+
+```sh
+python -I -B reproduction/weak-schur-5-candidate-checker-v1/mathcase-package-check.py
+```
+
+The package checker runs the candidate checker in normal and optimized Python
+from a temporary copy, compares the generated result with
+`evidence/verification.json`, and reports `PASS_SAVED_WEAK_SCHUR_CANDIDATE`.
+The nested candidate checker still exits 1 because this is a recorded
+near-miss, not a valid coloring. Fresh search is not run by the package.
+
 ## Test the checker
 
 ```sh

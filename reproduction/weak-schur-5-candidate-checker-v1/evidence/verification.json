@@ -1,0 +1,17 @@
+{
+  "schema": "weak-schur-5-candidate-check-v1",
+  "n": 208,
+  "colors": 5,
+  "distinct_addend_triples_checked": 10712,
+  "conflict_count": 1,
+  "conflicts": [
+    {
+      "a": 4,
+      "b": 8,
+      "sum": 12,
+      "color": 3
+    }
+  ],
+  "status": "CONFLICTS_FOUND",
+  "meaning": "A conflict-free assignment witnesses WS(5) >= 208. A conflict rules out this assignment."
+}

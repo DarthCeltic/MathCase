@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **53 manifests**, `go test ./...`,
+check **89 cases**, package-index check **54 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1596,3 +1596,19 @@ family, M0-reviewed theorem, global convergence result, novelty claim or
 priority claim. The package index now discovers **53** current manifests; the
 remaining **28** registry rows stay in their existing evidence classes until
 their inputs and checker boundaries are migrated honestly.
+
+## Milestone 96 — Weak-Schur five-color near-miss package
+
+The existing weak-Schur candidate checker now has a portable
+`mathcase-package-v1` contract. The package keeps an exact copy of the saved
+208-number assignment, its bounded adaptive-run record, the checker source,
+tests and the generated verification JSON. The package-local checker replays
+all **10,712** distinct-addend triples in normal and optimized Python and
+requires the same single conflict, `4+8=12` in color 3, in both modes. The
+nested candidate checker exits 1 because this is a finite near-miss, not a
+valid 208-coloring; fresh search is `NOT_RUN`, and no WS(5) theorem, global
+impossibility, novelty or priority claim is made. A copied candidate or source
+mutation is rejected by the manifest boundary. The package index now discovers
+**54** current manifests; the remaining **27** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.

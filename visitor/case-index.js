@@ -3439,9 +3439,11 @@ window.MathCaseRegistryIndex = {
       "purpose": "Use this small offline checker to test your own proposed five-color assignment of the numbers 1 through 208. It checks every pair of distinct addends a < b with a + b <= 208; a violation is a same-color triple a, b, a+b. Python 3.10+ is enough; there are no third-party package...",
       "readme": "reproduction/weak-schur-5-candidate-checker-v1/README.md",
       "receipt_format": {
-        "extensions": [],
-        "kind": "package-native-undisclosed",
-        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        "extensions": [
+          ".json"
+        ],
+        "kind": "package-native",
+        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
       "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/weak-schur-5-candidate-checker-v1",
@@ -3780,7 +3782,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "ae097fefc4e7014f2151524690617f210d7cc6c886c99762c62ddc73c0b44ae4",
+  "registry_sha256": "cebfb8a7acce1c793b76ac0ebf31d903d539120eefa560dec60bf03bbf875873",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
