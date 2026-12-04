@@ -340,6 +340,10 @@ or revise the claim and continue. The visitor board exposes that clarification
 step in a compact disclosure; its optional exact target is still labeled a
 proposal. A receipt binds the claim, iteration, formalization status, and
 candidate source, with the clarification digest included when one is recorded.
+Each new event may also carry a producer role (`user`, `proposer`, `formalizer`,
+`critic`, or `explainer`). The response publishes the role prompts and a
+per-role checker summary; these labels are audit metadata, never proof
+authority, and they do not alter historical receipt bytes or unlock providers.
 The default session store is intentionally bounded and in-memory; export the
 returned JSON when durable evidence is needed. A self-hosted operator may opt
 into `MATHCASE_PIPELINE_STORE=/private/path` for a small file-backed current

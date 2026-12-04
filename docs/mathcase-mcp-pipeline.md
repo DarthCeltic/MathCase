@@ -68,6 +68,28 @@ claim-tree node make the distinction visible.
   question.
 - `revise_claim` starts the next iteration from new wording.
 
+### AI role contracts
+
+The caller's AI remains the proposer; MathCase does not call a model. The
+continuation tool accepts an optional `role` label (`user`, `proposer`,
+`formalizer`, `critic`, or `explainer`). Every new event carries that label,
+and the response reports `role_event_summary` with event counts and checker
+outcomes (`accepted`, `rejected`, `not_run`, or `unknown`) per role. The
+response's `ai_roles` object supplies the short, answer-free prompts:
+
+- **proposer:** preserve the words and assumptions, suggest a bounded next
+  step, and never claim a proof;
+- **formalizer:** write one exact target with its domain and assumptions while
+  leaving meaning review visible;
+- **critic:** challenge assumptions and changed-input controls; refusal is a
+  valid result;
+- **explainer:** explain only the current receipt and stated scope, including
+  what the checker did not test.
+
+The default `user` label keeps old calls and checkpoint bytes compatible. Role
+metadata is not folded into historical receipt hashes, and it never grants a
+provider, network, OAuth, or paid-credit capability.
+
 ## Resume in a fresh chat or after a restart
 
 Save **`data.checkpoint`** as JSON, including its two SHA-256 fields. It contains

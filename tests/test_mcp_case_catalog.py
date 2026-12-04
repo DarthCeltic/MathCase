@@ -562,7 +562,7 @@ class NativeCompatibilityTests(unittest.TestCase):
             compact = await read_schemas("fraction_server")
             source = await read_schemas("mcp_server")
             self.assertEqual(len(compact), 8)
-            self.assertEqual(sum(len(schema["properties"]) for schema in compact.values()), 16)
+            self.assertEqual(sum(len(schema["properties"]) for schema in compact.values()), 17)
             for name, schema in compact.items():
                 self.assertEqual(source[name], schema, name)
                 for field, definition in schema["properties"].items():

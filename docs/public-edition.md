@@ -19,3 +19,11 @@
 ## Working with saved and new cases
 
 The public Case Desk serves the three saved cases listed in [the public manifest](../public-case-desk.json). For new claims, use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) or the [hosted MCP](hosted-mcp.md). For a fresh local proof check, follow [the pinned checker instructions](LOCAL_DEVELOPMENT.md).
+
+## AI role boundary
+
+The connected AI is the proposer; MathCase remains the local checker and
+receipt authority. Pipeline events may be labelled proposer, formalizer,
+critic, or explainer, and the response reports their checker outcomes. The
+role prompts preserve the original wording, assumptions and unchecked scope.
+They do not call a provider, store OAuth credentials, or spend paid credits.
