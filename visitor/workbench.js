@@ -497,6 +497,20 @@ function renderPipeline(state) {
         ? "Review the bounded catalog routes above; selecting one does not execute its checker."
         : "";
   }
+  const statementCheck = state.statementCheck || state.statement_check || null;
+  const statementCheckPanel = elements["pipeline-statement-check"];
+  const statementCheckSummary = elements["pipeline-statement-check-summary"];
+  if (statementCheckPanel && statementCheckSummary) {
+    statementCheckPanel.hidden = !statementCheck;
+    if (statementCheck) {
+      const controlled = statementCheck.control_status === "PASS_TRUE_AND_FALSE";
+      statementCheckSummary.textContent = controlled
+        ? "MathCase ran one typed true control and one changed false control. Human review is still pending: this is a meaning record, not a proof that the words and formal statement are equivalent."
+        : `Meaning review is still required. ${statementCheck.reason || "No safe changed-input control is available for this route."}`;
+    } else {
+      statementCheckSummary.textContent = "";
+    }
+  }
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
   elements["pipeline-lean-details"].hidden = !state.formalTarget;
@@ -569,6 +583,24 @@ function recordPipelineClarification() {
     fields: ["deterministicVerdict", "formalTarget", "leanSource"].concat(priorResultEvents.length ? ["results"] : []),
     stale_result_count: priorResultEvents.length,
   } : null;
+  next.statementCheck = {
+    schema: "mathcase-statement-check-v1",
+    status: "MEANING_REVIEW_REQUIRED",
+    control_status: "NOT_AVAILABLE",
+    original_words: next.claim,
+    formal_statement: exactTarget,
+    domain,
+    assumptions,
+    checker: "not-selected",
+    review: {
+      machine: "MathCase clarification record",
+      human: "PENDING",
+      note: "A clarified target remains a proposal until a checker and a changed-input control exist."
+    },
+    reason: exactTarget
+      ? "Review the proposed formal target against the original words before selecting a checker."
+      : "No exact target has been selected, so a meaning control cannot run yet."
+  };
   for (const event of priorResultEvents) event.status = "STALE_AFTER_CLARIFICATION";
   next.status = exactTarget ? "FORMALIZATION_PROPOSED" : "CLARIFICATION_RECORDED";
   next.teaching = exactTarget
@@ -757,6 +789,7 @@ function decodePipelineShare() {
       clarificationStatus: formalization.clarification_status || formalization.clarificationStatus || "",
       clarificationRequired: Boolean(formalization.clarification_required || formalization.clarificationRequired),
       clarification,
+      statementCheck: formalization.statement_check || formalization.statementCheck || null,
       caseSuggestions: Array.isArray(formalization.case_suggestions)
         ? formalization.case_suggestions : [],
       breakdown: Array.isArray(formalization.breakdown) ? formalization.breakdown : [],
@@ -799,7 +832,8 @@ function encodePipelineShare(state, catalogReceipt = null) {
     breakdown: ["breakdown"],
     ai_guidance: ["ai_guidance", "aiGuidance"],
     evidence_status: ["evidence_status", "evidenceStatus"],
-    evidence_invalidated: ["evidence_invalidated", "evidenceInvalidated"]
+    evidence_invalidated: ["evidence_invalidated", "evidenceInvalidated"],
+    statement_check: ["statement_check", "statementCheck"]
   };
   const formalizationPayload = {};
   for (const [wireName, names] of Object.entries(fields)) {

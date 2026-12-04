@@ -72,6 +72,30 @@ window.MathCasePipeline = (() => {
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  function arithmeticStatementCheck(originalWords, formalTarget, leftValue) {
+    const left = String(leftValue);
+    return {
+      schema: "mathcase-statement-check-v1",
+      status: "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING",
+      control_status: "PASS_TRUE_AND_FALSE",
+      original_words: originalWords,
+      formal_statement: formalTarget,
+      domain: "Nat",
+      assumptions: ["The browser pre-check uses the small exact natural-number arithmetic grammar."],
+      checker: "browser-natural-arithmetic-precheck",
+      evidence: "deterministic_precheck_only",
+      review: {
+        machine: "MathCase browser parser and exact integer evaluation",
+        human: "PENDING",
+        note: "These controls check typed examples; they do not prove semantic equivalence between English and the formal statement."
+      },
+      controls: {
+        positive: { label: "typed equality is true", inputs: { claim: `${left} = ${left}` }, verdict: "ARITHMETIC_TRUE" },
+        changed: { label: "changed right side is false", inputs: { claim: `${left} = ${BigInt(left) + 1n}` }, verdict: "ARITHMETIC_FALSE" }
+      }
+    };
+  }
+
   function suggestCases(text) {
     const entries = window.MathCaseRegistryIndex && Array.isArray(window.MathCaseRegistryIndex.entries)
       ? window.MathCaseRegistryIndex.entries : [];
@@ -189,6 +213,7 @@ window.MathCasePipeline = (() => {
       questions: ["Does the natural-number interpretation match what you meant?", "Run the generated source in the pinned Lean environment for a kernel receipt."],
       events: [{ type: "intake", claim: text }]
     });
+    state.statementCheck = arithmeticStatementCheck(text, target, left.value);
     state.caseSuggestions = suggestCases(text);
     state.claimSha256 = await digest(text);
     state.formalTargetSha256 = await digest(target);

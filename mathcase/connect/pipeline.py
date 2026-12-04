@@ -50,6 +50,7 @@ HOSTED_V15_RECEIPT_PROFILE = "hosted-v1.5"
 # without rewriting the historical packet.
 LEGACY_CANONICAL_RECEIPT_PROFILE = "canonical-v1-legacy"
 _RECEIPT_PROFILE_KEY = "_checkpoint_receipt_profile"
+STATEMENT_CHECK_SCHEMA = "mathcase-statement-check-v1"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
@@ -232,6 +233,151 @@ def _sha(value: Any) -> str:
 
 def _refusal(code: str, why: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, why)
+
+
+def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
+    """Run one of the allowlisted native checkers used by the pipeline."""
+    if case_id == concrete_math.CASE_ID:
+        return concrete_math.check(inputs)
+    if case_id == probability.CASE_ID:
+        return probability.check(inputs)
+    if case_id == "rational-arithmetic":
+        return decimal_arithmetic.check_arithmetic(inputs["claim"])
+    if case_id == integer_factors.CASE_ID:
+        return integer_factors.check(inputs)
+    if case_id == quadratic_roots.CASE_ID:
+        return quadratic_roots.check(inputs)
+    raise _refusal("PIPELINE_NATIVE_CASE_UNSUPPORTED", f"No native statement control is allowlisted for {case_id}.")
+
+
+def _changed_expected(value: Any) -> Any | None:
+    """Return a type-preserving false expected value for a concrete result."""
+    if type(value) is bool:
+        return not value
+    if type(value) is int:
+        return value + 1
+    if isinstance(value, dict):
+        if "numerator" in value and "denominator" in value:
+            changed = deepcopy(value)
+            try:
+                changed["numerator"] = str(int(changed["numerator"]) + 1)
+            except (TypeError, ValueError):
+                return None
+            return changed
+        if "coefficient" in value and isinstance(value["coefficient"], dict):
+            changed = deepcopy(value)
+            changed["coefficient"] = _changed_expected(changed["coefficient"])
+            return changed if changed["coefficient"] is not None else None
+    return None
+
+
+def _control_summary(inputs: dict[str, Any], checked: dict[str, Any], label: str) -> dict[str, Any]:
+    data = checked["data"]
+    receipt = data.get("receipt") if isinstance(data, dict) else None
+    return {
+        "label": label,
+        "inputs": deepcopy(inputs),
+        "verdict": data.get("verdict") if isinstance(data, dict) else None,
+        "receipt_sha256": receipt.get("receipt_sha256") if isinstance(receipt, dict) else None,
+    }
+
+
+def _statement_check_record(
+    *,
+    claim: str,
+    target: str,
+    domain: str,
+    assumptions: list[str],
+    case_id: str,
+    positive: dict[str, Any] | None = None,
+    changed: dict[str, Any] | None = None,
+    reason: str = "",
+) -> dict[str, Any]:
+    """Build a separate machine meaning record; never call it a proof."""
+    record: dict[str, Any] = {
+        "schema": STATEMENT_CHECK_SCHEMA,
+        "status": "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING" if positive and changed else "MEANING_REVIEW_REQUIRED",
+        "control_status": "PASS_TRUE_AND_FALSE" if positive and changed else "NOT_AVAILABLE",
+        "original_words": claim,
+        "formal_statement": target,
+        "domain": domain,
+        "assumptions": list(assumptions),
+        "checker": case_id,
+        "review": {
+            "machine": "MathCase conservative typed parser plus the allowlisted exact checker",
+            "human": "PENDING",
+            "note": "This record checks typed examples; it is not a proof of semantic equivalence between English and the formal statement.",
+        },
+    }
+    if positive and changed:
+        record["controls"] = {"positive": positive, "changed": changed}
+    else:
+        record["reason"] = reason or "The selected route has no expected-value false-control in the current bounded connector."
+    record["record_sha256"] = _sha(record)
+    return record
+
+
+def _statement_check_for_native(
+    *,
+    claim: str,
+    case_id: str,
+    inputs: dict[str, Any],
+    receipt: dict[str, Any],
+    target: str,
+    domain: str,
+    assumptions: list[str],
+    result: Any,
+) -> dict[str, Any]:
+    """Make positive/changed controls only where the checker has a false value."""
+    positive: dict[str, Any] | None = None
+    changed: dict[str, Any] | None = None
+    if case_id == concrete_math.CASE_ID:
+        altered = _changed_expected(result)
+        if altered is not None:
+            positive_inputs = deepcopy(inputs)
+            positive_inputs["expected"] = deepcopy(result)
+            changed_inputs = deepcopy(inputs)
+            changed_inputs["expected"] = altered
+            positive = _control_summary(positive_inputs, _native_check(case_id, positive_inputs), "typed result is true")
+            changed = _control_summary(changed_inputs, _native_check(case_id, changed_inputs), "changed expected result is false")
+    elif case_id == probability.CASE_ID:
+        exact = receipt.get("exact_probability")
+        if isinstance(exact, dict) and {"numerator", "denominator"} <= set(exact):
+            positive_inputs = deepcopy(inputs)
+            positive_inputs["expected_numerator"] = exact["numerator"]
+            positive_inputs["expected_denominator"] = exact["denominator"]
+            changed_inputs = deepcopy(positive_inputs)
+            changed_inputs["expected_denominator"] = str(int(exact["denominator"]) + 1)
+            positive = _control_summary(positive_inputs, _native_check(case_id, positive_inputs), "exact probability is true")
+            changed = _control_summary(changed_inputs, _native_check(case_id, changed_inputs), "changed denominator is false")
+    elif case_id == "rational-arithmetic":
+        try:
+            left = Fraction(receipt["left"])
+        except (KeyError, TypeError, ValueError):
+            left = None
+        if left is not None:
+            positive_inputs = {"claim": f"{left} = {left}"}
+            changed_inputs = {"claim": f"{left} = {left + 1}"}
+            positive = _control_summary(positive_inputs, _native_check(case_id, positive_inputs), "typed equality is true")
+            changed = _control_summary(changed_inputs, _native_check(case_id, changed_inputs), "changed right side is false")
+    reason = (
+        "Factorization and rational-root routes compute a result for each accepted input; they do not yet expose an expected-value false-control."
+        if case_id in {integer_factors.CASE_ID, quadratic_roots.CASE_ID}
+        else "The checker did not expose the exact value needed for a safe changed-input control."
+    )
+    return _statement_check_record(
+        claim=claim, target=target, domain=domain, assumptions=assumptions,
+        case_id=case_id, positive=positive, changed=changed, reason=reason,
+    )
+
+
+def _statement_check_pending(
+    *, claim: str, target: str, domain: str, assumptions: list[str], reason: str,
+) -> dict[str, Any]:
+    return _statement_check_record(
+        claim=claim, target=target, domain=domain, assumptions=assumptions,
+        case_id="not-selected", reason=reason,
+    )
 
 
 def _reuse_target(receipt: dict[str, Any]) -> str | None:
@@ -517,18 +663,7 @@ def _native_formalization(
 ) -> dict[str, Any] | None:
     """Run one typed native connector after an unambiguous sentence match."""
     try:
-        if case_id == concrete_math.CASE_ID:
-            checked = concrete_math.check(inputs)
-        elif case_id == probability.CASE_ID:
-            checked = probability.check(inputs)
-        elif case_id == "rational-arithmetic":
-            checked = decimal_arithmetic.check_arithmetic(inputs["claim"])
-        elif case_id == integer_factors.CASE_ID:
-            checked = integer_factors.check(inputs)
-        elif case_id == quadratic_roots.CASE_ID:
-            checked = quadratic_roots.check(inputs)
-        else:  # pragma: no cover - all call sites are explicit allowlisted cases
-            raise ValueError(f"unsupported native case {case_id}")
+        checked = _native_check(case_id, inputs)
     except projection.ConnectRefusal:
         # A conservative sentence match is still only a proposal if its
         # typed value exceeds a connector's declared bounds or uses an
@@ -542,6 +677,7 @@ def _native_formalization(
         "DETERMINISTIC_CHECKED_FALSE" if verdict.endswith("_FALSE") else
         verdict
     ) if case_id == "rational-arithmetic" else verdict
+    native_result = data.get("result", data.get("exact_probability", data.get("receipt", {}).get("right")))
     return {
         "kind": "concrete",
         "formalization_status": "NATIVE_CHECKED",
@@ -551,7 +687,7 @@ def _native_formalization(
         "lean_source": "",
         "native_case_id": case_id,
         "native_inputs": inputs,
-        "native_result": data.get("result", data.get("exact_probability", data.get("receipt", {}).get("right"))),
+        "native_result": native_result,
         "native_receipt": receipt,
         "proposed_meaning": meaning,
         "domain": domain,
@@ -566,6 +702,10 @@ def _native_formalization(
             "Do these typed inputs and assumptions match what you meant?",
             "Would you like the exact receipt replayed or a different input checked?",
         ],
+        "statement_check": _statement_check_for_native(
+            claim=claim, case_id=case_id, inputs=inputs, receipt=receipt,
+            target=target, domain=domain, assumptions=assumptions, result=native_result,
+        ),
     }
 
 
@@ -807,6 +947,12 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     )
     native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
     native_receipt = decimal_arithmetic.check_arithmetic(native_claim)["data"]["receipt"]
+    statement_check = _statement_check_for_native(
+        claim=claim, case_id="rational-arithmetic", inputs={"claim": native_claim},
+        receipt=native_receipt, target=target, domain="Nat",
+        assumptions=["The numerals and operations use the small exact arithmetic grammar.", "No units or variables were supplied."],
+        result={"left": native_receipt["left"], "right": native_receipt["right"]},
+    )
     return {
         "kind": "arithmetic",
         "formalization_status": "READY_FOR_LEAN_CHECK",
@@ -817,6 +963,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "native_inputs": {"claim": native_claim},
         "native_result": {"left": native_receipt["left"], "right": native_receipt["right"]},
         "native_receipt": native_receipt,
+        "statement_check": statement_check,
         "teaching": teaching,
         "questions": [
             "Does the natural-number interpretation match what you meant?",
@@ -881,7 +1028,7 @@ def _board_url(state: dict[str, Any]) -> str:
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
         "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result",
-        "native_receipt",
+        "native_receipt", "statement_check",
     )
     compact = {
         "pipeline_id": state["pipeline_id"],
@@ -1028,11 +1175,31 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
                 "formalization_status": formalization.get("formalization_status"),
                 "deterministic_verdict": formalization.get("deterministic_verdict"),
                 "evidence_status": formalization.get("evidence_status", "CURRENT"),
+                "statement_check_status": formalization.get("statement_check", {}).get("status")
+                if isinstance(formalization.get("statement_check"), dict) else None,
                 "clarification_sha256": _sha(formalization["clarification"])
                 if formalization.get("clarification") is not None else None,
             },
         },
     ]
+    statement_check = formalization.get("statement_check")
+    if isinstance(statement_check, dict):
+        nodes.append({
+            "id": f"statement-check-{state['iteration']}",
+            "kind": "statement-check",
+            "statement": (
+                "Typed positive and changed controls passed; a person still needs to review whether the formal statement matches the words."
+                if statement_check.get("control_status") == "PASS_TRUE_AND_FALSE" else
+                "The formal statement remains meaning-review work; no safe changed-input control is available for this route."
+            ),
+            "status": statement_check.get("status", "MEANING_REVIEW_REQUIRED"),
+            "evidence": {
+                "record_sha256": statement_check.get("record_sha256"),
+                "control_status": statement_check.get("control_status"),
+                "human_review": statement_check.get("review", {}).get("human")
+                if isinstance(statement_check.get("review"), dict) else "PENDING",
+            },
+        })
     suggestions = formalization.get("case_suggestions", [])
     if suggestions:
         nodes.append(
@@ -1208,7 +1375,7 @@ def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], 
         name
         for name in (
             "deterministic_verdict", "native_verdict", "formal_target", "lean_source", "native_case_id",
-            "native_inputs", "native_result", "native_receipt",
+            "native_inputs", "native_result", "native_receipt", "statement_check",
         )
         if formalization.get(name)
         and not (name == "deterministic_verdict" and formalization.get(name) == "NOT_INTERPRETED")
@@ -1226,6 +1393,8 @@ def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], 
     formalization["deterministic_verdict"] = "NOT_INTERPRETED"
     formalization["formal_target"] = ""
     formalization["lean_source"] = ""
+    for name in ("native_verdict", "native_case_id", "native_inputs", "native_result", "native_receipt", "statement_check"):
+        formalization.pop(name, None)
     formalization["evidence_status"] = "INVALIDATED"
     formalization["evidence_invalidated"] = {
         "reason": reason,
@@ -1360,6 +1529,15 @@ def _apply_action(
         formalization["case_suggestion_explanation"] = suggestion_explanation
         formalization["clarification_required"] = False
         formalization["formalization_status"] = "PROPOSED_TARGET_REVIEW" if exact_target else "CLARIFICATION_RECORDED"
+        formalization["statement_check"] = _statement_check_pending(
+            claim=state["claim"], target=exact_target, domain=domain,
+            assumptions=normalized_assumptions,
+            reason=(
+                "Review the proposed formal target against the original words before selecting a checker."
+                if exact_target else
+                "No exact target has been selected, so a meaning control cannot run yet."
+            ),
+        )
         formalization["breakdown"] = list(formalization.get("breakdown", []))
         if len(formalization["breakdown"]) >= 5:
             formalization["breakdown"][3] = (

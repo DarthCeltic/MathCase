@@ -29,6 +29,26 @@ receives a candidate expected to fail; it is not reported as a proof. A broad se
 `NEEDS_FORMALIZATION_REVIEW` and asks for domains, assumptions, and an exact
 conclusion. That is a safety feature, not a failed guess.
 
+### Meaning checks are separate from proofs
+
+Typed arithmetic and probability responses carry a separate
+`mathcase-statement-check-v1` record. It repeats the original words, the
+proposed formal statement, domain and assumptions, then records one exact
+positive control and one changed-input control that the same native checker
+accepts and rejects. Its status is
+`MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`: the controls show that the parser
+and checker agree on the typed examples, but they do **not** establish that
+English and the formal statement are semantically equivalent. A human review
+can therefore remain pending without weakening the receipt boundary.
+
+Routes such as factorization and rational-root solving currently expose the
+same record with `MEANING_REVIEW_REQUIRED` and `control_status: NOT_AVAILABLE`,
+because those checkers compute a result for each accepted input rather than
+compare an expected value. They are not promoted to a meaning match until a
+truthful changed-input control exists. The statement record is deliberately
+not folded into historical receipt bytes; its own `record_sha256` and the
+claim-tree node make the distinction visible.
+
 `mathcase_continue_pipeline` accepts one bounded event:
 
 - `accept_formalization` or `run_check` records the next local step;
