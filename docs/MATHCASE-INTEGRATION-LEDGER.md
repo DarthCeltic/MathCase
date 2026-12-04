@@ -1273,6 +1273,22 @@ not a global Collatz theorem. The package index now discovers **34** current
 manifests; the remaining **47** registry rows stay in their existing evidence
 classes until their inputs and checker boundaries are migrated honestly.
 
+## Milestone 86 — Dahan launcher/audit record package
+
+The saved Dahan Theorem 3.9 launcher verification now has a portable
+`mathcase-package-v1` contract. Its standard-library checker validates the
+path-free receipt's pinned launcher commit, case ID, 500,000-row count,
+generation and independent-audit success, exact embedded/final/audit digests,
+and zero external calls or spend against the local `SHA256SUMS`. Normal and
+optimized runs both return `PASS_SAVED_LAUNCHER_RECORD`; the shared verifier
+returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied receipt mutation is
+rejected by its bound SHA. The checker explicitly reports
+`producer_rerun: NOT_RUN`: this package does not regenerate the canonical
+500,000-row result, prove the Erdős–Straus conjecture, or make an asymptotic,
+novelty, or priority claim. The package index now discovers **44** current
+manifests; the remaining **37** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
 ## Milestone 77 — at-most-thirteen-of-twenty-one Lean parity package
 
 The existing at-most-thirteen-of-twenty-one Collatz target now has a portable

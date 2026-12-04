@@ -1,0 +1,22 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
+  "version": "v1",
+  "statement": "This package verifies the saved public MathCase launcher/audit record for the finite dahan-theorem39-500000 route: generation and the independent row audit were recorded as successful for 500,000 rows. It does not rerun the producer, redistribute the canonical full result, or claim an Erdos-Straus theorem, asymptotic result, novelty, or priority.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "665902efb8b328c573c195b2094f5c59e8ee49f5524e1d76417c2cd0be43ad75"},
+    {"path": "SHA256SUMS", "sha256": "49caf931c8c05759a80606faafed2b5a400abda41c56fa78270ad1bc09edb188"},
+    {"path": "mathcase-package-check.py", "sha256": "b898308e6826aea1d393bfccd4d5087d4ba27f651742608f3abc08504e5e902f"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "e083c565f6e6fbce1445570431f3aacaddf944d56120f10d56930440cd388c00"}
+  ]
+}

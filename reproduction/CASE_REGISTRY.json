@@ -2263,7 +2263,7 @@
       "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
@@ -2277,9 +2277,13 @@
         "documentation": [
           "reproduction/CASE_CATALOG.md"
         ],
-        "entrypoints": [],
+        "entrypoints": [
+          "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/mathcase-package-check.py"
+        ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/README.md",
         "receipt_format": {
           "extensions": [
