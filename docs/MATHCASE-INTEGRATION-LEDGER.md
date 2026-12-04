@@ -12,6 +12,7 @@ router's provider, prompt field, network policy and ceiling. The command makes
 no network or paid call, and malformed/secret-looking fields are refused by
 the companion static consent page on Pages.
 
+Source commits `51b5d05` and `07f31abb` add the command and overwrite guard.
 The Pages candidate `3492b92` adds `mathcase/provider-consent.html` with a
 local-only form, JSON download and free-hosting limits, linked from the home
 page and scoreboard. Rendered checks showed `CONSENT_GRANTED` with an
