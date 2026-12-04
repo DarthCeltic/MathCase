@@ -371,8 +371,11 @@ with the original words, proposed formal target, domain, assumptions, one true
 control and one changed false control. Its status is
 `MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`; this is a parser/checker control,
 not a proof of English/formal semantic equivalence. Factorization and
-rational-root routes say `MEANING_REVIEW_REQUIRED` because they do not yet have
-an expected-value false-control. Changing a clarification clears stale native
+rational-root routes now also carry a typed positive result plus a nearby
+changed-input result comparison; they remain human-review pending and do not
+claim that the English sentence and formal target are semantically equivalent.
+If no safe nearby accepted result exists, the route stays
+`MEANING_REVIEW_REQUIRED`. Changing a clarification clears stale native
 receipts and marks earlier evidence invalidated. Full receipt reuse is equally
 fail-closed: the source receipt is replayed and target-bound before
 `REUSED_CHECKED_RECEIPT`; a digest-only link is
@@ -576,3 +579,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-04:** Optional provider routing now has a versioned consent record that discloses the provider, purpose, data fields, OAuth scopes and per-call ceiling. The router refuses pending, tampered, wrong-provider, incomplete or over-ceiling consent; changing scope or ceiling requires a new confirmed record. The public pipeline still makes no provider calls or paid-credit requests.
 - **2026-12-04:** The live connector catalog now has an offline citation audit at [`reproduction/CITATION_AUDIT.json`](../reproduction/CITATION_AUDIT.json). It covers all 11 live connectors and reports 11 declared/located locators, no missing locators, and no rows yet marked `reviewed_supporting`. A located URL is not presented as fetched or semantically reviewed; the audit is a fail-closed inventory step, not a literature-validation claim.
 - **2026-12-04:** The live connector catalog now has a separate explanation evidence audit at [`reproduction/EXPLANATION_AUDIT.json`](../reproduction/EXPLANATION_AUDIT.json). It checks all 11 live examples for a declared scope, claim/check boundary, source locator, and a receipt replaying as `RECEIPT_VERIFIED`. It is deliberately not an English/formal semantic-equivalence or literature-review claim, and it does not upgrade package/archive records.
+- **2026-12-04:** Factorization and rational-root plain-language routes now add a separate typed meaning control when a safe nearby accepted result exists: the original result must match, and the changed input must produce a different result. These remain `MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`, not English/formal semantic equivalence; routes without a safe control remain `MEANING_REVIEW_REQUIRED`.

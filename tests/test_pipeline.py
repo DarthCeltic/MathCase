@@ -36,9 +36,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(probability["controls"]["positive"]["verdict"], "PROBABILITY_VERIFIED")
         self.assertEqual(probability["controls"]["changed"]["verdict"], "PROBABILITY_FALSE")
         factors = pipeline.start_pipeline("Factor 1001")["data"]["pipeline"]["formalization"]["statement_check"]
-        self.assertEqual(factors["control_status"], "NOT_AVAILABLE")
-        self.assertEqual(factors["status"], "MEANING_REVIEW_REQUIRED")
-        self.assertIn("expected-value false-control", factors["reason"])
+        self.assertEqual(factors["control_status"], "PASS_TRUE_AND_FALSE")
+        self.assertEqual(factors["status"], "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING")
+        self.assertEqual(factors["controls"]["positive"]["control_verdict"], "TYPED_RESULT_TRUE")
+        self.assertEqual(factors["controls"]["changed"]["control_verdict"], "TYPED_RESULT_FALSE")
+        self.assertEqual(factors["controls"]["changed"]["inputs"], {"n": "1002"})
+        self.assertNotEqual(
+            factors["controls"]["positive"]["comparison"]["expected"],
+            factors["controls"]["changed"]["comparison"]["actual"],
+        )
+        roots = pipeline.start_pipeline("Solve x^2 - 5x + 6 = 0")["data"]["pipeline"]["formalization"]["statement_check"]
+        self.assertEqual(roots["control_status"], "PASS_TRUE_AND_FALSE")
+        self.assertEqual(roots["status"], "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING")
+        self.assertEqual(roots["controls"]["positive"]["control_verdict"], "TYPED_RESULT_TRUE")
+        self.assertEqual(roots["controls"]["changed"]["control_verdict"], "TYPED_RESULT_FALSE")
+        self.assertEqual(roots["controls"]["changed"]["inputs"], {"coefficients": [1, -6, 5]})
 
     def test_clarification_removes_stale_statement_check_and_replaces_it_with_pending_record(self):
         started = pipeline.start_pipeline("What is 2 + 2?")["data"]

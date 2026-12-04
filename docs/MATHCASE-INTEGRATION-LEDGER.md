@@ -1812,9 +1812,11 @@ Typed arithmetic and probability intake now emits a separate
 formal target, domain, assumptions, one true control and one changed false
 control. Its status is `MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`: these
 controls exercise the typed parser and checker, but do not claim English/formal
-semantic equivalence. Factorization and rational-root routes remain
-`MEANING_REVIEW_REQUIRED` because they do not yet have a truthful
-expected-value false-control. Clarifying a claim removes stale native receipts
+semantic equivalence. Factorization and rational-root routes now carry a typed
+positive result plus a nearby changed-input result comparison while remaining
+`MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`; a route with no safe accepted
+changed-result control remains `MEANING_REVIEW_REQUIRED`. Clarifying a claim
+removes stale native receipts
 and marks the earlier evidence invalidated before a new target can be checked.
 
 `reuse_checked_step` now replays a supported source receipt and binds its
@@ -1888,3 +1890,18 @@ semantic equivalence, or review literature; package/archive records remain
 outside this live-only audit. A changed receipt digest is rejected by the
 canonical artifact check and covered by `tests/test_explanation_audit.py`.
 No receipt bytes or provider calls were changed.
+
+## Milestone 113 — typed meaning controls for factorization and roots
+
+The plain-language pipeline now gives the two result-producing number routes a
+separate typed statement control when a safe nearby witness exists. `Factor
+1001` records the original factor list as a positive result and checks
+`1002` as a changed input whose factor list is different. `Solve x^2 - 5x + 6
+= 0` records roots `2,3` and checks the nearby accepted equation with
+coefficients `[1,-6,5]`, whose roots are `1,5`. The controls are labeled
+`TYPED_RESULT_TRUE` and `TYPED_RESULT_FALSE`, remain
+`MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`, and are not a claim of
+English/formal semantic equivalence. If the bounded connector cannot find a
+safe accepted changed-result control, the record remains
+`MEANING_REVIEW_REQUIRED`. Historical receipt bytes and schemas are unchanged;
+the focused pipeline and catalog tests cover the positive and changed controls.

@@ -349,15 +349,75 @@ def _changed_expected(value: Any) -> Any | None:
     return None
 
 
-def _control_summary(inputs: dict[str, Any], checked: dict[str, Any], label: str) -> dict[str, Any]:
+def _control_summary(
+    inputs: dict[str, Any],
+    checked: dict[str, Any],
+    label: str,
+    *,
+    control_verdict: str | None = None,
+    comparison: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     data = checked["data"]
     receipt = data.get("receipt") if isinstance(data, dict) else None
-    return {
+    summary = {
         "label": label,
         "inputs": deepcopy(inputs),
         "verdict": data.get("verdict") if isinstance(data, dict) else None,
         "receipt_sha256": receipt.get("receipt_sha256") if isinstance(receipt, dict) else None,
     }
+    if control_verdict is not None:
+        summary["control_verdict"] = control_verdict
+    if comparison is not None:
+        summary["comparison"] = deepcopy(comparison)
+    return summary
+
+
+def _factor_control_inputs(inputs: dict[str, Any], expected_factors: Any) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Find a nearby factor input whose exact factor list is different."""
+    try:
+        original = int(inputs["n"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    for delta in (1, -1, 2, -2, 3, -3):
+        candidate = original + delta
+        if candidate < 2 or candidate > integer_factors.MAX_N:
+            continue
+        changed_inputs = {"n": str(candidate)}
+        try:
+            changed_checked = _native_check(integer_factors.CASE_ID, changed_inputs)
+        except projection.ConnectRefusal:
+            continue
+        changed_receipt = changed_checked["data"].get("receipt", {})
+        actual_factors = changed_receipt.get("factors")
+        if actual_factors != expected_factors:
+            return changed_inputs, changed_checked
+    return None
+
+
+def _roots_control_inputs(inputs: dict[str, Any], expected_roots: Any) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Find a nearby accepted equation with a different rational-root list."""
+    coefficients = inputs.get("coefficients") if isinstance(inputs, dict) else None
+    if not isinstance(coefficients, list) or len(coefficients) != 3:
+        return None
+    original = [int(value) for value in coefficients]
+    # Keep the degree fixed and search a tiny deterministic neighborhood. A
+    # refusal (irrational/complex roots) is not a changed-result control.
+    for radius in range(1, 7):
+        for delta_b in range(-radius, radius + 1):
+            for delta_c in range(-radius, radius + 1):
+                if max(abs(delta_b), abs(delta_c)) != radius:
+                    continue
+                candidate = [original[0], original[1] + delta_b, original[2] + delta_c]
+                changed_inputs = {"coefficients": candidate}
+                try:
+                    changed_checked = _native_check(quadratic_roots.CASE_ID, changed_inputs)
+                except projection.ConnectRefusal:
+                    continue
+                changed_receipt = changed_checked["data"].get("receipt", {})
+                actual_roots = changed_receipt.get("roots")
+                if actual_roots != expected_roots:
+                    return changed_inputs, changed_checked
+    return None
 
 
 def _statement_check_record(
@@ -438,8 +498,50 @@ def _statement_check_for_native(
             changed_inputs = {"claim": f"{left} = {left + 1}"}
             positive = _control_summary(positive_inputs, _native_check(case_id, positive_inputs), "typed equality is true")
             changed = _control_summary(changed_inputs, _native_check(case_id, changed_inputs), "changed right side is false")
+    elif case_id == integer_factors.CASE_ID:
+        expected_factors = receipt.get("factors")
+        changed_control = _factor_control_inputs(inputs, expected_factors)
+        if isinstance(expected_factors, list) and changed_control is not None:
+            positive = _control_summary(
+                deepcopy(inputs), _native_check(case_id, deepcopy(inputs)),
+                "typed factorization matches the checked input",
+                control_verdict="TYPED_RESULT_TRUE",
+                comparison={"field": "factors", "relation": "equal", "expected": expected_factors},
+            )
+            changed_inputs, changed_checked = changed_control
+            actual_factors = changed_checked["data"]["receipt"].get("factors")
+            changed = _control_summary(
+                changed_inputs, changed_checked,
+                "nearby changed integer has a different factorization",
+                control_verdict="TYPED_RESULT_FALSE",
+                comparison={
+                    "field": "factors", "relation": "different",
+                    "expected": expected_factors, "actual": actual_factors,
+                },
+            )
+    elif case_id == quadratic_roots.CASE_ID:
+        expected_roots = receipt.get("roots")
+        changed_control = _roots_control_inputs(inputs, expected_roots)
+        if isinstance(expected_roots, list) and changed_control is not None:
+            positive = _control_summary(
+                deepcopy(inputs), _native_check(case_id, deepcopy(inputs)),
+                "typed roots match the checked equation",
+                control_verdict="TYPED_RESULT_TRUE",
+                comparison={"field": "roots", "relation": "equal", "expected": expected_roots},
+            )
+            changed_inputs, changed_checked = changed_control
+            actual_roots = changed_checked["data"]["receipt"].get("roots")
+            changed = _control_summary(
+                changed_inputs, changed_checked,
+                "nearby changed equation has different rational roots",
+                control_verdict="TYPED_RESULT_FALSE",
+                comparison={
+                    "field": "roots", "relation": "different",
+                    "expected": expected_roots, "actual": actual_roots,
+                },
+            )
     reason = (
-        "Factorization and rational-root routes compute a result for each accepted input; they do not yet expose an expected-value false-control."
+        "The checker produced no safe nearby changed-result control; meaning review remains pending."
         if case_id in {integer_factors.CASE_ID, quadratic_roots.CASE_ID}
         else "The checker did not expose the exact value needed for a safe changed-input control."
     )
