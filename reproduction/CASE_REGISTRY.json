@@ -3328,7 +3328,8 @@
       "path": "reproduction/ising-cubic-k6-n28-census-v1",
       "pointers": {
         "documentation": [
-          "reproduction/CASE_CATALOG.md"
+          "reproduction/CASE_CATALOG.md",
+          "DATASETS.md"
         ],
         "entrypoints": [
           "reproduction/ising-cubic-k6-n28-census-v1/verify.py"
@@ -3397,7 +3398,8 @@
       "path": "reproduction/ising-cycle-chain-k6-v1",
       "pointers": {
         "documentation": [
-          "reproduction/CASE_CATALOG.md"
+          "reproduction/CASE_CATALOG.md",
+          "DATASETS.md"
         ],
         "entrypoints": [
           "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py",

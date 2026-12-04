@@ -1,6 +1,6 @@
 # Why MathCase's checked results are true
 
-[MathCase results and their limits](MATH_RESULTS.md) states each result and where it stops. This page adds the missing layer: a short argument a mathematician can follow, explaining *why* each core result holds and how the Lean proof is organized. Lean's kernel is what certifies each result; these sketches are there so a reader can understand and review it.
+These sketches explain the arguments behind the [published results](MATH_RESULTS.md). Each package identifies the exact Lean declaration, finite computation or written argument that supports its claim.
 
 None of these results proves the Collatz conjecture or a new Ramsey bound. Where a result is an explicit instance of a classical argument, the source is cited.
 
@@ -10,13 +10,13 @@ None of these results proves the Collatz conjecture or a new Ramsey bound. Where
 
 **Why it is true.** This is Euclid's lemma. A prime that divides a product *ab* divides *a* or *b*; take *a* = *b* = *n*.
 
-**What the saved case records.** MathCase sent only the exact Lean statement to NVIDIA Nemotron 3.5 Lightning through Nebius Token Factory.
+**What the model received.** MathCase sent NVIDIA Nemotron 3.5 Lightning the target statement, the Mathlib lemma’s signature and a suggested proof ending in `exact hp.dvd_of_dvd_pow h`. That hint already supplies the primality hypothesis. The record shows how a checker handled an error even with that help. [First request sent to the model](portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json)
 
-1. The first proposal, `exact Nat.Prime.dvd_of_dvd_pow h`, names the right library lemma but omits the primality hypothesis. Lean's kernel rejected it with a type mismatch: the lemma expected a proof that *p* is prime.
+1. The first proposal, `exact Nat.Prime.dvd_of_dvd_pow h`, names the right library lemma but omits the primality hypothesis. Lean rejected the term because the lemma expected a proof that *p* is prime in that argument position.
 2. MathCase returned that exact diagnostic to the model as untrusted feedback. The second proposal, `exact Nat.Prime.dvd_of_dvd_pow hp h`, passed.
 3. The compiled result was then reused unchanged in a separate infinite-descent proof that √2 is irrational. If *p*² = 2*q*², then *p* is even, so *q* is even, and halving both gives a smaller solution, which is impossible.
 
-The two provider calls cost $0.00066 in total. The model's contribution is a one-line application of a library lemma, so this case demonstrates the checked propose–reject–repair–reuse loop, not mathematical ability. [Open the saved case](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-prime-divisibility-r1) · [√2 source replay](../reproduction/prime-sqrt2-source-replay-v1/README.md)
+The two call records give a combined estimated cost of $0.00066. The engineering result is visible in the saved exchange. A reviewer can inspect the hint, the rejected term, the repair and the later use of the compiled result. [Open the saved case](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-prime-divisibility-r1) · [√2 source replay](../reproduction/prime-sqrt2-source-replay-v1/README.md)
 
 ## 2. Collatz: descent from a parity count
 

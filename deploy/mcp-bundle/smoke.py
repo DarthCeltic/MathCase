@@ -36,13 +36,27 @@ def check_board(data, route, digest):
     match("known receipt", decoded["receipt_sha256"], digest)
 
 
-async def exercise_catalog(tool):
+async def exercise_catalog(tool, candidate):
     linear_id = "linear-integer-implication"
     kit_id = "kit-order"
     supported = (await tool("find_case"))["data"]["matches"]
-    match("supported cases", {entry["case_id"] for entry in supported}, {
+    expected_cases = {
         "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", linear_id, kit_id,
-    })
+    }
+    if candidate:
+        candidate_checks = [
+            ("rational-arithmetic", {"claim": "0.1 + 0.2 = 0.3"}, "ARITHMETIC_TRUE"),
+            ("integer-primality-factorization", {"n": "91"}, "COMPOSITE"),
+            ("quadratic-rational-roots", {"coefficients": [1, -5, 6]}, "EXACT_RATIONAL_SOLUTIONS"),
+        ]
+        expected_cases.update(case_id for case_id, _, _ in candidate_checks)
+        expected_cases.update(("finite-binomial-probability", "polynomial-derivative", "orbital-escape-speed-squared"))
+        for case_id, inputs, expected_verdict in candidate_checks:
+            checked = (await tool("check_case", case_id=case_id, inputs=inputs))["data"]
+            match(f"{case_id} candidate verdict", checked["verdict"], expected_verdict)
+            verified = (await tool("replay", packet=checked["receipt"]))["data"]
+            match(f"{case_id} candidate replay", verified["verdict"], "RECEIPT_VERIFIED")
+    match("supported cases", {entry["case_id"] for entry in supported}, expected_cases)
     for entry in supported:
         case_id = entry["case_id"]
         info = (await tool("get_evidence", case_id=case_id))["data"]
@@ -84,7 +98,7 @@ async def exercise_catalog(tool):
             "rehashed_bad_witness": refusal["code"]}
 
 
-async def probe(process, manifest, install):
+async def probe(process, manifest, install, candidate):
     request_id = 0
     called = set()
     case_replays = []
@@ -229,12 +243,12 @@ async def probe(process, manifest, install):
     if version >= (1, 3, 0):
         match("compact discovery", set(names), CATALOG_TOOLS)
         compatibility = COMPATIBILITY_TOOLS
-        solver_result = await exercise_catalog(tool)
+        solver_result = await exercise_catalog(tool, candidate)
     match("every tool exercised", called, set(names) | compatibility)
     return sorted(names), sorted(compatibility), case_replays, solver_result, descriptions
 
 
-async def exercise(bundle, install):
+async def exercise(bundle, install, candidate):
     with ZipFile(bundle) as archive:
         archive.extractall(install)
     manifest = json.loads((install / "manifest.json").read_bytes())
@@ -242,10 +256,11 @@ async def exercise(bundle, install):
     command = [value.replace("${__dirname}", str(install)) for value in (config["command"], *config["args"])]
     process = await asyncio.create_subprocess_exec(
         *command, cwd=install.parent, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        limit=1_048_576 if candidate else 65_536,
     )
     try:
         tools, aliases, case_replays, solver_result, descriptions = await asyncio.wait_for(
-            probe(process, manifest, install), timeout=180
+            probe(process, manifest, install, candidate), timeout=180
         )
     finally:
         # Close the server's input before stopping its uv parent. Otherwise a
@@ -267,6 +282,7 @@ async def exercise(bundle, install):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path, help="built MathCase .mcpb")
+    parser.add_argument("--candidate", action="store_true", help="verify the locally built expanded catalog")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="mathcase-bundle-check-") as temp:
-        asyncio.run(exercise(args.bundle.resolve(), Path(temp) / "installed bundle"))
+        asyncio.run(exercise(args.bundle.resolve(), Path(temp) / "installed bundle", args.candidate))

@@ -19,6 +19,7 @@
 !mathcase/connect/
 !mathcase/connect/__init__.py
 !mathcase/connect/catalog.py
+!mathcase/connect/decimal_arithmetic.py
 !mathcase/connect/formal_verifier.py
 !mathcase/connect/linear_smt.py
 !mathcase/connect/kit_order.py
@@ -26,6 +27,8 @@
 !mathcase/connect/orbital.py
 !mathcase/connect/probability.py
 !mathcase/connect/prime_sqrt2.py
+!mathcase/connect/integer_factors.py
+!mathcase/connect/quadratic_roots.py
 !mathcase/connect/registered_replay.py
 !mathcase/connect/registry.py
 !mathcase/connect/pipeline_store.py
@@ -46,6 +49,7 @@
 !research/public-question-catalog-v1/catalog.json
 !reproduction/
 !reproduction/CASE_REGISTRY.json
+!reproduction/CASE_BRIDGE.json
 !reproduction/prime-sqrt2-source-replay-v1/
 !reproduction/prime-sqrt2-source-replay-v1/README.md
 !reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json

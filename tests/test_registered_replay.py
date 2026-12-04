@@ -567,9 +567,27 @@ class RegisteredReplayTests(unittest.TestCase):
         self.assertNotEqual(normalized, changed_normalized)
 
     def test_text_output_normalization_is_cross_platform(self):
-        raw = b"PASS\r\nC:\\work\\run\\receipt.json\r\n"
-        normalized = registered_replay._normalize(raw, Path("C:/work/run"))
-        self.assertEqual(normalized, b"PASS\n<run-output>\\receipt.json\n")
+        directory = Path("C:/work/run")
+        cases = [
+            (b"C:\\work\\run\\receipt.json", b"<run-output>\\receipt.json"),
+            (b"C:/work/run/nested/log.txt", b"<run-output>/nested/log.txt"),
+            (b"C:/work\\run/other.json", b"<run-output>/other.json"),
+            (b"c:\\WORK\\Run\\second.json", b"<run-output>\\second.json"),
+            (b"C:\\work\\run-old\\receipt.json", b"<path>"),
+            (b"C:/work/run.json", b"<path>"),
+        ]
+        for printed, expected in cases:
+            with self.subTest(printed=printed):
+                self.assertEqual(registered_replay._normalize(b"PASS\r\n" + printed + b"\r\n", directory),
+                                 b"PASS\n" + expected + b"\n")
+
+    def test_native_output_preserves_distinct_file_names(self):
+        with tempfile.TemporaryDirectory(prefix="registered replay ") as temp:
+            output_dir = Path(temp) / "run"
+            for name in ("receipt.json", "second.json"):
+                printed = str(output_dir / name).encode()
+                expected = b"<run-output>" + printed[len(str(output_dir).encode()):]
+                self.assertEqual(registered_replay._normalize(printed, output_dir), expected)
 
     def test_declared_nested_dict_wildcard_normalization_is_explicit(self):
         raw = json.dumps({

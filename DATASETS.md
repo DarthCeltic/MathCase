@@ -24,6 +24,8 @@ Download the saved inputs and outputs, then follow the linked replay guide. Each
 
 ## Ising and finite combinatorics
 
+Six-mark data include [251 archived cubic graphs](reproduction/ising-cubic-k6-n28-census-v1/README.md), [chains of cycles](reproduction/ising-cycle-chain-k6-v1/README.md), and [375 periodic rectangles](research/frontier/ising-six-up-width-scan-v1/README.md). The [four-conflict C7 search](research/frontier/c7-rooted-four-conflict-v1/README.md) includes all 367 root records, the base code and the independent checker.
+
 | Dataset | Data and replay |
 | --- | --- |
 | Ising square-torus boundary counts | [Joint-density tables](reproduction/ising-square-torus-dos-v1/README.md) · [Fixed-density paper and exact checks](reproduction/ising-fixed-density-log-concavity-v1/README.md) · [Fixed-cardinality formulas](reproduction/ising-fixed-cardinality-log-concavity-v1/README.md) · [Rectangular transfer tables](reproduction/ising-fixed-density-rectangles-v1/README.md) · [Comparison with the published square-grid tables](reproduction/ising-square-grid-data-comparison-v1/README.md) |
@@ -38,6 +40,6 @@ The [full case catalog](reproduction/CASE_CATALOG.md) also covers geometry, topo
 
 Some exhaustive checks, such as the J = 27 Collatz bridge, record aggregate tables. Their guides give the inputs and commands to recompute those totals. The [public snapshot scope](PUBLIC_SNAPSHOT_SCOPE.md) documents the provenance and redistribution boundaries of source material.
 
-When sharing a result, cite its paper or case and record the release tag or commit and the relevant file SHA-256. The [MathCase citation](CITATION.cff) credits Ryan (DarthCeltic). To report an independent replay, include the command, platform, and result or first failing step.
+When sharing a result, cite its paper or case and record the release tag or commit and the relevant file SHA-256. The [MathCase citation](CITATION.cff) credits Ryan J. Gurganious. To report an independent replay, include the command, platform, and result or first failing step.
 
 For each new released computation, put the saved mathematical inputs and outputs at a stable commit or release tag and link the verifier, result scope, and file digests from its case guide.

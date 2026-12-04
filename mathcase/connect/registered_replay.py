@@ -26,7 +26,7 @@ from mathcase.connect import prime_sqrt2, projection, registry
 SCHEMA = "mathcase-registered-replay-v1"
 VERSION = "1.0.0"
 ROOT = Path(__file__).resolve().parents[2]
-_PATH_RE = re.compile(r"[A-Za-z]:\\[^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+")
+_OTHER_ABSOLUTE_PATH = r"[A-Za-z]:[\\/][^\r\n ]+|/(?:[^\r\n ]+/)+[^\r\n ]+"
 
 
 # These are deliberately small, read-only package-local commands.  They span
@@ -111,10 +111,29 @@ def _digest(value: bytes) -> str:
 
 def _normalize(raw: bytes, output_dir: Path) -> bytes:
     text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
-    text = text.replace(str(output_dir), "<run-output>")
-    text = text.replace(str(ROOT), "<checkout>")
-    text = _PATH_RE.sub("<path>", text)
-    return text.encode("utf-8")
+
+    def directory_pattern(path: Path) -> str:
+        portable = str(path).replace("\\", "/")
+        pattern = r"[\\/]".join(re.escape(part) for part in portable.split("/"))
+        if re.match(r"^(?:[A-Za-z]:/|//)", portable):
+            return f"(?i:{pattern})"
+        return pattern
+
+    # Match complete directory names before the generic absolute-path redaction.
+    # Keep the printed suffix bytes: existing text-path-normalized-v1 receipts bind them.
+    paths = re.compile(
+        rf"(?:(?P<run>{directory_pattern(output_dir)})|(?P<checkout>{directory_pattern(ROOT)}))"
+        r"""(?=$|[\\/\s'",;)\]])(?P<suffix>[\\/][^\r\n ]*)?"""
+        rf"|{_OTHER_ABSOLUTE_PATH}"
+    )
+
+    def replace_path(match: re.Match) -> str:
+        if match["run"] is not None or match["checkout"] is not None:
+            label = "<run-output>" if match["run"] is not None else "<checkout>"
+            return label + (match["suffix"] or "")
+        return "<path>"
+
+    return paths.sub(replace_path, text).encode("utf-8")
 
 
 def _remove_json_path(value: Any, parts: list[str]) -> None:

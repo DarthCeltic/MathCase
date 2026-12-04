@@ -39,7 +39,7 @@ To serve MathCase over the network you administer, use the [Streamable HTTP cont
 
 ## Connect your client
 
-These examples launch the broader source connector. To test the published eight-tool bundle, use its extracted directory and launch arguments above in the same client settings. For the source connector, clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP and Z3 dependencies.
+These examples launch the 14-tool source connector. To test the published eight-tool bundle, use its extracted directory and launch arguments above in the same client settings. For the source connector, clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP and Z3 dependencies.
 
 For **Antigravity IDE**, use an enabled workspace plugin containing `.agents/plugins/mathcase/plugin.json` (for example, `{"name":"mathcase"}`) and `.agents/plugins/mathcase/mcp_config.json`, or add the entry through **Manage MCP Servers → View raw config**. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
 
@@ -74,7 +74,7 @@ args = ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-req
 
 - `mathcase_find_case(question)` finds `egyptian-fractions` for a fraction question.
 - `mathcase_get_evidence(case_id)` returns the case statement, scope, a known example and pinned catalog and citation links.
-- `mathcase_check_fraction(n, denominators)` takes decimal strings up to 80 digits. It accepts `n >= 2` and three distinct positive denominators, sorts the denominators, and returns `IDENTITY_VERIFIED` or `IDENTITY_FALSE` for that supplied equality.
+- `mathcase_check_case` takes the case ID `egyptian-fractions` and an `inputs` object. Supply `n` and the three denominators as decimal strings of up to 80 digits. The checker accepts `n >= 2` and distinct positive denominators, sorts the denominators and returns `IDENTITY_VERIFIED` or `IDENTITY_FALSE` for that equality. The interactive fraction card also exposes `mathcase_check_fraction`.
 
 The bundle also includes `mathcase_start_pipeline`,
 `mathcase_continue_pipeline`, and `mathcase_pipeline_status`. Those tools do
@@ -86,6 +86,6 @@ The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y 
 
 ## Check a fresh installation
 
-1. Install the published 1.4.0 bundle and open a fresh MCP client session. Verify that it lists eight tools including `mathcase_check_fraction` and `mathcase_replay`.
-2. Ask the client to use `mathcase_check_fraction` for `n = 157` with denominators `40, 2094, 6575160`. Repeat with only the last denominator changed to `6575161`. The first call should return `IDENTITY_VERIFIED` and the second `IDENTITY_FALSE`.
+1. Install the published 1.4.0 bundle and open a fresh MCP client session. Verify that it lists eight tools including `mathcase_check_case` and `mathcase_replay`.
+2. Call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Repeat with the last denominator changed to `"6575161"`. The first call should return `IDENTITY_VERIFIED` and the second `IDENTITY_FALSE`.
 3. Open each returned board URL. Check that the board shows the same denominators and verdict the tool returned. To document a replay, record the bundle SHA-256, client and version, both receipt SHA-256 values, and the board outcomes.

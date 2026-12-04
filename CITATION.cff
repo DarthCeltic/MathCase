@@ -3,7 +3,8 @@ message: "If you use MathCase or build on a result in this repository, cite the 
 title: "MathCase"
 type: software
 authors:
-  - name: "Ryan (DarthCeltic)"
+  - family-names: "Gurganious"
+    given-names: "Ryan J."
 repository-code: "https://github.com/DarthCeltic/MathCase"
 url: "https://darthceltic.github.io/mathcase/"
 license: Apache-2.0

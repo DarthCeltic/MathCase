@@ -109,6 +109,20 @@ class ReceiptAdapterTests(unittest.TestCase):
         packet["native"]["receipt"]["computed"]["equal_squared_distances"] = 1
         self.refused("ADAPTER_NATIVE_MISMATCH", packet)
 
+    def test_historical_rational_checker_blob_stays_pinned(self):
+        packet = fixture("rational-arithmetic")
+        source = packet["provenance"]["checker_sources"][0]
+        self.assertEqual(source["path"], "mathcase/connect/receipt_tools.py")
+        self.assertEqual(source["sha256"], "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639")
+        self.assertEqual(packet["native"]["receipt"]["schema"], "mathcase-rational-equality-v1")
+        with tempfile.TemporaryDirectory() as directory, patch.object(receipt_adapter, "REPO_ROOT", Path(directory)):
+            source_path = Path(directory) / source["path"]
+            source_path.parent.mkdir(parents=True, exist_ok=True)
+            source_path.write_bytes((EXAMPLES.parents[1] / source["path"]).read_bytes())
+            self.assertEqual(catalog.replay(packet)["data"]["status"], "ADAPTER_REPLAY_MATCH")
+            source_path.write_bytes(source_path.read_bytes() + b"# unexpected checker change")
+            self.refused("ADAPTER_CHECKER_MISMATCH", packet)
+
     @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
     def test_git_and_original_windows_checker_bytes_are_registered(self):
         packet = fixture(catalog.LINEAR)

@@ -19,6 +19,60 @@ from mathcase.connect.projection import ConnectRefusal
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Frozen from public main 47288da6 before intent routing changed. Checkpoint v1
+# suggestions are replayed with that historical projection to preserve this hash.
+LEGACY_DISCOVERY_CHECKPOINT = {
+    "schema": "mathcase-pipeline-checkpoint-v1",
+    "pipeline_id": "f7adedaf-c51b-41db-b2ed-b9b6abb39e74",
+    "title": "legacy discovery checkpoint",
+    "original_claim": "Check whether x^2 - 5x + 6 = 0",
+    "actions": [{
+        "action": "clarify_claim",
+        "note": '{"assumptions": [], "domain": "integers", "meaning": "The integer roots of x^2 - 5x + 6 = 0"}',
+    }],
+    "state_sha256": "f5ae872f107f28fd99917f84cef2e1b18045b677dab87cdb7ffc2583893b03c4",
+    "checkpoint_sha256": "56f17f0f25ea11ef645d11fd4f614c778b8a9fd058e7d4c0b0cb6f423f037b0c",
+}
+
+# Captured from the hosted MCP 1.5.0 release after an ordinary add_result.
+# Keep this source-side cross-runtime fixture byte-for-byte stable.
+HOSTED_15_ADD_RESULT_CHECKPOINT = {
+    "schema": "mathcase-pipeline-checkpoint-v1",
+    "pipeline_id": "0f0e01cd-8aea-4286-b946-7fb3431257c3",
+    "title": "MathCase pipeline",
+    "original_claim": "What is 2 + 2?",
+    "actions": [{"action": "add_result", "note": "Deterministic arithmetic pre-check gave 4."}],
+    "state_sha256": "61a6f9614e2fcafa35dd5cf0c4749d1947e7bd3a5fa8a738572801a824eb0502",
+    "checkpoint_sha256": "04309d79fca3eb872b845c880e39ff20091d8365fa5107fae150eee1edf24bb4",
+}
+HOSTED_15_ADD_RESULT_RECEIPT = {
+    "schema": "mathcase-plain-pipeline-v1",
+    "pipeline_id": "0f0e01cd-8aea-4286-b946-7fb3431257c3",
+    "iteration": 0,
+    "claim_sha256": "fb3eb78712d637f5c5de0af099420c985837877a3761ea3f66fe2e246a430069",
+    "status": "USER_RESULT_ATTACHED",
+    "formalization_status": "READY_FOR_LEAN_CHECK",
+    "deterministic_verdict": "DETERMINISTIC_CHECKED_TRUE",
+    "formal_target_sha256": "f7d298975378f3ecac1742bbc0da174d3dfe3469e40e5b70b5cbb82adf0b1946",
+    "lean_source_sha256": "9428278629b4d82fb8bfc369dc130ff76361ee25265b271a4d92fd82433a1147",
+    "receipt_sha256": "11065fe563dc08a57ca86007fdc37d8ea79b400c6751f337d7286cff1b364211",
+}
+CANONICAL_DDEB11E_ADD_RESULT_CHECKPOINT = {
+    "schema": "mathcase-pipeline-checkpoint-v1",
+    "pipeline_id": "0f0e01cd-8aea-4286-b946-7fb3431257c3",
+    "title": "MathCase pipeline",
+    "original_claim": "What is 2 + 2?",
+    "actions": [{"action": "add_result", "note": "Deterministic arithmetic pre-check gave 4."}],
+    "state_sha256": "ec33bbd6e70cca8c671042770f99f4bada86ae7e457971790fd347fae4136ea6",
+    "checkpoint_sha256": "3e3e5ab00720d2359c306bdb7a095bf65589e790926588a0989aa14f135e2f2f",
+}
+CANONICAL_DDEB11E_ADD_RESULT_RECEIPT = {
+    **HOSTED_15_ADD_RESULT_RECEIPT,
+    "case_suggestion_status": "NOT_REQUESTED",
+    "case_suggestion_explanation_sha256": "8c6619dc12ebb25bec2682462ce8c9a8eda257fd3e5b57bd5b233e18aef3457c",
+    "receipt_sha256": "b8800b2efa862a09e39d1ec6ba476c99c6ea1c86f8430bb448776c469f408c22",
+}
+
 
 class PipelineCliPortableFileTests(unittest.TestCase):
     def test_saved_checkpoint_reopens_across_processes_and_rejects_mutation(self):
@@ -178,6 +232,42 @@ class PipelineCliPortableFileTests(unittest.TestCase):
 
 
 class CheckpointTests(unittest.TestCase):
+    def test_canonical_ddeb11e_default_receipt_profile_remains_exact(self):
+        restored = p.pipeline_status(checkpoint=CANONICAL_DDEB11E_ADD_RESULT_CHECKPOINT)["data"]
+        self.assertEqual(restored["checkpoint"], CANONICAL_DDEB11E_ADD_RESULT_CHECKPOINT)
+        self.assertEqual(restored["pipeline"]["receipt"], CANONICAL_DDEB11E_ADD_RESULT_RECEIPT)
+        self.assertNotIn("_checkpoint_receipt_profile", restored["pipeline"])
+
+    def test_hosted_15_add_result_checkpoint_imports_with_exact_receipt(self):
+        restored = p.pipeline_status(checkpoint=HOSTED_15_ADD_RESULT_CHECKPOINT)["data"]
+        self.assertEqual(restored["checkpoint"], HOSTED_15_ADD_RESULT_CHECKPOINT)
+        self.assertEqual(restored["pipeline"]["receipt"], HOSTED_15_ADD_RESULT_RECEIPT)
+        self.assertEqual(restored["pipeline"]["formalization"]["case_suggestion_status"], "NOT_REQUESTED")
+
+        updated = p.continue_pipeline(
+            checkpoint=restored["checkpoint"], action="request_explanation",
+        )["data"]
+        self.assertEqual(p.pipeline_status(checkpoint=updated["checkpoint"])["data"], updated)
+        self.assertNotIn("case_suggestion_status", updated["pipeline"]["receipt"])
+        self.assertNotIn("_checkpoint_receipt_profile", updated["pipeline"])
+
+        damaged = deepcopy(HOSTED_15_ADD_RESULT_CHECKPOINT)
+        damaged["actions"][0]["note"] = "Deterministic arithmetic pre-check gave 5."
+        core = {key: value for key, value in damaged.items() if key != "checkpoint_sha256"}
+        damaged["checkpoint_sha256"] = sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        with self.assertRaises(ConnectRefusal) as rejected:
+            p.pipeline_status(checkpoint=damaged)
+        self.assertEqual(rejected.exception.code, "PIPELINE_CHECKPOINT_MISMATCH")
+
+    def test_historic_discovery_checkpoint_keeps_its_v1_fingerprint(self):
+        data = p.pipeline_status(checkpoint=LEGACY_DISCOVERY_CHECKPOINT)["data"]
+        self.assertEqual(data["checkpoint"], LEGACY_DISCOVERY_CHECKPOINT)
+        self.assertEqual(
+            [row["case_id"] for row in data["pipeline"]["formalization"]["case_suggestions"]],
+            ["rational-arithmetic"],
+        )
+        self.assertEqual(data["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
     def test_replay_binds_actions_and_independently_recomputes(self):
         data = p.start_pipeline("What is 2+3?", "My audit")["data"]
         original = data["checkpoint"]

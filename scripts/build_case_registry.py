@@ -101,6 +101,11 @@ def _relative(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
 
+def _path_order(path: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    # Match the published component-wise order on every OS, including case ties.
+    return tuple(part.casefold() for part in path.parts), path.parts
+
+
 def _git_revision() -> str:
     try:
         return subprocess.check_output(
@@ -168,7 +173,7 @@ def _title_and_purpose(readme: Path | None, package_id: str) -> tuple[str, str]:
 
 def _candidate_files(package: Path, words: Iterable[str], suffixes: set[str] | None = None) -> list[str]:
     found: list[str] = []
-    for path in sorted(package.rglob("*")):
+    for path in sorted(package.rglob("*"), key=_path_order):
         if not path.is_file() or (suffixes is not None and path.suffix.lower() not in suffixes):
             continue
         lowered = path.name.casefold()
@@ -177,10 +182,10 @@ def _candidate_files(package: Path, words: Iterable[str], suffixes: set[str] | N
     return found
 
 
-def _entrypoints(package: Path) -> list[str]:
+def _entrypoints(files: list[Path]) -> list[str]:
     candidates: list[str] = []
-    for path in sorted(package.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in SCRIPT_SUFFIXES:
+    for path in files:
+        if path.suffix.lower() not in SCRIPT_SUFFIXES:
             continue
         name = path.name.casefold()
         if any(word in name for word in ("replay", "verify", "check", "audit", "runner", "count")):
@@ -200,10 +205,10 @@ def _entrypoints(package: Path) -> list[str]:
     return sorted(candidates, key=priority)
 
 
-def _inputs(package: Path) -> list[str]:
+def _inputs(package: Path, files: list[Path]) -> list[str]:
     found: list[str] = []
-    for path in sorted(package.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in INPUT_SUFFIXES:
+    for path in files:
+        if path.suffix.lower() not in INPUT_SUFFIXES:
             continue
         parts = {part.casefold() for part in path.relative_to(package).parts[:-1]}
         name = path.name.casefold()
@@ -212,14 +217,13 @@ def _inputs(package: Path) -> list[str]:
     return found[:24]
 
 
-def _receipts(package: Path) -> list[str]:
+def _receipts(files: list[Path]) -> list[str]:
     found: list[str] = []
-    for path in sorted(package.rglob("*")):
+    for path in files:
         name = path.name.casefold()
         replay_json = path.suffix.casefold() == ".json" and "replay" in name
         if (
-            path.is_file()
-            and path.suffix.casefold() not in SCRIPT_SUFFIXES
+            path.suffix.casefold() not in SCRIPT_SUFFIXES
             and (any(word in name for word in RECEIPT_WORDS) or replay_json)
         ):
             found.append(_relative(path))
@@ -353,7 +357,7 @@ def _search_blob(paths: Iterable[Path]) -> str:
 
 def build_registry(*, source_revision: str | None = None) -> dict:
     reproduction = ROOT / "reproduction"
-    package_dirs = sorted(path for path in reproduction.iterdir() if path.is_dir())
+    package_dirs = sorted((path for path in reproduction.iterdir() if path.is_dir()), key=_path_order)
     reference_paths = [ROOT / relative for relative in REFERENCE_FILES]
     reference_blobs = {relative: _read(ROOT / relative) for relative in REFERENCE_FILES}
     runner_blob = _search_blob(ROOT / relative for relative in RUNNER_FILES)
@@ -362,19 +366,19 @@ def build_registry(*, source_revision: str | None = None) -> dict:
 
     for package in package_dirs:
         package_id = package.name
-        readme = package / "README.md"
-        if not readme.is_file():
-            alternatives = sorted(package.glob("*.md"))
-            readme = alternatives[0] if alternatives else None
+        package_files = sorted((path for path in package.rglob("*") if path.is_file()), key=_path_order)
+        root_notes = [path for path in package_files if path.parent == package and path.suffix.casefold() == ".md"]
+        readme = next((path for path in root_notes if path.name == "README.md"), None)
+        if readme is None and root_notes:
+            readme = root_notes[0]
         title, purpose = _title_and_purpose(readme, package_id)
         relative_id = f"reproduction/{package_id}"
         package_blob = _read(readme) if readme else ""
-        package_files = [path for path in package.rglob("*") if path.is_file()]
         all_text = package_blob + "\n" + _search_blob(package_files[:80])
-        entrypoints = _entrypoints(package)
-        receipts = _receipts(package)
+        entrypoints = _entrypoints(package_files)
+        receipts = _receipts(package_files)
         evidence = _retained_evidence(package_id, package)
-        inputs = _inputs(package)
+        inputs = _inputs(package, package_files)
         cataloged = package_id in reference_blobs[REFERENCE_FILES[0]]
         indexed = package_id in reference_blobs[REFERENCE_FILES[1]]
         documented = any(package_id in blob for blob in reference_blobs.values())
