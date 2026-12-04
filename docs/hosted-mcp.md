@@ -37,6 +37,34 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 
 The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
 
+### Free hosting choices and the data boundary
+
+The static visitor can stay on GitHub Pages at no hosting cost for a public
+repository. GitHub documents a 1 GB published-site limit, a soft 100 GB/month
+bandwidth limit and a soft ten-builds/hour limit; Pages is not a suitable host
+for a commercial SaaS or a service that collects sensitive transactions. The
+current MCP preview is on Render Free: it is useful for a public, credential-
+free demo, but the service sleeps after 15 minutes of inactivity, has an
+ephemeral filesystem and is explicitly not a production tier.
+
+Cloudflare Pages is the strongest no-cost next option for the static site:
+static requests are free and unlimited. A small Pages Function/Worker can
+serve a light API on the Workers Free allowance (100,000 requests/day and 10
+ms CPU per invocation). That is enough for routing, receipts and health checks,
+not for Lean or long Z3 jobs; those remain local or require a separately
+provisioned worker. Cloudflare Workers Paid starts at $5/month when the free
+CPU/request envelope is not enough, with a spend limit available. A durable
+cross-device case store is not claimed by any free option here.
+
+The public connector remains provider-free. A user may opt in to a paid or
+OAuth-backed route only through a `mathcase-provider-consent-v1` record that
+names the provider, purpose, fields, scopes, network permission and hard cost
+ceiling. MathCase stores no token, key, prompt or provider response in that
+record; pending, tampered or changed-scope consent is refused. No provider
+call or paid credit is made without that explicit confirmation.
+
+Official limits and pricing: [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Cloudflare Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/), [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), and [Render Free](https://render.com/docs/free).
+
 [Try a practical decision with exact receipts](../examples/kit-order/README.md).
 
 ## What the service checks
