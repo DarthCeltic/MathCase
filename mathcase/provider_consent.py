@@ -70,6 +70,7 @@ class ProviderConsent:
             "oauth_scopes": list(self.oauth_scopes),
             "max_cost_usd": format(self.max_cost_usd, "f"),
             "allow_network": self.allow_network,
+            "user_confirmed": self.user_confirmed,
         }
 
     def record(self) -> dict[str, Any]:
@@ -103,4 +104,7 @@ class ProviderConsent:
             raise ValueError("provider consent digest mismatch")
         if record.get("credentials_stored") is not False:
             raise ValueError("provider consent record must not store credentials")
+        expected_status = "CONSENT_GRANTED" if consent.user_confirmed else "PENDING_CONFIRMATION"
+        if record.get("status") != expected_status:
+            raise ValueError("provider consent status does not match confirmation")
         return consent
