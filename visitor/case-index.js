@@ -2,7 +2,9 @@ window.MathCaseRegistryIndex = {
   "entries": [
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Saved upstream Nc.eval_one_line module, accepted target and changed-target rejection record; no fresh upstream build, independent theorem contribution, or general English-to-Lean formalizer.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py"
         ],
@@ -43,6 +45,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -76,6 +80,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -102,6 +108,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -129,6 +137,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -154,7 +164,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay of 2,652 listed families and a prespecified 456-row finite sample; not global Collatz convergence, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-affine-family-replay-v1/verify_parity.py",
           "--lean",
@@ -196,6 +208,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -223,6 +237,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -247,7 +263,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay and independent arithmetic audit for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py",
           "{output}/run"
@@ -285,6 +303,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -311,7 +331,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay and exhaustive 2^21 residue census for a parity-conditioned first drop; not Collatz convergence, novelty or priority claim.",
+        "claim_class": "lean_kernel_checked",
         "command": [
           "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py",
           "--lean",
@@ -354,6 +376,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -381,7 +405,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay and exhaustive 2^22 residue census for a parity-conditioned first drop at the stated threshold; not Collatz convergence, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py",
           "--lean",
@@ -422,6 +448,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -450,7 +478,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean theorem and exhaustive 2^20 residue census for a variable-time first-drop condition; not Collatz convergence, novelty or priority claim.",
+        "claim_class": "lean_kernel_checked",
         "command": [
           "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py",
           "--lean",
@@ -491,6 +521,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -517,6 +549,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -543,6 +577,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -568,6 +604,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -593,6 +631,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -618,7 +658,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Finite audit of the saved 2,652 rows against the separately checked 12-of-20 rule and Lean receipt; not a new Lean run, global Collatz convergence, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py",
           "--output",
@@ -661,6 +703,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -692,7 +736,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Finite saved-data verification of 3,860 candidate rows and 860 selected progression families; not every starting number, not global Collatz convergence, and not a fresh Lean compile.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-m31-lift-v1/selection/verify_selection.py"
         ],
@@ -731,6 +777,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -762,6 +810,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -792,6 +842,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -816,6 +868,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -841,6 +895,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -865,6 +921,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -889,6 +947,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -913,6 +973,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -937,6 +999,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -961,6 +1025,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -985,7 +1051,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Package release verification for the pinned 23/14 parity-envelope replay and recorded exploratory companions; not a fresh Lean compile, independent review or global Collatz convergence claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py"
         ],
@@ -1025,6 +1093,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1055,7 +1125,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay for the stated six-of-ten and six-of-twelve parity-conditioned first-drop theorem; not Collatz convergence, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/collatz-six-of-ten-lean-v1/replay.py",
           "--lean",
@@ -1095,6 +1167,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1122,7 +1196,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned Lean replay and finite census for the twelve-of-twenty parity-conditioned descent; not global Collatz convergence, novelty or priority claim.",
+        "claim_class": "lean_kernel_checked",
         "command": [
           "reproduction/collatz-twelve-of-twenty-v1/verify_count.py",
           "--lean",
@@ -1163,6 +1239,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "lean_kernel_checked",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1190,6 +1268,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1215,6 +1295,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -1244,7 +1326,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Pinned package integrity, exact examples and bounded integer controls, plus saved Lean source-replay identity; this adapter does not claim a fresh Lean build, independent stranger replay, or a general Euclidean-plane formalization.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py"
         ],
@@ -1280,6 +1364,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1306,7 +1392,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Package-file and saved Lean replay identity for the normalized coordinate midpoint theorem; no fresh Lean compilation or general Euclidean formalization in this bridge.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py"
         ],
@@ -1346,6 +1434,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1376,6 +1466,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1401,6 +1493,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -1425,7 +1519,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Finite arithmetic obstruction under the cited length-1197 Legendre-pair and even-multiplier hypotheses; not unrestricted Hadamard nonexistence, a new order-2396 theorem, or a constructed matrix.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/hadamard-2396-legendre-gate-v1/verify.py"
         ],
@@ -1459,6 +1555,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -1483,6 +1581,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -1507,7 +1607,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Finite derived census of all six-vertex subsets in the named 251-row archive; not all cubic graphs, not an unrestricted log-concavity theorem, and not a priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-cubic-k6-n28-census-v1/verify.py",
           "--expect",
@@ -1548,6 +1650,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1575,7 +1679,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Exact operator and direct-count certificate for connected paths of triangles or squares joined by bridges with six marked sites; not a theorem for arbitrary graphs or a priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py"
         ],
@@ -1611,6 +1717,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1638,7 +1746,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Algebra-only consequence of the released CAP30 formulas; no board enumeration, all-width theorem, or thermodynamic claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-d28-sign-audit-v1/check_sign.py"
         ],
@@ -1672,6 +1782,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay",
@@ -1698,7 +1810,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Finite exact D28 sign transition for the stated 4-by-C triangular-torus profile; no all-width theorem or thermodynamic claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-d28-transition-v1/verify_receipt.py",
           "reproduction/ising-d28-transition-v1/receipt.json"
@@ -1733,6 +1847,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1759,7 +1875,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Pinned finite cubic archive and four-vertex/selected-slice checks under the stated graph assumptions; no unrestricted graph theorem, all-order claim, or new priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-first-cycle-cubic-archive-v1/verify.py",
           "--expect",
@@ -1796,6 +1914,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1823,6 +1943,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1852,7 +1974,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
           "--verify",
@@ -1895,6 +2019,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1927,6 +2053,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -1953,6 +2081,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "product/protocol"
@@ -1977,6 +2107,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2003,6 +2135,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2028,6 +2162,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay",
@@ -2053,6 +2189,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search",
@@ -2078,6 +2216,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2105,6 +2245,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2133,6 +2275,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2161,6 +2305,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2188,7 +2334,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Finite width 7 through 40 transfer rows and an exact threshold formula screen; no unrestricted Ising theorem, thermodynamic-limit result, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width10-transfer-v1/check_three_up_formula.py",
           "--output",
@@ -2230,6 +2378,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -2258,6 +2408,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay"
@@ -2282,6 +2434,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2307,6 +2461,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -2331,7 +2487,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Two exact finite 5-by-L periodic Ising tori with direct/transfer agreement and a damaged rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width5-joint-density-v1/check_width5.py",
           "--max-seconds",
@@ -2371,6 +2529,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2397,7 +2557,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "One exact finite 6x3 periodic Ising torus with direct/transfer/Gray-code agreement and a damaged transfer rejection; not a general theorem, thermodynamic-limit result, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width6-joint-density-v1/check_width6.py",
           "--max-seconds",
@@ -2441,6 +2603,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2471,7 +2635,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "One exact finite 7x3 periodic Ising histogram and fixed-up-spin profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width7-joint-density-v1/check_width7x3.py",
           "--max-seconds",
@@ -2511,6 +2677,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -2536,7 +2704,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "One exact finite 8x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width8-joint-density-v1/check_width8x3.py",
           "--max-seconds",
@@ -2576,6 +2746,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -2601,7 +2773,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "One exact finite 9x3 periodic Ising histogram and fixed-up profiles with a damaged transfer rejection; not a general Ising result, thermodynamic-limit claim, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ising-width9-joint-density-v1/check_width9x3.py",
           "--max-seconds",
@@ -2641,6 +2815,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -2666,7 +2842,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Restricted antipodal 5D LP bound and integrality obstruction, with cited literature; not the global kissing-number bound, a 41-vector construction, novelty or priority claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/kissing-5d-antipodal-lp-v1/verify.py",
           "reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json"
@@ -2703,6 +2881,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2729,7 +2909,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "No single additional unit vector extends this fixed D5 configuration; not the unrestricted five-dimensional kissing number or a claim that tau(5)=40.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/kissing-5d-d5-local-max-v1/verify.py"
         ],
@@ -2762,6 +2944,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "package-replay",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "source-replay"
@@ -2787,6 +2971,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2818,6 +3004,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2844,6 +3032,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2871,6 +3061,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2902,6 +3094,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2928,7 +3122,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "One exact 2x2 ordinary/Strassen multiplication example and pinned upstream file-identity record; not a matrix-exponent theorem replay or asymptotic claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/matrix-exponent-2x2-v1/verify_package.py"
         ],
@@ -2961,6 +3157,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2987,6 +3185,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation"
@@ -3011,7 +3211,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter.",
+        "claim_class": "bounded_computation",
         "command": [
           "saved-native-replay",
           "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
@@ -3049,6 +3251,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3076,7 +3280,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "historical_saved_receipt",
         "claim_boundary": "Finite corrected graph6 and recorded Lean rows establish the stated 42-vertex witness check for R(5,5) >= 43; no fresh Lean theorem build, independent review, or exact Ramsey-number claim.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6",
@@ -3119,6 +3325,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3149,6 +3357,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3175,7 +3385,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
           "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
@@ -3214,6 +3426,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3241,7 +3455,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned source-byte and statement audit; no proof compilation or independent Riemann Hypothesis verification.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/riemann-source-audit-v1/check_sources.py"
         ],
@@ -3277,6 +3493,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "source-replay",
@@ -3306,6 +3524,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3331,6 +3551,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "explain-only",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3356,7 +3578,9 @@ window.MathCaseRegistryIndex = {
     },
     {
       "bridge": {
+        "check_class": "independently_recomputed",
         "claim_boundary": "Pinned package-file and source-manifest audit plus a 2-by-2 worked example; no independent VP versus VNP proof.",
+        "claim_class": "bounded_computation",
         "command": [
           "reproduction/vp-vnp-source-audit-v1/verify_manifest.py"
         ],
@@ -3391,6 +3615,8 @@ window.MathCaseRegistryIndex = {
         }
       },
       "capability": "top-level-check",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3417,6 +3643,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "exact-finite-computation",
         "bounded-search"
@@ -3441,6 +3669,8 @@ window.MathCaseRegistryIndex = {
     },
     {
       "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3468,6 +3698,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "number theory",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check egyptian-fractions --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3502,6 +3734,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "geometry",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check right-triangle-midpoint --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3542,6 +3776,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "arithmetic",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check rational-arithmetic --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3571,6 +3807,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "formal arithmetic",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check linear-integer-implication --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3634,6 +3872,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "everyday arithmetic",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check kit-order --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3667,6 +3907,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "probability",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check finite-binomial-probability --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3699,6 +3941,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "calculus",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check polynomial-derivative --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3740,6 +3984,8 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "live-connector",
       "category": "physical model",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
       "cli_command": "python -B scripts/mathcase_case_cli.py check orbital-escape-speed-squared --inputs-file case-inputs.json",
       "evidence_class": [
         "exact-finite-computation",
@@ -3771,7 +4017,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "976033303da4d52aa88feb43265cda24c3923b621bb5b9de1ecc570ffa4c1e9a",
+  "registry_sha256": "bda03aa5044fe3214130489f055b6f1af76859df5aad991b91247f2288ae0600",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

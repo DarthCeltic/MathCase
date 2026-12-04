@@ -107,6 +107,16 @@ Every public result belongs to one of these classes:
 | Exploratory search | A bounded search returned a witness, miss, or `UNKNOWN` with its cap | Impossibility, optimality, or a global nonexistence result |
 | Product/protocol check | A board, CLI, notebook, MCP tool, or receipt round-trip works | Mathematical correctness beyond the checked input and schema |
 
+The public cards and tool responses also carry two non-search labels. `claim_class`
+is either `lean_kernel_checked` (an explicit pinned Lean executable was run for
+the target) or `bounded_computation` (finite arithmetic, a source audit, or a
+saved record without that fresh kernel run). `check_class` is either
+`independently_recomputed` (the declared checker reran its finite inputs) or
+`historical_saved_receipt` (the bytes and provenance were reopened without
+claiming a new computation). The older `evidence_class` values remain search
+tags; a `lean/formal-check` tag alone never upgrades a saved record into a Lean
+kernel check.
+
 A meaningful package includes a pinned source revision, exact inputs, a receipt or manifest, a negative control when one is available, and a claim boundary. A failed setup, timeout, malformed input, or unsupported host is preserved as such rather than silently converted into a pass.
 
 The public source inventory is a focused, dated sweep of primary sources and

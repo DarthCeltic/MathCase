@@ -12,14 +12,19 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Iterable
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from mathcase.connect.claim_labels import classify
+
 OUTPUT = ROOT / "reproduction" / "CASE_REGISTRY.json"
 DOC_OUTPUT = ROOT / "docs" / "CASE_REGISTRY.md"
 REGISTRY_SCHEMA = "mathcase-case-registry-v1"
+BRIDGE_RECORD_PATH = ROOT / "reproduction" / "CASE_BRIDGE.json"
 
 REFERENCE_FILES = (
     "reproduction/CASE_CATALOG.md",
@@ -261,6 +266,22 @@ def _evidence_classes(text: str) -> list[str]:
     return classes or ["diagnostic"]
 
 
+def _bridge_records() -> dict[str, dict]:
+    """Read optional bridge metadata without importing the runtime adapter."""
+    try:
+        payload = json.loads(BRIDGE_RECORD_PATH.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    records = payload.get("entries") if isinstance(payload, dict) else None
+    if not isinstance(records, list):
+        return {}
+    return {
+        record["package_id"]: record
+        for record in records
+        if isinstance(record, dict) and isinstance(record.get("package_id"), str)
+    }
+
+
 def _replay_command(package_id: str, entrypoints: list[str]) -> str:
     if package_id == "prime-sqrt2-source-replay-v1":
         return (
@@ -287,6 +308,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
     reference_paths = [ROOT / relative for relative in REFERENCE_FILES]
     reference_blobs = {relative: _read(ROOT / relative) for relative in REFERENCE_FILES}
     runner_blob = _search_blob(ROOT / relative for relative in RUNNER_FILES)
+    bridge_records = _bridge_records()
     entries: list[dict] = []
 
     for package in package_dirs:
@@ -323,6 +345,14 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         if not (readme and readme.name == "README.md"):
             capability = "explain-only" if status != "orphaned" else capability
 
+        evidence_class = _evidence_classes(all_text)
+        labels = classify(
+            text=all_text,
+            receipts=receipts,
+            evidence=evidence,
+            bridge=bridge_records.get(package_id),
+            runner_wired=runner_wired,
+        )
         docs = [relative for relative in REFERENCE_FILES if package_id in reference_blobs[relative]]
         entry = {
             "id": package_id,
@@ -331,7 +361,10 @@ def build_registry(*, source_revision: str | None = None) -> dict:
             "purpose": purpose,
             "status": status,
             "capability": capability,
-            "evidence_class": _evidence_classes(all_text),
+            # ``evidence_class`` remains a search-tag list for compatibility.
+            # These two labels are the user-facing trust statement.
+            "evidence_class": evidence_class,
+            **labels,
             "cataloged": cataloged,
             "indexed": indexed,
             "runner_wired": runner_wired,
@@ -426,8 +459,8 @@ def render_markdown(registry: dict) -> str:
         f"of these, **{summary['receiptless_with_evidence']}** have explicit retained evidence pointers "
         f"and **{summary['receiptless_without_evidence']}** have none.",
         "",
-        "| Package | Status | Capability | Evidence | README | Replay/check entry point |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Package | Status | Capability | Claim | Check | Search tags | README | Replay/check entry point |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for entry in registry["entries"]:
         pointers = entry["pointers"]
@@ -435,7 +468,8 @@ def render_markdown(registry: dict) -> str:
         entrypoint = pointers["entrypoints"][0] if pointers["entrypoints"] else "(see package files)"
         evidence = ", ".join(entry["evidence_class"])
         lines.append(
-            f"| `{entry['id']}` | `{entry['status']}` | `{entry['capability']}` | {evidence} | "
+            f"| `{entry['id']}` | `{entry['status']}` | `{entry['capability']}` | "
+            f"`{entry['claim_class']}` | `{entry['check_class']}` | {evidence} | "
             f"`{readme}` | `{entrypoint}` |"
         )
     lines += [
@@ -445,7 +479,8 @@ def render_markdown(registry: dict) -> str:
         "Each JSON entry includes the package purpose, selected documentation pointers, "
         "candidate entry points, input files, retained evidence files, receipt/manifest files, and a conservative "
         "replay-command description. A command marked “see README” is intentionally not "
-        "pretended to be a safe one-command runner.",
+        "pretended to be a safe one-command runner. `claim_class` and `check_class` are the "
+        "two trust labels; `evidence_class` remains a search-tag list and never upgrades a saved receipt.",
         "",
     ]
     return "\n".join(lines)

@@ -8,6 +8,7 @@ from typing import Any
 
 from mathcase import case
 from mathcase.connect import (
+    claim_labels,
     calculus,
     decimal_arithmetic,
     concrete_math,
@@ -51,9 +52,11 @@ _LEGACY_TITLES = {key: TITLES[key] for key in (
 def _registry_pointer(case_id: str) -> dict[str, Any]:
     package = registry.package_for_connector(case_id)
     if package is None:
+        labels = claim_labels.connector_labels(case_id)
         return {
             "kind": "connector-only",
             "note": "This live connector predates the reproduction registry; no package relationship is inferred.",
+            **labels,
         }
     return {
         "kind": "reproduction-package",
@@ -62,6 +65,8 @@ def _registry_pointer(case_id: str) -> dict[str, Any]:
         "status": package["status"],
         "capability": package["capability"],
         "evidence_class": package["evidence_class"],
+        "claim_class": package["claim_class"],
+        "check_class": package["check_class"],
         "pointers": package["pointers"],
     }
 
@@ -128,7 +133,8 @@ def _find_case_legacy(question: str = "") -> dict:
     else:
         candidates = list(_LEGACY_TITLES)
     matches = [
-        {"case_id": key, "title": _LEGACY_TITLES[key], "tool": "mathcase_check_case", "availability": "live"}
+        {"case_id": key, "title": _LEGACY_TITLES[key], "tool": "mathcase_check_case", "availability": "live",
+         **claim_labels.connector_labels(key)}
         for key in candidates
     ]
     known = {row["case_id"] for row in matches}
@@ -174,6 +180,8 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "status": row["status"],
         "capability": row["capability"],
         "evidence_class": row["evidence_class"],
+        "claim_class": row["claim_class"],
+        "check_class": row["check_class"],
         "runner_wired": row["runner_wired"],
         "availability": availability,
         "live_checker": live,
@@ -212,6 +220,8 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         "status": row["status"],
         "capability": row["capability"],
         "evidence_class": row["evidence_class"],
+        "claim_class": row["claim_class"],
+        "check_class": row["check_class"],
         "runner_wired": row["runner_wired"],
         "availability": availability,
         "live_checker": live,
@@ -272,6 +282,7 @@ def find_case(question: str = "") -> dict:
             "title": TITLES[key],
             "tool": "mathcase_check_case",
             "availability": "live",
+            **claim_labels.connector_labels(key),
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
             **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
         }
@@ -319,7 +330,7 @@ def get_evidence(case_id: str) -> dict:
     if case_id == fractions.CASE_ID:
         result = fractions.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if case_id == midpoint.CASE_ID:
         result = midpoint.get_evidence(case_id)
         coordinate = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}
@@ -328,7 +339,7 @@ def get_evidence(case_id: str) -> dict:
             "required": ["A", "B", "C"], "additionalProperties": False,
         }
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
                    integer_factors.CASE_ID, quadratic_roots.CASE_ID):
         module = {
@@ -340,20 +351,20 @@ def get_evidence(case_id: str) -> dict:
         }[case_id]
         result = module.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if case_id == concrete_math.CASE_ID:
         result = concrete_math.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         result = linear_smt.evidence()
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if case_id == kit_order.CASE_ID:
         result = kit_order.evidence()
         result["data"]["registry"] = _registry_pointer(case_id)
-        return result
+        return _label_result(result, case_id)
     if registry.get(case_id) is not None:
         return _package_evidence(case_id)
     if case_id != ARITHMETIC:
@@ -364,7 +375,7 @@ def get_evidence(case_id: str) -> dict:
         "citation": receipt_tools.SOURCE,
     }, sources=[receipt_tools.SOURCE])
     result["data"]["registry"] = _registry_pointer(case_id)
-    return result
+    return _label_result(result, case_id)
 
 
 def _package_evidence(case_id: str) -> dict:
@@ -381,6 +392,8 @@ def _package_evidence(case_id: str) -> dict:
             "input_schema": bridge.get("input_schema"),
             "receipt_format": bridge.get("receipt_format"),
             "evidence_class": bridge.get("evidence_class"),
+            "claim_class": package["claim_class"],
+            "check_class": package["check_class"],
             "source": bridge.get("source"),
             "toolchain": bridge.get("toolchain"),
             "claim_boundary": bridge.get("claim_boundary"),
@@ -420,6 +433,8 @@ def _package_evidence(case_id: str) -> dict:
             "status": package["status"],
             "capability": package["capability"],
             "evidence_class": package["evidence_class"],
+            "claim_class": package["claim_class"],
+            "check_class": package["check_class"],
             "path": package["path"],
             "pointers": package["pointers"],
             "bridge": bridge_contract,
@@ -438,6 +453,8 @@ def _package_evidence(case_id: str) -> dict:
                     "status": package["status"],
                     "capability": package["capability"],
                     "evidence_class": package["evidence_class"],
+                    "claim_class": package["claim_class"],
+                    "check_class": package["check_class"],
                     "replay_command": replay_command,
                     "receipt_format": (bridge_contract or {}).get("receipt_format", package["pointers"].get("receipt_format", {
                         "kind": "package-native-undisclosed",
@@ -465,6 +482,21 @@ def _package_evidence(case_id: str) -> dict:
     )
 
 
+def _label_result(result: dict, case_id: str) -> dict:
+    """Attach trust labels beside a result without changing its receipt bytes."""
+    data = result.get("data") if isinstance(result, dict) else None
+    if not isinstance(data, dict):
+        return result
+    package = registry.get(case_id)
+    labels = (
+        {key: package[key] for key in ("claim_class", "check_class")}
+        if package is not None
+        else claim_labels.connector_labels(case_id)
+    )
+    data.update(labels)
+    return result
+
+
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if not isinstance(inputs, dict):
         raise projection.ConnectRefusal("CASE_INPUT_INVALID", "Supply inputs as a JSON object.")
@@ -472,30 +504,30 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         # Use the packet checker as the single input validator for these two cases.
         result, packet = case.check_and_capture(case_id, inputs)
         result["data"]["case_packet"] = packet
-        return result
+        return _label_result(result, case_id)
     if case_id == ARITHMETIC:
         if inputs.keys() != {"claim"}:
             raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
         if _requires_extended_arithmetic(inputs["claim"]):
-            return decimal_arithmetic.check_arithmetic(inputs["claim"])
-        return receipt_tools.check_arithmetic(inputs["claim"])
+            return _label_result(decimal_arithmetic.check_arithmetic(inputs["claim"]), case_id)
+        return _label_result(receipt_tools.check_arithmetic(inputs["claim"]), case_id)
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
-        return linear_smt.check(inputs)
+        return _label_result(linear_smt.check(inputs), case_id)
     if case_id == kit_order.CASE_ID:
-        return kit_order.check(inputs)
+        return _label_result(kit_order.check(inputs), case_id)
     if case_id == probability.CASE_ID:
-        return probability.check(inputs)
+        return _label_result(probability.check(inputs), case_id)
     if case_id == calculus.CASE_ID:
-        return calculus.check(inputs)
+        return _label_result(calculus.check(inputs), case_id)
     if case_id == orbital.CASE_ID:
-        return orbital.check(inputs)
+        return _label_result(orbital.check(inputs), case_id)
     if case_id == integer_factors.CASE_ID:
-        return integer_factors.check(inputs)
+        return _label_result(integer_factors.check(inputs), case_id)
     if case_id == quadratic_roots.CASE_ID:
-        return quadratic_roots.check(inputs)
+        return _label_result(quadratic_roots.check(inputs), case_id)
     if case_id == concrete_math.CASE_ID:
-        return concrete_math.check(inputs)
+        return _label_result(concrete_math.check(inputs), case_id)
     package = registry.get(case_id)
     if package is not None:
         if registered_replay.is_live(case_id) and package["status"] == "runnable":
@@ -513,6 +545,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
                     "receipt": receipt,
                     "board_url": None,
                     "claim_boundary": receipt["claim_boundary"],
+                    "claim_class": package["claim_class"],
+                    "check_class": package["check_class"],
                 },
                 sources=[f"reproduction/{case_id}/README.md"],
             )
@@ -527,6 +561,16 @@ def replay(packet: dict[str, Any]) -> dict:
     if not isinstance(packet, dict):
         raise projection.ConnectRefusal("REPLAY_INVALID", "Supply the whole receipt or case packet.")
     schema = packet.get("schema", packet.get("schema_version"))
+    def labeled(result: dict) -> dict:
+        data = result.get("data") if isinstance(result, dict) else None
+        if not isinstance(data, dict) or "claim_class" in data:
+            return result
+        package_id = packet.get("package_id") if schema == registered_replay.SCHEMA else None
+        if isinstance(package_id, str) and registry.get(package_id) is not None:
+            data.update({key: registry.get(package_id)[key] for key in ("claim_class", "check_class")})
+        else:
+            data.update(claim_labels.connector_labels(str(schema)))
+        return result
     if schema == kit_order.SCHEMA:
         return kit_order.replay(packet)
     if schema == receipt_adapter.SCHEMA:
@@ -538,7 +582,7 @@ def replay(packet: dict[str, Any]) -> dict:
     if schema == decimal_arithmetic.SCHEMA:
         return decimal_arithmetic.verify_arithmetic_receipt(packet)
     if schema == registered_replay.SCHEMA:
-        return registered_replay.verify(packet)
+        return labeled(registered_replay.verify(packet))
     if schema == probability.SCHEMA:
         return probability.replay(packet)
     if schema == calculus.SCHEMA:

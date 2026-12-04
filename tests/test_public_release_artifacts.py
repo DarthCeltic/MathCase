@@ -63,6 +63,11 @@ class PublicReleaseArtifactTests(unittest.TestCase):
             self.assertIn("mathcase_case_cli.py check", row["cli_command"])
 
         rows = {row["id"]: row for row in payload["entries"]}
+        for row in rows.values():
+            self.assertIn(row["claim_class"], {"lean_kernel_checked", "bounded_computation"})
+            self.assertIn(row["check_class"], {"independently_recomputed", "historical_saved_receipt"})
+        self.assertEqual(rows["anthropic-nc-eval-one-line-v1"]["claim_class"], "bounded_computation")
+        self.assertEqual(rows["anthropic-nc-eval-one-line-v1"]["check_class"], "historical_saved_receipt")
         self.assertEqual(
             rows["ising-cubic-k6-n28-census-v1"]["source_url"],
             "https://github.com/DarthCeltic/MathCase/tree/"

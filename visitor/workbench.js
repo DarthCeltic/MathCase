@@ -228,6 +228,8 @@ function selectionFromRegistryEntry(entry) {
     capability: entry.capability,
     purpose: entry.purpose,
     evidenceClass: entry.evidence_class || [],
+    claimClass: entry.claim_class || "bounded_computation",
+    checkClass: entry.check_class || "historical_saved_receipt",
     sourceUrl: entry.source_url,
     kind: entry.kind || "package",
     exampleInput: entry.example_input || null,
@@ -384,7 +386,11 @@ function renderPipeline(state) {
     if (evidence) {
       const classes = selected?.evidenceClass || selected?.evidence_class || [];
       evidence.hidden = !selected || !classes.length;
-      evidence.textContent = classes.length ? `Evidence class: ${classes.join(", ")}.` : "";
+      const claim = selected?.claimClass || selected?.claim_class || "bounded_computation";
+      const check = selected?.checkClass || selected?.check_class || "historical_saved_receipt";
+      evidence.textContent = selected
+        ? `Claim: ${claim}. Check: ${check}. Search tags: ${classes.join(", ") || "none"}.`
+        : "";
     }
     if (boundary) {
       boundary.hidden = !selected;
