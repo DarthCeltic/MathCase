@@ -1,5 +1,26 @@
 # MathCase integration ledger
 
+## Milestone 120 — live Render 1.9.1 acceptance boundary
+
+The deployed public Render endpoint was checked on 4 December 2026 with the
+pinned verifier from the hosted guide at commit
+`b63e8b7f71381f6303798b14f9d1ef2d00e4e365` (downloaded script SHA-256
+`bf4c9c8cebc5a6a9dc430ac7280c9d87f8cb4d6281f5ed4c2e5c060602cb1260`). The
+command was:
+
+```powershell
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.9.1
+```
+
+It returned `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN`, with server version `1.9.1`
+and 181 HTTP requests covering initialization, tools/list, fourteen catalog
+entries, check/replay controls, pipeline calls and refusal paths. The captured
+report SHA-256 is
+`e4f7ff9a3b8f52f856d385d11c13db7707dc9af37cea822291f7800a5a7a4aae`.
+This verifies the live hosted 1.9.1 surface; the downloadable source bundle
+remains the separately versioned 1.4.0 surface, so this check is not a claim
+that Render was rebuilt from the current source commit.
+
 ## Milestone 119 — current suite-count reconciliation
 
 The current public source at `bd18838e` was rerun from a clean worktree with
