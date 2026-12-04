@@ -12,7 +12,7 @@ from mathcase.connect import projection
 
 
 ALLOWLIST = Path(__file__).resolve().parents[2] / "research" / "public-mcp-evidence-v1" / "allowlist.json"
-ALLOWLIST_SHA256 = "e8a73b693f5393a76c8d4786eff72cd1460109488ecfd4a91b4e26d855f13e40"
+ALLOWLIST_SHA256 = "05e09f8081c0f57080d9d0f1254258ab15ca3b4d45246430e5ffc601bc2f9ccf"
 ALLOWED_IDS = {"ramsey-r66-paley101-v1", "prime-sqrt2-source-replay-v1", "ising-fixed-density-log-concavity-v1"}
 SOURCE = "research/public-mcp-evidence-v1/allowlist.json"
 
@@ -39,6 +39,15 @@ def _readme_url(row: dict[str, Any]) -> str:
     rev = source["revision"]
     path = source["readme"]
     return f"https://github.com/{repo}/blob/{rev}/{path}"
+
+
+def _snapshot(row: dict[str, Any]) -> dict[str, str] | None:
+    snapshot = row.get("public_artifact_snapshot")
+    if not isinstance(snapshot, dict):
+        return None
+    repo, rev, path = snapshot["repository"], snapshot["revision"], snapshot["readme"]
+    return {"repository": repo, "revision": rev, "readme": path,
+            "url": f"https://github.com/{repo}/blob/{rev}/{path}"}
 
 
 def find_case(question: str) -> dict[str, Any]:
@@ -79,6 +88,7 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         raise projection.ConnectRefusal("CASE_NOT_FOUND", "This ID is not in the pinned research evidence allowlist.") from error
     source = row["source"]
     receipt = row.get("receipt_format", {})
+    snapshot = _snapshot(row)
     data = {
         "case_id": case_id,
         "title": row["title"],
@@ -92,6 +102,7 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         "source_repository": source["repository"],
         "source_revision": source["revision"],
         "source_readme": _readme_url(row),
+        "public_artifact_snapshot": snapshot,
         "source_license_note": source.get("license", "Not stated in the pinned record."),
         "toolchain": row.get("toolchain", {}),
         "receipt_schema": receipt.get("schema"),
@@ -102,7 +113,10 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         "boundary": "This is allowlisted package evidence and replay metadata. The hosted service does not run the package command or claim a fresh Lean compile.",
         "registry_label_note": "evidence_class is copied verbatim from the pinned bridge record; it is provenance metadata, not a live execution status.",
     }
-    return projection.envelope(data, sources=[SOURCE, data["source_readme"]])
+    sources = [SOURCE, data["source_readme"]]
+    if snapshot is not None:
+        sources.append(snapshot["url"])
+    return projection.envelope(data, sources=sources)
 
 
 def _records_registry_revision() -> str:

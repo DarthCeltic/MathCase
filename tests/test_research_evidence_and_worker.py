@@ -32,6 +32,17 @@ class ResearchEvidenceAndWorkerTests(unittest.TestCase):
 
         self.assertEqual(catalog.find_case("What is R(5,5)?")["data"]["matches"], [])
 
+    def test_r66_source_and_public_snapshot_links_are_distinct_and_pinned(self):
+        evidence = research_evidence.get_evidence("ramsey-r66-paley101-v1")["data"]
+        self.assertEqual(evidence["source_revision"], "558625c51c3a083826681222728ae0b296906da7")
+        self.assertEqual(evidence["source_readme"], "https://github.com/DarthCeltic/DarthCeltic.github.io/blob/558625c51c3a083826681222728ae0b296906da7/evidence/finite-graphs/ramsey-r66-paley101/README.md")
+        self.assertEqual(evidence["public_artifact_snapshot"], {
+            "repository": "DarthCeltic/MathCase",
+            "revision": "9d44cbe937d0c55149c80e004c72b0caa9dc46f8",
+            "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+            "url": "https://github.com/DarthCeltic/MathCase/blob/9d44cbe937d0c55149c80e004c72b0caa9dc46f8/reproduction/ramsey-r66-paley101-v1/README.md",
+        })
+
     def test_r0b_control_error_and_fresh_worker_are_verified_before_exposure(self):
         evidence = recorded_lean.get_evidence()["data"]
         controls = evidence["verified_controls"]

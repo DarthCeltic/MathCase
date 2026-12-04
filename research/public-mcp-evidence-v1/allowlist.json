@@ -132,8 +132,13 @@
       "source": {
         "repository": "DarthCeltic/DarthCeltic.github.io",
         "revision": "558625c51c3a083826681222728ae0b296906da7",
-        "readme": "reproduction/ramsey-r66-paley101-v1/README.md",
+        "readme": "evidence/finite-graphs/ramsey-r66-paley101/README.md",
         "license": "MathCase package terms apply to the copied verifier; the cited Pages evidence and upstream graph provenance remain authoritative."
+      },
+      "public_artifact_snapshot": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "9d44cbe937d0c55149c80e004c72b0caa9dc46f8",
+        "readme": "reproduction/ramsey-r66-paley101-v1/README.md"
       },
       "toolchain": {
         "runtime": "Python 3.10+",

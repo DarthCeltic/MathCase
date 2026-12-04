@@ -42,7 +42,7 @@ LEAN_TRACE = "r0b-nat-add-assoc-v1"
 V17_CASE_IDS = V16_CASE_IDS | {ISING, MODULAR}
 CONCRETE_MATH = "bounded-concrete-math"
 V19_CASE_IDS = V17_CASE_IDS | {CONCRETE_MATH}
-RESEARCH_RELEASES = {"1.7.0", "1.8.0", "1.9.0"}
+RESEARCH_RELEASES = {"1.7.0", "1.8.0", "1.9.0", "1.9.1"}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -110,7 +110,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V19_CASE_IDS if release == "1.9.0" else V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V19_CASE_IDS if release in {"1.9.0", "1.9.1"} else V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("live catalog case IDs", sorted(row["case_id"] for row in matches if row["tool"] == "mathcase_check_case"), sorted(case_ids))
     examples = {}
@@ -326,7 +326,7 @@ def catalog_replays(tool, release):
         results[MODULAR] = {"verdict": descent["verdict"], "receipt_sha256": descent["receipt"]["receipt_sha256"],
                             "raw_equation_matches": [], "pipeline_lean_status": "NOT_RUN"}
 
-    if release in {"1.8.0", "1.9.0"}:
+    if release in {"1.8.0", "1.9.0", "1.9.1"}:
         equation = tool("check_case", case_id="quadratic-rational-roots", inputs={"coefficients": [1, -5, 6]})["data"]
         native = equation["receipt"]
         expect("quadratic witness", native["witness"]["discriminant"], "1")
@@ -358,7 +358,7 @@ def catalog_replays(tool, release):
         runs = trace["trace_receipt"]["runs"]
         expect("saved trace original and changed exits", [runs[name]["exit_code"] for name in ("MathCaseR0b.lean", "R0bTrace.lean", "R0bBroken.lean")], [0, 0, 1])
         expect("saved compiler checkpoints", len(runs["R0bTrace.lean"]["checkpoints"]), 3)
-        if release == "1.9.0":
+        if release in {"1.9.0", "1.9.1"}:
             controls = trace["verified_controls"]
             broken = controls["broken_control"]
             expect("broken control line replacement", (broken["original_source_line"], broken["changed_line"], broken["replaces"], broken["replacement"]), (14, 17, "rw [ih]", "rfl"))
@@ -383,7 +383,7 @@ def catalog_replays(tool, release):
                                             "supported_pipeline": evidence["status"],
                                             "unresolved_pipeline": explanation["explanation_evidence"]["status"],
                                             "lean_trace_receipt": trace["receipt_file_sha256"]}
-    if release == "1.9.0":
+    if release in {"1.9.0", "1.9.1"}:
         exact = tool("get_evidence", case_id=CONCRETE_MATH)["data"]
         expected_ops = ["arithmetic_mean", "linear_interpolation", "bisection_step", "lorentz_factor", "bayes_positive_test",
                         "fair_coin_entropy", "constant_acceleration_displacement", "hooke_force", "constant_speed_time",
@@ -446,6 +446,15 @@ def catalog_replays(tool, release):
         expect("R66 evidence status is explicit", (r66["availability"], r66["checker_status"], r66["fresh_compilation_status"]),
                ("package-replay", "NOT_EXECUTED_BY_HOSTED_SERVICE", "NOT_RUN"))
         expect("R66 claim boundary", "not the exact value" in r66["scope"], True)
+        if release == "1.9.1":
+            attribution_query = "Who constructed the 101-vertex graph used in the known lower bound R(6,6) >= 102, and what source can I inspect?"
+            attribution_route = tool("find_case", question=attribution_query)["data"]["matches"][0]
+            expect("R66 attribution wording handoff", (attribution_route["case_id"], attribution_route["tool"]),
+                   ("ramsey-r66-paley101-v1", "mathcase_get_evidence"))
+            expect("R66 original Pages source URL", r66["source_readme"],
+                   "https://github.com/DarthCeltic/DarthCeltic.github.io/blob/558625c51c3a083826681222728ae0b296906da7/evidence/finite-graphs/ramsey-r66-paley101/README.md")
+            expect("R66 public MathCase snapshot URL", r66["public_artifact_snapshot"]["url"],
+                   "https://github.com/DarthCeltic/MathCase/blob/9d44cbe937d0c55149c80e004c72b0caa9dc46f8/reproduction/ramsey-r66-paley101-v1/README.md")
         sqrt2 = tool("get_evidence", case_id="prime-sqrt2-source-replay-v1")["data"]
         expect("sqrt2 evidence boundary", "no fresh Lean/Mathlib compile" in sqrt2["scope"], True)
 
@@ -803,7 +812,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
     version = receipt["server"].get("version")
     surface = "CATALOG_THIRTEEN" if catalog and version in RESEARCH_RELEASES else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
-    if catalog and version == "1.9.0":
+    if catalog and version in {"1.9.0", "1.9.1"}:
         surface = "CATALOG_FOURTEEN"
     receipt["status"] = prefix + surface
 
