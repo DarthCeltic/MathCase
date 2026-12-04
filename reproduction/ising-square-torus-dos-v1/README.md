@@ -10,6 +10,16 @@ H = Σ_edges σᵢ σⱼ = aligned_bonds − broken_bonds.
 
 Each horizontal and vertical periodic edge is counted once, so there are `2L²` bonds and `H = 2L² − 2B`, where `B` is the number of broken (opposed-spin) bonds. The committed [density-of-states receipt](evidence/density-of-states.json) gives the exact number of labelled spin assignments at every possible `B` for each size.
 
+### Verification-record provenance
+
+The retained [historical verification record](evidence/verification.json)
+contains the digest `d6ec2e1c…` of an earlier byte-identical density receipt.
+The current committed receipt hashes to
+`0cb4edc0a8c30d292ed5f644939f138d5ddfd4e2b0d6bfb14a5dd29181f44528`; the
+corrected [current verification record](evidence/verification-current.json)
+is generated from that receipt. The old record is preserved for provenance and
+is not treated as the current receipt's verification output.
+
 | `L` | Configurations | Maximum `B` | Ground energy `H` | Ground-state degeneracy |
 |---:|---:|---:|---:|---:|
 | 3 | 512 | 12 | −6 | 102 |

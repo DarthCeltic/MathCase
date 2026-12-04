@@ -1,0 +1,34 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-square-torus-dos-v1",
+  "version": "v1",
+  "statement": "For the named finite periodic square-torus Ising cases, the retained L=3,4,5 density-of-states receipt and the accompanying odd-square and rectangular ground-state checks replay exactly. The package preserves an older verification record whose embedded receipt digest differs from the current density bytes and binds a corrected current record explicitly; it makes no thermodynamic, general-theorem, fresh-C++ or priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "23ee5e0cdcbe1a97bd999a2e2b40facaa4f2286d338610064269d9f28024355b"},
+    {"path": "enumerate_gray.cpp", "sha256": "64bba98550aa54bc9b87ae1465e3d584a0d933d73ba6e3c10152e859ff69fc3a"},
+    {"path": "run_case.py", "sha256": "807da8f93e60d0aa543493470ed1479e881e25acb9710087b7ebb1893cf9e6d5"},
+    {"path": "transfer_matrix.py", "sha256": "afd73cf12b92201563571ca35f0a7745ceabec544b0fffe2ec37076179ac5ef7"},
+    {"path": "verify_case.py", "sha256": "78bef01dc0f49eddca7caf1c545dccb8d1af375d3ac2684b25ee13eb9570991c"},
+    {"path": "verify_odd_ground_formula.py", "sha256": "ec4b5c9bfa3e1c4d047d3ff69895a1afb0b2f0c4295dc8c29f84f5c2f45ca35c"},
+    {"path": "verify_rectangular_ground_states.py", "sha256": "530f4da9051204b9bab6483fddcb6dea507acb37afc1edb88598a10f0e499c30"},
+    {"path": "verify_wide_rectangles.py", "sha256": "03000971bd076e46709e947b128977c50efdc4017c9987d0ca6eb952cff16be8"},
+    {"path": "mathcase-package-check.py", "sha256": "86549ccd38fe315212cf1c443f732073e1cabbef339006f9773d70be7822cfe0"},
+    {"path": "evidence/density-of-states.json", "sha256": "0cb4edc0a8c30d292ed5f644939f138d5ddfd4e2b0d6bfb14a5dd29181f44528"},
+    {"path": "evidence/verification.json", "sha256": "82e4eef45141b4d892249bb56fe9efd38e96eeb870ccf44ed3185f99711c8093"},
+    {"path": "evidence/verification-current.json", "sha256": "fbbcb52a5135bd69a63a10b6f65bd899672146cf60742a12840f7b07b9183120"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "evidence/odd-ground-formula.json", "sha256": "9d8749e79f4441ed5d047e698b9ace75a0aff93dfae09912f97b4ee1ca371955"},
+    {"path": "evidence/rectangle-ground-states.json", "sha256": "61afe4c06cb5d4fb957c4b90d2287823b1796bbbff26aa18e48762fc2cb4ac1f"},
+    {"path": "evidence/wide-rectangle-ground-states.json", "sha256": "6c1afabf49c1c0014b1d5921fc7b75b400b71370396991051c4490903678b047"},
+    {"path": "evidence/density-3x10.json", "sha256": "5f6b2bb9e0450c5cb56ee970b7678c72f8901eb3144e12100fba7242a1511e14"}
+  ]
+}

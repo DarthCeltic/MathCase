@@ -2990,6 +2990,7 @@
       "capability": "package-replay",
       "cataloged": false,
       "evidence_class": [
+        "lean/formal-check",
         "exact-finite-computation",
         "bounded-search",
         "product/protocol"
@@ -3006,7 +3007,8 @@
           "reproduction/ising-square-torus-dos-v1/verify_case.py",
           "reproduction/ising-square-torus-dos-v1/verify_odd_ground_formula.py",
           "reproduction/ising-square-torus-dos-v1/verify_rectangular_ground_states.py",
-          "reproduction/ising-square-torus-dos-v1/verify_wide_rectangles.py"
+          "reproduction/ising-square-torus-dos-v1/verify_wide_rectangles.py",
+          "reproduction/ising-square-torus-dos-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
@@ -3014,7 +3016,8 @@
           "reproduction/ising-square-torus-dos-v1/evidence/density-of-states.json",
           "reproduction/ising-square-torus-dos-v1/evidence/odd-ground-formula.json",
           "reproduction/ising-square-torus-dos-v1/evidence/rectangle-ground-states.json",
-          "reproduction/ising-square-torus-dos-v1/evidence/wide-rectangle-ground-states.json"
+          "reproduction/ising-square-torus-dos-v1/evidence/wide-rectangle-ground-states.json",
+          "reproduction/ising-square-torus-dos-v1/mathcase-package.json"
         ],
         "readme": "reproduction/ising-square-torus-dos-v1/README.md",
         "receipt_format": {
@@ -3025,6 +3028,7 @@
           "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
         },
         "receipts": [
+          "reproduction/ising-square-torus-dos-v1/evidence/verification-current.json",
           "reproduction/ising-square-torus-dos-v1/evidence/verification.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."

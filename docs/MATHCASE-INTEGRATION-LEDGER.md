@@ -1402,3 +1402,23 @@ A copied README mutation is rejected by its bound SHA. The package index now
 discovers **42** current manifests; the remaining **39** registry rows stay in
 their existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 85 — square-torus DOS package with provenance repair
+
+The finite periodic square-torus Ising DOS packet now has a portable
+`mathcase-package-v1` contract. The package binds the current README, transfer
+and Gray-code sources, the saved `L=3,4,5` density receipt, the retained
+historical verification record, and a corrected `verification-current.json`.
+The corrected record binds the current density bytes (`0cb4edc0...`), while the
+historical record preserves its earlier embedded receipt digest
+(`d6ec2e1c...`) unchanged; the package checker requires both facts and refuses
+to collapse the provenance distinction. It also replays the odd-square formula,
+the `3<=W,H<=5` rectangular check, and the wider finite rectangle check in
+normal and optimized Python, comparing each generated record with the saved
+bytes. Both modes pass, the shared verifier returns `PASS_INTEGRITY` and opt-in
+`PASS`, and a copied README mutation is rejected by its bound SHA. The checker
+explicitly reports `fresh_cpp_enumeration: NOT_RUN`; this is a finite saved
+record and formula replay, not a fresh C++ run, thermodynamic result, general
+Ising theorem, or priority claim. The package index now discovers **43** current
+manifests; the remaining **38** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
