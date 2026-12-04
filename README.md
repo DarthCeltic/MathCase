@@ -8,7 +8,7 @@ MathCase turns a question in ordinary words into a bounded, checkable case. It k
 
 **[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect your AI client to the hosted preview](docs/hosted-mcp.md) · [Recount an 8×8 grid in Python](docs/ising-8x8-replay.md)
 
-[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Stable JSON report](docs/scoreboard-20261204.json)
+[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data boundary](docs/hosted-mcp.md#free-hosting-choices-and-the-data-boundary)
 
 ## Try MathCase in your AI client
 
