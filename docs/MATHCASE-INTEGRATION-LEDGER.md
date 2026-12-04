@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **55 manifests**, `go test ./...`,
+check **89 cases**, package-index check **56 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1627,5 +1627,23 @@ one finite fixed-magnetization counterexample rather than a general or
 thermodynamic result, novelty claim or priority claim. A copied reference
 receipt is rejected by the package manifest. The package index now discovers
 **55** current manifests; the remaining **26** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 98 — Collatz J=26 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=26 now has a portable
+`mathcase-package-v1` contract. The package binds the saved producer receipt,
+independent verifier, normal/optimized verification records, damaged control,
+and source sums. Its package-local checker reruns the independent verifier in
+normal and optimized Python over all **67,108,864** states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete binomial
+parity-word histogram, and byte identity with the saved verification. Both
+modes return `PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns
+`PASS_INTEGRITY`, and a copied package mutation is rejected at the manifest
+boundary. This is finite state evidence only: no Lean run, global convergence
+theorem, new bound, novelty, or priority claim is made. The package index now
+discovers **56** manifests: **54** correspond to top-level registry rows and
+two are nested companions; **27** top-level registry rows remain in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.

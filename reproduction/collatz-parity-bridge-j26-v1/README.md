@@ -31,3 +31,18 @@ The checked-in `receipt-damaged-control.json` is a deliberately changed
 receipt retained for inspection. This is finite arithmetic/state evidence
 only: it is not a Lean attempt, a proof of eventual Collatz convergence, a
 new bound, or a novelty claim.
+
+## Portable MathCase package replay
+
+From the package directory, run:
+
+```text
+python -I -B mathcase-package-check.py
+```
+
+The package checker validates the saved receipt, both saved verifier records,
+and the source sums, then reruns `verify_bridge_j26.py` in normal and optimized
+Python in a temporary directory. It requires the regenerated verification
+bytes to match the saved record and keeps all generated files outside this
+package. The result is still a finite J=26 state computation: no Lean run,
+global Collatz convergence, new bound, novelty, or priority claim is made.
