@@ -58,6 +58,15 @@ does not claim that an external page was fetched or that the cited passage was
 semantically reviewed. `reviewed_supporting` is reserved for a separate pinned
 source-review record, and missing locators are `not_found`.
 
+The live connector explanation boundary is checked separately by
+[`scripts/check_explanations.py`](scripts/check_explanations.py) against
+[`reproduction/EXPLANATION_AUDIT.json`](reproduction/EXPLANATION_AUDIT.json).
+It requires every live example to expose a non-empty scope, claim/check
+labels, a source locator, and a receipt that replays as `RECEIPT_VERIFIED`.
+This is an evidence-contract audit, not a claim of English/formal semantic
+equivalence, prose review, or literature review; package and archive records
+remain outside its live-connector scope.
+
 ## Work on your own claim
 
 Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The pinned checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)

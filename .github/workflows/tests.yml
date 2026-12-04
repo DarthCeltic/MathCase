@@ -46,6 +46,8 @@ jobs:
         run: go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json
       - name: Check the committed live citation audit
         run: python -I -B scripts/check_citations.py --check reproduction/CITATION_AUDIT.json
+      - name: Check the committed live explanation evidence audit
+        run: python -I -B scripts/check_explanations.py --check reproduction/EXPLANATION_AUDIT.json
 
   lean:
     name: Replay the 23-step Collatz theorem

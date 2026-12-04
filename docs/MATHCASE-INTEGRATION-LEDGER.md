@@ -1873,3 +1873,18 @@ does not fetch network URLs or claim title/author/quoted-passage review. The
 record, so this slice cannot be mistaken for a complete literature audit.
 The command fails closed on a changed locator or source hash and is covered by
 `tests/test_citation_audit.py`; no receipt bytes or provider calls are changed.
+
+## Milestone 112 — live explanation evidence boundary
+
+The live connector catalog now has a deterministic offline evidence-contract
+audit at `reproduction/EXPLANATION_AUDIT.json`, rebuilt and checked with
+`python -I -B scripts/check_explanations.py --check reproduction/EXPLANATION_AUDIT.json`.
+It covers all 11 live examples and requires a non-empty scope, the connector's
+`claim_class` and `check_class`, at least one declared source locator, and a
+receipt which the catalog replays as `RECEIPT_VERIFIED`. The artifact records
+the exact receipt schema/digest, result field, source count and scope for each
+row. It does not fetch the network, parse arbitrary prose, claim English/formal
+semantic equivalence, or review literature; package/archive records remain
+outside this live-only audit. A changed receipt digest is rejected by the
+canonical artifact check and covered by `tests/test_explanation_audit.py`.
+No receipt bytes or provider calls were changed.

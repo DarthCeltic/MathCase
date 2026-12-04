@@ -1,0 +1,218 @@
+{
+  "connector_count": 11,
+  "passed": 11,
+  "policy": {
+    "boundaries": "claim_class and check_class are copied from the connector evidence record.",
+    "prose": "This artifact does not claim English/formal semantic equivalence or literature review.",
+    "receipts": "The example input must produce a receipt and catalog.replay must return RECEIPT_VERIFIED.",
+    "scope": "A non-empty evidence scope is required for every live connector.",
+    "sources": "At least one declared URL or tracked local source locator is required; no network fetch is performed."
+  },
+  "rows": [
+    {
+      "assumptions_present": true,
+      "case_id": "bounded-concrete-math",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-bounded-concrete-math-v1",
+      "receipt_sha256": "a617505ca463d17ce472a7812cb2660e217606eace5c9096260ffea6d0a72893",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "CONCRETE_COMPUTED",
+      "scope": "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/concrete_math.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check exact everyday integer and unit operations"
+    },
+    {
+      "assumptions_present": false,
+      "case_id": "egyptian-fractions",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-fraction-identity-v1",
+      "receipt_sha256": "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "IDENTITY_VERIFIED",
+      "scope": "Checks one supplied identity with n ≥ 2 and three distinct positive denominators.",
+      "source_count": 2,
+      "source_locators": [
+        "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
+        "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check a unit-fraction identity"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "finite-binomial-probability",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-binomial-probability-v1",
+      "receipt_sha256": "3082508c3fa5946bbcdee9be17cd15f6d98e022ec4e7e8d8cf21972541b0934a",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "PROBABILITY_VERIFIED",
+      "scope": "Exact probability of exactly k successes in n independent fair Bernoulli trials. The result is a finite calculation under the stated model, not a claim about an observed process.",
+      "source_count": 2,
+      "source_locators": [
+        "https://en.wikipedia.org/wiki/Binomial_distribution",
+        "mathcase/connect/probability.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check an exact fair-trial probability"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "integer-primality-factorization",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-integer-factorization-v1",
+      "receipt_sha256": "5ee01720044e9e0f8506786840fe95286a91f4ad5284ae3d919474f16dfb6868",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "COMPOSITE",
+      "scope": "Exact trial-division primality and prime factorization for one integer n from 2 through 10^12.",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/integer_factors.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Factor an integer and check primality up to 10^12"
+    },
+    {
+      "assumptions_present": false,
+      "case_id": "kit-order",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-kit-order-receipt-v1",
+      "receipt_sha256": "0d9c82da3f4963409dab08f9aad1869525be14a833e4e9f62418883cac3707c9",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "KIT_ORDER_VERIFIED",
+      "scope": "Minimum number of whole packs under an exact, fixed loss per pack.",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/kit_order.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Find the minimum whole-pack order for usable kits"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "linear-integer-implication",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-formal-affine-int-v1",
+      "receipt_sha256": "d1956c7e92fa76b6741b738becda942820b87aed4e96ffc01fe778b4fb46a94a",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "TRUE",
+      "scope": "For all integers in the supplied closed bounds, do the premises imply the conclusion?",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/formal_verifier.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Prove an integer linear implication or find a counterexample"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "orbital-escape-speed-squared",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-orbital-escape-speed-squared-v1",
+      "receipt_sha256": "381097bf83ce7b8c08c07f086eef7bd458b44b30a6b8b9f91e7714253aee858c",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "MODEL_RELATION_VERIFIED",
+      "scope": "Checks v_escape^2 = 2 mu / r for a point-mass two-body model. Inputs use SI units (mu in m^3/s^2 and r in m); the exact rational result is a model prediction, not an observation.",
+      "source_count": 2,
+      "source_locators": [
+        "https://en.wikipedia.org/wiki/Escape_velocity",
+        "mathcase/connect/orbital.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check a units-aware orbital model relation"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "polynomial-derivative",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-polynomial-derivative-v1",
+      "receipt_sha256": "e2095dab002f7155930e39a8a8af558be196d2d150970505bbbdf056ed1998eb",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "DERIVATIVE_VERIFIED",
+      "scope": "Exact derivative of a finite polynomial with integer coefficients at a supplied rational point. The domain is Q and the result is an exact local calculation, not a general symbolic calculus engine.",
+      "source_count": 2,
+      "source_locators": [
+        "https://en.wikipedia.org/wiki/Derivative",
+        "mathcase/connect/calculus.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check an exact derivative of a polynomial"
+    },
+    {
+      "assumptions_present": true,
+      "case_id": "quadratic-rational-roots",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-rational-polynomial-roots-v2",
+      "receipt_sha256": "b8c5593fd78d9b25776a6c6c41edf5bb91528ea81aebd78bd14166d136ca98d4",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "EXACT_RATIONAL_SOLUTIONS",
+      "scope": "One equation a*x^2 + b*x + c = 0 with integer coefficients; linear cases use a=0. Returns roots only when they are rational.",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/quadratic_roots.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Solve a linear or quadratic equation with rational roots"
+    },
+    {
+      "assumptions_present": false,
+      "case_id": "rational-arithmetic",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-rational-equality-v1",
+      "receipt_sha256": "b58be1c6945fc956f214c84a7cdcf6e5238874de323322e8e193ffa0cfb25347",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "verdict",
+      "result_value": "ARITHMETIC_TRUE",
+      "scope": "Closed equalities of exact rational expressions.",
+      "source_count": 1,
+      "source_locators": [
+        "mathcase/connect/receipt_tools.py"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check an exact rational equality"
+    },
+    {
+      "assumptions_present": false,
+      "case_id": "right-triangle-midpoint",
+      "check_class": "independently_recomputed",
+      "claim_class": "bounded_computation",
+      "receipt_schema": "mathcase-coordinate-midpoint-receipt-v1",
+      "receipt_sha256": "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf",
+      "replay_verdict": "RECEIPT_VERIFIED",
+      "result_field": "status",
+      "result_value": "RIGHT_ANGLE_EQUAL_DISTANCES",
+      "scope": "Checks one supplied integer-coordinate triangle exactly; the pinned theorem covers perpendicular real-coordinate vectors, while this tool evaluates only the stated integer input.",
+      "source_count": 2,
+      "source_locators": [
+        "https://github.com/DarthCeltic/MathCase/blob/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
+        "https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean"
+      ],
+      "status": "PASS_LIVE_CHECK_REPLAY",
+      "title": "Check a right triangle's midpoint"
+    }
+  ],
+  "schema": "mathcase-explanation-audit-v1",
+  "scope": "live connector catalog only; package/archive records are not upgraded"
+}
