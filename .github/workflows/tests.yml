@@ -42,6 +42,8 @@ jobs:
       - run: python -I -B -m unittest discover -s tests -t . -v
       - run: python -I -B -O -m unittest discover -s tests -t . -v
       - run: go test ./...
+      - name: Check the committed portable package index
+        run: go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json
 
   lean:
     name: Replay the 23-step Collatz theorem

@@ -35,10 +35,15 @@ The package index turns the same manifests into a deterministic, machine-readabl
 discovery surface without running arbitrary checker commands:
 
 ```powershell
-go run ./cmd/mathcase package-index --root . > package-index.json
+go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json
 ```
 
-The command verifies every bound input and output first. Each record includes the
+The checked-in [`reproduction/PACKAGE_INDEX.json`](../reproduction/PACKAGE_INDEX.json)
+is the public release artifact. The command verifies every bound input and output
+first and compares the canonical bytes, so CI and a fresh checkout can detect
+registry drift without trusting a generated file. To write a disposable fresh
+copy instead, use `--output package-index.json`; the output is never used as a
+checker receipt. Each record includes the
 statement, claim scope, evidence class, manifest digest, input/output bindings, and
 the recorded checker command. `integrity_status: PASS_INTEGRITY` means the saved
 bytes match; `execution_mode: EXPLICIT_OPT_IN_RECORDED_CHECKER` makes clear that

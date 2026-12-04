@@ -1,5 +1,24 @@
 # MathCase integration ledger
 
+## Milestone 110 — committed portable package index
+
+The public release now carries the deterministic package discovery artifact at
+[`reproduction/PACKAGE_INDEX.json`](../reproduction/PACKAGE_INDEX.json). It
+contains the same **60** `mathcase-package-v1` records discovered from the
+release tree (59 top-level registry rows and one nested companion), including
+manifest digests, exact input/output bindings, claim/evidence labels and the
+explicit opt-in checker boundary. A clean checkout verifies the artifact with:
+
+```powershell
+go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json
+```
+
+The command rehashes every bound file and compares canonical JSON bytes; it does
+not execute package checkers. The workflow runs this check on both supported
+operating-system runners, so an added, removed or modified manifest cannot drift
+silently. The static index is a discovery artifact, not a fresh proof receipt;
+`mathcase verify PACKAGE --run-checker` remains an explicit opt-in execution.
+
 ## Milestone 109 — public package-index and front-door release
 
 The package-index and plain-question integration is now public at

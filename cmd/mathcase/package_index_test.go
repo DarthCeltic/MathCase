@@ -46,8 +46,41 @@ func TestPackageIndexCommandRefusesMissingRoot(t *testing.T) {
 
 func TestPackageIndexCommandHelpDoesNotReadRoot(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"package-index", "--help"}, &stdout, &stderr); code != 0 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "-root") {
+	if code := run([]string{"package-index", "--help"}, &stdout, &stderr); code != 0 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "-root") || !strings.Contains(stderr.String(), "-output") || !strings.Contains(stderr.String(), "-check") {
 		t.Fatalf("package-index help exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestPackageIndexCommandWritesAndChecksCanonicalFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "package-index.json")
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"package-index", "--root", "testdata", "--output", path}, &stdout, &stderr); code != 0 || stdout.Len() != 0 || stderr.Len() != 0 {
+		t.Fatalf("package-index output exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || !bytes.HasSuffix(data, []byte("\n")) {
+		t.Fatalf("package-index output read = %v, trailing newline=%v", err, bytes.HasSuffix(data, []byte("\n")))
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{"package-index", "--root", "testdata", "--check", path}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "PASS_PACKAGE_INDEX 1 packages sha256=") || stderr.Len() != 0 {
+		t.Fatalf("package-index check exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+	data[len(data)-2] ^= 1
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatalf("tamper package-index fixture: %v", err)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{"package-index", "--root", "testdata", "--check", path}, &stdout, &stderr); code != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "package index differs") {
+		t.Fatalf("package-index changed check exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestPackageIndexCommandRefusesOutputAndCheckTogether(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"package-index", "--root", "testdata", "--output", filepath.Join(t.TempDir(), "out.json"), "--check", filepath.Join(t.TempDir(), "check.json")}, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "--output or --check") {
+		t.Fatalf("package-index conflicting flags exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 }
 

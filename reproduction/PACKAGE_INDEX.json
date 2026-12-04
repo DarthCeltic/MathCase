@@ -1,0 +1,4172 @@
+{
+  "schema": "mathcase-package-index-v1",
+  "packages": [
+    {
+      "package_id": "anthropic-nc-eval-one-line-v1",
+      "version": "v1",
+      "statement": "This package preserves a pinned external Lean record for Anthropic's Nc.eval_one_line polynomial-evaluation lemma and a changed-target rejection. The local checker verifies the saved source, packets, receipts, axiom report and verdict relationships; it does not rerun Lean, download Mathlib, or turn this one lemma into a broader formal-mathematics claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/anthropic-nc-eval-one-line-v1",
+      "manifest_path": "reproduction/anthropic-nc-eval-one-line-v1/mathcase-package.json",
+      "manifest_sha256": "0c46b26d16c088a8562371a1906746451b62a2e010ff54eb7be678756f371cc7",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_record.py"
+        ],
+        "runtime": "Python 3",
+        "version": "saved Lean 4.33.1 record; no Lean or network invoked",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": ".gitattributes",
+          "sha256": "72125925c843fba96a6091491291e0113963e7efce30958cb6021a9a47395f87"
+        },
+        {
+          "path": "Changed.lean",
+          "sha256": "909b60e27fc629677e308f8fe6bbf9fcafe6e20e2094a3220f3a3b304ca0c6e4"
+        },
+        {
+          "path": "Exact.lean",
+          "sha256": "e5ad354ec41726af63b7e1ef04cec9da22d40fa50e98ef471cfcefb039ed41f6"
+        },
+        {
+          "path": "README.md",
+          "sha256": "ef94952150635738c975dc5e099c461057e4261694fabbbe69ed65dab8f43a64"
+        },
+        {
+          "path": "UPSTREAM-LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "path": "UPSTREAM-NOTICE",
+          "sha256": "42b2fe65085baead3d52c97df1d951f82b3d6d7e14e2ac42692b37f31b236fd2"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "0e3525a5c6dd2dc1c05f649ed9828cb1357d801edfaaa4e46677f0eaa93c158f"
+        },
+        {
+          "path": "verify_record.py",
+          "sha256": "dabf6d230d2bc9330a684c1be851ca038299114a755f491a5932a56cc769a5b5"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "219539ae6a4c407294e0e474c576c51ac5b6fc249d2f551caeceb89a9d153690"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "cases/eval-0.mathcase.json",
+          "sha256": "03a548d656fb587666a33912fe704debc95f54d7506f0224d4133ca252ddc8cc"
+        },
+        {
+          "path": "cases/eval-1.mathcase.json",
+          "sha256": "83863a47bcd159370e564efb6878d9a748cb97946b60235e39ec24471c277ab1"
+        },
+        {
+          "path": "evidence/axioms.txt",
+          "sha256": "28976cdece1955917e9db40ee6a4595148651513d7d0d8edf2cbb44628fdcb0f"
+        },
+        {
+          "path": "evidence/changed-target.txt",
+          "sha256": "d309065f8125baeeb362b0eefb1f9f37d1654046c955d1e57e6aaf50ab072096"
+        },
+        {
+          "path": "evidence/eval-0.receipt.json",
+          "sha256": "25bc4fda73cd778ba2498dc6ac0a2d4bfcf034963d504ce231ccf6dd429d5124"
+        },
+        {
+          "path": "evidence/eval-1.receipt.json",
+          "sha256": "2e5790f49bad2ba046d9a71fc0cdd130235d97327a30b19a4f240baf900ee63c"
+        },
+        {
+          "path": "evidence/lean-run.json",
+          "sha256": "42a46fb1d892ea14606acbf39334643f7e36877b8c2e89a9880a9f5c1c3c62b4"
+        },
+        {
+          "path": "evidence/version.txt",
+          "sha256": "89c79d9c5b24343255f93bb0203ae89e6b8715c652def77008a34f37656c9c82"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-23-14-monotone-envelope-v1",
+      "version": "v1",
+      "statement": "A finite arithmetic control checks the monotone endpoint compression used in the existing 23/14 Collatz descent package: h \u003c= 14 is bounded by h = 14 for the displayed F_h(n), the large-start gap constants are exact, and every qualifying start 3 \u003c= n \u003c 677 in the finite branch strictly descends. This is a control for the listed argument, not a new Collatz theorem, convergence result, density claim, or Lean proof.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-23-14-monotone-envelope-v1",
+      "manifest_path": "reproduction/collatz-23-14-monotone-envelope-v1/mathcase-package.json",
+      "manifest_sha256": "3dac6c29d5ab40641cea6532bd228d48a03047ff24d572105dba9c83e1525aaa",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python 3",
+        "version": "stdlib-only arithmetic controls",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "BASIS_NOTE.md",
+          "sha256": "578a7a97c66c071fb0fa41f8b4b5ec3a4265d1eaa387658aa9a6c42688d4e02c"
+        },
+        {
+          "path": "README.md",
+          "sha256": "f0f3e35c8757a970a725d4c24de068c67b7526e734f332aeaa3db5ef6417a4bd"
+        },
+        {
+          "path": "check_basis.py",
+          "sha256": "313fe50224aabab1b8226840b7a3c66fd6885ec39aa0607c8730a0972829309e"
+        },
+        {
+          "path": "check_small.py",
+          "sha256": "0b0f1261a17959b12ab3a2c5413f0141de8166e56e8eb0a455f67072c14d80b5"
+        },
+        {
+          "path": "check_small_crosscheck.py",
+          "sha256": "c08cacb04acc7ee295381f63482a2bc49c0811b93f9167dc76512994f67f342f"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "d73464e947e8a854cf2b6499be6db8eff3daeb094ec68388b0caf576f3710bd2"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "ca40341c5f260cb92ac75c81e91e13ef9129e77cd3a251a354d2c46863b8b3e3"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "basis-run.json",
+          "sha256": "1553aea462bd320be446c5957a49d79008f984f9380722f730c631cc43008341"
+        },
+        {
+          "path": "small-audit.json",
+          "sha256": "d592c573ed9819efc730ff9cf17afee0057cbcdd81d2142eb853f38eccc03153"
+        },
+        {
+          "path": "small-crosscheck.json",
+          "sha256": "f504eeee262cbdcb63258f59308c812527c1562836db1f1ef6e23ca3847207a6"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-23-14-residue-aware-screen-v1",
+      "version": "v1",
+      "statement": "This package preserves a finite residue-aware screen for the existing 23/14 Collatz result. Independent Python split-word and C++ direct-mask implementations agree on all 7,507,638 parity masks with at most 14 odd bits, with positive minimum margins in every row and explicit damaged-margin and altered-residue controls. The full screen is computational evidence only: the residue-to-parity bridge is not a separate Lean theorem here, the full enumeration is not Lean-checked, and no global convergence, novelty or priority claim is made.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-23-14-residue-aware-screen-v1",
+      "manifest_path": "reproduction/collatz-23-14-residue-aware-screen-v1/mathcase-package.json",
+      "manifest_sha256": "a31447f92e90094720c2088b4600134f5d92c8a034aa025d7c68ed0a923e1f02",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library plus g++ C++17 compiler",
+        "version": "Python 3.10+; g++ C++17",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": ".gitattributes",
+          "sha256": "d1250e9edf119e088ee89bf335d2964b594851f1a8c0a46e9a279a39055893b3"
+        },
+        {
+          "path": "README.md",
+          "sha256": "d854e6185742d5c6e3f50068d1e7a450e3c0aa356ac1a59c0d0c735a7c5223b0"
+        },
+        {
+          "path": "derive_envelope.py",
+          "sha256": "1717452d924a5726ff02b44246995d7a73d1fd06a587136c17594498668b3b06"
+        },
+        {
+          "path": "exhaustive_envelope.cpp",
+          "sha256": "894657fe582609f0899c9ed73dd0598f81b0005e4f77953c9822429f354440ba"
+        },
+        {
+          "path": "exhaustive_residue_aware.cpp",
+          "sha256": "481bfc64305d4bc069ccb60e0c2bb66fb86ebf045e1e379754a5a7148fab19a5"
+        },
+        {
+          "path": "independent_split_enumeration.py",
+          "sha256": "2eddc3f00d0ee99b4ce19a57c029871c86d3a0a669302cb36fe0c8478ca5950e"
+        },
+        {
+          "path": "verify_experiment.py",
+          "sha256": "55249d379aefceee1e525b0ba6442c61290eb9fa48da6b17a572c0f07813191d"
+        },
+        {
+          "path": "reproduce.py",
+          "sha256": "c623cae33788e0f7f791823f875bff174dd8e7a08ba09dc34741496e0ba28c21"
+        },
+        {
+          "path": "LeanPrefixCheck16384.lean",
+          "sha256": "6d5cb67dc96c2dce886ec8003729cf96314000ec2ef72d6f9c0af7044b97de37"
+        },
+        {
+          "path": "LeanPrefixCheck16384Optimized.lean",
+          "sha256": "9e99b329dd5c7181f97e8e99e44d08e108d75d51dde19690c5983aad1ba47910"
+        },
+        {
+          "path": "LeanTableValidation.lean",
+          "sha256": "cc45478fbae2fe850335e69867dda4df0dbaec8cafc4e7592124d4ea17dd3c48"
+        },
+        {
+          "path": "failures/README.md",
+          "sha256": "be11be16e909b0e4dff04888fd8f1ad583016f8fd7d4328b519944cf3e002929"
+        },
+        {
+          "path": "failures/LeanResidueSmoke_incorrect_residue_recurrence.lean",
+          "sha256": "acbc0507301f7d7af2b60587c356a65217c86a8f72308969251496738507a031"
+        },
+        {
+          "path": "failures/LeanResidueSmoke_incorrect_inverse_and_timeout.lean",
+          "sha256": "c47c60e3f4298d122cac568cf0e2867e595562f59e0ba24f7e3474e2c27790b8"
+        },
+        {
+          "path": "failures/test_envelope_naive_assumption_failed.py",
+          "sha256": "944d7df177c7f7f0cf6b4d15d940e03a9be324fd0aec3f68f1c8616119f538b3"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "fef408b1da5252f1ec7276ad09c00787ea8e1d7c757cc32cbf018ac43fc6ae10"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "d1ce92a777751b7d7903ec12af25cedbc52d5e38d32c6c87b4ff168d6335cd37"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "run-receipt-public.json",
+          "sha256": "b94c04d87c3750729d7945a5c2f4ff352ec0aa26c2324cc4dc4f909936e33b56"
+        },
+        {
+          "path": "python-envelope.json",
+          "sha256": "00e99464ee9c5f816c51f8332ed3aea2f2776897c2d2082b8068ca7e58194ebd"
+        },
+        {
+          "path": "residue-aware-python.json",
+          "sha256": "6db4bd1b96eeee3617aa769c3cf3e01d91e72594f4a6faf565fb38a27f837784"
+        },
+        {
+          "path": "residue-aware-cpp.txt",
+          "sha256": "e3b4b80d5eca57884d944534ad0b499d86f38e64f6896917ebc6ece6711be5cb"
+        },
+        {
+          "path": "verification-summary.txt",
+          "sha256": "24b286488ce7841afcf8f2fe8f8bcf1fb1f44c70e28f546e2992c6e0dffb873c"
+        },
+        {
+          "path": "reproduction-run.log",
+          "sha256": "748f76728e81feacc9c155bb9da247abbf9c46a68c4ed85fc84a74104f1e6887"
+        },
+        {
+          "path": "lean-prefix-check-16384.log",
+          "sha256": "43db0efcd4caf13074e4be73d3de6af1ad7e17d2096a05c06e40f6afd2bee65f"
+        },
+        {
+          "path": "lean-prefix-check-16384-optimized.log",
+          "sha256": "63e81c47a9363c1e512073d31f7cd32c68a0c006831574f02bbe3c8b23acc4f2"
+        },
+        {
+          "path": "lean-table-validation.log",
+          "sha256": "c395df9abd2534a1432ad9e568567922df521863739a68c34893018d3e81b4ed"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-24-15-residue-screen-v1",
+      "version": "v1",
+      "statement": "This package preserves an exploratory finite 24/15 Collatz residue screen: two independent implementations agree on all 15,505,590 accepted classes among 2^24 residue classes, with the saved verifier's binomial, affine-slope and damaged-input controls. The package checker replays those saved cross-method outputs; it does not rerun the full 2^24 producers or the exploratory Lean target, which remains M0-unreviewed. No global Collatz, novelty or priority claim is made.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-24-15-residue-screen-v1",
+      "manifest_path": "reproduction/collatz-24-15-residue-screen-v1/mathcase-package.json",
+      "manifest_sha256": "7e77228c95840866539365995b2553b4ef3bede4d4ad32f0dc002bbaa40394a8",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": ".gitignore",
+          "sha256": "5a206e3e9ec90143041119b76fb3c51580910e0602f64e1ffebc9897b1175cbb"
+        },
+        {
+          "path": "enumerate_split.py",
+          "sha256": "fe566a4097ae55c0c5c6d6bb6410284a84eb80149b0c40c35e6a6edad258c6c5"
+        },
+        {
+          "path": "enumerate_direct.cpp",
+          "sha256": "555a5a3ecf6c18c85711aa97ea99e5d3cd2b333fd866958aeef106034784650d"
+        },
+        {
+          "path": "verify_screen.py",
+          "sha256": "a2ee429c4e37d34fc17cf645f84098487c863f2b42b4b10eefa145d24c9659c0"
+        },
+        {
+          "path": "reproduce.py",
+          "sha256": "7a8221272f9e028d773768ee1997ef2b5e35d212e2bc44f540fee6540be43a92"
+        },
+        {
+          "path": "README.md",
+          "sha256": "e6eff46acd26926409fda8e4a202c4bdf29e185f02f32cbd72cda5350af78ca0"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "2c44bf4ce0f5f407c7bfd370e96c166c54da0c83f7418186bdf7d1484bf31151"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "af47dd204662601b07ce5d347b579fc3fa16842b9b789545076a7a198af1bb31"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "python-result.json",
+          "sha256": "cf424d3f64a14d09b07f5c94e2e98413cfce4c01fe0763b452c518aad1a47f90"
+        },
+        {
+          "path": "cpp-result.json",
+          "sha256": "b4562226876d29d8f523c2295c6deca65d276ac9cff94d1b88d2f8e052c41332"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "3da6affce9a8c3864b8f42c385b02a5c6596d61cf4be4849e3994ef3cf92e3ba"
+        },
+        {
+          "path": "python-run.log",
+          "sha256": "786f415b580c84f7e41076739da8df4f2c1159d25499aa318692189343616feb"
+        },
+        {
+          "path": "cpp-run.log",
+          "sha256": "b4562226876d29d8f523c2295c6deca65d276ac9cff94d1b88d2f8e052c41332"
+        },
+        {
+          "path": "verify-run.log",
+          "sha256": "028a162c4ce168102cb08499364b01774c8bc2218ac4f63db80ad595487957fa"
+        },
+        {
+          "path": "execution-timings.json",
+          "sha256": "f25c4eaba1f22f64ddebe79dcadf60babbb9607a36a120769a9687c050c2f2db"
+        },
+        {
+          "path": "run-receipt.json",
+          "sha256": "3ef3beb4d0e1cee23e5dc3df03b13b81bd8b5ce7a94873d986a752ebd7c88509"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-affine-family-replay-v1",
+      "version": "v1",
+      "statement": "A pinned Lean 4.33.1 replay checks the supplied 2,652 coefficient pairs and a separate 456-row prespecified sample: for every natural parameter k, the stated 32-step ordinary Collatz affine endpoint is smaller than its start. This is a finite parity-conditioned descent result for the listed families, not a global Collatz convergence theorem or a priority claim.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-affine-family-replay-v1",
+      "manifest_path": "reproduction/collatz-affine-family-replay-v1/mathcase-package.json",
+      "manifest_sha256": "9bcef874788e21bb47068d1c86df86ad64cd0f72f3d9859696153088b34f071c",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_parity.py",
+          "--receipt",
+          "mathcase-package-check.json",
+          "--timeout",
+          "180"
+        ],
+        "runtime": "Python 3 + elan",
+        "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "784863bfb50c8374f0d49cb2fd7f0a7640656a53bed9fb435374ee7973699f16"
+        },
+        {
+          "path": "PARITY_README.md",
+          "sha256": "8048ea03c1e5868a8513a756057b971b93bac7d62297a857cbcd28ab1f08ea53"
+        },
+        {
+          "path": "verify_parity.py",
+          "sha256": "05b15c2bedb595e708db0512bd99f0ecc6c92981659553831dccb049b1e26fd6"
+        },
+        {
+          "path": "generate_m20_table.py",
+          "sha256": "26947efafb476dcf59302abab8d6350305773b7b05b4fc5ad058f922f8033b64"
+        },
+        {
+          "path": "generate_outside.py",
+          "sha256": "0c469b79b0fc92100110d415a8b3680e85f7958c6799574036ab66b76a2239eb"
+        },
+        {
+          "path": "CollatzAffineTrace.lean",
+          "sha256": "8a53e1cee2436efc347c6ebb07da0203d9c613670ad52bafdd0d0d19258d408c"
+        },
+        {
+          "path": "SymbolicFamilies.lean",
+          "sha256": "ea4a87af1afec86a1ed74d2ca6caa1182e40250d2b5ebffee7644585828572ff"
+        },
+        {
+          "path": "M20ExactSmoke.lean",
+          "sha256": "65161aa865860e407c78ba2444c6622445cabb6aaaa8e1ef13c8a08aa39bfc99"
+        },
+        {
+          "path": "M20Table.lean",
+          "sha256": "bd811cfc8e355280c24fc325e7f2ceffdaa3fe187cdd8d09f0d186b14fa18f5e"
+        },
+        {
+          "path": "Outside456.lean",
+          "sha256": "3791d56e288d1fa8a582a99cbb1ddc903757f146af19ef080e8c62f752783d1c"
+        },
+        {
+          "path": "PAIRS.tsv",
+          "sha256": "30f06904507a35d180fab9d0d9195759047d13edfd857c04e2ef483eaf75194a"
+        },
+        {
+          "path": "inputs/PREDICTIONS.json",
+          "sha256": "498370ac59541531500c3a37ca35f359fbd7c8224e59662f2e5572b07d01bf69"
+        },
+        {
+          "path": "inputs/SPLIT.json",
+          "sha256": "95fe10b16ef819c0214cf923adc0be37f8c6db8e0ac16cdb5610eb2e4f1e4dc6"
+        },
+        {
+          "path": "runs/generator-replay-2026-11-23.txt",
+          "sha256": "b75740096c81484d8b83efd7f80035696345438c19d6923b53a18cf83ca1e3aa"
+        },
+        {
+          "path": "runs/source-eof-cleanup.json",
+          "sha256": "4477670fa62254f43221067554349049f1293ca2c4e23c044848e5343b1d28d6"
+        },
+        {
+          "path": "runs/initial-source-bytes/M20ExactSmoke.lean",
+          "sha256": "9757e69945ef4fd06f2843442d08afd9ba159972c893d325c7d33d01cc70ea68"
+        },
+        {
+          "path": "runs/initial-source-bytes/SymbolicFamilies.lean",
+          "sha256": "f807d7de9b511ecf07af6780aca191e423b550d07bac0b6ebed6f149421c319d"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "replay-receipt.json",
+          "sha256": "3f4926f52e3ab27759036acfb34d1cdf6e2d0909d97cc67ad893e146664d8c77"
+        },
+        {
+          "path": "runs/fresh-public-replay-2026-11-23-eof-clean.json",
+          "sha256": "e35603aedf7ebb459af1c6484464a9cbd821bd3af37ffbece037338770333748"
+        },
+        {
+          "path": "runs/fresh-public-replay-2026-11-23-original-bytes-recheck.json",
+          "sha256": "4d9f72d352eb4fe9cef03447f7078e94f545d7f4ad2c4b00661a6de5ebeca2f2"
+        },
+        {
+          "path": "runs/fresh-public-replay-2026-11-23.json",
+          "sha256": "9c371ec805b08ac5d72af23f65eacd2264bfcbf1477f4a5f2fa3dfd6a169f862"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "version": "v1",
+      "statement": "For every residue modulo 2^23, three selected progression representatives pass the finite 14-of-23 parity-filter arithmetic and endpoint control. This is exact finite residue evidence only: it is not a Lean proof, a convergence proof, or a claim about every member of a progression.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "manifest_path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/mathcase-package.json",
+      "manifest_sha256": "de2f1d4a370c24ede4a5b066dbd7b6d1058e7eb991a77fe8ad26dc62ae700743",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_receipt.py",
+          "receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "b332a97090a3debfcd3f023f689e0d5ab2c1226e2d7d90f91a27935ae3bd8fca"
+        },
+        {
+          "path": "check_all_residues.py",
+          "sha256": "cc79a10915dfb88d89477d01799085bfec915f6b461b18c6f64fe6c9ff98748d"
+        },
+        {
+          "path": "verify_receipt.py",
+          "sha256": "1868ca9e30aeaf9b994c9a999074c7a8e9472a4b29cecfb98100c0e60c9e278f"
+        },
+        {
+          "path": "sample_crosscheck.py",
+          "sha256": "c1791accc6afded4516386b03ad74bbaed4eb0bd4b2dd7c4db7f685d3380bc63"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "fea0d1bcba05420fe94f072d55df03a1e4cb269d53a72077813332e8159506ed"
+        },
+        {
+          "path": "damaged-receipt.json",
+          "sha256": "8ba341ae985d499703dba02accaec362127b6bdeaa78921fc02935fe142a8ad6"
+        },
+        {
+          "path": "sample-receipt.json",
+          "sha256": "2267016a4851359bd33cd8a7068ec5982723631a03f8be0f5882b8820e654a23"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+      "version": "v1",
+      "statement": "For every natural n \u003e= 26,018, at most 17 odd inputs in the first 27 accelerated Collatz steps imply a strict ordinary descent by step 27+h, where h is the exact odd-input count. The pinned Lean modules count 126,025,204 qualifying residue classes and formalize the 13-through-17 coefficient thresholds plus the 13-odd sharpness boundary. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
+      "manifest_path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/mathcase-package.json",
+      "manifest_sha256": "228a5f96fac7a3c6489e65b88d4f13c8fe03a8f113ed35868606db0f8eb44719",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py",
+          "mathcase-package-run"
+        ],
+        "runtime": "Python + elan/Lean",
+        "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "7f66832f54e7692b53bfb987a3a5730ed90e3be45cc8f7d3cd54186165a9890e"
+        },
+        {
+          "path": "statement.txt",
+          "sha256": "c085658f252bb4da21b151fd805e7f6e34e55b9c48898b0ff00edfe8c1d4f9b0"
+        },
+        {
+          "path": "ATTEMPT-BINDING.json",
+          "sha256": "bb0f198978d14216e47fa6762c046290b234db0ac2ee01076e8ac4e61ec33165"
+        },
+        {
+          "path": "bundle-manifest.json",
+          "sha256": "8176b6fd2e35226fceaac4897aef994ad697ab75f2990b32dede03aeb0481b0f"
+        },
+        {
+          "path": "audit_frontier.py",
+          "sha256": "9cb4770a5e8edfd0a623b4cd0feb8f6b7d8fca159272625f5cd6aa4b292655b7"
+        },
+        {
+          "path": "verify_at_most_seventeen_27.py",
+          "sha256": "8c91d56d026ade90198696733a5bda7427de24b627cb2152686fe596b46a27ad"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "e66e1e14e149eedfa678035c6f43de40ffc06218e5c2e65a40b0aa8a60e7a917"
+        },
+        {
+          "path": "sources/AtMostSeventeen27.lean",
+          "sha256": "dc439e0d7210cffff9b2aefcc2d30638478ce6e999d9264f5cc1a98f52f76c1f"
+        },
+        {
+          "path": "sources/CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        },
+        {
+          "path": "sources/ParameterizedDescent.lean",
+          "sha256": "cd4d610ba73577d149d94a8914318118590ec99a4b4d4fc1e83d7a3fe39f5fd0"
+        },
+        {
+          "path": "sources/WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "sources/WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "evidence/arithmetic-audit.json",
+          "sha256": "dfef48b04e44c3f9e905da33996f01771ddcb9623e1ea8ead77972ca72239a9e"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/replay-receipt.json",
+          "sha256": "67b02b88374e8b0ea8d905906d492f29b25417e005abfefdd08e61347312622f"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-at-most-thirteen-of-twenty-one-v1",
+      "version": "v1",
+      "statement": "For every natural n \u003e= 3, at most 13 odd inputs among the first 21 accelerated Collatz steps imply a strict ordinary descent by step 21+h, where h is the exact odd-input count. The pinned Lean modules count 1,898,712 qualifying residue classes modulo 2^21 and formalize the 14-odd boundary at step 35. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
+      "manifest_path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/mathcase-package.json",
+      "manifest_sha256": "7998eb0cbd0c5164595a43862567490de1b51208098cdf9c3e40d20f0e19b24e",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py",
+          "--output",
+          "mathcase-package-check.json",
+          "--evidence-dir",
+          "mathcase-package-evidence"
+        ],
+        "runtime": "Python + elan/Lean",
+        "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "b92a194f129e4ecf142640d3c5567423f9c19a8beae14dad90e114ff7353a373"
+        },
+        {
+          "path": "verify_at_most_thirteen.py",
+          "sha256": "8e1e4ba0575dfec3a66f3b406986064f88112f142711fa4db6a1169c0543480c"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "84025bbb285fa28a681738fe6e492272cc6687caa0da1d08b1205241dc1ee31e"
+        },
+        {
+          "path": "residue-census.py",
+          "sha256": "2abb0ebbee338bda122c286dd0e29bc5b3acf749c4208887e8fa50d44ee7070c"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+        },
+        {
+          "path": "WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        },
+        {
+          "path": "AtMostThirteen21.lean",
+          "sha256": "7d6c717ce994335f053ca8dfa0d77362053cce0d1ba17abb523ea0c8311b1515"
+        },
+        {
+          "path": "Sharpness21.lean",
+          "sha256": "316e3330ac2e7f7d96f512fa3cf16bf1f4298c333cdef447113f96622551d42a"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "b0089e15ad335a1087a17d8a9b7260788691d6217cb5a9f1c41f42b8e478e134"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "runs/owner-local-replay-2026-11-23/replay-receipt.json",
+          "sha256": "4be22a7101fcc3c635e6cf0510b1a0d20250f4dd3a3b34efe194de6ff06085ed"
+        },
+        {
+          "path": "runs/owner-local-replay-2026-11-23/census-receipt.json",
+          "sha256": "1f080e57ee255a64a401fad1d3b382b5da305174ac53b587941f6fb176917dcd"
+        },
+        {
+          "path": "runs/owner-local-replay-2026-11-23/README.md",
+          "sha256": "9de6c4e8c85511ad6f2ebe5e65fead922483f5f14d1bee46cd037a793081fa4b"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-at-most-thirteen-of-twenty-two-v2",
+      "version": "v2",
+      "statement": "For n \u003e= 3, at most 13 odd inputs among the first 22 accelerated Collatz steps imply an ordinary Collatz iterate is below n by step 35.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
+      "manifest_path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/mathcase-package.json",
+      "manifest_sha256": "2aa29864ae8d0237e67f19edb58ddf37a5c5669b398a7f084a13cf311e679997",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "verify_at_most_thirteen_22.py",
+          "--output-dir",
+          "verification/mathcase-package-run"
+        ],
+        "runtime": "python + elan/Lean",
+        "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "aface2ed75047c7ccd1c5c13f52f284a99d9ca304a72df58ae97018823ad0eab"
+        },
+        {
+          "path": "statement.txt",
+          "sha256": "16dccaf188a39b3ea41114213cf34916f25fd92772e366549e5994fc748c0462"
+        },
+        {
+          "path": "WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        },
+        {
+          "path": "AtMostThirteen22.lean",
+          "sha256": "a6e55ea4c501fc22fc209503ea9d24c1dbaa47cd320021ab8365116bc66766bc"
+        },
+        {
+          "path": "verify_at_most_thirteen_22.py",
+          "sha256": "f2c27bae3a35b9c1352d473a6d4290887f36b2c9db89d4ed779d134a6ee8e93e"
+        },
+        {
+          "path": "REPLAY-PROTOCOL.md",
+          "sha256": "8c5805d4a5d9ad6b0500d07cc007ae6ad903cfe850d316a6af67e277ef245d50"
+        },
+        {
+          "path": "ATTEMPT-BINDING.json",
+          "sha256": "4635d874458f27987edddf9d48bebd2fa03c9d4a34fb593e2bdc1f2437f2dd79"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification-summary.json",
+          "sha256": "9675734ba13afce9973b4105446db6055d42ad4cafba715c3e8040ec36a76d38"
+        },
+        {
+          "path": "REPLAY-RESULTS.md",
+          "sha256": "c0ed54d8272785cd3154b14e57fbfd3ca67d7698500bdd0cd7f90d2d602af5a0"
+        },
+        {
+          "path": "repair-2026-11-28.json",
+          "sha256": "8e0ad5c4c73ead3db1f412a82c3811bfdd429c11103d18e186115f6b532d6ba8"
+        },
+        {
+          "path": "public-case-route-replay.json",
+          "sha256": "d50ed9cf097b0f50d6f7a6ad0ff08e08cbe49d248359cb6716380669f9507f0b"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-at-most-twelve-v1",
+      "version": "v1",
+      "statement": "For n \u003e= 3, at most 12 odd inputs among the first 20 accelerated Collatz steps imply a strict ordinary descent by step 20+h, where h is the odd-input count. The pinned Lean modules count exactly 910,596 qualifying residue classes modulo 2^20 and prove the 13-odd family is not uniformly descending. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-at-most-twelve-v1",
+      "manifest_path": "reproduction/collatz-at-most-twelve-v1/mathcase-package.json",
+      "manifest_sha256": "e0fd8f366af208fd4a612d18e894ca3beab448e3767c020b437a70a2e1eb802d",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_at_most_twelve.py",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python + elan/Lean",
+        "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "2ea5019cc41b41c75b2e835c903369b54ff9e724e1056d47bfc2840f24c78c72"
+        },
+        {
+          "path": "runs/README.md",
+          "sha256": "8019285fb23752dd93805a18b90ec31a0b79ca51c79c7a2e42cba177b4844fb4"
+        },
+        {
+          "path": "verify_at_most_twelve.py",
+          "sha256": "54312d174018462bc89c0f12ff5359328e2343a1b2e3d823232a7b45ca1373c0"
+        },
+        {
+          "path": "residue-census.py",
+          "sha256": "80864a62adb35b261f81b617f31a8ed85571f7a36de603bc6f29dca4832b76a3"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "7bc3447cbd72d5618fae8359a8f2eb94d86b4ad25dde7ce79df2a283247262e3"
+        },
+        {
+          "path": "WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "AtMostTwelve.lean",
+          "sha256": "14c0d0ff95f90a316fb7ae671708deedc9e3ac36b0b1204c47b66c9dd9a67e40"
+        },
+        {
+          "path": "CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        },
+        {
+          "path": "AtMostCount.lean",
+          "sha256": "f082b6e52898486774475b27684a1e00376c26fbe421427b00c18747bd08c790"
+        },
+        {
+          "path": "AtMostFamilies.lean",
+          "sha256": "2b76b91e3438713e05e362cdca705f1c6837d98ff333473168e88bed3b611fc0"
+        },
+        {
+          "path": "Sharpness.lean",
+          "sha256": "91e4b1f7cf7eb61c12336eeb821ba0f4e056de845e23cdd8ad44cbe9dfb54dd8"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "b2cef0895c8bdaca6648dba37f2061bdf285435d18252fbeefa3dbc816944d8d"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "runs/owner-local-replay-2026-11-23.json",
+          "sha256": "16b604b5583943bbac906b108775f95c1df083e7273fc8cf90ba887fea28c3f3"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-coefficient-cutoff-v1",
+      "version": "v1",
+      "statement": "This package preserves a Lean 4.33.1 saved run for the exact coefficient cutoff used by eight recorded Collatz parity windows (20/12, 21/13, 22/13, 23/14, 24/15, 27/17, 31/19 and 32/20). Its standard-library checker replays the independent eight-row integer table and binds the saved Lean receipt, including rejection of the deliberately false 23/14 cutoff 678. It is a reusable inequality and proof-structure aid only: no fresh Lean compile, new Collatz descent family, M0 review, global convergence, novelty or priority claim is made.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-coefficient-cutoff-v1",
+      "manifest_path": "reproduction/collatz-coefficient-cutoff-v1/mathcase-package.json",
+      "manifest_sha256": "429acd3803588e5ffa7c57a350408cd6ee0dbbd8aca3feaa4b2394d2091ffbb9",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": ".gitattributes",
+          "sha256": "730a35ae3d558080083c3103d9ac8100c3f6561678092abe341701dfa331eb1d"
+        },
+        {
+          "path": "CoefficientCutoff.lean",
+          "sha256": "7fa2115f07fbb990f24e35c133205dd44372d68865c297b9d16596de1a4ed525"
+        },
+        {
+          "path": "EnvelopeLemma.lean",
+          "sha256": "bcec9121e2519ffd4cb48ecd11181ac64f0e16be2fadd7b3f481a98fcc23db3c"
+        },
+        {
+          "path": "evidence/CoefficientCutoff.stdout.txt",
+          "sha256": "03eced2298608827a66e71775611d0127b25e7946add128e5315f7144169b67d"
+        },
+        {
+          "path": "evidence/context-source-verification.json",
+          "sha256": "e5bef5bffb58f586199a5ce413674603b53a8f455e6ea359c2d7e140b3b29b38"
+        },
+        {
+          "path": "evidence/failed-drafts.json",
+          "sha256": "6f2a4375a5cd69ef66e5e89d0b1650fd1e31b47803443db9fb75973201bf1625"
+        },
+        {
+          "path": "evidence/lean-version.txt",
+          "sha256": "ed48af7b3a60bededd7d6981799a85b0c864758b5c5d0aa7159900b8680aaf2f"
+        },
+        {
+          "path": "evidence/WrongCutoff.stdout.txt",
+          "sha256": "875c504e9585ebf58f0a8913a98b9449f9b28eba3e6f84c29742958dff9cbac5"
+        },
+        {
+          "path": "negative-control/WrongCutoff.lean",
+          "sha256": "b06d4013bde3a130b183eedf90fc7e06e0b6dc4224811af3b393eaf9e8a2d3a4"
+        },
+        {
+          "path": "README.md",
+          "sha256": "85f3f0f11e999754dfa2ae61e7ad8f78cece8a17b20e8fc26c18a81797d51191"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "fc6e8aa74c482725bc80a64ab42b7763abb1defee953da61e2ea11e1654cac9e"
+        },
+        {
+          "path": "source-pins.json",
+          "sha256": "ed15e36792cb2947a2ef3163a64b64cf088344cca04556a933c4ae67a759fa2b"
+        },
+        {
+          "path": "verify_context_sources.py",
+          "sha256": "8745800e6c21974a10c326d942abe9208218aa4f3d81a255e4eb3ea92286901e"
+        },
+        {
+          "path": "verify_cutoffs.py",
+          "sha256": "5f9cb048e663d3d6a1f06f27140345bc11d99406d019b174753d74f5f722cebd"
+        },
+        {
+          "path": "verify_package.py",
+          "sha256": "987e48f3bbe418387d3fd813784029997e769e1d0f80c815ebb3c91038589fa5"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "20e1217259bae61cdc80fba5b0061b4c2813a3851e559f83da3b55aa322ec6de"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "b2f9f14529010d986e5dbc36cd25af9dd6ac21cba6bf70849f3e8d3eaf7b8929"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/replay-receipt.json",
+          "sha256": "d6ff06b78f6c7fd934f64b8d6d78c8e72bebaa5596400f399ecaa46f85ad887e"
+        },
+        {
+          "path": "evidence/verification.json",
+          "sha256": "275d564c701fb73eea8b14313e0589425534f14dd2e7f8c1bfcc0882cbb92c92"
+        },
+        {
+          "path": "evidence/python-independent-check.json",
+          "sha256": "b8ba427a6022a4092408dff590310c964703c76a43e860088729b4e799096ca1"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-envelope-frontier-v1",
+      "version": "v1",
+      "statement": "This package preserves the finite 64-row Collatz parity-envelope frontier: exact integer arithmetic recomputes every J=1..64 row, 64 threshold boundaries and the 90%, 95% and 98% density milestones. It is an arithmetic control for the simple envelope inequality, not a replacement for the 23/14 Lean result, a global convergence theorem, a novelty claim or a priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-envelope-frontier-v1",
+      "manifest_path": "reproduction/collatz-envelope-frontier-v1/mathcase-package.json",
+      "manifest_sha256": "2cb83d8dc10875bbcaf03242eaad16f1947779cf594dd3c1fcf2f9eb94964cc9",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "8403b8a4b54a0a94d1e2845b037ecb5159e8d6c3ecd562e69d8cc5b96a829761"
+        },
+        {
+          "path": "check_frontier.py",
+          "sha256": "f4c3d93bac35d5d57a1674f22d30ccc757464e2ccca22da3cc9a2af41403a6f9"
+        },
+        {
+          "path": "verify_frontier.py",
+          "sha256": "9fe4f06d77719f5c052b3fa88e153ce5a06e92d36946ed1bf75f1f994b6c6b11"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "1b4b659c4ec72460152a20644209374363f465b53c2494f9010137a9d818bba0"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "34fdbe5a69ffae03c9c3d896d3dcd6c8bc3cdbb9c939d9486af6cf4811e45a11"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "1d9f7fb840b5a8211e581b4f71001bfd39a6858a89f11482206de9d8e053d245"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "1a47450f0b899886fb5a1f0f322d0f0a3f4cfebd2102a8ac52e51667c30bccac"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-envelope-frontier-v2",
+      "version": "v1",
+      "statement": "This package preserves the finite Collatz parity-envelope frontier through 128 accelerated steps. Its independent verifier recomputes all 128 strict threshold rows, boundary inequalities, monotonicity checks and density milestones from the saved receipt. It is exact finite envelope arithmetic only: not a Lean run, an M0-reviewed theorem, a global convergence result, a novelty claim or a priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-envelope-frontier-v2",
+      "manifest_path": "reproduction/collatz-envelope-frontier-v2/mathcase-package.json",
+      "manifest_sha256": "306cd233499afe1f1f5d430dd5029ba3921b632539e08e54ed5bb0b4904a0755",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "c981e1e40596f48c93a24114e9d9624cdeefdb87231cf4c5432c8d1d26dbbca9"
+        },
+        {
+          "path": "check_frontier.py",
+          "sha256": "f4c3d93bac35d5d57a1674f22d30ccc757464e2ccca22da3cc9a2af41403a6f9"
+        },
+        {
+          "path": "verify_frontier.py",
+          "sha256": "9fe4f06d77719f5c052b3fa88e153ce5a06e92d36946ed1bf75f1f994b6c6b11"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "b6b5797a54ebaf03b1ea0c6e295be7731d3cee875c079fe88633ae6f9125efcb"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "e8dfd914bec4cfb9cb9725fcfdba84417182a900547145e99c22dee4690f5b6f"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "dda2396b03f5e7cedaba9aec5c8eaba997a4186d6e750832d004749d2978d5ac"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "d81b60bcd2c190d4ea8a6283f1e1432512925f01c3bc8d0bb5846fe025119cdd"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-j26-v1",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=26: every residue n \u003c 2^26 is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its package checker reruns the independent verifier in normal and optimized Python. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-j26-v1",
+      "manifest_path": "reproduction/collatz-parity-bridge-j26-v1/mathcase-package.json",
+      "manifest_sha256": "c1e4ca048d01bee9f0fb4dd654814e1697b56c5d2de383be0b3ae35d56b75844",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "129d88292fc52bc351d42d8ca34bca930b9957e2b9be6589000b2a66047a2f22"
+        },
+        {
+          "path": "check_bridge_j26.py",
+          "sha256": "a7a1e28f6f3d4e3f812725522a1bd8dd38f16e32d3d0c7dd78ebfaef0da5e6e1"
+        },
+        {
+          "path": "verify_bridge_j26.py",
+          "sha256": "8d66fd1b42f0c9ec0afd9f0063d0e82cf666dca0a2d7e28cf29d0f7acd7385b8"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "e09b19eacb1844091c858af9c500546cba70f09808b37deae2b35eeb93ff1e7a"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "fcfc113246bb3de08a6a3afa7bfc683cad4f20ffa88e076798b02249de5d97e1"
+        },
+        {
+          "path": "receipt-damaged-control.json",
+          "sha256": "1a5f23c025b2cb1efc5092c5a5403ac942b2850e9b0b1d7c4368eea1ccd57b70"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "c6882ebe7fa65c6bafb9e315d9dc4b1582a5cc8953f0a791381d89fbe6dbdfe9"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "cc124a48f6d0f9d7532f93228958bd0c0f1dd307ea699120333296c71167f7f5"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "cc124a48f6d0f9d7532f93228958bd0c0f1dd307ea699120333296c71167f7f5"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v1",
+      "version": "v1",
+      "statement": "For every residue 0 \u003c= n \u003c 2^J and each 1 \u003c= J \u003c= 20, the recorded accelerated Collatz state bridge, scaled coefficient inequality, and complete binomial parity-word histogram pass. This is finite actual-state evidence, not a convergence theorem or a global Collatz claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v1",
+      "manifest_path": "reproduction/collatz-parity-bridge-v1/mathcase-package.json",
+      "manifest_sha256": "db0046aaaac628d9013105cef4c4a4c3a26e65aee6c04bf2a107a48b311701db",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_bridge.py",
+          "receipt.json",
+          "--output",
+          "verification/mathcase-package-run/verification.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "f13404cae065959af78a4ed6991ef97685cdba60a3e5add9fcf3e905b3f5d14f"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "3a100d93f077ebc57b719faf08cc068e0fe22fec476b0a39c5eac6765ecb06cc"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "9a5174f78651f6642d1e8734416477c3d0b55fee53e798caeeaba8373896177d"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "f10d64d1f92a8a5724259d2c5fd23118689d18c69cf309ff3e2a3c256bb94ed1"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "5909eb291c1cc3963645a4a3e4d1d53fc1335490969866fc71a54f84716adef0"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "c45a6ba7b27a32390aa5bf0a25980d8c3809d563c02da592ce68e2afc07a8093"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v2",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=21: every residue n \u003c 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 4,194,302 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v2",
+      "manifest_path": "reproduction/collatz-parity-bridge-v2/mathcase-package.json",
+      "manifest_sha256": "702c5bd9a97d7bf1c3638d5c50fe0e0b9e66618f9baa41683fd9eb38bb7abf9b",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "383e65ae1feb6425915eb6d8857faf54f5f9ba14d060a93a9f6dd9667efdcc8c"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "fbf4ffb9ce4148fa61c2ccb6f1805f2bc18d62568462601674947d11c8288545"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "33ffeeca8898d195a8ee2be7df98e27e90cced3a05cb7763c84636758ba304a1"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "10542707357585d82e863da8eaf571aecd7421d694eb567b14881c68e7a93861"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "dd9a3595d557abd4a3f5ee7ad612e6f59bb97fd612e26e6693d31d792b3fd432"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "8a841d09d95ef347c71377f5fcdbb564addaf3863d9a3c23c06d8d392194c4cb"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "f130ac552262248582bbfa821d35b541c108ff623823142ab9fd57430c9b3712"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "f130ac552262248582bbfa821d35b541c108ff623823142ab9fd57430c9b3712"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v3",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=22: every residue n \u003c 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 8,388,606 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v3",
+      "manifest_path": "reproduction/collatz-parity-bridge-v3/mathcase-package.json",
+      "manifest_sha256": "0c9d397a1488e84cbbf86955501ec602f00e3f52465f4c16cdfd196744324e5f",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "e69b32db0d468a5af86e39e50310a344a194bffd7cea4cf60fe71673eda2c78d"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "3a25d97e299c0eabcefe54f9abcc91421f22e4a70b886bf65bf4fe468ca437fb"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "d9e7681d89cc3f885c877cfb54ebd2477277caf45cc6e0e26f153c5776086286"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "374669233c4d98929572bc19cd4790d502cdc0cfad7bbc5285546febdd721561"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "a5fd646dc2210c7f49e909ab56e78155bf976252cdb8f1bd2a59fc66c80bb93d"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "fa0228112504b7aebbc703fd7f7a175696fc4cce524df8df573e4b25f1914569"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "97da2d46723a6740fea20c76d233c8c5810a74d03b2898e9c2be1dfabcf93167"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "97da2d46723a6740fea20c76d233c8c5810a74d03b2898e9c2be1dfabcf93167"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v4",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=23: every residue n \u003c 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 16,777,214 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v4",
+      "manifest_path": "reproduction/collatz-parity-bridge-v4/mathcase-package.json",
+      "manifest_sha256": "0771142476cd194e19792f6a7a7cc7f22b993b717ac36ff6db5d08a57106bcff",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "14a89e3f979fb4f110435dba05f41be92c030d5c97edd460c60589d08ccdde3d"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "2e68d7207ba3fc95198c52e7e0ac3ae3f7193e74b35d5160226861267ee5d643"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "f4f69c2c30f3b03de1959247845eadbd7b94635223ee76963fc4d0548c6c50b2"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "49fc6a5b5d5ef6b21416767c9b201a695a6700657bfd05cb07ea92a977ec8a57"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "b027880d29381b629712c014043f27209a207e12d55ecaaf13c6f84315c18ebf"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "7c02889be93b03dfd0a5660bc0cdf356eaf1cf335c81921a15ac57650b00ef9d"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "a0ca1cee65e839902a0513a5594df658e9dd3ea562ad6787f2f197ad702ab853"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "a0ca1cee65e839902a0513a5594df658e9dd3ea562ad6787f2f197ad702ab853"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v5",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=24: every residue n \u003c 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 33,554,430 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v5",
+      "manifest_path": "reproduction/collatz-parity-bridge-v5/mathcase-package.json",
+      "manifest_sha256": "92dde227665ff83e1d09eedfc17eb9b562f78d84da869ac0fb71c2b0acc7b1bc",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "82f539131794b11e868b03edd753f4a703a25d1b0a9ef11eeefa91db1735777b"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "17de093bf9a78934645b238eb823bc00444255fba32b6b3da36f591fbaa2e360"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "640856e74a4f42602a42acd767f38d1f980f4ba95ca1b50e7ecef7314bd98b18"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "a3bdc149a0ff9405b1507801f5335698f8b54788416c5f5930a4923f9b6d5331"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "0afd1a0acb736cfe4961a5c37c665e15a58a1fdcc7ae55ac3d113c62a697887a"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "d822f82d4769229fc30d898c1966d385d7e324cb5f85fae140e61d5d74570249"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "69d2d1fd7a01b3f1b9e3e3c9462723e878a8f9c7b2f195300affc03a9be7c4b2"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "69d2d1fd7a01b3f1b9e3e3c9462723e878a8f9c7b2f195300affc03a9be7c4b2"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-bridge-v6",
+      "version": "v1",
+      "statement": "This package preserves the finite actual-state Collatz bridge through J=25: every residue n \u003c 2^J is checked against the accelerated state machine, ordinary-step bridge, scaled inequality and complete binomial parity-word histogram. Its independent verifier recomputes 67,108,862 states from the saved receipt. This is finite state evidence only, not a Lean attempt, global convergence theorem, new bound, novelty claim or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/collatz-parity-bridge-v6",
+      "manifest_path": "reproduction/collatz-parity-bridge-v6/mathcase-package.json",
+      "manifest_sha256": "a98e598240bbf51ea0147dec21848762d1cd894d68189f30d21866a1ace52f53",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "edfe1d90342132dd4eaafa3f55e259ece1ba77e21dc91ed61da92a6f4627ae91"
+        },
+        {
+          "path": "check_bridge.py",
+          "sha256": "892c88627c241c9973e442ac27cfe40d99cb1492c3489e4e1f2d6be40101ee35"
+        },
+        {
+          "path": "verify_bridge.py",
+          "sha256": "7b629813b28b6e24637a078c149146d7148877edfeb960df1910e839cf288cd8"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "a0ffcf728b2eaa55ab314e8a86d217362bf5d24d0cd6475832f87dafae04c4f8"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "be4c6201c6b2df09bfcda5af1983b6c5b217f384f23b42861d7847740a4e1bd4"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "d4de29a4157ee0d86e000e1242316123f9e63391b307d521547bfe47462d89d7"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "db2e8d1af56d59e2128904e53435d15b38c6c59f03711f046a44ce62e39f1be1"
+        },
+        {
+          "path": "verification-o.json",
+          "sha256": "db2e8d1af56d59e2128904e53435d15b38c6c59f03711f046a44ce62e39f1be1"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-parity-envelopes-2026-11-v1",
+      "version": "v1",
+      "statement": "Pinned Lean evidence for four parity-conditioned first-drop statements: the reviewed 23/14 target and three explicitly exploratory finite companions; none is a Collatz-convergence proof.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-parity-envelopes-2026-11-v1",
+      "manifest_path": "reproduction/collatz-parity-envelopes-2026-11-v1/mathcase-package.json",
+      "manifest_sha256": "3dc7b43c0ea13cf7c913404bc40e1910215248fd79b7151ecf2f226536c19469",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "verify_release.py"
+        ],
+        "working_directory": "envelope-proof-refactor",
+        "runtime": "Python",
+        "version": "3.11+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "f6aca1d3d8efa17556d2aba308ee9607cc8841dca71b6682e111cddea27c95af"
+        },
+        {
+          "path": "STATEMENTS.md",
+          "sha256": "bb6cd286b5ef9a2e6dca06b2f6c7b05f8ebbebb8575ea4239c8f4e02a600ac9e"
+        },
+        {
+          "path": "AtMostFourteen23.lean",
+          "sha256": "cade28fcb7ae5743668bf93688265d7572acaf89bc979701a0187aaa6e1efdc9"
+        },
+        {
+          "path": "AtMostFifteen24.lean",
+          "sha256": "cfceddbaceab6b55f983950eaae6d2ae84a5c1cef29bbc2e3edc5539e2fb600c"
+        },
+        {
+          "path": "AtMostNineteen31.lean",
+          "sha256": "f7c986e561d21677b897e683f4b2ec357b4a8b7d3df394d5dbe626c7d30d1fa3"
+        },
+        {
+          "path": "AtMostTwenty32.lean",
+          "sha256": "659b3d4784a55f19072d32b785502f0903da844f70822397491d5f7171d833df"
+        },
+        {
+          "path": "WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "8c33228aa3f3a103780972e6aff4e716ef3ec79c11268be1eb9b83bdb1df68b1"
+        },
+        {
+          "path": "package-manifest.json",
+          "sha256": "6048628a2271463337bbf888c10df7b09df05070b1116b2bd309f90cfa0453e4"
+        },
+        {
+          "path": "envelope-proof-refactor/verify_release.py",
+          "sha256": "b8d97e298236835efc74564efcddc82246f92cc62955cbc22bbd8c41b3f86f0e"
+        },
+        {
+          "path": "envelope-proof-refactor/SHA256SUMS.txt",
+          "sha256": "43c18f144ab980bd67e5454ada320ea08fe81d2f89fd8c9698b30939bfc7d0a6"
+        },
+        {
+          "path": "envelope-proof-refactor/run-receipt.json",
+          "sha256": "cca9ce917fb7870e272e25784e68c67ddda8e5bd0bd419f9f106738cd1d180bb"
+        },
+        {
+          "path": "envelope-proof-refactor/source-pins.json",
+          "sha256": "832f005c0eee1d900431806af7bc6f75c56f0f780ecb8a79573238bc04e2aeb0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "envelope-proof-refactor/evidence/elapsed-seconds.txt",
+          "sha256": "50d2b63ceb8dd9e53ba7225827ed3121356303b968b2dc086a818188e9488b64"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/exit-code.txt",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/lean-binary.sha256",
+          "sha256": "c46e28bb541821109f80c99519d7d13072bcbad7a658351b1fe0f0d4d28e3207"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/lean-run.stdout.txt",
+          "sha256": "1d47b72a6128f922534be58dc5559b7cbb26f6017fb5dcf111d91d6d6ec9c9ba"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/fresh-output/AtMostFourteen23.olean",
+          "sha256": "228e077c8ffca70547706818baf89f3c64ba219617a116b8d427a09dc4878515"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/fresh-output/EnvelopeLemma.olean",
+          "sha256": "f665259a8dee54956937e92b3c993a6644a211c9d85b3785148b451f9dc6c462"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/fresh-output/WordBound.olean",
+          "sha256": "8ca3ff4172048d00af6f97e305f564ce4ff7dc17412a3bc946a841b19b976d30"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/fresh-output/WordResidue.olean",
+          "sha256": "9bb543de9bd5da88a51fba7d8057b904349d10cd5c768f8bbfa4e4a8de7ae007"
+        },
+        {
+          "path": "envelope-proof-refactor/evidence/fresh-output/CountWords.olean",
+          "sha256": "a8d1c83c4230c8f501f38322815f4451cf0290e6bff2bede972c2bfc34dd24df"
+        },
+        {
+          "path": "evidence/receipt-23-14.json",
+          "sha256": "3f5eb663e9c7d6208ff3ebefbfe2c9144cf458d2489b5f3d5d89b2eaa3ca75ca"
+        },
+        {
+          "path": "evidence/receipt-24-15.json",
+          "sha256": "af0f7f4dead9dc2910906386318b26dd7c5ea63cf2e22bd34e4259230cfc3828"
+        },
+        {
+          "path": "evidence/receipt-31-19.json",
+          "sha256": "b4430c4f348900e955f5c335d86933d8fdc9a5c62630ec0d2bc6739aeae4495e"
+        },
+        {
+          "path": "evidence/receipt-31-19-independent-axiom-audit-v2.json",
+          "sha256": "ec92dfec5aad0dc6819db2ae6d3272d0f2d75530ec68888acb49824de9a5b562"
+        },
+        {
+          "path": "evidence/receipt-32-20.json",
+          "sha256": "07acc131e54a3d61299d5b8ec30ee8843ed5faf73e6e202e28c9c0aac572f8e7"
+        },
+        {
+          "path": "evidence/summary.json",
+          "sha256": "b1005bf5ca870d23d02ca3c7c0bba39fd5d3fd7ae08c3fd72053a4b7cd613c75"
+        },
+        {
+          "path": "evidence/failure-history.json",
+          "sha256": "4f077dba22817f88e2fb70acb0c9ee2fd04b529c2ef3d53ff5f2bb94b09a1bbc"
+        },
+        {
+          "path": "evidence/m0-review-23-14.json",
+          "sha256": "b8cd2cb91172838068fcdb59d97f5b493b58efad8dc30ff2db22857563561dfe"
+        },
+        {
+          "path": "evidence/23-14-official-replay/public-launcher/replay-result.json",
+          "sha256": "02427d3d6a5adfd217fd59147a35d33842783594c372108defe03971970a45cb"
+        },
+        {
+          "path": "evidence/23-14-official-replay/public-launcher/verification.json",
+          "sha256": "6e2482bd6e836349542372e8c8c8c04787678fe923e226ca1cec3c42af9472c6"
+        },
+        {
+          "path": "evidence/23-14-public-main-2026-11-26/README.md",
+          "sha256": "5d6fb181e0f8491f2339c0071245a2b6b6ea564f4d43f68ef518a2a7c0db95cd"
+        },
+        {
+          "path": "evidence/23-14-public-main-2026-11-26/replay-result.json",
+          "sha256": "805b4506dfa26ea1ca6c1455f8d87831f9933939a4a260d38f962d8a057d1ae5"
+        },
+        {
+          "path": "evidence/23-14-public-main-2026-11-26/verification.json",
+          "sha256": "74cdbe0a2cfc1424d4141011b582faa774c58c814d8d590a7acacde551199b1e"
+        },
+        {
+          "path": "evidence/23-14-public-main-2026-11-26/setup-failure.txt",
+          "sha256": "585dbcbdaddcf32665b38750b80b7c6e17e51ab7b7db895b48626e21a5a480d6"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-twelve-of-twenty-v1",
+      "version": "v1",
+      "statement": "The pinned Lean 4.33.1 modules prove that exactly 12 odd accelerated inputs in the first 20 steps give a strict 32-step ordinary descent for every residue progression, including the exact residue count. This is a bounded parity-conditioned theorem, not a global Collatz convergence result.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-twelve-of-twenty-v1",
+      "manifest_path": "reproduction/collatz-twelve-of-twenty-v1/mathcase-package.json",
+      "manifest_sha256": "6c751ed322db3afc560ac4444e8832dec6025286a053b96e13cec9d72c86934b",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_count.py",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python + Lean",
+        "version": "Lean 4.33.1",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "496ad6b1fba631fba513d8447fd7ae2cfc880d43d2fb68644789707358ad6cad"
+        },
+        {
+          "path": "verify_count.py",
+          "sha256": "95e0800e4f487e246b7828bfb4c0f9343318f4ccd0cce1f2d6998d65e9737dc2"
+        },
+        {
+          "path": "WordBound.lean",
+          "sha256": "2208a91a348c41b110c799124b450957a5a7a168e33c49dbab03ec0736c3d48d"
+        },
+        {
+          "path": "WordOffset.lean",
+          "sha256": "d84a922be5fc82b30ed4217cfea9ed0f78821367403edd4e14ab01d601f0a65f"
+        },
+        {
+          "path": "WordResidue.lean",
+          "sha256": "812b00cdf2375de9a87d8c87fbd7cebb61924542d251775828dcc845bd0fdc1c"
+        },
+        {
+          "path": "CountWords.lean",
+          "sha256": "3466e894caf365eadbad480bd7f9bb75de7ae015ff84e567f1eeb0c363e99e60"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "2bcfbfe6e537162fd842c5eddb5fdd44732233e141feccc9d959e7ed6d8b150d"
+        },
+        {
+          "path": "count-receipt.json",
+          "sha256": "47bffda67288f09fd520e4251b52fe62fa1307fe3c353fbe6c04b0ffcf95fe58"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-two-window-first-drop-v1",
+      "version": "v1",
+      "statement": "Exact finite comparison of three 24-step accelerated-Collatz parity filters: 9+6, 6+9, and first-window-only 6+12. The Python dynamic program, affine all-start bounds, finite small-start checks, witnesses, and independent residue scan establish only the stated bounded first-drop maxima; no global convergence claim follows.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
+      "manifest_path": "reproduction/collatz-two-window-first-drop-2026-11-v1/mathcase-package.json",
+      "manifest_sha256": "a2d7ed6a0f1f85d13410135f368d4b63feada685d208c7212c6889dd80d0e5e5",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "analyze_two_windows.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "79ff9838db54e67ce75c45c22f47e9df79766e97a9244cf8490449558a872635"
+        },
+        {
+          "path": "analyze_two_windows.py",
+          "sha256": "0016b05e506a003b6197292aaabeb8e9d5f46ec8cfc72ab8e16f2d3e84a323ab"
+        },
+        {
+          "path": "check_all_residues.cpp",
+          "sha256": "7094088ec360742f62e94af6eb333c66768fe4fb1cde1af7d369da4d309a6f12"
+        },
+        {
+          "path": "independent-residue-scan.csv",
+          "sha256": "f9e2b86d1b1cf42270c9f57c84e1da085303bad39820df22de22fd9983ac42c7"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "0c3d47ab503469224ab0da27dd860a1606a10b807b19e07f217e5761bfa6b633"
+        }
+      ]
+    },
+    {
+      "package_id": "collatz-window-atlas-v1",
+      "version": "v1",
+      "statement": "This package preserves three finite Collatz parity-window atlases (12+12, 8+16 and 16+8) together with their independent affine audit tables, and recompiles the direct scanner for the existing 3+5 small oracle. The full curated atlas regeneration is not run by the package checker; no global Collatz convergence, Lean theorem, novelty or priority claim is made.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/collatz-window-atlas-v1",
+      "manifest_path": "reproduction/collatz-window-atlas-v1/mathcase-package.json",
+      "manifest_sha256": "aaa282932940b6e2cfac68da38a95f1e5631e0392c30329fa6d1106264395a6c",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library + g++ C++17",
+        "version": "Python 3.10+; MinGW/GCC C++17",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "b1e3d4814855e823a99b803edfa53c504bf93a86e55b6027436ae4c41f6c131b"
+        },
+        {
+          "path": "window_atlas.cpp",
+          "sha256": "fd30f12ea7ac4c64c755a36e79ef264ef68be61a98e4344333e956a91ce019e3"
+        },
+        {
+          "path": "affine_audit.cpp",
+          "sha256": "78be41de4208fa85adfcdcbcacce01e2b438b58f6d665dd2e173153f680f30b5"
+        },
+        {
+          "path": "build_atlases.py",
+          "sha256": "d7001236bc953ace639b9f3d214a829c9f973bf13f78581387d64bba5b73eb0b"
+        },
+        {
+          "path": "verify_small_oracle.py",
+          "sha256": "a2497921127566352fec414f1d7ff0fa094317e0b2dcd1a9392264cdf37205d3"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "0d65e7e5c516d242b7f4f024c00d10398a4f67f50adf65b60232ba9f7f32a465"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "atlas-12-12.json",
+          "sha256": "6d519d69792c5036e8d01fd7c226b706a3eaebd5331051a666d3f0f7a82d07cb"
+        },
+        {
+          "path": "atlas-8-16.json",
+          "sha256": "bf094e462c4fdcbece1915a5a646b1677f9dc8fefa83b5e0feff2413b53155bb"
+        },
+        {
+          "path": "atlas-16-8.json",
+          "sha256": "40df6be411faf2453257744c25a97861cec5cb270f9bc6acd5654af3a95a8055"
+        },
+        {
+          "path": "affine-audit-12-12.csv",
+          "sha256": "4b371e49b6f439a9dfd67b8e84e2ac36ba3241bc458e470d6f9e0243ddc8a6fc"
+        },
+        {
+          "path": "affine-audit-8-16.csv",
+          "sha256": "f5c747a0b4fe1153ec238d20e227168d7b3ce917328708b6f0c121e88556a156"
+        },
+        {
+          "path": "affine-audit-16-8.csv",
+          "sha256": "a86e1ad527a1a7dd7aa9e140e956a916b61fc6afe1283c459fcf8981d04bf2cd"
+        }
+      ]
+    },
+    {
+      "package_id": "coordinate-right-triangle-midpoint-general-v1",
+      "version": "v1",
+      "statement": "For A, B, C in R^2 with (B-A) dot (C-A) = 0, the midpoint of B and C has equal squared distances to A, B, and C, including degenerate points.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/coordinate-right-triangle-midpoint-general-v1",
+      "manifest_path": "reproduction/coordinate-right-triangle-midpoint-general-v1/mathcase-package.json",
+      "manifest_sha256": "3b51244e8eb2b506fc75a924c298d3b4786b78ec20d5868f5e6c1c86b6d006da",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "verify_package.py"
+        ],
+        "runtime": "Python",
+        "version": "3.11+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "aba194d9e92fcb721520d962d9be198e636dcfb57bb23dfcad59daee376f5147"
+        },
+        {
+          "path": "statement.md",
+          "sha256": "76fcc0fcb32bc7ff2eb9e433b68a0c03764507da728fe8409703dddf1bd1927b"
+        },
+        {
+          "path": "GeometryGeneral.lean",
+          "sha256": "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261"
+        },
+        {
+          "path": "Audit.lean",
+          "sha256": "eb27f11996ff0c5cd2314ad3c34c23efb385e1640bae6d2746ade0b5cb5be03e"
+        },
+        {
+          "path": "lakefile.toml",
+          "sha256": "e7698276e3e9f441ff221c1d3fac21f1963c255ee87856be7ff030a9ea63a63b"
+        },
+        {
+          "path": "lake-manifest.json",
+          "sha256": "473a29cba8a3e09010572bc7da29cde05056d3fcdc635742b18b21d52a9e025f"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+        },
+        {
+          "path": "check_examples.py",
+          "sha256": "bbea1fafc2475f1ccd885073fe1a5ade9b5a60415b5d3cbdc8feea2c352df4cc"
+        },
+        {
+          "path": "verify_package.py",
+          "sha256": "d14c78fc201903d267a0bda76f6a51eed900f50b4c3e7a3b1fd8bf48b832af9c"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "fdd41e63628f28e9079aa157ba61ea412b935d853adcf493e4758ab36bd474d3"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/r04/GeometryGeneral.olean",
+          "sha256": "37a60c62309b4d79a80921905668c5d2510ebd0e39d53bf470f8237f60f3fcac"
+        },
+        {
+          "path": "evidence/r04/audit.stdout",
+          "sha256": "5c6b16f0226e99d8eaa6958877663b1a1ad0c7d9b60b34051d0fd9a021f99197"
+        },
+        {
+          "path": "evidence/r04-source-replay.json",
+          "sha256": "8866ef2ce308829744e58b2acf47a8fbc86e5585ffb64af0ea6b21fcd23c7ed3"
+        },
+        {
+          "path": "evidence/public-replay.json",
+          "sha256": "0ed0d2c7abd23f6e24bef4b4589fe7bac9e32247e0abc9d15b9587490c3a6546"
+        },
+        {
+          "path": "evidence/public-replay-context.json",
+          "sha256": "2881a6c3d68c6da51bc841a70492d38eedf8deed49af93462aafc066e5403467"
+        },
+        {
+          "path": "evidence/attempt-history.json",
+          "sha256": "c6eb276225bc16425290334a9f85b357f01b7d8c89d8e8b2e2f837d5adac72ed"
+        },
+        {
+          "path": "evidence/public-package-replay-r1-failure.json",
+          "sha256": "21f76f3f113bc82d543e33674be1ddf45c696156202a6d13a2510d70dba9ac90"
+        },
+        {
+          "path": "evidence/independent-integer-control-2026-11-29.json",
+          "sha256": "8f906cc27ddea37e1d8dc499c6f512763b44779e8ef8708da062dfbc7c8724e3"
+        },
+        {
+          "path": "evidence/independent-stress-2026-11-28.json",
+          "sha256": "f11847df4a2cc05756cfe90b7fa1d5aa6a68695f8f24df114e7e0839d5836c32"
+        }
+      ]
+    },
+    {
+      "package_id": "coordinate-right-triangle-midpoint-v1",
+      "version": "v1",
+      "statement": "For positive a and b in the normalized coordinate right triangle A=(0,0), B=(a,0), C=(0,b), the midpoint of BC has equal squared distances to A, B, and C.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/coordinate-right-triangle-midpoint-v1",
+      "manifest_path": "reproduction/coordinate-right-triangle-midpoint-v1/mathcase-package.json",
+      "manifest_sha256": "12369d25d407a9f20e8dd31153adc2128c1aa875ca599ae6e1ac5717a6b084bb",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "verify_package.py"
+        ],
+        "runtime": "Python",
+        "version": "3.11+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "4d9f3c5f865881f44978e988434ff0b09230a5fcc8fd68b87b8f229e0c5cfde6"
+        },
+        {
+          "path": "Audit.lean",
+          "sha256": "ce304794c34dba1d6e76617e3a20a4e7fe28448643d9878049e31ac8923f248e"
+        },
+        {
+          "path": "GeometryMidpoint.lean",
+          "sha256": "831db7bfe3ec643eea8ae02e129d87e926bbdc51186566c9dae46d3842e69dcf"
+        },
+        {
+          "path": "lake-manifest.json",
+          "sha256": "a1fc30ff9eea129dd11b2c86b1fec70785fe086390a0d857d741199aac48fefb"
+        },
+        {
+          "path": "lakefile.toml",
+          "sha256": "5db1caca737560627fa992f0cd2ec007d8e5ed91df1e1bce8fd8a2160ef3ac4f"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+        },
+        {
+          "path": "replay.py",
+          "sha256": "957c2565f76b23a74c1e84bfde35cfcf9828682ab1f82bc7ed99e56c3bd87f99"
+        },
+        {
+          "path": "verify_package.py",
+          "sha256": "9bf29ede5ed3c5d41515d775e0c6b493a5a38edf159022d33770ff17752feb88"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/GeometryMidpoint.olean",
+          "sha256": "be1e43bd6ca55ee0435aa22e0fa5d1c28ebafd81f32c4572da687bfb1e49ce0e"
+        },
+        {
+          "path": "evidence/Audit.olean",
+          "sha256": "9f8a8e45aeb953e5fde8235b60d5af613d58a6ff799dcb3db55beff4b62f680f"
+        },
+        {
+          "path": "evidence/audit.stdout.txt",
+          "sha256": "0fe3177bd51e4c7dd6cf86974016746b543f7b8dbfa0c57dec787bf7490d71d5"
+        },
+        {
+          "path": "evidence/source.stdout.log",
+          "sha256": "7bffe7274d7555499fa37f892398a0eb5e6d0ca7c8870cec20173ec0b4b8ce43"
+        },
+        {
+          "path": "evidence/exit-codes.txt",
+          "sha256": "7abb521aaa65cc6be23b1f7ebceb280b7002a1dbdb4693b182a8c3c77ca8959c"
+        },
+        {
+          "path": "evidence/r06-replay-summary.json",
+          "sha256": "150745e4a0f4e02f737dc5072b587f1a15d7f796df6220dc1e40a6f55a9e80b6"
+        },
+        {
+          "path": "evidence/anonymous-public-clone-r1-setup-failure.json",
+          "sha256": "043e33f925a58b1e97fcec4f3394464ddd618f047967060ec23bd4202efb0714"
+        },
+        {
+          "path": "evidence/anonymous-public-clone-r2-replay.json",
+          "sha256": "9f82b82992346af9c0a9061413482c50dd09be36ea2dde0ee887c902edffe9a0"
+        }
+      ]
+    },
+    {
+      "package_id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "version": "v1",
+      "statement": "This package verifies the saved public MathCase launcher/audit record for the finite dahan-theorem39-500000 route: generation and the independent row audit were recorded as successful for 500,000 rows. It does not rerun the producer, redistribute the canonical full result, or claim an Erdos-Straus theorem, asymptotic result, novelty, or priority.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "manifest_path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/mathcase-package.json",
+      "manifest_sha256": "b6f50581d9c879d13ee3fe9898e3c8c6cedf3cf4f3ac3cb0bcd009e5a5317ee4",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "665902efb8b328c573c195b2094f5c59e8ee49f5524e1d76417c2cd0be43ad75"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "49caf931c8c05759a80606faafed2b5a400abda41c56fa78270ad1bc09edb188"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "b898308e6826aea1d393bfccd4d5087d4ba27f651742608f3abc08504e5e902f"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "e083c565f6e6fbce1445570431f3aacaddf944d56120f10d56930440cd388c00"
+        }
+      ]
+    },
+    {
+      "package_id": "hadamard-2396-legendre-gate-v1",
+      "version": "v1",
+      "statement": "Exact arithmetic gate for the even-multiplier length-1197 Legendre-pair route to order 2396: 599 is prime, 599 is 3 mod 4, and x^2+y^2=599 has no integer solution. This checks only the stated arithmetic premise; it neither reproves the cyclotomic norm theorem nor rules out unrestricted Hadamard constructions.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/hadamard-2396-legendre-gate-v1",
+      "manifest_path": "reproduction/hadamard-2396-legendre-gate-v1/mathcase-package.json",
+      "manifest_sha256": "35a798f3405bc5b6d27b3ec8ed83da4a2351ac2f37ff0198d80947bd4104a63f",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "check_gate.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "8e617cc1ed630ecaffa7e19c721604d26c0187e7f0e5bdcbf39bf6a89f59b6de"
+        },
+        {
+          "path": "check_gate.py",
+          "sha256": "78d7e5ed694041c61ba1563e417a02f11b6807e4f1aa5a506315a2fbdfbf7f19"
+        },
+        {
+          "path": "verify.py",
+          "sha256": "f447f79396f2e919425eb4db9ce8acb9bb7b13200e0039efd1e546ae380b0e0f"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "9f296dd1806bed781e10ff0d5701456f982c2f063f88bd06b9fe57e1a2e2a6ce"
+        },
+        {
+          "path": "result-damaged.json",
+          "sha256": "62c4bec4fa44a8ed2f9557b96a34d6d10b7723831917dd9be90328c25c43ed23"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "result.json",
+          "sha256": "48380712b48621216a64625dba1375f71ae388b117106b506feb7429da531dce"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-3x3-fixed-up-logconcavity-v1",
+      "version": "v1",
+      "statement": "For the periodic 3x3 square-lattice torus, the checker enumerates every spin assignment and independently reproduces all fixed-up-spin profiles with an 8-state column transfer; the positive-middle 45,36,45 failure and the damaged interior-zero control are recorded. This is one finite computation, not a general Ising or thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-3x3-fixed-up-logconcavity-v1",
+      "manifest_path": "reproduction/ising-3x3-fixed-up-logconcavity-v1/mathcase-package.json",
+      "manifest_sha256": "bbe3d61ecd0b6c835e6954527c020e1f3626c7449d9c17af22f1c7c924296f40",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_width3_fixed_up.py",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "b7edbd7da8acb54120c44a429f907aa639df95ad8eb7850943cc32c3ca6c14ae"
+        },
+        {
+          "path": "CROSSCHECK.md",
+          "sha256": "663d8fea2de11172ca42874ece4921899ccd1781c60d3422c20ae4ff553293d3"
+        },
+        {
+          "path": "verify_width3_fixed_up.py",
+          "sha256": "ea46161137c09ffb1b84d2cf835d6eb56d7ebe7496c26de1defe6e094f7daac1"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "49a815a4f5b9389af26d322cd9de3c8b64e798007cbf3b954392fd43e3ab5a3a"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "precomputed-receipt.json",
+          "sha256": "3ec0ab1e932c5c3b636d40c6f2a634e10001970ae776d403432419ee69e68451"
+        },
+        {
+          "path": "evidence/runs/3x3-main-replay-2026-11-27/receipt.json",
+          "sha256": "3ec0ab1e932c5c3b636d40c6f2a634e10001970ae776d403432419ee69e68451"
+        },
+        {
+          "path": "evidence/runs/3x3-main-replay-2026-11-27-r2/receipt.json",
+          "sha256": "de4f6319444058f320faca356616c4fabfd1ebcb60c885a3484310b497442855"
+        },
+        {
+          "path": "evidence/runs/3x3-main-replay-2026-11-28/receipt.json",
+          "sha256": "cf3245034aebf80464348f17849d9bc014ea8f45b17126b54befdb181f921335"
+        },
+        {
+          "path": "evidence/runs/3x3-main-replay-2026-11-27/failed-attempt-v1.md",
+          "sha256": "177a6f57a8fb14f37054f302fb4ab67f7e6621867871a34546b8257dec232d82"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/README.md",
+          "sha256": "014924cdae07eea58d45b22f8156d311c6d4ef3988780faeeff5a06ebcf6d38d"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/receipt.json",
+          "sha256": "66548881cc6319390111477f94787a186c5bbb344aa88d52762ba19d35aeef59"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/stderr.txt",
+          "sha256": "324104ca77f4852b337661d614c4de50253be6090d3289ed52078f8fa6b30a2c"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-cubic-k6-n28-census-v1",
+      "version": "v1",
+      "statement": "For the 251 pinned order-28 cubic graph rows in Klas Markstrom's archive, the six-vertex cut census covers all 94,561,740 graph/subset pairs; 32 rows have a positive adjacent-bin margin, all at cut size 6, with maximum margin 14,684. This is a finite derived census for the named archive, not a theorem about all cubic graphs.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-cubic-k6-n28-census-v1",
+      "manifest_path": "reproduction/ising-cubic-k6-n28-census-v1/mathcase-package.json",
+      "manifest_sha256": "9e7d9ae725ee0a71a207a59c388124064108219debb8789eafd9de6e67f22a76",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify.py",
+          "--expect",
+          "result.json"
+        ],
+        "runtime": "Python + NumPy",
+        "version": "Python 3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "846e8f856d67e1d8519757c0b3f6c795d556b5311384d5a4b558ebe26aba87b1"
+        },
+        {
+          "path": "verify.py",
+          "sha256": "af2179d19c4ac7e78cd4e45e7162e8757ac3710cd5b7fbf47db3818d3ea609f3"
+        },
+        {
+          "path": "derived-table.tsv",
+          "sha256": "5a8cadee6111758a784297a748d2fce526123713453f4d1d022a2e9363d6b56f"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "33567a05d9e1a01913771e731d81b5a04d411189ee4d9e4d33dcea0017a0cfd0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "result.json",
+          "sha256": "dc035ea57903860e693afc10d9ea4a845e1054bc42aff82c82ee1b53a604af3c"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-cycle-chain-k6-v1",
+      "version": "v1",
+      "statement": "For the explicit path of m disjoint g-cycles joined by bridges, the saved transfer certificates and independent direct six-mark counts establish the first positive adjacent-bin margins at m=29 for g=3 and m=34 for g=4; this is a finite result for these two named families only.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-cycle-chain-k6-v1",
+      "manifest_path": "reproduction/ising-cycle-chain-k6-v1/mathcase-package.json",
+      "manifest_sha256": "b808f87492cb328d6f600202d147d4f37267327f0d5cab5360ab2f3b81b4dde1",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_cycle_chain_k6_replay.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "321acf57d15c4fccf965274698ec81ac367ce20911e1848db0ab03c7a98479eb"
+        },
+        {
+          "path": "prove_cycle_chain_k6_operators.py",
+          "sha256": "a8da55f33185adec463581b6ab21d47234d926a75fefe59303f2d7a4fbf09dcf"
+        },
+        {
+          "path": "run_cycle_chain_k6_replay.py",
+          "sha256": "ed415264e3e26a7e3c3bf7f04c69110441b446644af359df92347570886a3e99"
+        },
+        {
+          "path": "verify_cycle_chain_k6_replay.py",
+          "sha256": "607efa7aa42f49974351487f9bbe113944f9bdb864f348c43a764fb7b74d30ad"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "2aa1012324c678b7e940a8a6e1dad568be9cf4276576097e7a757d1058a74cee"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2"
+        },
+        {
+          "path": "receipt-optimized.json",
+          "sha256": "ebea93f8eb7d97bd62d72c6eeb417c0dd79f0d3f229d015222b98415d7570be2"
+        },
+        {
+          "path": "replay-summary.json",
+          "sha256": "f47441557163d30a746cef616826f73ec9a0cb4341a82f7a55caf377262b2b20"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-d28-sign-audit-v1",
+      "version": "v1",
+      "statement": "The algebra-only audit expands the released CAP30 formulas, verifies the exact D28 factorization, all even C=10..64 positive margins, and the positive q, q', q'' tail checks from C=66. It rejects a damaged B30 coefficient. This is a consequence check for the supplied formulas, not a board enumeration, proof of those formulas, or a thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-d28-sign-audit-v1",
+      "manifest_path": "reproduction/ising-d28-sign-audit-v1/mathcase-package.json",
+      "manifest_sha256": "e06cde17781bd630ac729d8cf987c8ab191c2da33ff084264a9730a81c73907e",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "check_sign.py",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "41319c7bc606012e549e8f5b51d0def622358304977c566f291a6a80696d85e9"
+        },
+        {
+          "path": "check_sign.py",
+          "sha256": "c958a7edec59bd4e706526ef55763cc4350142c5dc8eeba51ab1714807ca2c9a"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "5c1974474d52334784a038d3dcce13eab49348f1c5b34c7cb09d8462e780b59b"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"
+        },
+        {
+          "path": "optimized.json",
+          "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"
+        },
+        {
+          "path": "normal.txt",
+          "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"
+        },
+        {
+          "path": "optimized.txt",
+          "sha256": "14bdb2207451ceefb242ffa4fbfa8c5b79237ebc288edb3d36eb39552b002ddf"
+        },
+        {
+          "path": "damaged.txt",
+          "sha256": "7ccbd7279df92143a76edfd091b2b5d4d7d12d0041f565e8275f3ff1a62fd017"
+        },
+        {
+          "path": "existing-path.txt",
+          "sha256": "00fcffc903931dd230bcaa3e517cd687f63b291369e3d285ba7218ac4ef542b6"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-d28-transition-v1",
+      "version": "v1",
+      "statement": "The saved independent transfer audit verifies positive D28 rows for the 4xC half-filled triangular torus at C=46,48,...,64 and a sealed negative C=66 row, locating the observed finite 64/66 sign change. The portable checker validates those captured rows; it does not claim a fresh C++ transfer run, an all-width theorem, or priority.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-d28-transition-v1",
+      "manifest_path": "reproduction/ising-d28-transition-v1/mathcase-package.json",
+      "manifest_sha256": "d7a13885d1653baabbf97eaaec00830fbc056d6dbb49593f75bd3ee3e5aaa89a",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_receipt.py",
+          "receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "e752595fe43a2c8479f19690e46bc2103acb6356b1dc323de3fdea83c232f417"
+        },
+        {
+          "path": "check_transition.cpp",
+          "sha256": "cdd2d0971fc64f7832a8697552511a49cb037034941a64ec77938f344dfeef71"
+        },
+        {
+          "path": "verify_receipt.py",
+          "sha256": "ca9afe649e697879816eef1859e4804104600b89d9f04e43402c6899412615c0"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "3f7bc993084ef2dd9b81345be5bd68a9192b7acbebfb8a631022b29e181ab79d"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "3b5cca157d2f881e02d43ec95ca6be98588d2511c50bfbe68506ecbf10e0b365"
+        },
+        {
+          "path": "damaged-receipt.json",
+          "sha256": "b55316907e841c2afec33a713cdd86201d32c856644e6711026b6eb81742ee26"
+        },
+        {
+          "path": "cpp-transition.out",
+          "sha256": "cb3e191e3edfd5934123b1261e32b7f51a7f2227e48def5af5a69f9e97cbd165"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-fixed-density-log-concavity-v1",
+      "version": "v1",
+      "statement": "The pinned finite Python checker reproduces positive fixed-density log-concavity violations on the named wrapped square rectangles, including the 8x8 half-filled counts 37504, 2048, and 1920; its changed-hypothesis controls are rejected. The saved Lean receipt is preserved separately.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-fixed-density-log-concavity-v1",
+      "manifest_path": "reproduction/ising-fixed-density-log-concavity-v1/mathcase-package.json",
+      "manifest_sha256": "edc49b996b32bd7114bbd8cf58d77c03ac51692da5684e46a95868ca003626ee",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify.py",
+          "--verify",
+          "receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "f746637f6c5698a48b62c8dad8dadced3a7cc5ea92b44c7cb8144cc560110170"
+        },
+        {
+          "path": "CITATION.cff",
+          "sha256": "8caf67e5570d239912dbb6cbc30d5a316c6eb279e553af4e2e594bc70b49e8b4"
+        },
+        {
+          "path": "CheckerboardCut.lean",
+          "sha256": "0e3c34b83d28f6d4d052724dc0eea02509aa62bba9884c6c463403414f50a139"
+        },
+        {
+          "path": "metadata.json",
+          "sha256": "0743da852002306b07da7a110e0c8612d9abeea4ba594734e80f3ab6d7aac1dd"
+        },
+        {
+          "path": "paper.pdf",
+          "sha256": "799ddfd1d39713d137763847e182ffc2c5d7c389210d1c361978f81e2ce45fb8"
+        },
+        {
+          "path": "paper.tex",
+          "sha256": "ac7230e02e73807b2075c40aa3211b6e9482b5a9c8971da4d1ca97f8bdab9f9d"
+        },
+        {
+          "path": "replay_lean.py",
+          "sha256": "b3fa58a890caecf96303c6a9da330093e35ef532673604887d720856903c6281"
+        },
+        {
+          "path": "verify.py",
+          "sha256": "f6f261bc9877f7e2d0cc64f1b4ceeb9f0b520e1990bd715fa6c3c074b419662a"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "a88d5e5135f15351814e7ca39ac9c59d0a0d65927ea7d4943d7620f023740658"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "09ddc90145387abe9d48f07152829fa0d07d7788c51b4ebe6dc7249a1c2e765f"
+        },
+        {
+          "path": "lean-receipt.json",
+          "sha256": "c0f2cd9760b798729ba0952cbb7aeffa4131111968aea6beae400aaf8fd12b40"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-fixed-density-rectangles-v1",
+      "version": "v1",
+      "statement": "Saved finite half-filled rectangular Ising-torus transfer receipts for 6x8, 6x10, 8x6, 8x10, and 10x8 pass the pinned verifier, including the stated low-boundary formulas, strict inequalities, and transpose checks. The C++ generator, independent Python transfer, and damaged receipt are preserved; this is not a general theorem or a fresh thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-fixed-density-rectangles-v1",
+      "manifest_path": "reproduction/ising-fixed-density-rectangles-v1/mathcase-package.json",
+      "manifest_sha256": "0f515c5382e892dc5f933b88fb50acc4261ba1ae3c3f0372d7f4fa7b283c9eea",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_rect_transfer.py",
+          "--output",
+          "mathcase-package-check.json",
+          "rect6x8.json",
+          "rect6x10.json",
+          "rect8x6.json",
+          "rect8x10.json",
+          "rect10x8.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "6d2d776911e109cd100c354bbec0d078b6929e4974bb10fa3381a9f45a769835"
+        },
+        {
+          "path": "INDEPENDENT_REVIEW.md",
+          "sha256": "e8db43da47674de020f11d873ffb671e27423e3e4c19795c98ba9f9acb4e5015"
+        },
+        {
+          "path": "PUBLIC-STAGING-MANIFEST.md",
+          "sha256": "bf522a634bd17cbd21cb2568a3f9940db6982659748e2de82a0b5fa32fe9734f"
+        },
+        {
+          "path": "low_boundary_transfer_rect.cpp",
+          "sha256": "da51cc1566919a5e64e2e639052746f66d84584506eee0052ee8c937d984f05f"
+        },
+        {
+          "path": "independent_transfer.py",
+          "sha256": "5dacd97e8f7b0bf4386bba9dd16a779cec93efac2fd488a7e269ddcb444e3132"
+        },
+        {
+          "path": "verify_rect_transfer.py",
+          "sha256": "17612e3d22d579bf1b3a268588d5da65e40ab409157aed053dc2ecb5838de37b"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "96e79b6c4f67ae81a10832ebeff1323015a6566cd7cfec5a4fd8def385de10ab"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "rect6x8.json",
+          "sha256": "56800933d6bb9632dc5ed0daec271f3068c11ff137df23d77012db4d418643c7"
+        },
+        {
+          "path": "rect6x10.json",
+          "sha256": "0a763f8bc47222b512b6f541a555e71e0d7acc01033c13bf697ea940623be027"
+        },
+        {
+          "path": "rect8x6.json",
+          "sha256": "87725ffa1c2cca18b73f795605f276937e6d3f4ca95e7007f8a62e9a6c4396d5"
+        },
+        {
+          "path": "rect8x10.json",
+          "sha256": "3c6a49faf1a4458508acc604f9e2136c8a73e56655db963d4f1767bce7a80c05"
+        },
+        {
+          "path": "rect10x8.json",
+          "sha256": "e6c7f9686599a911401140c899e5a8e9d2350b8e9be249631ea0bd002ea748b7"
+        },
+        {
+          "path": "rect6x8-damaged.json",
+          "sha256": "3fa707b06cfac46b3a57783e261a467121474f903c526fa840674ee7482da244"
+        },
+        {
+          "path": "verify-normal.json",
+          "sha256": "9b8c5f82bf0cc43191f6a054c7b45913139883d5df04098d33904fcecf824e5f"
+        },
+        {
+          "path": "verify-optimized.json",
+          "sha256": "9b8c5f82bf0cc43191f6a054c7b45913139883d5df04098d33904fcecf824e5f"
+        },
+        {
+          "path": "verify-damaged.json",
+          "sha256": "5a38b434986135cc2c999f6032ed7a03fa9fb2f213f5bd055e37b358cc08dfef"
+        },
+        {
+          "path": "independent-receipt.json",
+          "sha256": "9b852fc83d5a7a6738c1a7ad10784ea7d79ee7b6b7ceffe9c604a48a2ceef7bb"
+        },
+        {
+          "path": "rect6x8-python.json",
+          "sha256": "cbb81f0f794c9d59919c94cd63baa932cb6776515e44dd47202e3452293223bd"
+        },
+        {
+          "path": "rect6x10-python.json",
+          "sha256": "23187c6bac67d8a74a4d2a9e05ee786d881e1f3a88561e5b6045ac67e96f08f0"
+        },
+        {
+          "path": "rect8x6-python.json",
+          "sha256": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475"
+        },
+        {
+          "path": "rect8x6-python-optimized.json",
+          "sha256": "e31199aef26a83030d5e52ba58fbd8084b5ce1ffcea94befc47c8a9a0dd43475"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-fixed-density-transfer-v1",
+      "version": "v1",
+      "statement": "Saved finite transfer receipts for the half-filled 6x6, 8x8, and 10x10 square Ising tori pass the pinned low-boundary verifier with 40/40 conditions and the stated strict inequalities. The C++ producer and exact fixture bytes are preserved; this is not a general result or thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-fixed-density-transfer-v1",
+      "manifest_path": "reproduction/ising-fixed-density-transfer-v1/mathcase-package.json",
+      "manifest_sha256": "820124f585dd1a7e29ee6c13e4e9b739bfec096d94dce0e5d4752c4c3e18ed22",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_low_boundary_transfer.py",
+          "--output",
+          "mathcase-package-check.json",
+          "fixtures/low6.json",
+          "fixtures/low8.json",
+          "fixtures/low10.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "5a1540d7c41f511695907d8bbb4d94cd7dede9cc3c98caf782b10057a7adc6d0"
+        },
+        {
+          "path": "low_boundary_transfer.cpp",
+          "sha256": "077fda881ea5b6afe2247c01bef8a5cf64f6fe824fb3388763e1f120e78c4f86"
+        },
+        {
+          "path": "verify_low_boundary_transfer.py",
+          "sha256": "386d585f6c91d937f0e5fd946a034f55d646c87b011b923d5ae8de32b2a5df1e"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "0d9996e3cfaf09c67b5ad0e5e893d0b051c765e95887c69f4481d8591153e580"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "fixtures/low6.json",
+          "sha256": "d0dafa2932b1d6cb3e03a533afc983395f71e5bd8221e1c74c437c1a42277e6c"
+        },
+        {
+          "path": "fixtures/low8.json",
+          "sha256": "170f2c328a14b407c1cc4c4b1fe963d9c448824896bf54914720d23fd6064bd4"
+        },
+        {
+          "path": "fixtures/low10.json",
+          "sha256": "f6761ad391c67ce96b1ae5822bfa41094752fee3b2d9dcfd8f6b71666c7cf924"
+        },
+        {
+          "path": "verification.json",
+          "sha256": "47b77fc7762877efa3294594e953573bc2ae6911c34089a7dbaac169ad8509fd"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-profile-log-concavity-counterexample-v1",
+      "version": "v1",
+      "statement": "On the periodic 4x3 square grid, the exact fixed-magnetization slice with five up spins has counts 276, 60, 24 at 14, 16, 18 disagreeing edges, so 60^2 = 3600 \u003c 6624 = 276*24. This is one finite counterexample to that proposed log-concavity pattern.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-profile-log-concavity-counterexample-v1",
+      "manifest_path": "reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package.json",
+      "manifest_sha256": "c81f48ab89a941d0c437f375db4e57dcbb40a7eec93ebe7a51afb04938c3bfaa",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "python",
+        "version": "3.10+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "bc7cfd710aeb08f71261421a12df1e375984f4a4c71f098c985fc1787b439a89"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "008f0a7e1f30e83eaf6558ae9cf5eeee71776a3f5031dcfbee1a8f260cb39aea"
+        },
+        {
+          "path": "verify_counterexample.py",
+          "sha256": "3f8d79ae0caebbf38a4d7992afd7210d2a93b11157d8f0b543272c190708d0c2"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "503c901372ce7e9f671cccae1c99100da8160110a2d30c99c450b9fadd2afbb2"
+        },
+        {
+          "path": "evidence/reference-width4x3-receipt.json",
+          "sha256": "3dff8cf7b063a01bb2072a2773550d368f89fbbce350b29aa2de226aaf19b00c"
+        },
+        {
+          "path": "evidence/runs/4x3-main-replay-2026-11-27/receipt.json",
+          "sha256": "cc7b4bab18cb42ae9cefd81bd99416ebbfa57ed6b7cc8660abf75a7351af176b"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/verification.json",
+          "sha256": "84cc03736f901c17592b1bc25362b8b00751816f1aa5ce21f59a4ffecd20b766"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-square-torus-dos-v1",
+      "version": "v1",
+      "statement": "For the named finite periodic square-torus Ising cases, the retained L=3,4,5 density-of-states receipt and the accompanying odd-square and rectangular ground-state checks replay exactly. The package preserves an older verification record whose embedded receipt digest differs from the current density bytes and binds a corrected current record explicitly; it makes no thermodynamic, general-theorem, fresh-C++ or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-square-torus-dos-v1",
+      "manifest_path": "reproduction/ising-square-torus-dos-v1/mathcase-package.json",
+      "manifest_sha256": "063fce266aaf800059228098e3a43fc4b69e3d56a1a9ffdd15033edc0f8ef2c4",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "23ee5e0cdcbe1a97bd999a2e2b40facaa4f2286d338610064269d9f28024355b"
+        },
+        {
+          "path": "enumerate_gray.cpp",
+          "sha256": "64bba98550aa54bc9b87ae1465e3d584a0d933d73ba6e3c10152e859ff69fc3a"
+        },
+        {
+          "path": "run_case.py",
+          "sha256": "807da8f93e60d0aa543493470ed1479e881e25acb9710087b7ebb1893cf9e6d5"
+        },
+        {
+          "path": "transfer_matrix.py",
+          "sha256": "afd73cf12b92201563571ca35f0a7745ceabec544b0fffe2ec37076179ac5ef7"
+        },
+        {
+          "path": "verify_case.py",
+          "sha256": "78bef01dc0f49eddca7caf1c545dccb8d1af375d3ac2684b25ee13eb9570991c"
+        },
+        {
+          "path": "verify_odd_ground_formula.py",
+          "sha256": "ec4b5c9bfa3e1c4d047d3ff69895a1afb0b2f0c4295dc8c29f84f5c2f45ca35c"
+        },
+        {
+          "path": "verify_rectangular_ground_states.py",
+          "sha256": "530f4da9051204b9bab6483fddcb6dea507acb37afc1edb88598a10f0e499c30"
+        },
+        {
+          "path": "verify_wide_rectangles.py",
+          "sha256": "03000971bd076e46709e947b128977c50efdc4017c9987d0ca6eb952cff16be8"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "86549ccd38fe315212cf1c443f732073e1cabbef339006f9773d70be7822cfe0"
+        },
+        {
+          "path": "evidence/density-of-states.json",
+          "sha256": "0cb4edc0a8c30d292ed5f644939f138d5ddfd4e2b0d6bfb14a5dd29181f44528"
+        },
+        {
+          "path": "evidence/verification.json",
+          "sha256": "82e4eef45141b4d892249bb56fe9efd38e96eeb870ccf44ed3185f99711c8093"
+        },
+        {
+          "path": "evidence/verification-current.json",
+          "sha256": "61ee5139173cbfea77a6f07d880d06530e5a8274189fa19e657dcc5996e66d8e"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/odd-ground-formula.json",
+          "sha256": "9d8749e79f4441ed5d047e698b9ace75a0aff93dfae09912f97b4ee1ca371955"
+        },
+        {
+          "path": "evidence/rectangle-ground-states.json",
+          "sha256": "61afe4c06cb5d4fb957c4b90d2287823b1796bbbff26aa18e48762fc2cb4ac1f"
+        },
+        {
+          "path": "evidence/wide-rectangle-ground-states.json",
+          "sha256": "6c1afabf49c1c0014b1d5921fc7b75b400b71370396991051c4490903678b047"
+        },
+        {
+          "path": "evidence/density-3x10.json",
+          "sha256": "5f6b2bb9e0450c5cb56ee970b7678c72f8901eb3144e12100fba7242a1511e14"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-triangular-c66-boundary-v1",
+      "version": "v1",
+      "statement": "The saved 4x66 half-filled triangular-torus receipt records B26=734976, B28=3692304, B30=18471552, B32=127468704, D28=-56961425664, and D30=129454972365312, with a captured changed-B30 control. The package preserves the independent verifier and producer source but does not claim a fresh C=66 run in the portable gate. This is one finite boundary case, not an all-width theorem or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-triangular-c66-boundary-v1",
+      "manifest_path": "reproduction/ising-triangular-c66-boundary-v1/mathcase-package.json",
+      "manifest_sha256": "4c38b20ba37b9b0da36c3daa5503b7426ff19f34dca8523b7456693408ca8bbd",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_nextbins_c66_boundary.py",
+          "c66-boundary-receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "bff65a19d72ff929b4d3be4c05faf6d656b976726f6acfe4c070355a266a8bce"
+        },
+        {
+          "path": "LITERATURE.md",
+          "sha256": "5165a95983162bb93eeb30b2098c1273ae8b8bc28560d36bae4bb87d2d27128c"
+        },
+        {
+          "path": "audit_nextbins_c66_boundary.py",
+          "sha256": "537b10f1042a69e9f1a2f9fb8a86eefcdf567d93d41ad8ff57e83c0d8ffdcc81"
+        },
+        {
+          "path": "verify_nextbins_c66_boundary.py",
+          "sha256": "8bbbce967f95cf2db4434c116625be3310ce222a52e8a14c52e5f7f01d394436"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "dfcd2bb07d360502e1f786476fcfab76760acb34fff38cb76e0a56669ab46d40"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "c66-boundary-receipt.json",
+          "sha256": "1fa04e39e7b9bd7ee79bce64172e093587dffb35ecf7b7d33ab22d0a9313e7f1"
+        },
+        {
+          "path": "c66-boundary-damaged.json",
+          "sha256": "f562e67d5693ce5fe057ad49f50c07dd1f81ab3d09264640b7da3dfc3d7003d9"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-triangular-d28-cap30-v1",
+      "version": "v1",
+      "statement": "The CAP=30 proof-candidate audit checks the finite C=8/C=10 boundary classes, compressed gap enumeration at cuts 26,28,30, composition validity, and formula expansion through even C=100 for the half-filled 4xC triangular torus. It is bounded evidence for this candidate, not an accepted theorem or priority claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-triangular-d28-cap30-v1",
+      "manifest_path": "reproduction/ising-triangular-d28-cap30-v1/mathcase-package.json",
+      "manifest_sha256": "025751498ad493c962cc70d20a9019a58c12d631044466bb27607623c627719b",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_cap30.py",
+          "--verify",
+          "receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "e4e82e8bf0e3714001bb64ddf99b02e3d22a670ecc5279ef53d4f4246721378c"
+        },
+        {
+          "path": "PROOF-CANDIDATE.md",
+          "sha256": "7d46e2ad481832eab1fcc9c06619b48b6c1402e9b7ee2dd85b8842397bc89055"
+        },
+        {
+          "path": "audit_cap30_complete.py",
+          "sha256": "fc4b48782c2e24f1920b0711fad3b540f07bcd83793f9ea96b6844d6cf0baae0"
+        },
+        {
+          "path": "verify_cap30.py",
+          "sha256": "6311eff7bd7758918efaaa3357d6bca6f065ca86829ab2d9abf3e4ed67662fd8"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "17ecfb1ea10ffe41e687d540bb4b8b8d6b7c13d4bcb2c50578f83c9b8146b1b8"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "0ab0882a53c2bac8fbd32bb39bac8f4a5a341a129c2ab6e6de0b00f4109dc2c8"
+        },
+        {
+          "path": "damaged-receipt.json",
+          "sha256": "fbbd0f85a107e671dd69be375c0273d803b29da075f553c663e9e6fdb2f32d3c"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-triangular-tori-v1",
+      "version": "v1",
+      "statement": "For the explicitly listed half-filled triangular tori, the compressed-template and cyclic transfer calculations agree on the saved finite boundary-count rows and margin examples, including the 4x66 boundary row. This is a bounded computation for the named boards and proof candidate, not a general fixed-height theorem or thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ising-triangular-tori-v1",
+      "manifest_path": "reproduction/ising-triangular-tori-v1/mathcase-package.json",
+      "manifest_sha256": "08ef1050e3c50860a09654b52a8a06f696d6368a96623f562d298e9778a2480d",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+ standard library",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "3fa0f01642f992245416297216b0bd3bd630c2f390f444c6f1ffdf31d3c5011d"
+        },
+        {
+          "path": "PROOF.md",
+          "sha256": "32b505d3eb36932dc41912e533778c07ea255d2d3cc4c3f63aa64f8dbd66058d"
+        },
+        {
+          "path": "CITATION.cff",
+          "sha256": "22e0c07caac6679b77e557d498d5b4dbb15d5e959c65c6c6cb3859a4cdf802bd"
+        },
+        {
+          "path": "compression.py",
+          "sha256": "66b5a4fa3b5728ddfeff622cf4cf965325d610c4f2ee36fbe581b61f54e6f1e6"
+        },
+        {
+          "path": "transfer.py",
+          "sha256": "ef63508a5dc2144be6d44f374864e3be2b0f9b630beba5f47e0fc5d9d7e10764"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "d7ebaea6af21b8e83598fdea55911ddf9e09dca83fa98d9dadff7594b81272ff"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "1d40897828f2f80458bf0bf783f5a78c838c225f94d41f219164eb0f9e3cae93"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "compressed-template-receipt.json",
+          "sha256": "6d72fdcff13cf02e6c6724065197b30abf975d9b3e5cbc712aedeab07b865884"
+        },
+        {
+          "path": "finite-transfer-receipt.json",
+          "sha256": "21395b24e43cdfc6974595b949dbd9c1390b854d09fab46acc9a60c2a42f74b6"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width10-transfer-v1",
+      "version": "v1",
+      "statement": "The periodic 10x3 square-lattice transfer checker exactly matches its joint energy-and-up-spin histogram and rejects an omitted-vertical-bond control; the package also preserves finite width-3-through-40 screens and a direct width-40 three-up cross-check.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width10-transfer-v1",
+      "manifest_path": "reproduction/ising-width10-transfer-v1/mathcase-package.json",
+      "manifest_sha256": "9de4d1c3b003d387b2b3cbd41036d4b5f843034fd584417ae690ba2d06a8c846",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "check_width10x3.py",
+          "--output",
+          "verification/mathcase-package-run/receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "2a41fff7f10751c5b3248492bfa1430bfca28e0e903a2e65c297bc3108a212e0"
+        },
+        {
+          "path": "check_width10x3.py",
+          "sha256": "1c42c23e0c4b1a614fa710e39be8c2438f02d10a17620804b23acae2c6a81f5c"
+        },
+        {
+          "path": "sweep_widths.py",
+          "sha256": "b198e900c1f4657d25ba7d24dd448dff96f8113830bbe08aef3adc64938246a2"
+        },
+        {
+          "path": "check_width40_three_up.py",
+          "sha256": "c8524505bdd998b4db2cf49b9ae5bcfae8a677cef36e08e3862405e6daa2f1ec"
+        },
+        {
+          "path": "check_three_up_formula.py",
+          "sha256": "cb0371229974e9c59f239504ef9f03ba6ede766992e19ee021cfc699ff532a79"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "177aceaed0e4e62ea4365dedece62e2dafee1df704987c5bf1e9c81cd5d96f66"
+        },
+        {
+          "path": "SHA256SUMS-HISTORICAL.txt",
+          "sha256": "e07d534fc1d5dbd9001c6c8f0c0c1f5a2a262d8a9d4a85d85e57a02f771b51db"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "555bfd8633d9c52345ff983e4bcacd3d0f2b59be51ee9eb5967923dc1896bf98"
+        },
+        {
+          "path": "width-sweep-receipt.json",
+          "sha256": "4a78a1960767cf4b5be1187bafdb523db5ceebbe238ee7cbd8ded3e16c8784fe"
+        },
+        {
+          "path": "width-sweep-21-30-receipt.json",
+          "sha256": "452d223ea0a816d875cc8e89df8bba65fd4a6f9fa188add17b65fae9997fdefb"
+        },
+        {
+          "path": "width-sweep-31-40-receipt.json",
+          "sha256": "34bfa8bbf5ee79931de18c022582dffc74923c759390a973316402575c610d8a"
+        },
+        {
+          "path": "width40-three-up-receipt.json",
+          "sha256": "1242e4bc866b83ce9bbe07924e0bf9b2888adab4cf3dd91c956898120b8766cc"
+        },
+        {
+          "path": "three-up-formula-receipt.json",
+          "sha256": "204052b75db49e0fa2046072933eee3b8afd88b451af0e62830cbc52e2f054d7"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width3-transfer-identity-v1",
+      "version": "v1",
+      "statement": "The standalone 8-state transfer checker and direct enumeration agree for every periodic width-three length L=3,4,5,6, and its L=10 trace agrees with both saved public rows. The built-in damaged-transition control is rejected. This is an elementary finite identity check, not a new Ising result or thermodynamic claim.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width3-transfer-identity-v1",
+      "manifest_path": "reproduction/ising-width3-transfer-identity-v1/mathcase-package.json",
+      "manifest_sha256": "8d0746fe8e1cc43a5254a287f85d61f6affac1f452cc67b3bbba7f49b42b6bbd",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "transfer_check.py",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "88bae7dae0d6ae8128517dcb3d96ee9b5bd67162ecba9520df973e71a0bf49ac"
+        },
+        {
+          "path": "transfer_check.py",
+          "sha256": "b0f466e7ef87dcb0ab46672805635c17acec4ea8326d76213abdabc0b13108c4"
+        },
+        {
+          "path": "density-3x10-public.json",
+          "sha256": "5f6b2bb9e0450c5cb56ee970b7678c72f8901eb3144e12100fba7242a1511e14"
+        },
+        {
+          "path": "SOURCE-SHA256SUMS-original.txt",
+          "sha256": "11f1ce738ad6311b3cc3e67fbd643d66b7eae03972e1248a3e964a2dce792520"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "8039fdb4c249ea3210f5b0cdb01b78919cac28d9bd625762255e52d1f600ef7b"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "result.json",
+          "sha256": "a9c188c03ab6fb6806b3ce7eccc50615180e69a183480d42954a97a71d41491d"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/README.md",
+          "sha256": "dfeb64347cd583c3c59038f243688d01c553c9c862d7e4af4c02c8601c5b8aa7"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/receipt.json",
+          "sha256": "5d9e00a7113fdc78ed0cad5579c44f6566c302297d7274ccd2f0947f4203cf65"
+        },
+        {
+          "path": "evidence/trufflehog-package-2026-11-27/stderr.txt",
+          "sha256": "c124a7db261dae55954b1f5578e318b20678d579b57e5b96ad6ed49967237683"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width4-joint-density-v1",
+      "version": "v1",
+      "statement": "The standalone width-four checker recomputes direct enumeration and an independent 16-state transfer dynamic program for periodic 4xL square tori at L=3,4,5, including the saved damaged-transfer rejection. This is a finite bounded check, not a new Ising result, thermodynamic claim, or priority claim; the square-L4 comparison remains supplemental and checkout-bound.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width4-joint-density-v1",
+      "manifest_path": "reproduction/ising-width4-joint-density-v1/mathcase-package.json",
+      "manifest_sha256": "a02929c99c7ebd4f4a0f27ad85bd34fda81ae736dc4eee59dcd777c5c55d01b4",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_width4.py",
+          "--max-length",
+          "5",
+          "--max-seconds",
+          "120",
+          "--output",
+          "mathcase-package-check.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "37f7309f621b69a9bf9b66d5994510e47f6a05f3a92899ce54a0b33696d87ea6"
+        },
+        {
+          "path": "verify_width4.py",
+          "sha256": "d2ad28561df2b4d31aebf5498fd3c970b71c9deef365bf28e9e1aeb9cedce274"
+        },
+        {
+          "path": "compare_square_l4.py",
+          "sha256": "6483ad7b3b15de72939e6a6d87ae3109864e5c76c9d6a23702fb6e947c67432e"
+        },
+        {
+          "path": "evidence/implementation-corrections.md",
+          "sha256": "3e69fc150bfa5bb1bc1b35b7542c28567df78265910284d1f6aa61df19c17dae"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "34c6c6dcf144ecc01078e8442fd1aa3e2303308f4aef6e6591a16f0f92bfac7f"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/runs/final-clean-replay-2026-11-27/receipt.json",
+          "sha256": "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab"
+        },
+        {
+          "path": "evidence/runs/final-clean-replay-2026-11-27/run-manifest.json",
+          "sha256": "a406125620be2ca5acdc7d4a5e01d13379496aa7c2d93eeff89e60638da44806"
+        },
+        {
+          "path": "evidence/runs/final-clean-replay-2026-11-27/crosscheck-stdout.txt",
+          "sha256": "6de92dcd3b7b6969f7262ab4682f7566701d08869a695710ae4a9f20096da7ff"
+        },
+        {
+          "path": "evidence/runs/final-clean-replay-2026-11-27/square-l4-crosscheck.json",
+          "sha256": "63c49c377e0e6ada73ecddc2036e4a8ea18fa81f28af8b2cb1c1a8b6fdcb24d1"
+        },
+        {
+          "path": "evidence/runs/final-clean-replay-2026-11-27/stdout.txt",
+          "sha256": "2a9def0c69e454adb1d8e519767b5684e946c363525c7cac1148d69e075f3c6d"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width5-joint-density-v1",
+      "version": "v1",
+      "statement": "For each completed listed length 3 and 4, direct enumeration of every labeled periodic 5-by-L spin assignment exactly matches a separate 32-column-state transfer dynamic program for the joint count of disagreeing bonds and plus spins; the omitted-vertical-bond control is rejected.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width5-joint-density-v1",
+      "manifest_path": "reproduction/ising-width5-joint-density-v1/mathcase-package.json",
+      "manifest_sha256": "c6373755ed5b19f59a38cef513c0a9cf9800a9944864f57038601f162eef0ab0",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "check_width5.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "verification/mathcase-package-run/receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "6a9b4f4c0ea7f6a9780a4bbc830de099c125707f5bdd8a22ab3e76678e22b60a"
+        },
+        {
+          "path": "check_width5.py",
+          "sha256": "372385ae5591f77776ed7e804c6e84724533a46df9a76566eb829363f9fb87fc"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "cfb4d39e85b9acfd9e1e8aac346eb538b537647af0927e5fd3b87f3ab246b904"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "68efbb34c3075aa64e99b60158df7647a08a16ab2dfdfbe4072f1edf0ddd5955"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width6-joint-density-v1",
+      "version": "v1",
+      "statement": "On the periodic 6x3 square-lattice torus, direct enumeration of all 262144 labeled spin assignments agrees with an independent 64-state transfer and a Gray-code walk for the joint histogram; the fixed-up-spin even-bond screen is recorded separately.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width6-joint-density-v1",
+      "manifest_path": "reproduction/ising-width6-joint-density-v1/mathcase-package.json",
+      "manifest_sha256": "b16c42e16b3b3d8c3316cae18fa7617bcd05795246d021864fac1efd15f0bcef",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "check_width6.py",
+          "--max-seconds",
+          "120",
+          "--output",
+          "verification/mathcase-package-run/receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "b4c6209c4890bcaee06f8f90575929797f7b143378b3a35c325807715db01421"
+        },
+        {
+          "path": "check_width6.py",
+          "sha256": "95eca344a1fd93de3a87b99319a11bd1a27f2c5ea579848f923fd70da404e1b7"
+        },
+        {
+          "path": "independent_gray_crosscheck.py",
+          "sha256": "006d859f38266cd6f766406345546475951d6f2fab5ba2a47f28ce48fbc46a01"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "dffbf859ff2410cc98eb6dcfb52c45a5a3af919da23bb104c83c00c2b43403e7"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "3833917f66cedc96dae35d66802a2351637ee21cc4e07331e1403a0049a9bcb6"
+        },
+        {
+          "path": "independent-check.json",
+          "sha256": "11141bfe5e14c4a8142ecc21be861f574f94210e2e25a7742333727d985e7f54"
+        },
+        {
+          "path": "independent-check-r2.json",
+          "sha256": "d16d5f501a837f3573909f3ab42efded03b46c04786e2ec8b6b5ba13c1277989"
+        }
+      ]
+    },
+    {
+      "package_id": "ising-width7-joint-density-v1",
+      "version": "v1",
+      "statement": "On the periodic 7x3 square-lattice torus, Gray-code enumeration of all 2097152 labeled spin assignments agrees with an independent eight-state column transfer for the joint histogram; the omitted-vertical-bond transfer is rejected.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ising-width7-joint-density-v1",
+      "manifest_path": "reproduction/ising-width7-joint-density-v1/mathcase-package.json",
+      "manifest_sha256": "a48c305033c2d2547ce0af30745e0c58dca3464f06b5ad16a1882c46d86ca65a",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "check_width7x3.py",
+          "--max-seconds",
+          "180",
+          "--output",
+          "verification/mathcase-package-run/receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "694c5ea21d5354989e68144ddd5dd6c19fade771d124d0dbb0d85c2ff56f6bb5"
+        },
+        {
+          "path": "check_width7x3.py",
+          "sha256": "dff286db36b474150413ade639e5e2a36b2c70dd105d56b247c692d783b398b1"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "39500d88a6220d0692eaf0e54d9885e24d7d837ddfb4618e67490dd351800d3d"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipt.json",
+          "sha256": "c90fa7d353b8d88faeb29598a372acd458432dac00b1e3221090045693309904"
+        }
+      ]
+    },
+    {
+      "package_id": "kissing-5d-antipodal-lp-v1",
+      "version": "v1",
+      "statement": "The exact rational Boyvalenkov/Anstreicher certificate gives an antipodal five-dimensional kissing bound of 42 before integrality, and its equality moment equations force 128/5 half-inner-product neighbors, an impossibility. This is restricted to antipodal configurations and does not prove the unrestricted five-dimensional kissing number.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/kissing-5d-antipodal-lp-v1",
+      "manifest_path": "reproduction/kissing-5d-antipodal-lp-v1/mathcase-package.json",
+      "manifest_sha256": "ee531cfd3c646e037469825814a745b4ccc3f06b752e5f39bed49842fd3396a6",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify.py",
+          "antipodal-lp-receipt.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "154b2f0cb3b409a4dd222914be5400913def2ad170a8bb52107b37657e25ea6e"
+        },
+        {
+          "path": "check_antipodal.py",
+          "sha256": "7966bf9eb9ca7fef9dbef46126dc4463c9de6d7a3dae553aa42de74c3ea03929"
+        },
+        {
+          "path": "verify.py",
+          "sha256": "dff3c0581c92a9cc73769da74793bf1b083d8c05a6816421cc6b15f1eaa98e1b"
+        },
+        {
+          "path": "make_damage.py",
+          "sha256": "884d7a46c5a504dbe5cba6d55e90e1dff29deecae26aee45a2c3ebc3296302d5"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "antipodal-lp-receipt.json",
+          "sha256": "d18ba64734ad30c70e230595d396c11bb888d75d3d8aeb15755991cb8896818e"
+        },
+        {
+          "path": "damaged.json",
+          "sha256": "bbbdc037cfa4d1afa0db58bd1a8ec5efb4de4881c9870560fac061c7520028c5"
+        }
+      ]
+    },
+    {
+      "package_id": "kissing-5d-d5-local-max-v1",
+      "version": "v1",
+      "statement": "The exact 40-vector D5 root configuration has norm 2 and pairwise integer dot products at most 1, and the supplied elementary inequality certifies that no single additional unit vector can be appended to this particular configuration. This is local maximality of one configuration, not the unrestricted five-dimensional kissing number.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/kissing-5d-d5-local-max-v1",
+      "manifest_path": "reproduction/kissing-5d-d5-local-max-v1/mathcase-package.json",
+      "manifest_sha256": "c88ce3cd3a869b6835fe9ece868c1ffdd48e31e78314bc1fa105bfb70b758491",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify.py",
+          "result.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "6bbb730e870b275151e1f894832e4a98d5a6bddc944966e8955569ab98afdc6c"
+        },
+        {
+          "path": "check_d5.py",
+          "sha256": "97b23e8583cdc26160a7ee04802ce5efbcc6de5b7717f82819ea4bd5dc4fe6cd"
+        },
+        {
+          "path": "verify.py",
+          "sha256": "7444d832a4dfb55192b483ac14c4baf6f5cd3daed09ae3e2d3729a4b46ba6b45"
+        },
+        {
+          "path": "audit_independent.py",
+          "sha256": "8f7ab3228978a3b8e6f8f094b3be2830e5eb1f441eac9b8f93aa78df4a872963"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "9db8a922b4cc650a24a641bde796608dee9f630ebb0f9279d7bb492e2fc14206"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "result.json",
+          "sha256": "7461452281f0669593658ef13f40c6239d9f89512a1fc72d8f514873d6106eef"
+        },
+        {
+          "path": "result-damaged.json",
+          "sha256": "0f053ffbe9b39dfcf84af71c736c56f67464d47869de8ccdc56bab54d04199b1"
+        }
+      ]
+    },
+    {
+      "package_id": "math-at-f2-integer-cw-v1",
+      "version": "v1",
+      "statement": "Exact integer homology for four explicitly listed one-vertex, one-face cellular models: sphere, real projective plane, torus, and Klein bottle. The checker abelianizes each attaching word, computes the single Smith invariant, and exercises wrong-model and invalid-symbol controls. This is a finite worked computation, not a general topology prover.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1",
+      "manifest_path": "reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/mathcase-package.json",
+      "manifest_sha256": "d93f6bfabb285f975d03efc04f1608d11d3d3e158f5ef5402c9f3ad3f268b94e",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "verify_integer_cw.py",
+          "--receipt",
+          "scratch-primary.json"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "2135c67021b7a134123fa797a17d9eb28bd7cebfda52aaa26ca64bfe738c623d"
+        },
+        {
+          "path": "models.json",
+          "sha256": "cb8dee81efbc8ee3a0e4ac78f598170af26e4f1392d5e5738282c60559c1c523"
+        },
+        {
+          "path": "verify_integer_cw.py",
+          "sha256": "8ca1be251ff76a9984680c2f9fc1b777f48d656e21bfdac12b52eb392975d491"
+        },
+        {
+          "path": "independent_check.py",
+          "sha256": "17da1c0ae540135ef60eb0d22f957453daf0df2f183636ddd88037317c86c8fa"
+        },
+        {
+          "path": "test_integer_cw.py",
+          "sha256": "796940b1f9b3542d7fa5f0956229f0f789908fcd8025d40bbe282bfa5d9da6a1"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "6d80cab721c665277d4ef810921f6f9fcf44f87333deaeaee3fa3d9f114af257"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/primary-run.json",
+          "sha256": "a46e17f3e817590bf418464309384334a3adefa21a06222a1aedb363aea2b850"
+        },
+        {
+          "path": "evidence/independent-run.json",
+          "sha256": "ab3f0d4566407ef7fdb4901975b63b43f3e28d894c70191718d1643639448088"
+        }
+      ]
+    },
+    {
+      "package_id": "math-at-f2-surface-homology-v1",
+      "version": "v1",
+      "statement": "Exact F_2 simplicial homology for three explicitly listed finite closed triangulated surfaces: the tetrahedral sphere, a periodic 3x3 torus, and the six-vertex real projective plane. The checker verifies boundary composition, manifold incidence, connectivity, orientability, Euler characteristics, and two independent rank methods. This is not a general topology prover.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/math-at-f2-surface-homology-v1",
+      "manifest_path": "reproduction/math-at-f2-surface-homology-v1/mathcase-package.json",
+      "manifest_sha256": "1cbaf2cea8b50279a4889197a765d0a07ce6a2337ad654e97c5e1c14c2e95606",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "homology.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "6d81189cfe86293e52601cc4d3195f6d06010058299c48649f3186f5a0ba1a00"
+        },
+        {
+          "path": "homology.py",
+          "sha256": "d0c871b2e94d3cc6dc03e8d94ed207601b13275a7c6c7358442e92a908f42b1b"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification.json",
+          "sha256": "949b43173ae14843beb4d91234335d11ea77631fcf3132e52add9c2366de4513"
+        }
+      ]
+    },
+    {
+      "package_id": "matrix-exponent-2x2-v1",
+      "version": "v1",
+      "statement": "For the pinned integer 2x2 matrices, ordinary multiplication and the seven-product Strassen identities produce the same exact product, with the recorded operation counts.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/matrix-exponent-2x2-v1",
+      "manifest_path": "reproduction/matrix-exponent-2x2-v1/mathcase-package.json",
+      "manifest_sha256": "ebf4c122541c3f5d6c938f5645c0e3a3fedf102b01aec631d6042ddab25770e3",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "check_matrix_example.py"
+        ],
+        "runtime": "python",
+        "version": "3.10+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "a255b1f196ef0dc77f3c53799423f859075fb83d4f3f6a769639368325027607"
+        },
+        {
+          "path": "check_matrix_example.py",
+          "sha256": "22b5a28d42046028e1d0e2d9ee6f5d2bcb057c5dc64e9c29c2a8d30a2f0cffa0"
+        },
+        {
+          "path": "source-audit.json",
+          "sha256": "382b2c61634c586fb6e2aed55ad12afccc6b76d618a7317bdcd7e5ba7fa4a178"
+        },
+        {
+          "path": "test_matrix_example.py",
+          "sha256": "3044dc3a4a76926e672b8f0d3c2b6f9423556d65907d69857434f938f04cb0aa"
+        },
+        {
+          "path": "verify_package.py",
+          "sha256": "37542a7a5e5a88c67ad5259cf8891d714fb06e1761b0f5a7ffecd953effee4cf"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "worked-example.json",
+          "sha256": "4cf1736708899b10e5403ef68b12bd6a0f794778856577cc527f58c4c16541a8"
+        },
+        {
+          "path": "attempt-02-summary.json",
+          "sha256": "ab5b33538c88d4661f3d143ca0b8e8b905bc32a454d8467da5bc7897b0be19e7"
+        }
+      ]
+    },
+    {
+      "package_id": "monomial-branch-intersections-v1",
+      "version": "v1",
+      "statement": "Finite exact checks of the classical binomial-plane-curve local-intersection formula over F2, F3, and F5: eleven explicit cases use a Macaulay quotient calculation, while a separate monomial-graph checker sweeps 1,701 parameter choices and distinguishes isolated intersections from common components. This is not a general symbolic-algebra system or a new formula.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/monomial-branch-intersections-v1",
+      "manifest_path": "reproduction/monomial-branch-intersections-v1/mathcase-package.json",
+      "manifest_sha256": "513a576fa246ff6d87dfaec655317a4dd11b4fbad145fd70d2168aad30549805",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "intersections.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "55473bab016051acb344e2e9e44919abf7b11ef26bd2e266349a879025cf423e"
+        },
+        {
+          "path": "intersections.py",
+          "sha256": "315bdb4771504a20d384c8e94156efb3d05f7c8d8d17171c6612082887751407"
+        },
+        {
+          "path": "monomial_graph_control.py",
+          "sha256": "9fcad069ae11a8c7262a6acb036c303a9bdd5440c1b9f21600e930ec9499d440"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification.json",
+          "sha256": "fe3ca3e813e5ecab0a4014dcca9c45625537e66681cff19d4d824edf1cdabb90"
+        }
+      ]
+    },
+    {
+      "package_id": "ramsey-r55-lean-v1",
+      "version": "v1",
+      "statement": "A known 42-vertex graph has no 5-clique and its complement has no 5-clique, reproducing the established finite lower bound R(5,5) \u003e= 43; this is not a new construction or an exact Ramsey-number result.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ramsey-r55-lean-v1",
+      "manifest_path": "reproduction/ramsey-r55-lean-v1/mathcase-package.json",
+      "manifest_sha256": "8074dd448e9f77a011b7f348de91514c3137e3d45d2a9e3cedd0f1e21d0ccf1e",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "29becb3f0eebe488e500be13af137a3322eec3269f910ffb5cf38aee7ffc9e6d"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "36874137cf8127dfca7e3b5245f702f09f967ed852d1d86a556e88e73404fc0d"
+        },
+        {
+          "path": "evidence/public-evidence.json",
+          "sha256": "62973c6ea9fab99bdf16829a3c3dc3747c0e21c29d32919a6a8d526fac0f5db6"
+        },
+        {
+          "path": "graph6-interoperability/README.md",
+          "sha256": "be336649a53d2160f8c960a302fe6f4065385bc64d93e060013a6572731de695"
+        },
+        {
+          "path": "graph6-interoperability/check_exoo42_graph6.py",
+          "sha256": "b2f81a24970178dadeef8edff245bb77db18d502b65119b6fb17905662776e03"
+        },
+        {
+          "path": "graph6-interoperability/exoo42.g6",
+          "sha256": "a7db2ac21e14b3652629d0cfc1c47bf7b65f355e1f2fcf9048a075622c5ba75a"
+        },
+        {
+          "path": "graph6-interoperability/graph6-correction.json",
+          "sha256": "02714dfc3aed01a28cd9734dc6a6a92cac681bc817cb52a67f11d0d1c4163c50"
+        },
+        {
+          "path": "MathCase/Ramsey/R55/FoundationV4.lean",
+          "sha256": "ac5701807c463c77c4aac9fd310a21d7c138a3744bd8c8f7e6527ccdfcb60691"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "receipts/composition/RUN_RECEIPT.json",
+          "sha256": "a8ec463681175f8effad0138aac24d3b160730f640cb70304d93586bd3e97cee"
+        }
+      ]
+    },
+    {
+      "package_id": "ramsey-r66-lean-v1",
+      "version": "v1",
+      "statement": "Lean checks a concrete graph on 101 labeled vertices with no six-clique and no independent six-set, reproducing the known finite lower bound R(6,6) \u003e= 102; this is not an exact Ramsey-number theorem.",
+      "claim_scope": "lean_kernel_checked",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/ramsey-r66-lean-v1",
+      "manifest_path": "reproduction/ramsey-r66-lean-v1/mathcase-package.json",
+      "manifest_sha256": "b98803f4e0d9c63ade00c6f23d595e63dd379b44e901ec40a4965e7b596a1eb0",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-B",
+          "replay_r66.py",
+          "--verify-recorded"
+        ],
+        "runtime": "Python",
+        "version": "3.11+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "aedd9d74a68b88f4b9e71c55ad8aa02632719a38ef6777e22204d92e98d5a503"
+        },
+        {
+          "path": "MathCase.lean",
+          "sha256": "1f94da3ecbd6c573282b2097ed1f85c3cd6cdb6ed42b433a7a82ea7249f6dda3"
+        },
+        {
+          "path": "Audit.lean",
+          "sha256": "0e2a380ae8d0a565605e1165131be33463832f1de4f64491c13226ef27b4a0fd"
+        },
+        {
+          "path": "MathCase/R66/Foundation.lean",
+          "sha256": "aa71e1234b703296552bae55e642b58773165fa4c1b883ff0d752682a834299a"
+        },
+        {
+          "path": "MathCase/R66/Composition.lean",
+          "sha256": "f635c55b5a616a797961a504558cdcf27ee78c2deff408ef986baa651112a12b"
+        },
+        {
+          "path": "MathCase/R66/Rows/Representative.lean",
+          "sha256": "f760d30f68c5f81fdf19bc59f19e75b5ccff0560f2f56a8e8f245bd7b1f1b733"
+        },
+        {
+          "path": "lakefile.toml",
+          "sha256": "4feaaa441879090046cf724545ad6e6424b76496ae1d10e95f690a5de59c912c"
+        },
+        {
+          "path": "lake-manifest.json",
+          "sha256": "958b34400c85f0e6e9e1a3ec9c2c67e3df25fcfed9195c53d50302af588f3c0f"
+        },
+        {
+          "path": "lean-toolchain",
+          "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+        },
+        {
+          "path": "source-manifest.json",
+          "sha256": "b8c9eefb0813b3da44618add183088b53b0cb889e55cbf38a364f9f2c8c58a1e"
+        },
+        {
+          "path": "replay_r66.py",
+          "sha256": "6321ad449856d4655dadc8738ed10de0beff1a22694e0e49b953a49747e1d807"
+        },
+        {
+          "path": "test_replay_r66_cleanliness.py",
+          "sha256": "01535dd81937f26fe91bc10fe93d39cafdff85e37237418750f349ba413d79f8"
+        },
+        {
+          "path": "test_replay_r66_current_receipt.py",
+          "sha256": "884404070a7fef895471f33ed3ee9c2c99531118288e1379c1b1822c6bf9042c"
+        },
+        {
+          "path": "attempt-history.md",
+          "sha256": "dfb7943ba3d434f8b9ddd9f1152eaa47a6cff6469dfcf1ee8764e4663c7077da"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "lake-replay-receipt.json",
+          "sha256": "410c20ed1931d120c534f8ca8b2e2cbc9d7e64749cd5d79ffa1b4f772277c0bf"
+        },
+        {
+          "path": "source-replay-receipt.json",
+          "sha256": "fdc8ddc05377c4313d1eacab5bb343f6d44c089a55989f737541a5c2b00db7b5"
+        },
+        {
+          "path": "verification/current-lock-replay-manifest.json",
+          "sha256": "0d422c6480ccb72f8ebf13c221f41bc339deb8118c9d9ffaeef950748fd0e338"
+        },
+        {
+          "path": "verification/current-lock-replay-r2-pass.json",
+          "sha256": "063fa8bb61a1c48d53158879d5eed3120995bcfd49be270d1290697e397530aa"
+        },
+        {
+          "path": "verification/anonymous-public-main-replay-2026-11-28.json",
+          "sha256": "ba7ee72d69359aca07164a1ae0398e25a262a8473b422129519a56f1c6dffd10"
+        },
+        {
+          "path": "verification/anonymous-public-main-hashes-2026-11-28.json",
+          "sha256": "674ecad45a2f98977b815fa0a97390bd843da9e036cec16d8940c79c606c31b4"
+        },
+        {
+          "path": "verification/axiom-audit.txt",
+          "sha256": "da65d5ce131035e869af692697a2d5fd84133424eace77664d93ef359758766a"
+        },
+        {
+          "path": "verification/current-lock-audit-r2.txt",
+          "sha256": "5dc2619cfc1323829e85eaab6fce425c194a29bfdb4a81a4fb514b8491d11ffc"
+        },
+        {
+          "path": "verification/source-to-kernel-r3b-provenance.json",
+          "sha256": "3f93603047c0618b091be9d8029651b39fe435a37251a9648755d7546cb062c3"
+        },
+        {
+          "path": "verification/package-cache-normalization-failure.json",
+          "sha256": "fcfb9a9c1a2d16bf74b4a81dff232d57d20b5cdac827e3d8266a68d1f331e034"
+        },
+        {
+          "path": "verification/current-lock-replay-r1-encoding-failure-summary.json",
+          "sha256": "9e6ea6d7524a0120c6554d7246cde75b90d6ad00983420c2dfa5ea20236536d6"
+        }
+      ]
+    },
+    {
+      "package_id": "ramsey-r66-paley101-v1",
+      "version": "v1",
+      "statement": "The Paley graph on 101 vertices has no clique of size six and no independent set of size six.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/ramsey-r66-paley101-v1",
+      "manifest_path": "reproduction/ramsey-r66-paley101-v1/mathcase-package.json",
+      "manifest_sha256": "b3b4f041da5ec0feccd40304f5d42112ff42cbd2be2c21e4c2d793df0f2f755e",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "verify_paley101_independent.py",
+          "graph-certificate.json",
+          "--out-dir",
+          "verification/mathcase-package-run"
+        ],
+        "runtime": "python",
+        "version": "3.11+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "f1a8b2ba22a81d224f6ed58b619cbd15d57bc8c7eea89dc14b96c1eb0e8ffdad"
+        },
+        {
+          "path": "graph-certificate.json",
+          "sha256": "330196fd61554c66c7a3305a8257ea0a33b1b2722da95750819271438289073e"
+        },
+        {
+          "path": "verify_paley101_independent.py",
+          "sha256": "a80935a27a04e80bbd405a75fbbfe3d3e8452856b307eed0fc256514c566c7b3"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "runs/2026-11-24/receipt.json",
+          "sha256": "45b4652065e8049998c8e85aab28e0cd13221083ed634ec5fb5b0ee83429611b"
+        },
+        {
+          "path": "runs/2026-11-24/stdout.log",
+          "sha256": "91e2b93ebe30eecd66f2081d0f5b5d87bdf23584bc1dc04233db7616ac1d67e0"
+        }
+      ]
+    },
+    {
+      "package_id": "riemann-source-audit-v1",
+      "version": "v1",
+      "statement": "The MathCase source audit checks four immutable, commit-pinned files associated with the external Riemann-hypothesis formalization and records their byte identities. It does not replay the proof, elaborate the statement, or establish the Riemann hypothesis.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/riemann-source-audit-v1",
+      "manifest_path": "reproduction/riemann-source-audit-v1/mathcase-package.json",
+      "manifest_sha256": "27b5029a3c025f1353592949920ed5333391690c26ac6cafd51129c5ca71f05c",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "check_sources.py"
+        ],
+        "runtime": "Python + pinned HTTPS source fetches",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "836757f9a89f3a102e857d49c148692f487fb5a1be85bd958ac32e9a84d23319"
+        },
+        {
+          "path": "check_sources.py",
+          "sha256": "ee0134abedbf86a57b23a0b6cf6e82a7190f0b1776429b340ca674cd08ac1515"
+        },
+        {
+          "path": "test_check_sources.py",
+          "sha256": "7420b0b460366ff40b5b48a384e10b5b73b0f451250c437fbc15497435b6083f"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "source-check.json",
+          "sha256": "b59d24b4878f4409dac9eab6c2d6dbfb480de181e755b25b5f9a63243c47e846"
+        }
+      ]
+    },
+    {
+      "package_id": "visitor-board-lean-check-v1",
+      "version": "v1",
+      "statement": "This package preserves three MathCase visitor-board Lean exports: an accepted equality, an accepted negated proposition for a false arithmetic claim, and a changed-target rejection. It verifies the saved packet/receipt relationships without invoking Lean or Mathlib; the English-to-Lean interpretation remains a human review boundary.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/visitor-board-lean-check-v1",
+      "manifest_path": "reproduction/visitor-board-lean-check-v1/mathcase-package.json",
+      "manifest_sha256": "6a5f10bc15302bacc9b4a774011d0564996aad013ab6431ba187c205432ba9ef",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python standard library",
+        "version": "3.10+; saved Lean 4.33.1 receipts only; no Lean or network invoked",
+        "expected_exit_code": 0,
+        "expected_stdout_sha256": "5f4793c43843eb8295052db07a4e57da134b860218b670eeb01f07df785e03a7",
+        "expected_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "261b8e592cf72ab274e750c5c772c7b51581a92f0331c0a03eed7f299987b2bd"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "sha256": "fe9b0b88fbebda2f428a95f22ccf05325ba41c9963df50f1890068b687b4bf62"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "fb1681fa35d464f40e37916237185a7b6a8229a1a95e1bdcbf41536853d7db07"
+        },
+        {
+          "path": "proved.mathcase.json",
+          "sha256": "941e20c2dea873d4cbdbf0904a5888d57befd9d259b6cbc008fb1f341fe27c7e"
+        },
+        {
+          "path": "disproved.mathcase.json",
+          "sha256": "53eada846575ae733ba5797bb023e5a7c0a4e1f8b91d1e58b114996c34b1c6d3"
+        },
+        {
+          "path": "changed-target.mathcase.json",
+          "sha256": "da9191dffc34cd95a3ecf7d7ad5e3bebbe4ed71db9f5f9b173324cc174ae4d5a"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "proved.replay.json",
+          "sha256": "472677dab16c40ef3ceca8791bec67d14029032a36744565609593a5746fd378"
+        },
+        {
+          "path": "disproved.replay.json",
+          "sha256": "fbc016e6886234e805734574d38f7f80b768526686a613c611cf6c49da33f8cc"
+        },
+        {
+          "path": "changed-target.replay.json",
+          "sha256": "a8becace50fbb4f31afa7fb149875a8c1ec87202ba7d76f2135a922a78d844ec"
+        }
+      ]
+    },
+    {
+      "package_id": "vp-vnp-source-audit-v1",
+      "version": "v1",
+      "statement": "The package checks one exact 2x2 permanent/determinant example and the byte identity of seven files at the pinned anthropics/formal-math vp-vnp commit. It does not parse or compile Lean, run Comparator or nanoda, audit proof axioms, or independently validate the upstream VP/VNP theorem.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/vp-vnp-source-audit-v1",
+      "manifest_path": "reproduction/vp-vnp-source-audit-v1/mathcase-package.json",
+      "manifest_sha256": "c0b6b7e6f0016d6734d92a14d68b881df46e150ccbcb14cde5dcbaf4aa0566f0",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "Python + pinned HTTPS source fetch",
+        "version": "Python 3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "593df4a5aa564e387b4004e9c1be6e9f98247302ae5a5bf6def5f1959eaefca4"
+        },
+        {
+          "path": "audit_sources.py",
+          "sha256": "111a6a92c7b4cba20eb26af5f09c66e8ad7b94aebb6f26c9dd02da7a29029aaa"
+        },
+        {
+          "path": "example_check.py",
+          "sha256": "1769f8e2b2547507594cfc540bad99ec232038cd6fd8e4578c9b8998e2a87e29"
+        },
+        {
+          "path": "test_audit_sources.py",
+          "sha256": "4057a0a89c9c068c5e26a651bd97dc998cc231dbff79c5f1c1ac9981cae88769"
+        },
+        {
+          "path": "verify_manifest.py",
+          "sha256": "e6bb59a75f5db7126ee799734c5a44fe7724697b5fe1aba109e217242b963883"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "fa51050f252905bc36e271d3817ca6fcef4d750c7f5685a476ceb6f55749b8fc"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "source-audit-receipt.json",
+          "sha256": "1b77c6456f2fef85fb321d5fee15984a4cd3123e74c3b1e30cff49aa3cce012f"
+        }
+      ]
+    },
+    {
+      "package_id": "weak-schur-5-candidate-checker-v1",
+      "version": "v1",
+      "statement": "The saved five-color assignment for 1..208 is a finite near-miss: exhaustive checking of all 10,712 distinct-addend triples finds exactly the conflict 4+8=12 in color 3. The package does not provide a valid 208-coloring or determine WS(5).",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "historical_saved_receipt",
+      "package_path": "reproduction/weak-schur-5-candidate-checker-v1",
+      "manifest_path": "reproduction/weak-schur-5-candidate-checker-v1/mathcase-package.json",
+      "manifest_sha256": "c09716e9cd20dcaad3baf4f1ba703625965c601482681a1e33a4fa19abf00974",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "mathcase-package-check.py"
+        ],
+        "runtime": "python",
+        "version": "3.10+"
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "ed8869dd2b4af6f3cd24e6250f89e35c982f0f6dc740b0e15688dbe2649800ca"
+        },
+        {
+          "path": "adaptive-run.json",
+          "sha256": "9845e0f695f5550b9f36f1da546a532ba09f5ada166db90ac1ce4f247db02247"
+        },
+        {
+          "path": "evidence/candidate.json",
+          "sha256": "6785bedcdd3e37ce2733f977d3fe19674bbbeb5ade0b6d80822884cd73ed5b1e"
+        },
+        {
+          "path": "verify_candidate.py",
+          "sha256": "7c6f04ec4f5aff71d6df9c2a3ab9eb08d75fea2e65c47f5d7be872444be3d8b3"
+        },
+        {
+          "path": "test_verify_candidate.py",
+          "sha256": "472cf6dbda1b0c7123787b6acaf587667ec4bea77f7585c1b599721b9185fc19"
+        },
+        {
+          "path": "mathcase-package-check.py",
+          "sha256": "a81a2ef362b2ec993dd96e7199bf17457e8e947531f26f90bc27e27030c387a2"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "evidence/verification.json",
+          "sha256": "dc9a122f84656df3fe31701305d59c25aea65bb95c46f99463634cdb8a552aad"
+        }
+      ]
+    }
+  ]
+}

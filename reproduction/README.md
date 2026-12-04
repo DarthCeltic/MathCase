@@ -1,6 +1,6 @@
 # MathCase public reproduction evidence
 
-The complete package inventory is generated from the checkout: [machine-readable case registry](CASE_REGISTRY.json) and [human-readable registry view](../docs/CASE_REGISTRY.md). It distinguishes `runnable` top-level checks, package-local `documented` replays, `explain-only` evidence, and true `orphaned` directories. Historical evidence remains in place; an orphan is a disposition task, not permission to delete.
+The complete package inventory is generated from the checkout: [machine-readable case registry](CASE_REGISTRY.json), the checked-in [portable package index](PACKAGE_INDEX.json), and [human-readable registry view](../docs/CASE_REGISTRY.md). It distinguishes `runnable` top-level checks, package-local `documented` replays, `explain-only` evidence, and true `orphaned` directories. Historical evidence remains in place; an orphan is a disposition task, not permission to delete.
 
 ## Report an independent check
 

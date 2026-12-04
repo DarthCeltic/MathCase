@@ -64,8 +64,11 @@ The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
 as a general theorem or priority claim.
 
-The portable `mathcase-package-v1` migration is intentionally incremental. On
-the current spine, `go run ./cmd/mathcase package-index --root .` discovers
+The portable `mathcase-package-v1` migration is intentionally incremental. The
+committed [`reproduction/PACKAGE_INDEX.json`](../reproduction/PACKAGE_INDEX.json)
+is the public machine-readable artifact; from a clean checkout,
+`go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json`
+discovers and rehashes
 sixty current manifests (the Paley finite graph certificate, the 2x2 matrix
 worked example, the 13-of-22 Collatz Lean replay, the general and normalized
 coordinate-midpoint Lean evidence packages, the bounded parity-envelope
