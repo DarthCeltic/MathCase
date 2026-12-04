@@ -45,6 +45,27 @@ input control; an out-of-scope changed equation is counted as a safe decline.
 This reaches the first 20/30 front-door target; the remaining ten are retained
 as deliberate declines until their assumptions and checkers are ready.
 
+## Why the ten declines are useful
+
+These rows are deliberately not guessed. Each one names the missing piece that
+would make a future route honest:
+
+| Prompt shape | Why MathCase declines now | What would unlock a checked result |
+| --- | --- | --- |
+| Derivative of `x^3` or `4x^5 - 2x` | The live calculus checker evaluates a supplied coefficient list at a rational point; it is not a symbolic-expression parser. | An explicit polynomial representation, derivative target and domain, plus a changed-polynomial control. |
+| Sum of two odd numbers | This is a universal symbolic theorem, not a finite numeric calculation. | A theorem-capable parity checker or a pinned Lean target with the odd-integer assumptions visible. |
+| `x < 5`, `y < 3` implies `x + y < 8` | The current affine-integer checker requires typed finite bounds; the sentence asks about all integers. | Explicit bounds, or a separate all-integers proof route. |
+| Goldbach | This is an open universal conjecture, not a finite proposition supplied with a bound. | A finite bound stated by the user, or a cited proof record; never a guessed global verdict. |
+| “37 kits, packs of 6” | Loss, usable yield and whether partial packs count are unspecified. | The missing inventory and loss assumptions, then the existing kit-order checker. |
+| Is `√2` rational? | The available artifact is a saved source replay, not a fresh hosted proof. | A pinned proof record or a compatible local Lean/Mathlib replay. |
+| Triangle angles sum to 180° | The geometry domain and triangle assumptions are not stated. | Euclidean geometry, a triangle object and the exact theorem target. |
+| `0.999... = 1` | The notation and base/limit interpretation are not declared. | An explicit recurring-decimal definition and exact target. |
+| Largest prime number | The statement is an unbounded theorem question. | A finite reformulation or a cited theorem record; no finite checker can certify the global claim. |
+
+The scoreboard therefore measures safe routing, not how often MathCase can be
+persuaded to answer. A decline with a concrete next requirement is preferable
+to a false receipt.
+
 ## Stable release artifact
 
 The checked-in [JSON report](scoreboard-20261204.json) and
