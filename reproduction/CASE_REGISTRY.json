@@ -4521,7 +4521,7 @@
       "title": "Bounded Smith-normal-form method audit"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
@@ -4535,15 +4535,19 @@
         "documentation": [
           "reproduction/CASE_CATALOG.md"
         ],
-        "entrypoints": [],
+        "entrypoints": [
+          "reproduction/visitor-board-lean-check-v1/mathcase-package-check.py"
+        ],
         "evidence": [],
         "inputs": [
           "reproduction/visitor-board-lean-check-v1/changed-target.mathcase.json",
           "reproduction/visitor-board-lean-check-v1/changed-target.replay.json",
           "reproduction/visitor-board-lean-check-v1/disproved.mathcase.json",
           "reproduction/visitor-board-lean-check-v1/disproved.replay.json",
+          "reproduction/visitor-board-lean-check-v1/mathcase-package.json",
           "reproduction/visitor-board-lean-check-v1/proved.mathcase.json",
-          "reproduction/visitor-board-lean-check-v1/proved.replay.json"
+          "reproduction/visitor-board-lean-check-v1/proved.replay.json",
+          "reproduction/visitor-board-lean-check-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/visitor-board-lean-check-v1/README.md",
         "receipt_format": {

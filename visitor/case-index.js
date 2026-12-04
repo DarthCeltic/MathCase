@@ -3340,7 +3340,7 @@ window.MathCaseRegistryIndex = {
       "title": "Bounded Smith-normal-form method audit"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -3783,7 +3783,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "f813bb4301e40d8b03039442c23bb2a1f21333b15ef3bfb21ac48decb77b8394",
+  "registry_sha256": "c15f14873ad9afcb97892585ef0a7e6ef6e624621946fb39ffa7f7a3397ebcc0",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

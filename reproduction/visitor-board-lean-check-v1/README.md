@@ -19,3 +19,18 @@ python scripts/check_visitor_case.py --case-packet reproduction/visitor-board-le
 | [Changed target](changed-target.mathcase.json) | `target_rejected` | 1 |
 
 Use a fresh receipt for your run. Compare its source SHA-256, target SHA-256, generated input SHA-256, status and axioms against the matching saved receipt. Timestamps and platform identifiers describe the individual run. The board code used for this demonstration is pinned at [Pages commit e6f200b](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/e6f200b47417f4ba895b3eb4faf0b2d1d30270d7).
+
+## MathCase package replay
+
+The three exported packets and their saved Lean receipts are also a portable
+`mathcase-package-v1` record. From this directory, the standard-library check
+
+```text
+python -I -B mathcase-package-check.py
+```
+
+returns `PASS_SAVED_VISITOR_LEAN_RECORD`. It checks the packet and receipt
+digests, the original wording and source binding, the accepted proof and
+negated-proposition records, and the changed-target `target_rejected` control.
+This package replay reads saved bytes only: it does not invoke Lean, download
+Mathlib, or claim that the English wording has been formally interpreted.

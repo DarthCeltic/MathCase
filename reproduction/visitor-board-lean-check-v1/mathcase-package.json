@@ -1,0 +1,29 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "visitor-board-lean-check-v1",
+  "version": "v1",
+  "statement": "This package preserves three MathCase visitor-board Lean exports: an accepted equality, an accepted negated proposition for a false arithmetic claim, and a changed-target rejection. It verifies the saved packet/receipt relationships without invoking Lean or Mathlib; the English-to-Lean interpretation remains a human review boundary.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "261b8e592cf72ab274e750c5c772c7b51581a92f0331c0a03eed7f299987b2bd"},
+    {"path": "SHA256SUMS.txt", "sha256": "fe9b0b88fbebda2f428a95f22ccf05325ba41c9963df50f1890068b687b4bf62"},
+    {"path": "mathcase-package-check.py", "sha256": "fb1681fa35d464f40e37916237185a7b6a8229a1a95e1bdcbf41536853d7db07"},
+    {"path": "proved.mathcase.json", "sha256": "941e20c2dea873d4cbdbf0904a5888d57befd9d259b6cbc008fb1f341fe27c7e"},
+    {"path": "disproved.mathcase.json", "sha256": "53eada846575ae733ba5797bb023e5a7c0a4e1f8b91d1e58b114996c34b1c6d3"},
+    {"path": "changed-target.mathcase.json", "sha256": "da9191dffc34cd95a3ecf7d7ad5e3bebbe4ed71db9f5f9b173324cc174ae4d5a"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+; saved Lean 4.33.1 receipts only; no Lean or network invoked",
+    "expected_exit_code": 0,
+    "expected_stdout_sha256": "5f4793c43843eb8295052db07a4e57da134b860218b670eeb01f07df785e03a7",
+    "expected_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "outputs": [
+    {"path": "proved.replay.json", "sha256": "472677dab16c40ef3ceca8791bec67d14029032a36744565609593a5746fd378"},
+    {"path": "disproved.replay.json", "sha256": "fbc016e6886234e805734574d38f7f80b768526686a613c611cf6c49da33f8cc"},
+    {"path": "changed-target.replay.json", "sha256": "a8becace50fbb4f31afa7fb149875a8c1ec87202ba7d76f2135a922a78d844ec"}
+  ]
+}

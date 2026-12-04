@@ -222,7 +222,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `9a82815c` on the
+The current local integration spine is `3bdb5f0c` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **59 manifests**, `go test ./...`,
+check **89 cases**, package-index check **60 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1700,5 +1700,25 @@ only: it does not replace the 23/14 Lean result, run Lean, establish global
 Collatz convergence, or make a novelty or priority claim. The package index
 now discovers **59** manifests: **58** correspond to top-level registry rows
 and one is a nested companion; **23** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 102 — visitor-board Lean packet record package
+
+The saved visitor-board Lean demonstration now has a portable
+`mathcase-package-v1` contract. The package binds the three exported board
+packets and their saved Lean receipts: an accepted `(2 + 2 : Nat) = 4`
+equality, an accepted negated proposition for the false `2 + 3 = 6` claim, and
+the changed-target `(2 + 2 : Nat) = 5` rejection. Its package-local
+standard-library checker verifies packet digests, original wording and source
+bindings, exact target fingerprints, Lean 4.33.1 receipt metadata, and the
+`Type mismatch` diagnostic without invoking Lean, Mathlib, a provider, or a
+network. Normal and optimized checks return
+`PASS_SAVED_VISITOR_LEAN_RECORD`; the shared verifier returns
+`PASS_INTEGRITY`/`PASS`, and a bound packet mutation is rejected at the
+manifest boundary. This is saved board evidence, not a fresh Lean build or a
+claim that the English wording was formally interpreted. The package index now
+discovers **60** manifests: **59** correspond to top-level registry rows and
+one is a nested companion; **22** top-level registry rows remain in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
