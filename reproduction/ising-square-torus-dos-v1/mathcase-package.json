@@ -17,7 +17,7 @@
     {"path": "mathcase-package-check.py", "sha256": "86549ccd38fe315212cf1c443f732073e1cabbef339006f9773d70be7822cfe0"},
     {"path": "evidence/density-of-states.json", "sha256": "0cb4edc0a8c30d292ed5f644939f138d5ddfd4e2b0d6bfb14a5dd29181f44528"},
     {"path": "evidence/verification.json", "sha256": "82e4eef45141b4d892249bb56fe9efd38e96eeb870ccf44ed3185f99711c8093"},
-    {"path": "evidence/verification-current.json", "sha256": "fbbcb52a5135bd69a63a10b6f65bd899672146cf60742a12840f7b07b9183120"}
+    {"path": "evidence/verification-current.json", "sha256": "61ee5139173cbfea77a6f07d880d06530e5a8274189fa19e657dcc5996e66d8e"}
   ],
   "checker": {
     "command": ["python", "-I", "-B", "mathcase-package-check.py"],
