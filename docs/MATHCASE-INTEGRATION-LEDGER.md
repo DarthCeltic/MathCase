@@ -1370,3 +1370,18 @@ theorem about all cubic graphs or a priority claim. The package index now
 discovers **40** current manifests; the remaining **41** registry rows stay in
 their existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 83 — triangular-torus transfer and compression package
+
+The existing half-filled triangular-torus packet now has a portable
+`mathcase-package-v1` contract. It binds the statement/proof and citation
+notes, the compressed-template and physical transfer checkers, a package-local
+wrapper, the source sums, and both saved finite receipts. The wrapper runs each
+checker in normal and optimized Python, compares the parsed outputs, and emits
+`PASS`; the shared verifier returns `PASS_INTEGRITY` and opt-in `PASS`, while a
+copied transfer-receipt mutation is rejected by its bound SHA. The named
+boards include the 4x42, 4x44, and 4x66 rows, but the package does not claim a
+general fixed-height theorem, a thermodynamic result, or priority. The package
+index now discovers **41** current manifests; the remaining **40** registry
+rows stay in their existing evidence classes until their inputs and checker
+boundaries are migrated honestly.

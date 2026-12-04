@@ -3226,12 +3226,13 @@
       "title": "Boundary-count log-concavity on fixed-height triangular tori"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
         "source-replay",
+        "bounded-search",
         "proof-candidate",
         "product/protocol"
       ],
@@ -3242,9 +3243,13 @@
         "documentation": [
           "reproduction/CASE_CATALOG.md"
         ],
-        "entrypoints": [],
+        "entrypoints": [
+          "reproduction/ising-triangular-tori-v1/mathcase-package-check.py"
+        ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/ising-triangular-tori-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/ising-triangular-tori-v1/README.md",
         "receipt_format": {
           "extensions": [

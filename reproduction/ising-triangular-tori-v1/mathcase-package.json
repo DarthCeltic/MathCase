@@ -1,0 +1,27 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-triangular-tori-v1",
+  "version": "v1",
+  "statement": "For the explicitly listed half-filled triangular tori, the compressed-template and cyclic transfer calculations agree on the saved finite boundary-count rows and margin examples, including the 4x66 boundary row. This is a bounded computation for the named boards and proof candidate, not a general fixed-height theorem or thermodynamic claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "3fa0f01642f992245416297216b0bd3bd630c2f390f444c6f1ffdf31d3c5011d"},
+    {"path": "PROOF.md", "sha256": "32b505d3eb36932dc41912e533778c07ea255d2d3cc4c3f63aa64f8dbd66058d"},
+    {"path": "CITATION.cff", "sha256": "22e0c07caac6679b77e557d498d5b4dbb15d5e959c65c6c6cb3859a4cdf802bd"},
+    {"path": "compression.py", "sha256": "66b5a4fa3b5728ddfeff622cf4cf965325d610c4f2ee36fbe581b61f54e6f1e6"},
+    {"path": "transfer.py", "sha256": "ef63508a5dc2144be6d44f374864e3be2b0f9b630beba5f47e0fc5d9d7e10764"},
+    {"path": "mathcase-package-check.py", "sha256": "d7ebaea6af21b8e83598fdea55911ddf9e09dca83fa98d9dadff7594b81272ff"},
+    {"path": "SHA256SUMS", "sha256": "1d40897828f2f80458bf0bf783f5a78c838c225f94d41f219164eb0f9e3cae93"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python",
+    "version": "3.10+ standard library",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "compressed-template-receipt.json", "sha256": "6d72fdcff13cf02e6c6724065197b30abf975d9b3e5cbc712aedeab07b865884"},
+    {"path": "finite-transfer-receipt.json", "sha256": "21395b24e43cdfc6974595b949dbd9c1390b854d09fab46acc9a60c2a42f74b6"}
+  ]
+}
