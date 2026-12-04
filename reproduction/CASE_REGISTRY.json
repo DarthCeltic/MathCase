@@ -4532,10 +4532,13 @@
           "reproduction/vp-vnp-source-audit-v1/verify_manifest.py",
           "reproduction/vp-vnp-source-audit-v1/audit_sources.py",
           "reproduction/vp-vnp-source-audit-v1/example_check.py",
+          "reproduction/vp-vnp-source-audit-v1/mathcase-package-check.py",
           "reproduction/vp-vnp-source-audit-v1/test_audit_sources.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/vp-vnp-source-audit-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/vp-vnp-source-audit-v1/README.md",
         "receipt_format": {
           "extensions": [

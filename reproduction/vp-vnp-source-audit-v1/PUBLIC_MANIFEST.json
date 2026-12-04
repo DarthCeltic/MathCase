@@ -9,6 +9,14 @@
       "bytes": 1270,
       "sha256": "1769f8e2b2547507594cfc540bad99ec232038cd6fd8e4578c9b8998e2a87e29"
     },
+    "mathcase-package-check.py": {
+      "bytes": 3869,
+      "sha256": "fa51050f252905bc36e271d3817ca6fcef4d750c7f5685a476ceb6f55749b8fc"
+    },
+    "mathcase-package.json": {
+      "bytes": 1532,
+      "sha256": "c0b6b7e6f0016d6734d92a14d68b881df46e150ccbcb14cde5dcbaf4aa0566f0"
+    },
     "README.md": {
       "bytes": 3228,
       "sha256": "593df4a5aa564e387b4004e9c1be6e9f98247302ae5a5bf6def5f1959eaefca4"

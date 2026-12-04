@@ -1385,3 +1385,20 @@ general fixed-height theorem, a thermodynamic result, or priority. The package
 index now discovers **41** current manifests; the remaining **40** registry
 rows stay in their existing evidence classes until their inputs and checker
 boundaries are migrated honestly.
+
+## Milestone 84 — VP/VNP pinned source-audit package
+
+The existing VP/VNP source-audit record now has a portable
+`mathcase-package-v1` contract. The package binds the worked-example checker,
+four offline fail-closed tests, the byte-manifest verifier, the wrapper, and
+the saved hash-only audit receipt. The wrapper runs normal and optimized
+Python, checks the local permanent/determinant example and wrong-answer
+control, verifies the package inventory, and fetches the seven files at the
+pinned `anthropics/formal-math` commit; both modes return `PASS` with source
+identity and example parity. The evidence deliberately records Lean,
+Comparator, nanoda, and axiom checks as `NOT_RUN`: this is a source identity
+and worked-arithmetic audit, not an independent replay of the VP/VNP theorem.
+A copied README mutation is rejected by its bound SHA. The package index now
+discovers **42** current manifests; the remaining **39** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
