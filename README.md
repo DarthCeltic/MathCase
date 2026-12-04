@@ -6,6 +6,8 @@ I'm **Ryan J. Gurganious**, a student changing careers and looking for fully rem
 
 **[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect your AI client to the hosted preview](docs/hosted-mcp.md) · [Recount an 8×8 grid in Python](docs/ising-8x8-replay.md)
 
+[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Stable JSON report](docs/scoreboard-20261204.json)
+
 ## Try MathCase in your AI client
 
 The same four tools find a case, describe its assumptions, run its checker and replay the result. Choose the connection your client supports.

@@ -198,7 +198,12 @@ def _markdown(report: dict[str, Any]) -> str:
         f"- Declined with no route: **{counts['declined_no_route']}**",
         f"- Changed-input controls passed: **{report['changed_controls_passed']}**",
         f"- Provider calls / paid credits: **0 / 0**",
-        f"- Wall time on this run: **{report['elapsed_ms']} ms** (machine-dependent)",
+        (
+            "- Wall time on this run: **omitted from the stable release artifact** "
+            "(machine-dependent)"
+            if report["elapsed_ms"] is None
+            else f"- Wall time on this run: **{report['elapsed_ms']} ms** (machine-dependent)"
+        ),
         "",
         "| # | Question | Outcome | Case | Receipt / reason |",
         "|---:|---|---|---|---|",
@@ -214,8 +219,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run the deterministic MathCase 30-question scoreboard.")
     parser.add_argument("--json", type=Path, help="Write the machine-readable report to this path.")
     parser.add_argument("--markdown", type=Path, help="Write the human-readable report to this path.")
+    parser.add_argument(
+        "--stable",
+        action="store_true",
+        help="Omit machine-dependent elapsed time so the release artifact is byte-stable.",
+    )
     args = parser.parse_args()
     report = run_scoreboard()
+    if args.stable:
+        report["elapsed_ms"] = None
     if args.json:
         args.json.write_text(json.dumps(report, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
     if args.markdown:
