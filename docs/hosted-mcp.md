@@ -41,7 +41,7 @@ The public URL runs in a free Render container. A visitor can use it with the pu
 
 ## What the service checks
 
-The hosted 1.8.0 preview and the 1.4.0 download advertise eight tools each. Call `mathcase_find_case` with `{}` to list cases. The first five rows below are available on both connections. The others are available in the hosted preview. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and the example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The four other tools open the interactive fraction card or work with a pipeline.
+The hosted 1.9.1 service exposes eight generic MCP tools and fourteen entries in its checker catalog. The 1.4.0 downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The first five rows below are available on both connections; the remaining rows are hosted cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -58,8 +58,11 @@ The hosted 1.8.0 preview and the 1.4.0 download advertise eight tools each. Call
 | `odd-sum-parity` | Is the sum of two odd integers even? The checker replays the symbolic identity for all odd integers. |
 | `diagonal-quadratic-modular-descent` | Can a residue check at a small prime rule out every nonzero integer solution to a homogeneous diagonal quadratic equation? Surviving primitive residues leave the question open. |
 | `ising-fixed-eight-by-eight-cut-counts` | What are the exact cut counts at 116, 118 and 120 for the half-filled 8×8 square torus? The server recomputes the fixed histogram using cyclic row transfer. |
+| `bounded-concrete-math` | Does a supplied small, fully specified arithmetic task have this exact result? Supported operations include means, interpolation estimates, one bisection step, Lorentz factors, Bayes updates, fair-coin entropy, polynomial checks and several elementary model calculations. |
 
-The source checkout advertises 14 tools. Its empty catalog search also returns `finite-binomial-probability`, `polynomial-derivative` and `orbital-escape-speed-squared`. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
+The source connector has a separate tool surface. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
+
+`bounded-concrete-math` is a small allowlisted set of typed calculations, not a general word-problem solver. Results name their model and limits: interpolation is an estimate, Bayes uses the supplied rates for one population and test, entropy covers one fair binary variable, and polynomial checks cover the supplied finite polynomial. Unsupported or irrational exact outputs are refused rather than rounded into an exact result. These checks produce deterministic receipts; they do not run Lean.
 
 Try this in a connected chat.
 
@@ -75,7 +78,13 @@ The first claim holds. The changed claim fails for x = y, and any such pair in b
 
 The counts at cuts 116, 118 and 120 are 37,504, 2,048 and 1,920. Their neighbor product exceeds the middle count squared by 67,813,376. This calculation fixes the number of marked sites at 32. It establishes a finite instance. See the separate package for the general claim and its proof status. [Public 8×8 research replay](ising-8x8-replay.md)
 
-For a separate number theory check, ask `mathcase_start_pipeline` whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution and replay its receipt. The checker exhausts residues modulo 25 and uses divisibility by 5 and homogeneity to establish that only the zero integer solution exists. The question as written here specifies both the integer domain and what to check.
+For a separate number theory check, ask `mathcase_start_pipeline` whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution and replay its receipt. The checker exhausts residues modulo 25 and uses divisibility by 5 and homogeneity to establish that only the zero integer solution exists. The question as written here specifies both the integer domain and what to check. This is a finite modular-descent argument for this exact equation; it does not imply that the service proves arbitrary Diophantine claims.
+
+## Find research evidence
+
+From an empty catalog, ask `mathcase_find_case` for the half-filled 8×8 Ising torus or use the exact case ID `ising-fixed-eight-by-eight-cut-counts`. The service recomputes the fixed finite histogram and returns a replayable receipt. This checks only the stated 8×8 instance and cuts; it does not establish a thermodynamic-limit or general log-concavity theorem.
+
+For `Is √2 rational?`, the service can point to `prime-sqrt2-source-replay-v1`. This is a pinned saved-native artifact with package replay, not a fresh Lean compile on the hosted service. The Ramsey `ramsey-r66-paley101-v1` row is likewise saved evidence for a finite Paley graph check, not a proof of the exact value of R(6,6). Its registry source and public MathCase package snapshot are separate references: [source record](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/558625c51c3a083826681222728ae0b296906da7/evidence/finite-graphs/ramsey-r66-paley101/README.md) · [MathCase replay package](https://github.com/DarthCeltic/MathCase/blob/9d44cbe937d0c55149c80e004c72b0caa9dc46f8/reproduction/ramsey-r66-paley101-v1/README.md).
 
 ## Explain a checked result
 
@@ -85,7 +94,7 @@ Check `quadratic-rational-roots` with `{"coefficients":[1,-5,6]}`. The receipt r
 
 > Use MathCase to find the saved Lean goal trace for natural-number addition associativity. Read its evidence. Walk me through the recorded goals and show why replacing the final rewrite failed.
 
-For `r0b-nat-add-assoc-v1`, `mathcase_get_evidence` returns Lean's three recorded goal states, their source lines, compiler identity and the rejected rewrite control. The hosted tool reads the pinned record. The packet can rerun Lean with the recorded compiler build. [Proof, trace and local replay](https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1)
+For `r0b-nat-add-assoc-v1`, `mathcase_get_evidence` returns Lean's three recorded goal states, source lines, compiler identity and rejected rewrite control. The hosted service verifies and reads the pinned record; its `lean_status` is `NOT_RUN_ON_HOST`. The record also includes an isolated, pinned **local offline worker** result: Lean 4.33.1 checks an instrumented copy of the theorem, and a changed proof line fails with the recorded diagnostic. This worker is not callable by hosted users and does not run user-supplied code. [Proof, trace and local replay](https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1)
 
 ## Check a minimum order
 
@@ -134,10 +143,10 @@ The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) ex
 
 ## Reproduce the public service check
 
-Save [`verify_host.py` from the hosted source](https://github.com/DarthCeltic/MathCase/blob/28a54a226d98d670e83b246aa844bc417687c23a/verify_host.py) and run it with Python 3.11 or newer.
+Save [`verify_host.py` from the deployed 1.9.1 source](https://github.com/DarthCeltic/MathCase/blob/b63e8b7f71381f6303798b14f9d1ef2d00e4e365/verify_host.py) and run it with Python 3.11 or newer.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.8.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.9.1
 ```
 
-The expected status is `PASS_PUBLIC_HTTPS_CATALOG_THIRTEEN`. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+The expected status is `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN`. This versioned protocol verifier checks the deployed catalog, receipts, replay and refusal controls. It does not certify that an AI client chose to call a tool in a conversation. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
