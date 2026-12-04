@@ -1,4 +1,24 @@
 # MathCase integration ledger
+
+## Milestone 109 — public package-index and front-door release
+
+The package-index and plain-question integration is now public at
+[`eafcc98d`](https://github.com/DarthCeltic/MathCase/tree/eafcc98d). The source
+registry remains **81 packages** (**25 runnable, 56 documented, 0 true
+orphans**); the portable `mathcase-package-v1` index discovers **60 manifests**
+(59 top-level registry rows plus the nested integer-CW companion), while the
+record-driven bridge remains **34 adapters** (**23 live, 11 package-replay**).
+The release preserves historical receipt bytes and keeps checker execution
+explicitly opt-in.
+
+The merged release gates passed before publication: registry 81, visitor index
+89, package-index 60, Go tests and vet, Python normal and optimized suites
+**268/268** each, representative package replays, changed-input/tamper
+controls, and `git diff --check`. The front-door scoreboard remains **20
+checked/right, 0 checked/wrong, 10 useful declines, 20/20 changed controls,
+and 0 provider calls/paid credits**. The hosted preview and static Pages site
+remain separate deployment surfaces; this source release does not claim a
+fresh hosted Lean compile or turn package archives into live checkers.
 ## Milestone 48 — record-driven bridge and first proof-revision loop
 
 The local integration spine now drives discovery and replay from the
