@@ -78,6 +78,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(data["cost_policy"]["provider_calls"], 0)
         self.assertEqual(len(state["receipt"]["receipt_sha256"]), 64)
 
+    def test_role_contracts_and_checker_outcomes_are_bound_to_events(self):
+        started = pipeline.start_pipeline("Is 91 prime?")["data"]
+        self.assertEqual(set(started["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        self.assertEqual(started["role_event_summary"]["user"]["events"], 1)
+        checked = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "run_check", role="formalizer",
+        )["data"]
+        event = checked["pipeline"]["events"][-1]
+        self.assertEqual(event["role"], "formalizer")
+        self.assertEqual(event["checker_verdict"], "CONCRETE_COMPUTED")
+        self.assertEqual(checked["role_event_summary"]["formalizer"]["accepted"], 1)
+        self.assertEqual(checked["checkpoint"]["actions"][-1]["role"], "formalizer")
+        restored = pipeline.pipeline_status(checkpoint=checked["checkpoint"])["data"]
+        self.assertEqual(restored, checked)
+
+    def test_role_label_is_fail_closed(self):
+        started = pipeline.start_pipeline("2 + 2 = 4")["data"]["pipeline"]
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(started["pipeline_id"], "add_result", note="x", role="oracle")
+        self.assertEqual(refused.exception.code, "PIPELINE_ROLE_INVALID")
+
     def test_false_arithmetic_is_explained_and_not_claimed(self):
         state = pipeline.start_pipeline("2 + 2 equals 5")["data"]["pipeline"]
         self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")

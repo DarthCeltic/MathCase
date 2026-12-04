@@ -87,6 +87,10 @@ PipelineAction = Annotated[
 ]
 PipelineNote = Annotated[str, Field(description="Text to record for add_result or report_issue, up to 4,000 characters.")]
 PipelineRevision = Annotated[str, Field(description="Replacement claim text for revise_claim, up to 4,000 characters.")]
+PipelineRole = Annotated[
+    str,
+    Field(description="Producer label for this event: user, proposer, formalizer, critic, or explainer. Defaults to user."),
+]
 PipelineCheckpoint = Annotated[
     dict[str, Any] | None,
     Field(description="Complete data.checkpoint object from the previous pipeline response. "
@@ -140,14 +144,14 @@ def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> 
 @_guard
 def mathcase_continue_pipeline(
     pipeline_id: PipelineId = "", action: PipelineAction = "", note: PipelineNote = "",
-    revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None,
+    revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
 ) -> Result[PipelineState]:
     """Continue from data.checkpoint on any server, or from pipeline_id in the same server process.
     Example: action="clarify_claim" with a JSON note containing meaning, domain,
     assumptions and optional exact_target. Use note for add_result/report_issue,
     selection/reuse actions, and revision for revise_claim.
     A result supplied by a caller is recorded as their observation."""
-    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint, role)
 
 
 @_guard

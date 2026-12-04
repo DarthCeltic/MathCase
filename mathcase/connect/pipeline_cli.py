@@ -77,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     ])
     cont.add_argument("--note", default="")
     cont.add_argument("--revision", default="")
+    cont.add_argument("--role", choices=["user", "proposer", "formalizer", "critic", "explainer"], default="user",
+                      help="Label the producer of this event; the default is user.")
     cont.add_argument("--checkpoint-file", type=Path)
     cont.add_argument("--output", type=Path, help="Write the JSON envelope to a new file.")
     args = parser.parse_args(argv)
@@ -148,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Supply exactly one pipeline_id or --checkpoint-file.",
                 )
             checkpoint = _load_checkpoint(args.checkpoint_file) if args.checkpoint_file else None
-            result = pipeline.continue_pipeline(args.pipeline_id, args.action, args.note, args.revision, checkpoint)
+            result = pipeline.continue_pipeline(args.pipeline_id, args.action, args.note, args.revision, checkpoint, args.role)
     except projection.ConnectRefusal as error:
         encoded = json.dumps({"contract": projection.CONTRACT, **error.as_dict()}, separators=(",", ":")) + "\n"
         print(encoded, end="")

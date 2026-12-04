@@ -57,6 +57,29 @@ _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
             "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case",
             "accept_case")
+ROLE_IDS = ("user", "proposer", "formalizer", "critic", "explainer")
+AI_ROLE_CONTRACTS = {
+    "proposer": {
+        "prompt": "Preserve the user's words and assumptions; suggest a bounded case or next question, never a proof verdict.",
+        "purpose": "Propose a useful interpretation or experiment without silently formalizing it.",
+        "must_not": ["invent variables", "change the claim", "call a provider through MathCase", "claim verification"],
+    },
+    "formalizer": {
+        "prompt": "Turn an accepted meaning into one exact target with its domain and assumptions; leave semantic review visible.",
+        "purpose": "Write a checkable proposition while preserving the reviewed wording.",
+        "must_not": ["drop assumptions", "equate syntax with meaning", "claim a proof before a replayable receipt"],
+    },
+    "critic": {
+        "prompt": "Challenge the target, assumptions and changed-input controls; refusal is a valid result.",
+        "purpose": "Look for counterexamples, scope errors and stale evidence before acceptance.",
+        "must_not": ["silently repair the target", "turn a failed control into success", "hide an unresolved issue"],
+    },
+    "explainer": {
+        "prompt": "Explain only the current receipt and its stated scope, separating checked facts from suggestions and open work.",
+        "purpose": "Make a result understandable and reusable without broadening the claim.",
+        "must_not": ["add unsupported numbers", "present a suggestion as evidence", "omit what the checker did not test"],
+    },
+}
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
@@ -233,6 +256,61 @@ def _sha(value: Any) -> str:
 
 def _refusal(code: str, why: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, why)
+
+
+def _normalize_role(role: str | None) -> str:
+    """Validate the producer label while keeping old calls as user events."""
+    normalized = (role or "user").strip().casefold()
+    if not normalized:
+        normalized = "user"
+    if normalized not in ROLE_IDS:
+        raise _refusal(
+            "PIPELINE_ROLE_INVALID",
+            f"Choose one role: {', '.join(ROLE_IDS)}.",
+        )
+    return normalized
+
+
+def _role_contract_projection() -> dict[str, dict[str, Any]]:
+    """Return safe prompts for a connected AI; no keys, tools or receipts."""
+    return {role: deepcopy(contract) for role, contract in AI_ROLE_CONTRACTS.items()}
+
+
+def _classify_checker_verdict(verdict: Any) -> str:
+    if not isinstance(verdict, str):
+        return "not_run"
+    normalized = verdict.upper()
+    if normalized in {"NOT_RUN", "NOT_CHECKED", "UNKNOWN", "TOOLCHAIN_UNAVAILABLE"}:
+        return "not_run"
+    if normalized.endswith(("_VERIFIED", "_PASS", "_TRUE")) or normalized in {
+        "DETERMINISTIC_CHECKED_TRUE", "NATIVE_CHECKED_TRUE", "CONCRETE_COMPUTED",
+    }:
+        return "accepted"
+    if normalized.endswith(("_FALSE", "_REJECTED", "_FAIL")) or normalized in {
+        "DETERMINISTIC_CHECKED_FALSE", "NATIVE_CHECKED_FALSE",
+    }:
+        return "rejected"
+    return "unknown"
+
+
+def _role_event_summary(state: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """Count event producers and checker outcomes without altering receipts."""
+    summary = {
+        role: {"events": 0, "checker_attempts": 0, "accepted": 0, "rejected": 0, "not_run": 0, "unknown": 0}
+        for role in ROLE_IDS
+    }
+    for event in state.get("events", []):
+        role = event.get("role", "user")
+        if role not in summary:
+            role = "user"
+        row = summary[role]
+        row["events"] += 1
+        if event.get("type") != "run_check":
+            continue
+        row["checker_attempts"] += 1
+        outcome = _classify_checker_verdict(event.get("checker_verdict"))
+        row[outcome] += 1
+    return summary
 
 
 def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
@@ -1132,6 +1210,8 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "board_url": _board_url(state),
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
+        "ai_roles": _role_contract_projection(),
+        "role_event_summary": _role_event_summary(state),
     }
     bounded_check = (
         None
@@ -1351,6 +1431,7 @@ def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
         "events": [
             {
                 "type": "intake",
+                "role": "user",
                 "iteration": 0,
                 "claim": claim,
                 "claim_sha256": _sha(claim),
@@ -1412,6 +1493,7 @@ def _apply_action(
     revision: str = "",
     *,
     legacy_reuse: bool = False,
+    role: str = "user",
 ) -> None:
     if len(state["events"]) > MAX_TRANSITIONS:
         raise _refusal("PIPELINE_HISTORY_LIMIT", f"Each pipeline supports up to {MAX_TRANSITIONS} transitions.")
@@ -1421,7 +1503,11 @@ def _apply_action(
         note = _validate_text(note, name="note", limit=MAX_EVENT_CHARS)
     if revision:
         revision = _validate_text(revision, name="revision", limit=MAX_CLAIM_CHARS)
-    event: dict[str, Any] = {"type": action, "iteration": state["iteration"]}
+    event: dict[str, Any] = {
+        "type": action,
+        "role": _normalize_role(role),
+        "iteration": state["iteration"],
+    }
     if note:
         event["note"] = note
         event["note_sha256"] = _sha(note)
@@ -1451,6 +1537,12 @@ def _apply_action(
     elif action == "run_check":
         if state["formalization"].get("kind") == "concrete" and state["formalization"].get("native_receipt"):
             state["status"] = "NATIVE_CHECK_RECORDED"
+            native_receipt = state["formalization"].get("native_receipt", {})
+            event["checker_verdict"] = state["formalization"].get(
+                "native_verdict", native_receipt.get("verdict", "NOT_RUN")
+            )
+            if native_receipt.get("receipt_sha256"):
+                event["checker_receipt_sha256"] = native_receipt["receipt_sha256"]
             event["check_boundary"] = "The typed native connector ran locally and attached a replayable receipt; no Lean process or provider was started by MCP."
             state["events"].append(event)
             return
@@ -1460,6 +1552,7 @@ def _apply_action(
                 "Clarification changed the proposed meaning or target; review it before running a checker.",
             )
         state["status"] = "CHECK_READY_LOCAL_ONLY" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
+        event["checker_verdict"] = "NOT_RUN"
         event["check_boundary"] = "The deterministic pre-check ran locally; no Lean process or provider was started by MCP."
     elif action == "add_result":
         if not note:
@@ -1703,18 +1796,34 @@ def _checkpoint(state: dict[str, Any], *, receipt_profile: str | None = None) ->
     actions = []
     for event in state["events"][1:]:
         item = {"action": event["type"]}
+        # Keep historical/user checkpoint bytes stable.  New AI-role events
+        # carry their producer label so a fresh client can audit the handoff.
+        if event.get("role", "user") != "user":
+            item["role"] = event["role"]
         if "note" in event:
             item["note"] = event["note"]
         if event["type"] == "revise_claim":
             item["revision"] = event["claim"]
         actions.append(item)
+    # Default/user labels are semantic metadata, not a new receipt profile.
+    # Omit them from the state fingerprint so pre-role checkpoints reopen byte
+    # for byte while explicitly labelled AI events remain bound.
+    fingerprint_events = deepcopy(state["events"])
+    for fingerprint_event in fingerprint_events:
+        if fingerprint_event.get("role", "user") == "user":
+            fingerprint_event.pop("role", None)
+            # These derived fields were added with role reporting.  Omitting
+            # them for default/user events keeps pre-role checkpoint packets
+            # readable without weakening the current receipt/status checks.
+            fingerprint_event.pop("checker_verdict", None)
+            fingerprint_event.pop("checker_receipt_sha256", None)
     body = {
         "schema": CHECKPOINT_SCHEMA,
         "pipeline_id": state["pipeline_id"],
         "title": state["title"],
         "original_claim": state["events"][0]["claim"],
         "actions": actions,
-        "state_sha256": _sha({"title": state["title"], "events": state["events"],
+        "state_sha256": _sha({"title": state["title"], "events": fingerprint_events,
                               "receipt": _receipt(state, profile=receipt_profile)}),
     }
     packet = {**body, "checkpoint_sha256": _sha(body)}
@@ -1741,11 +1850,13 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(actions, list) or len(actions) > MAX_TRANSITIONS:
         raise _refusal(invalid, "Invalid checkpoint transition list.")
     for item in actions:
-        if not isinstance(item, dict) or not item.keys() <= {"action", "note", "revision"} or item.get("action") not in _ACTIONS:
+        if not isinstance(item, dict) or not item.keys() <= {"action", "role", "note", "revision"} or item.get("action") not in _ACTIONS:
             raise _refusal(invalid, "Invalid checkpoint action.")
-        for name in item.keys() - {"action"}:
+        for name in item.keys() - {"action", "role"}:
             if not isinstance(item[name], str) or not 1 <= len(item[name]) <= MAX_EVENT_CHARS:
                 raise _refusal(invalid, f"Invalid checkpoint action {name}.")
+        if "role" in item:
+            _normalize_role(item["role"])
     if len(_canonical(packet)) > MAX_CHECKPOINT_BYTES:
         raise _refusal("PIPELINE_CHECKPOINT_LIMIT", "Checkpoint exceeds the 64 KiB limit.")
     if _sha({k: v for k, v in packet.items() if k != "checkpoint_sha256"}) != packet["checkpoint_sha256"]:
@@ -1759,7 +1870,9 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
             except (TypeError, ValueError, json.JSONDecodeError):
                 reuse_note = None
             legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
-        _apply_action(state, legacy_reuse=legacy_reuse, **item)
+        action_item = dict(item)
+        action_role = action_item.pop("role", "user")
+        _apply_action(state, legacy_reuse=legacy_reuse, role=action_role, **action_item)
     if _checkpoint(state) == packet:
         return state
     if _checkpoint(state, receipt_profile=HOSTED_V15_RECEIPT_PROFILE) == packet:
@@ -1812,10 +1925,10 @@ def pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = N
 
 
 def continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", revision: str = "",
-                      checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+                      checkpoint: dict[str, Any] | None = None, role: str = "user") -> dict[str, Any]:
     with _SESSION_LOCK:
         state = _load(pipeline_id, checkpoint)
-        _apply_action(state, action, note, revision)
+        _apply_action(state, action, note, revision, role=role)
         result = _envelope(state)
         if checkpoint is None:
             _persist(state)

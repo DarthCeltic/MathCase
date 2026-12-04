@@ -1774,3 +1774,17 @@ wrong-provider, missing-prompt and over-ceiling records fail closed; changing
 the scope or ceiling requires a new confirmed record. The record
 contains no credentials, prompts or provider responses. The public pipeline and
 MCP remain provider-free; no external call or paid credit was used here.
+
+## Milestone 107 — role-labelled AI handoffs
+
+The plain-language continuation path now exposes four answer-free role
+contracts (`proposer`, `formalizer`, `critic`, and `explainer`) and an optional
+role label on each new event; old calls default to `user`. Responses report a
+per-role event/checker summary, including accepted, rejected, not-run and
+unknown outcomes. Native checker events bind their observed verdict and
+receipt digest; broad arithmetic pre-checks remain `not_run` until a pinned
+checker is actually invoked. Role metadata is deliberately outside historical
+receipt hashes, so old checkpoints still reopen byte-for-byte. Invalid role
+labels are refused, and no role grants provider, OAuth, network or paid-credit
+authority. Focused pipeline/checkpoint/MCP tests pass; no evidence bytes were
+changed.

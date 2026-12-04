@@ -39,6 +39,8 @@ INSTRUCTIONS = (
     "makes no provider calls, spends no paid credits, and leaves ambiguous "
     "claims in a human-review stage. Its continuation events are bounded and "
     "portable. Save data.checkpoint to resume after a restart. The typed integer case uses live Z3. "
+    "Pipeline responses include answer-free proposer, formalizer, critic and explainer role prompts; "
+    "pass an explicit role when a connected AI produces a continuation event, and treat role counts as audit metadata, not proof. "
     "The local Lean revision case is allowlisted, pinned to Lean 4.33.1, and "
     "does not fetch dependencies or spend provider credits."
 )
@@ -205,9 +207,10 @@ def mathcase_continue_pipeline(
     note: public.PipelineNote = "",
     revision: public.PipelineRevision = "",
     checkpoint: public.PipelineCheckpoint = None,
+    role: public.PipelineRole = "user",
 ) -> dict[str, Any]:
-    """Continue from data.checkpoint on any server, or from pipeline_id in the same process."""
-    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint)
+    """Continue from a checkpoint, tagging the caller's producer role."""
+    return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint, role)
 
 
 @mcp.tool(annotations=READ_ONLY)
