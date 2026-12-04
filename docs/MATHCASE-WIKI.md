@@ -37,10 +37,22 @@ The public site offers three useful doors:
 
 The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. A question can be routed to a registry case with explicit `select_case`, or an unambiguous reviewed suggestion can be accepted through `accept_case`; MathCase records the selected title, scope and availability in the claim tree and portable receipt, while package-local archives remain review/replay paths rather than live checkers. The static visitor now searches the generated registry-bound `visitor/case-index.js`, which contains 81 registry entries plus clearly marked live connector entries, and preserves the original question when a case is selected. For a live entry it prepares a copyable MCP/CLI request and says plainly that the static page has not run a backend; for an archive it opens the pinned replay path. The public source at `bd18838e` carries 34 record-driven adapters: 23 live bounded routes and 11 package-replay routes. Separately, the portable `mathcase-package-v1` index discovers sixty current manifests: 59 correspond to top-level registry rows and one is a nested companion (integer-CW homology); the other 22 registry rows remain documented in the generated registry and have not been silently promoted into that package contract. The visitor-board Lean packet is now a saved-record package with an accepted equality, a checked negated proposition, and an explicit changed-target rejection; its checker does not invoke Lean or a provider. The retained Ising D28 route, its algebra-only sign audit, the fixed D5 local-maximality audit, the cycle-chain certificate, the cubic six-mark census, the triangular-torus packet, the VP/VNP source audit, the square-torus DOS provenance repair, the Dahan launcher record, the Collatz parity-window atlas, the exploratory 23/14 residue-aware screen and 24/15 residue screen, the 64-row and 128-step envelope frontiers, the J=21/J=22/J=23/J=24/J=25/J=26 actual-state bridges, the coefficient-cutoff Lean record, and the weak-Schur five-color near-miss checker are finite exact replays, not unrestricted theorems. The public source release preserves these finite scope boundaries; it does not claim a global theorem or fresh hosted Lean run. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
 
-The current public release is `bd18838e`; its plain-question baseline is 20
+The current local review branch is based on `2a732e35`; its plain-question baseline is 20
 checked/right, 0 checked/wrong and 10 useful declines, with 20/20 changed-input
 controls and zero provider calls or paid credits. Human semantic review is still
 pending for the typed meaning records.
+
+The local breadth-packet review adds one documented historical audit row, so its
+generated registry is temporarily 82 packages (25 runnable, 57 documented, 0
+true orphans). The public release remains the preceding source revision until
+this packet and its generated outputs are approved.
+
+The public scoreboard also links a separate frozen 90-question MSC2020 breadth
+packet. That packet is a saved hosted 1.9.0 audit: 20 plain receipts replayed,
+one deterministic pre-check, 69 review/decline rows, 32 typed receipts replayed,
+three typed refusals, and zero provider or paid calls. It is historical evidence
+with a dependency-free integrity checker, not a claim about the current 1.9.1
+preview or arbitrary-English coverage.
 
 Current-source links on this page use `bd18838e`; commit hashes in dated
 milestone prose are historical checkpoints and are not the active release.
@@ -85,8 +97,8 @@ general English formalizer or proof-search service.
 
 ## Whole-system audit: the five-step loop
 
-**Current release checkpoint (4 December 2026):** the generated registry now
-tracks 81 packages (25 runnable, 56 documented, 0 true orphans), with 34
+**Current local review checkpoint (4 December 2026):** the generated registry now
+tracks 82 packages (25 runnable, 57 documented, 0 true orphans), with 34
 shared adapters (23 live, 11 package-replay) and 34 explicit bridge records.
 The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
@@ -139,7 +151,7 @@ checker. The current integration checkpoint is deliberately explicit:
 
 ### Inventory numbers, not impressions
 
-- **81** reproduction packages are tracked: **25 runnable**, **56 documented**;
+- **82** reproduction packages are tracked: **25 runnable**, **57 documented**;
   **0 true zero-reference orphans**. The four former omissions have explicit
   package-local dispositions.
 - **34** shared replay adapters exist: **23 runnable/live** and **11

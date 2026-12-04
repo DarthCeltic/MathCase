@@ -5666,6 +5666,52 @@
       "title": "Matrix multiplication: a small worked example"
     },
     {
+      "capability": "package-replay",
+      "cataloged": true,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "id": "mcp-question-coverage-v1",
+      "indexed": false,
+      "package_contract": null,
+      "path": "reproduction/mcp-question-coverage-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/CASE_CATALOG.md"
+        ],
+        "entrypoints": [
+          "reproduction/mcp-question-coverage-v1/check_breadth_audit.py"
+        ],
+        "evidence": [
+          "reproduction/mcp-question-coverage-v1/audit-summary-1.9.0.json"
+        ],
+        "inputs": [
+          "reproduction/mcp-question-coverage-v1/audit-summary-1.9.0.json",
+          "reproduction/mcp-question-coverage-v1/hosted-capture-1.9.0.json",
+          "reproduction/mcp-question-coverage-v1/questions-msc2020.json",
+          "reproduction/mcp-question-coverage-v1/SHA256SUMS.txt"
+        ],
+        "readme": "reproduction/mcp-question-coverage-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        },
+        "receipts": [],
+        "replay_command": "See the package README; no single default replay command is inferred."
+      },
+      "purpose": "This packet is a saved, provider-free breadth audit of MathCase's hosted MCP surface. It is deliberately separate from the deterministic local 30-question front-door scoreboard. The frozen fixture covers 90 prompts sampled across all",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "90-question hosted breadth audit (1.9.0)"
+    },
+    {
       "capability": "explain-only",
       "cataloged": false,
       "check_class": "historical_saved_receipt",
@@ -6429,16 +6475,16 @@
     "runnable": "A top-level public runner names this package."
   },
   "summary": {
-    "cataloged": 49,
-    "documented": 56,
+    "cataloged": 50,
+    "documented": 57,
     "indexed": 50,
     "orphaned": 0,
     "package_manifest_id_mismatches": 1,
     "package_manifests": 59,
-    "packages": 81,
-    "packages_without_native_receipts": 7,
+    "packages": 82,
+    "packages_without_native_receipts": 8,
     "packages_without_root_readme": 0,
-    "receiptless_with_evidence": 7,
+    "receiptless_with_evidence": 8,
     "receiptless_without_evidence": 0,
     "runnable": 25,
     "runner_wired": 25

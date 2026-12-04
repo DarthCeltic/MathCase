@@ -1,0 +1,37 @@
+# 90-question hosted breadth audit (1.9.0)
+
+This packet is a saved, provider-free breadth audit of MathCase's hosted MCP
+surface. It is deliberately separate from the deterministic local 30-question
+front-door scoreboard. The frozen fixture covers 90 prompts sampled across all
+63 top-level MSC2020 areas; the saved capture records the endpoint's discovery,
+pipeline, typed-control and replay responses.
+
+## What the packet proves
+
+Run the dependency-free checker from this directory:
+
+```text
+python -I -B check_breadth_audit.py
+```
+
+It checks the fixture hash, all 90 row IDs and order, the pinned endpoint
+version, transport status, and the saved replay results. It performs no network
+or provider call. The saved 1.9.0 capture records:
+
+- 90 frozen questions and 275 successful MCP requests;
+- 20 plain-language rows with a saved receipt replayed as `RECEIPT_VERIFIED`;
+- 1 deterministic pre-check that was not a Lean receipt;
+- 69 rows retained for review/decline rather than guessed;
+- 32 typed controls replayed and 3 typed refusals;
+- 0 transport errors, 0 model/provider calls, and 0 paid credits.
+
+The capture is historical hosted evidence. The current public preview is a
+separately versioned 1.9.1 deployment, so this packet does not claim that the
+current endpoint still has the 1.9.0 bytes or that MathCase understands all
+English mathematics. A suggestion, pre-check, saved source link, or scoped
+subtask is not silently promoted to a proof of the original question.
+
+`questions-msc2020.json` is the frozen input. `hosted-capture-1.9.0.json` is
+the exact saved response capture. The checker emits a deterministic summary
+and can be used in CI as an artifact-integrity gate; a fresh network replay is
+an explicit, separate operation against a chosen endpoint and version.

@@ -14,14 +14,14 @@ from mathcase.connect import catalog, registry
 class CaseRegistryTests(unittest.TestCase):
     def test_production_package_counts_and_orphans_are_bound(self):
         summary = registry.summary()
-        self.assertEqual(summary["packages"], 81)
-        self.assertEqual(summary["cataloged"], 49)
+        self.assertEqual(summary["packages"], 82)
+        self.assertEqual(summary["cataloged"], 50)
         self.assertEqual(summary["indexed"], 50)
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
         self.assertEqual(summary["orphaned"], 0)
-        self.assertEqual(summary["packages_without_native_receipts"], 7)
-        self.assertEqual(summary["receiptless_with_evidence"], 7)
+        self.assertEqual(summary["packages_without_native_receipts"], 8)
+        self.assertEqual(summary["receiptless_with_evidence"], 8)
         self.assertEqual(summary["receiptless_without_evidence"], 0)
         self.assertEqual(registry.entries(status="orphaned"), [])
         expected_receiptless = {
@@ -31,6 +31,7 @@ class CaseRegistryTests(unittest.TestCase):
             "egyptian-fractions-v9",
             "ising-fixed-cardinality-log-concavity-v1",
             "ising-square-grid-data-comparison-v1",
+            "mcp-question-coverage-v1",
             "riemann-source-audit-v1",
         }
         actual_receiptless = {
@@ -96,11 +97,11 @@ class CaseRegistryTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS_CASE_REGISTRY 81 packages", result.stdout)
+        self.assertIn("PASS_CASE_REGISTRY 82 packages", result.stdout)
 
     def test_live_connector_exposes_registry_metadata_without_changing_wire_cases(self):
         result = catalog.find_case()
-        self.assertEqual(result["data"]["registry"]["packages"], 81)
+        self.assertEqual(result["data"]["registry"]["packages"], 82)
         evidence = catalog.get_evidence("kit-order")
         self.assertEqual(evidence["data"]["registry"]["kind"], "connector-only")
         self.assertEqual(evidence["data"]["case_id"], "kit-order")

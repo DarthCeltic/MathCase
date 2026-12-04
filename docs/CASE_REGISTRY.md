@@ -2,18 +2,18 @@
 
 Generated from `de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190` by `scripts/build_case_registry.py`.
 
-This index is derived from the 81 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
+This index is derived from the 82 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
 
 | Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 81 | 25 | 56 | 0 | 49 | 50 | 25 |
+| 82 | 25 | 57 | 0 | 50 | 50 | 25 |
 
 ## Audit totals
 
 - Exact tracked-file duplicate groups: **81** (745 files, 664 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
-- Packages without a package-native receipt: **7**; of these, **7** have explicit retained evidence pointers and **0** have none.
+- Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
 - Top-level `mathcase-package-v1` manifests: **59**; manifest IDs differing from their directory name: **1** (retained explicitly rather than rewritten).
 
 | Package | Status | Capability | Claim | Check | Search tags | README | Replay/check entry point |
@@ -88,6 +88,7 @@ This index is derived from the 81 tracked `reproduction/` package directories. `
 | `m31-step34-crlf-binding-v1` | `documented` | `explain-only` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/m31-step34-crlf-binding-v1/README.md` | `(see package files)` |
 | `math-at-f2-surface-homology-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/math-at-f2-surface-homology-v1/README.md` | `reproduction/math-at-f2-surface-homology-v1/integer-cw-v1/verify_integer_cw.py` |
 | `matrix-exponent-2x2-v1` | `runnable` | `top-level-check` | `bounded_computation` | `independently_recomputed` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/matrix-exponent-2x2-v1/README.md` | `reproduction/matrix-exponent-2x2-v1/verify_package.py` |
+| `mcp-question-coverage-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search, product/protocol | `reproduction/mcp-question-coverage-v1/README.md` | `reproduction/mcp-question-coverage-v1/check_breadth_audit.py` |
 | `monomial-branch-intersections-v1` | `documented` | `explain-only` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation | `reproduction/monomial-branch-intersections-v1/README.md` | `(see package files)` |
 | `prime-sqrt2-source-replay-v1` | `runnable` | `top-level-check` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/prime-sqrt2-source-replay-v1/README.md` | `reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py` |
 | `ramsey-r55-lean-v1` | `runnable` | `top-level-check` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ramsey-r55-lean-v1/README.md` | `reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py` |

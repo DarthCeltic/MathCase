@@ -1,5 +1,37 @@
 # MathCase integration ledger
 
+## Milestone 122 — historical breadth-packet integration
+
+The historical 90-question packet is now documented in the local generated
+registry as `mcp-question-coverage-v1`, bringing the review checkout to 82
+packages (25 runnable, 57 documented, 0 true orphans). This is a local review
+state only; the public release and hosted endpoint remain unchanged. The
+packet's own checker passes in normal and optimized Python (90 prompts, 275
+requests, 20 plain receipts replayed, 69 review/decline rows, 32 typed receipts,
+3 typed refusals, 0 replay failures, 0 provider calls and 0 paid credits).
+
+The new row has no `mathcase-package-v1` manifest and is not a live checker. It
+is deliberately labeled as historical saved evidence until the packet, source
+revision, and public wording pass the normal release review.
+
+## Milestone 121 — staged 90-question hosted breadth packet
+
+The local review checkout stages a provider-free breadth packet at
+`reproduction/mcp-question-coverage-v1/`. It binds a frozen 90-question
+MSC2020 fixture to the exact saved 1.9.0 hosted capture and a dependency-free
+checker. The checker validates the fixture/capture hashes, all 90 row IDs and
+order, endpoint identity, transport status and saved replay verdicts without
+calling the network. Its deterministic result is 20 plain receipts replayed,
+one deterministic pre-check, 69 review/decline rows, 32 typed receipts
+replayed, 3 typed refusals, 0 transport errors and 0 provider/paid calls.
+
+This is historical hosted evidence. The current preview is separately
+verified as 1.9.1; the packet does not claim that version or arbitrary-English
+coverage. A fresh network replay remains an explicit operation against a
+chosen endpoint and version. The candidate Pages/README release may link this
+packet beside the deterministic local 30-question baseline only after review;
+the current public release is unchanged.
+
 ## Milestone 120 — live Render 1.9.1 acceptance boundary
 
 The deployed public Render endpoint was checked on 4 December 2026 with the

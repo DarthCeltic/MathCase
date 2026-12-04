@@ -82,3 +82,32 @@ The public-tests workflow rebuilds both files and compares their bytes on
 every push, pull request, scheduled run, and manual dispatch. This is a
 release baseline, not a claim that the front door understands arbitrary
 English or that the ten declined questions have been solved.
+
+## Frozen 90-question hosted breadth audit
+
+The separate [MSC2020 breadth packet](../reproduction/mcp-question-coverage-v1/)
+records a provider-free hosted audit of 90 frozen prompts across all 63
+top-level MSC2020 areas. It is a historical 1.9.0 endpoint capture, not a
+current-server or model benchmark. Its saved response is checked without a
+network call by:
+
+```sh
+python -I -B reproduction/mcp-question-coverage-v1/check_breadth_audit.py
+```
+
+| Saved-audit outcome | Rows |
+| --- | ---: |
+| Plain-language receipts replayed | 20 |
+| Deterministic pre-check only | 1 |
+| Review/decline rather than guessed | 69 |
+| Plain receipt replay failures | 0 |
+| Typed receipts replayed | 32 |
+| Typed refusals | 3 |
+| Transport errors / provider calls / paid credits | 0 / 0 / 0 |
+
+The packet also preserves the fixture and exact 1.9.0 capture, with hashes and
+the endpoint version. The current hosted preview is tracked separately in the
+integration ledger; this distinction prevents a saved response from being
+reported as a fresh deployment or a proof of arbitrary English mathematics.
+The packet link is staged in the local review checkout and is not yet a public
+release change.

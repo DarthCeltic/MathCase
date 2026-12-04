@@ -4236,6 +4236,36 @@ window.MathCaseRegistryIndex = {
       "title": "Matrix multiplication: a small worked example"
     },
     {
+      "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "evidence_files": [
+        "reproduction/mcp-question-coverage-v1/audit-summary-1.9.0.json"
+      ],
+      "id": "mcp-question-coverage-v1",
+      "live_checker": false,
+      "package_contract": null,
+      "path": "reproduction/mcp-question-coverage-v1",
+      "purpose": "This packet is a saved, provider-free breadth audit of MathCase's hosted MCP surface. It is deliberately separate from the deterministic local 30-question front-door scoreboard. The frozen fixture covers 90 prompts sampled across all",
+      "readme": "reproduction/mcp-question-coverage-v1/README.md",
+      "receipt_format": {
+        "extensions": [],
+        "kind": "package-native-undisclosed",
+        "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+      },
+      "replay_command": "See the package README; no single default replay command is inferred.",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/mcp-question-coverage-v1",
+      "status": "documented",
+      "title": "90-question hosted breadth audit (1.9.0)"
+    },
+    {
       "capability": "explain-only",
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
@@ -5224,7 +5254,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "c9eac8349e74b69cceea2776cf2a48f118b829739dc7033fe3435871365b3f8b",
+  "registry_sha256": "7c7b421f0e98b5919f3f3720909817cae4d75e6913a758520fbec006ea83fd7f",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

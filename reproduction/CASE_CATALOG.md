@@ -20,6 +20,7 @@ theorems. Their native files and historical failures remain unchanged.
 | [`collatz-m20-23-14-cross-analysis-v1`](collatz-m20-23-14-cross-analysis-v1/README.md) | Documented finite cross-analysis | `python -B reproduction/collatz-m20-23-14-cross-analysis-v1/analyze.py --output <fresh-result.json>` |
 | [`ising-d28-transition-v1`](ising-d28-transition-v1/README.md) | Documented finite independent C++ transition audit | Compile and run the C++ command in its README, then verify the saved receipt and damaged control |
 | [`visitor-board-lean-check-v1`](visitor-board-lean-check-v1/README.md) | Documented board-export replay | Use a prepared pinned Lean project and the three `check_visitor_case.py` commands in its README |
+| [`mcp-question-coverage-v1`](mcp-question-coverage-v1/README.md) | Historical hosted breadth audit | Run `python -I -B reproduction/mcp-question-coverage-v1/check_breadth_audit.py`; this replays the saved 1.9.0 capture and does not claim a current deployment |
 
 The registry will therefore report these as `documented` with
 `package-replay` or `explain-only` capability after regeneration. The

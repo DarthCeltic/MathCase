@@ -74,6 +74,7 @@ RETAINED_EVIDENCE = {
         "controls/altered-coefficient-control.json",
     ),
     "ising-square-grid-data-comparison-v1": ("comparison.json",),
+    "mcp-question-coverage-v1": ("audit-summary-1.9.0.json",),
     "riemann-source-audit-v1": ("source-check.json",),
     "weak-schur-5-candidate-checker-v1": ("adaptive-run.json",),
 }

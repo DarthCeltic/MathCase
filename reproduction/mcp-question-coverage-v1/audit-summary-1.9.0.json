@@ -1,0 +1,39 @@
+{
+  "schema": "mathcase-mcp-breadth-audit-v1",
+  "fixture_sha256": "f0ede97ce8251c81ff167c77cdceec56c7b0f39396a2ed713bae378e932edbd4",
+  "capture_sha256": "b5ac4047e1ce8268403af7b353c241fce0883a426e1572011dab412b235f16d0",
+  "capture_server_version": "1.9.0",
+  "question_count": 90,
+  "request_count": 275,
+  "transport_errors": 0,
+  "plain": {
+    "deterministic_precheck": 1,
+    "receipt_replayed": 20,
+    "review": 69
+  },
+  "route": {
+    "expected": 39,
+    "no_live_checker": 51
+  },
+  "disposition": {
+    "ADDED_PINNED_SAVED_SOURCE_HANDOFF_PARTIAL": 2,
+    "ADDED_SCOPED_LIVE_ROUTE": 13,
+    "RETAINED_BASELINE_EXPECTATION": 20,
+    "RETAINED_BOUNDED_MODULAR_DESCENT_CERTIFICATE": 1,
+    "RETAINED_FIXED_INPUT_LIVE_FINITE_RECOUNT": 1,
+    "RETAINED_OPEN_NO_SUPPORTED_CHECKER_OR_ALLOWLISTED_SOURCE": 51,
+    "RETAINED_PINNED_SAVED_NATIVE_EVIDENCE_HANDOFF": 1,
+    "RETAINED_SCOPED_TYPED_REFUSAL_COMPLEX_ROOTS": 1
+  },
+  "typed": {
+    "expected_refusal": 3,
+    "none": 55,
+    "receipt_replayed": 32
+  },
+  "replayable_plain_rows": 20,
+  "plain_replay_failures": 0,
+  "model_calls": 0,
+  "paid_credits_used": 0,
+  "network_calls_during_validation": 0,
+  "claim_boundary": "Historical hosted audit of the pinned 1.9.0 endpoint; 20 saved plain receipts replayed, one deterministic pre-check, and 69 review/decline rows. It is not a current 1.9.1 deployment claim or an arbitrary-English benchmark."
+}
