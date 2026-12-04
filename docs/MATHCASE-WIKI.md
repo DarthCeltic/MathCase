@@ -398,6 +398,15 @@ keys, prompts or provider responses. Pending, tampered, wrong-provider or
 over-ceiling consent is refused; changing the scope or ceiling requires a new
 confirmed record. The public pipeline remains provider-free.
 
+The copy-pasteable `python -I -B scripts/create_provider_consent.py` command
+now makes that disclosure easy to review before a user grants it. It writes
+only a secret-free record and makes no network or paid call. The Pages
+candidate `3492b92` adds a matching local form with JSON download,
+secret-looking-field refusal, free-hosting limits and a link to the current
+scoreboard. This is a consent preview, not an OAuth login or provider
+dispatcher; durable accounts, cross-device storage and paid execution remain
+separate owner-controlled choices.
+
 For a process-independent handoff, the same checkpoint can be saved and
 reopened by the provider-free CLI:
 

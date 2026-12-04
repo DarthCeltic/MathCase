@@ -1,5 +1,28 @@
 # MathCase integration ledger
 
+## Milestone 115 — local consent preview for optional provider routes
+
+The provider-free default now has a copy-pasteable disclosure command at
+`scripts/create_provider_consent.py`. It emits a `mathcase-provider-consent-v1`
+record with the provider, purpose, fields, OAuth scopes, network permission,
+hard per-call ceiling, status and digest. The record contains no token, key,
+prompt or provider response. Without `--confirm` it is
+`PENDING_CONFIRMATION`; a confirmed record still has to match the injected
+router's provider, prompt field, network policy and ceiling. The command makes
+no network or paid call, and malformed/secret-looking fields are refused by
+the companion static consent page on Pages.
+
+The Pages candidate `3492b92` adds `mathcase/provider-consent.html` with a
+local-only form, JSON download and free-hosting limits, linked from the home
+page and scoreboard. Rendered checks showed `CONSENT_GRANTED` with an
+inspectable digest, `PENDING_CONFIRMATION` when the review box is cleared, and
+rejection of an `api_key` field; no request was sent. Source focused tests
+(`test_provider_consent_cli.py` and `test_router.py`) pass, and the Pages
+Node/syntax suite passes 73/73. The broader source suite reached 276 tests but
+two existing Lean revision checks timed out on this host; the new consent
+tests are independent of that environment gate. No provider call or paid
+credit was used.
+
 ## Milestone 114 — typed meaning controls and public release `fc7e80ab`
 
 The public source now carries a typed, provider-free meaning check for the
