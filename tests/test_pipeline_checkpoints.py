@@ -134,7 +134,8 @@ class PipelineCliPortableFileTests(unittest.TestCase):
             )
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
             first_data = json.loads(first.stdout)["data"]
-            first_receipt = first_data["pipeline"]["receipt"]["receipt_sha256"]
+            first_receipt = first_data["pipeline"]["formalization"]["native_receipt"]
+            first_target = first_data["pipeline"]["formalization"]["native_inputs"]["claim"]
 
             second = subprocess.run(
                 [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
@@ -173,7 +174,10 @@ class PipelineCliPortableFileTests(unittest.TestCase):
             reuse_note = json.dumps({
                 "source_case": first_data["pipeline"]["pipeline_id"],
                 "step_id": "arithmetic-result",
-                "source_receipt_sha256": first_receipt,
+                "source_receipt_sha256": first_receipt["receipt_sha256"],
+                "source_receipt": first_receipt,
+                "source_target": first_target,
+                "source_target_sha256": p._sha(first_target),
             }, sort_keys=True)
             reused = subprocess.run(
                 [sys.executable, "-B", "-m", "mathcase.connect.pipeline_cli",
@@ -186,8 +190,9 @@ class PipelineCliPortableFileTests(unittest.TestCase):
             self.assertEqual(reused_data["pipeline"]["status"], "STEP_REUSED")
             self.assertEqual(
                 reused_data["claim_tree"][-1]["evidence"]["source_receipt_sha256"],
-                first_receipt,
+                first_receipt["receipt_sha256"],
             )
+            self.assertEqual(reused_data["claim_tree"][-1]["status"], "REUSED_CHECKED_RECEIPT")
 
     def test_cli_clarification_cannot_reuse_old_arithmetic_verdict(self):
         with tempfile.TemporaryDirectory(prefix="mathcase-pipeline-cli-clarify-") as temporary:

@@ -210,21 +210,77 @@ class PipelineTests(unittest.TestCase):
 
     def test_checked_step_can_be_reused_in_a_second_case_and_survives_checkpoint(self):
         first = pipeline.start_pipeline("2 + 2 = 4")["data"]
-        first_receipt = first["pipeline"]["receipt"]["receipt_sha256"]
+        first_receipt = first["pipeline"]["formalization"]["native_receipt"]
+        first_target = first["pipeline"]["formalization"]["native_inputs"]["claim"]
         second = pipeline.start_pipeline("3 * 3 = 9")["data"]["pipeline"]
         note = json.dumps({
             "source_case": first["pipeline"]["pipeline_id"],
             "step_id": "arithmetic-result",
-            "source_receipt_sha256": first_receipt,
+            "source_receipt_sha256": first_receipt["receipt_sha256"],
+            "source_receipt": first_receipt,
+            "source_target": first_target,
+            "source_target_sha256": pipeline._sha(first_target),
         }, sort_keys=True)
         result = pipeline.continue_pipeline(second["pipeline_id"], "reuse_checked_step", note=note)
         data = result["data"]
         self.assertEqual(data["pipeline"]["status"], "STEP_REUSED")
         reused = [node for node in data["claim_tree"] if node["kind"] == "reused-step"]
-        self.assertEqual(reused[0]["evidence"]["source_receipt_sha256"], first_receipt)
+        self.assertEqual(reused[0]["status"], "REUSED_CHECKED_RECEIPT")
+        self.assertEqual(reused[0]["evidence"]["source_receipt_sha256"], first_receipt["receipt_sha256"])
+        self.assertEqual(reused[0]["evidence"]["source_target"], first_target)
         restored = pipeline.pipeline_status(checkpoint=data["checkpoint"])["data"]
         self.assertEqual(restored["pipeline"]["status"], "STEP_REUSED")
         self.assertEqual(restored["claim_tree"], data["claim_tree"])
+
+    def test_digest_only_reuse_is_reference_only_and_fake_digest_is_refused(self):
+        first = pipeline.start_pipeline("2 + 2 = 4")["data"]
+        second = pipeline.start_pipeline("3 * 3 = 9")["data"]["pipeline"]
+        known_digest = first["pipeline"]["formalization"]["native_receipt"]["receipt_sha256"]
+        reference = pipeline.continue_pipeline(
+            second["pipeline_id"], "reuse_checked_step", note=json.dumps({
+                "source_case": first["pipeline"]["pipeline_id"],
+                "step_id": "arithmetic-result",
+                "source_receipt_sha256": known_digest,
+            }, sort_keys=True),
+        )["data"]
+        self.assertEqual(reference["pipeline"]["status"], "STEP_REFERENCE_ONLY")
+        self.assertEqual(reference["claim_tree"][-1]["status"], "REFERENCE_ONLY_NOT_REPLAYED")
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(
+                second["pipeline_id"], "reuse_checked_step", note=json.dumps({
+                    "source_case": first["pipeline"]["pipeline_id"],
+                    "step_id": "arithmetic-result",
+                    "source_receipt_sha256": "0" * 64,
+                }, sort_keys=True),
+            )
+        self.assertEqual(refused.exception.code, "PIPELINE_REUSE_RECEIPT_MISMATCH")
+        with self.assertRaises(projection.ConnectRefusal) as unavailable:
+            pipeline.continue_pipeline(
+                second["pipeline_id"], "reuse_checked_step", note=json.dumps({
+                    "source_case": "00000000-0000-4000-8000-000000000000",
+                    "step_id": "arithmetic-result",
+                    "source_receipt_sha256": known_digest,
+                }, sort_keys=True),
+            )
+        self.assertEqual(unavailable.exception.code, "PIPELINE_REUSE_SOURCE_UNAVAILABLE")
+
+    def test_verified_reuse_rejects_receipt_bound_to_wrong_target(self):
+        first = pipeline.start_pipeline("2 + 2 = 4")["data"]
+        second = pipeline.start_pipeline("3 * 3 = 9")["data"]["pipeline"]
+        receipt = first["pipeline"]["formalization"]["native_receipt"]
+        wrong_target = "2 + 2 = 5"
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(
+                second["pipeline_id"], "reuse_checked_step", note=json.dumps({
+                    "source_case": first["pipeline"]["pipeline_id"],
+                    "step_id": "arithmetic-result",
+                    "source_receipt_sha256": receipt["receipt_sha256"],
+                    "source_receipt": receipt,
+                    "source_target": wrong_target,
+                    "source_target_sha256": pipeline._sha(wrong_target),
+                }, sort_keys=True),
+            )
+        self.assertEqual(refused.exception.code, "PIPELINE_REUSE_TARGET_MISMATCH")
 
     def test_pipeline_can_select_a_registry_case_without_faking_a_run(self):
         state = pipeline.start_pipeline("Can the archived polynomial theorem record be replayed?")["data"]["pipeline"]
