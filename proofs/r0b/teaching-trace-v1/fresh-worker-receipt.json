@@ -1,0 +1,49 @@
+{
+  "schema": "mathcase-pinned-local-lean-worker-v1",
+  "case_id": "r0b-nat-add-assoc-v1",
+  "status": "FRESH_WORKER_PASS_LOCAL_OFFLINE",
+  "host_execution_status": "NOT_RUN_ON_HOST",
+  "source_revision": "17004de20cde4cb3727400745cb41c8e72e932bf",
+  "source_path": "proofs/r0b/teaching-trace-v1/MathCaseR0b.lean",
+  "worker_source_path": "proofs/r0b/teaching-trace-v1/R0bRewrite.lean",
+  "worker_source_sha256": "994db22a6c265938404f9c3e1f449add8ec86528d8136ba0fe734076d7f0e64b",
+  "toolchain": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "lean_executable_sha256": "af49bacfabaa1fea71332ca0feae0fa1a60912219d5902291adc79f905bffb8d",
+  "argv": [
+    "--json",
+    "R0bRewrite.lean"
+  ],
+  "exit_code": 0,
+  "stderr_bytes": 0,
+  "stdout_path": "proofs/r0b/teaching-trace-v1/R0bRewrite.lean.stdout.jsonl",
+  "stdout_sha256": "a147b0d56f000a127004fb5ab12168871b210cf04e4b178fb2dc8a601ecbc673",
+  "worker_limits": {
+    "wall_timeout_seconds": 30,
+    "user_cpu_seconds": 20,
+    "process_memory_bytes": 536870912,
+    "active_process_limit": 1,
+    "network": "not used by Lean invocation; saved source only"
+  },
+  "pre_rewrite_goal_line": 14,
+  "pre_rewrite_goal": "case succ\nn m k : Nat\nih : n + m + k = n + (m + k)\n⊢ (n + m + k).succ = (n + (m + k)).succ",
+  "post_rewrite_trace_line": 16,
+  "post_rewrite_trace_data": "",
+  "rewrite_step": "rw [ih] rewrites the left subexpression to n + (m + k); the resulting equality is reflexive and Lean closes it directly. No separate trailing rfl command is accepted after rw because no goals remain.",
+  "fresh_negative_control": {
+    "source_path": "proofs/r0b/teaching-trace-v1/R0bBroken.lean",
+    "source_sha256": "2decad8e84fadb6f64b32f30936f9e165d6c3f8e74f6e805856fcfcc7cf9d74e",
+    "status": "FRESH_WORKER_NEGATIVE_CONTROL_PASS",
+    "argv": [
+      "--json",
+      "R0bBroken.lean"
+    ],
+    "exit_code": 1,
+    "saved_stdout_sha256": "b956ef100e58284a7ed3c5a675f45ae58ecc8deefc74fae278b30268e4b61371",
+    "fresh_stdout_sha256": "b956ef100e58284a7ed3c5a675f45ae58ecc8deefc74fae278b30268e4b61371",
+    "matches_saved_stdout": true,
+    "error_line": 17,
+    "diagnostic": "Tactic `rfl` failed: The left-hand side\n  (n + m + k).succ\nis not definitionally equal to the right-hand side\n  (n + (m + k)).succ\n\ncase succ\nn m k : Nat\nih : n + m + k = n + (m + k)\n⊢ (n + m + k).succ = (n + (m + k)).succ",
+    "diagnostic_utf8_sha256": "7573743b3a9ecac8d34dc7cca8e4100d3b399f4c388d76723e8c06fe552d66f7"
+  },
+  "axiom_output": "'mathcaseNatAddAssoc' does not depend on any axioms"
+}
