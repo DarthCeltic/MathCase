@@ -221,7 +221,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `5290ba1c` on the
+The current local integration spine is `ae0738b0` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
