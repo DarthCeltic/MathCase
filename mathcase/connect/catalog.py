@@ -565,40 +565,45 @@ def replay(packet: dict[str, Any]) -> dict:
     schema = packet.get("schema", packet.get("schema_version"))
     def labeled(result: dict) -> dict:
         data = result.get("data") if isinstance(result, dict) else None
-        if not isinstance(data, dict) or "claim_class" in data:
+        if not isinstance(data, dict):
             return result
+        case_id = packet.get("case_id")
         package_id = packet.get("package_id") if schema == registered_replay.SCHEMA else None
+        if not isinstance(package_id, str) and isinstance(case_id, str) and registry.get(case_id) is not None:
+            package_id = case_id
         if isinstance(package_id, str) and registry.get(package_id) is not None:
-            data.update({key: registry.get(package_id)[key] for key in ("claim_class", "check_class")})
+            labels = {key: registry.get(package_id)[key] for key in ("claim_class", "check_class")}
         else:
-            data.update(claim_labels.connector_labels(str(schema)))
+            labels = claim_labels.connector_labels(str(case_id or schema))
+        for key, value in labels.items():
+            data.setdefault(key, value)
         return result
     if schema == kit_order.SCHEMA:
-        return kit_order.replay(packet)
+        return labeled(kit_order.replay(packet))
     if schema == receipt_adapter.SCHEMA:
-        return receipt_adapter.verify_packet(packet, replay)
+        return labeled(receipt_adapter.verify_packet(packet, replay))
     if schema == case.SCHEMA:
-        return case.verify_case(packet)
+        return labeled(case.verify_case(packet))
     if schema == receipt_tools.SCHEMA:
-        return receipt_tools.verify_arithmetic_receipt(packet)
+        return labeled(receipt_tools.verify_arithmetic_receipt(packet))
     if schema == decimal_arithmetic.SCHEMA:
-        return decimal_arithmetic.verify_arithmetic_receipt(packet)
+        return labeled(decimal_arithmetic.verify_arithmetic_receipt(packet))
     if schema == registered_replay.SCHEMA:
         return labeled(registered_replay.verify(packet))
     if schema == probability.SCHEMA:
-        return probability.replay(packet)
+        return labeled(probability.replay(packet))
     if schema == calculus.SCHEMA:
-        return calculus.replay(packet)
+        return labeled(calculus.replay(packet))
     if schema == orbital.SCHEMA:
-        return orbital.replay(packet)
+        return labeled(orbital.replay(packet))
     if schema == integer_factors.SCHEMA:
-        return integer_factors.replay(packet)
+        return labeled(integer_factors.replay(packet))
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
-        return quadratic_roots.replay(packet)
+        return labeled(quadratic_roots.replay(packet))
     if schema == concrete_math.SCHEMA:
-        return concrete_math.replay(packet)
+        return labeled(concrete_math.replay(packet))
     if schema == prime_sqrt2.SCHEMA:
-        return prime_sqrt2.replay(packet)
+        return labeled(prime_sqrt2.replay(packet))
     if schema == fractions.SCHEMA:
         inputs = {key: packet.get(key) for key in ("n", "denominators")}
         result = check_case(fractions.CASE_ID, inputs)
@@ -606,11 +611,11 @@ def replay(packet: dict[str, Any]) -> dict:
         result = check_case(midpoint.CASE_ID, packet.get("input"))
     elif schema == "mathcase-formal-affine-int-v1":
         from mathcase.connect import linear_smt
-        return linear_smt.replay(packet)
+        return labeled(linear_smt.replay(packet))
     else:
         raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", "This receipt schema has no registered verifier.")
     fresh = result["data"]["receipt"]
     if json.dumps(packet, sort_keys=True) != json.dumps(fresh, sort_keys=True):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved receipt differs from exact recomputation.")
-    return projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh,
-                                "board_url": result["data"]["board_url"]}, sources=result["sources"])
+    return labeled(projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh,
+                                        "board_url": result["data"]["board_url"]}, sources=result["sources"]))

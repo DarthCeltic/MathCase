@@ -130,4 +130,12 @@ class CaseRegistryTests(unittest.TestCase):
         self.assertEqual(result["check_class"], "independently_recomputed")
         self.assertNotIn("claim_class", result["receipt"])
         self.assertNotIn("check_class", result["receipt"])
+        replayed = catalog.replay(result["receipt"])["data"]
+        self.assertEqual(replayed["claim_class"], "bounded_computation")
+        self.assertEqual(replayed["check_class"], "independently_recomputed")
+
+        package_result = catalog.check_case("matrix-exponent-2x2-v1", {"action": "run"})["data"]
+        package_replay = catalog.replay(package_result["receipt"])["data"]
+        self.assertEqual(package_replay["claim_class"], "bounded_computation")
+        self.assertEqual(package_replay["check_class"], "independently_recomputed")
 

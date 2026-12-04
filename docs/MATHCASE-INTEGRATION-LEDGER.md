@@ -1,5 +1,19 @@
 # MathCase integration ledger
 
+## Milestone 117 — trust labels on replay responses
+
+The shared catalog now carries the two machine-readable trust labels on both
+fresh checks and replay responses: `claim_class` (`lean_kernel_checked` or
+`bounded_computation`) and `check_class` (`independently_recomputed` or
+`historical_saved_receipt`). This includes native connector receipts,
+historical adapter packets, saved exact-case packets, and registered package
+replays exposed through the MCP `mathcase_replay` tool. The labels are response
+metadata; receipt bytes and historical payloads are unchanged. The older
+`evidence_class` list remains search metadata and is not used to upgrade a
+saved Lean record. Focused catalog, registry and native-wire tests cover the
+new contract, including a legacy polynomial receipt and a registered matrix
+replay.
+
 ## Milestone 116 — source-bound citation review states
 
 The offline citation audit now consumes the immutable

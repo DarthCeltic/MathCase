@@ -113,7 +113,12 @@ class ExactCaseWireTests(unittest.IsolatedAsyncioTestCase):
                 # on an unlisted compatibility call.
                 result = await client.call_tool("mathcase_replay", {"packet": packet})
                 self.assertFalse(result.is_error)
-                self.assertEqual(result.structured_content, case.verify_case(packet))
+                expected = case.verify_case(packet)
+                expected["data"].update({
+                    "claim_class": "bounded_computation",
+                    "check_class": "independently_recomputed",
+                })
+                self.assertEqual(result.structured_content, expected)
             packet["input"]["A"] = [1, 1]
             result = await client.call_tool("mathcase_replay", {"packet": packet})
             self.assertEqual(result.structured_content["code"], "CASE_REPLAY_MISMATCH")

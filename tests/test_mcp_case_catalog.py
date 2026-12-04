@@ -351,7 +351,11 @@ class CatalogTests(unittest.TestCase):
                   "input": {"coefficients": [1, -5, 6]}, "verdict": "EXACT_RATIONAL_SOLUTIONS",
                   "roots": ["2", "3"],
                   "receipt_sha256": "2da9b7fff2c367df4db26e53ba0b936552f52895132329876fbc966b206a4cc5"}
-        self.assertEqual(catalog.replay(legacy)["data"], {"verdict": "RECEIPT_VERIFIED", "receipt": legacy})
+        legacy_replay = catalog.replay(legacy)["data"]
+        self.assertEqual(legacy_replay["verdict"], "RECEIPT_VERIFIED")
+        self.assertEqual(legacy_replay["receipt"], legacy)
+        self.assertEqual(legacy_replay["claim_class"], "bounded_computation")
+        self.assertEqual(legacy_replay["check_class"], "independently_recomputed")
 
         for coefficients, root, multiplicity in (([0, -2, 3], "3/2", 1), ([-4, 12, -9], "3/2", 2)):
             with self.subTest(coefficients=coefficients):

@@ -61,6 +61,14 @@ not-reviewed rows: four immutable GitHub locators are reviewed, while the
 three Wikipedia locators remain deliberately unreviewed. It does not turn a
 code citation or catalog record into a proof or literature claim.
 
+Every current check and replay response also exposes exactly two trust labels:
+`claim_class` says whether the claim is `lean_kernel_checked` or
+`bounded_computation`, while `check_class` says whether the result was
+`independently_recomputed` or is a `historical_saved_receipt`. These fields
+are shown outside the native receipt so historical bytes stay byte-for-byte
+reopenable. The older `evidence_class` values remain search tags; they never
+promote a saved Lean record into a fresh kernel check.
+
 Every registry row also declares a package-native receipt-format boundary and
 verification instruction. This describes historical bytes without pretending
 that package-local receipts share the `mathcase-connect-v1` envelope.
