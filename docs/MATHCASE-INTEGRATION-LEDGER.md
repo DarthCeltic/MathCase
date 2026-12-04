@@ -1,5 +1,25 @@
 # MathCase integration ledger
 
+## Milestone 119 — current suite-count reconciliation
+
+The current public source at `bd18838e` was rerun from a clean worktree with
+the same commands used by CI:
+
+```powershell
+uv run --no-project --with-requirements requirements-mcp.txt python -I -B -m unittest discover -s tests -t .
+uv run --no-project --with-requirements requirements-mcp.txt python -I -B -O -m unittest discover -s tests -t .
+```
+
+Both modes completed **278 tests, OK**, with no skipped-test suffix. Earlier
+ledger rows reporting 150/26, 166/24, 169/24, 268, 274 or 276 tests are
+historical checkpoints from smaller trees or dependency-gated runs; they are
+not the denominator for this release. The increase is test growth across the
+exact HTTP/stdio contract, registered replay and checkpoint controls, consent,
+meaning, explanation and citation audits, trust labels, and the typed
+plain-question front door. The current count is therefore reproducible rather
+than a silent test-discovery change; each historical count remains dated and
+unchanged for provenance.
+
 ## Milestone 118 — immutable external citation revisions
 
 The citation audit now pins the three live Wikipedia references to immutable
