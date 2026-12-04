@@ -1765,3 +1765,21 @@ rows stay as explicit declines until their assumptions and checkers are ready.
 Focused concrete/catalog/pipeline/scoreboard tests pass; existing registry,
 visitor and Go checks remain the release gates. No package or historical
 receipt bytes were changed.
+
+## Milestone 105 — separate statement meaning checks and fail-closed reuse
+
+Typed arithmetic and probability intake now emits a separate
+`mathcase-statement-check-v1` record containing the original wording, proposed
+formal target, domain, assumptions, one true control and one changed false
+control. Its status is `MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`: these
+controls exercise the typed parser and checker, but do not claim English/formal
+semantic equivalence. Factorization and rational-root routes remain
+`MEANING_REVIEW_REQUIRED` because they do not yet have a truthful
+expected-value false-control. Clarifying a claim removes stale native receipts
+and marks the earlier evidence invalidated before a new target can be checked.
+
+`reuse_checked_step` now replays a supported source receipt and binds its
+original target before recording reuse. A digest-only link is explicitly
+`REFERENCE_ONLY_NOT_REPLAYED`, and unknown or wrong-target links are refused.
+Historical checkpoints remain readable through their compatibility path. No
+historical receipt bytes or package manifests were rewritten.

@@ -9,6 +9,56 @@ from mathcase.connect import pipeline, projection
 
 
 class PipelineTests(unittest.TestCase):
+    def test_statement_check_is_separate_and_has_true_and_changed_false_controls(self):
+        result = pipeline.start_pipeline("What is 2 + 2?")["data"]
+        state = result["pipeline"]
+        record = state["formalization"]["statement_check"]
+        self.assertEqual(record["schema"], "mathcase-statement-check-v1")
+        self.assertEqual(record["status"], "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING")
+        self.assertEqual(record["control_status"], "PASS_TRUE_AND_FALSE")
+        self.assertEqual(record["original_words"], "What is 2 + 2?")
+        self.assertEqual(record["formal_statement"], "(2 + 2 : Nat) = 4")
+        self.assertEqual(record["review"]["human"], "PENDING")
+        self.assertEqual(record["controls"]["positive"]["verdict"], "ARITHMETIC_TRUE")
+        self.assertEqual(record["controls"]["changed"]["verdict"], "ARITHMETIC_FALSE")
+        self.assertEqual(len(record["record_sha256"]), 64)
+        self.assertNotIn("statement_check", state["receipt"])
+        node = next(item for item in result["claim_tree"] if item["kind"] == "statement-check")
+        self.assertEqual(node["status"], record["status"])
+        restored = pipeline.pipeline_status(checkpoint=result["checkpoint"])["data"]
+        self.assertEqual(restored, result)
+
+    def test_native_statement_check_controls_are_real_and_unsupported_routes_decline(self):
+        probability = pipeline.start_pipeline(
+            "What is the probability of exactly two heads in three coin flips?"
+        )["data"]["pipeline"]["formalization"]["statement_check"]
+        self.assertEqual(probability["control_status"], "PASS_TRUE_AND_FALSE")
+        self.assertEqual(probability["controls"]["positive"]["verdict"], "PROBABILITY_VERIFIED")
+        self.assertEqual(probability["controls"]["changed"]["verdict"], "PROBABILITY_FALSE")
+        factors = pipeline.start_pipeline("Factor 1001")["data"]["pipeline"]["formalization"]["statement_check"]
+        self.assertEqual(factors["control_status"], "NOT_AVAILABLE")
+        self.assertEqual(factors["status"], "MEANING_REVIEW_REQUIRED")
+        self.assertIn("expected-value false-control", factors["reason"])
+
+    def test_clarification_removes_stale_statement_check_and_replaces_it_with_pending_record(self):
+        started = pipeline.start_pipeline("What is 2 + 2?")["data"]
+        clarification = json.dumps({
+            "meaning": "Treat the proposed equality as a claim to review.",
+            "domain": "natural-number arithmetic",
+            "assumptions": ["The exact target is supplied by the user."],
+            "exact_target": "2 + 2 = 5",
+        }, sort_keys=True)
+        result = pipeline.continue_pipeline(
+            started["pipeline"]["pipeline_id"], "clarify_claim", note=clarification,
+        )["data"]
+        formalization = result["pipeline"]["formalization"]
+        self.assertNotIn("native_receipt", formalization)
+        self.assertNotIn("native_case_id", formalization)
+        self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertEqual(formalization["statement_check"]["status"], "MEANING_REVIEW_REQUIRED")
+        self.assertEqual(formalization["statement_check"]["formal_statement"], "2 + 2 = 5")
+        self.assertEqual(result["pipeline"]["receipt"]["evidence_status"], "INVALIDATED")
+
     def test_true_arithmetic_generates_candidate_and_no_provider_cost(self):
         result = pipeline.start_pipeline("What is 2 + 2 = 4?")
         data = result["data"]

@@ -1,6 +1,8 @@
 # MathCase public wiki
 
-_Last updated: 3 December 2026. Public status is anchored to the public baseline; the local integration spine is listed separately until its release gate is approved._
+_Updated 4 December 2026. Public status is anchored to the public baseline; the
+hosted connection guide describes the deployed service, and the package index
+is listed separately until its release gate is approved._
 
 > MathCase is a public mathematical workbench: a visitor can state a question, inspect a checker or proof, run a bounded computation, and carry the exact evidence into a second review. The project records what was checked, what failed, and what remains unknown.
 
@@ -341,6 +343,24 @@ ambiguous wording is labeled `NEEDS_FORMALIZATION_REVIEW` with questions that
 teach the next step. A generated source becomes a proof only after the pinned
 Lean checker produces its own receipt.
 
+The current plain-question scoreboard is a deterministic local baseline:
+**20 checked/right, 0 checked/wrong, 10 useful declines, 20/20 changed-input
+controls, and 0 provider calls or paid credits**. Typed arithmetic and
+probability responses carry a separate `mathcase-statement-check-v1` record
+with the original words, proposed formal target, domain, assumptions, one true
+control and one changed false control. Its status is
+`MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`; this is a parser/checker control,
+not a proof of English/formal semantic equivalence. Factorization and
+rational-root routes say `MEANING_REVIEW_REQUIRED` because they do not yet have
+an expected-value false-control. Changing a clarification clears stale native
+receipts and marks earlier evidence invalidated. Full receipt reuse is equally
+fail-closed: the source receipt is replayed and target-bound before
+`REUSED_CHECKED_RECEIPT`; a digest-only link is
+`REFERENCE_ONLY_NOT_REPLAYED`, and unknown or wrong-target links are refused.
+See the [scoreboard](MATHCASE-SCOREBOARD.md) and
+[pipeline contract](mathcase-mcp-pipeline.md) for the shortest reproducible
+description.
+
 For a process-independent handoff, the same checkpoint can be saved and
 reopened by the provider-free CLI:
 
@@ -522,4 +542,5 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-03:** The R(5,5) finite witness now has a portable package contract. Its checker rechecks all 57 source/chunk/composition hashes named by the saved evidence projection, verifies the corrected standard graph6 encoding against all 42 Lean adjacency rows, and exhaustively checks all **850,668** five-vertex subsets with zero monochromatic K5s. A changed graph6 byte is rejected. The Lean composition remains a warm-cache saved receipt: fresh Lean/Mathlib rebuild, M4 promotion, independent mathematical review, signature and any exact Ramsey-number determination remain explicitly **NOT_RUN/NOT_MADE**.
 - **2026-12-03:** The 64-row Collatz envelope frontier now has a portable package contract distinct from the 128-row frontier. Its standard-library checker recomputes all **64** rows, threshold boundaries and 90/95/98% density milestones in normal and optimized Python, requiring byte-identical saved verification; a copied README mutation is rejected. It remains exact finite envelope arithmetic rather than a replacement for the 23/14 proof, a Lean run, a global convergence theorem, a novelty claim or a priority claim. The package index now discovers **59** manifests; **58** are top-level registry rows and one is a nested companion, leaving **23** top-level registry rows outside the portable contract.
 - **2026-12-04:** The no-credit plain-text front door now routes only unambiguous forms to typed, replayable connectors: exact primality, gcd/lcm, factorial, combinations, percentages, arithmetic means and circle areas represented as an exact coefficient of pi use `bounded-concrete-math`; finite-decimal/rational equalities use the exact arithmetic connector; linear/quadratic rational equations use the existing roots checker; fair-coin probability reuses its native connector. Broad claims, symbolic calculus, unknown units, missing kit-yield assumptions and ambiguous wording remain useful clarification declines. The 30-question scoreboard now reports **20 checked/right, 0 checked/wrong, 10 useful declines, 20/20 changed-input controls, and 0 provider calls/paid credits**. The first 20/30 front-door target is met; the remaining ten remain deliberate declines until their assumptions and checkers are ready.
+- **2026-12-04:** The front door now emits a separate `mathcase-statement-check-v1` record for typed arithmetic and probability: original words, formal target, domain, assumptions, one true control and one changed false control, with human review explicitly pending. Factorization and rational-root routes remain `MEANING_REVIEW_REQUIRED` until they gain a truthful expected-value false-control. Clarifying a claim clears stale native receipts, and receipt reuse now replays and target-binds the source receipt; digest-only reuse is visibly reference-only or refused. These records and controls do not rewrite historical receipt bytes.
 - **2026-12-04:** Pipeline step reuse now replays a supported native or registered receipt and binds it to the receipt's original target before recording `STEP_REUSED`. A digest-only link is visibly `REFERENCE_ONLY_NOT_REPLAYED` (or refused when its source is unavailable), and never transfers an old result to a different current claim. Historical v1 checkpoints with the older digest-only action remain readable through an explicit compatibility path.
