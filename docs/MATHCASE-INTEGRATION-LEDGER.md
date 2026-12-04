@@ -190,7 +190,7 @@ The generated [case registry](../reproduction/CASE_REGISTRY.json) covers all
 | Documented/package-local packages | 54 | A retained README/index or replay exists, but it is not a top-level route. |
 | True zero-reference orphans | 0 | The four former zero-reference packages now have explicit catalog dispositions. |
 | Packages without a literal root README | 1 | `m20-public-source-replay-v1`; it has `ORIGINAL_REPLAY.md`. |
-| Exact duplicate hash groups | 78 | 739 tracked files participate; 661 are extras beyond one representative. |
+| Exact duplicate hash groups | 80 | 743 tracked files participate; 663 are extras beyond one representative. |
 
 The four former orphans—`collatz-coefficient-cutoff-v1`,
 `collatz-m20-23-14-cross-analysis-v1`, `ising-d28-transition-v1`, and
@@ -216,8 +216,8 @@ historical copies; deduplication must be reviewed package by package.
 The whole-system audit now tracks **81** reproduction directories, **25** with a
 top-level runnable route, **56** documented/package-local, and **0 true
 zero-reference orphans** after the four former omissions received explicit
-catalog dispositions. Exact-byte deduplication found **78 hash groups** across
-**739 files** (**661 extras** beyond one representative); these include
+catalog dispositions. Exact-byte deduplication found **80 hash groups** across
+**743 files** (**663 extras** beyond one representative); these include
 receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.

@@ -94,8 +94,8 @@ checker. The current integration checkpoint is deliberately explicit:
 - The registry has **49 cataloged**, **50 indexed**, and **25 runner-wired**
   entries. Every package has a README or equivalent except one
   (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
-- Exact-byte grouping finds **78 duplicate hash groups**, **739 participating
-  files**, and **661 extras**. These are preserved evidence, logs, manifests,
+- Exact-byte grouping finds **80 duplicate hash groups**, **743 participating
+  files**, and **663 extras**. These are preserved evidence, logs, manifests,
   toolchains and copied inputs—not a deletion list.
 - The current bridge metadata has a default command for **16** package entries;
   the rest point readers to package-local README instructions. **71** entries

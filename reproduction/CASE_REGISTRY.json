@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 662,
+    "extra_files": 663,
     "groups": [
       {
         "count": 507,
@@ -747,8 +747,8 @@
         "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 79,
-    "participating_files": 741
+    "hash_groups": 80,
+    "participating_files": 743
   },
   "entries": [
     {
