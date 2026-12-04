@@ -1297,10 +1297,13 @@
         ],
         "entrypoints": [
           "reproduction/collatz-envelope-frontier-v1/verify_frontier.py",
-          "reproduction/collatz-envelope-frontier-v1/check_frontier.py"
+          "reproduction/collatz-envelope-frontier-v1/check_frontier.py",
+          "reproduction/collatz-envelope-frontier-v1/mathcase-package-check.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/collatz-envelope-frontier-v1/mathcase-package.json"
+        ],
         "readme": "reproduction/collatz-envelope-frontier-v1/README.md",
         "receipt_format": {
           "extensions": [

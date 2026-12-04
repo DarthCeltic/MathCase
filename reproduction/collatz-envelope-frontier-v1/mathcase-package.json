@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-envelope-frontier-v1",
+  "version": "v1",
+  "statement": "This package preserves the finite 64-row Collatz parity-envelope frontier: exact integer arithmetic recomputes every J=1..64 row, 64 threshold boundaries and the 90%, 95% and 98% density milestones. It is an arithmetic control for the simple envelope inequality, not a replacement for the 23/14 Lean result, a global convergence theorem, a novelty claim or a priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "8403b8a4b54a0a94d1e2845b037ecb5159e8d6c3ecd562e69d8cc5b96a829761"},
+    {"path": "check_frontier.py", "sha256": "f4c3d93bac35d5d57a1674f22d30ccc757464e2ccca22da3cc9a2af41403a6f9"},
+    {"path": "verify_frontier.py", "sha256": "9fe4f06d77719f5c052b3fa88e153ce5a06e92d36946ed1bf75f1f994b6c6b11"},
+    {"path": "SHA256SUMS", "sha256": "1b4b659c4ec72460152a20644209374363f465b53c2494f9010137a9d818bba0"},
+    {"path": "mathcase-package-check.py", "sha256": "34fdbe5a69ffae03c9c3d896d3dcd6c8bc3cdbb9c939d9486af6cf4811e45a11"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "1d9f7fb840b5a8211e581b4f71001bfd39a6858a89f11482206de9d8e053d245"},
+    {"path": "verification.json", "sha256": "1a47450f0b899886fb5a1f0f322d0f0a3f4cfebd2102a8ac52e51667c30bccac"}
+  ]
+}

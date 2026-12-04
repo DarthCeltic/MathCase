@@ -63,3 +63,16 @@ envelope inequality, not automatically an all-start Collatz theorem.  The
 existing 23/14 Lean theorem reaches `n >= 3` using its own finite small-start
 check and scaled bound.  This package does not replace that proof, run Lean,
 change any M0 status, prove global convergence, or make a novelty claim.
+
+## MathCase package replay
+
+This directory is also a `mathcase-package-v1` package. From this folder, run:
+
+```powershell
+python -I -B mathcase-package-check.py
+```
+
+The package checker verifies the five pinned files in `SHA256SUMS`, reruns the
+independent 64-row verifier in normal and optimized Python in a temporary
+directory, and compares both generated records with the saved verification.
+The producer and Lean checks are not run by this package contract.
