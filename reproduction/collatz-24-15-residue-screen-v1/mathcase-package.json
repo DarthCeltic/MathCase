@@ -1,0 +1,34 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-24-15-residue-screen-v1",
+  "version": "v1",
+  "statement": "This package preserves an exploratory finite 24/15 Collatz residue screen: two independent implementations agree on all 15,505,590 accepted classes among 2^24 residue classes, with the saved verifier's binomial, affine-slope and damaged-input controls. The package checker replays those saved cross-method outputs; it does not rerun the full 2^24 producers or the exploratory Lean target, which remains M0-unreviewed. No global Collatz, novelty or priority claim is made.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": ".gitignore", "sha256": "5a206e3e9ec90143041119b76fb3c51580910e0602f64e1ffebc9897b1175cbb"},
+    {"path": "enumerate_split.py", "sha256": "fe566a4097ae55c0c5c6d6bb6410284a84eb80149b0c40c35e6a6edad258c6c5"},
+    {"path": "enumerate_direct.cpp", "sha256": "555a5a3ecf6c18c85711aa97ea99e5d3cd2b333fd866958aeef106034784650d"},
+    {"path": "verify_screen.py", "sha256": "a2ee429c4e37d34fc17cf645f84098487c863f2b42b4b10eefa145d24c9659c0"},
+    {"path": "reproduce.py", "sha256": "7a8221272f9e028d773768ee1997ef2b5e35d212e2bc44f540fee6540be43a92"},
+    {"path": "README.md", "sha256": "e6eff46acd26926409fda8e4a202c4bdf29e185f02f32cbd72cda5350af78ca0"},
+    {"path": "SHA256SUMS.txt", "sha256": "2c44bf4ce0f5f407c7bfd370e96c166c54da0c83f7418186bdf7d1484bf31151"},
+    {"path": "mathcase-package-check.py", "sha256": "af47dd204662601b07ce5d347b579fc3fa16842b9b789545076a7a198af1bb31"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "python-result.json", "sha256": "cf424d3f64a14d09b07f5c94e2e98413cfce4c01fe0763b452c518aad1a47f90"},
+    {"path": "cpp-result.json", "sha256": "b4562226876d29d8f523c2295c6deca65d276ac9cff94d1b88d2f8e052c41332"},
+    {"path": "verification.json", "sha256": "3da6affce9a8c3864b8f42c385b02a5c6596d61cf4be4849e3994ef3cf92e3ba"},
+    {"path": "python-run.log", "sha256": "786f415b580c84f7e41076739da8df4f2c1159d25499aa318692189343616feb"},
+    {"path": "cpp-run.log", "sha256": "b4562226876d29d8f523c2295c6deca65d276ac9cff94d1b88d2f8e052c41332"},
+    {"path": "verify-run.log", "sha256": "028a162c4ce168102cb08499364b01774c8bc2218ac4f63db80ad595487957fa"},
+    {"path": "execution-timings.json", "sha256": "f25c4eaba1f22f64ddebe79dcadf60babbb9607a36a120769a9687c050c2f2db"},
+    {"path": "run-receipt.json", "sha256": "3ef3beb4d0e1cee23e5dc3df03b13b81bd8b5ce7a94873d986a752ebd7c88509"}
+  ]
+}

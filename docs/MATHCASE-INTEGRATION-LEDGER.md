@@ -212,40 +212,32 @@ deduplication must be reviewed package by package.
 
 ## Current integration checkpoint
 
-The whole-system audit found **79** reproduction directories, **25** with a
-top-level runnable route, **54** documented/package-local, and **0 true
+The whole-system audit now tracks **81** reproduction directories, **25** with a
+top-level runnable route, **56** documented/package-local, and **0 true
 zero-reference orphans** after the four former omissions received explicit
-catalog dispositions. Exact-byte deduplication found **73 hash groups** across
-**725 files** (**652 extras** beyond one representative); these include
+catalog dispositions. Exact-byte deduplication found **78 hash groups** across
+**739 files** (**661 extras** beyond one representative); these include
 receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `935807d3` on the
-`codex/integration-spine` branch (local and not published; its
-history includes the share-field regression guard, registry receipt metadata,
-the prime/√2 package-replay adapter, Go reader parity, the opt-in durable
-pipeline store, archive evidence cards, tenant authentication, the final
-root-README package documentation fix, the saved-native prime/√2 bridge, and
-the machine-readable D28/VP-VNP bridge records and the corrected source-revision
-pins for those records),
-with the preceding registry, bridge, CLI/MCP parity, clarification, and
-evidence-boundary commits in its history, including the record-driven cubic
-short-cycle replay. Its shared replay bridge exposes **32** existing
-packages across arithmetic, geometry, discrete mathematics, research
-physics, number theory and formal research: twenty-four runnable/live routes
-and eight documented package-replay routes. The current clean checks are the
-Python normal and optimized suites at **193 tests, OK** in each
-mode; registry check **79 packages**; visitor index check **87 cases**; Node
-visitor checks **OK**; Go tests plus `go vet` **OK**; and a real two-process
-hosted restart test with the opt-in store **OK**. A changed receipt
-or output hash is rejected, and a natural-language registry query returns the
-package status without making a package-local replay look live. These are
-local integration results; the publication freeze, hosted account deployment,
-and real mobile/second-device walkthrough gates remain in force.
+The current local integration spine is `957d3553` on the
+`codex/spine-package-integration-20261206` branch (local and not published;
+its history includes the shared bridge, package verifier/index, provenance
+repairs, and the current finite Collatz/Ising evidence packages). Its shared
+replay bridge exposes **34** existing packages across arithmetic, geometry,
+discrete mathematics, research physics, number theory and formal research:
+twenty-three runnable/live routes and eleven documented package-replay routes.
+The current clean checks include registry check **81 packages**, visitor index
+check **89 cases**, package-index check **46 manifests**, `go test ./...`,
+`go vet ./...`, and whitespace checks. A changed receipt or output hash is
+rejected, and a natural-language registry query returns the package status
+without making a package-local replay look live. These are local integration
+results; the publication freeze, hosted account deployment, and real
+mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There are **0** runnable
-packages outside the live/shared bridge, **36** documented `package-replay`
+packages outside the live/shared bridge, **35** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
@@ -1456,3 +1448,22 @@ global Collatz convergence result, novelty claim, or priority claim. The
 package index now discovers **45** current manifests; the remaining **36**
 registry rows stay in their existing evidence classes until their inputs and
 checker boundaries are migrated honestly.
+
+## Milestone 88 — Collatz 24/15 two-method residue screen package
+
+The existing exploratory 24/15 Collatz residue screen now has a portable
+`mathcase-package-v1` contract. The package binds the two saved producer
+implementations (Python low/high 12-bit split and direct C++17), the saved
+results, verifier, receipt, logs and timing record. Its package-local checker
+replays the saved cross-method verifier in normal and optimized Python and
+requires byte-identical verification output; the accepted screen covers
+15,505,590 of 16,777,216 residue classes and retains the zero-margin and
+wrong-residue rejection controls. Normal and optimized runs return
+`PASS_SAVED_CROSS_METHOD_SCREEN`; the shared verifier returns
+`PASS_INTEGRITY` and opt-in `PASS`, and a copied result mutation is rejected by
+the package binding. The full 2^24 producer rerun is explicitly `NOT_RUN`, the
+associated Lean target remains exploratory/M0-unreviewed, and no global
+Collatz, novelty, or priority claim is made. The package index now discovers
+**46** current manifests; the remaining **35** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.

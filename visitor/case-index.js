@@ -132,7 +132,8 @@ window.MathCaseRegistryIndex = {
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
-        "source-replay"
+        "source-replay",
+        "bounded-search"
       ],
       "evidence_files": [],
       "id": "collatz-24-15-residue-screen-v1",
@@ -1217,7 +1218,8 @@ window.MathCaseRegistryIndex = {
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
-        "exact-finite-computation"
+        "exact-finite-computation",
+        "bounded-search"
       ],
       "evidence_files": [
         "reproduction/collatz-window-atlas-v1/atlas-12-12.json",
@@ -1375,7 +1377,7 @@ window.MathCaseRegistryIndex = {
       "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
@@ -2054,6 +2056,7 @@ window.MathCaseRegistryIndex = {
     {
       "capability": "package-replay",
       "evidence_class": [
+        "lean/formal-check",
         "exact-finite-computation",
         "bounded-search",
         "product/protocol"
@@ -2160,11 +2163,12 @@ window.MathCaseRegistryIndex = {
       "title": "Boundary-count log-concavity on fixed-height triangular tori"
     },
     {
-      "capability": "explain-only",
+      "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
         "source-replay",
+        "bounded-search",
         "proof-candidate",
         "product/protocol"
       ],
@@ -3771,7 +3775,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "885a326bb53aad8a0e14c7a4936e59907686a30c95934bdd45cfdb3ff512df8a",
+  "registry_sha256": "e7753cae58aca73b05ff01bd429e3fe8ba73b975e8bf4d4c4cad07a81ee28fda",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

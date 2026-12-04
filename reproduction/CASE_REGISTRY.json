@@ -903,7 +903,8 @@
       "evidence_class": [
         "lean/formal-check",
         "exact-finite-computation",
-        "source-replay"
+        "source-replay",
+        "bounded-search"
       ],
       "id": "collatz-24-15-residue-screen-v1",
       "indexed": false,
@@ -913,11 +914,13 @@
           "docs/diagnostics/README.md"
         ],
         "entrypoints": [
-          "reproduction/collatz-24-15-residue-screen-v1/verify_screen.py"
+          "reproduction/collatz-24-15-residue-screen-v1/verify_screen.py",
+          "reproduction/collatz-24-15-residue-screen-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
           "reproduction/collatz-24-15-residue-screen-v1/execution-timings.json",
+          "reproduction/collatz-24-15-residue-screen-v1/mathcase-package.json",
           "reproduction/collatz-24-15-residue-screen-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/collatz-24-15-residue-screen-v1/README.md",
