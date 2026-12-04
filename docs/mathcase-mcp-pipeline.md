@@ -224,6 +224,18 @@ receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The connector uses no provider or paid credits.
 
+### Optional provider consent
+
+The public connector remains provider-free. A caller that deliberately injects
+the optional Python model router must present a versioned
+`mathcase-provider-consent-v1` record before a network or paid route can run.
+The record names the provider and purpose, lists the data fields and OAuth
+scopes the user approved, and carries a hard per-call dollar ceiling. It never
+contains API keys, OAuth tokens, prompts, or provider responses. A pending,
+changed, wrong-provider, over-ceiling, or prompt-undisclosed record is refused
+before dispatch. This is an explicit opt-in boundary, not an automatic fallback
+from the free pipeline.
+
 ## Limits and contribution path
 
 No arbitrary code, paths, provider routes, or filesystem writes are accepted

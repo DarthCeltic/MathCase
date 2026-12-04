@@ -1762,3 +1762,14 @@ original target before recording reuse. A digest-only link is explicitly
 `REFERENCE_ONLY_NOT_REPLAYED`, and unknown or wrong-target links are refused.
 Historical checkpoints remain readable through their compatibility path. No
 historical receipt bytes or package manifests were rewritten.
+
+## Milestone 106 — explicit provider consent boundary
+
+The optional injected Python model router now accepts a versioned
+`mathcase-provider-consent-v1` record. Before a network or paid route runs, the
+record must bind the provider, disclose `prompt` among the data fields, show
+the purpose and OAuth scopes, allow network transfer when applicable, and set a
+hard per-call ceiling at least as high as the provider cost. Pending, altered,
+wrong-provider, missing-prompt and over-ceiling records fail closed. The record
+contains no credentials, prompts or provider responses. The public pipeline and
+MCP remain provider-free; no external call or paid credit was used here.
