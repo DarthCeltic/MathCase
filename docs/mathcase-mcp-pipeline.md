@@ -41,7 +41,11 @@ conclusion. That is a safety feature, not a failed guess.
   or accepts one named suggestion when the list is longer; it never searches
   outside those suggestions or executes a checker;
 - `select_case` records a registry-backed live or package-replay choice;
-- `reuse_checked_step` carries a prior receipt digest into the claim tree;
+- `reuse_checked_step` accepts a supported receipt plus its exact source target;
+  the receipt is replayed before the step is marked reused. A digest-only link
+  is visibly `REFERENCE_ONLY_NOT_REPLAYED` (or refused when its source cannot
+  be checked), and never claims that the old result applies to the current
+  question.
 - `revise_claim` starts the next iteration from new wording.
 
 ## Resume in a fresh chat or after a restart
@@ -80,13 +84,18 @@ python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file clarified.json \
   accept_case --output accepted.json
 python -B -m mathcase.connect.pipeline_cli continue --checkpoint-file selected.json \
-  reuse_checked_step --note '{"source_case":"...","step_id":"arithmetic-result","source_receipt_sha256":"..."}' \
+  reuse_checked_step --note '{"source_case":"...","step_id":"arithmetic-result","source_receipt_sha256":"...","source_receipt":{...},"source_target":"2 + 2 = 4","source_target_sha256":"..."}' \
   --output reused.json
 ```
 
 The CLI and MCP use the same action validator and checkpoint schema. A
 package-replay selection remains a review/replay route rather than becoming a
-live checker.
+live checker. The `source_target_sha256` is the canonical digest of the target
+string named by the receipt; a valid reuse records `REUSED_CHECKED_RECEIPT` but
+does not transfer that result to a different current claim. Existing v1
+checkpoints with the older digest-only action remain readable as historical
+packets; new actions cannot create that legacy status without a replayable
+receipt.
 
 The version 1 checkpoint can carry up to 32 transitions and 64 KiB of canonical
 JSON. An oversized edit receives a refusal and preserves the last good state.

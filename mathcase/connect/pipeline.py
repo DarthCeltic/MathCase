@@ -234,6 +234,75 @@ def _refusal(code: str, why: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, why)
 
 
+def _reuse_target(receipt: dict[str, Any]) -> str | None:
+    """Return the target identity that a supported receipt actually binds."""
+    claim = receipt.get("claim")
+    if isinstance(claim, str) and claim.strip():
+        return claim.strip()
+    package_id = receipt.get("package_id")
+    if isinstance(package_id, str) and package_id.strip():
+        return package_id.strip()
+    formal_target = receipt.get("formal_target")
+    if isinstance(formal_target, str) and formal_target.strip():
+        return formal_target.strip()
+    return None
+
+
+def _replay_reuse_receipt(receipt: object) -> tuple[dict[str, Any], str]:
+    """Replay one supported native/registered receipt and expose its target.
+
+    Reuse deliberately delegates to the same catalog replay boundary as the
+    public CLI and MCP.  It never treats a digest or a caller-supplied status
+    as mathematical evidence.
+    """
+    if not isinstance(receipt, dict):
+        raise _refusal("PIPELINE_REUSE_RECEIPT_INVALID", "source_receipt must be a JSON object.")
+    target = _reuse_target(receipt)
+    if target is None:
+        raise _refusal(
+            "PIPELINE_REUSE_TARGET_UNSUPPORTED",
+            "The supplied receipt has no supported claim, package, or formal-target binding.",
+        )
+    digest = receipt.get("receipt_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise _refusal("PIPELINE_REUSE_RECEIPT_INVALID", "source_receipt must carry a lowercase receipt_sha256.")
+    try:
+        from mathcase.connect import catalog
+
+        replayed = catalog.replay(receipt)
+    except projection.ConnectRefusal as exc:
+        raise _refusal(
+            "PIPELINE_REUSE_RECEIPT_REJECTED",
+            f"The supplied receipt could not be replayed: {exc}.",
+        ) from exc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise _refusal(
+            "PIPELINE_REUSE_RECEIPT_REJECTED",
+            "The supplied receipt is not a supported MathCase receipt.",
+        ) from exc
+    if not isinstance(replayed, dict):  # pragma: no cover - defensive adapter boundary
+        raise _refusal("PIPELINE_REUSE_RECEIPT_REJECTED", "The receipt replay did not return a MathCase envelope.")
+    return replayed, target
+
+
+def _source_pipeline_receipt(source_case: str) -> dict[str, Any]:
+    """Load a same-process/source-store native receipt for reference checks."""
+    try:
+        source_state = _load(source_case, None)
+    except projection.ConnectRefusal as exc:
+        raise _refusal(
+            "PIPELINE_REUSE_SOURCE_UNAVAILABLE",
+            "The source pipeline is not available here; supply its full supported receipt for verified reuse.",
+        ) from exc
+    receipt = source_state.get("formalization", {}).get("native_receipt")
+    if not isinstance(receipt, dict):
+        raise _refusal(
+            "PIPELINE_REUSE_SOURCE_UNSUPPORTED",
+            "The source pipeline has no supported native receipt to reference.",
+        )
+    return receipt
+
+
 def _select_case(case_id: str) -> dict[str, Any]:
     """Bind a reviewable pipeline to a retained registry case without running it."""
     normalized = case_id.strip()
@@ -1020,15 +1089,35 @@ def _claim_tree(state: dict[str, Any]) -> list[dict[str, Any]]:
     for event in state["events"][1:]:
         if event["type"] == "reuse_checked_step":
             reuse = event.get("reuse", {})
+            mode = reuse.get("reuse_mode", "legacy")
+            status = (
+                "REUSED_CHECKED_RECEIPT"
+                if mode == "verified_receipt"
+                else "REFERENCE_ONLY_NOT_REPLAYED"
+                if mode == "reference_only"
+                else "REUSED_USER_SUPPLIED_EVIDENCE"
+            )
             nodes.append({
                 "id": f"reused-step-{reuse_index}",
                 "kind": "reused-step",
-                "statement": f"Reuse checked step {reuse.get('step_id', '')} from {reuse.get('source_case', '')}.",
-                "status": "REUSED_USER_SUPPLIED_EVIDENCE",
+                "statement": (
+                    f"Reuse checked step {reuse.get('step_id', '')} from {reuse.get('source_case', '')}; "
+                    "the receipt is replayed, but applicability to this claim remains open."
+                    if mode == "verified_receipt" else
+                    f"Reference step {reuse.get('step_id', '')} from {reuse.get('source_case', '')}; "
+                    "the digest is retained without treating it as verified evidence."
+                    if mode == "reference_only" else
+                    f"Reuse checked step {reuse.get('step_id', '')} from {reuse.get('source_case', '')}."
+                ),
+                "status": status,
                 "evidence": {
                     "source_case": reuse.get("source_case"),
                     "step_id": reuse.get("step_id"),
                     "source_receipt_sha256": reuse.get("source_receipt_sha256"),
+                    "source_target": reuse.get("source_target"),
+                    "source_target_sha256": reuse.get("source_target_sha256"),
+                    "reuse_mode": mode,
+                    "replay_status": reuse.get("replay_status"),
                 },
             })
             reuse_index += 1
@@ -1152,6 +1241,8 @@ def _apply_action(
     action: str,
     note: str = "",
     revision: str = "",
+    *,
+    legacy_reuse: bool = False,
 ) -> None:
     if len(state["events"]) > MAX_TRANSITIONS:
         raise _refusal("PIPELINE_HISTORY_LIMIT", f"Each pipeline supports up to {MAX_TRANSITIONS} transitions.")
@@ -1334,15 +1425,99 @@ def _apply_action(
             reuse = json.loads(note)
         except (TypeError, ValueError, json.JSONDecodeError) as exc:
             raise _refusal("PIPELINE_REUSE_INVALID", "The reuse note must be a JSON object.") from exc
-        if not isinstance(reuse, dict) or set(reuse) != {"source_case", "step_id", "source_receipt_sha256"}:
-            raise _refusal("PIPELINE_REUSE_INVALID", "Reuse requires source_case, step_id and source_receipt_sha256.")
+        base_keys = {"source_case", "step_id", "source_receipt_sha256"}
+        allowed_keys = base_keys | {"source_receipt", "source_target", "source_target_sha256"}
+        if not isinstance(reuse, dict) or not base_keys <= set(reuse) or not set(reuse) <= allowed_keys:
+            raise _refusal(
+                "PIPELINE_REUSE_INVALID",
+                "Reuse requires source_case, step_id and source_receipt_sha256; verified reuse also requires source_receipt, source_target and source_target_sha256.",
+            )
         for key in ("source_case", "step_id"):
             if not isinstance(reuse[key], str) or not reuse[key].strip() or len(reuse[key]) > 200:
                 raise _refusal("PIPELINE_REUSE_INVALID", f"{key} must be non-empty text up to 200 characters.")
         if not isinstance(reuse["source_receipt_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", reuse["source_receipt_sha256"]):
             raise _refusal("PIPELINE_REUSE_INVALID", "source_receipt_sha256 must be a lowercase SHA-256 digest.")
-        event["reuse"] = reuse
-        state["status"] = "STEP_REUSED"
+        has_receipt = "source_receipt" in reuse
+        if not has_receipt:
+            # Old checkpoint packets had only a digest.  Their bytes remain
+            # reopenable through this explicit compatibility path, but a new
+            # action never turns that reference into STEP_REUSED evidence.
+            if legacy_reuse:
+                event["reuse"] = reuse
+                state["status"] = "STEP_REUSED"
+            else:
+                source_receipt = _source_pipeline_receipt(reuse["source_case"])
+                if source_receipt.get("receipt_sha256") != reuse["source_receipt_sha256"]:
+                    raise _refusal(
+                        "PIPELINE_REUSE_RECEIPT_MISMATCH",
+                        "The digest-only reference does not match the available source receipt.",
+                    )
+                event["reuse"] = {
+                    **reuse,
+                    "reuse_mode": "reference_only",
+                    "replay_status": "REFERENCE_ONLY_NOT_REPLAYED",
+                }
+                state["status"] = "STEP_REFERENCE_ONLY"
+        else:
+            required_verified = {"source_receipt", "source_target", "source_target_sha256"}
+            if not required_verified <= set(reuse):
+                raise _refusal(
+                    "PIPELINE_REUSE_INVALID",
+                    "Verified reuse requires source_receipt, source_target and source_target_sha256.",
+                )
+            target = reuse["source_target"]
+            target_digest = reuse["source_target_sha256"]
+            if not isinstance(target, str) or not target.strip() or len(target) > MAX_CLAIM_CHARS:
+                raise _refusal("PIPELINE_REUSE_TARGET_INVALID", "source_target must be non-empty text up to 4,000 characters.")
+            if not isinstance(target_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", target_digest):
+                raise _refusal("PIPELINE_REUSE_TARGET_INVALID", "source_target_sha256 must be a lowercase SHA-256 digest.")
+            if _sha(target) != target_digest:
+                raise _refusal("PIPELINE_REUSE_TARGET_MISMATCH", "source_target_sha256 does not match source_target.")
+            replayed, receipt_target = _replay_reuse_receipt(reuse["source_receipt"])
+            if receipt_target != target.strip():
+                raise _refusal(
+                    "PIPELINE_REUSE_TARGET_MISMATCH",
+                    "The supplied receipt is valid, but it is bound to a different source target.",
+                )
+            if reuse["source_receipt"].get("receipt_sha256") != reuse["source_receipt_sha256"]:
+                raise _refusal(
+                    "PIPELINE_REUSE_RECEIPT_MISMATCH",
+                    "source_receipt_sha256 does not match the replayed receipt.",
+                )
+            # When the source pipeline is available, bind the supplied packet
+            # to that pipeline's original target as an additional check.  A
+            # fresh process may still verify an exported receipt through the
+            # explicit target/hash binding above.
+            try:
+                source_state = _load(reuse["source_case"], None)
+            except projection.ConnectRefusal:
+                source_state = None
+            if source_state is not None:
+                source_formalization = source_state.get("formalization", {})
+                source_target = (
+                    source_formalization.get("native_inputs", {}).get("claim")
+                    if isinstance(source_formalization.get("native_inputs"), dict)
+                    else None
+                ) or source_formalization.get("exact_target") or source_formalization.get("formal_target")
+                if isinstance(source_target, str) and source_target.strip() and source_target.strip() != target.strip():
+                    raise _refusal(
+                        "PIPELINE_REUSE_TARGET_MISMATCH",
+                        "The supplied receipt target does not match the source pipeline's original target.",
+                    )
+            event["reuse"] = {
+                "source_case": reuse["source_case"],
+                "step_id": reuse["step_id"],
+                "source_receipt_sha256": reuse["source_receipt_sha256"],
+                "source_target": target.strip(),
+                "source_target_sha256": target_digest,
+                "reuse_mode": "verified_receipt",
+                "replay_status": (
+                    replayed.get("data", {}).get("status")
+                    if isinstance(replayed.get("data"), dict)
+                    else None
+                ) or replayed.get("status") or "REPLAYED",
+            }
+            state["status"] = "STEP_REUSED"
     state["events"].append(event)
 
 
@@ -1399,7 +1574,14 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
         raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Checkpoint fingerprint differs from its contents.")
     state = _initial_state(pipeline_id, packet["original_claim"], packet["title"])
     for item in actions:
-        _apply_action(state, **item)
+        legacy_reuse = False
+        if item.get("action") == "reuse_checked_step":
+            try:
+                reuse_note = json.loads(item.get("note", ""))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                reuse_note = None
+            legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
+        _apply_action(state, legacy_reuse=legacy_reuse, **item)
     if _checkpoint(state) == packet:
         return state
     if _checkpoint(state, receipt_profile=HOSTED_V15_RECEIPT_PROFILE) == packet:
