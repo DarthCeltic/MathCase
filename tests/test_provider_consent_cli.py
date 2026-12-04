@@ -45,6 +45,12 @@ class ProviderConsentCliTests(unittest.TestCase):
             self.assertNotIn("api_key", record)
             self.assertNotIn("token", record)
             self.assertIn("no network or paid call", result.stdout)
+            again = self._run(
+                "--provider", "demo-provider", "--purpose", "review",
+                "--data-field", "prompt", "--output", str(output),
+            )
+            self.assertEqual(again.returncode, 1)
+            self.assertIn("output exists", again.stdout)
 
     def test_confirm_is_explicit_and_invalid_cost_refuses(self) -> None:
         result = self._run(

@@ -78,6 +78,8 @@ The command makes no network or paid call. It prints the fields, OAuth scopes,
 network permission, ceiling and digest, and writes no credential. Add
 `--confirm` only after the disclosure is correct; a router still checks that
 the confirmed record names the same provider and includes the prompt field.
+Choose a scratch output path; the command refuses to overwrite an existing
+record.
 The static visitor can prepare this disclosure, but it cannot dispatch a
 provider request or turn a pending record into a grant by itself.
 

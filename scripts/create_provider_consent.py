@@ -79,6 +79,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         record = consent.record()
         payload = json.dumps(record, indent=2, sort_keys=True) + "\n"
         if args.output is not None:
+            if args.output.exists():
+                raise ValueError("output exists; choose a new path rather than overwriting a record")
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(payload, encoding="utf-8", newline="\n")
     except (OSError, ValueError, ArithmeticError) as exc:
