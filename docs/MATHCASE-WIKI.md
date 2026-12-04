@@ -288,8 +288,9 @@ description.
 Optional provider routing is a separate, explicit opt-in. Its
 `mathcase-provider-consent-v1` record shows the provider, purpose, data fields,
 OAuth scopes and hard per-call ceiling before dispatch; it never stores tokens,
-keys, prompts or provider responses. Pending, changed, wrong-provider or
-over-ceiling consent is refused. The public pipeline remains provider-free.
+keys, prompts or provider responses. Pending, tampered, wrong-provider or
+over-ceiling consent is refused; changing the scope or ceiling requires a new
+confirmed record. The public pipeline remains provider-free.
 
 For a process-independent handoff, the same checkpoint can be saved and
 reopened by the provider-free CLI:
@@ -475,4 +476,4 @@ MathCase source is Apache-2.0 where marked; the website and public explanatory m
 - **2026-12-04:** The no-credit plain-text front door now routes only unambiguous forms to typed, replayable connectors: exact primality, gcd/lcm, factorial, combinations, percentages, arithmetic means and circle areas represented as an exact coefficient of pi use `bounded-concrete-math`; finite-decimal/rational equalities use the exact arithmetic connector; linear/quadratic rational equations use the existing roots checker; fair-coin probability reuses its native connector. Broad claims, symbolic calculus, unknown units, missing kit-yield assumptions and ambiguous wording remain useful clarification declines. The 30-question scoreboard now reports **20 checked/right, 0 checked/wrong, 10 useful declines, 20/20 changed-input controls, and 0 provider calls/paid credits**. The first 20/30 front-door target is met; the remaining ten remain deliberate declines until their assumptions and checkers are ready.
 - **2026-12-04:** The front door now emits a separate `mathcase-statement-check-v1` record for typed arithmetic and probability: original words, formal target, domain, assumptions, one true control and one changed false control, with human review explicitly pending. Factorization and rational-root routes remain `MEANING_REVIEW_REQUIRED` until they gain a truthful expected-value false-control. Clarifying a claim clears stale native receipts, and receipt reuse now replays and target-binds the source receipt; digest-only reuse is visibly reference-only or refused. These records and controls do not rewrite historical receipt bytes.
 - **2026-12-04:** Pipeline step reuse now replays a supported native or registered receipt and binds it to the receipt's original target before recording `STEP_REUSED`. A digest-only link is visibly `REFERENCE_ONLY_NOT_REPLAYED` (or refused when its source is unavailable), and never transfers an old result to a different current claim. Historical v1 checkpoints with the older digest-only action remain readable through an explicit compatibility path.
-- **2026-12-04:** Optional provider routing now has a versioned consent record that discloses the provider, purpose, data fields, OAuth scopes and per-call ceiling. The router refuses pending, altered, wrong-provider, incomplete or over-ceiling consent; the public pipeline still makes no provider calls or paid-credit requests.
+- **2026-12-04:** Optional provider routing now has a versioned consent record that discloses the provider, purpose, data fields, OAuth scopes and per-call ceiling. The router refuses pending, tampered, wrong-provider, incomplete or over-ceiling consent; changing scope or ceiling requires a new confirmed record. The public pipeline still makes no provider calls or paid-credit requests.

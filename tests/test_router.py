@@ -75,6 +75,11 @@ class ProviderConsentTests(unittest.TestCase):
         changed["max_cost_usd"] = "0.03"
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             ProviderConsent.from_record(changed)
+        pending = self._consent(False).record()
+        pending["user_confirmed"] = True
+        pending["status"] = "CONSENT_GRANTED"
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            ProviderConsent.from_record(pending)
         missing_prompt = ProviderConsent(
             provider_id="demo-provider", purpose="review", data_fields=("formal_target",),
             max_cost_usd=Decimal("0.02"), allow_network=True, user_confirmed=True,
