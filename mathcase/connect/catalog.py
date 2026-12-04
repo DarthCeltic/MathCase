@@ -9,6 +9,7 @@ from typing import Any
 from mathcase import case
 from mathcase.connect import (
     calculus,
+    concrete_math,
     fractions,
     kit_order,
     midpoint,
@@ -34,6 +35,7 @@ TITLES = {
     probability.CASE_ID: "Check an exact fair-trial probability",
     calculus.CASE_ID: "Check an exact derivative of a polynomial",
     orbital.CASE_ID: "Check a units-aware orbital model relation",
+    concrete_math.CASE_ID: "Check exact everyday integer and unit operations",
 }
 
 
@@ -150,7 +152,7 @@ def find_case(question: str = "") -> dict:
     registry_matches = []
     if query:
         candidates = []
-        for module in (fractions, midpoint, probability, calculus, orbital):
+        for module in (fractions, midpoint, probability, calculus, orbital, concrete_math):
             if module.find_case(query)["data"]["matches"]:
                 candidates.append(module.CASE_ID)
         if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
@@ -202,6 +204,10 @@ def get_evidence(case_id: str) -> dict:
             orbital.CASE_ID: orbital,
         }[case_id]
         result = module.get_evidence(case_id)
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
+    if case_id == concrete_math.CASE_ID:
+        result = concrete_math.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
         return result
     if case_id == LINEAR:
@@ -349,6 +355,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return calculus.check(inputs)
     if case_id == orbital.CASE_ID:
         return orbital.check(inputs)
+    if case_id == concrete_math.CASE_ID:
+        return concrete_math.check(inputs)
     package = registry.get(case_id)
     if package is not None:
         if registered_replay.is_live(case_id) and package["status"] == "runnable":
@@ -396,6 +404,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return calculus.replay(packet)
     if schema == orbital.SCHEMA:
         return orbital.replay(packet)
+    if schema == concrete_math.SCHEMA:
+        return concrete_math.replay(packet)
     if schema == prime_sqrt2.SCHEMA:
         return prime_sqrt2.replay(packet)
     if schema == fractions.SCHEMA:

@@ -1,0 +1,236 @@
+"""Small exact everyday operations with replayable receipts.
+
+This connector is deliberately typed rather than an English interpreter.  The
+plain-text pipeline may choose it only for one of the conservative sentence
+patterns it understands; callers using the MCP/CLI contract must supply the
+operation and its typed arguments explicitly.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+import hashlib
+import json
+import math
+import re
+from typing import Any
+
+from mathcase.connect import projection
+
+
+CASE_ID = "bounded-concrete-math"
+SCHEMA = "mathcase-bounded-concrete-math-v1"
+SOURCE = "mathcase/connect/concrete_math.py"
+BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
+SCOPE = (
+    "Exact finite integer operations and conversions using the declared typed inputs. "
+    "This is not a symbolic algebra, numerical-analysis, or empirical-world model."
+)
+
+_MAX_INTEGER = 10**18
+_MAX_PRIME = 10**12
+_MAX_FACTORIAL = 100
+_MAX_CHOOSE = 1000
+_DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
+
+# Factors are exact metres per unit.  Keep aliases explicit so a request with
+# an unknown or ambiguous unit declines instead of silently converting it.
+_UNIT_FACTORS = {
+    "meter": Fraction(1),
+    "meters": Fraction(1),
+    "m": Fraction(1),
+    "kilometer": Fraction(1000),
+    "kilometers": Fraction(1000),
+    "km": Fraction(1000),
+    "mile": Fraction(201168, 125),
+    "miles": Fraction(201168, 125),
+    "mi": Fraction(201168, 125),
+    "foot": Fraction(3048, 10000),
+    "feet": Fraction(3048, 10000),
+    "ft": Fraction(3048, 10000),
+    "inch": Fraction(254, 10000),
+    "inches": Fraction(254, 10000),
+    "in": Fraction(254, 10000),
+}
+
+
+def _canonical(value: dict[str, Any]) -> bytes:
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _integer(value: Any, name: str, *, minimum: int = -_MAX_INTEGER, maximum: int = _MAX_INTEGER) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{name} must be an integer in [{minimum}, {maximum}].")
+    return value
+
+
+def _decimal(value: Any, name: str) -> Fraction:
+    if isinstance(value, int) and not isinstance(value, bool):
+        return Fraction(value)
+    if not isinstance(value, str) or not _DECIMAL.fullmatch(value.strip()):
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{name} must be an exact decimal string or integer.")
+    try:
+        return Fraction(value.strip())
+    except ValueError as exc:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{name} is not a valid exact decimal.") from exc
+
+
+def _fraction_result(value: Fraction) -> dict[str, str]:
+    return {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+
+
+def _prime(value: int) -> bool:
+    if value < 2:
+        return False
+    if value % 2 == 0:
+        return value == 2
+    divisor = 3
+    while divisor * divisor <= value:
+        if value % divisor == 0:
+            return False
+        divisor += 2
+    return True
+
+
+def _evaluate(inputs: Any) -> dict[str, Any]:
+    if not isinstance(inputs, dict) or set(inputs) != {"operation", "arguments", "expected"}:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Supply operation, arguments, and expected (use null when computing a result).")
+    operation = inputs["operation"]
+    arguments = inputs["arguments"]
+    expected = inputs["expected"]
+    if not isinstance(operation, str) or operation not in {"is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"}:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, gcd, lcm, factorial, choose, percent, or unit_convert.")
+    if not isinstance(arguments, dict):
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
+
+    if operation == "is_prime":
+        if set(arguments) != {"n"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_prime arguments require n.")
+        # Trial division is intentionally bounded. A plain-question front
+        # door must decline a huge primality request rather than turning a
+        # cheap local route into an unbounded computation.
+        n = _integer(arguments["n"], "n", minimum=0, maximum=_MAX_PRIME)
+        result: Any = _prime(n)
+        normalized_arguments = {"n": n}
+    elif operation in {"gcd", "lcm"}:
+        if set(arguments) != {"a", "b"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{operation} arguments require a and b.")
+        a = _integer(arguments["a"], "a")
+        b = _integer(arguments["b"], "b")
+        result = math.gcd(a, b) if operation == "gcd" else math.lcm(a, b)
+        normalized_arguments = {"a": a, "b": b}
+    elif operation == "factorial":
+        if set(arguments) != {"n"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "factorial arguments require n.")
+        n = _integer(arguments["n"], "n", minimum=0, maximum=_MAX_FACTORIAL)
+        result = math.factorial(n)
+        normalized_arguments = {"n": n}
+    elif operation == "choose":
+        if set(arguments) != {"n", "k"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "choose arguments require n and k.")
+        n = _integer(arguments["n"], "n", minimum=0, maximum=_MAX_CHOOSE)
+        k = _integer(arguments["k"], "k", minimum=0, maximum=n)
+        result = math.comb(n, k)
+        normalized_arguments = {"n": n, "k": k}
+    elif operation == "percent":
+        if set(arguments) != {"percent", "amount"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "percent arguments require percent and amount.")
+        rate = _decimal(arguments["percent"], "percent")
+        amount = _decimal(arguments["amount"], "amount")
+        result = _fraction_result(rate * amount / 100)
+        normalized_arguments = {"percent": str(rate), "amount": str(amount)}
+    else:
+        if set(arguments) != {"value", "from_unit", "to_unit"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
+        value = _decimal(arguments["value"], "value")
+        from_unit = arguments["from_unit"]
+        to_unit = arguments["to_unit"]
+        if not isinstance(from_unit, str) or from_unit.casefold() not in _UNIT_FACTORS:
+            raise projection.ConnectRefusal("CONCRETE_UNIT_UNKNOWN", "from_unit is not an allowlisted exact unit.")
+        if not isinstance(to_unit, str) or to_unit.casefold() not in _UNIT_FACTORS:
+            raise projection.ConnectRefusal("CONCRETE_UNIT_UNKNOWN", "to_unit is not an allowlisted exact unit.")
+        from_unit = from_unit.casefold()
+        to_unit = to_unit.casefold()
+        result = _fraction_result(value * _UNIT_FACTORS[from_unit] / _UNIT_FACTORS[to_unit])
+        normalized_arguments = {"value": str(value), "from_unit": from_unit, "to_unit": to_unit}
+
+    if expected is not None and type(expected) not in (bool, int, str, dict):
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "expected must be null, a scalar, or a fraction result object.")
+    # Do not let Python's bool/int equivalence turn an ill-typed expected value
+    # into a false positive (True == 1, for example).
+    exact_match = expected is not None and type(expected) is type(result) and expected == result
+    verdict = "CONCRETE_COMPUTED" if expected is None else ("CONCRETE_TRUE" if exact_match else "CONCRETE_FALSE")
+    core = {
+        "schema": SCHEMA,
+        "case_id": CASE_ID,
+        "operation": operation,
+        "arguments": normalized_arguments,
+        "expected": expected,
+        "result": result,
+        "verdict": verdict,
+        "scope": SCOPE,
+    }
+    return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
+
+
+def _result(receipt: dict[str, Any]) -> dict[str, Any]:
+    return projection.envelope(
+        {
+            "case_id": CASE_ID,
+            "verdict": receipt["verdict"],
+            "operation": receipt["operation"],
+            "result": receipt["result"],
+            "scope": SCOPE,
+            "receipt": receipt,
+            "board_url": BOARD_URL,
+        },
+        sources=[SOURCE],
+    )
+
+
+def check(inputs: dict[str, Any]) -> dict[str, Any]:
+    return _result(_evaluate(inputs))
+
+
+def replay(packet: object) -> dict[str, Any]:
+    if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
+        raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
+    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")})
+    if _canonical(packet) != _canonical(expected):
+        raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
+    return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])
+
+
+def find_case(question: str) -> dict[str, Any]:
+    if not isinstance(question, str) or not question.strip() or len(question) > 500:
+        raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
+    lowered = question.casefold()
+    words = ("prime", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "convert", "miles", "kilometers", "kilometres", "unit")
+    matches = [{"case_id": CASE_ID, "title": "Exact everyday integer and unit operations", "tool": "mathcase_check_case"}] if any(word in lowered for word in words) else []
+    return projection.envelope({"matches": matches}, sources=[SOURCE])
+
+
+def get_evidence(case_id: str) -> dict[str, Any]:
+    if case_id != CASE_ID:
+        raise projection.ConnectRefusal("CASE_NOT_FOUND", f"Use the public case ID {CASE_ID}.")
+    return projection.envelope(
+        {
+            "case_id": CASE_ID,
+            "scope": SCOPE,
+            "operations": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"],
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "operation": {"type": "string", "enum": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"]},
+                    "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
+                    "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
+                },
+                "required": ["operation", "arguments", "expected"],
+                "additionalProperties": False,
+            },
+            "example_input": {"operation": "is_prime", "arguments": {"n": 97}, "expected": None},
+            "assumptions": ["Inputs are exact typed values.", "Unit factors are the allowlisted definitions above.", "A computed result is not a proof of a broader theorem."],
+            "board_url": BOARD_URL,
+        },
+        sources=[SOURCE],
+    )

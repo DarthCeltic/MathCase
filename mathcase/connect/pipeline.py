@@ -14,15 +14,17 @@ import base64
 from contextvars import ContextVar, Token
 import hashlib
 import json
+import math
 import os
 import re
 import uuid
 from copy import deepcopy
+from fractions import Fraction
 from pathlib import Path
 from threading import RLock
 from typing import Any
 
-from mathcase.connect import projection, registered_replay, registry
+from mathcase.connect import concrete_math, probability, projection, receipt_tools, registered_replay, registry
 from mathcase.connect.pipeline_store import FilePipelineStore, PipelineStoreError
 
 
@@ -46,6 +48,20 @@ _EQUALITY = re.compile(
     re.IGNORECASE,
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*^]*)\s*[?!.]?\s*$", re.IGNORECASE)
+_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
+_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*%\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
+_UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
+_COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*/^.-]*)\s*[?!.]?\s*$", re.IGNORECASE)
+_NUMBER_WORDS = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+}
 _SESSIONS: dict[object, dict[str, Any]] = {}
 _STORE_ENV = "MATHCASE_PIPELINE_STORE"
 _TENANT_CONTEXT: ContextVar[str] = ContextVar("mathcase_pipeline_tenant", default="")
@@ -114,6 +130,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     lowered = claim.casefold()
     if formalization.get("kind") == "arithmetic":
         category, subcategory = "arithmetic", "closed exact arithmetic"
+    elif formalization.get("kind") == "concrete":
+        category, subcategory = "everyday exact mathematics", formalization.get("domain", "typed finite operation")
     elif re.search(r"\b(?:integral|module) lattices?\b|\blattice[- ]based\b", lowered):
         category, subcategory = "lattice mathematics", "lattice family, parameters, and hypotheses"
     elif "riemann zeta" in lowered or "riemann hypothesis" in lowered:
@@ -130,11 +148,22 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         category, subcategory = "calculus", "domain, hypotheses, and quantified conclusion"
     else:
         category, subcategory = "open formalization", "objects, assumptions, and conclusion"
-    exact_stage = "Run the pinned Lean checker and save a receipt" if formalization.get("formal_target") else "Choose an exact proposition before running Lean"
+    exact_stage = (
+        "Replay the attached native receipt before sharing it"
+        if formalization.get("kind") == "concrete"
+        else "Run the pinned Lean checker and save a receipt"
+        if formalization.get("formal_target")
+        else "Choose an exact proposition before running Lean"
+    )
     if formalization.get("kind") == "arithmetic":
         interpretation = "A closed equality over natural-number arithmetic."
         domain = "Nat"
         assumptions = ["The numerals and operations use the small exact arithmetic grammar.", "No units or variables were supplied."]
+        clarification_required = False
+    elif formalization.get("kind") == "concrete":
+        interpretation = formalization.get("proposed_meaning", "An exact typed everyday-mathematics operation.")
+        domain = formalization.get("domain", "typed finite operation")
+        assumptions = list(formalization.get("assumptions", []))
         clarification_required = False
     else:
         interpretation = "No unique exact proposition has been selected from the wording."
@@ -146,7 +175,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         "proposed_meaning": interpretation,
         "assumptions": assumptions,
         "domain": domain,
-        "exact_target": formalization.get("formal_target", ""),
+        "exact_target": formalization.get("exact_target", formalization.get("formal_target", "")),
         "clarification_required": clarification_required,
         "case_suggestion_status": "NOT_REQUESTED",
         "case_suggestion_explanation": (
@@ -381,8 +410,180 @@ def _safe_integer_expression(text: str) -> tuple[str, int] | None:
     return lean, value
 
 
+def _native_formalization(
+    claim: str,
+    *,
+    case_id: str,
+    inputs: dict[str, Any],
+    meaning: str,
+    domain: str,
+    assumptions: list[str],
+    target: str,
+) -> dict[str, Any] | None:
+    """Run one typed native connector after an unambiguous sentence match."""
+    try:
+        if case_id == concrete_math.CASE_ID:
+            checked = concrete_math.check(inputs)
+        elif case_id == probability.CASE_ID:
+            checked = probability.check(inputs)
+        elif case_id == "rational-arithmetic":
+            checked = receipt_tools.check_arithmetic(inputs["claim"])
+        else:  # pragma: no cover - all call sites are explicit allowlisted cases
+            raise ValueError(f"unsupported native case {case_id}")
+    except projection.ConnectRefusal:
+        # A conservative sentence match is still only a proposal if its
+        # typed value exceeds a connector's declared bounds or uses an
+        # unsupported unit. Return to the normal clarify/decline path.
+        return None
+    data = checked["data"]
+    receipt = data["receipt"]
+    verdict = data["verdict"]
+    return {
+        "kind": "concrete",
+        "formalization_status": "NATIVE_CHECKED",
+        "deterministic_verdict": verdict,
+        "formal_target": "",
+        "lean_source": "",
+        "native_case_id": case_id,
+        "native_inputs": inputs,
+        "native_result": data.get("result", data.get("exact_probability", data.get("receipt", {}).get("right"))),
+        "native_receipt": receipt,
+        "proposed_meaning": meaning,
+        "domain": domain,
+        "assumptions": assumptions,
+        "exact_target": target,
+        "clarification_required": False,
+        "teaching": (
+            f"I matched this unambiguous sentence to the typed {case_id} connector and ran its exact local checker. "
+            "The attached receipt is replayable; it does not prove a broader theorem or use a provider."
+        ),
+        "questions": [
+            "Do these typed inputs and assumptions match what you meant?",
+            "Would you like the exact receipt replayed or a different input checked?",
+        ],
+    }
+
+
+def _decode_native_claim(claim: str) -> dict[str, Any] | None:
+    """Recognize only fixed, conservative sentence shapes for live connectors."""
+    match = _PRIME_QUESTION.fullmatch(claim)
+    if match:
+        n = int(match.group("n"))
+        inputs = {"operation": "is_prime", "arguments": {"n": n}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Determine whether {n} is prime.", domain="integers",
+            assumptions=["The input is the exact nonnegative integer written in the question."],
+            target=f"is_prime({n})",
+        )
+    match = _GCD_QUESTION.fullmatch(claim)
+    if match:
+        a, b = int(match.group("a")), int(match.group("b"))
+        inputs = {"operation": "gcd", "arguments": {"a": a, "b": b}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute gcd({a}, {b}).", domain="integers",
+            assumptions=["The result is the nonnegative greatest common divisor."],
+            target=f"gcd({a}, {b})",
+        )
+    match = _LCM_QUESTION.fullmatch(claim)
+    if match:
+        a, b = int(match.group("a")), int(match.group("b"))
+        inputs = {"operation": "lcm", "arguments": {"a": a, "b": b}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute lcm({a}, {b}).", domain="integers",
+            assumptions=["The result uses the nonnegative least common multiple convention."],
+            target=f"lcm({a}, {b})",
+        )
+    match = _FACTORIAL_QUESTION.fullmatch(claim)
+    if match:
+        n = int(match.group("n"))
+        inputs = {"operation": "factorial", "arguments": {"n": n}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute {n}! exactly.", domain="nonnegative integers",
+            assumptions=["Factorial uses the standard n! convention for a nonnegative integer n."],
+            target=f"factorial({n})",
+        )
+    match = _CHOOSE_QUESTION.fullmatch(claim)
+    if match:
+        k, n = int(match.group("k")), int(match.group("n"))
+        inputs = {"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute the number of {k}-element choices from {n} people.", domain="finite combinatorics",
+            assumptions=["Order does not matter and each person can be chosen at most once."],
+            target=f"binomial({n}, {k})",
+        )
+    match = _PERCENT_QUESTION.fullmatch(claim)
+    if match:
+        percent, amount = match.group("percent"), match.group("amount")
+        inputs = {"operation": "percent", "arguments": {"percent": percent, "amount": amount}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Compute {percent}% of {amount} exactly.", domain="exact rational arithmetic",
+            assumptions=["The percent and amount are exact decimal quantities, not measurements with uncertainty."],
+            target=f"({percent}/100) * {amount}",
+        )
+    match = _UNIT_QUESTION.fullmatch(claim)
+    if match:
+        value, from_unit, to_unit = match.group("value"), match.group("from_unit"), match.group("to_unit")
+        inputs = {"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
+            assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
+            target=f"convert({value}, {from_unit}, {to_unit})",
+        )
+    normalized_coin_claim = claim
+    for word, number in _NUMBER_WORDS.items():
+        normalized_coin_claim = re.sub(rf"\b{word}\b", number, normalized_coin_claim, flags=re.IGNORECASE)
+    match = _COIN_QUESTION.fullmatch(normalized_coin_claim) or _COIN_QUESTION_IF.fullmatch(normalized_coin_claim)
+    if match:
+        k, n = int(match.group("k")), int(match.group("n"))
+        if k > n:
+            return None
+        probability_value = Fraction(math.comb(n, k), 2**n)
+        inputs = {
+            "n": n, "k": k,
+            "expected_numerator": str(probability_value.numerator),
+            "expected_denominator": str(probability_value.denominator),
+        }
+        return _native_formalization(
+            claim, case_id=probability.CASE_ID, inputs=inputs,
+            meaning=f"Compute the probability of exactly {k} heads in {n} independent fair flips.", domain="finite fair-trial probability",
+            assumptions=["The flips are independent and each has probability 1/2 of heads."],
+            target=f"P(exactly {k} heads in {n} fair flips)",
+        )
+    match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim)
+    if match and any(symbol in match.group("expr") for symbol in "/-"):
+        expression = match.group("expr").strip()
+        try:
+            value = receipt_tools._expression(expression)
+        except projection.ConnectRefusal:
+            return None
+        equality = f"{expression} = {value.numerator}/{value.denominator}"
+        return _native_formalization(
+            claim, case_id="rational-arithmetic", inputs={"claim": equality},
+            meaning=f"Evaluate the exact rational expression {expression}.", domain="exact rational arithmetic",
+            assumptions=["The expression uses only integers, parentheses, +, -, *, /, and integer powers."],
+            target=equality,
+        )
+    return None
+
+
 def _decode_claim(claim: str) -> dict[str, Any]:
-    cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)\s+", "", claim, flags=re.IGNORECASE)
+    native = _decode_native_claim(claim)
+    if native is not None:
+        return native
+    cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim, flags=re.IGNORECASE)
+    # A few everyday spellings are safe aliases for the tiny arithmetic
+    # grammar.  Anything outside these exact substitutions remains reviewable.
+    cleaned = re.sub(r"\bmultiplied\s+by\b", "*", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\btimes\b", "*", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bplus\b", "+", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bequal\s+to\b", "=", cleaned, flags=re.IGNORECASE)
     match = _EQUALITY.fullmatch(cleaned)
     if not match:
         question = _EXPRESSION_QUESTION.fullmatch(claim)
@@ -436,12 +637,18 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "That is a deterministic pre-check, not yet a Lean kernel receipt. "
         "The generated source is a candidate for the pinned Lean checker."
     )
+    native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
+    native_receipt = receipt_tools.check_arithmetic(native_claim)["data"]["receipt"]
     return {
         "kind": "arithmetic",
         "formalization_status": "READY_FOR_LEAN_CHECK",
         "deterministic_verdict": verdict,
         "formal_target": target,
         "lean_source": source,
+        "native_case_id": "rational-arithmetic",
+        "native_inputs": {"claim": native_claim},
+        "native_result": {"left": native_receipt["left"], "right": native_receipt["right"]},
+        "native_receipt": native_receipt,
         "teaching": teaching,
         "questions": [
             "Does the natural-number interpretation match what you meant?",
@@ -463,6 +670,11 @@ def _receipt(state: dict[str, Any]) -> dict[str, Any]:
     if state["formalization"]["formal_target"]:
         core["formal_target_sha256"] = _sha(state["formalization"]["formal_target"])
         core["lean_source_sha256"] = _sha(state["formalization"]["lean_source"])
+    native_receipt = state["formalization"].get("native_receipt")
+    if native_receipt:
+        core["native_case_id"] = state["formalization"].get("native_case_id")
+        core["native_verdict"] = state["formalization"].get("deterministic_verdict")
+        core["native_receipt_sha256"] = native_receipt.get("receipt_sha256")
     if state.get("selected_case"):
         core["selected_case_id"] = state["selected_case"]["case_id"]
         core["selected_case_availability"] = state["selected_case"]["availability"]
@@ -493,7 +705,8 @@ def _board_url(state: dict[str, Any]) -> str:
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
-        "evidence_status", "evidence_invalidated",
+        "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result",
+        "native_receipt",
     )
     compact = {
         "pipeline_id": state["pipeline_id"],
@@ -688,7 +901,13 @@ def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
         "title": title or "MathCase pipeline",
         "claim": claim,
         "iteration": 0,
-        "status": "READY_FOR_LEAN_CHECK" if formalization["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW",
+        "status": (
+            "READY_FOR_LEAN_CHECK"
+            if formalization["kind"] == "arithmetic"
+            else "NATIVE_CHECKED"
+            if formalization["kind"] == "concrete"
+            else "NEEDS_FORMALIZATION_REVIEW"
+        ),
         "formalization": formalization,
         "events": [
             {
@@ -715,7 +934,10 @@ def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], 
     formalization = state["formalization"]
     fields = [
         name
-        for name in ("deterministic_verdict", "formal_target", "lean_source")
+        for name in (
+            "deterministic_verdict", "formal_target", "lean_source", "native_case_id",
+            "native_inputs", "native_result", "native_receipt",
+        )
         if formalization.get(name)
         and not (name == "deterministic_verdict" and formalization.get(name) == "NOT_INTERPRETED")
     ]
@@ -769,15 +991,26 @@ def _apply_action(
         state["selected_case"] = None
         for item in state.get("results", []):
             item["status"] = "STALE_AFTER_REVISION"
-        state["status"] = "READY_FOR_LEAN_CHECK" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
+        state["status"] = (
+            "READY_FOR_LEAN_CHECK"
+            if state["formalization"]["kind"] == "arithmetic"
+            else "NATIVE_CHECKED"
+            if state["formalization"]["kind"] == "concrete"
+            else "NEEDS_FORMALIZATION_REVIEW"
+        )
         event["iteration"] = state["iteration"]
         event["claim"] = revision
         event["claim_sha256"] = _sha(revision)
     elif action == "accept_formalization":
-        if state["formalization"]["formalization_status"] != "READY_FOR_LEAN_CHECK":
+        if state["formalization"]["formalization_status"] not in {"READY_FOR_LEAN_CHECK", "NATIVE_CHECKED"}:
             raise _refusal("PIPELINE_FORMALIZATION_UNAVAILABLE", "There is no conservative formalization to accept yet.")
         state["status"] = "FORMALIZATION_ACCEPTED"
     elif action == "run_check":
+        if state["formalization"].get("kind") == "concrete" and state["formalization"].get("native_receipt"):
+            state["status"] = "NATIVE_CHECK_RECORDED"
+            event["check_boundary"] = "The typed native connector ran locally and attached a replayable receipt; no Lean process or provider was started by MCP."
+            state["events"].append(event)
+            return
         if not state["formalization"].get("formal_target"):
             raise _refusal(
                 "PIPELINE_FORMALIZATION_UNAVAILABLE",

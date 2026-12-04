@@ -24,6 +24,7 @@ CASES = {
     "finite-binomial-probability": ("probability of exactly two heads", "PROBABILITY_VERIFIED"),
     "polynomial-derivative": ("differentiate a polynomial", "DERIVATIVE_VERIFIED"),
     "orbital-escape-speed-squared": ("orbital escape velocity", "MODEL_RELATION_VERIFIED"),
+    "bounded-concrete-math": ("What is the gcd of 84 and 126?", "CONCRETE_COMPUTED"),
 }
 LINEAR = "linear-integer-implication"
 

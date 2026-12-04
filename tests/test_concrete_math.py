@@ -1,0 +1,73 @@
+import copy
+import unittest
+
+from mathcase.connect import catalog, concrete_math, pipeline, projection
+
+
+class ConcreteMathTests(unittest.TestCase):
+    def test_typed_operations_compute_and_replay(self):
+        examples = [
+            {"operation": "is_prime", "arguments": {"n": 97}, "expected": None},
+            {"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None},
+            {"operation": "lcm", "arguments": {"a": 4, "b": 6}, "expected": None},
+            {"operation": "factorial", "arguments": {"n": 12}, "expected": None},
+            {"operation": "choose", "arguments": {"n": 10, "k": 3}, "expected": None},
+            {"operation": "percent", "arguments": {"percent": "15", "amount": "80"}, "expected": None},
+            {"operation": "unit_convert", "arguments": {"value": "5", "from_unit": "miles", "to_unit": "kilometers"}, "expected": None},
+        ]
+        for inputs in examples:
+            with self.subTest(operation=inputs["operation"]):
+                result = concrete_math.check(inputs)["data"]
+                self.assertEqual(result["verdict"], "CONCRETE_COMPUTED")
+                replay = concrete_math.replay(result["receipt"])["data"]
+                self.assertEqual(replay["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(replay["receipt"], result["receipt"])
+
+    def test_changed_inputs_and_unknown_units_fail_closed(self):
+        inputs = {"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None}
+        receipt = concrete_math.check(inputs)["data"]["receipt"]
+        changed = copy.deepcopy(receipt)
+        changed["arguments"]["b"] = 125
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            concrete_math.replay(changed)
+        self.assertEqual(refused.exception.code, "REPLAY_MISMATCH")
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            concrete_math.check({"operation": "unit_convert", "arguments": {"value": "1", "from_unit": "parsec", "to_unit": "km"}, "expected": None})
+        self.assertEqual(refused.exception.code, "CONCRETE_UNIT_UNKNOWN")
+
+    def test_prime_bound_and_bool_int_types_are_fail_closed(self):
+        with self.assertRaises(projection.ConnectRefusal):
+            concrete_math.check({"operation": "is_prime", "arguments": {"n": 10**12 + 1}, "expected": None})
+        false_claim = concrete_math.check({"operation": "is_prime", "arguments": {"n": 97}, "expected": 1})["data"]
+        self.assertEqual(false_claim["verdict"], "CONCRETE_FALSE")
+
+    def test_catalog_and_pipeline_use_the_same_typed_receipt(self):
+        evidence = catalog.get_evidence(concrete_math.CASE_ID)["data"]
+        self.assertEqual(evidence["example_input"]["operation"], "is_prime")
+        checked = catalog.check_case(concrete_math.CASE_ID, evidence["example_input"])["data"]
+        self.assertEqual(catalog.replay(checked["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        started = pipeline.start_pipeline("What is the gcd of 84 and 126?")["data"]
+        state = started["pipeline"]
+        self.assertEqual(state["status"], "NATIVE_CHECKED")
+        self.assertEqual(state["formalization"]["native_case_id"], concrete_math.CASE_ID)
+        self.assertEqual(state["formalization"]["native_result"], 42)
+        self.assertEqual(state["receipt"]["native_receipt_sha256"], state["formalization"]["native_receipt"]["receipt_sha256"])
+        self.assertIn("receipt is replayable", state["formalization"]["teaching"])
+
+    def test_ambiguous_or_broad_claims_remain_reviewable(self):
+        state = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]
+        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_plain_arithmetic_aliases_keep_a_replayable_receipt(self):
+        state = pipeline.start_pipeline("Is 7 times 8 equal to 54?")["data"]["pipeline"]
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
+        self.assertEqual(state["formalization"]["native_case_id"], "rational-arithmetic")
+        self.assertEqual(catalog.replay(state["formalization"]["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        state = pipeline.start_pipeline("What is the derivative of x^3?")["data"]["pipeline"]
+        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
+
+if __name__ == "__main__":
+    unittest.main()

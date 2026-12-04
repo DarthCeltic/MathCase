@@ -183,6 +183,18 @@ pre-check. The second returns a review queue. Run the generated Lean source in
 the pinned Lean project when you want a kernel receipt; the pipeline does not
 pretend that `norm_num` text is a receipt.
 
+### Typed everyday questions
+
+The same front door recognizes a small, deliberately closed set of
+unambiguous everyday forms and runs a native exact connector immediately:
+`Is 97 prime?`, `What is the gcd of 84 and 126?`, `What is 12 factorial?`,
+`How many ways can I choose 3 people from 10?`, `What is 15% of 80?`,
+`Convert 5 miles to kilometers`, and fair-coin questions such as “exactly two
+heads in three flips”. The response carries the typed inputs, computed result,
+receipt digest, and replay boundary. Unknown units, malformed values, symbolic
+calculus, broad universal claims, and ambiguous sentences remain reviewable
+instead of being guessed. The connector uses no provider or paid credits.
+
 ## Limits and contribution path
 
 No arbitrary code, paths, provider routes, or filesystem writes are accepted

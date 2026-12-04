@@ -1742,3 +1742,23 @@ Focused normal and optimized catalog/registry tests, registry and visitor
 generation checks, Go tests/vet, and whitespace checks pass. This is metadata
 consolidation only: no package bytes, receipts, checker outputs, or historical
 IDs were rewritten, and no public push is implied.
+
+## Milestone 104 — typed everyday front door and scoreboard baseline
+
+The plain-text pipeline now has one conservative typed connector for exact
+everyday operations: primality, gcd/lcm, factorial, combinations, percentages
+and allowlisted unit conversion. Fair-coin probability questions and rational
+arithmetic expressions reuse existing native connectors. Each recognized form
+attaches typed inputs, a native receipt digest and a catalog replay boundary;
+unknown units, symbolic calculus, broad universal claims and ambiguous wording
+remain useful declines. No provider or paid call is made.
+
+`docs/MATHCASE-SCOREBOARD.md` and `scripts/plain_question_scoreboard.py` add a
+30-question deterministic baseline. The current run is 13 checked/right, 0
+checked/wrong, 17 useful declines, 13/13 changed-input controls, all checked
+receipts replayed, and 0 provider calls/paid credits. This is measurement and
+front-door coverage, not a claim that the 20/30 roadmap target is complete.
+
+Focused concrete/catalog/pipeline/scoreboard tests pass; existing registry,
+visitor and Go checks remain the release gates. No package or historical
+receipt bytes were changed.
