@@ -18,8 +18,8 @@ class CaseRegistryTests(unittest.TestCase):
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
         self.assertEqual(summary["orphaned"], 0)
-        self.assertEqual(summary["packages_without_native_receipts"], 8)
-        self.assertEqual(summary["receiptless_with_evidence"], 8)
+        self.assertEqual(summary["packages_without_native_receipts"], 7)
+        self.assertEqual(summary["receiptless_with_evidence"], 7)
         self.assertEqual(summary["receiptless_without_evidence"], 0)
         self.assertEqual(registry.entries(status="orphaned"), [])
         expected_receiptless = {
@@ -30,7 +30,6 @@ class CaseRegistryTests(unittest.TestCase):
             "ising-fixed-cardinality-log-concavity-v1",
             "ising-square-grid-data-comparison-v1",
             "riemann-source-audit-v1",
-            "weak-schur-5-candidate-checker-v1",
         }
         actual_receiptless = {
             row["id"] for row in registry.entries() if not row["pointers"]["receipts"]

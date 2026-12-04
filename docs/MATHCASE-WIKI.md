@@ -99,10 +99,10 @@ checker. The current integration checkpoint is deliberately explicit:
   toolchains and copied inputs—not a deletion list.
 - The current bridge metadata has a default command for **16** package entries;
   the rest point readers to package-local README instructions. **71** entries
-  expose native receipt pointers; **8** do not. Those eight now expose explicit
+  expose native receipt pointers; **7** do not. Those seven now expose explicit
   retained evidence pointers in the machine-readable registry (audit outputs,
   atlases, inventories, source checks, formulas, or search records), so the
-  audited count is **8 receiptless-with-evidence / 0 receiptless-without-evidence**.
+  audited count is **7 receiptless-with-evidence / 0 receiptless-without-evidence**.
   These are adapter/documentation boundaries, not evidence that the underlying
   work is absent.
 

@@ -61,11 +61,11 @@ priority claim.
 ## Current checkpoint — 2026-12-03 release candidate
 
 The registry now contains **81 packages** (**25 runnable, 56 documented,
-0 true orphans**), with **34 shared adapters** (**24 live, 10 package-replay**)
+0 true orphans**), with **34 shared adapters** (**23 live, 11 package-replay**)
 and **34 explicit bridge records**. The six-mark census and cycle-chain
 certificate are intentionally package-replay because they are not wired into
 the top-level runner; their common MCP/CLI envelopes remain available for
-explicit local replays. The audit still reports **8 receiptless-with-evidence**
+explicit local replays. The audit still reports **7 receiptless-with-evidence**
 entries and **0** without evidence. Historical duplicate hashes remain
 retained rather than deleted.
 
@@ -240,12 +240,12 @@ mobile/second-device walkthrough gates remain in force.
 The bridge does not cover every registry entry yet. There are **0** runnable
 packages outside the live/shared bridge, **29** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
-with a concrete default replay command and **71** with native receipt pointers; the
-remaining **8** have no package-native receipt pointer. The eight are not missing
+with a concrete default replay command and **74** with native receipt pointers; the
+remaining **7** have no package-native receipt pointer. The seven are not missing
 evidence: the registry now binds explicit retained evidence files for the
 23/14 envelope, parity-basis screen, parity-window atlases, Egyptian-fraction
-inventory, wrapped-rectangle formulas/control, square-grid comparison, Riemann
-source check, and Weak-Schur search record. Thus the receiptless audit is **8
+inventory, wrapped-rectangle formulas/control, square-grid comparison, and Riemann
+source check. Thus the receiptless audit is **7
 with evidence / 0 without evidence**, while entries without a default command
 still point to package-local README instructions or preserve source/context
 without a single default receipt. This is the honest adapter backlog, not a new
