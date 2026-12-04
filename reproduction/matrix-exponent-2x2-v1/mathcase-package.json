@@ -10,7 +10,7 @@
     {"path": "check_matrix_example.py", "sha256": "22b5a28d42046028e1d0e2d9ee6f5d2bcb057c5dc64e9c29c2a8d30a2f0cffa0"},
     {"path": "source-audit.json", "sha256": "382b2c61634c586fb6e2aed55ad12afccc6b76d618a7317bdcd7e5ba7fa4a178"},
     {"path": "test_matrix_example.py", "sha256": "3044dc3a4a76926e672b8f0d3c2b6f9423556d65907d69857434f938f04cb0aa"},
-    {"path": "verify_package.py", "sha256": "6e727e2015dc871984f3207bc90873fea1aa968d32be19cb9f01c057c16babd9"}
+    {"path": "verify_package.py", "sha256": "37542a7a5e5a88c67ad5259cf8891d714fb06e1761b0f5a7ffecd953effee4cf"}
   ],
   "checker": {
     "command": ["python", "check_matrix_example.py"],

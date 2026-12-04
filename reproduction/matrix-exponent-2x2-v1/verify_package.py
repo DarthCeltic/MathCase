@@ -10,7 +10,11 @@ FORBIDDEN = (chr(67) + ':' + chr(92), chr(84) + ':' + chr(92), chr(47) + 'Users'
 def main():
     data = json.loads(MANIFEST.read_text(encoding='utf-8'))
     declared = data.get('files', {})
-    actual = {p.name for p in ROOT.iterdir() if p.is_file() and p.name != MANIFEST.name}
+    actual = {
+        p.name
+        for p in ROOT.iterdir()
+        if p.is_file() and p.name not in {MANIFEST.name, 'mathcase-package.json'}
+    }
     if actual != set(declared):
         print('FAIL package file set differs from manifest')
         return 1
