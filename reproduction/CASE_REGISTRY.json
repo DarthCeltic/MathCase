@@ -763,6 +763,31 @@
       ],
       "id": "anthropic-nc-eval-one-line-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_record.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "saved Lean 4.33.1 record; no Lean or network invoked"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "anthropic-nc-eval-one-line-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 9,
+        "manifest_package_id": "anthropic-nc-eval-one-line-v1",
+        "output_count": 8,
+        "path": "reproduction/anthropic-nc-eval-one-line-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "0c46b26d16c088a8562371a1906746451b62a2e010ff54eb7be678756f371cc7",
+        "version": "v1"
+      },
       "path": "reproduction/anthropic-nc-eval-one-line-v1",
       "pointers": {
         "documentation": [
@@ -811,6 +836,31 @@
       ],
       "id": "collatz-23-14-monotone-envelope-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "stdlib-only arithmetic controls"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-23-14-monotone-envelope-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 7,
+        "manifest_package_id": "collatz-23-14-monotone-envelope-v1",
+        "output_count": 3,
+        "path": "reproduction/collatz-23-14-monotone-envelope-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "3dac6c29d5ab40641cea6532bd228d48a03047ff24d572105dba9c83e1525aaa",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-23-14-monotone-envelope-v1",
       "pointers": {
         "documentation": [
@@ -860,6 +910,31 @@
       ],
       "id": "collatz-23-14-residue-aware-screen-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library plus g++ C++17 compiler",
+          "version": "Python 3.10+; g++ C++17"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-23-14-residue-aware-screen-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 17,
+        "manifest_package_id": "collatz-23-14-residue-aware-screen-v1",
+        "output_count": 9,
+        "path": "reproduction/collatz-23-14-residue-aware-screen-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a31447f92e90094720c2088b4600134f5d92c8a034aa025d7c68ed0a923e1f02",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-23-14-residue-aware-screen-v1",
       "pointers": {
         "documentation": [
@@ -910,6 +985,31 @@
       ],
       "id": "collatz-24-15-residue-screen-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-24-15-residue-screen-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 8,
+        "manifest_package_id": "collatz-24-15-residue-screen-v1",
+        "output_count": 8,
+        "path": "reproduction/collatz-24-15-residue-screen-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "7e77228c95840866539365995b2553b4ef3bede4d4ad32f0dc002bbaa40394a8",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-24-15-residue-screen-v1",
       "pointers": {
         "documentation": [
@@ -957,6 +1057,35 @@
       ],
       "id": "collatz-affine-family-replay-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_parity.py",
+            "--receipt",
+            "mathcase-package-check.json",
+            "--timeout",
+            "180"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3 + elan",
+          "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-affine-family-replay-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 17,
+        "manifest_package_id": "collatz-affine-family-replay-v1",
+        "output_count": 4,
+        "path": "reproduction/collatz-affine-family-replay-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "9bcef874788e21bb47068d1c86df86ad64cd0f72f3d9859696153088b34f071c",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-affine-family-replay-v1",
       "pointers": {
         "documentation": [
@@ -1007,6 +1136,32 @@
       ],
       "id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_receipt.py",
+            "receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+        "output_count": 3,
+        "path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "de2f1d4a370c24ede4a5b066dbd7b6d1058e7eb991a77fe8ad26dc62ae700743",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
       "pointers": {
         "documentation": [
@@ -1053,6 +1208,32 @@
       ],
       "id": "collatz-at-most-seventeen-of-twenty-seven-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py",
+            "mathcase-package-run"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + elan/Lean",
+          "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 13,
+        "manifest_package_id": "collatz-at-most-seventeen-of-twenty-seven-v1",
+        "output_count": 1,
+        "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "228a5f96fac7a3c6489e65b88d4f13c8fe03a8f113ed35868606db0f8eb44719",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "pointers": {
         "documentation": [
@@ -1101,6 +1282,35 @@
       ],
       "id": "collatz-at-most-thirteen-of-twenty-one-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py",
+            "--output",
+            "mathcase-package-check.json",
+            "--evidence-dir",
+            "mathcase-package-evidence"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + elan/Lean",
+          "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-at-most-thirteen-of-twenty-one-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 11,
+        "manifest_package_id": "collatz-at-most-thirteen-of-twenty-one-v1",
+        "output_count": 3,
+        "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "7998eb0cbd0c5164595a43862567490de1b51208098cdf9c3e40d20f0e19b24e",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "pointers": {
         "documentation": [],
@@ -1145,6 +1355,30 @@
       ],
       "id": "collatz-at-most-thirteen-of-twenty-two-v2",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "verify_at_most_thirteen_22.py",
+            "--output-dir",
+            "verification/mathcase-package-run"
+          ],
+          "runtime": "python + elan/Lean",
+          "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-at-most-thirteen-of-twenty-two-v2",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 9,
+        "manifest_package_id": "collatz-at-most-thirteen-of-twenty-two-v2",
+        "output_count": 4,
+        "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "2aa29864ae8d0237e67f19edb58ddf37a5c5669b398a7f084a13cf311e679997",
+        "version": "v2"
+      },
       "path": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "pointers": {
         "documentation": [
@@ -1195,6 +1429,33 @@
       ],
       "id": "collatz-at-most-twelve-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_at_most_twelve.py",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + elan/Lean",
+          "version": "Lean 4.33.1 (leanprover/lean4:v4.33.1)"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-at-most-twelve-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 13,
+        "manifest_package_id": "collatz-at-most-twelve-v1",
+        "output_count": 1,
+        "path": "reproduction/collatz-at-most-twelve-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "e0fd8f366af208fd4a612d18e894ca3beab448e3767c020b437a70a2e1eb802d",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-at-most-twelve-v1",
       "pointers": {
         "documentation": [],
@@ -1238,6 +1499,31 @@
       ],
       "id": "collatz-coefficient-cutoff-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-coefficient-cutoff-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 17,
+        "manifest_package_id": "collatz-coefficient-cutoff-v1",
+        "output_count": 3,
+        "path": "reproduction/collatz-coefficient-cutoff-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "429acd3803588e5ffa7c57a350408cd6ee0dbbd8aca3feaa4b2394d2091ffbb9",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-coefficient-cutoff-v1",
       "pointers": {
         "documentation": [
@@ -1289,6 +1575,31 @@
       ],
       "id": "collatz-envelope-frontier-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-envelope-frontier-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-envelope-frontier-v1",
+        "output_count": 2,
+        "path": "reproduction/collatz-envelope-frontier-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "2cb83d8dc10875bbcaf03242eaad16f1947779cf594dd3c1fcf2f9eb94964cc9",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-envelope-frontier-v1",
       "pointers": {
         "documentation": [
@@ -1333,6 +1644,31 @@
       ],
       "id": "collatz-envelope-frontier-v2",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-envelope-frontier-v2",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-envelope-frontier-v2",
+        "output_count": 2,
+        "path": "reproduction/collatz-envelope-frontier-v2/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "306cd233499afe1f1f5d430dd5029ba3921b632539e08e54ed5bb0b4904a0755",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-envelope-frontier-v2",
       "pointers": {
         "documentation": [
@@ -1379,6 +1715,7 @@
       ],
       "id": "collatz-m20-23-14-cross-analysis-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/collatz-m20-23-14-cross-analysis-v1",
       "pointers": {
         "documentation": [
@@ -1418,6 +1755,7 @@
       ],
       "id": "collatz-m20-twelve-of-twenty-bridge-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
       "pointers": {
         "documentation": [
@@ -1458,6 +1796,7 @@
       ],
       "id": "collatz-m31-lift-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/collatz-m31-lift-v1",
       "pointers": {
         "documentation": [
@@ -1506,6 +1845,7 @@
       ],
       "id": "collatz-parity-basis-audit-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/collatz-parity-basis-audit-v1",
       "pointers": {
         "documentation": [
@@ -1551,6 +1891,31 @@
       ],
       "id": "collatz-parity-bridge-j26-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-j26-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "collatz-parity-bridge-j26-v1",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-j26-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "c1e4ca048d01bee9f0fb4dd654814e1697b56c5d2de383be0b3ae35d56b75844",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-j26-v1",
       "pointers": {
         "documentation": [
@@ -1597,6 +1962,7 @@
       ],
       "id": "collatz-parity-bridge-j27-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/collatz-parity-bridge-j27-v1",
       "pointers": {
         "documentation": [
@@ -1640,6 +2006,34 @@
       ],
       "id": "collatz-parity-bridge-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_bridge.py",
+            "receipt.json",
+            "--output",
+            "verification/mathcase-package-run/verification.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "collatz-parity-bridge-v1",
+        "output_count": 2,
+        "path": "reproduction/collatz-parity-bridge-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "db0046aaaac628d9013105cef4c4a4c3a26e65aee6c04bf2a107a48b311701db",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v1",
       "pointers": {
         "documentation": [
@@ -1683,6 +2077,31 @@
       ],
       "id": "collatz-parity-bridge-v2",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v2",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-parity-bridge-v2",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-v2/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "702c5bd9a97d7bf1c3638d5c50fe0e0b9e66618f9baa41683fd9eb38bb7abf9b",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v2",
       "pointers": {
         "documentation": [
@@ -1728,6 +2147,31 @@
       ],
       "id": "collatz-parity-bridge-v3",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v3",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-parity-bridge-v3",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-v3/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "0c9d397a1488e84cbbf86955501ec602f00e3f52465f4c16cdfd196744324e5f",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v3",
       "pointers": {
         "documentation": [
@@ -1773,6 +2217,31 @@
       ],
       "id": "collatz-parity-bridge-v4",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v4",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-parity-bridge-v4",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-v4/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "0771142476cd194e19792f6a7a7cc7f22b993b717ac36ff6db5d08a57106bcff",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v4",
       "pointers": {
         "documentation": [
@@ -1818,6 +2287,31 @@
       ],
       "id": "collatz-parity-bridge-v5",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v5",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-parity-bridge-v5",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-v5/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "92dde227665ff83e1d09eedfc17eb9b562f78d84da869ac0fb71c2b0acc7b1bc",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v5",
       "pointers": {
         "documentation": [
@@ -1863,6 +2357,31 @@
       ],
       "id": "collatz-parity-bridge-v6",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-parity-bridge-v6",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "collatz-parity-bridge-v6",
+        "output_count": 3,
+        "path": "reproduction/collatz-parity-bridge-v6/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a98e598240bbf51ea0147dec21848762d1cd894d68189f30d21866a1ace52f53",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-bridge-v6",
       "pointers": {
         "documentation": [
@@ -1909,6 +2428,30 @@
       ],
       "id": "collatz-parity-envelopes-2026-11-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "verify_release.py"
+          ],
+          "runtime": "Python",
+          "version": "3.11+",
+          "working_directory": "envelope-proof-refactor"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-parity-envelopes-2026-11-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 16,
+        "manifest_package_id": "collatz-parity-envelopes-2026-11-v1",
+        "output_count": 23,
+        "path": "reproduction/collatz-parity-envelopes-2026-11-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "3dc7b43c0ea13cf7c913404bc40e1910215248fd79b7151ecf2f226536c19469",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-parity-envelopes-2026-11-v1",
       "pointers": {
         "documentation": [
@@ -1999,6 +2542,7 @@
       ],
       "id": "collatz-six-of-ten-lean-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/collatz-six-of-ten-lean-v1",
       "pointers": {
         "documentation": [
@@ -2048,6 +2592,33 @@
       ],
       "id": "collatz-twelve-of-twenty-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_count.py",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + Lean",
+          "version": "Lean 4.33.1"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "collatz-twelve-of-twenty-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "collatz-twelve-of-twenty-v1",
+        "output_count": 2,
+        "path": "reproduction/collatz-twelve-of-twenty-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "6c751ed322db3afc560ac4444e8832dec6025286a053b96e13cec9d72c86934b",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-twelve-of-twenty-v1",
       "pointers": {
         "documentation": [
@@ -2100,6 +2671,31 @@
       ],
       "id": "collatz-two-window-first-drop-2026-11-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "analyze_two_windows.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-two-window-first-drop-2026-11-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": false,
+        "input_count": 4,
+        "manifest_package_id": "collatz-two-window-first-drop-v1",
+        "output_count": 1,
+        "path": "reproduction/collatz-two-window-first-drop-2026-11-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a2d7ed6a0f1f85d13410135f368d4b63feada685d208c7212c6889dd80d0e5e5",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
       "pointers": {
         "documentation": [
@@ -2142,6 +2738,31 @@
       ],
       "id": "collatz-window-atlas-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library + g++ C++17",
+          "version": "Python 3.10+; MinGW/GCC C++17"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "collatz-window-atlas-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "collatz-window-atlas-v1",
+        "output_count": 6,
+        "path": "reproduction/collatz-window-atlas-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "aaa282932940b6e2cfac68da38a95f1e5631e0392c30329fa6d1106264395a6c",
+        "version": "v1"
+      },
       "path": "reproduction/collatz-window-atlas-v1",
       "pointers": {
         "documentation": [
@@ -2196,6 +2817,29 @@
       ],
       "id": "coordinate-right-triangle-midpoint-general-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "verify_package.py"
+          ],
+          "runtime": "Python",
+          "version": "3.11+"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "coordinate-right-triangle-midpoint-general-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 10,
+        "manifest_package_id": "coordinate-right-triangle-midpoint-general-v1",
+        "output_count": 9,
+        "path": "reproduction/coordinate-right-triangle-midpoint-general-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "3b51244e8eb2b506fc75a924c298d3b4786b78ec20d5868f5e6c1c86b6d006da",
+        "version": "v1"
+      },
       "path": "reproduction/coordinate-right-triangle-midpoint-general-v1",
       "pointers": {
         "documentation": [
@@ -2261,6 +2905,29 @@
       ],
       "id": "coordinate-right-triangle-midpoint-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "verify_package.py"
+          ],
+          "runtime": "Python",
+          "version": "3.11+"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "coordinate-right-triangle-midpoint-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 8,
+        "manifest_package_id": "coordinate-right-triangle-midpoint-v1",
+        "output_count": 8,
+        "path": "reproduction/coordinate-right-triangle-midpoint-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "12369d25d407a9f20e8dd31153adc2128c1aa875ca599ae6e1ac5717a6b084bb",
+        "version": "v1"
+      },
       "path": "reproduction/coordinate-right-triangle-midpoint-v1",
       "pointers": {
         "documentation": [
@@ -2312,6 +2979,31 @@
       ],
       "id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "dahan-theorem39-launcher-verification-2026-11-28-v1",
+        "output_count": 1,
+        "path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "b6f50581d9c879d13ee3fe9898e3c8c6cedf3cf4f3ac3cb0bcd009e5a5317ee4",
+        "version": "v1"
+      },
       "path": "reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
       "pointers": {
         "documentation": [
@@ -2351,6 +3043,7 @@
       ],
       "id": "egyptian-fractions-v9",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/egyptian-fractions-v9",
       "pointers": {
         "documentation": [
@@ -2386,6 +3079,31 @@
       ],
       "id": "hadamard-2396-legendre-gate-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "check_gate.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "hadamard-2396-legendre-gate-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "hadamard-2396-legendre-gate-v1",
+        "output_count": 1,
+        "path": "reproduction/hadamard-2396-legendre-gate-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "35a798f3405bc5b6d27b3ec8ed83da4a2351ac2f37ff0198d80947bd4104a63f",
+        "version": "v1"
+      },
       "path": "reproduction/hadamard-2396-legendre-gate-v1",
       "pointers": {
         "documentation": [
@@ -2431,6 +3149,33 @@
       ],
       "id": "ising-3x3-fixed-up-logconcavity-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_width3_fixed_up.py",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-3x3-fixed-up-logconcavity-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "ising-3x3-fixed-up-logconcavity-v1",
+        "output_count": 8,
+        "path": "reproduction/ising-3x3-fixed-up-logconcavity-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "bbe3d61ecd0b6c835e6954527c020e1f3626c7449d9c17af22f1c7c924296f40",
+        "version": "v1"
+      },
       "path": "reproduction/ising-3x3-fixed-up-logconcavity-v1",
       "pointers": {
         "documentation": [
@@ -2479,6 +3224,33 @@
       ],
       "id": "ising-cubic-k6-n28-census-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify.py",
+            "--expect",
+            "result.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + NumPy",
+          "version": "Python 3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-cubic-k6-n28-census-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "ising-cubic-k6-n28-census-v1",
+        "output_count": 1,
+        "path": "reproduction/ising-cubic-k6-n28-census-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "9e7d9ae725ee0a71a207a59c388124064108219debb8789eafd9de6e67f22a76",
+        "version": "v1"
+      },
       "path": "reproduction/ising-cubic-k6-n28-census-v1",
       "pointers": {
         "documentation": [
@@ -2521,6 +3293,31 @@
       ],
       "id": "ising-cycle-chain-k6-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_cycle_chain_k6_replay.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-cycle-chain-k6-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "ising-cycle-chain-k6-v1",
+        "output_count": 3,
+        "path": "reproduction/ising-cycle-chain-k6-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "b808f87492cb328d6f600202d147d4f37267327f0d5cab5360ab2f3b81b4dde1",
+        "version": "v1"
+      },
       "path": "reproduction/ising-cycle-chain-k6-v1",
       "pointers": {
         "documentation": [
@@ -2566,6 +3363,33 @@
       ],
       "id": "ising-d28-sign-audit-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "check_sign.py",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-d28-sign-audit-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "ising-d28-sign-audit-v1",
+        "output_count": 6,
+        "path": "reproduction/ising-d28-sign-audit-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "e06cde17781bd630ac729d8cf987c8ab191c2da33ff084264a9730a81c73907e",
+        "version": "v1"
+      },
       "path": "reproduction/ising-d28-sign-audit-v1",
       "pointers": {
         "documentation": [
@@ -2614,6 +3438,32 @@
       ],
       "id": "ising-d28-transition-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_receipt.py",
+            "receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-d28-transition-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "ising-d28-transition-v1",
+        "output_count": 3,
+        "path": "reproduction/ising-d28-transition-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "d7a13885d1653baabbf97eaaec00830fbc056d6dbb49593f75bd3ee3e5aaa89a",
+        "version": "v1"
+      },
       "path": "reproduction/ising-d28-transition-v1",
       "pointers": {
         "documentation": [
@@ -2659,6 +3509,7 @@
       ],
       "id": "ising-first-cycle-cubic-archive-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/ising-first-cycle-cubic-archive-v1",
       "pointers": {
         "documentation": [
@@ -2721,6 +3572,7 @@
       ],
       "id": "ising-fixed-cardinality-log-concavity-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/ising-fixed-cardinality-log-concavity-v1",
       "pointers": {
         "documentation": [
@@ -2768,6 +3620,33 @@
       ],
       "id": "ising-fixed-density-log-concavity-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify.py",
+            "--verify",
+            "receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-fixed-density-log-concavity-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 9,
+        "manifest_package_id": "ising-fixed-density-log-concavity-v1",
+        "output_count": 2,
+        "path": "reproduction/ising-fixed-density-log-concavity-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "edc49b996b32bd7114bbd8cf58d77c03ac51692da5684e46a95868ca003626ee",
+        "version": "v1"
+      },
       "path": "reproduction/ising-fixed-density-log-concavity-v1",
       "pointers": {
         "documentation": [
@@ -2816,6 +3695,38 @@
       ],
       "id": "ising-fixed-density-rectangles-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_rect_transfer.py",
+            "--output",
+            "mathcase-package-check.json",
+            "rect6x8.json",
+            "rect6x10.json",
+            "rect8x6.json",
+            "rect8x10.json",
+            "rect10x8.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-fixed-density-rectangles-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 7,
+        "manifest_package_id": "ising-fixed-density-rectangles-v1",
+        "output_count": 14,
+        "path": "reproduction/ising-fixed-density-rectangles-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "0f515c5382e892dc5f933b88fb50acc4261ba1ae3c3f0372d7f4fa7b283c9eea",
+        "version": "v1"
+      },
       "path": "reproduction/ising-fixed-density-rectangles-v1",
       "pointers": {
         "documentation": [
@@ -2872,6 +3783,36 @@
       ],
       "id": "ising-fixed-density-transfer-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_low_boundary_transfer.py",
+            "--output",
+            "mathcase-package-check.json",
+            "fixtures/low6.json",
+            "fixtures/low8.json",
+            "fixtures/low10.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-fixed-density-transfer-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "ising-fixed-density-transfer-v1",
+        "output_count": 4,
+        "path": "reproduction/ising-fixed-density-transfer-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "820124f585dd1a7e29ee6c13e4e9b739bfec096d94dce0e5d4752c4c3e18ed22",
+        "version": "v1"
+      },
       "path": "reproduction/ising-fixed-density-transfer-v1",
       "pointers": {
         "documentation": [
@@ -2916,6 +3857,7 @@
       ],
       "id": "ising-joint-density-3x10-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/ising-joint-density-3x10-v1",
       "pointers": {
         "documentation": [
@@ -2962,6 +3904,28 @@
       ],
       "id": "ising-profile-log-concavity-counterexample-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "mathcase-package-check.py"
+          ],
+          "runtime": "python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-profile-log-concavity-counterexample-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "ising-profile-log-concavity-counterexample-v1",
+        "output_count": 1,
+        "path": "reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a6899b9225dba190ae65d56656f04c55b1b603f962dfa643a4c56e346cb4fe79",
+        "version": "v1"
+      },
       "path": "reproduction/ising-profile-log-concavity-counterexample-v1",
       "pointers": {
         "documentation": [
@@ -3007,6 +3971,7 @@
       ],
       "id": "ising-square-grid-data-comparison-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/ising-square-grid-data-comparison-v1",
       "pointers": {
         "documentation": [
@@ -3045,6 +4010,31 @@
       ],
       "id": "ising-square-torus-dos-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python standard library",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-square-torus-dos-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 12,
+        "manifest_package_id": "ising-square-torus-dos-v1",
+        "output_count": 4,
+        "path": "reproduction/ising-square-torus-dos-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "063fce266aaf800059228098e3a43fc4b69e3d56a1a9ffdd15033edc0f8ef2c4",
+        "version": "v1"
+      },
       "path": "reproduction/ising-square-torus-dos-v1",
       "pointers": {
         "documentation": [
@@ -3098,6 +4088,32 @@
       ],
       "id": "ising-triangular-c66-boundary-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_nextbins_c66_boundary.py",
+            "c66-boundary-receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-triangular-c66-boundary-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "ising-triangular-c66-boundary-v1",
+        "output_count": 2,
+        "path": "reproduction/ising-triangular-c66-boundary-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "4c38b20ba37b9b0da36c3daa5503b7426ff19f34dca8523b7456693408ca8bbd",
+        "version": "v1"
+      },
       "path": "reproduction/ising-triangular-c66-boundary-v1",
       "pointers": {
         "documentation": [
@@ -3145,6 +4161,33 @@
       ],
       "id": "ising-triangular-d28-cap30-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_cap30.py",
+            "--verify",
+            "receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-triangular-d28-cap30-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "ising-triangular-d28-cap30-v1",
+        "output_count": 2,
+        "path": "reproduction/ising-triangular-d28-cap30-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "025751498ad493c962cc70d20a9019a58c12d631044466bb27607623c627719b",
+        "version": "v1"
+      },
       "path": "reproduction/ising-triangular-d28-cap30-v1",
       "pointers": {
         "documentation": [
@@ -3192,6 +4235,7 @@
       ],
       "id": "ising-triangular-fixed-height-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/ising-triangular-fixed-height-v1",
       "pointers": {
         "documentation": [
@@ -3290,6 +4334,31 @@
       ],
       "id": "ising-triangular-tori-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+ standard library"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-triangular-tori-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 7,
+        "manifest_package_id": "ising-triangular-tori-v1",
+        "output_count": 2,
+        "path": "reproduction/ising-triangular-tori-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "08ef1050e3c50860a09654b52a8a06f696d6368a96623f562d298e9778a2480d",
+        "version": "v1"
+      },
       "path": "reproduction/ising-triangular-tori-v1",
       "pointers": {
         "documentation": [
@@ -3330,6 +4399,32 @@
       ],
       "id": "ising-width10-transfer-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "check_width10x3.py",
+            "--output",
+            "verification/mathcase-package-run/receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width10-transfer-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 7,
+        "manifest_package_id": "ising-width10-transfer-v1",
+        "output_count": 6,
+        "path": "reproduction/ising-width10-transfer-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "9de4d1c3b003d387b2b3cbd41036d4b5f843034fd584417ae690ba2d06a8c846",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width10-transfer-v1",
       "pointers": {
         "documentation": [
@@ -3379,6 +4474,33 @@
       ],
       "id": "ising-width3-transfer-identity-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "transfer_check.py",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width3-transfer-identity-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "ising-width3-transfer-identity-v1",
+        "output_count": 4,
+        "path": "reproduction/ising-width3-transfer-identity-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "8d0746fe8e1cc43a5254a287f85d61f6affac1f452cc67b3bbba7f49b42b6bbd",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width3-transfer-identity-v1",
       "pointers": {
         "documentation": [
@@ -3424,6 +4546,37 @@
       ],
       "id": "ising-width4-joint-density-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify_width4.py",
+            "--max-length",
+            "5",
+            "--max-seconds",
+            "120",
+            "--output",
+            "mathcase-package-check.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width4-joint-density-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "ising-width4-joint-density-v1",
+        "output_count": 5,
+        "path": "reproduction/ising-width4-joint-density-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a02929c99c7ebd4f4a0f27ad85bd34fda81ae736dc4eee59dcd777c5c55d01b4",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width4-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3468,6 +4621,7 @@
       ],
       "id": "ising-width41-three-up-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/ising-width41-three-up-v1",
       "pointers": {
         "documentation": [
@@ -3510,6 +4664,34 @@
       ],
       "id": "ising-width5-joint-density-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "check_width5.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "verification/mathcase-package-run/receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width5-joint-density-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "ising-width5-joint-density-v1",
+        "output_count": 1,
+        "path": "reproduction/ising-width5-joint-density-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "c6373755ed5b19f59a38cef513c0a9cf9800a9944864f57038601f162eef0ab0",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width5-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3553,6 +4735,34 @@
       ],
       "id": "ising-width6-joint-density-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "check_width6.py",
+            "--max-seconds",
+            "120",
+            "--output",
+            "verification/mathcase-package-run/receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width6-joint-density-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "ising-width6-joint-density-v1",
+        "output_count": 3,
+        "path": "reproduction/ising-width6-joint-density-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "b16c42e16b3b3d8c3316cae18fa7617bcd05795246d021864fac1efd15f0bcef",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width6-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3597,6 +4807,34 @@
       ],
       "id": "ising-width7-joint-density-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "check_width7x3.py",
+            "--max-seconds",
+            "180",
+            "--output",
+            "verification/mathcase-package-run/receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ising-width7-joint-density-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "ising-width7-joint-density-v1",
+        "output_count": 1,
+        "path": "reproduction/ising-width7-joint-density-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "a48c305033c2d2547ce0af30745e0c58dca3464f06b5ad16a1882c46d86ca65a",
+        "version": "v1"
+      },
       "path": "reproduction/ising-width7-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3638,6 +4876,7 @@
       ],
       "id": "ising-width8-joint-density-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/ising-width8-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3676,6 +4915,7 @@
       ],
       "id": "ising-width9-joint-density-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/ising-width9-joint-density-v1",
       "pointers": {
         "documentation": [
@@ -3716,6 +4956,32 @@
       ],
       "id": "kissing-5d-antipodal-lp-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify.py",
+            "antipodal-lp-receipt.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "kissing-5d-antipodal-lp-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 4,
+        "manifest_package_id": "kissing-5d-antipodal-lp-v1",
+        "output_count": 2,
+        "path": "reproduction/kissing-5d-antipodal-lp-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "ee531cfd3c646e037469825814a745b4ccc3f06b752e5f39bed49842fd3396a6",
+        "version": "v1"
+      },
       "path": "reproduction/kissing-5d-antipodal-lp-v1",
       "pointers": {
         "documentation": [
@@ -3760,6 +5026,32 @@
       ],
       "id": "kissing-5d-d5-local-max-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "verify.py",
+            "result.json"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "kissing-5d-d5-local-max-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "kissing-5d-d5-local-max-v1",
+        "output_count": 2,
+        "path": "reproduction/kissing-5d-d5-local-max-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "c88ce3cd3a869b6835fe9ece868c1ffdd48e31e78314bc1fa105bfb70b758491",
+        "version": "v1"
+      },
       "path": "reproduction/kissing-5d-d5-local-max-v1",
       "pointers": {
         "documentation": [
@@ -3808,6 +5100,7 @@
       ],
       "id": "m15-m20-r2",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/m15-m20-r2",
       "pointers": {
         "documentation": [
@@ -3907,6 +5200,7 @@
       ],
       "id": "m20-public-source-replay-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/m20-public-source-replay-v1",
       "pointers": {
         "documentation": [
@@ -3972,6 +5266,7 @@
       ],
       "id": "m20-source-replay-2026-11-18",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/m20-source-replay-2026-11-18",
       "pointers": {
         "documentation": [
@@ -4034,6 +5329,7 @@
       ],
       "id": "m31-step34-crlf-binding-v1",
       "indexed": false,
+      "package_contract": null,
       "path": "reproduction/m31-step34-crlf-binding-v1",
       "pointers": {
         "documentation": [
@@ -4088,6 +5384,31 @@
       ],
       "id": "math-at-f2-surface-homology-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "homology.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "math-at-f2-surface-homology-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 2,
+        "manifest_package_id": "math-at-f2-surface-homology-v1",
+        "output_count": 1,
+        "path": "reproduction/math-at-f2-surface-homology-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "1cbaf2cea8b50279a4889197a765d0a07ce6a2337ad654e97c5e1c14c2e95606",
+        "version": "v1"
+      },
       "path": "reproduction/math-at-f2-surface-homology-v1",
       "pointers": {
         "documentation": [
@@ -4144,6 +5465,28 @@
       ],
       "id": "matrix-exponent-2x2-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "check_matrix_example.py"
+          ],
+          "runtime": "python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "matrix-exponent-2x2-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "matrix-exponent-2x2-v1",
+        "output_count": 2,
+        "path": "reproduction/matrix-exponent-2x2-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "ebf4c122541c3f5d6c938f5645c0e3a3fedf102b01aec631d6042ddab25770e3",
+        "version": "v1"
+      },
       "path": "reproduction/matrix-exponent-2x2-v1",
       "pointers": {
         "documentation": [
@@ -4189,6 +5532,31 @@
       ],
       "id": "monomial-branch-intersections-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "intersections.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "monomial-branch-intersections-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "monomial-branch-intersections-v1",
+        "output_count": 1,
+        "path": "reproduction/monomial-branch-intersections-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "513a576fa246ff6d87dfaec655317a4dd11b4fbad145fd70d2168aad30549805",
+        "version": "v1"
+      },
       "path": "reproduction/monomial-branch-intersections-v1",
       "pointers": {
         "documentation": [
@@ -4229,6 +5597,7 @@
       ],
       "id": "prime-sqrt2-source-replay-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/prime-sqrt2-source-replay-v1",
       "pointers": {
         "documentation": [
@@ -4273,6 +5642,29 @@
       ],
       "id": "ramsey-r55-lean-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "ramsey-r55-lean-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 8,
+        "manifest_package_id": "ramsey-r55-lean-v1",
+        "output_count": 1,
+        "path": "reproduction/ramsey-r55-lean-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "8074dd448e9f77a011b7f348de91514c3137e3d45d2a9e3cedd0f1e21d0ccf1e",
+        "version": "v1"
+      },
       "path": "reproduction/ramsey-r55-lean-v1",
       "pointers": {
         "documentation": [
@@ -4341,6 +5733,30 @@
       ],
       "id": "ramsey-r66-lean-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-B",
+            "replay_r66.py",
+            "--verify-recorded"
+          ],
+          "runtime": "Python",
+          "version": "3.11+"
+        },
+        "claim_scope": "lean_kernel_checked",
+        "directory_id": "ramsey-r66-lean-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 14,
+        "manifest_package_id": "ramsey-r66-lean-v1",
+        "output_count": 11,
+        "path": "reproduction/ramsey-r66-lean-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "b98803f4e0d9c63ade00c6f23d595e63dd379b44e901ec40a4965e7b596a1eb0",
+        "version": "v1"
+      },
       "path": "reproduction/ramsey-r66-lean-v1",
       "pointers": {
         "documentation": [
@@ -4404,6 +5820,31 @@
       ],
       "id": "ramsey-r66-paley101-v1",
       "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "verify_paley101_independent.py",
+            "graph-certificate.json",
+            "--out-dir",
+            "verification/mathcase-package-run"
+          ],
+          "runtime": "python",
+          "version": "3.11+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "ramsey-r66-paley101-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "ramsey-r66-paley101-v1",
+        "output_count": 2,
+        "path": "reproduction/ramsey-r66-paley101-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "b3b4f041da5ec0feccd40304f5d42112ff42cbd2be2c21e4c2d793df0f2f755e",
+        "version": "v1"
+      },
       "path": "reproduction/ramsey-r66-paley101-v1",
       "pointers": {
         "documentation": [
@@ -4447,6 +5888,31 @@
       ],
       "id": "riemann-source-audit-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "check_sources.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + pinned HTTPS source fetches",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "riemann-source-audit-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 3,
+        "manifest_package_id": "riemann-source-audit-v1",
+        "output_count": 1,
+        "path": "reproduction/riemann-source-audit-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "27b5029a3c025f1353592949920ed5333391690c26ac6cafd51129c5ca71f05c",
+        "version": "v1"
+      },
       "path": "reproduction/riemann-source-audit-v1",
       "pointers": {
         "documentation": [
@@ -4487,6 +5953,7 @@
       ],
       "id": "snf-method-audit-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/snf-method-audit-v1",
       "pointers": {
         "documentation": [
@@ -4530,6 +5997,33 @@
       ],
       "id": "visitor-board-lean-check-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "expected_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_stdout_sha256": "5f4793c43843eb8295052db07a4e57da134b860218b670eeb01f07df785e03a7",
+          "runtime": "Python standard library",
+          "version": "3.10+; saved Lean 4.33.1 receipts only; no Lean or network invoked"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "visitor-board-lean-check-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "visitor-board-lean-check-v1",
+        "output_count": 3,
+        "path": "reproduction/visitor-board-lean-check-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "6a5f10bc15302bacc9b4a774011d0564996aad013ab6431ba187c205432ba9ef",
+        "version": "v1"
+      },
       "path": "reproduction/visitor-board-lean-check-v1",
       "pointers": {
         "documentation": [
@@ -4580,6 +6074,31 @@
       ],
       "id": "vp-vnp-source-audit-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "mathcase-package-check.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python + pinned HTTPS source fetch",
+          "version": "Python 3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "vp-vnp-source-audit-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "vp-vnp-source-audit-v1",
+        "output_count": 1,
+        "path": "reproduction/vp-vnp-source-audit-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "c0b6b7e6f0016d6734d92a14d68b881df46e150ccbcb14cde5dcbaf4aa0566f0",
+        "version": "v1"
+      },
       "path": "reproduction/vp-vnp-source-audit-v1",
       "pointers": {
         "documentation": [
@@ -4624,6 +6143,28 @@
       ],
       "id": "weak-schur-5-candidate-checker-v1",
       "indexed": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "mathcase-package-check.py"
+          ],
+          "runtime": "python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "weak-schur-5-candidate-checker-v1",
+        "evidence_class": "historical_saved_receipt",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "weak-schur-5-candidate-checker-v1",
+        "output_count": 1,
+        "path": "reproduction/weak-schur-5-candidate-checker-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "21c8af174cf9f8c8802d1bc61a60a1af7164ec49446dffc5c732f34b4f7bcb92",
+        "version": "v1"
+      },
       "path": "reproduction/weak-schur-5-candidate-checker-v1",
       "pointers": {
         "documentation": [
@@ -4672,6 +6213,7 @@
       ],
       "id": "weak-schur-positive-anchors-v1",
       "indexed": true,
+      "package_contract": null,
       "path": "reproduction/weak-schur-positive-anchors-v1",
       "pointers": {
         "documentation": [
@@ -4727,6 +6269,8 @@
     "documented": 56,
     "indexed": 50,
     "orphaned": 0,
+    "package_manifest_id_mismatches": 1,
+    "package_manifests": 59,
     "packages": 81,
     "packages_without_native_receipts": 7,
     "packages_without_root_readme": 0,

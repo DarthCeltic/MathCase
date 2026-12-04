@@ -71,6 +71,20 @@ class OverviewTests(unittest.TestCase):
         self.assertNotIn("pointers", rows[0])
         self.assertTrue(rows[0]["replay_command"] or rows[0]["availability"] == "explain-only")
 
+    def test_package_contract_metadata_is_visible_without_promoting_saved_records(self):
+        rows = catalog.find_case()["data"]["registry_cases"]
+        visitor = next(row for row in rows if row["case_id"] == "visitor-board-lean-check-v1")
+        self.assertEqual(visitor["availability"], "package-replay")
+        self.assertFalse(visitor["live_checker"])
+        self.assertEqual(visitor["package_contract"]["schema"], "mathcase-package-v1")
+        self.assertEqual(visitor["package_contract"]["execution_mode"], "EXPLICIT_OPT_IN_RECORDED_CHECKER")
+        evidence = catalog.get_evidence("visitor-board-lean-check-v1")["data"]
+        self.assertEqual(evidence["package_contract"]["path"], visitor["package_contract"]["path"])
+        self.assertEqual(
+            evidence["presentation"]["technical_detail"]["package_contract"]["sha256"],
+            visitor["package_contract"]["sha256"],
+        )
+
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
 class CatalogTests(unittest.TestCase):
@@ -139,7 +153,7 @@ class CatalogTests(unittest.TestCase):
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertEqual(evidence["package_id"], package_id)
         self.assertFalse(evidence["live_checker"])
-        self.assertEqual(evidence["availability"], "explain-only")
+        self.assertEqual(evidence["availability"], "package-replay")
         self.assertEqual(len(evidence["presentation"]["guided_path"]), 4)
         self.assertIn(evidence["status"], {"orphaned", "documented", "runnable"})
         self.refusal("PACKAGE_NOT_LIVE", catalog.check_case, package_id, {})

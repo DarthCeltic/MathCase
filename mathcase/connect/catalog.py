@@ -51,6 +51,7 @@ def _registry_pointer(case_id: str) -> dict[str, Any]:
         "status": package["status"],
         "capability": package["capability"],
         "evidence_class": package["evidence_class"],
+        "package_contract": package.get("package_contract"),
         "pointers": package["pointers"],
     }
 
@@ -75,7 +76,7 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "live"
         tool = "mathcase_check_case"
         checker_surface = "mathcase_check_case with inputs {action: run}"
-    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable":
+    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable" or row.get("package_contract"):
         availability = "package-replay"
         tool = "mathcase_get_evidence"
         checker_surface = "package-local replay; not a live catalog checker"
@@ -98,6 +99,7 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "checker_surface": checker_surface,
         "path": row["path"],
         "replay_command": row["pointers"].get("replay_command", ""),
+        "package_contract": registry.package_contract_summary(row.get("package_contract")),
     }
 
 
@@ -113,7 +115,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "live"
         tool = "mathcase_check_case"
         checker_surface = "mathcase_check_case with inputs {action: run}"
-    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable":
+    elif package_id in registered_replay.FLAGSHIPS or row["status"] == "runnable" or row.get("package_contract"):
         availability = "package-replay"
         tool = "mathcase_get_evidence"
         checker_surface = "package-local replay; not a live catalog checker"
@@ -137,6 +139,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         "path": row["path"],
         "pointers": row["pointers"],
         "replay_command": row["pointers"].get("replay_command", ""),
+        "package_contract": row.get("package_contract"),
     }
 
 
@@ -276,6 +279,7 @@ def _package_evidence(case_id: str) -> dict:
             "status": package["status"],
             "capability": package["capability"],
             "evidence_class": package["evidence_class"],
+            "package_contract": package.get("package_contract"),
             "path": package["path"],
             "pointers": package["pointers"],
             "bridge": bridge_contract,
@@ -294,6 +298,7 @@ def _package_evidence(case_id: str) -> dict:
                     "status": package["status"],
                     "capability": package["capability"],
                     "evidence_class": package["evidence_class"],
+                    "package_contract": package.get("package_contract"),
                     "replay_command": replay_command,
                     "receipt_format": (bridge_contract or {}).get("receipt_format", package["pointers"].get("receipt_format", {
                         "kind": "package-native-undisclosed",

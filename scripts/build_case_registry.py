@@ -240,6 +240,59 @@ def _receipt_format(receipts: list[str]) -> dict[str, object]:
     }
 
 
+def _package_contract(package: Path, package_id: str) -> dict[str, object] | None:
+    """Project the package-v1 contract without creating a second registry.
+
+    CASE_REGISTRY remains the inventory source of truth.  When a package has a
+    portable manifest, retain only the release-facing contract metadata here:
+    the exact manifest binding, claim/evidence labels, and recorded checker
+    boundary.  Inputs and outputs remain owned by the package verifier/index so
+    the registry stays compact and does not duplicate every file hash.
+    """
+    manifest_path = package / "mathcase-package.json"
+    if not manifest_path.is_file():
+        return None
+    try:
+        raw = manifest_path.read_bytes()
+        manifest = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"package manifest is unreadable: {package_id}") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema") != "mathcase-package-v1":
+        raise RuntimeError(f"package manifest has unsupported schema: {package_id}")
+    manifest_package_id = manifest.get("package_id")
+    if not isinstance(manifest_package_id, str) or not manifest_package_id:
+        raise RuntimeError(f"package manifest ID is missing: {package_id}")
+    version = manifest.get("version")
+    claim_scope = manifest.get("claim_scope")
+    evidence_class = manifest.get("evidence_class")
+    checker = manifest.get("checker")
+    inputs = manifest.get("inputs")
+    outputs = manifest.get("outputs")
+    if (
+        not isinstance(version, str) or not version
+        or not isinstance(claim_scope, str) or not claim_scope
+        or not isinstance(evidence_class, str) or not evidence_class
+        or not isinstance(checker, dict)
+        or not isinstance(inputs, list) or not isinstance(outputs, list)
+    ):
+        raise RuntimeError(f"package manifest is missing contract metadata: {package_id}")
+    return {
+        "schema": manifest["schema"],
+        "manifest_package_id": manifest_package_id,
+        "directory_id": package_id,
+        "id_matches_directory": manifest_package_id == package_id,
+        "version": version,
+        "path": _relative(manifest_path),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "claim_scope": claim_scope,
+        "evidence_class": evidence_class,
+        "checker": checker,
+        "input_count": len(inputs),
+        "output_count": len(outputs),
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+    }
+
+
 def _evidence_classes(text: str) -> list[str]:
     lowered = text.casefold()
     classes: list[str] = []
@@ -331,6 +384,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
             "cataloged": cataloged,
             "indexed": indexed,
             "runner_wired": runner_wired,
+            "package_contract": _package_contract(package, package_id),
             "pointers": {
                 "readme": _relative(readme) if readme else None,
                 "entrypoints": entrypoints[:24],
@@ -366,6 +420,11 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         ),
         "receiptless_without_evidence": sum(
             not entry["pointers"]["receipts"] and not entry["pointers"]["evidence"]
+            for entry in entries
+        ),
+        "package_manifests": sum(entry["package_contract"] is not None for entry in entries),
+        "package_manifest_id_mismatches": sum(
+            bool(entry["package_contract"] and not entry["package_contract"]["id_matches_directory"])
             for entry in entries
         ),
     }
@@ -421,6 +480,9 @@ def render_markdown(registry: dict) -> str:
         f"- Packages without a package-native receipt: **{summary['packages_without_native_receipts']}**; "
         f"of these, **{summary['receiptless_with_evidence']}** have explicit retained evidence pointers "
         f"and **{summary['receiptless_without_evidence']}** have none.",
+        f"- Top-level `mathcase-package-v1` manifests: **{summary['package_manifests']}**; "
+        f"manifest IDs differing from their directory name: **{summary['package_manifest_id_mismatches']}** "
+        "(retained explicitly rather than rewritten).",
         "",
         "| Package | Status | Capability | Evidence | README | Replay/check entry point |",
         "| --- | --- | --- | --- | --- | --- |",

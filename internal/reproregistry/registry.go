@@ -30,6 +30,8 @@ type Summary struct {
 	PackagesWithoutNativeReceipts int `json:"packages_without_native_receipts"`
 	ReceiptlessWithEvidence       int `json:"receiptless_with_evidence"`
 	ReceiptlessWithoutEvidence    int `json:"receiptless_without_evidence"`
+	PackageManifests              int `json:"package_manifests"`
+	PackageManifestIDMismatches   int `json:"package_manifest_id_mismatches"`
 }
 
 type DuplicateAudit struct {
@@ -58,18 +60,50 @@ type ReceiptFormat struct {
 	Verification string   `json:"verification"`
 }
 
+// PackageContract is the compact package-v1 manifest projection embedded in
+// CASE_REGISTRY. Full input/output bindings remain in package-index; this
+// record lets Go discovery show the exact manifest identity and checker
+// boundary without creating a second registry.
+type PackageContract struct {
+	Schema             string                 `json:"schema"`
+	ManifestPackageID  string                 `json:"manifest_package_id"`
+	DirectoryID        string                 `json:"directory_id"`
+	IDMatchesDirectory bool                   `json:"id_matches_directory"`
+	Version            string                 `json:"version"`
+	Path               string                 `json:"path"`
+	SHA256             string                 `json:"sha256"`
+	ClaimScope         string                 `json:"claim_scope"`
+	EvidenceClass      string                 `json:"evidence_class"`
+	Checker            PackageContractChecker `json:"checker"`
+	InputCount         int                    `json:"input_count"`
+	OutputCount        int                    `json:"output_count"`
+	ExecutionMode      string                 `json:"execution_mode"`
+}
+
+type PackageContractChecker struct {
+	Command           []string `json:"command"`
+	WorkingDirectory  string   `json:"working_directory,omitempty"`
+	Runtime           string   `json:"runtime,omitempty"`
+	Version           string   `json:"version,omitempty"`
+	ImageDigest       string   `json:"image_digest,omitempty"`
+	ExpectedExitCode  *int     `json:"expected_exit_code,omitempty"`
+	ExpectedStdoutSHA string   `json:"expected_stdout_sha256,omitempty"`
+	ExpectedStderrSHA string   `json:"expected_stderr_sha256,omitempty"`
+}
+
 type Entry struct {
-	ID            string   `json:"id"`
-	Path          string   `json:"path"`
-	Title         string   `json:"title"`
-	Purpose       string   `json:"purpose"`
-	Status        string   `json:"status"`
-	Capability    string   `json:"capability"`
-	EvidenceClass []string `json:"evidence_class"`
-	Cataloged     bool     `json:"cataloged"`
-	Indexed       bool     `json:"indexed"`
-	RunnerWired   bool     `json:"runner_wired"`
-	Pointers      Pointers `json:"pointers"`
+	ID              string           `json:"id"`
+	Path            string           `json:"path"`
+	Title           string           `json:"title"`
+	Purpose         string           `json:"purpose"`
+	Status          string           `json:"status"`
+	Capability      string           `json:"capability"`
+	EvidenceClass   []string         `json:"evidence_class"`
+	Cataloged       bool             `json:"cataloged"`
+	Indexed         bool             `json:"indexed"`
+	RunnerWired     bool             `json:"runner_wired"`
+	PackageContract *PackageContract `json:"package_contract"`
+	Pointers        Pointers         `json:"pointers"`
 }
 
 type Registry struct {
@@ -166,6 +200,21 @@ func (r Registry) Validate() error {
 		}
 		if entry.RunnerWired {
 			counts.RunnerWired++
+		}
+		if entry.PackageContract != nil {
+			counts.PackageManifests++
+			if !entry.PackageContract.IDMatchesDirectory {
+				counts.PackageManifestIDMismatches++
+			}
+			if entry.PackageContract.Schema != "mathcase-package-v1" || entry.PackageContract.DirectoryID != entry.ID ||
+				strings.TrimSpace(entry.PackageContract.ManifestPackageID) == "" || strings.TrimSpace(entry.PackageContract.Version) == "" ||
+				!strings.HasPrefix(filepath.ToSlash(entry.PackageContract.Path), "reproduction/") || len(entry.PackageContract.SHA256) != 64 ||
+				entry.PackageContract.InputCount < 1 || entry.PackageContract.OutputCount < 1 || len(entry.PackageContract.Checker.Command) == 0 {
+				return fmt.Errorf("reproduction registry: entry %q has invalid package contract", entry.ID)
+			}
+			if entry.PackageContract.IDMatchesDirectory != (entry.PackageContract.ManifestPackageID == entry.ID) {
+				return fmt.Errorf("reproduction registry: entry %q has inconsistent package ID binding", entry.ID)
+			}
 		}
 		if entry.Pointers.Readme == nil || filepath.Base(filepath.FromSlash(*entry.Pointers.Readme)) != "README.md" {
 			counts.PackagesWithoutRootReadme++

@@ -74,6 +74,14 @@ board packet is a saved-record package rather than a live backend route. That
 is an integration backlog, not an orphan count: the generated registry still
 reports **0 true orphans**.
 
+Each of the 59 top-level manifests is also projected into the generated
+registry as a compact package contract: exact manifest path/digest, claim and
+evidence labels, checker runtime/command, and the explicit opt-in boundary.
+The catalog and provider-free visitor expose that compact status for discovery;
+the full input/output bindings remain in `mathcase-package-index-v1` and the
+package evidence card. A package contract is a package-local replay route, not
+a live `check_case` backend.
+
 The registry is the inventory, not a promise that every directory is a live
 checker. The current integration checkpoint is deliberately explicit:
 

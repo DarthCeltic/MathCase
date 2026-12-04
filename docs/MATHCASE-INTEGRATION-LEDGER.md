@@ -1722,3 +1722,23 @@ discovers **60** manifests: **59** correspond to top-level registry rows and
 one is a nested companion; **22** top-level registry rows remain in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 103 — package-v1 metadata crosses the shared discovery path
+
+The package verifier/index remains the only source of package-v1 file bindings;
+the generated `CASE_REGISTRY.json` now carries one compact `package_contract`
+projection for each of its 59 top-level manifests. It binds the exact manifest
+path and SHA-256, manifest/package ID relationship, version, claim scope,
+evidence class, checker command/runtime and explicit opt-in execution mode.
+Historical package IDs that differ from their directory name are retained and
+flagged (currently one) rather than rewritten. The Python registry validates the
+projection, the Go registry reader accepts and checks it, and catalog/MCP plus
+the static visitor expose a bounded form in discovery while full file bindings
+remain in `mathcase-package-index-v1` and evidence cards. Package-v1 rows are
+shown as `package-replay`, never as live `check_case` routes; the 23 existing
+live/11 package-replay bridge split is unchanged.
+
+Focused normal and optimized catalog/registry tests, registry and visitor
+generation checks, Go tests/vet, and whitespace checks pass. This is metadata
+consolidation only: no package bytes, receipts, checker outputs, or historical
+IDs were rewritten, and no public push is implied.

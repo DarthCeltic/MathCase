@@ -12,6 +12,7 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = PROJECT_ROOT / "reproduction" / "CASE_REGISTRY.json"
 SCHEMA = "mathcase-case-registry-v1"
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 @lru_cache(maxsize=1)
@@ -27,6 +28,36 @@ def load() -> dict[str, Any]:
     for entry in registry["entries"]:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             raise RuntimeError("MathCase case registry contains an invalid entry")
+        package_contract = entry.get("package_contract")
+        if package_contract is not None:
+            required = {
+                "schema", "manifest_package_id", "directory_id", "id_matches_directory",
+                "version", "path", "sha256", "claim_scope",
+                "evidence_class", "checker", "input_count", "output_count",
+                "execution_mode",
+            }
+            if not isinstance(package_contract, dict) or not required.issubset(package_contract):
+                raise RuntimeError("MathCase case registry contains an invalid package contract")
+            if package_contract.get("schema") != "mathcase-package-v1":
+                raise RuntimeError("MathCase case registry contains an unsupported package contract")
+            if package_contract.get("directory_id") != entry["id"]:
+                raise RuntimeError("MathCase package contract directory ID is invalid")
+            if not isinstance(package_contract.get("manifest_package_id"), str) or not package_contract["manifest_package_id"]:
+                raise RuntimeError("MathCase package contract manifest ID is invalid")
+            if not isinstance(package_contract.get("id_matches_directory"), bool):
+                raise RuntimeError("MathCase package contract ID-match flag is invalid")
+            if package_contract["id_matches_directory"] != (package_contract["manifest_package_id"] == entry["id"]):
+                raise RuntimeError("MathCase package contract directory binding is invalid")
+            if not isinstance(package_contract.get("path"), str) or not package_contract["path"].startswith("reproduction/"):
+                raise RuntimeError("MathCase package contract path must stay inside reproduction/")
+            if not isinstance(package_contract.get("sha256"), str) or not _SHA256.fullmatch(package_contract["sha256"]):
+                raise RuntimeError("MathCase package contract digest is invalid")
+            if not isinstance(package_contract.get("checker"), dict):
+                raise RuntimeError("MathCase package contract checker is invalid")
+            if not isinstance(package_contract.get("input_count"), int) or package_contract["input_count"] < 1:
+                raise RuntimeError("MathCase package contract input count is invalid")
+            if not isinstance(package_contract.get("output_count"), int) or package_contract["output_count"] < 1:
+                raise RuntimeError("MathCase package contract output count is invalid")
         ids.append(entry["id"])
     if len(ids) != len(set(ids)):
         raise RuntimeError("MathCase case registry contains duplicate IDs")
@@ -73,6 +104,32 @@ def summary() -> dict[str, Any]:
         "source_revision": registry["source_revision"],
         **registry["summary"],
     }
+
+
+def package_contract_summary(contract: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Return bounded package-v1 metadata safe for discovery responses.
+
+    Full input/output bindings remain in the package index and evidence card.
+    Discovery only needs the manifest identity, claim/evidence labels, and the
+    recorded checker boundary; keeping it compact prevents a no-query catalog
+    response from embedding every file hash.
+    """
+    if not isinstance(contract, dict):
+        return None
+    checker = contract.get("checker")
+    compact_checker: dict[str, Any] = {}
+    if isinstance(checker, dict):
+        for key in ("command", "working_directory", "runtime", "version", "image_digest", "expected_exit_code"):
+            if key in checker:
+                compact_checker[key] = checker[key]
+    return {
+        key: contract[key]
+        for key in (
+            "schema", "version", "path", "sha256", "claim_scope", "evidence_class",
+            "execution_mode",
+        )
+        if key in contract
+    } | {"checker": compact_checker}
 
 
 def package_for_connector(case_id: str) -> dict[str, Any] | None:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 import unittest
@@ -55,6 +57,35 @@ class CaseRegistryTests(unittest.TestCase):
                 self.assertIn(receipt_format["kind"], {"package-native", "package-native-undisclosed"})
                 self.assertIsInstance(receipt_format["extensions"], list)
                 self.assertTrue(receipt_format["verification"])
+
+    def test_package_contracts_bind_current_manifest_bytes(self):
+        root = registry.PROJECT_ROOT
+        contracts = [row for row in registry.entries() if row.get("package_contract") is not None]
+        self.assertEqual(len(contracts), 59)
+        visitor = registry.get("visitor-board-lean-check-v1")
+        self.assertIsNotNone(visitor)
+        contract = visitor["package_contract"]
+        self.assertEqual(contract["schema"], "mathcase-package-v1")
+        self.assertEqual(contract["execution_mode"], "EXPLICIT_OPT_IN_RECORDED_CHECKER")
+        self.assertEqual(contract["path"], "reproduction/visitor-board-lean-check-v1/mathcase-package.json")
+        self.assertTrue(contract["id_matches_directory"])
+        for row in contracts:
+            with self.subTest(package=row["id"]):
+                metadata = row["package_contract"]
+                manifest_path = root / metadata["path"]
+                self.assertTrue(manifest_path.is_file())
+                self.assertEqual(
+                    hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+                    metadata["sha256"],
+                )
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                self.assertEqual(metadata["manifest_package_id"], manifest["package_id"])
+                self.assertEqual(metadata["directory_id"], row["id"])
+                self.assertEqual(metadata["id_matches_directory"], manifest["package_id"] == row["id"])
+                self.assertEqual(metadata["claim_scope"], manifest["claim_scope"])
+                self.assertEqual(metadata["evidence_class"], manifest["evidence_class"])
+                self.assertEqual(metadata["input_count"], len(manifest["inputs"]))
+                self.assertEqual(metadata["output_count"], len(manifest["outputs"]))
 
     def test_generator_is_deterministic_at_the_pinned_revision(self):
         result = subprocess.run(
