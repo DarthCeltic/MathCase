@@ -221,7 +221,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `957d3553` on the
+The current local integration spine is `5290ba1c` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -229,7 +229,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **46 manifests**, `go test ./...`,
+check **89 cases**, package-index check **47 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -237,7 +237,7 @@ results; the publication freeze, hosted account deployment, and real
 mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There are **0** runnable
-packages outside the live/shared bridge, **35** documented `package-replay`
+packages outside the live/shared bridge, **34** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
@@ -1465,5 +1465,22 @@ the package binding. The full 2^24 producer rerun is explicitly `NOT_RUN`, the
 associated Lean target remains exploratory/M0-unreviewed, and no global
 Collatz, novelty, or priority claim is made. The package index now discovers
 **46** current manifests; the remaining **35** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 89 — Collatz envelope frontier through 128 steps
+
+The finite Collatz parity-envelope frontier through 128 accelerated steps now
+has a portable `mathcase-package-v1` contract. The package binds the saved
+producer/verifier sources, receipt and independent verification record. Its
+package-local checker replays the independent verifier in normal and optimized
+Python, recomputing all 128 rows, strict threshold boundaries, monotonicity
+checks and density milestones without overwriting the saved files. Both modes
+return `PASS_SAVED_FRONTIER_REPLAY`; the shared verifier returns
+`PASS_INTEGRITY` and opt-in `PASS`, and a copied receipt mutation is rejected
+by the package binding. This is exact finite envelope arithmetic only: producer
+regeneration, Lean/M0 review and global convergence are `NOT_RUN`/not claimed,
+and no novelty or priority claim is made. The package index now discovers
+**47** current manifests; the remaining **34** registry rows stay in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.

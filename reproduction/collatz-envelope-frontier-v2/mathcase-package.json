@@ -1,0 +1,25 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-envelope-frontier-v2",
+  "version": "v1",
+  "statement": "This package preserves the finite Collatz parity-envelope frontier through 128 accelerated steps. Its independent verifier recomputes all 128 strict threshold rows, boundary inequalities, monotonicity checks and density milestones from the saved receipt. It is exact finite envelope arithmetic only: not a Lean run, an M0-reviewed theorem, a global convergence result, a novelty claim or a priority claim.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "c981e1e40596f48c93a24114e9d9624cdeefdb87231cf4c5432c8d1d26dbbca9"},
+    {"path": "check_frontier.py", "sha256": "f4c3d93bac35d5d57a1674f22d30ccc757464e2ccca22da3cc9a2af41403a6f9"},
+    {"path": "verify_frontier.py", "sha256": "9fe4f06d77719f5c052b3fa88e153ce5a06e92d36946ed1bf75f1f994b6c6b11"},
+    {"path": "SHA256SUMS", "sha256": "b6b5797a54ebaf03b1ea0c6e295be7731d3cee875c079fe88633ae6f9125efcb"},
+    {"path": "mathcase-package-check.py", "sha256": "e8dfd914bec4cfb9cb9725fcfdba84417182a900547145e99c22dee4690f5b6f"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library",
+    "version": "3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "receipt.json", "sha256": "dda2396b03f5e7cedaba9aec5c8eaba997a4186d6e750832d004749d2978d5ac"},
+    {"path": "verification.json", "sha256": "d81b60bcd2c190d4ea8a6283f1e1432512925f01c3bc8d0bb5846fe025119cdd"}
+  ]
+}
