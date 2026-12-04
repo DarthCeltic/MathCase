@@ -190,15 +190,16 @@ The generated [case registry](../reproduction/CASE_REGISTRY.json) covers all
 | Documented/package-local packages | 54 | A retained README/index or replay exists, but it is not a top-level route. |
 | True zero-reference orphans | 0 | The four former zero-reference packages now have explicit catalog dispositions. |
 | Packages without a literal root README | 1 | `m20-public-source-replay-v1`; it has `ORIGINAL_REPLAY.md`. |
-| Exact duplicate hash groups | 73 | 725 tracked files participate; 652 are extras beyond one representative. |
+| Exact duplicate hash groups | 78 | 739 tracked files participate; 661 are extras beyond one representative. |
 
 The four former orphans—`collatz-coefficient-cutoff-v1`,
 `collatz-m20-23-14-cross-analysis-v1`, `ising-d28-transition-v1`, and
 `visitor-board-lean-check-v1`—are now explicitly documented in the retained
 package disposition table in [the case catalog](../reproduction/CASE_CATALOG.md).
-They remain package-local replays, not live catalog checkers. The duplicate
-count includes preserved receipts, logs, toolchains and historical copies;
-deduplication must be reviewed package by package.
+The coefficient-cutoff record now also has a package-v1 contract; the other
+dispositions remain archive/replay records rather than live catalog checkers.
+The duplicate count includes preserved receipts, logs, toolchains and
+historical copies; deduplication must be reviewed package by package.
 
 ## Five-step status
 
@@ -206,7 +207,7 @@ deduplication must be reviewed package by package.
 | --- | --- | --- |
 | 1. Pin the statement | Working for saved cases and bounded plain-text intake; original wording is retained. The versioned `clarify_claim` action records meaning, domain, assumptions and an optional target in MCP, CLI and portable checkpoints. | A richer host UI for those fields and a hosted/durable clarification queue; the current action is intentionally model-neutral and local. |
 | 2. Propose | Working for arithmetic and selected case families; MCP exposes the same bounded catalog. After `clarify_claim`, the pipeline records up to five bounded catalog suggestions without selecting or running one, and explicitly records `NO_MATCH` with a next-step explanation when none applies. | Richer semantic matching and domain-specific disambiguation remain open; category labels and keyword suggestions are never presented as formalization. |
-| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-two package adapters now share one replay envelope, with twenty-four runnable/live routes and eight documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition, its algebra-only sign audit, and the fixed D5 local-maximality audit are available as package replays. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
+| 3. Check | Strong Lean, exact finite, Z3, graph, Ising, Collatz, Dahan and Ramsey evidence exists; thirty-four package adapters now share one replay envelope, with twenty-three runnable/live routes and eleven documented package-replay routes. The pinned prime/√2 parent and child now also have a strict generic package-native receipt verifier: it binds saved source bytes, revisions, compiled hashes, axioms and the rejected-primality control without rewriting historical receipt bytes. The finite Ising D28 transition, its algebra-only sign audit, and the fixed D5 local-maximality audit are available as package replays. | The prime/√2 package is still outside the shared live adapter because a hosted runtime cannot assume or download its large Mathlib cache; this route verifies saved native receipts only. Fresh Lean/Mathlib compilation remains package-local. |
 | 4. Record | Receipts, manifests, source pins, failures, board packets and portable checkpoints are established. A private operator can opt into atomic file-backed checkpoint IDs with `MATHCASE_PIPELINE_STORE` and bearer-authenticated tenant namespaces; the public preview remains portable/stateless. | A hosted account service and real second-device walkthrough remain open. |
 | 5. Explain/reuse | Saved reader, activities, board, MCP evidence, teaching copy and the claim-tree reuse path are live for flagship cases. Probability, rational-point calculus and SI-unit orbital connectors have now each passed the shared CLI check/replay path with changed-input false controls. Registry evidence cards include a status-aware README/receipt replay pointer and an explicit changed-input boundary. | Add richer package-specific explanation prose and changed-input controls where a package’s own checker supports them; never invent an archive action. |
 
@@ -221,7 +222,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `3882c07` on the
+The current local integration spine is `65684a9e` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
