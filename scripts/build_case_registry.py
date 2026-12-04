@@ -320,6 +320,19 @@ def _evidence_classes(text: str) -> list[str]:
     return classes or ["diagnostic"]
 
 
+# A retained packet may mention Lean in its narrative while containing no Lean
+# proof. Keep that keyword searchable only where it is an honest search facet;
+# user-facing trust labels come from claim_class/check_class.
+EVIDENCE_CLASS_OVERRIDES = {
+    "mcp-question-coverage-v1": [
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol",
+    ],
+}
+
+
 def _bridge_records() -> dict[str, dict]:
     """Read optional bridge metadata without importing the runtime adapter."""
     try:
@@ -399,7 +412,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         if not (readme and readme.name == "README.md"):
             capability = "explain-only" if status != "orphaned" else capability
 
-        evidence_class = _evidence_classes(all_text)
+        evidence_class = EVIDENCE_CLASS_OVERRIDES.get(package_id, _evidence_classes(all_text))
         labels = classify(
             text=all_text,
             receipts=receipts,

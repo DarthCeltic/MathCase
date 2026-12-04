@@ -121,6 +121,7 @@ class CaseRegistryTests(unittest.TestCase):
         # rerun check, without changing the native receipt.
         self.assertEqual(rows["collatz-twelve-of-twenty-v1"]["claim_class"], "lean_kernel_checked")
         self.assertEqual(rows["collatz-twelve-of-twenty-v1"]["check_class"], "independently_recomputed")
+        self.assertNotIn("lean/formal-check", rows["mcp-question-coverage-v1"]["evidence_class"])
 
     def test_connector_and_tool_results_expose_the_same_labels(self):
         evidence = catalog.get_evidence("kit-order")["data"]

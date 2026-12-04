@@ -25,6 +25,14 @@ or provider call. The saved 1.9.0 capture records:
 - 32 typed controls replayed and 3 typed refusals;
 - 0 transport errors, 0 model/provider calls, and 0 paid credits.
 
+This is a development set, not a held-out benchmark: 13 of the 20 answered
+plain rows use routes that were written after the questions were assembled.
+Rewordings of those questions currently decline rather than silently reuse the
+route. Some saved responses retain an outer `NEEDS_FORMALIZATION_REVIEW`
+status while their separate `typed_checks` field contains an exact bounded
+answer; that answer is a typed pre-check, not a formal proof or a replacement
+for the original pipeline status.
+
 The capture is historical hosted evidence. The current public preview is a
 separately versioned 1.9.1 deployment, so this packet does not claim that the
 current endpoint still has the 1.9.0 bytes or that MathCase understands all

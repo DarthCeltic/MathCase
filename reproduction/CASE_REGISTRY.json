@@ -5671,7 +5671,6 @@
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
       "evidence_class": [
-        "lean/formal-check",
         "exact-finite-computation",
         "source-replay",
         "bounded-search",

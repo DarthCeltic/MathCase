@@ -4240,7 +4240,6 @@ window.MathCaseRegistryIndex = {
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
       "evidence_class": [
-        "lean/formal-check",
         "exact-finite-computation",
         "source-replay",
         "bounded-search",
@@ -5254,7 +5253,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "7c7b421f0e98b5919f3f3720909817cae4d75e6913a758520fbec006ea83fd7f",
+  "registry_sha256": "d0edfecea967c8ddd72b0d31f290b0e0d3a0ccf45de8f187f5781c5bee3e5f08",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };
