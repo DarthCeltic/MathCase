@@ -1354,3 +1354,19 @@ graphs, all cactus families, or a priority claim. The package index now
 discovers **39** current manifests; the remaining **42** registry rows stay in
 their existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
+
+## Milestone 82 — six-mark order-28 cubic archive census package
+
+The existing Markström archive-derived six-mark census now has a portable
+`mathcase-package-v1` contract. The package binds the README, NumPy checker,
+derived table and saved result summary; the graph6 source remains at the
+original archive URL under its stated terms and is verified by its pinned
+SHA-256 rather than redistributed. Normal and optimized checker runs both
+recompute all `251 * binom(28,6) = 94,561,740` graph/subset pairs and return
+`PASS_ALL_251_INDEPENDENT_NUMPY_PAIR_COUNTS`: 32 rows have a positive cut-6
+margin and the largest is 14,684. A changed derived-table row fails the
+package SHA binding. This is a finite census of the named archive, not a
+theorem about all cubic graphs or a priority claim. The package index now
+discovers **40** current manifests; the remaining **41** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.

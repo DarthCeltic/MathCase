@@ -1,0 +1,23 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-cubic-k6-n28-census-v1",
+  "version": "v1",
+  "statement": "For the 251 pinned order-28 cubic graph rows in Klas Markstrom's archive, the six-vertex cut census covers all 94,561,740 graph/subset pairs; 32 rows have a positive adjacent-bin margin, all at cut size 6, with maximum margin 14,684. This is a finite derived census for the named archive, not a theorem about all cubic graphs.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "independently_recomputed",
+  "inputs": [
+    {"path": "README.md", "sha256": "846e8f856d67e1d8519757c0b3f6c795d556b5311384d5a4b558ebe26aba87b1"},
+    {"path": "verify.py", "sha256": "af2179d19c4ac7e78cd4e45e7162e8757ac3710cd5b7fbf47db3818d3ea609f3"},
+    {"path": "derived-table.tsv", "sha256": "5a8cadee6111758a784297a748d2fce526123713453f4d1d022a2e9363d6b56f"},
+    {"path": "SHA256SUMS", "sha256": "33567a05d9e1a01913771e731d81b5a04d411189ee4d9e4d33dcea0017a0cfd0"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "verify.py", "--expect", "result.json"],
+    "runtime": "Python + NumPy",
+    "version": "Python 3.10+",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "result.json", "sha256": "dc035ea57903860e693afc10d9ea4a845e1054bc42aff82c82ee1b53a604af3c"}
+  ]
+}

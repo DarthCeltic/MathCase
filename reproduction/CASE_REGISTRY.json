@@ -2445,7 +2445,8 @@
         ],
         "evidence": [],
         "inputs": [
-          "reproduction/ising-cubic-k6-n28-census-v1/derived-table.tsv"
+          "reproduction/ising-cubic-k6-n28-census-v1/derived-table.tsv",
+          "reproduction/ising-cubic-k6-n28-census-v1/mathcase-package.json"
         ],
         "readme": "reproduction/ising-cubic-k6-n28-census-v1/README.md",
         "receipt_format": {
