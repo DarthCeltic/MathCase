@@ -1,5 +1,5 @@
 from __future__ import annotations
-import hashlib, json, shutil, sys, tempfile, unittest
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, unittest
 from html.parser import HTMLParser
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -80,6 +80,30 @@ class PublicReleaseArtifactTests(unittest.TestCase):
             "28d1edcc88061b1883f978fdbceb230ad996cdb5/"
             "reproduction/ising-cycle-chain-k6-v1",
         )
+
+    def test_every_visitor_source_url_resolves_at_its_pinned_git_revision(self):
+        index_path = ROOT / "visitor" / "case-index.js"
+        payload = json.loads(index_path.read_text(encoding="utf-8").split(" = ", 1)[1].rstrip(";\n"))
+        git_env = os.environ.copy()
+        for key in tuple(git_env):
+            if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
+                git_env.pop(key, None)
+        pattern = re.compile(
+            r"^https://github\.com/DarthCeltic/MathCase/(?:tree|blob)/([0-9a-f]{40})/(.+)$"
+        )
+        for row in payload["entries"]:
+            with self.subTest(case_id=row["id"], source_url=row.get("source_url")):
+                match = pattern.fullmatch(row.get("source_url", ""))
+                self.assertIsNotNone(match, row.get("source_url"))
+                revision, relative = match.groups()
+                resolved = subprocess.run(
+                    ["git", "cat-file", "-e", f"{revision}:{relative}"],
+                    cwd=ROOT,
+                    env=git_env,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(resolved.returncode, 0, resolved.stderr)
 
     def test_ramsey_bundle_bindings(self):
         result=validate(ROOT/'reproduction/ramsey-r55-lean-v1')

@@ -184,7 +184,10 @@ def build() -> bytes:
                 "purpose": meta["purpose"],
                 "category": meta["category"],
                 "path": meta["source_path"],
-                "source_url": "https://github.com/DarthCeltic/MathCase/blob/main/" + meta["source_path"],
+                "source_url": (
+                    "https://github.com/DarthCeltic/MathCase/blob/"
+                    + registry["source_revision"] + "/" + meta["source_path"]
+                ),
                 "readme": None,
                 "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
                 "cli_command": "python -B scripts/mathcase_case_cli.py check " + case_id + " --inputs-file case-inputs.json",

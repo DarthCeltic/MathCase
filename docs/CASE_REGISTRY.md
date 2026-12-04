@@ -1,6 +1,6 @@
 # MathCase case registry
 
-Generated from `de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190` by `scripts/build_case_registry.py`.
+Generated from `f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76` by `scripts/build_case_registry.py`.
 
 This index is derived from the 82 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
 
