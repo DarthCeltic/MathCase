@@ -11,6 +11,8 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Callable, Mapping
 
+from mathcase.provider_consent import ProviderConsent
+
 
 class Task(StrEnum):
     """A task category that a routing policy can handle explicitly."""
@@ -50,6 +52,7 @@ class ModelRoutePolicy:
     routes: Mapping[Task, str]
     max_cost_usd: Decimal = Decimal("0")
     allow_network: bool = False
+    consent: ProviderConsent | None = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,9 @@ class DeterministicModelRouter:
         self._routes = dict(policy.routes)
         self._max_cost_usd = policy.max_cost_usd
         self._allow_network = policy.allow_network
+        if policy.consent is not None and not isinstance(policy.consent, ProviderConsent):
+            raise ValueError("consent must be a ProviderConsent record")
+        self._consent = policy.consent
         for provider_id, provider in self._providers.items():
             if (
                 not isinstance(provider, Provider)
@@ -126,6 +132,21 @@ class DeterministicModelRouter:
             raise RoutePolicyViolation(
                 f"provider {provider_id!r} exceeds the configured cost ceiling"
             )
+
+        if provider.uses_network or provider.max_cost_usd > 0:
+            consent = self._consent
+            if consent is None or not consent.user_confirmed:
+                raise RoutePolicyViolation(
+                    "explicit provider consent is required before sending data or spending credits"
+                )
+            if consent.provider_id != provider.provider_id:
+                raise RoutePolicyViolation("provider consent is bound to a different provider")
+            if "prompt" not in consent.data_fields:
+                raise RoutePolicyViolation("provider consent does not disclose the prompt field")
+            if provider.uses_network and not consent.allow_network:
+                raise RoutePolicyViolation("provider consent does not allow network data transfer")
+            if provider.max_cost_usd > consent.max_cost_usd:
+                raise RoutePolicyViolation("provider cost exceeds the consented per-call ceiling")
 
         response_text = provider.generate(prompt)
         if not isinstance(response_text, str):
