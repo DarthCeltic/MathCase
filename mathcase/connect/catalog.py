@@ -575,8 +575,10 @@ def replay(packet: dict[str, Any]) -> dict:
             labels = {key: registry.get(package_id)[key] for key in ("claim_class", "check_class")}
         else:
             labels = claim_labels.connector_labels(str(case_id or schema))
-        for key, value in labels.items():
-            data.setdefault(key, value)
+        # The catalog owns these labels.  A replayed envelope may carry stale
+        # or caller-supplied metadata, but it must never override the
+        # registry/connector classification derived from the checked case.
+        data.update(labels)
         return result
     if schema == kit_order.SCHEMA:
         return labeled(kit_order.replay(packet))
