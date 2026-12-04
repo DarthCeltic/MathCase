@@ -63,6 +63,24 @@ ceiling. MathCase stores no token, key, prompt or provider response in that
 record; pending, tampered or changed-scope consent is refused. No provider
 call or paid credit is made without that explicit confirmation.
 
+For a copy-pasteable disclosure, create a pending record locally and review it
+before granting it:
+
+```sh
+python -I -B scripts/create_provider_consent.py \
+  --provider my-provider --purpose "review this exact proof draft" \
+  --data-field prompt --data-field formal_target \
+  --oauth-scope model:invoke --max-cost-usd 0.25 \
+  --allow-network --output consent.json
+```
+
+The command makes no network or paid call. It prints the fields, OAuth scopes,
+network permission, ceiling and digest, and writes no credential. Add
+`--confirm` only after the disclosure is correct; a router still checks that
+the confirmed record names the same provider and includes the prompt field.
+The static visitor can prepare this disclosure, but it cannot dispatch a
+provider request or turn a pending record into a grant by itself.
+
 Official limits and pricing: [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Cloudflare Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/), [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), and [Render Free](https://render.com/docs/free).
 
 [Try a practical decision with exact receipts](../examples/kit-order/README.md).
