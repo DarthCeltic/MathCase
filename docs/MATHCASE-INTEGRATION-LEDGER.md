@@ -222,7 +222,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `41125c91` on the
+The current local integration spine is `9a82815c` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **58 manifests**, `go test ./...`,
+check **89 cases**, package-index check **59 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1685,3 +1685,20 @@ package index now discovers **58** manifests: **57** correspond to top-level
 registry rows and one is a nested companion; **24** top-level registry rows
 remain in their existing evidence classes until their inputs and checker
 boundaries are migrated honestly.
+
+## Milestone 101 — 64-row Collatz envelope frontier package
+
+The finite 64-row parity-envelope control now has a portable
+`mathcase-package-v1` contract, distinct from the later 128-row frontier. Its
+package-local checker validates the six source/checksum entries, reruns the
+independent verifier in normal and optimized Python in a temporary directory,
+and requires byte identity with the saved verification for all **64** rows,
+threshold boundaries and the 90%, 95% and 98% density milestones. The saved
+damaged boundary/count controls remain rejected, and a copied package README
+mutation is rejected by the manifest. This is exact finite envelope arithmetic
+only: it does not replace the 23/14 Lean result, run Lean, establish global
+Collatz convergence, or make a novelty or priority claim. The package index
+now discovers **59** manifests: **58** correspond to top-level registry rows
+and one is a nested companion; **23** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
