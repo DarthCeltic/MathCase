@@ -1,0 +1,26 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ramsey-r55-lean-v1",
+  "version": "v1",
+  "statement": "A known 42-vertex graph has no 5-clique and its complement has no 5-clique, reproducing the established finite lower bound R(5,5) >= 43; this is not a new construction or an exact Ramsey-number result.",
+  "claim_scope": "lean_kernel_checked",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "29becb3f0eebe488e500be13af137a3322eec3269f910ffb5cf38aee7ffc9e6d"},
+    {"path": "mathcase-package-check.py", "sha256": "36874137cf8127dfca7e3b5245f702f09f967ed852d1d86a556e88e73404fc0d"},
+    {"path": "evidence/public-evidence.json", "sha256": "62973c6ea9fab99bdf16829a3c3dc3747c0e21c29d32919a6a8d526fac0f5db6"},
+    {"path": "graph6-interoperability/README.md", "sha256": "be336649a53d2160f8c960a302fe6f4065385bc64d93e060013a6572731de695"},
+    {"path": "graph6-interoperability/check_exoo42_graph6.py", "sha256": "b2f81a24970178dadeef8edff245bb77db18d502b65119b6fb17905662776e03"},
+    {"path": "graph6-interoperability/exoo42.g6", "sha256": "a7db2ac21e14b3652629d0cfc1c47bf7b65f355e1f2fcf9048a075622c5ba75a"},
+    {"path": "graph6-interoperability/graph6-correction.json", "sha256": "02714dfc3aed01a28cd9734dc6a6a92cac681bc817cb52a67f11d0d1c4163c50"},
+    {"path": "MathCase/Ramsey/R55/FoundationV4.lean", "sha256": "ac5701807c463c77c4aac9fd310a21d7c138a3744bd8c8f7e6527ccdfcb60691"}
+  ],
+  "checker": {
+    "command": ["python", "-B", "mathcase-package-check.py"],
+    "runtime": "Python",
+    "version": "3.10+"
+  },
+  "outputs": [
+    {"path": "receipts/composition/RUN_RECEIPT.json", "sha256": "a8ec463681175f8effad0138aac24d3b160730f640cb70304d93586bd3e97cee"}
+  ]
+}

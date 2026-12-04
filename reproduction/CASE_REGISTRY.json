@@ -4275,13 +4275,15 @@
           "docs/MATHCASE-WIKI.md"
         ],
         "entrypoints": [
-          "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py"
+          "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py",
+          "reproduction/ramsey-r55-lean-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
           "reproduction/ramsey-r55-lean-v1/evidence/public-evidence.json",
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6",
           "reproduction/ramsey-r55-lean-v1/graph6-interoperability/graph6-correction.json",
+          "reproduction/ramsey-r55-lean-v1/mathcase-package.json",
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_000.json",
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_001.json",
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_002.json",
@@ -4301,8 +4303,7 @@
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_016.json",
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_017.json",
           "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_018.json",
-          "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_019.json",
-          "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_020.json"
+          "reproduction/ramsey-r55-lean-v1/receipts/chunks/PairChunkV2_019.json"
         ],
         "readme": "reproduction/ramsey-r55-lean-v1/README.md",
         "receipt_format": {

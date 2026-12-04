@@ -31,3 +31,13 @@ lake build MathCase.Ramsey.R55.RamseyR55LowerBoundChunkedV2
 ## Standard graph6 interchange correction
 
 The Lean adjacency masks and their historical receipts are unchanged. The original exported graph6 bytes used row-major ordering and should not be interpreted as standard graph6. The corrected standard file, independent decoder, and row-by-row match against FoundationV4.lean are in graph6-interoperability/README.md. Do not use the historical export as an interoperable standard graph6 witness.
+
+## MathCase package replay
+
+`mathcase-package.json` records the saved evidence contract. From this directory,
+run `python -B mathcase-package-check.py` for a local, provider-free check. It
+rechecks every source and chunk hash named by `evidence/public-evidence.json`,
+replays the standard graph6 witness over all 850,668 five-vertex subsets, and
+rejects a changed graph6 byte. This package does not rebuild Lean, fetch
+Mathlib, promote the candidate to M4, or claim independent mathematical review;
+the original formal run remains a warm-cache saved receipt.
