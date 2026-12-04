@@ -222,7 +222,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `4a8bdea7` on the
+The current local integration spine is `5fe6d3d4` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **56 manifests**, `go test ./...`,
+check **89 cases**, package-index check **57 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1645,5 +1645,23 @@ boundary. This is finite state evidence only: no Lean run, global convergence
 theorem, new bound, novelty, or priority claim is made. The package index now
 discovers **56** manifests: **54** correspond to top-level registry rows and
 two are nested companions; **27** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 99 — R(5,5) finite witness package
+
+The existing corrected Exoo(42) Ramsey witness now has a portable
+`mathcase-package-v1` contract. Its package-local checker rechecks all 57
+source/chunk/composition hashes named by `evidence/public-evidence.json`,
+validates the saved warm-cache composition receipt, and independently decodes
+the corrected standard graph6 file against all 42 Lean adjacency rows. It
+exhaustively checks all **850,668** five-vertex subsets and finds zero
+monochromatic K5s; changing a graph6 byte is rejected. Normal and optimized
+Python runs agree, and shared hash-only/opt-in package verification returns
+`PASS_INTEGRITY`/`PASS`. This is the known finite lower bound `R(5,5) >= 43`,
+not a new construction, exact Ramsey-number result, fresh Lean/Mathlib build,
+M4 promotion, independent mathematical review, or signature. The package index
+now discovers **57** manifests: **56** correspond to top-level registry rows
+and one is a nested companion; **25** top-level registry rows remain in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.
