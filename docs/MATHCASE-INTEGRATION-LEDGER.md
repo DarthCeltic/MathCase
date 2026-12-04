@@ -1,5 +1,28 @@
 # MathCase integration ledger
 
+## Milestone 114 — typed meaning controls and public release `fc7e80ab`
+
+The public source now carries a typed, provider-free meaning check for the
+result-producing factor and rational-root routes. `Factor 1001` records the
+original factor list and a nearby changed-input comparison (`1002`) whose
+factor list differs. `Solve x^2 - 5x + 6 = 0` records roots `2,3` and a
+changed coefficient vector `[1,-6,5]` with roots `1,5`. These controls are
+labelled `TYPED_RESULT_TRUE`/`TYPED_RESULT_FALSE` and
+`MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING`; they are not a claim that English
+wording and a formal target are semantically equivalent. A route without a
+safe changed-result control remains `MEANING_REVIEW_REQUIRED`.
+
+Release `fc7e80ab` passed the normal and optimized Python suites (274 tests in
+each mode), registry and visitor checks, explanation and citation audits, Go
+tests/vet, and the provider-free scoreboard: **20 checked/right, 0
+checked/wrong, 10 useful declines, 20/20 changed-input controls, and 0
+provider calls/paid credits**. Historical receipt bytes and schemas were not
+changed. The remaining gates are deliberately explicit: the frozen 90-question
+scoreboard is still private, fresh weekly Lean compilation is not universal,
+citations are located but not semantically reviewed, durable cross-device
+storage is not deployed, and 22 top-level registry rows remain outside the
+portable package contract.
+
 ## Milestone 110 — committed portable package index
 
 The public release now carries the deterministic package discovery artifact at
