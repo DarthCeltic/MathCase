@@ -1859,3 +1859,17 @@ committed release artifacts. The baseline remains **20 checked/right, 0
 checked/wrong, 10 useful declines, 20/20 changed-input controls, and 0
 provider calls/paid credits**. This makes the scoreboard stranger-replayable
 without pretending it is a model benchmark or an arbitrary-English prover.
+
+## Milestone 111 — offline live-connector citation audit
+
+The live connector catalog now has a deterministic offline citation inventory
+at `reproduction/CITATION_AUDIT.json`, rebuilt and checked with
+`python -I -B scripts/check_citations.py --check reproduction/CITATION_AUDIT.json`.
+It covers all 11 live connector cases and currently records 11 `located`, 0
+`not_found`, and 0 `reviewed_supporting` rows. A `located` row means that the
+connector declared a URL or tracked local source path; the audit intentionally
+does not fetch network URLs or claim title/author/quoted-passage review. The
+`reviewed_supporting` state is reserved for a future pinned source-review
+record, so this slice cannot be mistaken for a complete literature audit.
+The command fails closed on a changed locator or source hash and is covered by
+`tests/test_citation_audit.py`; no receipt bytes or provider calls are changed.

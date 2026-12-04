@@ -1,0 +1,226 @@
+{
+  "connector_count": 11,
+  "counts": {
+    "located": 11,
+    "not_found": 0,
+    "reviewed_supporting": 0
+  },
+  "review_policy": {
+    "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
+    "not_found": "The connector has no usable declared locator or its local locator/evidence lookup failed.",
+    "reviewed_supporting": "Reserved for a pinned source-review record that matches title, authors, and quoted support."
+  },
+  "rows": [
+    {
+      "case_id": "bounded-concrete-math",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/concrete_math.py",
+          "path": "mathcase/connect/concrete_math.py",
+          "sha256": "f00584c9065db371fc274da647c6f3a6313b76d02b5fcecfb5b6eeb323ed7241",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+      "status": "located",
+      "title": "Check exact everyday integer and unit operations"
+    },
+    {
+      "case_id": "egyptian-fractions",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Checks one supplied identity with n ≥ 2 and three distinct positive denominators.",
+      "status": "located",
+      "title": "Check a unit-fraction identity"
+    },
+    {
+      "case_id": "finite-binomial-probability",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://en.wikipedia.org/wiki/Binomial_distribution",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/probability.py",
+          "path": "mathcase/connect/probability.py",
+          "sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Exact probability of exactly k successes in n independent fair Bernoulli trials. The result is a finite calculation under the stated model, not a claim about an observed process.",
+      "status": "located",
+      "title": "Check an exact fair-trial probability"
+    },
+    {
+      "case_id": "integer-primality-factorization",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/integer_factors.py",
+          "path": "mathcase/connect/integer_factors.py",
+          "sha256": "dc922f6e97ec93bb8f00b24c4ef8dbac3c534c6b426749a67b8a0a998f07ac27",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Exact trial-division primality and prime factorization for one integer n from 2 through 10^12.",
+      "status": "located",
+      "title": "Factor an integer and check primality up to 10^12"
+    },
+    {
+      "case_id": "kit-order",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/kit_order.py",
+          "path": "mathcase/connect/kit_order.py",
+          "sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Minimum number of whole packs under an exact, fixed loss per pack.",
+      "status": "located",
+      "title": "Find the minimum whole-pack order for usable kits"
+    },
+    {
+      "case_id": "linear-integer-implication",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/formal_verifier.py",
+          "path": "mathcase/connect/formal_verifier.py",
+          "sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "For all integers in the supplied closed bounds, do the premises imply the conclusion?",
+      "status": "located",
+      "title": "Prove an integer linear implication or find a counterexample"
+    },
+    {
+      "case_id": "orbital-escape-speed-squared",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://en.wikipedia.org/wiki/Escape_velocity",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/orbital.py",
+          "path": "mathcase/connect/orbital.py",
+          "sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Checks v_escape^2 = 2 mu / r for a point-mass two-body model. Inputs use SI units (mu in m^3/s^2 and r in m); the exact rational result is a model prediction, not an observation.",
+      "status": "located",
+      "title": "Check a units-aware orbital model relation"
+    },
+    {
+      "case_id": "polynomial-derivative",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://en.wikipedia.org/wiki/Derivative",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/calculus.py",
+          "path": "mathcase/connect/calculus.py",
+          "sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Exact derivative of a finite polynomial with integer coefficients at a supplied rational point. The domain is Q and the result is an exact local calculation, not a general symbolic calculus engine.",
+      "status": "located",
+      "title": "Check an exact derivative of a polynomial"
+    },
+    {
+      "case_id": "quadratic-rational-roots",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/quadratic_roots.py",
+          "path": "mathcase/connect/quadratic_roots.py",
+          "sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "One equation a*x^2 + b*x + c = 0 with integer coefficients; linear cases use a=0. Returns roots only when they are rational.",
+      "status": "located",
+      "title": "Solve a linear or quadratic equation with rational roots"
+    },
+    {
+      "case_id": "rational-arithmetic",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/receipt_tools.py",
+          "path": "mathcase/connect/receipt_tools.py",
+          "sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Closed equalities of exact rational expressions.",
+      "status": "located",
+      "title": "Check an exact rational equality"
+    },
+    {
+      "case_id": "right-triangle-midpoint",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "scope_note": "Checks one supplied integer-coordinate triangle exactly; the pinned theorem covers perpendicular real-coordinate vectors, while this tool evaluates only the stated integer input.",
+      "status": "located",
+      "title": "Check a right triangle's midpoint"
+    }
+  ],
+  "schema": "mathcase-citation-audit-v1",
+  "scope": "live connector catalog only; package/archive citations are audited separately",
+  "status_vocabulary": [
+    "located",
+    "reviewed_supporting",
+    "not_found"
+  ]
+}

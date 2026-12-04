@@ -50,6 +50,14 @@ For a separate formal check, see the [saved Anthropic proof comparison](reproduc
 
 [All replay packages](reproduction/README.md) · [Machine-readable case registry](reproduction/CASE_REGISTRY.json) · [Portable package index](reproduction/PACKAGE_INDEX.json) · [Registry view](docs/CASE_REGISTRY.md) · [Integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md) · [Replay envelope schema](schemas/mathcase-registered-replay-v1.schema.json) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
 
+The live connector source/citation inventory is also checked offline by
+[`scripts/check_citations.py`](scripts/check_citations.py) against the
+committed [`reproduction/CITATION_AUDIT.json`](reproduction/CITATION_AUDIT.json).
+Its `located` status means that a URL or tracked source path was declared; it
+does not claim that an external page was fetched or that the cited passage was
+semantically reviewed. `reviewed_supporting` is reserved for a separate pinned
+source-review record, and missing locators are `not_found`.
+
 ## Work on your own claim
 
 Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The pinned checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
