@@ -310,9 +310,21 @@ def _question_guidance_projection(claim: str) -> dict[str, Any]:
 
 def _typed_question_checks(claim: str) -> dict[str, Any]:
     """Add exact closed-family checks to the response, never to checkpoint state."""
-    from mathcase.connect import integer_parity, modular_descent, unbounded_linear
+    from mathcase.connect import concrete_math, integer_parity, modular_descent, unbounded_linear
 
     checks: dict[str, Any] = {}
+    concrete_inputs = concrete_math.parse_question(claim)
+    if concrete_inputs is not None:
+        checked = concrete_math.check(concrete_inputs)["data"]
+        checks["bounded_concrete_math"] = {
+            "case_id": concrete_math.CASE_ID,
+            "status": "EXACT_MODEL_SUBTASK_CHECKED",
+            "verdict": checked["verdict"],
+            "result": checked["result"],
+            "detail": checked["receipt"]["detail"],
+            "receipt": checked["receipt"],
+            "lean_status": "NOT_RUN",
+        }
     affine = unbounded_linear.parse_question(claim)
     if affine is not None:
         checked = unbounded_linear.check(affine)["data"]

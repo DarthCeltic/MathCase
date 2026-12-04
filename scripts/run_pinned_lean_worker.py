@@ -131,6 +131,7 @@ def run(lean: Path) -> tuple[dict, bytes]:
         "status": "FRESH_WORKER_PASS_LOCAL_OFFLINE",
         "host_execution_status": "NOT_RUN_ON_HOST",
         "source_revision": "17004de20cde4cb3727400745cb41c8e72e932bf",
+        "worker_source_revision": "0c84b2aee9c4b4102b68d3b4798cab03db9cf9e8",
         "source_path": "proofs/r0b/teaching-trace-v1/MathCaseR0b.lean",
         "worker_source_path": "proofs/r0b/teaching-trace-v1/R0bRewrite.lean",
         "worker_source_sha256": sha(derived),

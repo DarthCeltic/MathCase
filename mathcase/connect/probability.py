@@ -66,7 +66,13 @@ def find_case(question: str) -> dict[str, Any]:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
     lowered = question.casefold()
     matches: list[dict[str, str]] = []
-    if CASE_ID in lowered or any(word in lowered for word in ("probability", "chance", "binomial", "coin flip", "random trial")):
+    exact_fair_count = (
+        ("fair" in lowered and re.search(r"\b(exactly|precisely)\b", lowered)
+         and re.search(r"\b(success|successes|head|heads)\b", lowered)
+         and re.search(r"\b(trial|trials|flip|flips)\b", lowered))
+        or re.search(r"\b[0-9]+\s+independent\s+fair\s+coin\s+flips?\b", lowered)
+    )
+    if CASE_ID in lowered or exact_fair_count:
         matches.append({"case_id": CASE_ID, "title": "Exact probability for fair trials", "tool": "mathcase_check_case"})
     return projection.envelope({"matches": matches}, sources=["mathcase/connect/probability.py"])
 

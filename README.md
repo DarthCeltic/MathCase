@@ -4,7 +4,7 @@ Use MathCase from a client that supports Streamable HTTP. Set the server URL to 
 
 Try asking your client to check whether 4/157 equals 1/40 + 1/2094 + 1/6575160. Ask it to open the board link from the receipt. Increase the last denominator by one and run it again to see the verdict change.
 
-Version 1.8.0 keeps eight generic tools and thirteen live cases. Ask for the half-filled 8×8 Ising counts, or whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution. The live checkers recompute and replay those exact results. [Client guide and full scope](https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md)
+Version 1.9.0 keeps eight generic tools and fourteen live cases. Ask for the half-filled 8×8 Ising counts, an exact finite word problem, or whether `5y^2 - 4x^2 = 2z^2` has a nonzero integer solution. Exact checks return portable receipts; the word-problem route names the finite subtask and model assumptions. Saved Lean artifacts and the R0b fresh local worker are reported as evidence, not as a compiler running on the hosted service. [Client guide and full scope](https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md)
 
 For a checked explanation, use `quadratic-rational-roots` with coefficients `[1, -5, 6]`. The receipt now includes the discriminant, exact formula values and root substitutions. Replay recomputes the witness and returns the same explanation. A pipeline explanation reports whether current checker evidence exists.
 
@@ -29,10 +29,10 @@ Paste this in the fresh chat to test the connection:
 
 The Render Blueprint provisions one free Docker web service, generates its diagnostics token, and sets the extended toolset. Its health route is `/healthz`. Free instances can sleep. An ID-only pipeline uses the process cache. Save its latest checkpoint to restore it after a restart.
 
-Run the following with Python 3.11 or later. It checks the thirteen catalog cases, exact-decimal receipts, the fixed finite Ising recomputation and replay, the exact modular-descent prompt and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. Historical verification profiles remain available for archived deployments.
+Run the following with Python 3.11 or later. It checks the fourteen catalog cases, exact-decimal receipts, the fixed finite Ising recomputation and replay, the exact modular-descent prompt and replay, the eight advertised tools, the operator diagnostics gate, and changed-input controls. Historical verification profiles remain available for archived deployments.
 
 ```sh
-python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.8.0
+python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.9.0
 ```
 
 ## Operator diagnostics

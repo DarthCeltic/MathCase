@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from fractions import Fraction
 from typing import Any
 
@@ -50,7 +51,8 @@ def find_case(question: str) -> dict[str, Any]:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
     lowered = question.casefold()
     matches: list[dict[str, str]] = []
-    if CASE_ID in lowered or any(word in lowered for word in ("derivative", "differentiate", "polynomial", "calculus")):
+    pointwise = "derivative" in lowered and bool(re.search(r"(?:at|when)\s+x\s*=|x\s*=\s*[-+0-9]", lowered))
+    if CASE_ID in lowered or "differentiate" in lowered or pointwise:
         matches.append({"case_id": CASE_ID, "title": "Exact derivative of a polynomial", "tool": "mathcase_check_case"})
     return projection.envelope({"matches": matches}, sources=["mathcase/connect/calculus.py"])
 

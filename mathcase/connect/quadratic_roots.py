@@ -22,14 +22,26 @@ MAX_COEFFICIENT = 10**12
 
 def find_case(question: str) -> dict[str, Any]:
     query = question.casefold()
-    equation_intent = re.search(r"\b(solve|root|roots|factor|factorise|factorize|quadratic equation)\b", query)
+    equation_intent = re.search(r"\b(solve|root|roots|quadratic equation)\b", query)
     has_variable = re.search(r"\bx\b|x[²^]", query)
     other_variable = re.search(r"\b([a-wyz])\b", query)
+    complex_quadratic = bool(
+        re.search(r"\b(complex roots?|roots? over (?:the )?complex numbers?)\b", query)
+        and has_variable and re.search(r"x\s*(?:\^\s*2|\*\*\s*2|²)", query)
+    )
     unsupported_shape = other_variable or re.search(
         r"x\s*(?:\^\s*(?:[3-9]|[1-9][0-9]+)|\*\*\s*[3-9]|[³⁴⁵⁶⁷⁸⁹])|"
-        r"\b(cubic|quartic|sin|cos|tan|exp|log|sqrt|radical|irrational|complex|nonpolynomial|trigonometric|exponential|prove|proof|theorem|forall|every)\b",
+        r"\b(cubic|quartic|sin|cos|tan|exp|log|sqrt|square root|radical|irrational|complex|nonpolynomial|trigonometric|exponential|prove|proof|theorem|forall|every)\b",
         query,
     )
+    if complex_quadratic:
+        return projection.envelope({"matches": [{
+            "case_id": CASE_ID,
+            "title": "Quadratic equation family (complex roots refused)",
+            "tool": "mathcase_check_case",
+            "availability": "typed-refusal",
+            "reason": "The quadratic input shape is recognized, but this checker returns rational roots only and explicitly refuses complex-root output.",
+        }]}, sources=[SOURCE])
     if CASE_ID in query or equation_intent and has_variable and not unsupported_shape:
         return projection.envelope({"matches": [{
             "case_id": CASE_ID,

@@ -40,7 +40,9 @@ ISING = "ising-fixed-eight-by-eight-cut-counts"
 MODULAR = "diagonal-quadratic-modular-descent"
 LEAN_TRACE = "r0b-nat-add-assoc-v1"
 V17_CASE_IDS = V16_CASE_IDS | {ISING, MODULAR}
-RESEARCH_RELEASES = {"1.7.0", "1.8.0"}
+CONCRETE_MATH = "bounded-concrete-math"
+V19_CASE_IDS = V17_CASE_IDS | {CONCRETE_MATH}
+RESEARCH_RELEASES = {"1.7.0", "1.8.0", "1.9.0"}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -108,7 +110,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V19_CASE_IDS if release == "1.9.0" else V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("live catalog case IDs", sorted(row["case_id"] for row in matches if row["tool"] == "mathcase_check_case"), sorted(case_ids))
     examples = {}
@@ -324,7 +326,7 @@ def catalog_replays(tool, release):
         results[MODULAR] = {"verdict": descent["verdict"], "receipt_sha256": descent["receipt"]["receipt_sha256"],
                             "raw_equation_matches": [], "pipeline_lean_status": "NOT_RUN"}
 
-    if release == "1.8.0":
+    if release in {"1.8.0", "1.9.0"}:
         equation = tool("check_case", case_id="quadratic-rational-roots", inputs={"coefficients": [1, -5, 6]})["data"]
         native = equation["receipt"]
         expect("quadratic witness", native["witness"]["discriminant"], "1")
@@ -356,6 +358,23 @@ def catalog_replays(tool, release):
         runs = trace["trace_receipt"]["runs"]
         expect("saved trace original and changed exits", [runs[name]["exit_code"] for name in ("MathCaseR0b.lean", "R0bTrace.lean", "R0bBroken.lean")], [0, 0, 1])
         expect("saved compiler checkpoints", len(runs["R0bTrace.lean"]["checkpoints"]), 3)
+        if release == "1.9.0":
+            controls = trace["verified_controls"]
+            broken = controls["broken_control"]
+            expect("broken control line replacement", (broken["original_source_line"], broken["changed_line"], broken["replaces"], broken["replacement"]), (14, 17, "rw [ih]", "rfl"))
+            expect("verified broken raw diagnostic", (broken["error_line"], broken["diagnostic_utf8_sha256"]), (17, "7573743b3a9ecac8d34dc7cca8e4100d3b399f4c388d76723e8c06fe552d66f7"))
+            expect("broken raw diagnostic text", "Tactic `rfl` failed" in broken["raw_diagnostic"], True)
+            worker = controls["fresh_local_worker"]
+            expect("fresh local worker status", worker["status"], "FRESH_WORKER_PASS_LOCAL_OFFLINE")
+            expect("fresh worker does not run on host", worker["host_execution_status"], "NOT_RUN_ON_HOST")
+            expect("fresh worker exact source and output pins", (worker["worker_source_sha256"], worker["stdout_sha256"]),
+                   ("994db22a6c265938404f9c3e1f449add8ec86528d8136ba0fe734076d7f0e64b", "a147b0d56f000a127004fb5ab12168871b210cf04e4b178fb2dc8a601ecbc673"))
+            expect("fresh worker replay after rewrite", worker["post_rewrite_trace_data"], "")
+            expect("fresh worker resource cap", worker["worker_limits"]["process_memory_bytes"], 536870912)
+            negative = worker["fresh_negative_control"]
+            expect("fresh worker rejected broken control", (negative["status"], negative["exit_code"], negative["matches_saved_stdout"]),
+                   ("FRESH_WORKER_NEGATIVE_CONTROL_PASS", 1, True))
+            expect("fresh worker failure diagnostic hash", negative["diagnostic_utf8_sha256"], broken["diagnostic_utf8_sha256"])
         expect("saved trace does not offer new Lean execution", tool("check_case", case_id=LEAN_TRACE, inputs={}).get("code"), "CASE_SAVED_EVIDENCE_ONLY")
         proof = tool("start_pipeline", claim=trace_question)["data"]
         proof_explanation = tool("continue_pipeline", action="request_explanation", checkpoint=proof["checkpoint"])["data"]["explanation_evidence"]
@@ -364,6 +383,83 @@ def catalog_replays(tool, release):
                                             "supported_pipeline": evidence["status"],
                                             "unresolved_pipeline": explanation["explanation_evidence"]["status"],
                                             "lean_trace_receipt": trace["receipt_file_sha256"]}
+    if release == "1.9.0":
+        exact = tool("get_evidence", case_id=CONCRETE_MATH)["data"]
+        expected_ops = ["arithmetic_mean", "linear_interpolation", "bisection_step", "lorentz_factor", "bayes_positive_test",
+                        "fair_coin_entropy", "constant_acceleration_displacement", "hooke_force", "constant_speed_time",
+                        "gas_pressure", "snell_refraction", "polynomial_derivative_identity", "polynomial_local_value"]
+        expect("bounded exact operation registry", exact["supported_operations"], expected_ops)
+        checks = [
+            ({"operation":"arithmetic_mean","values":[2,4,6]}, ("4","1")),
+            ({"operation":"linear_interpolation","x0":0,"x1":2,"y0":0,"y1":4,"x":1}, ("2","1")),
+            ({"operation":"bisection_step","coefficients":[-2,0,1],"left":1,"right":2}, ("3","2")),
+            ({"operation":"lorentz_factor","speed_over_c":"0.6"}, ("5","4")),
+            ({"operation":"bayes_positive_test","prevalence":"1/100","sensitivity":"19/20","false_positive_rate":"1/20"}, ("19","118")),
+            ({"operation":"fair_coin_entropy","heads_probability":"0.5"}, ("1","1")),
+            ({"operation":"constant_acceleration_displacement","acceleration":2,"time":3}, ("9","1")),
+            ({"operation":"hooke_force","spring_constant":3,"extension":4}, ("12","1")),
+            ({"operation":"constant_speed_time","distance":300,"speed":6}, ("50","1")),
+            ({"operation":"gas_pressure","nrt":12,"volume":4}, ("3","1")),
+            ({"operation":"snell_refraction","n1":1,"n2":2,"incident_sine":"1/2"}, ("1","4")),
+        ]
+        concrete_receipts = []
+        for inputs, pair in checks:
+            checked = tool("check_case", case_id=CONCRETE_MATH, inputs=inputs)["data"]
+            receipt = checked["receipt"]
+            expect("bounded model exact result", (str(receipt["result"]["numerator"]), str(receipt["result"]["denominator"])), pair)
+            expect("bounded model receipt replay", tool("replay", packet=receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+            changed = deepcopy(receipt)
+            changed["result"]["numerator"] += 1
+            expect("altered bounded model receipt refusal", tool("replay", packet=changed).get("code"), "CONCRETE_MATH_REPLAY_MISMATCH")
+            concrete_receipts.append(receipt["receipt_sha256"])
+        identity_inputs = {"operation":"polynomial_derivative_identity","coefficients":[0,0,0,1],"expected_coefficients":[0,0,3]}
+        identity = tool("check_case", case_id=CONCRETE_MATH, inputs=identity_inputs)["data"]
+        expect("exact polynomial derivative identity", identity["verdict"], "EXACT_IDENTITY_TRUE")
+        expect("polynomial identity replay", tool("replay", packet=identity["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        false_identity = {**identity_inputs, "expected_coefficients":[0,0,4]}
+        expect("false polynomial identity", tool("check_case", case_id=CONCRETE_MATH, inputs=false_identity)["data"]["verdict"], "EXACT_IDENTITY_FALSE")
+
+        for question in (
+            "What is the arithmetic mean of 2, 4, and 6?",
+            "Using linear interpolation of f(x)=x² from x=0 to x=2, estimate f(1).",
+            "After one bisection step for x²−2 on [1,2], which interval still brackets the positive root?",
+            "A condition has prevalence 1%, a test has 95% sensitivity and 5% false positives. What is the probability of the condition after a positive result?",
+            "What is the Lorentz factor at speed 0.6c?",
+            "What is the Shannon entropy in bits of one fair coin flip?",
+            "Prove the derivative identity d/dx(x^3)=3x² for all real x.",
+        ):
+            matches = tool("find_case", question=question)["data"]["matches"]
+            expect("scoped numeric first route " + question, (matches[0]["case_id"], matches[0]["tool"]), (CONCRETE_MATH, "mathcase_check_case"))
+        for question in (
+            "Is the prime number theorem true?", "Can every even integer greater than 2 be a sum of two primes?",
+            "Factor x² − 5x + 6", "What is the square root of x?", "Does the two-dimensional Ising model have a phase transition?",
+        ):
+            expect("unsupported query abstains " + question, tool("find_case", question=question)["data"]["matches"], [])
+        complex_route = tool("find_case", question="Find the complex roots of x^2 + 1 = 0.")["data"]["matches"][0]
+        expect("complex-root refusal route", (complex_route["case_id"], complex_route["availability"]), ("quadratic-rational-roots", "typed-refusal"))
+        complex_refusal = tool("check_case", case_id="quadratic-rational-roots", inputs={"coefficients":[1,0,1]})
+        expect("complex-root typed refusal", complex_refusal.get("code"), "EQUATION_COMPLEX_ROOTS_UNSUPPORTED")
+
+        r66_route = tool("find_case", question="Find the saved proof of the known Ramsey bound R(6,6) >= 102.")["data"]["matches"][0]
+        expect("R66 routed as saved evidence", (r66_route["case_id"], r66_route["tool"]), ("ramsey-r66-paley101-v1", "mathcase_get_evidence"))
+        r66 = tool("get_evidence", case_id="ramsey-r66-paley101-v1")["data"]
+        expect("R66 evidence status is explicit", (r66["availability"], r66["checker_status"], r66["fresh_compilation_status"]),
+               ("package-replay", "NOT_EXECUTED_BY_HOSTED_SERVICE", "NOT_RUN"))
+        expect("R66 claim boundary", "not the exact value" in r66["scope"], True)
+        sqrt2 = tool("get_evidence", case_id="prime-sqrt2-source-replay-v1")["data"]
+        expect("sqrt2 evidence boundary", "no fresh Lean/Mathlib compile" in sqrt2["scope"], True)
+
+        question = "What is the arithmetic mean of 2, 4, and 6?"
+        pipeline_result = tool("start_pipeline", claim=question)["data"]
+        typed = pipeline_result["typed_checks"]["bounded_concrete_math"]
+        expect("plain question exact subtask", typed["status"], "EXACT_MODEL_SUBTASK_CHECKED")
+        expect("plain question not Lean", typed["lean_status"], "NOT_RUN")
+        expect("plain question receipt replay", tool("replay", packet=typed["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        expect("plain projection outside checkpoint", "typed_checks" not in pipeline_result["checkpoint"], True)
+        results[CONCRETE_MATH] = {"replayed_receipts": len(concrete_receipts) + 1,
+                                  "incorrect_symbolic_control": "EXACT_IDENTITY_FALSE",
+                                  "complex_refusal": complex_refusal["code"],
+                                  "saved_r66": r66["availability"]}
     return results
 
 
@@ -707,6 +803,8 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
     version = receipt["server"].get("version")
     surface = "CATALOG_THIRTEEN" if catalog and version in RESEARCH_RELEASES else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    if catalog and version == "1.9.0":
+        surface = "CATALOG_FOURTEEN"
     receipt["status"] = prefix + surface
 
 

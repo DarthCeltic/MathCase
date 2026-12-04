@@ -9,6 +9,7 @@ from typing import Any
 from mathcase import case
 from mathcase.connect import (
     calculus,
+    concrete_math,
     decimal_arithmetic,
     fractions,
     ising_recount,
@@ -22,6 +23,7 @@ from mathcase.connect import (
     projection,
     quadratic_roots,
     recorded_lean,
+    research_evidence,
     receipt_adapter,
     receipt_tools,
     unbounded_linear,
@@ -31,7 +33,6 @@ from mathcase.connect import (
 ARITHMETIC = "rational-arithmetic"
 LINEAR = "linear-integer-implication"
 PRIME_SQRT2_EVIDENCE = "prime-sqrt2-source-replay-v1"
-PRIME_SQRT2_README = "https://github.com/DarthCeltic/MathCase/blob/47288da6d3c536bbaec8f8d2f2a680a23fee1f24/reproduction/prime-sqrt2-source-replay-v1/README.md"
 TITLES = {
     ising_recount.CASE_ID: "Recount the finite half-filled 8x8 Ising torus",
     modular_descent.CASE_ID: "Check one diagonal quadratic by modular descent",
@@ -46,6 +47,7 @@ TITLES = {
     integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
     quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
     integer_parity.CASE_ID: "Check the exact parity identity for two odd integers",
+    concrete_math.CASE_ID: "Check a bounded exact arithmetic or model subtask",
 }
 
 
@@ -92,6 +94,11 @@ def find_case(question: str = "") -> dict:
         matches.append({"case_id": case_id, "title": TITLES[case_id], "tool": "mathcase_check_case", **details})
 
     if query:
+        research_matches = research_evidence.find_case(question)["data"]["matches"]
+        for row in research_matches:
+            if row["case_id"] not in seen:
+                matches.append(row)
+                seen.add(row["case_id"])
         if recorded_lean.matches(query):
             matches.append(recorded_lean.discovery_row())
             seen.add(recorded_lean.CASE_ID)
@@ -101,16 +108,13 @@ def find_case(question: str = "") -> dict:
         if descent_claim is not None:
             add(modular_descent.CASE_ID, availability="live-finite-computation",
                 routing_note="Checks this exact homogeneous quadratic by a complete finite search modulo p^2; a surviving primitive residue is inconclusive.")
-        if re.search(r"(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2).{0,32}\b(rational|irrational)\b|\b(rational|irrational)\b.{0,32}(?:√\s*2|sqrt\s*\(?\s*2\)?|square root of 2)", query):
-            matches.append({
-                "case_id": PRIME_SQRT2_EVIDENCE,
-                "title": "Saved source evidence for the square-root-of-two claim",
-                "tool": "mathcase_get_evidence",
-                "availability": "package-replay",
-                "reason": "This is a pinned saved-source replay handoff, not a hosted checker or a fresh Lean/Mathlib compile.",
-            })
-            seen.add(PRIME_SQRT2_EVIDENCE)
+        concrete_inputs = concrete_math.parse_question(question)
+        if concrete_inputs is not None:
+            add(concrete_math.CASE_ID, availability="live-exact-calculation",
+                routing_note="Only the exact finite model subtask is checked; the returned result labels interpolation and physical assumptions.")
         for module in (ising_recount, fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots):
+            if concrete_inputs is not None:
+                continue
             if module is fractions and not re.search(r"\b(fraction|fractions|egyptian|denominator)\b|unit fraction", query):
                 continue
             if module is calculus and not re.search(r"\b(derivative|differentiate|differentiate)\b", query):
@@ -124,7 +128,7 @@ def find_case(question: str = "") -> dict:
                 routing_note="This fixed symbolic identity uses odd-integer definitions; it is not a Lean proof or general theorem prover.")
 
         arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
-        if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+        if concrete_inputs is None and (ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query))):
             add(ARITHMETIC, **({"routing_note": "Exact rational arithmetic candidate; decimal literals use the separate exact-decimal receipt schema."} if _closed_numeric_equality(query) else {}))
 
         explicit_integer_inequality = bool(
@@ -133,7 +137,7 @@ def find_case(question: str = "") -> dict:
         )
         if unbounded_claim is not None:
             add(LINEAR, routing_note="The supported form checks an affine implication over all integers with no bounds assumed; inspect the unbounded input schema in evidence.")
-        elif LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
+        elif LINEAR in query or re.search(r"\b(smt|z3|linear integer|integer linear|linear implication)\b", query) or explicit_integer_inequality:
             add(LINEAR, routing_note="The legacy typed input needs paired finite bounds. The versioned unbounded schema supports only typed affine integer constraints; discovery never invents bounds.")
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             add(kit_order.CASE_ID)
@@ -161,7 +165,8 @@ def find_case(question: str = "") -> dict:
     matches[0].update({"availability": "live-finite-computation",
                        "reason": "Recomputes a fixed 8x8 Ising example; not a proof of the general theorem."})
     matches.append(recorded_lean.discovery_row())
-    return projection.envelope({"matches": matches}, sources=[ising_recount.SOURCE_URL, ising_recount.README_URL, recorded_lean.PACKAGE_URL])
+    matches.extend(research_evidence.listed_evidence())
+    return projection.envelope({"matches": matches}, sources=[ising_recount.SOURCE_URL, ising_recount.README_URL, recorded_lean.PACKAGE_URL, research_evidence.SOURCE])
 
 
 def _unsupported() -> projection.ConnectRefusal:
@@ -171,16 +176,8 @@ def _unsupported() -> projection.ConnectRefusal:
 def get_evidence(case_id: str) -> dict:
     if case_id == recorded_lean.CASE_ID:
         return recorded_lean.get_evidence()
-    if case_id == PRIME_SQRT2_EVIDENCE:
-        return projection.envelope({
-            "case_id": PRIME_SQRT2_EVIDENCE,
-            "availability": "package-replay",
-            "scope": "Pinned saved Lean source replay for the prime-divisibility parent and square-root-of-two child, including a negative control.",
-            "source_revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a",
-            "replay_readme": PRIME_SQRT2_README,
-            "replay_command": "python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600",
-            "boundary": "Saved evidence only. This hosted service does not run Lean/Mathlib for this item; the cited command requires the pinned local Mathlib checkout and is not an advertised mathcase_check_case action.",
-        }, sources=[PRIME_SQRT2_README])
+    if case_id in research_evidence.ALLOWED_IDS:
+        return research_evidence.get_evidence(case_id)
     if case_id == fractions.CASE_ID:
         return fractions.get_evidence(case_id)
     if case_id == midpoint.CASE_ID:
@@ -207,6 +204,8 @@ def get_evidence(case_id: str) -> dict:
         return modular_descent.evidence()
     if case_id == ising_recount.CASE_ID:
         return ising_recount.get_evidence(case_id)
+    if case_id == concrete_math.CASE_ID:
+        return concrete_math.get_evidence(case_id)
     if case_id in (probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
                    integer_factors.CASE_ID, quadratic_roots.CASE_ID):
         module = {
@@ -254,6 +253,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return modular_descent.check(inputs)
     if case_id == ising_recount.CASE_ID:
         return ising_recount.check(inputs)
+    if case_id == concrete_math.CASE_ID:
+        return concrete_math.check(inputs)
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
     if case_id == probability.CASE_ID:
@@ -291,6 +292,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return modular_descent.replay(packet)
     if schema == ising_recount.SCHEMA:
         return ising_recount.replay(packet)
+    if schema == concrete_math.SCHEMA:
+        return concrete_math.replay(packet)
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return quadratic_roots.replay(packet)
     for module in (probability, calculus, orbital, integer_factors):
