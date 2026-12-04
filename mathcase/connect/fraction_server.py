@@ -13,7 +13,7 @@ from mathcase import case
 from mathcase.connect import catalog, fractions, midpoint, pipeline, receipt_tools, projection as P
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
-    ArithmeticCheck, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
+    ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
 
 
@@ -230,7 +230,7 @@ def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
 
 
 @_guard
-def mathcase_find_case(question: SearchQuestion = "") -> Result[Matches]:
+def mathcase_find_case(question: SearchQuestion = "") -> Result[CatalogMatches]:
     """Search supported checks. Omit question to list all case IDs. An empty match means unsupported."""
     return catalog.find_case(question)
 

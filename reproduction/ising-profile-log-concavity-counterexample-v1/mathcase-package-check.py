@@ -15,7 +15,7 @@ REFERENCE = ROOT / "evidence" / "reference-width4x3-receipt.json"
 SAVED_NATIVE = ROOT / "evidence" / "runs" / "4x3-main-replay-2026-11-27" / "receipt.json"
 CHECKER = ROOT / "verify_counterexample.py"
 PACKAGE_CHECKER = Path(__file__).resolve()
-REFERENCE_SHA = "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab"
+REFERENCE_SHA = "3dff8cf7b063a01bb2072a2773550d368f89fbbce350b29aa2de226aaf19b00c"
 NATIVE_SHA = "cc7b4bab18cb42ae9cefd81bd99416ebbfa57ed6b7cc8660abf75a7351af176b"
 
 

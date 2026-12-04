@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 663,
+    "extra_files": 664,
     "groups": [
       {
         "count": 507,
@@ -747,8 +747,8 @@
         "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 80,
-    "participating_files": 743
+    "hash_groups": 81,
+    "participating_files": 745
   },
   "entries": [
     {
@@ -4017,7 +4017,7 @@
         "output_count": 1,
         "path": "reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "a6899b9225dba190ae65d56656f04c55b1b603f962dfa643a4c56e346cb4fe79",
+        "sha256": "c81f48ab89a941d0c437f375db4e57dcbb40a7eec93ebe7a51afb04938c3bfaa",
         "version": "v1"
       },
       "path": "reproduction/ising-profile-log-concavity-counterexample-v1",
@@ -6322,7 +6322,7 @@
         "output_count": 1,
         "path": "reproduction/weak-schur-5-candidate-checker-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "21c8af174cf9f8c8802d1bc61a60a1af7164ec49446dffc5c732f34b4f7bcb92",
+        "sha256": "c09716e9cd20dcaad3baf4f1ba703625965c601482681a1e33a4fa19abf00974",
         "version": "v1"
       },
       "path": "reproduction/weak-schur-5-candidate-checker-v1",

@@ -23,6 +23,11 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def canonical_bytes(path: Path) -> bytes:
+    """Compare generated JSON independent of Windows text newline translation."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
 def fail(message: str) -> int:
     print(json.dumps({"status": "FAIL", "message": message}, indent=2))
     return 1
@@ -73,12 +78,12 @@ def main() -> int:
             return fail("adaptive run record is not the expected bounded near-miss")
         if run_record.get("best_violation_triples") != [[4, 8, 12, 3]]:
             return fail("adaptive run record has an unexpected best conflict")
-        expected_bytes = SAVED.read_bytes()
+        expected_bytes = canonical_bytes(SAVED)
         with tempfile.TemporaryDirectory(prefix="mathcase-ws5-package-") as temporary:
             package = Path(temporary) / "package"
             shutil.copytree(ROOT, package)
-            normal_bytes = replay_once(package, optimized=False)
-            optimized_bytes = replay_once(package, optimized=True)
+            normal_bytes = replay_once(package, optimized=False).replace(b"\r\n", b"\n")
+            optimized_bytes = replay_once(package, optimized=True).replace(b"\r\n", b"\n")
         if normal_bytes != expected_bytes or optimized_bytes != expected_bytes:
             return fail("normal or optimized replay differs from saved verification bytes")
     except (OSError, UnicodeError, ValueError, subprocess.SubprocessError) as exc:

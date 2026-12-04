@@ -119,7 +119,10 @@ def package_contract_summary(contract: dict[str, Any] | None) -> dict[str, Any] 
     checker = contract.get("checker")
     compact_checker: dict[str, Any] = {}
     if isinstance(checker, dict):
-        for key in ("command", "working_directory", "runtime", "version", "image_digest", "expected_exit_code"):
+        # Discovery is intentionally bounded.  The full checker binding remains
+        # in the package manifest/index; the catalog only needs the runnable
+        # command and its runtime identity.
+        for key in ("command", "runtime", "version"):
             if key in checker:
                 compact_checker[key] = checker[key]
     return {

@@ -67,6 +67,7 @@ def _registry_pointer(case_id: str) -> dict[str, Any]:
         "evidence_class": package["evidence_class"],
         "claim_class": package["claim_class"],
         "check_class": package["check_class"],
+        "package_contract": registry.package_contract_summary(package.get("package_contract")),
         "pointers": package["pointers"],
     }
 
@@ -186,9 +187,9 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "availability": availability,
         "live_checker": live,
         "tool": tool,
-        "checker_surface": checker_surface,
         "path": row["path"],
         "replay_command": row["pointers"].get("replay_command", ""),
+        "package_contract": registry.package_contract_summary(row.get("package_contract")),
     }
 
 
@@ -230,6 +231,7 @@ def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
         "path": row["path"],
         "pointers": row["pointers"],
         "replay_command": row["pointers"].get("replay_command", ""),
+        "package_contract": registry.package_contract_summary(row.get("package_contract")),
     }
 
 

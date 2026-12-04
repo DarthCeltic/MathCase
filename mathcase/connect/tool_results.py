@@ -13,6 +13,14 @@ class Matches(Payload):
     matches: list[dict[str, str]]
 
 
+class CatalogMatches(Payload):
+    """Catalog rows retain typed registry metadata for MCP clients."""
+
+    # Discovery includes booleans, evidence tags, and a bounded package
+    # contract object. Legacy case-specific search keeps Matches above.
+    matches: list[dict[str, Any]]
+
+
 class Evidence(Payload):
     case_id: str
     scope: str

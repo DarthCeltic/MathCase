@@ -9,8 +9,8 @@
     {"path": "README.md", "sha256": "bc7cfd710aeb08f71261421a12df1e375984f4a4c71f098c985fc1787b439a89"},
     {"path": "SHA256SUMS.txt", "sha256": "008f0a7e1f30e83eaf6558ae9cf5eeee71776a3f5031dcfbee1a8f260cb39aea"},
     {"path": "verify_counterexample.py", "sha256": "3f8d79ae0caebbf38a4d7992afd7210d2a93b11157d8f0b543272c190708d0c2"},
-    {"path": "mathcase-package-check.py", "sha256": "156125b952061bffaca185abc3c31be170b3f8d33bf7d688ea6f5ddf31767cf5"},
-    {"path": "evidence/reference-width4x3-receipt.json", "sha256": "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab"},
+    {"path": "mathcase-package-check.py", "sha256": "503c901372ce7e9f671cccae1c99100da8160110a2d30c99c450b9fadd2afbb2"},
+    {"path": "evidence/reference-width4x3-receipt.json", "sha256": "3dff8cf7b063a01bb2072a2773550d368f89fbbce350b29aa2de226aaf19b00c"},
     {"path": "evidence/runs/4x3-main-replay-2026-11-27/receipt.json", "sha256": "cc7b4bab18cb42ae9cefd81bd99416ebbfa57ed6b7cc8660abf75a7351af176b"}
   ],
   "checker": {
