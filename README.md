@@ -6,6 +6,8 @@ MathCase lets you test a mathematical claim, change an input, and give someone t
 
 **[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Meet Ryan](https://darthceltic.github.io/mathcase/about.html) · [Contact](https://darthceltic.github.io/#contact)
 
+[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Stable JSON report](docs/scoreboard-20261204.json)
+
 ## Try MathCase in your AI client
 
 The same four tools find a case, describe its assumptions, run its checker and replay the result. Choose the connection your client supports.

@@ -1,0 +1,447 @@
+{
+  "schema": "mathcase-plain-question-scoreboard-v1",
+  "suite_id": "mathcase-30-plain-questions-v1",
+  "question_count": 30,
+  "counts": {
+    "checked_right": 20,
+    "checked_wrong": 0,
+    "declined_useful_reason": 10,
+    "declined_no_route": 0
+  },
+  "changed_controls_passed": 20,
+  "replay_controls": {
+    "all_checked_receipts_replayed": true,
+    "provider_calls": 0,
+    "paid_credits_used": 0
+  },
+  "elapsed_ms": null,
+  "rows": [
+    {
+      "number": 1,
+      "question": "Is 91 prime?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": false,
+      "receipt_sha256": "1233c2765ca37b2b8d6f4e2024ff6642bc85be1f1fc17c5a2e4fe1791cadced8",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 2,
+      "question": "What is the derivative of x^3?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 3,
+      "question": "Is 0.1 + 0.2 equal to 0.3?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_TRUE",
+      "result": {
+        "left": "3/10",
+        "right": "3/10"
+      },
+      "receipt_sha256": "c98d47f091910b3c67fce87cbf2d466403f34721ca631821aaa4d750c75a659e",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 4,
+      "question": "Is the sum of two odd numbers always even?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 5,
+      "question": "How many ways can I choose 3 people from 10?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": 120,
+      "receipt_sha256": "616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 6,
+      "question": "Solve x^2 - 5x + 6 = 0",
+      "status": "checked_right",
+      "case_id": "quadratic-rational-roots",
+      "verdict": "EXACT_RATIONAL_SOLUTIONS",
+      "result": [
+        "2",
+        "3"
+      ],
+      "receipt_sha256": "b8c5593fd78d9b25776a6c6c41edf5bb91528ea81aebd78bd14166d136ca98d4",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 7,
+      "question": "What is the probability of exactly two heads in three coin flips?",
+      "status": "checked_right",
+      "case_id": "finite-binomial-probability",
+      "verdict": "PROBABILITY_VERIFIED",
+      "result": {
+        "numerator": "3",
+        "denominator": "8"
+      },
+      "receipt_sha256": "0e9157d47d465c1b9f9551c2130e55bd8cd85a0cf04bbe6ae6fc9d786724da4c",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 8,
+      "question": "Is every even number greater than 2 the sum of two primes?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 9,
+      "question": "Is 1/3 + 1/6 = 1/2?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_TRUE",
+      "result": {
+        "left": "1/2",
+        "right": "1/2"
+      },
+      "receipt_sha256": "f7466e3893886e6a4d6fa6b21c1f8b1351ecb2eff4e84ffb540cbda134fdab07",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 10,
+      "question": "If x < 5 and y < 3, is x + y < 8 for integers?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 11,
+      "question": "I need 37 kits and packs come in 6, how many packs?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 12,
+      "question": "What is 15% of 80?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": {
+        "numerator": "12",
+        "denominator": "1"
+      },
+      "receipt_sha256": "b973c09580d03331ee48eedcdcc8b493e264a81e1e910c42e2e2b66e2e3350d6",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 13,
+      "question": "Is the square root of 2 rational?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 14,
+      "question": "Convert 5 miles to kilometers",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": {
+        "numerator": "25146",
+        "denominator": "3125"
+      },
+      "receipt_sha256": "05b404665bacbd16cd09873d28ad7b58aefabc677bc3ab6b28962844e0406ad8",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 15,
+      "question": "What is 2 + 2?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_TRUE",
+      "result": {
+        "left": "4",
+        "right": "4"
+      },
+      "receipt_sha256": "c85ae7e139596faf2ae23e94ce7cf28c5a84df7aa8db640390bdce402e939886",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 16,
+      "question": "Is 7 times 8 equal to 54?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_FALSE",
+      "result": {
+        "left": "56",
+        "right": "54"
+      },
+      "receipt_sha256": "1db4540a3a90bf8fd55e1e530c5a1c85cc495ea8f3633b879e10f804b34a0513",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 17,
+      "question": "Factor 1001",
+      "status": "checked_right",
+      "case_id": "integer-primality-factorization",
+      "verdict": "COMPOSITE",
+      "result": [
+        {
+          "prime": "7",
+          "exponent": 1
+        },
+        {
+          "prime": "11",
+          "exponent": 1
+        },
+        {
+          "prime": "13",
+          "exponent": 1
+        }
+      ],
+      "receipt_sha256": "52eed339f06bd346ad172bc43cde9ff81ca09f12b7bccc44e88a1a5459bb02b9",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 18,
+      "question": "Is 97 a prime number?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": true,
+      "receipt_sha256": "a617505ca463d17ce472a7812cb2660e217606eace5c9096260ffea6d0a72893",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 19,
+      "question": "What is 3/4 + 1/8?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_TRUE",
+      "result": {
+        "left": "7/8",
+        "right": "7/8"
+      },
+      "receipt_sha256": "4ddcaca82209522b3b22fa6373e44e094cb4a930cfb21c17db567fa207c25b02",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 20,
+      "question": "What is the area of a circle with radius 3?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": {
+        "coefficient": {
+          "numerator": "9",
+          "denominator": "1"
+        },
+        "symbol": "pi"
+      },
+      "receipt_sha256": "43dff397d0b5d97b2cae9515218e2ba93d2d6b7b6b7ed65c90ccc668ca604fc5",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 21,
+      "question": "Is 2^10 equal to 1024?",
+      "status": "checked_right",
+      "case_id": "rational-arithmetic",
+      "verdict": "ARITHMETIC_TRUE",
+      "result": {
+        "left": "1024",
+        "right": "1024"
+      },
+      "receipt_sha256": "9bcabac53ece1dc2a95d2e5d7ddbfc3eab0b1a95277e335bb8672ae9c5c2742e",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 22,
+      "question": "What is the gcd of 84 and 126?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": 42,
+      "receipt_sha256": "b8769a1b140168b34b6b37b520a98c9bd9d0b00dd1b02f396fbed3e4883c5922",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 23,
+      "question": "Is the sum of the angles in a triangle 180 degrees?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 24,
+      "question": "Solve 3x + 7 = 22",
+      "status": "checked_right",
+      "case_id": "quadratic-rational-roots",
+      "verdict": "EXACT_RATIONAL_SOLUTIONS",
+      "result": [
+        "5"
+      ],
+      "receipt_sha256": "872efce4d5638a9391af679720469b7db8024262e77dab8c146b791954e1294c",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 25,
+      "question": "What is 12 factorial?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": 479001600,
+      "receipt_sha256": "1470b1a7eb6bb5a889af07e8cff3deb94e2ade0995665eed61a58b09b9b103fc",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 26,
+      "question": "Is 0.999... equal to 1?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 27,
+      "question": "What is the average of 4, 8 and 15?",
+      "status": "checked_right",
+      "case_id": "bounded-concrete-math",
+      "verdict": "CONCRETE_COMPUTED",
+      "result": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "receipt_sha256": "50a9e9f14f3a884d66849fa628283014eac3f3b94152b7a652fb1ab5a9052719",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 28,
+      "question": "If I flip 10 coins what is the chance of exactly 5 heads?",
+      "status": "checked_right",
+      "case_id": "finite-binomial-probability",
+      "verdict": "PROBABILITY_VERIFIED",
+      "result": {
+        "numerator": "63",
+        "denominator": "256"
+      },
+      "receipt_sha256": "ed0c4f9d8cb5a3adaca24f78c77b25c66a2a638e122fdd816b8e550da28b7a42",
+      "replay": true,
+      "changed_control": true,
+      "model_calls": 0
+    },
+    {
+      "number": 29,
+      "question": "Is there a largest prime number?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    },
+    {
+      "number": 30,
+      "question": "What is the derivative of 4x^5 - 2x?",
+      "status": "declined_useful_reason",
+      "case_id": null,
+      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "questions": [
+        "What are the variables and their domains?",
+        "Which assumptions are required?",
+        "What exact conclusion should Lean check?"
+      ],
+      "model_calls": 0
+    }
+  ]
+}

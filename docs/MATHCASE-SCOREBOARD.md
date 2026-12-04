@@ -44,3 +44,20 @@ still declined with a clarification path. Every checked row has a changed
 input control; an out-of-scope changed equation is counted as a safe decline.
 This reaches the first 20/30 front-door target; the remaining ten are retained
 as deliberate declines until their assumptions and checkers are ready.
+
+## Stable release artifact
+
+The checked-in [JSON report](scoreboard-20261204.json) and
+[Markdown report](scoreboard-20261204.md) omit machine-dependent wall time.
+They are generated with:
+
+```sh
+python -I -B scripts/plain_question_scoreboard.py --stable \
+  --json docs/scoreboard-20261204.json \
+  --markdown docs/scoreboard-20261204.md
+```
+
+The public-tests workflow rebuilds both files and compares their bytes on
+every push, pull request, scheduled run, and manual dispatch. This is a
+release baseline, not a claim that the front door understands arbitrary
+English or that the ten declined questions have been solved.

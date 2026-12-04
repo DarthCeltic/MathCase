@@ -372,6 +372,8 @@ fail-closed: the source receipt is replayed and target-bound before
 `REUSED_CHECKED_RECEIPT`; a digest-only link is
 `REFERENCE_ONLY_NOT_REPLAYED`, and unknown or wrong-target links are refused.
 See the [scoreboard](MATHCASE-SCOREBOARD.md) and
+[stable JSON report](scoreboard-20261204.json), rebuilt and byte-compared by
+the public-tests workflow, and the
 [pipeline contract](mathcase-mcp-pipeline.md) for the shortest reproducible
 description.
 
