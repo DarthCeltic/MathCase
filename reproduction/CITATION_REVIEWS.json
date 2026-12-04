@@ -1,7 +1,7 @@
 {
   "schema": "mathcase-citation-review-v1",
-  "scope": "Immutable local implementation citations and immutable GitHub blob citations for live connectors; mutable external URLs remain located.",
-  "review_policy": "A reviewed_supporting row binds a current local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA and records the exact claim boundary it supports. It does not turn implementation code or a source record into an external theorem citation.",
+  "scope": "Immutable local implementation citations, immutable GitHub blob citations and immutable Wikipedia revision citations for live connectors; mutable external URLs remain located.",
+  "review_policy": "A reviewed_supporting row binds a current local source SHA, an immutable GitHub blob commit, or a Wikipedia oldid plus retrieved-byte SHA and records the exact claim boundary it supports. It does not turn implementation code or a source record into an external theorem citation.",
   "reviews": [
     {
       "case_id": "bounded-concrete-math",
@@ -16,7 +16,7 @@
       "case_id": "finite-binomial-probability",
       "locator": "mathcase/connect/probability.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
+      "source_sha256": "ce37d36e9f5a8307c3c09106aaa471025ec9d6a9bb7ae904dbc2a1f46f384c1c",
       "source_title": "MathCase finite binomial connector",
       "authors": ["MathCase contributors"],
       "support_note": "Implements the exact finite fair-Bernoulli calculation and keeps the result scoped to the stated independent-trial model."
@@ -52,7 +52,7 @@
       "case_id": "orbital-escape-speed-squared",
       "locator": "mathcase/connect/orbital.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
+      "source_sha256": "3ea556525b5281fbb6d9d5c5412e6cce587d84906baa2c7f2ff9c837e3788f02",
       "source_title": "MathCase orbital relation connector",
       "authors": ["MathCase contributors"],
       "support_note": "Implements the exact rational relation v_escape^2 = 2 mu / r with explicit SI-unit fields; it labels the result a model prediction rather than an observation."
@@ -61,7 +61,7 @@
       "case_id": "polynomial-derivative",
       "locator": "mathcase/connect/calculus.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
+      "source_sha256": "cb4e24584954fbd86477d8c921c24e46cd7a7a096bef75bd949473bee96da09a",
       "source_title": "MathCase polynomial derivative connector",
       "authors": ["MathCase contributors"],
       "support_note": "Evaluates the exact derivative of a finite integer-coefficient polynomial at a rational point; it is not a general symbolic calculus engine."
@@ -131,6 +131,42 @@
       "source_title": "Coordinate midpoint theorem source (GeometryGeneral.lean)",
       "authors": ["Ryan (DarthCeltic)"],
       "support_note": "Pins the theorem midpoint_perpendicular_equidistant and its perpendicular-vector assumption; this source review is not a fresh Lean compilation or a general English-to-Lean equivalence claim."
+    },
+    {
+      "case_id": "finite-binomial-probability",
+      "locator": "https://en.wikipedia.org/w/index.php?oldid=1383975864",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "de8bf0d0a893100cd5b6cc16cab2a8fe72105fe3808645fef0b8cf9eca6563b0",
+      "source_revision": "1383975864",
+      "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1383975864",
+      "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+      "source_title": "Binomial distribution",
+      "authors": ["Wikipedia contributors"],
+      "support_note": "The pinned revision gives the finite binomial model and probability mass function used by the connector; the MathCase result remains a bounded fair-trial calculation, not an empirical claim."
+    },
+    {
+      "case_id": "orbital-escape-speed-squared",
+      "locator": "https://en.wikipedia.org/w/index.php?oldid=1388675619",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "a9b530c8c092bb5ea968fcbabf8431ac3bc6fa6c5ffd800297303d192f254761",
+      "source_revision": "1388675619",
+      "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1388675619",
+      "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+      "source_title": "Escape velocity",
+      "authors": ["Wikipedia contributors"],
+      "support_note": "The pinned revision supports the escape-velocity relation used by the connector; MathCase evaluates a stated two-body SI-unit model and does not claim an observation."
+    },
+    {
+      "case_id": "polynomial-derivative",
+      "locator": "https://en.wikipedia.org/w/index.php?oldid=1382704127",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "d050123dc218b7f5e35b1c46d8c2b1e58f38a62567d4ef53e273f9488939bfe0",
+      "source_revision": "1382704127",
+      "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1382704127",
+      "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+      "source_title": "Derivative",
+      "authors": ["Wikipedia contributors"],
+      "support_note": "The pinned revision supports the derivative rule used by the finite polynomial connector; the connector evaluates a supplied rational point and is not a general symbolic calculus engine."
     }
   ]
 }

@@ -5,8 +5,9 @@ connector declared a non-empty URL or a tracked local source path; it does not
 claim that an external URL was fetched or that its title, authors, and quoted
 passage were reviewed.  Immutable local implementation citations may opt into
 ``reviewed_supporting`` through ``CITATION_REVIEWS.json``.  External URLs stay
-located unless they are immutable GitHub blob URLs with a pinned commit and
-retrieved-byte digest in that review record.  ``not_found`` is used when a
+located unless they are immutable GitHub blob URLs with a pinned commit or
+Wikipedia revision URLs with a pinned oldid and retrieved-byte digest in that
+review record.  ``not_found`` is used when a
 connector has no declared citation or its local source path is missing.
 """
 
@@ -28,6 +29,9 @@ STATUS_VOCABULARY = ("located", "reviewed_supporting", "not_found")
 _URL = re.compile(r"^https?://[^\s]+$")
 _IMMUTABLE_GITHUB_BLOB = re.compile(
     r"^https://github\.com/([^/]+/[^/]+)/blob/([0-9a-f]{40})/(.+)$"
+)
+_IMMUTABLE_WIKIPEDIA_REVISION = re.compile(
+    r"^https://en\.wikipedia\.org/w/index\.php\?oldid=([0-9]+)$"
 )
 
 
@@ -139,32 +143,56 @@ def _apply_review(
     elif source_kind == "url":
         locator = str(item.get("locator", ""))
         match = _IMMUTABLE_GITHUB_BLOB.fullmatch(locator)
-        if not match:
-            raise CitationReviewError(
-                f"{case_id}: only immutable GitHub blob URLs may be reviewed offline"
+        if match:
+            revision = match.group(2)
+            if review.get("source_revision") != revision:
+                raise CitationReviewError(
+                    f"{case_id}: citation review revision mismatch for {locator}"
+                )
+            expected_raw = f"https://raw.githubusercontent.com/{match.group(1)}/{revision}/{match.group(3)}"
+            if review.get("retrieval_url") != expected_raw:
+                raise CitationReviewError(
+                    f"{case_id}: citation review retrieval URL is not the pinned raw GitHub URL"
+                )
+            if review.get("retrieval_method") != "raw.githubusercontent.com at pinned commit":
+                raise CitationReviewError(
+                    f"{case_id}: citation review retrieval method is not pinned raw GitHub"
+                )
+            review_payload.update(
+                {
+                    "source_kind": "immutable_github_blob",
+                    "source_revision": revision,
+                    "retrieval_url": expected_raw,
+                    "retrieval_method": review["retrieval_method"],
+                }
             )
-        revision = match.group(2)
-        if review.get("source_revision") != revision:
-            raise CitationReviewError(
-                f"{case_id}: citation review revision mismatch for {locator}"
+        else:
+            wiki = _IMMUTABLE_WIKIPEDIA_REVISION.fullmatch(locator)
+            if not wiki:
+                raise CitationReviewError(
+                    f"{case_id}: only immutable GitHub blob or Wikipedia revision URLs may be reviewed offline"
+                )
+            revision = wiki.group(1)
+            if review.get("source_revision") != revision:
+                raise CitationReviewError(
+                    f"{case_id}: citation review revision mismatch for {locator}"
+                )
+            if review.get("retrieval_url") != locator:
+                raise CitationReviewError(
+                    f"{case_id}: citation review retrieval URL is not the pinned Wikipedia revision"
+                )
+            if review.get("retrieval_method") != "Wikipedia revision HTML at pinned oldid":
+                raise CitationReviewError(
+                    f"{case_id}: citation review retrieval method is not pinned Wikipedia HTML"
+                )
+            review_payload.update(
+                {
+                    "source_kind": "immutable_wikipedia_revision",
+                    "source_revision": revision,
+                    "retrieval_url": locator,
+                    "retrieval_method": review["retrieval_method"],
+                }
             )
-        expected_raw = f"https://raw.githubusercontent.com/{match.group(1)}/{revision}/{match.group(3)}"
-        if review.get("retrieval_url") != expected_raw:
-            raise CitationReviewError(
-                f"{case_id}: citation review retrieval URL is not the pinned raw GitHub URL"
-            )
-        if review.get("retrieval_method") != "raw.githubusercontent.com at pinned commit":
-            raise CitationReviewError(
-                f"{case_id}: citation review retrieval method is not pinned raw GitHub"
-            )
-        review_payload.update(
-            {
-                "source_kind": "immutable_github_blob",
-                "source_revision": revision,
-                "retrieval_url": expected_raw,
-                "retrieval_method": review["retrieval_method"],
-            }
-        )
     else:
         raise CitationReviewError(f"{case_id}: unsupported citation source kind {source_kind!r}")
     enriched["review_status"] = "reviewed_supporting"

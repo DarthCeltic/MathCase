@@ -27,8 +27,8 @@ class CitationAuditTests(unittest.TestCase):
         self.assertIn("PASS_CITATION_AUDIT 11 connectors", result.stdout)
 
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
-        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 8)
-        self.assertEqual(payload["review_counts"]["partially_reviewed"], 3)
+        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 11)
+        self.assertEqual(payload["review_counts"]["partially_reviewed"], 0)
         self.assertEqual(payload["review_counts"]["not_reviewed"], 0)
 
     def test_changed_locator_is_rejected(self):
@@ -97,7 +97,9 @@ class CitationAuditTests(unittest.TestCase):
                 text=True,
             )
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("immutable GitHub blob", result.stderr)
+        # The mutable URL is no longer declared by the connector, so the
+        # review fails closed before it can be treated as a pinned source.
+        self.assertIn("citation review does not match a declared locator", result.stderr)
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ def get_evidence(case_id: str) -> dict[str, Any]:
             "assumptions": ASSUMPTIONS,
             "domain": "rational polynomial evaluation over Q",
             "example_input": {"coefficients": [1, 0, 1], "x": {"numerator": 2, "denominator": 1}, "expected": {"numerator": 4, "denominator": 1}},
-            "citation": "https://en.wikipedia.org/wiki/Derivative",
+            "citation": "https://en.wikipedia.org/w/index.php?oldid=1382704127",
             "board_url": BOARD_URL,
         },
         sources=["mathcase/connect/calculus.py"],

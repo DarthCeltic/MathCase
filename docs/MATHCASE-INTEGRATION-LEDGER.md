@@ -1,5 +1,18 @@
 # MathCase integration ledger
 
+## Milestone 118 — immutable external citation revisions
+
+The citation audit now pins the three live Wikipedia references to immutable
+revision `oldid` URLs and records the retrieved HTML byte SHA-256 for each:
+Binomial distribution, Escape velocity, and Derivative. The audit accepts
+only these immutable Wikipedia revision URLs or immutable GitHub blobs for
+offline external review; mutable URLs remain located-only. All 11 live
+connector rows are now `reviewed_supporting`, with 0 partial and 0
+not-reviewed rows. The review remains source support, not a theorem claim.
+
+The changed locators and source-bound review records pass the same offline
+check without a network or provider call.
+
 ## Milestone 117 — trust labels on replay responses
 
 The shared catalog now carries the two machine-readable trust labels on both
@@ -16,18 +29,14 @@ replay.
 
 ## Milestone 116 — source-bound citation review states
 
-The offline citation audit now consumes the immutable
-`reproduction/CITATION_REVIEWS.json` record. Eight live connector rows have
-`reviewed_supporting` citations: six bind current local implementation source
-SHA values and the Egyptian-fractions and right-triangle-midpoint rows also
-bind four immutable GitHub blob URLs to their exact commits and retrieved-byte
-SHA values. Three mixed rows are `partially_reviewed` because their local
-implementation is reviewed while a mutable Wikipedia URL remains only
-`located`; no row is incorrectly upgraded to reviewed without a pinned source.
-The review record names the source title, authors, support note and digest, and
-the audit refuses stale, mutable or unknown review entries. This is a
-source-bound review, not a claim that connector code or a catalog record is an
-external theorem citation.
+The offline citation audit consumes the immutable
+`reproduction/CITATION_REVIEWS.json` record. It binds current local
+implementation source SHA values, four immutable GitHub blob URLs, and three
+immutable Wikipedia revision URLs to retrieved-byte SHA values. The review
+record names the source title, authors, support note and digest, and the audit
+refuses stale, mutable or unknown review entries. This is a source-bound
+review, not a claim that connector code or a catalog record is an external
+theorem citation.
 
 Replay from a clean checkout with:
 
@@ -35,7 +44,7 @@ Replay from a clean checkout with:
 uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_citations.py --check reproduction/CITATION_AUDIT.json
 ```
 
-The audit reports 11 located connectors, 8 reviewed-supporting, 3 partially
+The audit reports 11 located connectors, 11 reviewed-supporting, 0 partially
 reviewed and 0 not reviewed. A changed source digest, mutable external review,
 or changed review record is rejected. No network or provider call is made by
 this build step.

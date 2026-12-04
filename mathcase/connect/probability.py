@@ -56,7 +56,7 @@ def _catalog_data() -> dict[str, Any]:
         "assumptions": ASSUMPTIONS,
         "domain": "finite probability over {success, failure}^n",
         "example_input": {"n": 4, "k": 2, "expected_numerator": "3", "expected_denominator": "8"},
-        "citation": "https://en.wikipedia.org/wiki/Binomial_distribution",
+            "citation": "https://en.wikipedia.org/w/index.php?oldid=1383975864",
         "board_url": BOARD_URL,
     }
 

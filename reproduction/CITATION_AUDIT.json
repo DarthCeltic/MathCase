@@ -7,8 +7,8 @@
   },
   "review_counts": {
     "not_reviewed": 0,
-    "partially_reviewed": 3,
-    "reviewed_supporting": 8
+    "partially_reviewed": 0,
+    "reviewed_supporting": 11
   },
   "review_policy": {
     "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "80ff0a77911c8050e29b470c882a8ba83648e8696fc5d77ec22dead94b588331",
+  "review_record_sha256": "ee1fe61dd94039b7b47ba32669ecf10bbd665a0f3d612b9fe0e05d653b3fbfe3",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -101,8 +101,22 @@
       "locators": [
         {
           "kind": "url",
-          "locator": "https://en.wikipedia.org/wiki/Binomial_distribution",
+          "locator": "https://en.wikipedia.org/w/index.php?oldid=1383975864",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Wikipedia contributors"
+            ],
+            "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+            "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1383975864",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_wikipedia_revision",
+            "source_revision": "1383975864",
+            "source_sha256": "de8bf0d0a893100cd5b6cc16cab2a8fe72105fe3808645fef0b8cf9eca6563b0",
+            "source_title": "Binomial distribution",
+            "support_note": "The pinned revision gives the finite binomial model and probability mass function used by the connector; the MathCase result remains a bounded fair-trial calculation, not an empirical claim."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         },
         {
@@ -115,17 +129,17 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
+            "source_sha256": "ce37d36e9f5a8307c3c09106aaa471025ec9d6a9bb7ae904dbc2a1f46f384c1c",
             "source_title": "MathCase finite binomial connector",
             "support_note": "Implements the exact finite fair-Bernoulli calculation and keeps the result scoped to the stated independent-trial model."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
+          "sha256": "ce37d36e9f5a8307c3c09106aaa471025ec9d6a9bb7ae904dbc2a1f46f384c1c",
           "status": "located"
         }
       ],
-      "review_status": "partially_reviewed",
-      "reviewed_locator_count": 1,
+      "review_status": "reviewed_supporting",
+      "reviewed_locator_count": 2,
       "scope_note": "Exact probability of exactly k successes in n independent fair Bernoulli trials. The result is a finite calculation under the stated model, not a claim about an observed process.",
       "status": "located",
       "title": "Check an exact fair-trial probability"
@@ -219,8 +233,22 @@
       "locators": [
         {
           "kind": "url",
-          "locator": "https://en.wikipedia.org/wiki/Escape_velocity",
+          "locator": "https://en.wikipedia.org/w/index.php?oldid=1388675619",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Wikipedia contributors"
+            ],
+            "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+            "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1388675619",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_wikipedia_revision",
+            "source_revision": "1388675619",
+            "source_sha256": "a9b530c8c092bb5ea968fcbabf8431ac3bc6fa6c5ffd800297303d192f254761",
+            "source_title": "Escape velocity",
+            "support_note": "The pinned revision supports the escape-velocity relation used by the connector; MathCase evaluates a stated two-body SI-unit model and does not claim an observation."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         },
         {
@@ -233,17 +261,17 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
+            "source_sha256": "3ea556525b5281fbb6d9d5c5412e6cce587d84906baa2c7f2ff9c837e3788f02",
             "source_title": "MathCase orbital relation connector",
             "support_note": "Implements the exact rational relation v_escape^2 = 2 mu / r with explicit SI-unit fields; it labels the result a model prediction rather than an observation."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
+          "sha256": "3ea556525b5281fbb6d9d5c5412e6cce587d84906baa2c7f2ff9c837e3788f02",
           "status": "located"
         }
       ],
-      "review_status": "partially_reviewed",
-      "reviewed_locator_count": 1,
+      "review_status": "reviewed_supporting",
+      "reviewed_locator_count": 2,
       "scope_note": "Checks v_escape^2 = 2 mu / r for a point-mass two-body model. Inputs use SI units (mu in m^3/s^2 and r in m); the exact rational result is a model prediction, not an observation.",
       "status": "located",
       "title": "Check a units-aware orbital model relation"
@@ -253,8 +281,22 @@
       "locators": [
         {
           "kind": "url",
-          "locator": "https://en.wikipedia.org/wiki/Derivative",
+          "locator": "https://en.wikipedia.org/w/index.php?oldid=1382704127",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Wikipedia contributors"
+            ],
+            "retrieval_method": "Wikipedia revision HTML at pinned oldid",
+            "retrieval_url": "https://en.wikipedia.org/w/index.php?oldid=1382704127",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_wikipedia_revision",
+            "source_revision": "1382704127",
+            "source_sha256": "d050123dc218b7f5e35b1c46d8c2b1e58f38a62567d4ef53e273f9488939bfe0",
+            "source_title": "Derivative",
+            "support_note": "The pinned revision supports the derivative rule used by the finite polynomial connector; the connector evaluates a supplied rational point and is not a general symbolic calculus engine."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         },
         {
@@ -267,17 +309,17 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
+            "source_sha256": "cb4e24584954fbd86477d8c921c24e46cd7a7a096bef75bd949473bee96da09a",
             "source_title": "MathCase polynomial derivative connector",
             "support_note": "Evaluates the exact derivative of a finite integer-coefficient polynomial at a rational point; it is not a general symbolic calculus engine."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
+          "sha256": "cb4e24584954fbd86477d8c921c24e46cd7a7a096bef75bd949473bee96da09a",
           "status": "located"
         }
       ],
-      "review_status": "partially_reviewed",
-      "reviewed_locator_count": 1,
+      "review_status": "reviewed_supporting",
+      "reviewed_locator_count": 2,
       "scope_note": "Exact derivative of a finite polynomial with integer coefficients at a supplied rational point. The domain is Q and the result is an exact local calculation, not a general symbolic calculus engine.",
       "status": "located",
       "title": "Check an exact derivative of a polynomial"

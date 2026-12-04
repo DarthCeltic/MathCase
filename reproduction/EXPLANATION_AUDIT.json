@@ -59,7 +59,7 @@
       "scope": "Exact probability of exactly k successes in n independent fair Bernoulli trials. The result is a finite calculation under the stated model, not a claim about an observed process.",
       "source_count": 2,
       "source_locators": [
-        "https://en.wikipedia.org/wiki/Binomial_distribution",
+        "https://en.wikipedia.org/w/index.php?oldid=1383975864",
         "mathcase/connect/probability.py"
       ],
       "status": "PASS_LIVE_CHECK_REPLAY",
@@ -132,7 +132,7 @@
       "scope": "Checks v_escape^2 = 2 mu / r for a point-mass two-body model. Inputs use SI units (mu in m^3/s^2 and r in m); the exact rational result is a model prediction, not an observation.",
       "source_count": 2,
       "source_locators": [
-        "https://en.wikipedia.org/wiki/Escape_velocity",
+        "https://en.wikipedia.org/w/index.php?oldid=1388675619",
         "mathcase/connect/orbital.py"
       ],
       "status": "PASS_LIVE_CHECK_REPLAY",
@@ -151,7 +151,7 @@
       "scope": "Exact derivative of a finite polynomial with integer coefficients at a supplied rational point. The domain is Q and the result is an exact local calculation, not a general symbolic calculus engine.",
       "source_count": 2,
       "source_locators": [
-        "https://en.wikipedia.org/wiki/Derivative",
+        "https://en.wikipedia.org/w/index.php?oldid=1382704127",
         "mathcase/connect/calculus.py"
       ],
       "status": "PASS_LIVE_CHECK_REPLAY",

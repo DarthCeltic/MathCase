@@ -63,7 +63,7 @@ def get_evidence(case_id: str) -> dict[str, Any]:
             "assumptions": ASSUMPTIONS,
             "domain": "positive SI quantities with an exact rational model output",
             "example_input": {"mu_m3_s2": "398600441800000", "radius_m": "7000000", "expected_numerator": "3986004418", "expected_denominator": "35"},
-            "citation": "https://en.wikipedia.org/wiki/Escape_velocity",
+            "citation": "https://en.wikipedia.org/w/index.php?oldid=1388675619",
             "board_url": BOARD_URL,
         },
         sources=["mathcase/connect/orbital.py"],

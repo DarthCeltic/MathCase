@@ -52,14 +52,13 @@ explicit consent record; the default public path makes no provider call and uses
 no paid credit.
 
 The citation audit is deliberately two-level: every live connector must first
-declare a locator, then a current local source or an immutable GitHub blob URL
-with a pinned commit and retrieved-byte digest may be marked
-`reviewed_supporting`. Mutable external URLs remain only `located` until their
-title, authors, quoted support and pinned source text can be reviewed. The
-current audit has 8 reviewed-supporting rows, 3 partially reviewed rows and 0
-not-reviewed rows: four immutable GitHub locators are reviewed, while the
-three Wikipedia locators remain deliberately unreviewed. It does not turn a
-code citation or catalog record into a proof or literature claim.
+declare a locator, then a current local source, immutable GitHub blob URL, or
+immutable Wikipedia revision URL with a pinned revision and retrieved-byte
+digest may be marked `reviewed_supporting`. Mutable external URLs remain only
+`located`. The current audit has 11 reviewed-supporting rows, 0 partially
+reviewed rows and 0 not-reviewed rows: six local implementations, four
+immutable GitHub locators and three immutable Wikipedia revisions. It does not
+turn a code citation or catalog record into a proof or literature claim.
 
 Every current check and replay response also exposes exactly two trust labels:
 `claim_class` says whether the claim is `lean_kernel_checked` or
