@@ -23,7 +23,7 @@ SCHEMA = "mathcase-bounded-concrete-math-v1"
 SOURCE = "mathcase/connect/concrete_math.py"
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SCOPE = (
-    "Exact finite integer operations and conversions using the declared typed inputs. "
+    "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. "
     "This is not a symbolic algebra, numerical-analysis, or empirical-world model."
 )
 
@@ -31,6 +31,7 @@ _MAX_INTEGER = 10**18
 _MAX_PRIME = 10**12
 _MAX_FACTORIAL = 100
 _MAX_CHOOSE = 1000
+_MAX_MEAN_VALUES = 100
 _DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
 
 # Factors are exact metres per unit.  Keep aliases explicit so a request with
@@ -98,8 +99,8 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
     operation = inputs["operation"]
     arguments = inputs["arguments"]
     expected = inputs["expected"]
-    if not isinstance(operation, str) or operation not in {"is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"}:
-        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, gcd, lcm, factorial, choose, percent, or unit_convert.")
+    if not isinstance(operation, str) or operation not in {"is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"}:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
     if not isinstance(arguments, dict):
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
 
@@ -139,6 +140,20 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
         amount = _decimal(arguments["amount"], "amount")
         result = _fraction_result(rate * amount / 100)
         normalized_arguments = {"percent": str(rate), "amount": str(amount)}
+    elif operation == "mean":
+        if set(arguments) != {"values"} or not isinstance(arguments["values"], list) or not 1 <= len(arguments["values"]) <= _MAX_MEAN_VALUES:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "mean arguments require a non-empty values list of at most 100 exact numbers.")
+        values = [_decimal(value, f"values[{index}]") for index, value in enumerate(arguments["values"])]
+        result = _fraction_result(sum(values, Fraction(0)) / len(values))
+        normalized_arguments = {"values": [str(value) for value in values]}
+    elif operation == "circle_area":
+        if set(arguments) != {"radius"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "circle_area arguments require radius.")
+        radius = _decimal(arguments["radius"], "radius")
+        if radius < 0 or abs(radius.numerator) > _MAX_INTEGER or radius.denominator > _MAX_INTEGER:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "radius must be a nonnegative bounded exact number.")
+        result = {"coefficient": _fraction_result(radius * radius), "symbol": "pi"}
+        normalized_arguments = {"radius": str(radius)}
     else:
         if set(arguments) != {"value", "from_unit", "to_unit"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
@@ -205,8 +220,8 @@ def find_case(question: str) -> dict[str, Any]:
     if not isinstance(question, str) or not question.strip() or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
     lowered = question.casefold()
-    words = ("prime", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "convert", "miles", "kilometers", "kilometres", "unit")
-    matches = [{"case_id": CASE_ID, "title": "Exact everyday integer and unit operations", "tool": "mathcase_check_case"}] if any(word in lowered for word in words) else []
+    words = ("prime", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "average", "mean", "circle", "convert", "miles", "kilometers", "kilometres", "unit")
+    matches = [{"case_id": CASE_ID, "title": "Exact everyday arithmetic, geometry, and unit operations", "tool": "mathcase_check_case"}] if any(word in lowered for word in words) else []
     return projection.envelope({"matches": matches}, sources=[SOURCE])
 
 
@@ -217,11 +232,11 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"],
+            "operations": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },

@@ -114,7 +114,7 @@ class OverviewTests(unittest.TestCase):
     def test_pipeline_bounded_check_is_a_projection_not_checkpoint_state(self):
         started = pipeline.start_pipeline("Is 2 + 2 = 5?")["data"]
         state = started["pipeline"]
-        self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
         self.assertEqual(state["formalization"]["lean_source"], "")
         bounded = started["bounded_check"]
         self.assertEqual((bounded["status"], bounded["verdict"]), (
@@ -144,8 +144,8 @@ class OverviewTests(unittest.TestCase):
         polynomial = pipeline.start_pipeline("Solve x^2 - 5x + 6 = 0")["data"]
         self.assertEqual(polynomial["question_guidance"]["discovery_tool"], "mathcase_find_case")
         self.assertEqual(polynomial["question_guidance"]["matches"][0]["case_id"], "quadratic-rational-roots")
-        self.assertEqual(polynomial["pipeline"]["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
-        self.assertEqual(polynomial["pipeline"]["formalization"]["lean_source"], "")
+        self.assertEqual(polynomial["pipeline"]["formalization"]["deterministic_verdict"], "EXACT_RATIONAL_SOLUTIONS")
+        self.assertEqual(polynomial["pipeline"]["formalization"]["native_case_id"], "quadratic-rational-roots")
         self.assertNotIn("question_guidance", polynomial["checkpoint"])
 
         broad = pipeline.start_pipeline(

@@ -25,18 +25,22 @@ The current local baseline is:
 
 | Outcome | Rows |
 |---|---:|
-| Checked and right | 13 |
+| Checked and right | 20 |
 | Checked and wrong | 0 |
-| Declined with a useful reason | 17 |
+| Declined with a useful reason | 10 |
 | Declined with no route | 0 |
-| Changed-input controls passed | 13 / 13 checked rows |
+| Changed-input controls passed | 20 / 20 checked rows |
 | Provider calls / paid credits | 0 / 0 |
 
-The 13 checked rows cover exact primality, combinations, fair-coin
-probability, rational arithmetic (including the false `7 times 8 = 54`
-claim), percentages, exact miles-to-kilometres conversion, gcd, factorial,
-and powers. Derivatives, symbolic equations, universal conjectures, geometry
-without typed coordinates, and decimal/recurring notation are intentionally
-declined with a clarification path. The target is to expand this list only
-when a typed checker and changed-input rejection are ready; this baseline does
-not claim the 20/30 roadmap target yet.
+The 20 checked rows cover exact primality, combinations, fair-coin
+probability, rational and finite-decimal arithmetic (including the false
+`7 times 8 = 54` claim), percentages, exact miles-to-kilometres conversion,
+gcd, factorial, powers, one quadratic and one linear rational equation,
+factorization, an exact arithmetic mean, and a circle-area result represented
+exactly as a coefficient of pi. Derivatives, universal
+conjectures, geometry without typed coordinates, kit-yield questions missing
+the loss assumption, square-root-of-two evidence, and recurring notation are
+still declined with a clarification path. Every checked row has a changed
+input control; an out-of-scope changed equation is counted as a safe decline.
+This reaches the first 20/30 front-door target; the remaining ten are retained
+as deliberate declines until their assumptions and checkers are ready.

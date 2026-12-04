@@ -229,35 +229,37 @@ def find_case(question: str = "") -> dict:
     query = question.strip().casefold()
     registry_matches = []
     if query:
+        broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         candidates = []
-        for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
-            if module is fractions and not re.search(
-                r"\b(fraction|fractions|egyptian|denominator)\b|4\s*/\s*n|unit fraction", query
-            ):
-                continue
-            if module is calculus and not (
-                calculus.CASE_ID in query or re.search(r"\b(derivative|differentiate|differentiat(?:e|ing))\b", query)
-            ):
-                continue
-            if module.find_case(query)["data"]["matches"]:
-                candidates.append(module.CASE_ID)
-        arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
-        if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
-            candidates.append(ARITHMETIC)
-        explicit_integer_inequality = (
-            re.search(r"\b(integer|integers)\b", query)
-            and (re.search(r"<=|>=|<|>|\b(inequality|inequalities|implies)\b", query))
-        )
-        if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
-            candidates.append(LINEAR)
-        if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
-            candidates.append(kit_order.CASE_ID)
+        if not broad_theorem:
+            for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
+                if module is fractions and not re.search(
+                    r"\b(fraction|fractions|egyptian|denominator)\b|4\s*/\s*n|unit fraction", query
+                ):
+                    continue
+                if module is calculus and not (
+                    calculus.CASE_ID in query or re.search(r"\b(derivative|differentiate|differentiat(?:e|ing))\b", query)
+                ):
+                    continue
+                if module.find_case(query)["data"]["matches"]:
+                    candidates.append(module.CASE_ID)
+            arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
+            if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+                candidates.append(ARITHMETIC)
+            explicit_integer_inequality = (
+                re.search(r"\b(integer|integers)\b", query)
+                and (re.search(r"<=|>=|<|>|\b(inequality|inequalities|implies)\b", query))
+            )
+            if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query) or explicit_integer_inequality:
+                candidates.append(LINEAR)
+            if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
+                candidates.append(kit_order.CASE_ID)
         if _closed_numeric_equality(query):
             registry_matches = []
         elif _sqrt2_rationality_intent(query):
             package = registry.get("prime-sqrt2-source-replay-v1")
             registry_matches = [_registry_discovery_case(package)] if package is not None else []
-        else:
+        elif not broad_theorem:
             registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
         plain_integer_question = _plain_integer_question(query)
     else:

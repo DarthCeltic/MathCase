@@ -395,7 +395,7 @@ class CatalogHTTPTests(FractionHTTPTests):
                 self.assertEqual(bounded_replay.structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
                 self.assertEqual(
                     pipeline_data["pipeline"]["formalization"]["deterministic_verdict"],
-                    "NOT_INTERPRETED",
+                    "DETERMINISTIC_CHECKED_FALSE",
                 )
                 self.assertEqual(pipeline_data["pipeline"]["formalization"]["lean_source"], "")
 
