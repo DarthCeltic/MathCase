@@ -11,6 +11,7 @@ _Updated 4 December 2026. The registry describes the source checkout. The [hoste
 - **Run the local reader:** `python -B scripts/start_public_case_desk.py`
 - **Read the evidence map:** [research atlas](MATHCASE-RESEARCH-ATLAS-2026-12.md)
 - **See practical uses:** [applications matrix](MATHCASE-APPLICATIONS-2026-12.md)
+- **See the plain-question baseline:** [scoreboard](MATHCASE-SCOREBOARD.md)
 - **Inspect primary sources:** [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md)
 - **See the complete package inventory:** [machine-readable case registry](../reproduction/CASE_REGISTRY.json) · [generated registry view](CASE_REGISTRY.md)
 - **Track the five-step consolidation:** [integration ledger](MATHCASE-INTEGRATION-LEDGER.md)
@@ -29,6 +30,15 @@ The public site offers three useful doors:
 3. **Check your own claim.** The visitor workbench exports a case packet, a named theorem target, and a receipt that binds the checked bytes.
 
 The local Case Desk is deliberately provider-free. It reads saved public records without an API key, model call, Lean installation, or paid service. The visitor pipeline and MCP connector also accept a bounded plain-text claim locally, teach back the interpretation, and expose explicit user/AI continuation actions; they do not silently translate arbitrary English or spend paid credits. The public MCP fraction and midpoint tools, CLI/notebook wrappers, schemas, receipt checks, malformed-input controls, and registry bundle are also in the repository. The [generated case registry](CASE_REGISTRY.md) is the source of truth for what is runnable, package-local, explain-only, or orphaned. A question can be routed to a registry case with explicit `select_case`, or an unambiguous reviewed suggestion can be accepted through `accept_case`; MathCase records the selected title, scope and availability in the claim tree and portable receipt, while package-local archives remain review/replay paths rather than live checkers. The static visitor now searches the generated registry-bound `visitor/case-index.js`, which contains the 79 package entries plus eight clearly marked live connector entries, and preserves the original question when a case is selected. For a live entry it prepares a copyable MCP/CLI request and says plainly that the static page has not run a backend; for an archive it opens the pinned replay path. The local integration spine routes thirty-two package replays through the shared catalog/MCP/CLI envelope: twenty-four runnable packages are live bounded routes and eight documented packages remain package-replay only. The retained Ising D28 route, its algebra-only sign audit, and the fixed D5 local-maximality audit are finite exact replays, not unrestricted theorems. This is verified locally but is not yet presented as a deployed public release. The source connector currently documents the 1.4.0 eight-tool surface in [hosted MCP instructions](hosted-mcp.md); older bundle and Registry records remain historical unless their exact release is named. The [hosted preview](hosted-mcp.md) is the current protocol entry point.
+
+The visitor stays free by default. GitHub Pages is suitable for the static reader,
+Render Free remains a sleeping preview for the MCP endpoint, and Cloudflare Pages
+is a possible static/very-light-function alternative; none of these is claimed to
+provide durable account storage or long-running Lean/Z3 execution. See the
+[hosting and data boundary](hosted-mcp.md#free-hosting-choices-and-the-data-boundary)
+before enabling an operator deployment. Paid or OAuth-backed calls require an
+explicit consent record; the default public path makes no provider call and uses
+no paid credit.
 
 Every registry row also declares a package-native receipt-format boundary and
 verification instruction. This describes historical bytes without pretending
