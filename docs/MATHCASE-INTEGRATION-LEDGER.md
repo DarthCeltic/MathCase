@@ -229,7 +229,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **49 manifests**, `go test ./...`,
+check **89 cases**, package-index check **50 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -237,7 +237,7 @@ results; the publication freeze, hosted account deployment, and real
 mobile/second-device walkthrough gates remain in force.
 
 The bridge does not cover every registry entry yet. There are **0** runnable
-packages outside the live/shared bridge, **32** documented `package-replay`
+packages outside the live/shared bridge, **31** documented `package-replay`
 entries outside it, and **10** `explain-only` entries. The registry also records **15** entries
 with a concrete default replay command and **71** with native receipt pointers; the
 remaining **8** have no package-native receipt pointer. The eight are not missing
@@ -1518,5 +1518,24 @@ release host and uses a 300-second outer package timeout. This is finite state
 evidence only: no Lean attempt, global convergence theorem, new bound,
 novelty or priority claim is made. The package index now discovers **49**
 current manifests; the remaining **32** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 92 — Collatz J=23 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=23 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 16,777,214 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. The two-mode wrapper takes roughly 207 seconds combined on the
+release host and uses a 360-second outer package timeout. This is finite state
+evidence only: no Lean attempt, global convergence theorem, new bound,
+novelty or priority claim is made. The package index now discovers **50**
+current manifests; the remaining **31** registry rows stay in their existing
 evidence classes until their inputs and checker boundaries are migrated
 honestly.
