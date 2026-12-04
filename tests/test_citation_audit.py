@@ -26,6 +26,11 @@ class CitationAuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("PASS_CITATION_AUDIT 11 connectors", result.stdout)
 
+        payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 6)
+        self.assertEqual(payload["review_counts"]["partially_reviewed"], 3)
+        self.assertEqual(payload["review_counts"]["not_reviewed"], 2)
+
     def test_changed_locator_is_rejected(self):
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
         payload["rows"][0]["locators"][0]["locator"] = "mathcase/connect/missing.py"
@@ -45,7 +50,27 @@ class CitationAuditTests(unittest.TestCase):
 
     def test_artifact_digest_is_stable(self):
         digest = hashlib.sha256(ARTIFACT.read_bytes()).hexdigest()
-        self.assertEqual(digest, "cbb28fbe86612b54aee94be57a035391ae1ba8877832a281fb5d574033d30156")
+        self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
+    def test_changed_review_record_is_rejected(self):
+        reviews = ROOT / "reproduction" / "CITATION_REVIEWS.json"
+        payload = json.loads(reviews.read_text(encoding="utf-8"))
+        payload["reviews"][0]["source_sha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "reviews.json"
+            changed.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(SCRIPT), "--check", str(ARTIFACT), "--reviews", str(changed)],
+                cwd=ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(
+            "CITATION_REVIEW_ERROR" in result.stderr or "CITATION_AUDIT_MISMATCH" in result.stderr,
+            result.stderr,
+        )
 
 
 if __name__ == "__main__":

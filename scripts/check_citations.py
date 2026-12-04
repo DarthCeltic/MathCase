@@ -3,9 +3,10 @@
 This is intentionally an offline build-time audit.  ``located`` means that a
 connector declared a non-empty URL or a tracked local source path; it does not
 claim that an external URL was fetched or that its title, authors, and quoted
-passage were reviewed.  ``reviewed_supporting`` is reserved for a future
-source-review record, and ``not_found`` is used when a connector has no
-declared citation or its local source path is missing.
+passage were reviewed.  Immutable local implementation citations may opt into
+``reviewed_supporting`` through ``CITATION_REVIEWS.json``.  External URLs stay
+located until their source text is pinned and reviewed.  ``not_found`` is used
+when a connector has no declared citation or its local source path is missing.
 """
 
 from __future__ import annotations
@@ -21,8 +22,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "mathcase-citation-audit-v1"
+REVIEWS = ROOT / "reproduction" / "CITATION_REVIEWS.json"
 STATUS_VOCABULARY = ("located", "reviewed_supporting", "not_found")
 _URL = re.compile(r"^https?://[^\s]+$")
+
+
+class CitationReviewError(RuntimeError):
+    """A review record is stale, malformed or not bound to a declared source."""
 
 
 def _canonical(value: Any) -> bytes:
@@ -61,14 +67,82 @@ def _locator(locator: Any) -> dict[str, Any]:
     return _local_source(locator)
 
 
-def build_audit() -> dict[str, Any]:
+def _load_reviews(path: Path) -> tuple[dict[tuple[str, str], dict[str, Any]], str]:
+    try:
+        raw = path.read_bytes()
+        payload = json.loads(raw)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CitationReviewError(f"citation review record cannot be read: {exc}") from exc
+    if payload.get("schema") != "mathcase-citation-review-v1":
+        raise CitationReviewError("citation review record has the wrong schema")
+    reviews = payload.get("reviews")
+    if not isinstance(reviews, list):
+        raise CitationReviewError("citation review record has no reviews list")
+    indexed: dict[tuple[str, str], dict[str, Any]] = {}
+    for review in reviews:
+        if not isinstance(review, dict):
+            raise CitationReviewError("citation review entry is not an object")
+        case_id = review.get("case_id")
+        locator = review.get("locator")
+        status = review.get("review_status")
+        source_sha256 = review.get("source_sha256")
+        if not isinstance(case_id, str) or not case_id:
+            raise CitationReviewError("citation review entry has no case_id")
+        if not isinstance(locator, str) or not locator:
+            raise CitationReviewError(f"{case_id}: citation review entry has no locator")
+        if status != "reviewed_supporting":
+            raise CitationReviewError(f"{case_id}: unsupported citation review status {status!r}")
+        if not isinstance(source_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
+            raise CitationReviewError(f"{case_id}: citation review has no lowercase source SHA-256")
+        key = (case_id, locator)
+        if key in indexed:
+            raise CitationReviewError(f"duplicate citation review for {case_id} {locator}")
+        indexed[key] = review
+    return indexed, hashlib.sha256(raw).hexdigest()
+
+
+def _apply_review(
+    case_id: str,
+    item: dict[str, Any],
+    review: dict[str, Any] | None,
+) -> tuple[dict[str, Any], bool]:
+    if review is None:
+        return item, False
+    if item.get("kind") != "local" or item.get("status") != "located":
+        raise CitationReviewError(f"{case_id}: only located local sources may be reviewed")
+    if review["source_sha256"] != item.get("sha256"):
+        raise CitationReviewError(
+            f"{case_id}: citation review SHA mismatch for {item.get('locator')} "
+            f"expected={review['source_sha256']} actual={item.get('sha256')}"
+        )
+    if not isinstance(review.get("source_title"), str) or not review["source_title"].strip():
+        raise CitationReviewError(f"{case_id}: reviewed citation has no source_title")
+    if not isinstance(review.get("authors"), list) or not review["authors"]:
+        raise CitationReviewError(f"{case_id}: reviewed citation has no authors")
+    if not isinstance(review.get("support_note"), str) or not review["support_note"].strip():
+        raise CitationReviewError(f"{case_id}: reviewed citation has no support_note")
+    enriched = dict(item)
+    enriched["review_status"] = "reviewed_supporting"
+    enriched["review"] = {
+        "review_status": "reviewed_supporting",
+        "source_title": review["source_title"],
+        "authors": list(review["authors"]),
+        "support_note": review["support_note"],
+        "source_sha256": review["source_sha256"],
+    }
+    return enriched, True
+
+
+def build_audit(reviews_path: Path = REVIEWS) -> dict[str, Any]:
     # Import lazily so --help and malformed invocations remain dependency-light.
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from mathcase.connect import catalog
 
+    reviews, reviews_sha256 = _load_reviews(reviews_path)
     matches = catalog.find_case("")["data"]["matches"]
     rows: list[dict[str, Any]] = []
+    seen_reviews: set[tuple[str, str]] = set()
     for match in matches:
         case_id = match["case_id"]
         row: dict[str, Any] = {
@@ -90,36 +164,62 @@ def build_audit() -> dict[str, Any]:
             # Preserve first occurrence while keeping the output deterministic.
             seen: set[str] = set()
             locators = []
+            reviewed_count = 0
             for value in declared:
                 marker = json.dumps(value, ensure_ascii=False, sort_keys=True)
                 if marker in seen:
                     continue
                 seen.add(marker)
-                locators.append(_locator(value))
+                located = _locator(value)
+                review_key = (case_id, located.get("locator"))
+                review = reviews.get(review_key)
+                if review is not None:
+                    seen_reviews.add(review_key)
+                located, reviewed = _apply_review(case_id, located, review)
+                reviewed_count += int(reviewed)
+                locators.append(located)
             row["locators"] = locators
             if locators and all(item["status"] == "located" for item in locators):
                 row["status"] = "located"
             elif locators:
                 row["status"] = "not_found"
+            row["reviewed_locator_count"] = reviewed_count
+            if reviewed_count == len(locators) and reviewed_count:
+                row["review_status"] = "reviewed_supporting"
+            elif reviewed_count:
+                row["review_status"] = "partially_reviewed"
             row["scope_note"] = str(data.get("scope", ""))
+        except CitationReviewError:
+            raise
         except Exception as exc:  # A missing optional checker must be visible, not hidden.
             row["status"] = "not_found"
             row["reason"] = f"evidence lookup failed: {type(exc).__name__}: {exc}"
         rows.append(row)
 
+    unknown_reviews = sorted(set(reviews) - seen_reviews)
+    if unknown_reviews:
+        case_id, locator = unknown_reviews[0]
+        raise CitationReviewError(f"citation review does not match a declared locator: {case_id} {locator}")
     rows.sort(key=lambda row: row["case_id"])
     counts = {status: sum(row["status"] == status for row in rows) for status in STATUS_VOCABULARY}
+    review_counts = {
+        status: sum(row["review_status"] == status for row in rows)
+        for status in ("not_reviewed", "partially_reviewed", "reviewed_supporting")
+    }
     return {
         "schema": SCHEMA,
         "scope": "live connector catalog only; package/archive citations are audited separately",
+        "review_record_sha256": reviews_sha256,
         "status_vocabulary": list(STATUS_VOCABULARY),
         "review_policy": {
             "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
-            "reviewed_supporting": "Reserved for a pinned source-review record that matches title, authors, and quoted support.",
+            "reviewed_supporting": "A review record matches a located local source SHA, title, authors and support note. It does not claim that implementation code is an external theorem citation.",
+            "partially_reviewed": "At least one local locator is reviewed, while another locator (usually an external URL) remains only located.",
             "not_found": "The connector has no usable declared locator or its local locator/evidence lookup failed.",
         },
         "connector_count": len(rows),
         "counts": counts,
+        "review_counts": review_counts,
         "rows": rows,
     }
 
@@ -128,10 +228,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build or verify the offline live-connector citation audit.")
     parser.add_argument("--json", type=Path, help="write a canonical audit file")
     parser.add_argument("--check", type=Path, help="compare a canonical audit file and fail on any byte change")
+    parser.add_argument("--reviews", type=Path, default=REVIEWS, help="citation review record (default: reproduction/CITATION_REVIEWS.json)")
     args = parser.parse_args(argv)
     if args.json and args.check:
         parser.error("--json and --check are mutually exclusive")
-    actual = _canonical(build_audit())
+    try:
+        actual = _canonical(build_audit(args.reviews))
+    except Exception as exc:
+        print(f"CITATION_REVIEW_ERROR {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
     digest = hashlib.sha256(actual).hexdigest()
     if args.json:
         args.json.write_bytes(actual)

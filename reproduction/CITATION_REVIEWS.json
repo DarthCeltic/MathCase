@@ -1,0 +1,88 @@
+{
+  "schema": "mathcase-citation-review-v1",
+  "scope": "Immutable local implementation citations for live connectors; external URLs remain located until their source text is pinned and reviewed.",
+  "review_policy": "A reviewed_supporting row binds the current local source SHA and records the exact claim boundary it supports. It does not turn implementation code into an external theorem citation.",
+  "reviews": [
+    {
+      "case_id": "bounded-concrete-math",
+      "locator": "mathcase/connect/concrete_math.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "f00584c9065db371fc274da647c6f3a6313b76d02b5fcecfb5b6eeb323ed7241",
+      "source_title": "MathCase bounded concrete connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Defines the allowlisted exact integer, rational, percentage, unit and circle-coefficient operations named by the connector scope."
+    },
+    {
+      "case_id": "finite-binomial-probability",
+      "locator": "mathcase/connect/probability.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
+      "source_title": "MathCase finite binomial connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Implements the exact finite fair-Bernoulli calculation and keeps the result scoped to the stated independent-trial model."
+    },
+    {
+      "case_id": "integer-primality-factorization",
+      "locator": "mathcase/connect/integer_factors.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "dc922f6e97ec93bb8f00b24c4ef8dbac3c534c6b426749a67b8a0a998f07ac27",
+      "source_title": "MathCase integer factorization connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Implements bounded trial division and exact factor output for the declared integer domain; it does not claim a general factorization theorem."
+    },
+    {
+      "case_id": "kit-order",
+      "locator": "mathcase/connect/kit_order.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
+      "source_title": "MathCase kit-order connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
+    },
+    {
+      "case_id": "linear-integer-implication",
+      "locator": "mathcase/connect/formal_verifier.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
+      "source_title": "MathCase affine integer implication verifier",
+      "authors": ["MathCase contributors"],
+      "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
+    },
+    {
+      "case_id": "orbital-escape-speed-squared",
+      "locator": "mathcase/connect/orbital.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
+      "source_title": "MathCase orbital relation connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Implements the exact rational relation v_escape^2 = 2 mu / r with explicit SI-unit fields; it labels the result a model prediction rather than an observation."
+    },
+    {
+      "case_id": "polynomial-derivative",
+      "locator": "mathcase/connect/calculus.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
+      "source_title": "MathCase polynomial derivative connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Evaluates the exact derivative of a finite integer-coefficient polynomial at a rational point; it is not a general symbolic calculus engine."
+    },
+    {
+      "case_id": "quadratic-rational-roots",
+      "locator": "mathcase/connect/quadratic_roots.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
+      "source_title": "MathCase rational-root connector",
+      "authors": ["MathCase contributors"],
+      "support_note": "Solves one typed linear or quadratic equation and returns roots only when the exact discriminant yields rational roots."
+    },
+    {
+      "case_id": "rational-arithmetic",
+      "locator": "mathcase/connect/receipt_tools.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
+      "source_title": "MathCase exact rational receipt tools",
+      "authors": ["MathCase contributors"],
+      "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."
+    }
+  ]
+}

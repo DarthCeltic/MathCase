@@ -17,6 +17,7 @@ explicit opt-in replays._
 - **See the plain-question baseline:** [scoreboard](MATHCASE-SCOREBOARD.md)
 - **Inspect primary sources:** [source inventory](MATHCASE-SOURCE-INVENTORY-2026-12.md)
 - **Check live citations:** [offline citation audit](../reproduction/CITATION_AUDIT.json) · [audit command](../scripts/check_citations.py)
+- **Read the citation review record:** [source-bound reviews](../reproduction/CITATION_REVIEWS.json)
 - **Check live explanation boundaries:** [offline evidence audit](../reproduction/EXPLANATION_AUDIT.json) · [audit command](../scripts/check_explanations.py)
 - **See the complete package inventory:** [machine-readable case registry](../reproduction/CASE_REGISTRY.json) · [generated registry view](CASE_REGISTRY.md)
 - **Track the five-step consolidation:** [integration ledger](MATHCASE-INTEGRATION-LEDGER.md)
@@ -49,6 +50,13 @@ provide durable account storage or long-running Lean/Z3 execution. See the
 before enabling an operator deployment. Paid or OAuth-backed calls require an
 explicit consent record; the default public path makes no provider call and uses
 no paid credit.
+
+The citation audit is deliberately two-level: every live connector must first
+declare a locator, then an immutable local implementation citation may be marked
+`reviewed_supporting`. External URLs remain `located` until their title, authors,
+quoted support and pinned source text have been reviewed. The current audit has
+6 reviewed-supporting rows, 3 partially reviewed rows and 2 not-reviewed rows;
+it does not turn a code citation into a proof or literature claim.
 
 Every registry row also declares a package-native receipt-format boundary and
 verification instruction. This describes historical bytes without pretending
