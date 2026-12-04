@@ -751,3 +751,993 @@ clarification, while the board share encoder/decoder carries bounded
 evidence as non-current. Normal and optimized dependency-complete suites each
 pass **193 tests**; registry/index, manifest, Node visitor, Go test/vet and
 diff checks pass.
+diff checks pass. This remains local under the publication freeze.
+
+## Milestone 44 — current-spine portable package verifier (local)
+
+On the current integration spine, the portable `mathcase-package-v1` verifier
+and read-only `mathcase package-index` were integrated without merging the
+older package branch. That older branch referenced moved files and stale hashes,
+so its manifests were not copied. Three manifests were generated from current
+bytes and current registry records: `ramsey-r66-paley101-v1`,
+`matrix-exponent-2x2-v1`, and `collatz-at-most-thirteen-of-twenty-two-v2`.
+
+`go run ./cmd/mathcase package-index --root .` discovers exactly those three
+records. Each passes `PASS_INTEGRITY`; explicit `--run-checker` replay passes
+for all three (the Collatz route runs the four Lean 4.33.1 modules and its
+arithmetic audit). Mutating a bound graph, statement, or expected matrix
+control in a copied package exits nonzero on the manifest mismatch; the matrix
+checker’s deliberate wrong-result control also exits nonzero. The index says
+`EXPLICIT_OPT_IN_RECORDED_CHECKER`; discovery never executes a checker.
+
+Local tip: `75c3e1f7966abcd893a92128738555943115f4c7` (the following wiki-only
+note is `c093312`). `go test ./...`, `go vet ./...`, registry/index checks, and
+whitespace checks are green. The package migration is intentionally incomplete:
+the remaining registry/bridge records stay in their existing evidence classes
+until each current path, receipt, and checker is rebound deliberately.
+
+## Milestone 45 — generated registry synchronized with current package manifests
+
+Adding a `mathcase-package-v1` file changes the generated registry's package
+input inventory. The committed `reproduction/CASE_REGISTRY.json` was therefore
+regenerated from the current bytes; it now binds the three manifests above as
+inputs without changing any historical receipt or checker output. The
+registry still reports **81 packages**, **25 runnable**, **56 documented**, and
+**0 true orphans**. The separate package index remains intentionally narrow:
+exactly **3** current package manifests, each `PASS_INTEGRITY` with checker
+execution explicit opt-in. `python scripts/build_case_registry.py --check`,
+`go run ./cmd/mathcase package-index --root .`, `go test ./...`, `go vet ./...`,
+and `git diff --check` all pass on this local branch.
+
+## Milestone 46 — general coordinate midpoint package contract
+
+The current general coordinate midpoint package now has a portable
+`mathcase-package-v1` manifest. It binds the exact statement, Lean 4.33.1
+project inputs, checker, saved OLEAN/axiom output, public-clone receipt,
+independent integer controls, and preserved setup failure. Hash-only
+verification returns `PASS_INTEGRITY`; the package-local checker returns
+`PASS`; changing the statement in a copied package is rejected by the manifest.
+The package remains a saved Lean-kernel/evidence record: the checker does not
+pretend to be an independent stranger build, and the two historical timeout
+records remain visible. The package index now discovers **4** current
+manifests; the remaining registry/bridge rows are still not promoted.
+
+## Milestone 47 — parity-envelope package contract
+
+The saved parity-envelope release now has a package-v1 contract. Its checker
+revalidates the nested release hashes, pinned 23/14 target, Lean output and
+axiom record, preserved exploratory receipts, and the original setup failure;
+it does not silently turn the three exploratory companions into reviewed
+theorems. Hash-only verification returns `PASS_INTEGRITY`; the nested release
+checker returns `PASS`; changing `STATEMENTS.md` in a copied package is
+rejected by the manifest. The package index now discovers **5** current
+manifests, with the same explicit checker opt-in boundary.
+
+## Milestone 48 — normalized coordinate midpoint package contract
+
+The normalized right-triangle midpoint package now has its own package-v1
+contract, separate from the general dot-product package. It binds the exact
+Lean source/project, saved theorem and axiom outputs, the public-clone replay,
+and both the setup-failure and successful replay records. Hash-only verification
+returns `PASS_INTEGRITY`; the package-local verifier returns `PASS`; changing
+the README in a copied package is rejected by the manifest. This is a known
+coordinate identity in the displayed model, not a claim about every abstract
+Euclidean plane. The package index now discovers **6** current manifests.
+
+## Milestone 49 — R(6,6) Lean witness package contract
+
+The current R(6,6) Lean witness replay now has a package-v1 contract. It binds
+the three source modules, current Lake lock, source manifest, recorded current
+replay, public-clone replay, axiom audit, and the preserved encoding/cache
+failure records. `replay_r66.py --verify-recorded` is the bounded checker: it
+verifies saved bytes and does not start a fresh Lean build. Hash-only
+verification returns `PASS_INTEGRITY`; the recorded-replay checker returns
+`PASS`; changing the README in a copied package is rejected by the manifest.
+The result remains the known finite lower bound, not an exact Ramsey number or
+a new theorem. The package index now discovers **7** current manifests.
+The generated registry remains at **81** package directories (**25 runnable**,
+**56 documented**, **0 true orphans**); **73** are still outside the portable
+package-v1 index and retain their existing CASE_REGISTRY/bridge or archive
+status.
+
+## Milestone 50 — periodic 6x3 Ising package contract
+
+The existing periodic 6x3 Ising finite computation now has a portable
+`mathcase-package-v1` contract. It binds the README, primary exact checker,
+independent Gray-code checker, original SHA256SUMS and the preserved primary
+and independent receipts. Hash-only verification returns `PASS_INTEGRITY`;
+the opt-in primary checker returns `PASS` in about two seconds and writes its
+fresh receipt outside the bound evidence set. The saved independent replay
+records the all-262144-assignment cross-check and rejects a deliberately
+incremented histogram. Changing the README in a copied package exits nonzero
+on the manifest mismatch. This is one finite 6x3 torus and a separate
+fixed-up-spin screen, not a general Ising theorem or thermodynamic claim.
+The package index now discovers **8** current manifests; the remaining **73**
+registry rows stay in their existing evidence classes until migrated.
+
+## Milestone 51 — periodic width-five Ising package contract
+
+The existing periodic width-five Ising finite computation now has a portable
+`mathcase-package-v1` contract. It binds the README, exact width-five checker,
+original SHA256SUMS.txt, and preserved receipt. Hash-only verification returns
+`PASS_INTEGRITY`; the opt-in checker returns `PASS` after completing the 5x3
+and 5x4 finite tori and its omitted-vertical-bond control. Changing the
+README in a copied package exits nonzero on the manifest mismatch. The result
+is limited to those two finite tori and makes no thermodynamic, general
+theorem, novelty, or priority claim. The package index now discovers **9**
+current manifests; the remaining **72** registry rows stay in their existing
+evidence classes until migrated.
+
+## Milestone 52 — periodic width-seven Ising package contract
+
+The existing periodic 7x3 Ising finite computation now has a portable
+`mathcase-package-v1` contract. It binds the README, exact Gray-code/transfer
+checker, original SHA256SUMS, and preserved receipt. Hash-only verification
+returns `PASS_INTEGRITY`; the opt-in checker returns `PASS` after enumerating
+all 2097152 assignments, checking the fixed-up-spin profiles, and rejecting
+the omitted-vertical-bond transfer. Changing the README in a copied package
+exits nonzero on the manifest mismatch. This is one finite 7x3 torus, not a
+general Ising theorem, thermodynamic claim, novelty claim, or priority claim.
+The package index now discovers **10** current manifests; the remaining **71**
+registry rows stay in their existing evidence classes until migrated.
+
+## Milestone 53 — width-ten Ising package gate held for checksum repair
+
+The existing width-ten Ising directory was audited before migration. Its
+primary 10x3 transfer check, width-3-through-40 sweep, direct 120-vertex
+three-up cross-check, and formula screen all completed successfully in the
+bounded local runs. The package gate is intentionally held: the committed
+`SHA256SUMS.txt` records `receipt.json` as
+`c4c2fc4b3500e0a4bc4ca56340e70a735f5742f4ebe1f57aef4718cd8d8c43ba`, while
+the actual committed receipt bytes hash
+`555bfd8633d9c52345ff983e4bcacd3d0f2b59be51ee9eb5967923dc1896bf98`.
+No receipt bytes were changed and no package-v1 manifest was added. The old
+checksum line remains a preserved failure until a deliberate metadata repair
+can bind the original bytes and correction record together.
+
+## Milestone 54 — width-ten Ising checksum correction and package contract
+
+The width-ten package gate is now closed with metadata-only repair. The
+original stale `SHA256SUMS.txt` is preserved byte-for-byte as
+`SHA256SUMS-HISTORICAL.txt`; the current checksum file corrects all six stale
+receipt lines and binds the historical file. An independent byte audit reports
+12 listed files and 0 mismatches. The new package-v1 contract binds the
+corrected sums, historical sums, four checkers, README, and six preserved
+receipts. Hash-only verification returns `PASS_INTEGRITY`; its opt-in primary
+10x3 checker returns `PASS`; changing the README in a copied package exits
+nonzero on the manifest mismatch. The mathematical claim remains finite:
+10x3 transfer, width-3-through-40 pattern screen, direct width-40 three-up
+cross-check, and formula screen. The package index now discovers **11**
+current manifests; the remaining **70** registry rows stay in their existing
+evidence classes until migrated.
+
+## Milestone 55 — fixed-density Ising package contract
+
+The existing fixed-density Ising replay now has a portable `mathcase-package-v1`
+contract. It binds the cited paper/source, metadata, Python checker, Lean
+source/replay, source sums and the saved Python and Lean receipts. Hash-only
+verification returns `PASS_INTEGRITY`; the opt-in Python checker returns
+`PASS` and exercises the named finite rectangles, the 8x8 positive violation,
+and changed-hypothesis controls. Changing the README in a copied package
+exits nonzero on the manifest mismatch. The package preserves the saved Lean
+receipt as a separate evidence class; the portable checker does not claim a
+fresh Lean build. This is finite fixed-density evidence, not a general
+thermodynamic theorem or priority claim. The package index now discovers
+**12** current manifests; the remaining **69** registry rows stay in their
+existing evidence classes until migrated.
+
+## Milestone 56 — rectangular fixed-density Ising replay contract
+
+The existing rectangular half-filled Ising control now has a portable
+`mathcase-package-v1` contract. It binds the C++ transfer source, independent
+Python transfer, review/staging notes, source sums, five saved rectangle
+receipts, both normal/optimized verifier receipts, the damaged receipt, and
+the independent 6x8/6x10/8x6 outputs. Hash-only verification returns
+`PASS_INTEGRITY`; the opt-in Python verifier returns `PASS` with 56/56
+conditions. A damaged 6x8 receipt is rejected. The package is labeled
+`historical_saved_receipt`: its portable checker replays saved outputs rather
+than claiming a fresh C++ compilation. The finite scope is 6x8, 6x10, 8x6,
+8x10, and 10x8 half-filled rectangular tori; no general theorem,
+thermodynamic claim, or priority claim is made. The package index now
+discovers **13** current manifests; the remaining **68** registry rows stay
+in their existing evidence classes until migrated.
+
+## Milestone 57 — square fixed-density transfer replay contract
+
+The existing square fixed-density transfer control now has a portable
+`mathcase-package-v1` contract. It binds the C++ producer, Python verifier,
+source sums, three exact fixture receipts, and the saved 40/40 verification
+report. A clean MinGW C++17 producer replay reproduced all three fixture bytes
+exactly; normal and optimized Python verification also reproduced the saved
+40/40 report. Hash-only package verification returns `PASS_INTEGRITY`; the
+opt-in verifier returns `PASS`. A copied receipt with one changed count is
+rejected with a nonzero exit. The package is labeled `historical_saved_receipt`:
+the portable checker replays the bounded saved outputs, while the producer
+source and clean compile evidence are preserved separately. Scope is exactly
+the half-filled 6x6, 8x8, and 10x10 square tori; no general result,
+thermodynamic claim, or priority claim is made. The package index now
+discovers **14** current manifests; the remaining **67** registry rows stay
+in their existing evidence classes until migrated.
+
+## Milestone 58 — width-four Ising transfer contract
+
+The existing width-four Ising transfer check now has a portable
+`mathcase-package-v1` contract. Its standalone checker recomputes direct
+enumeration and a separate 16-state dynamic program for periodic 4xL tori at
+L=3, 4, and 5, checks the structural invariants, and rejects an omitted-
+vertical-bonds control. A fresh normal run completed in 6.44 seconds; the
+optimized run also passed. Hash-only package verification returns
+`PASS_INTEGRITY`; the opt-in checker returns `PASS`. The saved receipt and
+checkout-bound square-L4 comparison are preserved as supplemental evidence.
+This is finite width-four computation only, not a new Ising result,
+thermodynamic claim, or priority claim. The package index now discovers
+**15** current manifests; the remaining **66** registry rows stay in their
+existing evidence classes until migrated.
+
+## Milestone 59 — width-three Ising transfer identity contract
+
+The standalone width-three Ising checker now has a portable
+`mathcase-package-v1` contract. Its eight-state transfer calculation agrees
+with direct enumeration for every periodic width-three length `L=3,4,5,6`,
+and its `L=10` trace agrees with both saved public rows. The checker also
+contains a damaged-transition control and rejects it. Normal and optimized
+replays each passed all 17 checks; package verification returns
+`PASS_INTEGRITY`, and the explicit checker run returns `PASS`. This is an
+elementary finite identity check, not a new Ising result, thermodynamic claim,
+or priority claim. The package index now discovers **16** current manifests;
+the remaining **65** registry rows stay in their existing evidence classes
+until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 60 — 3x3 fixed-up-spin Ising package contract
+
+The existing 3x3 fixed-up-spin Ising checker now has a portable
+`mathcase-package-v1` contract. It enumerates all `2^9` assignments and
+independently reproduces every fixed-up-spin row with an 8-state column
+transfer. The finite positive-middle profile `45,36,45` at 8,10,12 broken
+bonds gives `36^2 < 45*45`; the checker also exercises the binomial row totals,
+the raw profile, and a deliberately damaged interior-zero control. Normal and
+optimized runs pass, package verification returns `PASS_INTEGRITY`, and the
+opt-in checker returns `PASS_EXACT_FINITE_SCREEN`. This is one finite torus,
+not a general Ising theorem, thermodynamic claim, novelty claim, or priority
+claim. The package index now discovers **17** current manifests; the remaining
+**64** registry rows stay in their existing evidence classes until migrated
+honestly.
+
+## Milestone 61 — algebra-only D28 sign-audit package contract
+
+The existing CAP30 algebra-only sign audit now has a portable
+`mathcase-package-v1` contract. It expands the supplied `B26`, `B28`, and
+`B30` formulas, checks the exact `D28(C) = -16 C^2 q(C)` factorization, verifies
+positive margins for every even `C=10..64`, and checks `q(66)`, `q'(66)`, and
+`q''(66)` for the monotone positive tail. Normal and optimized runs return
+`PASS_EXACT_D28_SIGN`; the deliberately changed `B30` coefficient returns
+`REJECTED_DAMAGED_FORMULA` with exit 1. Package verification returns
+`PASS_INTEGRITY`, and the checker is explicit opt-in. This is an algebraic
+consequence check for the released formulas, not a board enumeration, proof
+of those combinatorial formulas, thermodynamic claim, novelty claim, or
+priority claim. The package index now discovers **18** current manifests; the
+remaining **63** registry rows stay in their existing evidence classes until
+migrated honestly.
+
+## Milestone 62 — finite 4xC D28 transition package contract
+
+The saved 4xC triangular-torus D28 transition packet now has a portable
+`mathcase-package-v1` contract. Its pinned independent C++ producer source and
+captured receipt cover positive rows at `C=46,48,...,64` and the sealed negative
+`C=66` row. The package binds the fail-closed Python verifier and the captured
+damaged-receipt control, but the fresh C=66 recomputation is intentionally an
+explicit opt-in: on this host it exceeded the short replay budget, so no fresh
+normal/optimized run is claimed here. Hash-only package verification returns
+`PASS_INTEGRITY`, and the evidence class is `historical_saved_receipt` rather
+than a fresh producer result. This locates a finite 64/66 boundary only; it is
+not an all-width theorem, a proof of the transfer formulas, or a priority claim.
+The package index now discovers **19** current manifests; the remaining **62**
+registry rows stay in their existing evidence classes until migrated honestly.
+
+## Milestone 69 — Hadamard 2396 arithmetic-gate package contract
+
+The existing order-2396 Legendre-pair arithmetic gate now has a portable
+`mathcase-package-v1` contract. It binds the exact prime/mod-4 checks and
+finite search for integer solutions of `x^2+y^2=599`, plus the fail-closed
+verifier and deliberately damaged result. Normal and optimized checks pass;
+the altered metadata is rejected. The evidence remains
+`historical_saved_receipt`: this is only the arithmetic premise for one cited
+even-multiplier route, not a reproving of the cyclotomic norm theorem, an
+order-2396 construction, or an unrestricted Hadamard nonexistence result. The
+package index now discovers **26** current manifests; the remaining **55**
+registry rows stay in their existing evidence classes until migrated honestly.
+
+## Milestone 68 — two-window Collatz first-drop package contract
+
+The existing two-window Collatz comparison now has a portable
+`mathcase-package-v1` contract. It binds the exact Python dynamic program,
+affine all-start bounds, finite small-start controls, residue witnesses, and
+the independent C++ residue scan for the `9+6`, `6+9`, and `6+12` filters.
+Normal and optimized Python runs agree on the stated counts and maxima, and
+the C++ CSV matches the saved independent scan. The evidence class is
+`historical_saved_receipt`: the runner regenerates a timestamped receipt, so
+replay belongs in a scratch copy and does not replace the archived bytes. This
+is a bounded parity-filter result, not a Lean theorem or a global Collatz
+convergence claim. The package index now discovers **25** current manifests;
+the remaining **56** registry rows stay in their existing evidence classes
+until migrated honestly.
+
+## Milestone 67 — binomial branch-intersection package contract
+
+The existing binomial plane-curve intersection case now has a portable
+`mathcase-package-v1` contract. It binds the eleven explicit Macaulay quotient
+checks and the independent monomial-graph sweep over 1,701 finite parameter
+choices in `F2`, `F3`, and `F5`. Normal and optimized runs agree; common
+components are separated from isolated intersections, and the graph control
+provides the independent finite-length check. The package is
+`historical_saved_receipt`: the primary checker regenerates its JSON receipt,
+so reviewers should use a scratch copy to preserve the archived bytes. This
+reproduces a classical resultant/local-intersection formula for the listed
+cases, not a general symbolic-algebra system or a new theorem. The package
+index now discovers **24** current manifests; the remaining **57** registry
+rows stay in their existing evidence classes until migrated honestly.
+
+## Milestone 63 — 4x66 triangular boundary receipt contract
+
+The existing 4x66 triangular-torus boundary packet now has a portable
+`mathcase-package-v1` contract. It binds the saved half-filled receipt, the
+physical-edge producer and independent verifier sources, the literature note,
+and the altered-`B30` receipt. Hash-only verification returns
+`PASS_INTEGRITY`. The portable checker remains explicit opt-in and is labeled
+`historical_saved_receipt`: its fresh transfer recomputation exceeded the short
+local replay budget, so this migration does not claim a new normal/optimized
+run. The retained finite values are `D28=-56,961,425,664` and
+`D30=129,454,972,365,312`; no all-width, thermodynamic, novelty, or priority
+claim follows. The package index now discovers **20** current manifests; the
+remaining **61** registry rows stay in their existing evidence classes until
+migrated honestly.
+
+## Milestone 64 — CAP=30 D28 proof-candidate package contract
+
+The existing CAP=30 proof-candidate audit now has a portable
+`mathcase-package-v1` contract. Its saved exact receipt covers the C=8/C=10
+boundary classes, compressed gap enumeration at cuts 26/28/30, composition
+validity, and formula expansion through even C=100; the verifier accepts the
+authentic receipt and rejects the damaged one in normal and optimized mode.
+The audit itself also passes in both modes. The package remains
+`historical_saved_receipt`: it records a finite proof candidate whose opposite
+and equal-gap arguments, labeled run count, and specialist review are still
+open. No accepted theorem, all-height result, thermodynamic claim, novelty, or
+priority claim follows. The package index now discovers **21** current
+manifests; the remaining **60** registry rows stay in their existing evidence
+classes until migrated honestly.
+
+## Milestone 66 — integer CW surface-homology package contract
+
+The integer cellular companion to the finite F2 surface case now has a
+portable `mathcase-package-v1` contract. It binds four explicit one-vertex,
+one-face models (sphere, real projective plane, torus, and Klein bottle), the
+models file, primary and independent arithmetic checkers, focused tests, and
+the saved receipts. Normal and optimized primary/independent runs pass all
+model checks and wrong-model or invalid-symbol controls; package integrity and
+a copied-package mutation control also pass. The evidence class is
+`historical_saved_receipt`: checker output should be directed to a scratch
+receipt path so archived evidence is not overwritten. This is exact arithmetic
+for four listed CW models, not a general topology prover or a new theorem. The
+package index now discovers **23** current manifests; the remaining **58**
+registry rows stay in their existing evidence classes until migrated honestly.
+
+## Milestone 65 — finite F2 surface-homology package contract
+
+The existing three-surface F2 homology computation now has a portable
+`mathcase-package-v1` contract. It binds the explicit triangulations and
+checker for the tetrahedral sphere, periodic 3x3 torus, and six-vertex real
+projective plane. The checker verifies boundary-squared-zero, closed-surface
+edge incidence, connectivity, orientability, Euler characteristics, and ranks
+by both elimination and explicit XOR-image enumeration; normal and optimized
+runs agree on the saved result. The package is
+`historical_saved_receipt`: the checker regenerates `verification.json`, so
+reviewers should run it in a scratch copy to preserve the original bytes.
+This is an exact finite calculation, not a general topology prover or a claim
+about every surface triangulation. The package index now discovers **22**
+current manifests; the remaining **59** registry rows stay in their existing
+evidence classes until migrated honestly.
+
+## Milestone 70 — five-dimensional kissing certificate packages
+
+Two existing five-dimensional kissing records now have portable
+`mathcase-package-v1` contracts. The D5 package independently reconstructs the
+40 integer roots, checks all 40 norms and 780 pairwise bounds, and replays the
+elementary exact inequality that prevents adding one more unit vector to that
+specific configuration. Normal and optimized verifiers and the independent
+audit pass; the damaged pair-summary receipt is rejected. The separate
+antipodal package replays the exact rational Boyvalenkov/Anstreicher
+certificate: the LP bound is 42 before integrality, and the equality moment
+calculation forces `128/5` half-inner-product neighbors. Normal and optimized
+replays pass and the damaged certificate is rejected. These packages preserve
+the restricted scopes: they do not prove the unrestricted five-dimensional
+kissing number, construct a 41-vector code, or make a priority claim. The
+portable package index now discovers **28** current manifests; the remaining
+**53** registry rows stay in their existing evidence classes until their inputs
+and checker boundaries are migrated honestly.
+
+## Milestone 71 — pinned Riemann-source audit package
+
+The external Riemann-hypothesis source audit now has a portable package
+contract. Its checker fetches four immutable, commit-pinned Mathlib/community
+files and compares their exact lengths and SHA-256 digests; it explicitly
+reports that it did not replay the proof or elaborate the statement. Normal
+and optimized source checks pass, and the three offline unit controls reject
+mutated, truncated, and unavailable references. The package is
+`historical_saved_receipt` with a bounded-computation scope because the
+checker intentionally performs source identity checks rather than a theorem
+verification. The package index now discovers **29** current manifests; the
+remaining **52** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.
+
+## Milestone 72 — finite 14-of-23 residue arithmetic package
+
+The existing 14-of-23 Collatz residue control now has a portable
+`mathcase-package-v1` contract. Its saved receipt binds the exact vector scan
+over every residue modulo `2^23` and three progression representatives, with
+the binomial qualifying count, shifted parity invariance, and ordinary-endpoint
+control. The dependency-free verifier passes in normal and optimized mode;
+the damaged receipt is rejected in both modes, and the scalar sample
+cross-check covers 8,423 residues and 25,269 representatives. The package is
+`historical_saved_receipt`: this remains finite arithmetic evidence, not a Lean
+proof, a progression theorem, or a global Collatz claim. The package index now
+discovers **30** current manifests; the remaining **51** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 73 — finite actual-state parity bridge package
+
+The actual-state Collatz parity bridge now has a portable
+`mathcase-package-v1` contract. Its independent verifier recomputes all
+2,097,150 states for `1 <= J <= 20`, checks the ordinary/accelerated bridge,
+the scaled coefficient inequality, the complete binomial histograms, and the
+full parity-word counts. Normal and optimized runs each complete in about 12
+seconds; the built-in changed-histogram control rejects the altered receipt.
+This is finite state-machine evidence only: it is not a Lean attempt, a
+convergence theorem, or a global Collatz result. The package index now
+discovers **31** current manifests; the remaining **50** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 74 — twelve-of-twenty Lean parity package
+
+The existing twelve-of-twenty Collatz target now has a portable
+`mathcase-package-v1` contract. It binds the README, verifier, and four pinned
+Lean 4.33.1 modules proving the exact residue count and the associated
+parity-conditioned strict 32-step descent. The package checker passes through
+the shared verifier and the direct normal and optimized runs produce the same
+receipt (`47bffda67288f09fd520e4251b52fe62fa1307fe3c353fbe6c04b0ffcf95fe58`);
+the built-in off-by-one count control is rejected. This is a finite
+kernel-checked, parity-conditioned result, not a global Collatz theorem. The
+package index now discovers **32** current manifests; the remaining **49**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.
+
+## Milestone 75 — at-most-twelve Lean parity package
+
+The existing at-most-twelve Collatz target now has a portable
+`mathcase-package-v1` contract. It binds the eight Lean/Python source modules,
+the pinned Lean toolchain, the historical source sums, and the saved replay
+receipt. The opt-in checker passes the fresh Lean 4.33.1 axiom audits and the
+exhaustive residue census: exactly 910,596 of 1,048,576 classes qualify, all
+910,593 positive representatives with `r >= 3` descend at the variable
+endpoint `20+h`, and the formal 13-odd family sharpness control is present.
+Normal and optimized runs pass; their timing-bearing generated reports are not
+treated as byte-identical receipts. A copied package with a changed Lean
+source is rejected by its bound SHA. This remains a finite parity-conditioned
+result, not global Collatz convergence. The package index now discovers **33**
+current manifests; the remaining **48** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 76 — at-most-seventeen Lean parity package
+
+The existing at-most-seventeen-of-twenty-seven Collatz target now has a
+portable `mathcase-package-v1` contract. Its package-local launcher selects
+the pinned Lean 4.33.1 toolchain before invoking the preserved historical
+runner, so a clean copied package no longer depends on the caller's current
+directory. The checker passes all five Lean modules and the arithmetic audit;
+the exact finite count is 126,025,204 of 134,217,728 residue classes, with
+threshold 26,018 and the explicit 13-through-17 coefficient boundary. Normal
+and optimized wrapper replays pass, and a copied source mutation is rejected
+by its bound SHA. This remains a bounded parity-conditioned first-drop result,
+not a global Collatz theorem. The package index now discovers **34** current
+manifests; the remaining **47** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 77 — at-most-thirteen-of-twenty-one Lean parity package
+
+The existing at-most-thirteen-of-twenty-one Collatz target now has a portable
+`mathcase-package-v1` contract. Its package-local launcher selects the pinned
+Lean 4.33.1 toolchain before invoking the preserved runner. The checker passes
+the five Lean modules, exact axiom audits, the exhaustive `2^21` residue
+census, and the 14-odd boundary: 1,898,712 qualifying classes, 1,898,709
+positive representatives checked, zero endpoint mismatches, and zero
+non-descent cases. Normal and optimized replays pass; a copied source
+mutation is rejected by its bound SHA. This remains a finite
+parity-conditioned first-drop result, not global Collatz convergence. The
+package index now discovers **35** current manifests; the remaining **46**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.
+
+## Milestone 78 — 2,652-family / 456-row affine Collatz Lean replay package
+
+The existing compact affine-family replay now has a portable
+`mathcase-package-v1` contract. It binds the five-module Lean 4.33.1 core,
+the pinned 2,652 coefficient pairs, the separate 456-row prespecified sample,
+the deterministic generators, source-byte cleanup record, and the supplied and
+fresh historical receipts. A clean normal and optimized run compiled all five
+modules, passed the recorded axiom audits, and checked the finite endpoint and
+strict-decrease claims; the generator replay also reproduced both generated
+Lean sources byte-for-byte. The package checker and integrity verifier pass,
+and a copied package with one changed README byte is rejected by its bound
+SHA. The evidence class remains `historical_saved_receipt`: this is a finite
+parity-conditioned descent result for the listed families, not global Collatz
+convergence, a claim about every natural number, or a priority result. The
+package index now discovers **36** current manifests; the remaining **45**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.
+
+## Milestone 79 — saved Anthropic `Nc.eval_one_line` record package
+
+The existing external Lean example now has a portable
+`mathcase-package-v1` contract. It binds the upstream license and notice, the
+unchanged and changed Lean wrappers, both board packets, the saved receipts,
+axiom and diagnostic reports, the pinned upstream run record, and the
+dependency-free `verify_record.py` checker. Normal and optimized checker runs
+pass the source, packet, verdict, axiom and changed-target relationships; a
+copied packet mutation is rejected by its bound SHA. The package deliberately
+does not claim a fresh Lean/Mathlib replay: the README records the external
+cache and long upstream compile as a separate, optional operation. Its scope
+is this one saved lemma and control, not a 13-million-line formalization or a
+general proof assistant. The package index now discovers **37** current
+manifests; the remaining **44** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 80 — 23/14 monotone-envelope arithmetic package
+
+The existing 23/14 monotone-envelope control now has a portable
+`mathcase-package-v1` contract. It binds the derivation note, three
+stdlib-only arithmetic checkers, the package-local aggregator, the historical
+receipts, and the original file-sum record. Normal and optimized aggregator
+runs pass: the large-start increment and endpoint constants are exact, all 674
+starts in `3 <= n < 677` are audited, 548 qualify for the filter, and the
+independent ordinary-step cross-check reports no mismatches. A copied README
+mutation is rejected by its bound SHA. The evidence class remains
+`historical_saved_receipt`: this is a finite control for the existing bounded
+argument, not a new theorem, convergence claim, density result, or Lean
+formalization. The package index now discovers **38** current manifests; the
+remaining **43** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.
+
+## Milestone 81 — triangle/square cycle-chain operator certificate package
+
+The existing cycle-chain packet now has a portable `mathcase-package-v1`
+contract. Its standard-library producer and independent verifier bind the
+operator formulas, normal and optimized receipts, replay summary, and source
+sum record. The verifier directly recomputes every six-mark count for
+`m=2,...,6`, checks the saved polynomial identities and first-positive tails,
+and exercises the deliberately damaged coefficient control. Both normal and
+optimized runs pass with byte-identical receipts; the shared package verifier
+returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied README mutation is
+rejected by its bound SHA. The result is restricted to the named path of
+triangle and square cycles joined by bridges: it is not a theorem for general
+graphs, all cactus families, or a priority claim. The package index now
+discovers **39** current manifests; the remaining **42** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 82 — six-mark order-28 cubic archive census package
+
+The existing Markström archive-derived six-mark census now has a portable
+`mathcase-package-v1` contract. The package binds the README, NumPy checker,
+derived table and saved result summary; the graph6 source remains at the
+original archive URL under its stated terms and is verified by its pinned
+SHA-256 rather than redistributed. Normal and optimized checker runs both
+recompute all `251 * binom(28,6) = 94,561,740` graph/subset pairs and return
+`PASS_ALL_251_INDEPENDENT_NUMPY_PAIR_COUNTS`: 32 rows have a positive cut-6
+margin and the largest is 14,684. A changed derived-table row fails the
+package SHA binding. This is a finite census of the named archive, not a
+theorem about all cubic graphs or a priority claim. The package index now
+discovers **40** current manifests; the remaining **41** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 83 — triangular-torus transfer and compression package
+
+The existing half-filled triangular-torus packet now has a portable
+`mathcase-package-v1` contract. It binds the statement/proof and citation
+notes, the compressed-template and physical transfer checkers, a package-local
+wrapper, the source sums, and both saved finite receipts. The wrapper runs each
+checker in normal and optimized Python, compares the parsed outputs, and emits
+`PASS`; the shared verifier returns `PASS_INTEGRITY` and opt-in `PASS`, while a
+copied transfer-receipt mutation is rejected by its bound SHA. The named
+boards include the 4x42, 4x44, and 4x66 rows, but the package does not claim a
+general fixed-height theorem, a thermodynamic result, or priority. The package
+index now discovers **41** current manifests; the remaining **40** registry
+rows stay in their existing evidence classes until their inputs and checker
+boundaries are migrated honestly.
+
+## Milestone 84 — VP/VNP pinned source-audit package
+
+The existing VP/VNP source-audit record now has a portable
+`mathcase-package-v1` contract. The package binds the worked-example checker,
+four offline fail-closed tests, the byte-manifest verifier, the wrapper, and
+the saved hash-only audit receipt. The wrapper runs normal and optimized
+Python, checks the local permanent/determinant example and wrong-answer
+control, verifies the package inventory, and fetches the seven files at the
+pinned `anthropics/formal-math` commit; both modes return `PASS` with source
+identity and example parity. The evidence deliberately records Lean,
+Comparator, nanoda, and axiom checks as `NOT_RUN`: this is a source identity
+and worked-arithmetic audit, not an independent replay of the VP/VNP theorem.
+A copied README mutation is rejected by its bound SHA. The package index now
+discovers **42** current manifests; the remaining **39** registry rows stay in
+their existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 85 — square-torus DOS package with provenance repair
+
+The finite periodic square-torus Ising DOS packet now has a portable
+`mathcase-package-v1` contract. The package binds the current README, transfer
+and Gray-code sources, the saved `L=3,4,5` density receipt, the retained
+historical verification record, and a corrected `verification-current.json`.
+The corrected record binds the current density bytes (`0cb4edc0...`), while the
+historical record preserves its earlier embedded receipt digest
+(`d6ec2e1c...`) unchanged; the package checker requires both facts and refuses
+to collapse the provenance distinction. It also replays the odd-square formula,
+the `3<=W,H<=5` rectangular check, and the wider finite rectangle check in
+normal and optimized Python, comparing each generated record with the saved
+bytes. Both modes pass, the shared verifier returns `PASS_INTEGRITY` and opt-in
+`PASS`, and a copied README mutation is rejected by its bound SHA. The checker
+explicitly reports `fresh_cpp_enumeration: NOT_RUN`; this is a finite saved
+record and formula replay, not a fresh C++ run, thermodynamic result, general
+Ising theorem, or priority claim. The package index now discovers **43** current
+manifests; the remaining **38** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 86 — Dahan launcher/audit record package
+
+The saved Dahan Theorem 3.9 launcher verification now has a portable
+`mathcase-package-v1` contract. Its standard-library checker validates the
+path-free receipt's pinned launcher commit, case ID, 500,000-row count,
+generation and independent-audit success, exact embedded/final/audit digests,
+and zero external calls or spend against the local `SHA256SUMS`. Normal and
+optimized runs both return `PASS_SAVED_LAUNCHER_RECORD`; the shared verifier
+returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied receipt mutation is
+rejected by its bound SHA. The checker explicitly reports
+`producer_rerun: NOT_RUN`: this package does not regenerate the canonical
+500,000-row result, prove the Erdős–Straus conjecture, or make an asymptotic,
+novelty, or priority claim. The package index now discovers **44** current
+manifests; the remaining **37** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 87 — Collatz parity-window atlas package
+
+The finite Collatz parity-window atlas now has a portable
+`mathcase-package-v1` contract. The package binds the direct C++ scanner, the
+independent affine-audit source, the small Python oracle, the builder, and the
+saved `12+12`, `8+16`, and `16+8` atlas/CSV records. Its package-local checker
+recompiles `window_atlas.cpp` with C++17 and runs the existing `3+5` oracle over
+all 256 residues and 24 cap pairs; it also validates each saved atlas's horizon,
+modulus, cell/gate counts, and affine-row cardinality. Normal and optimized
+Python runs both return `PASS_SAVED_ATLASES_AND_SMALL_ORACLE`; the shared
+verifier returns `PASS_INTEGRITY` and opt-in `PASS`, and a copied atlas mutation
+is rejected by its bound SHA. The full 2^24 curated atlas regeneration is
+explicitly `NOT_RUN`; this is finite first-drop evidence, not a Lean proof,
+global Collatz convergence result, novelty claim, or priority claim. The
+package index now discovers **45** current manifests; the remaining **36**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.
+
+## Milestone 88 — Collatz 24/15 two-method residue screen package
+
+The existing exploratory 24/15 Collatz residue screen now has a portable
+`mathcase-package-v1` contract. The package binds the two saved producer
+implementations (Python low/high 12-bit split and direct C++17), the saved
+results, verifier, receipt, logs and timing record. Its package-local checker
+replays the saved cross-method verifier in normal and optimized Python and
+requires byte-identical verification output; the accepted screen covers
+15,505,590 of 16,777,216 residue classes and retains the zero-margin and
+wrong-residue rejection controls. Normal and optimized runs return
+`PASS_SAVED_CROSS_METHOD_SCREEN`; the shared verifier returns
+`PASS_INTEGRITY` and opt-in `PASS`, and a copied result mutation is rejected by
+the package binding. The full 2^24 producer rerun is explicitly `NOT_RUN`, the
+associated Lean target remains exploratory/M0-unreviewed, and no global
+Collatz, novelty, or priority claim is made. The package index now discovers
+**46** current manifests; the remaining **35** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 89 — Collatz envelope frontier through 128 steps
+
+The finite Collatz parity-envelope frontier through 128 accelerated steps now
+has a portable `mathcase-package-v1` contract. The package binds the saved
+producer/verifier sources, receipt and independent verification record. Its
+package-local checker replays the independent verifier in normal and optimized
+Python, recomputing all 128 rows, strict threshold boundaries, monotonicity
+checks and density milestones without overwriting the saved files. Both modes
+return `PASS_SAVED_FRONTIER_REPLAY`; the shared verifier returns
+`PASS_INTEGRITY` and opt-in `PASS`, and a copied receipt mutation is rejected
+by the package binding. This is exact finite envelope arithmetic only: producer
+regeneration, Lean/M0 review and global convergence are `NOT_RUN`/not claimed,
+and no novelty or priority claim is made. The package index now discovers
+**47** current manifests; the remaining **34** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 90 — Collatz J=21 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=21 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 4,194,302 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. This is finite state evidence only: no Lean attempt, global
+convergence theorem, new bound, novelty or priority claim is made. The package
+index now discovers **48** current manifests; the remaining **33** registry
+rows stay in their existing evidence classes until their inputs and checker
+boundaries are migrated honestly.
+
+## Milestone 91 — Collatz J=22 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=22 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 8,388,606 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. The two-mode wrapper takes roughly 211 seconds combined on the
+release host and uses a 300-second outer package timeout. This is finite state
+evidence only: no Lean attempt, global convergence theorem, new bound,
+novelty or priority claim is made. The package index now discovers **49**
+current manifests; the remaining **32** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 92 — Collatz J=23 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=23 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 16,777,214 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. The two-mode wrapper takes roughly 207 seconds combined on the
+release host and uses a 360-second outer package timeout. This is finite state
+evidence only: no Lean attempt, global convergence theorem, new bound,
+novelty or priority claim is made. The package index now discovers **50**
+current manifests; the remaining **31** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 93 — Collatz J=24 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=24 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 33,554,430 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. The two-mode wrapper takes roughly 424 seconds combined on the
+release host and uses a 600-second outer package timeout. This is finite state
+evidence only: no Lean attempt, global convergence theorem, new bound,
+novelty or priority claim is made. The package index now discovers **51**
+current manifests; the remaining **30** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 94 — Collatz J=25 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=25 now has a portable
+`mathcase-package-v1` contract. The package binds the saved bridge producer,
+independent verifier, receipt, normal/optimized verification records and
+source sums. Its package-local checker replays the independent verifier in
+normal and optimized Python over all 67,108,862 states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete parity-word
+histograms and the saved damaged-histogram control. Both modes return
+`PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns `PASS_INTEGRITY`
+and opt-in `PASS`, and a copied receipt mutation is rejected by the package
+binding. Parallel two-mode execution takes roughly 512 seconds combined on
+the release host and uses a 600-second outer package timeout. This is finite
+state evidence only: no Lean attempt, global convergence theorem, new bound,
+novelty or priority claim is made. The package index now discovers **52**
+current manifests; the remaining **29** registry rows stay in their existing
+evidence classes until their inputs and checker boundaries are migrated
+honestly.
+
+## Milestone 95 — Collatz coefficient-cutoff package
+
+The existing coefficient-cutoff record now has a portable
+`mathcase-package-v1` contract. The package binds the two Lean source modules,
+the deliberately false 23/14 cutoff control, source pins, saved Lean 4.33.1
+receipt, axiom/log evidence, failed setup record, and independent eight-row
+arithmetic table. Its package-local checker replays that table in normal and
+optimized Python and requires byte identity with the saved result; the saved
+Lean receipt records compilation of `EnvelopeLemma` and `CoefficientCutoff`
+and rejection of cutoff 678. A copied source mutation exits nonzero at the
+manifest boundary. Fresh Lean compilation is explicitly `NOT_RUN` because the
+portable package does not ship the pinned executable or generated OLEAN files;
+this is a finite inequality/proof-structure aid, not a new Collatz descent
+family, M0-reviewed theorem, global convergence result, novelty claim or
+priority claim. The package index now discovers **53** current manifests; the
+remaining **28** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.
+
+## Milestone 96 — Weak-Schur five-color near-miss package
+
+The existing weak-Schur candidate checker now has a portable
+`mathcase-package-v1` contract. The package keeps an exact copy of the saved
+208-number assignment, its bounded adaptive-run record, the checker source,
+tests and the generated verification JSON. The package-local checker replays
+all **10,712** distinct-addend triples in normal and optimized Python and
+requires the same single conflict, `4+8=12` in color 3, in both modes. The
+nested candidate checker exits 1 because this is a finite near-miss, not a
+valid 208-coloring; fresh search is `NOT_RUN`, and no WS(5) theorem, global
+impossibility, novelty or priority claim is made. A copied candidate or source
+mutation is rejected by the manifest boundary. The package index now discovers
+**54** current manifests; the remaining **27** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 97 — 4x3 fixed-magnetization Ising counterexample package
+
+The existing finite Ising counterexample now has a portable
+`mathcase-package-v1` contract. The package preserves the native recorded
+receipt and an exact copy of the pinned width-4 joint-density receipt, while a
+package-local checker recomputes all **792** five-up-spin subsets of the
+periodic 4x3 square grid. It reproduces the profile counts at 14, 16 and 18
+broken bonds as `276, 60, 24`, so `60^2 = 3,600 < 6,624 = 276*24`; positive
+and one-count-damage controls are checked in both normal and optimized Python.
+The external producer is `NOT_RUN`, no Lean proof is claimed, and this remains
+one finite fixed-magnetization counterexample rather than a general or
+thermodynamic result, novelty claim or priority claim. A copied reference
+receipt is rejected by the package manifest. The package index now discovers
+**55** current manifests; the remaining **26** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 98 — Collatz J=26 actual-state bridge package
+
+The finite actual-state Collatz bridge through J=26 now has a portable
+`mathcase-package-v1` contract. The package binds the saved producer receipt,
+independent verifier, normal/optimized verification records, damaged control,
+and source sums. Its package-local checker reruns the independent verifier in
+normal and optimized Python over all **67,108,864** states, checking the
+accelerated/ordinary bridge, scaled upper inequality, complete binomial
+parity-word histogram, and byte identity with the saved verification. Both
+modes return `PASS_SAVED_ACTUAL_STATE_BRIDGE`; the shared verifier returns
+`PASS_INTEGRITY`, and a copied package mutation is rejected at the manifest
+boundary. This is finite state evidence only: no Lean run, global convergence
+theorem, new bound, novelty, or priority claim is made. The package index now
+discovers **56** manifests: **54** correspond to top-level registry rows and
+two are nested companions; **27** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 99 — R(5,5) finite witness package
+
+The existing corrected Exoo(42) Ramsey witness now has a portable
+`mathcase-package-v1` contract. Its package-local checker rechecks all 57
+source/chunk/composition hashes named by `evidence/public-evidence.json`,
+validates the saved warm-cache composition receipt, and independently decodes
+the corrected standard graph6 file against all 42 Lean adjacency rows. It
+exhaustively checks all **850,668** five-vertex subsets and finds zero
+monochromatic K5s; changing a graph6 byte is rejected. Normal and optimized
+Python runs agree, and shared hash-only/opt-in package verification returns
+`PASS_INTEGRITY`/`PASS`. This is the known finite lower bound `R(5,5) >= 43`,
+not a new construction, exact Ramsey-number result, fresh Lean/Mathlib build,
+M4 promotion, independent mathematical review, or signature. The package index
+now discovers **57** manifests: **56** correspond to top-level registry rows
+and one is a nested companion; **25** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 100 — 23/14 residue-aware finite screen package
+
+The existing 23/14 Collatz record now has a portable `mathcase-package-v1`
+contract. Its package-local checker validates all 25 entries in the source
+`SHA256SUMS.txt`, reruns the independent Python split-word and C++17
+direct-mask implementations, and requires agreement on all **7,507,638**
+parity masks with at most 14 odd bits. It rechecks all 15 minimum-margin rows,
+the worst-mask trajectory/coefficient/residue controls, the damaged zero-margin
+control, and the altered-residue control; normal and optimized checker output
+is byte-identical. The failed coefficient-only compression remains recorded,
+as do the Lean 16,384-mask prefix and the two earlier failed prototypes. This
+is finite computational evidence for the existing bounded result: the full
+screen is not Lean-checked, the residue-to-parity bridge is not a separate
+Lean theorem in this package, and no global convergence, novelty or priority
+claim is made. A copied package mutation is rejected by the manifest. The
+package index now discovers **58** manifests: **57** correspond to top-level
+registry rows and one is a nested companion; **24** top-level registry rows
+remain in their existing evidence classes until their inputs and checker
+boundaries are migrated honestly.
+
+## Milestone 101 — 64-row Collatz envelope frontier package
+
+The finite 64-row parity-envelope control now has a portable
+`mathcase-package-v1` contract, distinct from the later 128-row frontier. Its
+package-local checker validates the six source/checksum entries, reruns the
+independent verifier in normal and optimized Python in a temporary directory,
+and requires byte identity with the saved verification for all **64** rows,
+threshold boundaries and the 90%, 95% and 98% density milestones. The saved
+damaged boundary/count controls remain rejected, and a copied package README
+mutation is rejected by the manifest. This is exact finite envelope arithmetic
+only: it does not replace the 23/14 Lean result, run Lean, establish global
+Collatz convergence, or make a novelty or priority claim. The package index
+now discovers **59** manifests: **58** correspond to top-level registry rows
+and one is a nested companion; **23** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 102 — visitor-board Lean packet record package
+
+The saved visitor-board Lean demonstration now has a portable
+`mathcase-package-v1` contract. The package binds the three exported board
+packets and their saved Lean receipts: an accepted `(2 + 2 : Nat) = 4`
+equality, an accepted negated proposition for the false `2 + 3 = 6` claim, and
+the changed-target `(2 + 2 : Nat) = 5` rejection. Its package-local
+standard-library checker verifies packet digests, original wording and source
+bindings, exact target fingerprints, Lean 4.33.1 receipt metadata, and the
+`Type mismatch` diagnostic without invoking Lean, Mathlib, a provider, or a
+network. Normal and optimized checks return
+`PASS_SAVED_VISITOR_LEAN_RECORD`; the shared verifier returns
+`PASS_INTEGRITY`/`PASS`, and a bound packet mutation is rejected at the
+manifest boundary. This is saved board evidence, not a fresh Lean build or a
+claim that the English wording was formally interpreted. The package index now
+discovers **60** manifests: **59** correspond to top-level registry rows and
+one is a nested companion; **22** top-level registry rows remain in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 103 — package-v1 metadata crosses the shared discovery path
+
+The package verifier/index remains the only source of package-v1 file bindings;
+the generated `CASE_REGISTRY.json` now carries one compact `package_contract`
+projection for each of its 59 top-level manifests. It binds the exact manifest
+path and SHA-256, manifest/package ID relationship, version, claim scope,
+evidence class, checker command/runtime and explicit opt-in execution mode.
+Historical package IDs that differ from their directory name are retained and
+flagged (currently one) rather than rewritten. The Python registry validates the
+projection, the Go registry reader accepts and checks it, and catalog/MCP plus
+the static visitor expose a bounded form in discovery while full file bindings
+remain in `mathcase-package-index-v1` and evidence cards. Package-v1 rows are
+shown as `package-replay`, never as live `check_case` routes; the 23 existing
+live/11 package-replay bridge split is unchanged.
+
+Focused normal and optimized catalog/registry tests, registry and visitor
+generation checks, Go tests/vet, and whitespace checks pass. This is metadata
+consolidation only: no package bytes, receipts, checker outputs, or historical
+IDs were rewritten, and no public push is implied.
+
+## Milestone 104 — typed everyday front door and scoreboard baseline
+
+The plain-text pipeline now has one conservative typed connector for exact
+everyday operations: primality, gcd/lcm, factorial, combinations, percentages
+and allowlisted unit conversion. Fair-coin probability questions and rational
+arithmetic expressions reuse existing native connectors. Each recognized form
+attaches typed inputs, a native receipt digest and a catalog replay boundary;
+unknown units, symbolic calculus, broad universal claims and ambiguous wording
+remain useful declines. No provider or paid call is made.
+
+`docs/MATHCASE-SCOREBOARD.md` and `scripts/plain_question_scoreboard.py` add a
+30-question deterministic baseline. The current run is 13 checked/right, 0
+checked/wrong, 17 useful declines, 13/13 changed-input controls, all checked
+receipts replayed, and 0 provider calls/paid credits. This is measurement and
+front-door coverage, not a claim that the 20/30 roadmap target is complete.
+
+Focused concrete/catalog/pipeline/scoreboard tests pass; existing registry,
+visitor and Go checks remain the release gates. No package or historical
+ receipt bytes were changed.

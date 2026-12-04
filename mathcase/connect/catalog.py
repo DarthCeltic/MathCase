@@ -10,6 +10,7 @@ from mathcase import case
 from mathcase.connect import (
     calculus,
     decimal_arithmetic,
+    concrete_math,
     fractions,
     integer_factors,
     kit_order,
@@ -39,6 +40,7 @@ TITLES = {
     orbital.CASE_ID: "Check a units-aware orbital model relation",
     integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
     quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
+    concrete_math.CASE_ID: "Check exact everyday integer and unit operations",
 }
 _LEGACY_TITLES = {key: TITLES[key] for key in (
     fractions.CASE_ID, midpoint.CASE_ID, ARITHMETIC, LINEAR, kit_order.CASE_ID,
@@ -228,7 +230,7 @@ def find_case(question: str = "") -> dict:
     registry_matches = []
     if query:
         candidates = []
-        for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots):
+        for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
             if module is fractions and not re.search(
                 r"\b(fraction|fractions|egyptian|denominator)\b|4\s*/\s*n|unit fraction", query
             ):
@@ -335,6 +337,10 @@ def get_evidence(case_id: str) -> dict:
             quadratic_roots.CASE_ID: quadratic_roots,
         }[case_id]
         result = module.get_evidence(case_id)
+        result["data"]["registry"] = _registry_pointer(case_id)
+        return result
+    if case_id == concrete_math.CASE_ID:
+        result = concrete_math.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
         return result
     if case_id == LINEAR:
@@ -486,6 +492,8 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return integer_factors.check(inputs)
     if case_id == quadratic_roots.CASE_ID:
         return quadratic_roots.check(inputs)
+    if case_id == concrete_math.CASE_ID:
+        return concrete_math.check(inputs)
     package = registry.get(case_id)
     if package is not None:
         if registered_replay.is_live(case_id) and package["status"] == "runnable":
@@ -539,6 +547,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return integer_factors.replay(packet)
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return quadratic_roots.replay(packet)
+    if schema == concrete_math.SCHEMA:
+        return concrete_math.replay(packet)
     if schema == prime_sqrt2.SCHEMA:
         return prime_sqrt2.replay(packet)
     if schema == fractions.SCHEMA:

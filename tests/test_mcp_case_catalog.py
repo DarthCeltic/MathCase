@@ -26,6 +26,7 @@ CASES = {
     "orbital-escape-speed-squared": ("orbital escape velocity", "MODEL_RELATION_VERIFIED"),
     "integer-primality-factorization": ("prime factorization of 360", "COMPOSITE"),
     "quadratic-rational-roots": ("solve x^2 - 5x + 6 = 0", "EXACT_RATIONAL_SOLUTIONS"),
+    "bounded-concrete-math": ("What is the gcd of 84 and 126?", "CONCRETE_COMPUTED"),
 }
 LINEAR = "linear-integer-implication"
 
