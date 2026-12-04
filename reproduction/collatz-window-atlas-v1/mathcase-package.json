@@ -1,0 +1,30 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-window-atlas-v1",
+  "version": "v1",
+  "statement": "This package preserves three finite Collatz parity-window atlases (12+12, 8+16 and 16+8) together with their independent affine audit tables, and recompiles the direct scanner for the existing 3+5 small oracle. The full curated atlas regeneration is not run by the package checker; no global Collatz convergence, Lean theorem, novelty or priority claim is made.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "b1e3d4814855e823a99b803edfa53c504bf93a86e55b6027436ae4c41f6c131b"},
+    {"path": "window_atlas.cpp", "sha256": "fd30f12ea7ac4c64c755a36e79ef264ef68be61a98e4344333e956a91ce019e3"},
+    {"path": "affine_audit.cpp", "sha256": "78be41de4208fa85adfcdcbcacce01e2b438b58f6d665dd2e173153f680f30b5"},
+    {"path": "build_atlases.py", "sha256": "d7001236bc953ace639b9f3d214a829c9f973bf13f78581387d64bba5b73eb0b"},
+    {"path": "verify_small_oracle.py", "sha256": "a2497921127566352fec414f1d7ff0fa094317e0b2dcd1a9392264cdf37205d3"},
+    {"path": "mathcase-package-check.py", "sha256": "0d65e7e5c516d242b7f4f024c00d10398a4f67f50adf65b60232ba9f7f32a465"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library + g++ C++17",
+    "version": "Python 3.10+; MinGW/GCC C++17",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "atlas-12-12.json", "sha256": "6d519d69792c5036e8d01fd7c226b706a3eaebd5331051a666d3f0f7a82d07cb"},
+    {"path": "atlas-8-16.json", "sha256": "bf094e462c4fdcbece1915a5a646b1677f9dc8fefa83b5e0feff2413b53155bb"},
+    {"path": "atlas-16-8.json", "sha256": "40df6be411faf2453257744c25a97861cec5cb270f9bc6acd5654af3a95a8055"},
+    {"path": "affine-audit-12-12.csv", "sha256": "4b371e49b6f439a9dfd67b8e84e2ac36ba3241bc458e470d6f9e0243ddc8a6fc"},
+    {"path": "affine-audit-8-16.csv", "sha256": "f5c747a0b4fe1153ec238d20e227168d7b3ce917328708b6f0c121e88556a156"},
+    {"path": "affine-audit-16-8.csv", "sha256": "a86e1ad527a1a7dd7aa9e140e956a916b61fc6afe1283c459fcf8981d04bf2cd"}
+  ]
+}

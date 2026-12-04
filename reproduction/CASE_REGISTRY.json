@@ -2100,7 +2100,8 @@
       "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
-        "exact-finite-computation"
+        "exact-finite-computation",
+        "bounded-search"
       ],
       "id": "collatz-window-atlas-v1",
       "indexed": true,
@@ -2113,7 +2114,8 @@
         ],
         "entrypoints": [
           "reproduction/collatz-window-atlas-v1/verify_small_oracle.py",
-          "reproduction/collatz-window-atlas-v1/affine_audit.cpp"
+          "reproduction/collatz-window-atlas-v1/affine_audit.cpp",
+          "reproduction/collatz-window-atlas-v1/mathcase-package-check.py"
         ],
         "evidence": [
           "reproduction/collatz-window-atlas-v1/atlas-12-12.json",
@@ -2129,7 +2131,8 @@
           "reproduction/collatz-window-atlas-v1/affine-audit-8-16.csv",
           "reproduction/collatz-window-atlas-v1/atlas-12-12.json",
           "reproduction/collatz-window-atlas-v1/atlas-16-8.json",
-          "reproduction/collatz-window-atlas-v1/atlas-8-16.json"
+          "reproduction/collatz-window-atlas-v1/atlas-8-16.json",
+          "reproduction/collatz-window-atlas-v1/mathcase-package.json"
         ],
         "readme": "reproduction/collatz-window-atlas-v1/README.md",
         "receipt_format": {

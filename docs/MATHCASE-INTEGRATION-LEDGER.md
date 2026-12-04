@@ -1273,22 +1273,6 @@ not a global Collatz theorem. The package index now discovers **34** current
 manifests; the remaining **47** registry rows stay in their existing evidence
 classes until their inputs and checker boundaries are migrated honestly.
 
-## Milestone 86 — Dahan launcher/audit record package
-
-The saved Dahan Theorem 3.9 launcher verification now has a portable
-`mathcase-package-v1` contract. Its standard-library checker validates the
-path-free receipt's pinned launcher commit, case ID, 500,000-row count,
-generation and independent-audit success, exact embedded/final/audit digests,
-and zero external calls or spend against the local `SHA256SUMS`. Normal and
-optimized runs both return `PASS_SAVED_LAUNCHER_RECORD`; the shared verifier
-returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied receipt mutation is
-rejected by its bound SHA. The checker explicitly reports
-`producer_rerun: NOT_RUN`: this package does not regenerate the canonical
-500,000-row result, prove the Erdős–Straus conjecture, or make an asymptotic,
-novelty, or priority claim. The package index now discovers **44** current
-manifests; the remaining **37** registry rows stay in their existing evidence
-classes until their inputs and checker boundaries are migrated honestly.
-
 ## Milestone 77 — at-most-thirteen-of-twenty-one Lean parity package
 
 The existing at-most-thirteen-of-twenty-one Collatz target now has a portable
@@ -1438,3 +1422,37 @@ record and formula replay, not a fresh C++ run, thermodynamic result, general
 Ising theorem, or priority claim. The package index now discovers **43** current
 manifests; the remaining **38** registry rows stay in their existing evidence
 classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 86 — Dahan launcher/audit record package
+
+The saved Dahan Theorem 3.9 launcher verification now has a portable
+`mathcase-package-v1` contract. Its standard-library checker validates the
+path-free receipt's pinned launcher commit, case ID, 500,000-row count,
+generation and independent-audit success, exact embedded/final/audit digests,
+and zero external calls or spend against the local `SHA256SUMS`. Normal and
+optimized runs both return `PASS_SAVED_LAUNCHER_RECORD`; the shared verifier
+returns `PASS_INTEGRITY` and opt-in `PASS`, while a copied receipt mutation is
+rejected by its bound SHA. The checker explicitly reports
+`producer_rerun: NOT_RUN`: this package does not regenerate the canonical
+500,000-row result, prove the Erdős–Straus conjecture, or make an asymptotic,
+novelty, or priority claim. The package index now discovers **44** current
+manifests; the remaining **37** registry rows stay in their existing evidence
+classes until their inputs and checker boundaries are migrated honestly.
+
+## Milestone 87 — Collatz parity-window atlas package
+
+The finite Collatz parity-window atlas now has a portable
+`mathcase-package-v1` contract. The package binds the direct C++ scanner, the
+independent affine-audit source, the small Python oracle, the builder, and the
+saved `12+12`, `8+16`, and `16+8` atlas/CSV records. Its package-local checker
+recompiles `window_atlas.cpp` with C++17 and runs the existing `3+5` oracle over
+all 256 residues and 24 cap pairs; it also validates each saved atlas's horizon,
+modulus, cell/gate counts, and affine-row cardinality. Normal and optimized
+Python runs both return `PASS_SAVED_ATLASES_AND_SMALL_ORACLE`; the shared
+verifier returns `PASS_INTEGRITY` and opt-in `PASS`, and a copied atlas mutation
+is rejected by its bound SHA. The full 2^24 curated atlas regeneration is
+explicitly `NOT_RUN`; this is finite first-drop evidence, not a Lean proof,
+global Collatz convergence result, novelty claim, or priority claim. The
+package index now discovers **45** current manifests; the remaining **36**
+registry rows stay in their existing evidence classes until their inputs and
+checker boundaries are migrated honestly.
