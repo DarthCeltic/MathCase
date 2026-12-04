@@ -52,3 +52,17 @@ The files use Lean Core only; there is no Mathlib dependency. The prefix proof i
 ## Status
 
 Reproducible exploratory computation. Independent mathematical review is open. External spend: $0.
+
+## MathCase package replay
+
+This directory is also a `mathcase-package-v1` package. From this folder, run:
+
+```powershell
+python -I -B mathcase-package-check.py
+```
+
+The package checker verifies every entry in `SHA256SUMS.txt`, reruns the
+portable Python/C++ finite screen in a temporary directory, compares the fresh
+outputs with the saved records, and exercises the damaged-margin and altered-
+residue controls. It does not run Lean, enumerate the full screen inside Lean,
+or turn this finite computation into a global Collatz or convergence claim.

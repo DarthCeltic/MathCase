@@ -1,0 +1,44 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "collatz-23-14-residue-aware-screen-v1",
+  "version": "v1",
+  "statement": "This package preserves a finite residue-aware screen for the existing 23/14 Collatz result. Independent Python split-word and C++ direct-mask implementations agree on all 7,507,638 parity masks with at most 14 odd bits, with positive minimum margins in every row and explicit damaged-margin and altered-residue controls. The full screen is computational evidence only: the residue-to-parity bridge is not a separate Lean theorem here, the full enumeration is not Lean-checked, and no global convergence, novelty or priority claim is made.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": ".gitattributes", "sha256": "d1250e9edf119e088ee89bf335d2964b594851f1a8c0a46e9a279a39055893b3"},
+    {"path": "README.md", "sha256": "d854e6185742d5c6e3f50068d1e7a450e3c0aa356ac1a59c0d0c735a7c5223b0"},
+    {"path": "derive_envelope.py", "sha256": "1717452d924a5726ff02b44246995d7a73d1fd06a587136c17594498668b3b06"},
+    {"path": "exhaustive_envelope.cpp", "sha256": "894657fe582609f0899c9ed73dd0598f81b0005e4f77953c9822429f354440ba"},
+    {"path": "exhaustive_residue_aware.cpp", "sha256": "481bfc64305d4bc069ccb60e0c2bb66fb86ebf045e1e379754a5a7148fab19a5"},
+    {"path": "independent_split_enumeration.py", "sha256": "2eddc3f00d0ee99b4ce19a57c029871c86d3a0a669302cb36fe0c8478ca5950e"},
+    {"path": "verify_experiment.py", "sha256": "55249d379aefceee1e525b0ba6442c61290eb9fa48da6b17a572c0f07813191d"},
+    {"path": "reproduce.py", "sha256": "c623cae33788e0f7f791823f875bff174dd8e7a08ba09dc34741496e0ba28c21"},
+    {"path": "LeanPrefixCheck16384.lean", "sha256": "6d5cb67dc96c2dce886ec8003729cf96314000ec2ef72d6f9c0af7044b97de37"},
+    {"path": "LeanPrefixCheck16384Optimized.lean", "sha256": "9e99b329dd5c7181f97e8e99e44d08e108d75d51dde19690c5983aad1ba47910"},
+    {"path": "LeanTableValidation.lean", "sha256": "cc45478fbae2fe850335e69867dda4df0dbaec8cafc4e7592124d4ea17dd3c48"},
+    {"path": "failures/README.md", "sha256": "be11be16e909b0e4dff04888fd8f1ad583016f8fd7d4328b519944cf3e002929"},
+    {"path": "failures/LeanResidueSmoke_incorrect_residue_recurrence.lean", "sha256": "acbc0507301f7d7af2b60587c356a65217c86a8f72308969251496738507a031"},
+    {"path": "failures/LeanResidueSmoke_incorrect_inverse_and_timeout.lean", "sha256": "c47c60e3f4298d122cac568cf0e2867e595562f59e0ba24f7e3474e2c27790b8"},
+    {"path": "failures/test_envelope_naive_assumption_failed.py", "sha256": "944d7df177c7f7f0cf6b4d15d940e03a9be324fd0aec3f68f1c8616119f538b3"},
+    {"path": "mathcase-package-check.py", "sha256": "fef408b1da5252f1ec7276ad09c00787ea8e1d7c757cc32cbf018ac43fc6ae10"},
+    {"path": "SHA256SUMS.txt", "sha256": "d1ce92a777751b7d7903ec12af25cedbc52d5e38d32c6c87b4ff168d6335cd37"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "mathcase-package-check.py"],
+    "runtime": "Python standard library plus g++ C++17 compiler",
+    "version": "Python 3.10+; g++ C++17",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "run-receipt-public.json", "sha256": "b94c04d87c3750729d7945a5c2f4ff352ec0aa26c2324cc4dc4f909936e33b56"},
+    {"path": "python-envelope.json", "sha256": "00e99464ee9c5f816c51f8332ed3aea2f2776897c2d2082b8068ca7e58194ebd"},
+    {"path": "residue-aware-python.json", "sha256": "6db4bd1b96eeee3617aa769c3cf3e01d91e72594f4a6faf565fb38a27f837784"},
+    {"path": "residue-aware-cpp.txt", "sha256": "e3b4b80d5eca57884d944534ad0b499d86f38e64f6896917ebc6ece6711be5cb"},
+    {"path": "verification-summary.txt", "sha256": "24b286488ce7841afcf8f2fe8f8bcf1fb1f44c70e28f546e2992c6e0dffb873c"},
+    {"path": "reproduction-run.log", "sha256": "748f76728e81feacc9c155bb9da247abbf9c46a68c4ed85fc84a74104f1e6887"},
+    {"path": "lean-prefix-check-16384.log", "sha256": "43db0efcd4caf13074e4be73d3de6af1ad7e17d2096a05c06e40f6afd2bee65f"},
+    {"path": "lean-prefix-check-16384-optimized.log", "sha256": "63e81c47a9363c1e512073d31f7cd32c68a0c006831574f02bbe3c8b23acc4f2"},
+    {"path": "lean-table-validation.log", "sha256": "c395df9abd2534a1432ad9e568567922df521863739a68c34893018d3e81b4ed"}
+  ]
+}

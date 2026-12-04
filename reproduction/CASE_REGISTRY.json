@@ -868,10 +868,12 @@
         "entrypoints": [
           "reproduction/collatz-23-14-residue-aware-screen-v1/verify_experiment.py",
           "reproduction/collatz-23-14-residue-aware-screen-v1/LeanPrefixCheck16384.lean",
-          "reproduction/collatz-23-14-residue-aware-screen-v1/LeanPrefixCheck16384Optimized.lean"
+          "reproduction/collatz-23-14-residue-aware-screen-v1/LeanPrefixCheck16384Optimized.lean",
+          "reproduction/collatz-23-14-residue-aware-screen-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/collatz-23-14-residue-aware-screen-v1/mathcase-package.json",
           "reproduction/collatz-23-14-residue-aware-screen-v1/python-envelope.json",
           "reproduction/collatz-23-14-residue-aware-screen-v1/residue-aware-cpp.txt",
           "reproduction/collatz-23-14-residue-aware-screen-v1/residue-aware-python.json",
