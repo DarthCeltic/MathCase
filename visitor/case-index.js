@@ -893,7 +893,8 @@ window.MathCaseRegistryIndex = {
       "capability": "package-replay",
       "evidence_class": [
         "lean/formal-check",
-        "exact-finite-computation"
+        "exact-finite-computation",
+        "bounded-search"
       ],
       "evidence_files": [],
       "id": "collatz-parity-bridge-v3",
@@ -3776,7 +3777,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "58f9ef55c4b2abddc18e00284e04c8bad0aeedf395585009ac7d2b0c98905761",
+  "registry_sha256": "33221c5c4d6ce4dc454e41a60efb9203bbd9ecce6b4844fbbe82eac9724dbce2",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190"
 };

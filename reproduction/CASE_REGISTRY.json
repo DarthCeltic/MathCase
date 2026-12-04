@@ -1712,7 +1712,8 @@
       "cataloged": true,
       "evidence_class": [
         "lean/formal-check",
-        "exact-finite-computation"
+        "exact-finite-computation",
+        "bounded-search"
       ],
       "id": "collatz-parity-bridge-v3",
       "indexed": true,
@@ -1724,10 +1725,13 @@
         ],
         "entrypoints": [
           "reproduction/collatz-parity-bridge-v3/verify_bridge.py",
-          "reproduction/collatz-parity-bridge-v3/check_bridge.py"
+          "reproduction/collatz-parity-bridge-v3/check_bridge.py",
+          "reproduction/collatz-parity-bridge-v3/mathcase-package-check.py"
         ],
         "evidence": [],
-        "inputs": [],
+        "inputs": [
+          "reproduction/collatz-parity-bridge-v3/mathcase-package.json"
+        ],
         "readme": "reproduction/collatz-parity-bridge-v3/README.md",
         "receipt_format": {
           "extensions": [
