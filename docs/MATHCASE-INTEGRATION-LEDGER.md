@@ -1788,3 +1788,14 @@ receipt hashes, so old checkpoints still reopen byte-for-byte. Invalid role
 labels are refused, and no role grants provider, OAuth, network or paid-credit
 authority. Focused pipeline/checkpoint/MCP tests pass; no evidence bytes were
 changed.
+
+## Milestone 108 — byte-stable public scoreboard and CI gate
+
+The 30-question front-door baseline now has checked-in JSON and Markdown
+artifacts generated with `--stable`, which omits machine-dependent wall time.
+The public-tests workflow rebuilds both files on pushes, pull requests,
+scheduled runs and manual dispatch, then compares their bytes with the
+committed release artifacts. The baseline remains **20 checked/right, 0
+checked/wrong, 10 useful declines, 20/20 changed-input controls, and 0
+provider calls/paid credits**. This makes the scoreboard stranger-replayable
+without pretending it is a model benchmark or an arbitrary-English prover.
