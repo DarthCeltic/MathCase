@@ -389,7 +389,9 @@ function renderPipeline(state) {
       const claim = selected?.claimClass || selected?.claim_class || "bounded_computation";
       const check = selected?.checkClass || selected?.check_class || "historical_saved_receipt";
       evidence.textContent = selected
-        ? `Claim: ${claim}. Check: ${check}. Search tags: ${classes.join(", ") || "none"}.`
+        ? (window.MathCaseTrustLabels?.formatEvidence
+          ? window.MathCaseTrustLabels.formatEvidence(claim, check, classes)
+          : `Claim: ${claim}. Check: ${check}. Search tags: ${classes.filter((tag) => claim === "lean_kernel_checked" || tag !== "lean/formal-check").join(", ") || "none"}.`)
         : "";
     }
     if (boundary) {

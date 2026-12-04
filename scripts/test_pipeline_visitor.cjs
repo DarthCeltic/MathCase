@@ -7,13 +7,21 @@ const vm = require("node:vm");
 (async () => {
   const source = await readFile(path.join(__dirname, "..", "visitor", "pipeline.js"), "utf8");
   const workbench = await readFile(path.join(__dirname, "..", "visitor", "workbench.js"), "utf8");
+  const trustLabels = await readFile(path.join(__dirname, "..", "visitor", "trust-labels.js"), "utf8");
   const html = await readFile(path.join(__dirname, "..", "visitor", "index.html"), "utf8");
   const indexSource = await readFile(path.join(__dirname, "..", "visitor", "case-index.js"), "utf8");
   const indexContext = vm.createContext({ window: {} });
   vm.runInContext(indexSource, indexContext, { filename: "visitor/case-index.js" });
   const indexEntries = indexContext.window.MathCaseRegistryIndex.entries;
-  assert.equal(indexEntries.length, 89);
-  assert.equal(indexEntries.filter((entry) => entry.receipt_format).length, 89);
+  assert.equal(indexEntries.length, 90);
+  assert.equal(indexEntries.filter((entry) => entry.receipt_format).length, 90);
+  const trustContext = vm.createContext({ window: {} });
+  vm.runInContext(trustLabels, trustContext, { filename: "visitor/trust-labels.js" });
+  const trust = trustContext.window.MathCaseTrustLabels;
+  assert.deepEqual(trust.visibleSearchTags(["lean/formal-check", "exact-finite-computation"], "bounded_computation"), ["exact-finite-computation"]);
+  assert.deepEqual(trust.visibleSearchTags(["lean/formal-check", "exact-finite-computation"], "lean_kernel_checked"), ["lean/formal-check", "exact-finite-computation"]);
+  assert.doesNotMatch(trust.formatEvidence("bounded_computation", "historical_saved_receipt", ["lean/formal-check"]), /lean\/formal-check/);
+  assert.match(trust.formatEvidence("lean_kernel_checked", "independently_recomputed", ["lean/formal-check"]), /lean\/formal-check/);
   const context = vm.createContext({
     window: { MathCaseRegistryIndex: { entries: [
       { id: "right-triangle-midpoint", title: "Check a right triangle's midpoint", purpose: "integer-coordinate triangle", live_checker: true, capability: "live-connector" },
@@ -57,6 +65,8 @@ const vm = require("node:vm");
   assert.match(workbench, /Receipt contract:/);
   assert.match(workbench, /receiptFormat: entry\.receipt_format/);
   assert.match(workbench, /evidenceClass: entry\.evidence_class/);
+  assert.match(workbench, /MathCaseTrustLabels/);
+  assert.match(html, /trust-labels\.js/);
   assert.match(workbench, /evidenceFiles: entry\.evidence_files/);
   assert.match(workbench, /selected-case-evidence-files/);
   assert.match(workbench, /Why this route:/);
