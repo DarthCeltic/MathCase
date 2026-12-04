@@ -2960,10 +2960,12 @@
           "docs/MATHCASE_RESEARCH_ROADMAP.md"
         ],
         "entrypoints": [
-          "reproduction/ising-profile-log-concavity-counterexample-v1/verify_counterexample.py"
+          "reproduction/ising-profile-log-concavity-counterexample-v1/verify_counterexample.py",
+          "reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package-check.py"
         ],
         "evidence": [],
         "inputs": [
+          "reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package.json",
           "reproduction/ising-profile-log-concavity-counterexample-v1/SHA256SUMS.txt"
         ],
         "readme": "reproduction/ising-profile-log-concavity-counterexample-v1/README.md",
@@ -2975,7 +2977,9 @@
           "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
         },
         "receipts": [
-          "reproduction/ising-profile-log-concavity-counterexample-v1/evidence/runs/4x3-main-replay-2026-11-27/receipt.json"
+          "reproduction/ising-profile-log-concavity-counterexample-v1/evidence/reference-width4x3-receipt.json",
+          "reproduction/ising-profile-log-concavity-counterexample-v1/evidence/runs/4x3-main-replay-2026-11-27/receipt.json",
+          "reproduction/ising-profile-log-concavity-counterexample-v1/evidence/verification.json"
         ],
         "replay_command": "See the package README; no single default replay command is inferred."
       },

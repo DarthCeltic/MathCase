@@ -230,7 +230,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **54 manifests**, `go test ./...`,
+check **89 cases**, package-index check **55 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1610,5 +1610,22 @@ valid 208-coloring; fresh search is `NOT_RUN`, and no WS(5) theorem, global
 impossibility, novelty or priority claim is made. A copied candidate or source
 mutation is rejected by the manifest boundary. The package index now discovers
 **54** current manifests; the remaining **27** registry rows stay in their
+existing evidence classes until their inputs and checker boundaries are
+migrated honestly.
+
+## Milestone 97 — 4x3 fixed-magnetization Ising counterexample package
+
+The existing finite Ising counterexample now has a portable
+`mathcase-package-v1` contract. The package preserves the native recorded
+receipt and an exact copy of the pinned width-4 joint-density receipt, while a
+package-local checker recomputes all **792** five-up-spin subsets of the
+periodic 4x3 square grid. It reproduces the profile counts at 14, 16 and 18
+broken bonds as `276, 60, 24`, so `60^2 = 3,600 < 6,624 = 276*24`; positive
+and one-count-damage controls are checked in both normal and optimized Python.
+The external producer is `NOT_RUN`, no Lean proof is claimed, and this remains
+one finite fixed-magnetization counterexample rather than a general or
+thermodynamic result, novelty claim or priority claim. A copied reference
+receipt is rejected by the package manifest. The package index now discovers
+**55** current manifests; the remaining **26** registry rows stay in their
 existing evidence classes until their inputs and checker boundaries are
 migrated honestly.

@@ -1,0 +1,60 @@
+{
+  "checker_sha256": "3f8d79ae0caebbf38a4d7992afd7210d2a93b11157d8f0b543272c190708d0c2",
+  "controls": {
+    "damaged_log_concavity_control_rejected": true,
+    "one_count_mutation_rejected": true,
+    "positive_log_concavity_control_passed": true,
+    "reference_profile_matches": true
+  },
+  "edges_checked": 24,
+  "fresh_external_replay": "NOT_RUN",
+  "general_or_thermodynamic_claim": "NOT_MADE",
+  "lean_proof": "NOT_CLAIMED",
+  "package_checker_sha256": "156125b952061bffaca185abc3c31be170b3f8d33bf7d688ea6f5ddf31767cf5",
+  "profile_by_broken_bonds": [
+    [
+      8,
+      24
+    ],
+    [
+      10,
+      132
+    ],
+    [
+      12,
+      276
+    ],
+    [
+      14,
+      276
+    ],
+    [
+      16,
+      60
+    ],
+    [
+      18,
+      24
+    ]
+  ],
+  "reference_sha256": "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab",
+  "saved_native_receipt_sha256": "cc7b4bab18cb42ae9cefd81bd99416ebbfa57ed6b7cc8660abf75a7351af176b",
+  "schema": "mathcase-ising-4x3-counterexample-package-check-v1",
+  "status": "PASS_EXACT_FINITE_COUNTEREXAMPLE",
+  "strict_counterexample": {
+    "b_values": [
+      14,
+      16,
+      18
+    ],
+    "counts": [
+      276,
+      60,
+      24
+    ],
+    "middle_squared": 3600,
+    "neighbor_product": 6624
+  },
+  "subsets_checked": 792,
+  "target_up_spins": 5
+}

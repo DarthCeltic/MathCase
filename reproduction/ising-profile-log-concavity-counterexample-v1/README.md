@@ -22,6 +22,20 @@ python -B reproduction/ising-profile-log-concavity-counterexample-v1/verify_coun
 
 The checker pins the reference receipt by SHA-256 and compares its own complete subset count against the committed histogram before reporting the counterexample. The recorded run is in `evidence/runs/4x3-main-replay-2026-11-27/receipt.json`; `SHA256SUMS.txt` lists the README, checker, and recorded receipt (it does not hash itself).
 
+For a portable package replay, use the local copy of the pinned width-4
+reference and the saved native receipt:
+
+```text
+python -I -B reproduction/ising-profile-log-concavity-counterexample-v1/mathcase-package-check.py
+```
+
+The package checker recomputes the 792 five-up-spin subsets directly, compares
+the profile with the copied width-4 joint receipt, and checks the strict
+`60^2 < 276*24` failure plus positive and damaged controls. Normal and
+optimized Python produce byte-identical verification output. It does not run
+the external producer or claim a Lean proof. The original command above
+remains a provenance replay against the full checkout.
+
 ## Scope
 
 This says only that this finite `4x3`, five-up-spin profile is not log-concave. It does not establish behavior for other sizes, a general theorem, a thermodynamic-limit statement, or any novelty or priority claim. It is an exploratory exact enumeration, not a Lean proof.

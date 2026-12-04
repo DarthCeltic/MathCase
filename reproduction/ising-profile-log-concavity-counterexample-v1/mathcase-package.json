@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "ising-profile-log-concavity-counterexample-v1",
+  "version": "v1",
+  "statement": "On the periodic 4x3 square grid, the exact fixed-magnetization slice with five up spins has counts 276, 60, 24 at 14, 16, 18 disagreeing edges, so 60^2 = 3600 < 6624 = 276*24. This is one finite counterexample to that proposed log-concavity pattern.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "historical_saved_receipt",
+  "inputs": [
+    {"path": "README.md", "sha256": "bc7cfd710aeb08f71261421a12df1e375984f4a4c71f098c985fc1787b439a89"},
+    {"path": "SHA256SUMS.txt", "sha256": "008f0a7e1f30e83eaf6558ae9cf5eeee71776a3f5031dcfbee1a8f260cb39aea"},
+    {"path": "verify_counterexample.py", "sha256": "3f8d79ae0caebbf38a4d7992afd7210d2a93b11157d8f0b543272c190708d0c2"},
+    {"path": "mathcase-package-check.py", "sha256": "156125b952061bffaca185abc3c31be170b3f8d33bf7d688ea6f5ddf31767cf5"},
+    {"path": "evidence/reference-width4x3-receipt.json", "sha256": "4891bbea34851ce21a270c5d2626c3691fbdfa440a6cf5a698d3a341e19829ab"},
+    {"path": "evidence/runs/4x3-main-replay-2026-11-27/receipt.json", "sha256": "cc7b4bab18cb42ae9cefd81bd99416ebbfa57ed6b7cc8660abf75a7351af176b"}
+  ],
+  "checker": {
+    "command": ["python", "mathcase-package-check.py"],
+    "runtime": "python",
+    "version": "3.10+"
+  },
+  "outputs": [
+    {"path": "evidence/verification.json", "sha256": "84cc03736f901c17592b1bc25362b8b00751816f1aa5ce21f59a4ffecd20b766"}
+  ]
+}
