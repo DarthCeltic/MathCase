@@ -221,7 +221,7 @@ receipts, logs, toolchains and historical inputs, so they are not safe bulk
 deletion targets. One retained package lacks a literal root README but has an
 `ORIGINAL_REPLAY.md` entry.
 
-The current local integration spine is `982f2563` on the
+The current local integration spine is `3882c07` on the
 `codex/spine-package-integration-20261206` branch (local and not published;
 its history includes the shared bridge, package verifier/index, provenance
 repairs, and the current finite Collatz/Ising evidence packages). Its shared
@@ -229,7 +229,7 @@ replay bridge exposes **34** existing packages across arithmetic, geometry,
 discrete mathematics, research physics, number theory and formal research:
 twenty-three runnable/live routes and eleven documented package-replay routes.
 The current clean checks include registry check **81 packages**, visitor index
-check **89 cases**, package-index check **52 manifests**, `go test ./...`,
+check **89 cases**, package-index check **53 manifests**, `go test ./...`,
 `go vet ./...`, and whitespace checks. A changed receipt or output hash is
 rejected, and a natural-language registry query returns the package status
 without making a package-local replay look live. These are local integration
@@ -1577,3 +1577,21 @@ novelty or priority claim is made. The package index now discovers **52**
 current manifests; the remaining **29** registry rows stay in their existing
 evidence classes until their inputs and checker boundaries are migrated
 honestly.
+
+## Milestone 95 — Collatz coefficient-cutoff package
+
+The existing coefficient-cutoff record now has a portable
+`mathcase-package-v1` contract. The package binds the two Lean source modules,
+the deliberately false 23/14 cutoff control, source pins, saved Lean 4.33.1
+receipt, axiom/log evidence, failed setup record, and independent eight-row
+arithmetic table. Its package-local checker replays that table in normal and
+optimized Python and requires byte identity with the saved result; the saved
+Lean receipt records compilation of `EnvelopeLemma` and `CoefficientCutoff`
+and rejection of cutoff 678. A copied source mutation exits nonzero at the
+manifest boundary. Fresh Lean compilation is explicitly `NOT_RUN` because the
+portable package does not ship the pinned executable or generated OLEAN files;
+this is a finite inequality/proof-structure aid, not a new Collatz descent
+family, M0-reviewed theorem, global convergence result, novelty claim or
+priority claim. The package index now discovers **53** current manifests; the
+remaining **28** registry rows stay in their existing evidence classes until
+their inputs and checker boundaries are migrated honestly.
