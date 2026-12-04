@@ -6,17 +6,17 @@
     "reviewed_supporting": 0
   },
   "review_counts": {
-    "not_reviewed": 2,
+    "not_reviewed": 0,
     "partially_reviewed": 3,
-    "reviewed_supporting": 6
+    "reviewed_supporting": 8
   },
   "review_policy": {
     "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
     "not_found": "The connector has no usable declared locator or its local locator/evidence lookup failed.",
-    "partially_reviewed": "At least one local locator is reviewed, while another locator (usually an external URL) remains only located.",
-    "reviewed_supporting": "A review record matches a located local source SHA, title, authors and support note. It does not claim that implementation code is an external theorem citation."
+    "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
+    "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "10301e27a94f15ac1b029eab76151a8b1dda4ae67bdc7b11d231cd1907fad308",
+  "review_record_sha256": "80ff0a77911c8050e29b470c882a8ba83648e8696fc5d77ec22dead94b588331",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -30,6 +30,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "f00584c9065db371fc274da647c6f3a6313b76d02b5fcecfb5b6eeb323ed7241",
             "source_title": "MathCase bounded concrete connector",
             "support_note": "Defines the allowlisted exact integer, rational, percentage, unit and circle-coefficient operations named by the connector scope."
@@ -52,17 +53,45 @@
           "kind": "url",
           "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Ryan (DarthCeltic)"
+            ],
+            "retrieval_method": "raw.githubusercontent.com at pinned commit",
+            "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_github_blob",
+            "source_revision": "a3152dc2cde6325b4b983af8d4cd64ed59310b65",
+            "source_sha256": "6f4279fde9c58d5082b2d29b849335f05c27ef988317b63e9e61b1980edf85c3",
+            "source_title": "MathCase citation metadata (CITATION.cff)",
+            "support_note": "Pins the project's software identity and citation metadata used by this connector; it does not prove the Erdos–Straus conjecture or any unrestricted denominator claim."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         },
         {
           "kind": "url",
           "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Ryan (DarthCeltic)"
+            ],
+            "retrieval_method": "raw.githubusercontent.com at pinned commit",
+            "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_github_blob",
+            "source_revision": "a3152dc2cde6325b4b983af8d4cd64ed59310b65",
+            "source_sha256": "1d7b28b4073d2e0330c4a9fb544b679dc978a6d8d6bd900c8d6f965e6ad4a976",
+            "source_title": "MathCase public question catalog v1",
+            "support_note": "Pins the Egyptian-fractions question, example and bounded scope: an equality settles the supplied input, while a capped unsuccessful search leaves the broader conjecture open."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         }
       ],
-      "review_status": "not_reviewed",
-      "reviewed_locator_count": 0,
+      "review_status": "reviewed_supporting",
+      "reviewed_locator_count": 2,
       "scope_note": "Checks one supplied identity with n ≥ 2 and three distinct positive denominators.",
       "status": "located",
       "title": "Check a unit-fraction identity"
@@ -85,6 +114,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "09bfb8f97f66f81716b459531fd4a18cd65df35c6ea0c800d05e9e66ce9d7186",
             "source_title": "MathCase finite binomial connector",
             "support_note": "Implements the exact finite fair-Bernoulli calculation and keeps the result scoped to the stated independent-trial model."
@@ -112,6 +142,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "dc922f6e97ec93bb8f00b24c4ef8dbac3c534c6b426749a67b8a0a998f07ac27",
             "source_title": "MathCase integer factorization connector",
             "support_note": "Implements bounded trial division and exact factor output for the declared integer domain; it does not claim a general factorization theorem."
@@ -139,6 +170,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
             "source_title": "MathCase kit-order connector",
             "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
@@ -166,6 +198,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
             "source_title": "MathCase affine integer implication verifier",
             "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
@@ -199,6 +232,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "1cf589393f18985bf9712c105f6dfd3e3f75327dd2caf610d0343869536fd7dc",
             "source_title": "MathCase orbital relation connector",
             "support_note": "Implements the exact rational relation v_escape^2 = 2 mu / r with explicit SI-unit fields; it labels the result a model prediction rather than an observation."
@@ -232,6 +266,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "0bc88bab2b7b406f1071288323cc0ca9c8ce0dec0cf9f877ebbd3ca86fc51633",
             "source_title": "MathCase polynomial derivative connector",
             "support_note": "Evaluates the exact derivative of a finite integer-coefficient polynomial at a rational point; it is not a general symbolic calculus engine."
@@ -259,6 +294,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
             "source_title": "MathCase rational-root connector",
             "support_note": "Solves one typed linear or quadratic equation and returns roots only when the exact discriminant yields rational roots."
@@ -286,6 +322,7 @@
               "MathCase contributors"
             ],
             "review_status": "reviewed_supporting",
+            "source_kind": "local",
             "source_sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
             "source_title": "MathCase exact rational receipt tools",
             "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."
@@ -308,17 +345,45 @@
           "kind": "url",
           "locator": "https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Ryan (DarthCeltic)"
+            ],
+            "retrieval_method": "raw.githubusercontent.com at pinned commit",
+            "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_github_blob",
+            "source_revision": "94d1f2cb9c7768df31e0766f5ef986cd5b270da9",
+            "source_sha256": "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261",
+            "source_title": "Coordinate midpoint theorem source (GeometryGeneral.lean)",
+            "support_note": "Pins the theorem midpoint_perpendicular_equidistant and its perpendicular-vector assumption; this source review is not a fresh Lean compilation or a general English-to-Lean equivalence claim."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         },
         {
           "kind": "url",
           "locator": "https://github.com/DarthCeltic/MathCase/blob/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
           "network_check": "NOT_RUN_OFFLINE",
+          "review": {
+            "authors": [
+              "Ryan (DarthCeltic)"
+            ],
+            "retrieval_method": "raw.githubusercontent.com at pinned commit",
+            "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
+            "review_status": "reviewed_supporting",
+            "source_kind": "immutable_github_blob",
+            "source_revision": "6a0495e3f9f043e75c63a33d018e5c63a27e3962",
+            "source_sha256": "1d7b28b4073d2e0330c4a9fb544b679dc978a6d8d6bd900c8d6f965e6ad4a976",
+            "source_title": "MathCase public question catalog v1",
+            "support_note": "Pins the midpoint question, right-angle assumption and finite-check scope; it does not broaden the theorem beyond the stated perpendicular-vector hypothesis."
+          },
+          "review_status": "reviewed_supporting",
           "status": "located"
         }
       ],
-      "review_status": "not_reviewed",
-      "reviewed_locator_count": 0,
+      "review_status": "reviewed_supporting",
+      "reviewed_locator_count": 2,
       "scope_note": "Checks one supplied integer-coordinate triangle exactly; the pinned theorem covers perpendicular real-coordinate vectors, while this tool evaluates only the stated integer input.",
       "status": "located",
       "title": "Check a right triangle's midpoint"

@@ -5,8 +5,9 @@ connector declared a non-empty URL or a tracked local source path; it does not
 claim that an external URL was fetched or that its title, authors, and quoted
 passage were reviewed.  Immutable local implementation citations may opt into
 ``reviewed_supporting`` through ``CITATION_REVIEWS.json``.  External URLs stay
-located until their source text is pinned and reviewed.  ``not_found`` is used
-when a connector has no declared citation or its local source path is missing.
+located unless they are immutable GitHub blob URLs with a pinned commit and
+retrieved-byte digest in that review record.  ``not_found`` is used when a
+connector has no declared citation or its local source path is missing.
 """
 
 from __future__ import annotations
@@ -25,6 +26,9 @@ SCHEMA = "mathcase-citation-audit-v1"
 REVIEWS = ROOT / "reproduction" / "CITATION_REVIEWS.json"
 STATUS_VOCABULARY = ("located", "reviewed_supporting", "not_found")
 _URL = re.compile(r"^https?://[^\s]+$")
+_IMMUTABLE_GITHUB_BLOB = re.compile(
+    r"^https://github\.com/([^/]+/[^/]+)/blob/([0-9a-f]{40})/(.+)$"
+)
 
 
 class CitationReviewError(RuntimeError):
@@ -108,28 +112,63 @@ def _apply_review(
 ) -> tuple[dict[str, Any], bool]:
     if review is None:
         return item, False
-    if item.get("kind") != "local" or item.get("status") != "located":
-        raise CitationReviewError(f"{case_id}: only located local sources may be reviewed")
-    if review["source_sha256"] != item.get("sha256"):
-        raise CitationReviewError(
-            f"{case_id}: citation review SHA mismatch for {item.get('locator')} "
-            f"expected={review['source_sha256']} actual={item.get('sha256')}"
-        )
+    if item.get("status") != "located":
+        raise CitationReviewError(f"{case_id}: only located sources may be reviewed")
     if not isinstance(review.get("source_title"), str) or not review["source_title"].strip():
         raise CitationReviewError(f"{case_id}: reviewed citation has no source_title")
     if not isinstance(review.get("authors"), list) or not review["authors"]:
         raise CitationReviewError(f"{case_id}: reviewed citation has no authors")
     if not isinstance(review.get("support_note"), str) or not review["support_note"].strip():
         raise CitationReviewError(f"{case_id}: reviewed citation has no support_note")
+    source_kind = item.get("kind")
     enriched = dict(item)
-    enriched["review_status"] = "reviewed_supporting"
-    enriched["review"] = {
+    review_payload = {
         "review_status": "reviewed_supporting",
         "source_title": review["source_title"],
         "authors": list(review["authors"]),
         "support_note": review["support_note"],
         "source_sha256": review["source_sha256"],
     }
+    if source_kind == "local":
+        if review["source_sha256"] != item.get("sha256"):
+            raise CitationReviewError(
+                f"{case_id}: citation review SHA mismatch for {item.get('locator')} "
+                f"expected={review['source_sha256']} actual={item.get('sha256')}"
+            )
+        review_payload["source_kind"] = "local"
+    elif source_kind == "url":
+        locator = str(item.get("locator", ""))
+        match = _IMMUTABLE_GITHUB_BLOB.fullmatch(locator)
+        if not match:
+            raise CitationReviewError(
+                f"{case_id}: only immutable GitHub blob URLs may be reviewed offline"
+            )
+        revision = match.group(2)
+        if review.get("source_revision") != revision:
+            raise CitationReviewError(
+                f"{case_id}: citation review revision mismatch for {locator}"
+            )
+        expected_raw = f"https://raw.githubusercontent.com/{match.group(1)}/{revision}/{match.group(3)}"
+        if review.get("retrieval_url") != expected_raw:
+            raise CitationReviewError(
+                f"{case_id}: citation review retrieval URL is not the pinned raw GitHub URL"
+            )
+        if review.get("retrieval_method") != "raw.githubusercontent.com at pinned commit":
+            raise CitationReviewError(
+                f"{case_id}: citation review retrieval method is not pinned raw GitHub"
+            )
+        review_payload.update(
+            {
+                "source_kind": "immutable_github_blob",
+                "source_revision": revision,
+                "retrieval_url": expected_raw,
+                "retrieval_method": review["retrieval_method"],
+            }
+        )
+    else:
+        raise CitationReviewError(f"{case_id}: unsupported citation source kind {source_kind!r}")
+    enriched["review_status"] = "reviewed_supporting"
+    enriched["review"] = review_payload
     return enriched, True
 
 
@@ -213,8 +252,8 @@ def build_audit(reviews_path: Path = REVIEWS) -> dict[str, Any]:
         "status_vocabulary": list(STATUS_VOCABULARY),
         "review_policy": {
             "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
-            "reviewed_supporting": "A review record matches a located local source SHA, title, authors and support note. It does not claim that implementation code is an external theorem citation.",
-            "partially_reviewed": "At least one local locator is reviewed, while another locator (usually an external URL) remains only located.",
+            "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation.",
+            "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
             "not_found": "The connector has no usable declared locator or its local locator/evidence lookup failed.",
         },
         "connector_count": len(rows),

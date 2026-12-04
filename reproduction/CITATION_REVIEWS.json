@@ -1,7 +1,7 @@
 {
   "schema": "mathcase-citation-review-v1",
-  "scope": "Immutable local implementation citations for live connectors; external URLs remain located until their source text is pinned and reviewed.",
-  "review_policy": "A reviewed_supporting row binds the current local source SHA and records the exact claim boundary it supports. It does not turn implementation code into an external theorem citation.",
+  "scope": "Immutable local implementation citations and immutable GitHub blob citations for live connectors; mutable external URLs remain located.",
+  "review_policy": "A reviewed_supporting row binds a current local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA and records the exact claim boundary it supports. It does not turn implementation code or a source record into an external theorem citation.",
   "reviews": [
     {
       "case_id": "bounded-concrete-math",
@@ -83,6 +83,54 @@
       "source_title": "MathCase exact rational receipt tools",
       "authors": ["MathCase contributors"],
       "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."
+    },
+    {
+      "case_id": "egyptian-fractions",
+      "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "6f4279fde9c58d5082b2d29b849335f05c27ef988317b63e9e61b1980edf85c3",
+      "source_revision": "a3152dc2cde6325b4b983af8d4cd64ed59310b65",
+      "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/a3152dc2cde6325b4b983af8d4cd64ed59310b65/CITATION.cff",
+      "retrieval_method": "raw.githubusercontent.com at pinned commit",
+      "source_title": "MathCase citation metadata (CITATION.cff)",
+      "authors": ["Ryan (DarthCeltic)"],
+      "support_note": "Pins the project's software identity and citation metadata used by this connector; it does not prove the Erdos–Straus conjecture or any unrestricted denominator claim."
+    },
+    {
+      "case_id": "egyptian-fractions",
+      "locator": "https://github.com/DarthCeltic/MathCase/blob/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "1d7b28b4073d2e0330c4a9fb544b679dc978a6d8d6bd900c8d6f965e6ad4a976",
+      "source_revision": "a3152dc2cde6325b4b983af8d4cd64ed59310b65",
+      "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/a3152dc2cde6325b4b983af8d4cd64ed59310b65/research/public-question-catalog-v1/catalog.json",
+      "retrieval_method": "raw.githubusercontent.com at pinned commit",
+      "source_title": "MathCase public question catalog v1",
+      "authors": ["Ryan (DarthCeltic)"],
+      "support_note": "Pins the Egyptian-fractions question, example and bounded scope: an equality settles the supplied input, while a capped unsuccessful search leaves the broader conjecture open."
+    },
+    {
+      "case_id": "right-triangle-midpoint",
+      "locator": "https://github.com/DarthCeltic/MathCase/blob/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "1d7b28b4073d2e0330c4a9fb544b679dc978a6d8d6bd900c8d6f965e6ad4a976",
+      "source_revision": "6a0495e3f9f043e75c63a33d018e5c63a27e3962",
+      "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/6a0495e3f9f043e75c63a33d018e5c63a27e3962/research/public-question-catalog-v1/catalog.json",
+      "retrieval_method": "raw.githubusercontent.com at pinned commit",
+      "source_title": "MathCase public question catalog v1",
+      "authors": ["Ryan (DarthCeltic)"],
+      "support_note": "Pins the midpoint question, right-angle assumption and finite-check scope; it does not broaden the theorem beyond the stated perpendicular-vector hypothesis."
+    },
+    {
+      "case_id": "right-triangle-midpoint",
+      "locator": "https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261",
+      "source_revision": "94d1f2cb9c7768df31e0766f5ef986cd5b270da9",
+      "retrieval_url": "https://raw.githubusercontent.com/DarthCeltic/MathCase/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean",
+      "retrieval_method": "raw.githubusercontent.com at pinned commit",
+      "source_title": "Coordinate midpoint theorem source (GeometryGeneral.lean)",
+      "authors": ["Ryan (DarthCeltic)"],
+      "support_note": "Pins the theorem midpoint_perpendicular_equidistant and its perpendicular-vector assumption; this source review is not a fresh Lean compilation or a general English-to-Lean equivalence claim."
     }
   ]
 }

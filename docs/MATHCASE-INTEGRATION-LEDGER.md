@@ -3,14 +3,17 @@
 ## Milestone 116 — source-bound citation review states
 
 The offline citation audit now consumes the immutable
-`reproduction/CITATION_REVIEWS.json` record. Six live connector rows have
-`reviewed_supporting` implementation citations bound to their current local
-source SHA; three mixed rows are `partially_reviewed` because their local
-implementation is reviewed while an external URL remains only `located`; two
-rows remain `not_reviewed` until their external source text is pinned. The
-review record names the source title, authors, support note and digest, and the
-audit refuses stale or unknown review entries. This is an implementation-source
-review, not a claim that connector code is an external theorem citation.
+`reproduction/CITATION_REVIEWS.json` record. Eight live connector rows have
+`reviewed_supporting` citations: six bind current local implementation source
+SHA values and the Egyptian-fractions and right-triangle-midpoint rows also
+bind four immutable GitHub blob URLs to their exact commits and retrieved-byte
+SHA values. Three mixed rows are `partially_reviewed` because their local
+implementation is reviewed while a mutable Wikipedia URL remains only
+`located`; no row is incorrectly upgraded to reviewed without a pinned source.
+The review record names the source title, authors, support note and digest, and
+the audit refuses stale, mutable or unknown review entries. This is a
+source-bound review, not a claim that connector code or a catalog record is an
+external theorem citation.
 
 Replay from a clean checkout with:
 
@@ -18,9 +21,10 @@ Replay from a clean checkout with:
 uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_citations.py --check reproduction/CITATION_AUDIT.json
 ```
 
-The audit reports 11 located connectors, 6 reviewed-supporting, 3 partially
-reviewed and 2 not reviewed. A changed source digest or changed review record
-is rejected. No network or provider call is made by this build step.
+The audit reports 11 located connectors, 8 reviewed-supporting, 3 partially
+reviewed and 0 not reviewed. A changed source digest, mutable external review,
+or changed review record is rejected. No network or provider call is made by
+this build step.
 
 ## Milestone 115 — local consent preview for optional provider routes
 

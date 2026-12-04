@@ -27,9 +27,9 @@ class CitationAuditTests(unittest.TestCase):
         self.assertIn("PASS_CITATION_AUDIT 11 connectors", result.stdout)
 
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
-        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 6)
+        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 8)
         self.assertEqual(payload["review_counts"]["partially_reviewed"], 3)
-        self.assertEqual(payload["review_counts"]["not_reviewed"], 2)
+        self.assertEqual(payload["review_counts"]["not_reviewed"], 0)
 
     def test_changed_locator_is_rejected(self):
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
@@ -71,6 +71,33 @@ class CitationAuditTests(unittest.TestCase):
             "CITATION_REVIEW_ERROR" in result.stderr or "CITATION_AUDIT_MISMATCH" in result.stderr,
             result.stderr,
         )
+
+    def test_mutable_external_review_is_rejected(self):
+        reviews = ROOT / "reproduction" / "CITATION_REVIEWS.json"
+        payload = json.loads(reviews.read_text(encoding="utf-8"))
+        payload["reviews"].append(
+            {
+                "case_id": "finite-binomial-probability",
+                "locator": "https://en.wikipedia.org/wiki/Binomial_distribution",
+                "review_status": "reviewed_supporting",
+                "source_sha256": "0" * 64,
+                "source_title": "Mutable external page",
+                "authors": ["Unknown"],
+                "support_note": "This must not be accepted as an offline pinned review.",
+            }
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "reviews.json"
+            changed.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(SCRIPT), "--check", str(ARTIFACT), "--reviews", str(changed)],
+                cwd=ROOT,
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("immutable GitHub blob", result.stderr)
 
 
 if __name__ == "__main__":
