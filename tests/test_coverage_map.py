@@ -1,6 +1,6 @@
 import unittest
 
-from mathcase.connect import coverage, pipeline
+from mathcase.connect import coverage, fraction_server, pipeline
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -36,6 +36,22 @@ class CoverageMapTests(unittest.TestCase):
                         self.assertTrue(state["formalization"].get("plain_answer"))
                     else:
                         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+
+    def test_every_map_example_reaches_the_declared_plain_question_surface(self):
+        for row in coverage.get_map()["data"]["entries"]:
+            for question in row["examples"]:
+                with self.subTest(kind=row["kind"], question=question):
+                    result = fraction_server.mathcase_plain_question(question)
+                    data = result["data"]
+                    if row["state"] == "answers":
+                        self.assertIn(data["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
+                        self.assertTrue(data.get("answer_sentence"))
+                        self.assertTrue(data.get("receipt_sha256"))
+                    else:
+                        self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                        self.assertTrue(data.get("answer_sentence"))
+                        self.assertTrue(data.get("questions"))
+                        self.assertNotIn("unique safe proposition", data["answer_sentence"])
 
 
 if __name__ == "__main__":

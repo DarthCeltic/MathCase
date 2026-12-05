@@ -136,6 +136,16 @@ _LARGEST_PRIME_QUESTION = re.compile(
     r"^\s*is\s+there\s+a\s+largest\s+prime(?:\s+number)?\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
+_MIDPOINT_QUESTION = re.compile(
+    r"^\s*(?:check|find|show|what\s+is)\s+(?:a\s+)?(?:right[- ]triangle|triangle)\s+midpoint(?:\s+construction)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_GUIDED_PROOF_QUESTION = re.compile(
+    r"^\s*(?:odd\s+numbers\s+build\s+squares\s*\(\s*TS01\s*\)|"
+    r"n\s*\^\s*2\s*\+\s*n\s*\+\s*41\s+counterexample\s*\(\s*TS12\s*\)|"
+    r"gcd\s+certificate\s*\(\s*TS14\s*\))\s*$",
+    re.IGNORECASE,
+)
 _UNSUPPORTED_SYMBOLIC_DERIVATIVE = re.compile(
     r"\b(?:sin|cos|tan|exp|log|ln)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^",
     re.IGNORECASE,
@@ -1367,6 +1377,28 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore the saved number-theory evidence"
         return result
+    if _MIDPOINT_QUESTION.fullmatch(claim_for_math):
+        return _review_with_route(
+            "I recognise a triangle-midpoint question, but I need the three integer-coordinate points before the typed checker can run.",
+            [
+                "What are the coordinates of A, B and C?",
+                "For a working example, try A=(0,0), B=(1,0), C=(0,2).",
+            ],
+            case_id="right-triangle-midpoint",
+            title="right-triangle midpoint checker",
+            reason="The coordinate checker needs three explicit integer-coordinate points; it does not infer a diagram.",
+        )
+    if _GUIDED_PROOF_QUESTION.fullmatch(claim_for_math):
+        return _review_with_route(
+            "I recognise a guided proof-and-revision session, but the session must link receipts from registered checkers rather than checking the prose itself.",
+            [
+                "Which registered checker receipt should the session link first?",
+                "For a working example, run a typed checker and supply its receipt to the guided check step.",
+            ],
+            case_id="rational-arithmetic",
+            title="receipt-linked guided session",
+            reason="The guided loop records caller wording and replays linked checker receipts; it never interprets a proof claim by keywords.",
+        )
     if re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
         return _review_formalization(
             "I can differentiate polynomials in x only; this expression needs a broader symbolic-calculus checker.",
