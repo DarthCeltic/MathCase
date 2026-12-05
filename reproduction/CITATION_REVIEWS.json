@@ -34,7 +34,7 @@
       "case_id": "kit-order",
       "locator": "mathcase/connect/kit_order.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
+      "source_sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
       "source_title": "MathCase kit-order connector",
       "authors": ["MathCase contributors"],
       "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
@@ -43,7 +43,7 @@
       "case_id": "linear-integer-implication",
       "locator": "mathcase/connect/formal_verifier.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594",
+      "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
       "source_title": "MathCase affine integer implication verifier",
       "authors": ["MathCase contributors"],
       "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."

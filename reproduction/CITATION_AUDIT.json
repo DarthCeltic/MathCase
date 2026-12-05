@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "049f1ed4e430777b00408975993a5bef551cbb20de61255e2e845471ab06f18f",
+  "review_record_sha256": "c4444a6dc8654487d9067449dcd42ec6eb23fa5b34e198f45ed0032ac6f584b9",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -248,12 +248,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
+            "source_sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
             "source_title": "MathCase kit-order connector",
             "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
+          "sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
           "status": "located"
         }
       ],
@@ -276,12 +276,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594",
+            "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
             "source_title": "MathCase affine integer implication verifier",
             "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594",
+          "sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
           "status": "located"
         }
       ],
