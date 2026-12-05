@@ -1,7 +1,7 @@
 # MathCase public wiki
 
-_Updated 4 December 2026. Public status is anchored to source commit
-[`bd18838e`](https://github.com/DarthCeltic/MathCase/tree/bd18838e); the hosted
+_Updated 5 December 2026. Public status is anchored to source commit
+[`fb17c77e`](https://github.com/DarthCeltic/MathCase/tree/fb17c77e); the hosted
 connection guide describes the deployed service, and package checkers remain
 explicit opt-in replays._
 
@@ -29,6 +29,13 @@ explicit opt-in replays._
 
 ### Product
 
+The current public release anchor is source `fb17c77e` and Pages `2b64e3c`.
+The source catalog lists 18 case IDs, the generated registry has 82 rows
+(25 runnable, 57 documented, 0 true orphans), and the package index has 60
+portable manifests (59 top-level rows plus one nested companion). The Pages
+worker qualification matched all 30 source rows and all 30 visible answers;
+the host remains an owner deployment boundary.
+
 The public site offers three useful doors:
 
 1. **Try an activity.** The six-dot Ramsey activity gives a concrete coloring task and a finite verdict.
@@ -41,7 +48,7 @@ The [public scoreboard](MATHCASE-SCOREBOARD.md) links the local plain-question
 baseline and the frozen 90-question version 1.9.0 hosted audit. The audit
 adds one historical evidence package to the registry.
 
-Current-source links on this page use `bd18838e`; commit hashes in dated
+Current-source links on this page use `fb17c77e`; commit hashes in dated
 milestone prose are historical checkpoints and are not the active release.
 
 The visitor stays free by default. GitHub Pages is suitable for the static reader,
@@ -204,8 +211,8 @@ receipt; reopening the link never runs a checker.
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [`bd18838e`](https://github.com/DarthCeltic/MathCase/tree/bd18838e) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 20/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty current manifests are indexed and verified; 59 correspond to top-level registry rows, one is a nested companion, and 22 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
-| MathCase Pages | [`6f88d74`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/6f88d74) | Visitor pipeline, compact board, smaller hero, calmer home metadata, evidence discovery links, and count-check wording |
+| MathCase source | [`fb17c77e`](https://github.com/DarthCeltic/MathCase/tree/fb17c77e) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 20/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty current manifests are indexed and verified; 59 correspond to top-level registry rows, one is a nested companion, and 23 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
+| MathCase Pages | [`2b64e3c`](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/2b64e3c) | Verified web-worker engine, compact board, smaller hero, calmer home metadata, evidence discovery links, hidden support link, Add MathCase to your chat guidance, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 82 packages: 25 runnable, 57 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Versioned eight-tool surface; prior bundle/Registry records are historical where explicitly labeled |
 

@@ -1,5 +1,16 @@
 # MathCase integration ledger
 
+## Milestone 123 — public worker, route and security checkpoint
+
+Source `fb17c77e` is public at [MathCase main](https://github.com/DarthCeltic/MathCase/commit/fb17c77e4d6859738ae56be0ca71b5a1046ec857), with Ubuntu, Windows, scoreboard, registry, citation and explanation jobs green in CI run [47530362766](https://github.com/DarthCeltic/MathCase/actions/runs/47530362766). The source includes the provider-free ten-form arithmetic expansion, `SECURITY.md`, Dependabot configuration, and the Render blueprint guard. The Pages worker and support/security surface are public at [`2b64e3c`](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/2b64e3c368e8760ca64e97619722bade4b501742); the raw-source typed-board qualification matched 30/30 statuses, 30/30 visible answers and 20/20 changed-input controls, and the Pages deployment workflow passed.
+
+The current source inventory is 82 registry rows (25 runnable, 57 documented,
+0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
+portable package-v1 manifests (59 top-level rows plus one nested companion).
+The Render deployment remains an owner action; until it is confirmed live, no
+current host parity, 1.9.3 bundle publication, or daily host parity job is
+claimed.
+
 ## Current host release boundary — source 1.9.3, not deployed
 
 The main-built source now advertises eighteen catalog case IDs. The hosted
@@ -42,7 +53,7 @@ that Render was rebuilt from the current source commit.
 
 ## Milestone 119 — current suite-count reconciliation
 
-The current public source at `bd18838e` was rerun from a clean worktree with
+The current public source at `fb17c77e` was rerun from a clean worktree with
 the same commands used by CI:
 
 ```powershell
@@ -50,7 +61,7 @@ uv run --no-project --with-requirements requirements-mcp.txt python -I -B -m uni
 uv run --no-project --with-requirements requirements-mcp.txt python -I -B -O -m unittest discover -s tests -t .
 ```
 
-Both modes completed **278 tests, OK**, with no skipped-test suffix. Earlier
+Both modes completed **315 tests, OK**, with no skipped-test suffix. Earlier
 ledger rows reporting 150/26, 166/24, 169/24, 268, 274 or 276 tests are
 historical checkpoints from smaller trees or dependency-gated runs; they are
 not the denominator for this release. The increase is test growth across the
