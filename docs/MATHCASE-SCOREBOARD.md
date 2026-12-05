@@ -109,5 +109,5 @@ The packet also preserves the fixture and exact 1.9.0 capture, with hashes and
 the endpoint version. The current hosted preview is tracked separately in the
 integration ledger; this distinction prevents a saved response from being
 reported as a fresh deployment or a proof of arbitrary English mathematics.
-The packet link is staged in the local review checkout and is not yet a public
-release change.
+The [packet README](../reproduction/mcp-question-coverage-v1/README.md) gives
+the offline verification command and explains how to report a discrepancy.

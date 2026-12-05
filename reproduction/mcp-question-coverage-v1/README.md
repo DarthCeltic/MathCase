@@ -6,7 +6,7 @@ front-door scoreboard. The frozen fixture covers 90 prompts sampled across all
 63 top-level MSC2020 areas; the saved capture records the endpoint's discovery,
 pipeline, typed-control and replay responses.
 
-## What the packet proves
+## Verify the saved audit
 
 Run the dependency-free checker from this directory:
 
@@ -33,13 +33,15 @@ status while their separate `typed_checks` field contains an exact bounded
 answer; that answer is a typed pre-check, not a formal proof or a replacement
 for the original pipeline status.
 
-The capture is historical hosted evidence. The current public preview is a
-separately versioned 1.9.1 deployment, so this packet does not claim that the
-current endpoint still has the 1.9.0 bytes or that MathCase understands all
-English mathematics. A suggestion, pre-check, saved source link, or scoped
-subtask is not silently promoted to a proof of the original question.
+The capture records version 1.9.0. The checker validates the saved record and
+recomputes the table from it. Independent mathematical review and a fresh
+run against the hosted endpoint are separate checks.
 
 `questions-msc2020.json` is the frozen input. `hosted-capture-1.9.0.json` is
 the exact saved response capture. The checker emits a deterministic summary
 and can be used in CI as an artifact-integrity gate; a fresh network replay is
 an explicit, separate operation against a chosen endpoint and version.
+
+If you verify this packet, please share the revision, Python version and
+output. Include the question ID and expected result for any discrepancy.
+[MathCase issue tracker](https://github.com/DarthCeltic/MathCase/issues)
