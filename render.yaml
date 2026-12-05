@@ -1,10 +1,16 @@
 services:
   - type: web
     name: mathcase-mcp
-    env: docker
+    runtime: docker
     plan: free
     branch: main
-    dockerfilePath: ./deploy/mcp-http/Dockerfile
+    autoDeployTrigger: "off"
     dockerContext: .
+    dockerfilePath: ./deploy/mcp-http/Dockerfile
+    dockerCommand: /app/start-render.sh
     healthCheckPath: /healthz
-    autoDeploy: false
+    envVars:
+      - key: MATHCASE_MCP_TOOLSET
+        value: extended
+      - key: MATHCASE_DEBUG_TOKEN
+        generateValue: true
