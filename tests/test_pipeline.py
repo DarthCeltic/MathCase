@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from mathcase.connect import pipeline, projection
+from mathcase.connect import decimal_arithmetic, pipeline, projection
 
 
 class PipelineTests(unittest.TestCase):
@@ -377,6 +377,22 @@ class PipelineTests(unittest.TestCase):
                 }, sort_keys=True),
             )
         self.assertEqual(refused.exception.code, "PIPELINE_REUSE_TARGET_MISMATCH")
+
+    def test_reuse_rejects_legacy_arithmetic_receipt_superseded_by_v2(self):
+        source = pipeline.start_pipeline(".5 * 2 = 10")["data"]
+        target = pipeline.start_pipeline("3 * 3 = 9")["data"]["pipeline"]
+        legacy_receipt = decimal_arithmetic.check_arithmetic(".5 * 2 = 10")["data"]["receipt"]
+        note = json.dumps({
+            "source_case": source["pipeline"]["pipeline_id"],
+            "step_id": "arithmetic-result",
+            "source_receipt_sha256": legacy_receipt["receipt_sha256"],
+            "source_receipt": legacy_receipt,
+            "source_target": ".5 * 2 = 10",
+            "source_target_sha256": pipeline._sha(".5 * 2 = 10"),
+        }, sort_keys=True)
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.continue_pipeline(target["pipeline_id"], "reuse_checked_step", note=note)
+        self.assertEqual(refused.exception.code, "PIPELINE_REUSE_RECEIPT_SUPERSEDED")
 
     def test_pipeline_can_select_a_registry_case_without_faking_a_run(self):
         state = pipeline.start_pipeline("Can the archived polynomial theorem record be replayed?")["data"]["pipeline"]
