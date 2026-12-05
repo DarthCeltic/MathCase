@@ -25,6 +25,13 @@ receipt-linked session path. The coverage test exercises every map example
 through both `start_pipeline` and `mathcase_plain_question`, and rejects the
 generic “unique safe proposition” fallback for recognised rows.
 
+The follow-up receipt boundary also accepts the catalog's verified
+`REGISTERED_REPLAY_MATCH` status alongside `RECEIPT_VERIFIED`. Package
+receipts without a statement use their replayed claim boundary as the
+recorded statement; altered receipts remain rejected. The guided-loop tests
+cover a real `matrix-exponent-2x2-v1` package receipt. Windows normal and
+optimized suites now pass 346/346.
+
 ## Milestone 123 — public worker, route and security checkpoint
 
 Source `fb17c77e` is public at [MathCase main](https://github.com/DarthCeltic/MathCase/commit/fb17c77e4d6859738ae56be0ca71b5a1046ec857), with Ubuntu, Windows, scoreboard, registry, citation and explanation jobs green in CI run [47530362766](https://github.com/DarthCeltic/MathCase/actions/runs/47530362766). The source includes the provider-free ten-form arithmetic expansion, `SECURITY.md`, Dependabot configuration, and the Render blueprint guard. The Pages worker and support/security surface are public at [`2b64e3c`](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/2b64e3c368e8760ca64e97619722bade4b501742); the raw-source typed-board qualification matched 30/30 statuses, 30/30 visible answers and 20/20 changed-input controls, and the Pages deployment workflow passed.
