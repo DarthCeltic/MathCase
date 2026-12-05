@@ -1,5 +1,23 @@
 # MathCase integration ledger
 
+## Local checkpoint — receipt-linked guided sessions
+
+The local source branch `codex/stage4-symbolic-calculus-20261205` at
+`7ace0e9a` makes the guided loop an orchestration layer only. It does not
+parse claims or implement TS01/TS12/TS14 mathematics: pose names a registered
+checker, attack and check accept caller-supplied receipts, and each linked
+receipt must replay through the catalog before it is recorded. Guided receipts
+use `mathcase-guided-receipt-v2`, retain the caller wording as “not checked,”
+and replay every linked digest. The source stdio tools/call regression covers
+prose-only refusal, false gcd, the 1681 composite witness, odd-sum checked
+instances, changed-receipt rejection, and unsupported write-up claims.
+
+The hosted `extended` profile intentionally remains ten tools and excludes
+`mathcase_guided_step` and `mathcase_get_guided_prompt` until this acceptance
+slice is released; source stdio retains them for qualification. Windows
+normal and optimized suites each pass 343/343. This checkpoint is local only;
+no source push, Render deployment or hosted guided-session claim is made.
+
 ## Milestone 123 — public worker, route and security checkpoint
 
 Source `fb17c77e` is public at [MathCase main](https://github.com/DarthCeltic/MathCase/commit/fb17c77e4d6859738ae56be0ca71b5a1046ec857), with Ubuntu, Windows, scoreboard, registry, citation and explanation jobs green in CI run [47530362766](https://github.com/DarthCeltic/MathCase/actions/runs/47530362766). The source includes the provider-free ten-form arithmetic expansion, `SECURITY.md`, Dependabot configuration, and the Render blueprint guard. The Pages worker and support/security surface are public at [`2b64e3c`](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/2b64e3c368e8760ca64e97619722bade4b501742); the raw-source typed-board qualification matched 30/30 statuses, 30/30 visible answers and 20/20 changed-input controls, and the Pages deployment workflow passed.
