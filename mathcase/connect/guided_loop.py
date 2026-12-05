@@ -119,6 +119,9 @@ def _catalog_case_ids() -> set[str]:
     return set(catalog.TITLES)
 
 
+_VERIFIED_REPLAY_STATUSES = {"RECEIPT_VERIFIED", "REGISTERED_REPLAY_MATCH"}
+
+
 def _replay_linked_receipt(receipt: object) -> dict[str, Any]:
     if not isinstance(receipt, dict):
         raise _refusal("GUIDED_RECEIPT_INVALID", "Each linked receipt must be a JSON object.")
@@ -128,12 +131,16 @@ def _replay_linked_receipt(receipt: object) -> dict[str, Any]:
     except projection.ConnectRefusal as exc:
         raise _refusal("GUIDED_RECEIPT_REJECTED", f"A linked receipt could not be replayed: {exc.why}") from exc
     data = replayed.get("data") if isinstance(replayed, dict) else None
-    if not isinstance(data, dict) or data.get("verdict") != "RECEIPT_VERIFIED":
+    if not isinstance(data, dict):
+        raise _refusal("GUIDED_RECEIPT_REJECTED", "A linked receipt did not return a verified replay.")
+    verdict = data.get("verdict")
+    status = data.get("status")
+    if verdict not in _VERIFIED_REPLAY_STATUSES and status not in _VERIFIED_REPLAY_STATUSES:
         raise _refusal("GUIDED_RECEIPT_REJECTED", "A linked receipt did not return a verified replay.")
     return replayed
 
 
-def _statement_from_receipt(receipt: dict[str, Any]) -> str:
+def _statement_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any] | None = None) -> str:
     for key in ("statement", "claim"):
         value = receipt.get(key)
         if isinstance(value, str) and value.strip():
@@ -158,6 +165,10 @@ def _statement_from_receipt(receipt: dict[str, Any]) -> str:
         verdict = str(receipt.get("verdict", "")).casefold()
         if verdict in {"prime", "composite"}:
             return f"{input_value['n']} is {verdict}"
+    if isinstance(replay_data, dict):
+        boundary = replay_data.get("claim_boundary")
+        if isinstance(boundary, str) and boundary.strip():
+            return boundary.strip()
     digest = receipt.get("receipt_sha256", "")
     return f"linked receipt {digest}"
 
@@ -190,7 +201,7 @@ def _link_receipts(raw: object, *, field: str) -> list[dict[str, Any]]:
         digest = receipt.get("receipt_sha256")
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise _refusal("GUIDED_RECEIPT_INVALID", "Each linked receipt needs its lowercase receipt_sha256.")
-        statement = _statement_from_receipt(receipt)
+        statement = _statement_from_receipt(receipt, data)
         if statement_override is not None and statement_override.strip() != statement:
             raise _refusal("GUIDED_RECEIPT_INVALID", "The linked statement must be copied verbatim from the checker receipt.")
         linked.append({
@@ -262,7 +273,7 @@ def replay_receipt(packet: object) -> dict[str, Any]:
         expected = {
             "case_id": expected_case,
             "verdict": receipt.get("verdict") or data.get("verdict") or data.get("status"),
-            "statement": _statement_from_receipt(receipt),
+            "statement": _statement_from_receipt(receipt, data),
             "receipt_sha256": receipt.get("receipt_sha256"),
         }
         actual = {key: item.get(key) for key in expected}

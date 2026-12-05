@@ -110,6 +110,15 @@ class GuidedLoopTests(unittest.TestCase):
             pipeline.guided_step(pid, "attack", _note(witness_receipts=[altered]))
         self.assertEqual(refused.exception.code, "GUIDED_RECEIPT_REJECTED")
 
+    def test_registered_package_replay_is_a_verified_link(self):
+        receipt = catalog.check_case("matrix-exponent-2x2-v1", {"action": "run"})["data"]["receipt"]
+        replayed = catalog.replay(receipt)
+        self.assertEqual(replayed["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        linked = guided_loop._link_receipts([receipt], field="receipts")
+        self.assertEqual(linked[0]["case_id"], "matrix-exponent-2x2-v1")
+        self.assertEqual(linked[0]["verdict"], "REGISTERED_REPLAY_MATCH")
+        self.assertIn("ordinary/Strassen multiplication", linked[0]["statement"])
+
     def test_write_up_requires_a_statement_or_digest_not_the_word_receipt(self):
         receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
         started = pipeline.start_pipeline("Check this instance.")["data"]
