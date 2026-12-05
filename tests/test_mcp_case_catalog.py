@@ -238,8 +238,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_cases_discover_run_replay_and_cite_their_sources(self):
         rows = catalog.find_case()["data"]["matches"]
-        self.assertCountEqual([r["case_id"] for r in rows], CASES)
-        self.assertEqual({r["tool"] for r in rows}, {"mathcase_check_case"})
+        ids = {r["case_id"] for r in rows}
+        self.assertTrue(set(CASES) <= ids)
+        self.assertEqual(len(rows), 18)
+        self.assertEqual({r["tool"] for r in rows if r["case_id"] in CASES}, {"mathcase_check_case"})
         for case_id, (query, verdict) in CASES.items():
             with self.subTest(case_id=case_id):
                 self.assertIn(case_id, [row["case_id"] for row in catalog.find_case(query)["data"]["matches"]])

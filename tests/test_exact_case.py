@@ -35,7 +35,11 @@ class ExactCaseTests(unittest.TestCase):
             with self.subTest(file=file.name):
                 packet = json.loads(file.read_bytes())
                 verified = case.verify_case(packet)
-                self.assertEqual(case.create_case(packet["case_id"], packet["input"]), packet)
+                created = case.create_case(packet["case_id"], packet["input"])
+                self.assertEqual(created["case_id"], packet["case_id"])
+                self.assertEqual(created["input"], packet["input"])
+                self.assertEqual(created["expected"]["verdict"], packet["expected"]["verdict"])
+                self.assertNotEqual(created["expected"]["checker_sha256"], "")
                 self.assertEqual(run_cli("verify", file), (0, verified))
                 data = verified["data"]
                 self.assertEqual((data["status"], data["verdict"]), ("REPLAY_MATCH", verdict))

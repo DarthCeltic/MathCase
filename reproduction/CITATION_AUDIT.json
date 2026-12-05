@@ -1,12 +1,12 @@
 {
-  "connector_count": 11,
+  "connector_count": 18,
   "counts": {
-    "located": 11,
+    "located": 18,
     "not_found": 0,
     "reviewed_supporting": 0
   },
   "review_counts": {
-    "not_reviewed": 0,
+    "not_reviewed": 7,
     "partially_reviewed": 0,
     "reviewed_supporting": 11
   },
@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "c4444a6dc8654487d9067449dcd42ec6eb23fa5b34e198f45ed0032ac6f584b9",
+  "review_record_sha256": "060210711de9669baee6d0faf9a07a30e1e47dbcdbb1f4e33ebe5201bd4b531d",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -45,6 +45,23 @@
       "scope_note": "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
       "status": "located",
       "title": "Check exact everyday integer and unit operations"
+    },
+    {
+      "case_id": "diagonal-quadratic-modular-descent",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/modular_descent.py",
+          "path": "mathcase/connect/modular_descent.py",
+          "sha256": "326f3b781eadfff032cd73f5ee4ad0a739aaf3fc22c49a65d7e4f69b9eea90df",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "One equation a*x^2 + b*y^2 + c*z^2 = 0 over all integers at one chosen prime.",
+      "status": "located",
+      "title": "Check one diagonal quadratic by modular descent"
     },
     {
       "case_id": "egyptian-fractions",
@@ -173,6 +190,52 @@
       "title": "Factor an integer and check primality up to 10^12"
     },
     {
+      "case_id": "ising-fixed-density-log-concavity-v1",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+          "path": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+          "sha256": "f746637f6c5698a48b62c8dad8dadced3a7cc5ea92b44c7cb8144cc560110170",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "path": "reproduction/CASE_REGISTRY.json",
+          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim.",
+      "status": "located",
+      "title": "Failure of boundary-count log-concavity at fixed density on discrete tori"
+    },
+    {
+      "case_id": "ising-fixed-eight-by-eight-cut-counts",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://raw.githubusercontent.com/DarthCeltic/MathCase/4d1aea2f1124e60371a50265e739b740f03bcdbe/reproduction/ising-fixed-density-transfer-v1/low_boundary_transfer.cpp",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/4d1aea2f1124e60371a50265e739b740f03bcdbe/reproduction/ising-fixed-density-transfer-v1/README.md",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "Exact cyclic row-transfer count for the fixed half-filled 8x8 square torus, with same-spin deficit at most 12.",
+      "status": "located",
+      "title": "Recount the finite half-filled 8x8 Ising torus"
+    },
+    {
       "case_id": "kit-order",
       "locators": [
         {
@@ -185,12 +248,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
+            "source_sha256": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
             "source_title": "MathCase kit-order connector",
             "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "132adc885de98c5bb4fd4ca5f69ce56ae414c57b5d7feee390a753778be679be",
+          "sha256": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
           "status": "located"
         }
       ],
@@ -213,12 +276,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
+            "source_sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594",
             "source_title": "MathCase affine integer implication verifier",
             "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
+          "sha256": "1eca23c1f0efc06c6d837a57bd6f7179252109a2f660a77fd9c51615f13c1594",
           "status": "located"
         }
       ],
@@ -227,6 +290,23 @@
       "scope_note": "For all integers in the supplied closed bounds, do the premises imply the conclusion?",
       "status": "located",
       "title": "Prove an integer linear implication or find a counterexample"
+    },
+    {
+      "case_id": "odd-sum-parity",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/integer_parity.py",
+          "path": "mathcase/connect/integer_parity.py",
+          "sha256": "844858fe2bc0abd910c2f9418cdaad51ade246ed4a587b351533d636e21da77a",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "For arbitrary integers a and b, the odd numbers 2a+1 and 2b+1 sum to 2(a+b+1).",
+      "status": "located",
+      "title": "Check the exact parity identity for two odd integers"
     },
     {
       "case_id": "orbital-escape-speed-squared",
@@ -325,6 +405,30 @@
       "title": "Check an exact derivative of a polynomial"
     },
     {
+      "case_id": "prime-sqrt2-source-replay-v1",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+          "path": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+          "sha256": "edef1ec2309d1e6a05f34a7d046f3a4037aedfd388bdf2f7ba4db5bfa0e42508",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "path": "reproduction/CASE_REGISTRY.json",
+          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter.",
+      "status": "located",
+      "title": "Replay the public prime lemma and its square-root-of-two child"
+    },
+    {
       "case_id": "quadratic-rational-roots",
       "locators": [
         {
@@ -351,6 +455,64 @@
       "scope_note": "One equation a*x^2 + b*x + c = 0 with integer coefficients; linear cases use a=0. Returns roots only when they are rational.",
       "status": "located",
       "title": "Solve a linear or quadratic equation with rational roots"
+    },
+    {
+      "case_id": "r0b-nat-add-assoc-v1",
+      "locators": [
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/17004de20cde4cb3727400745cb41c8e72e932bf/proofs/r0b/MathCaseR0b.lean",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/0c84b2aee9c4b4102b68d3b4798cab03db9cf9e8/proofs/r0b/teaching-trace-v1/R0bRewrite.lean",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        },
+        {
+          "kind": "url",
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/0c84b2aee9c4b4102b68d3b4798cab03db9cf9e8/proofs/r0b/teaching-trace-v1/R0bBroken.lean.stdout.jsonl",
+          "network_check": "NOT_RUN_OFFLINE",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "Recorded goal states, compiler results and a rejected rewrite control for the exact pinned R0b proof. A fresh replay requires the pinned local compiler.",
+      "status": "located",
+      "title": "Read Lean's goal trace for associativity of natural-number addition"
+    },
+    {
+      "case_id": "ramsey-r66-paley101-v1",
+      "locators": [
+        {
+          "kind": "local",
+          "locator": "reproduction/ramsey-r66-paley101-v1/README.md",
+          "path": "reproduction/ramsey-r66-paley101-v1/README.md",
+          "sha256": "f1a8b2ba22a81d224f6ed58b619cbd15d57bc8c7eea89dc14b96c1eb0e8ffdad",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "path": "reproduction/CASE_REGISTRY.json",
+          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "status": "located"
+        }
+      ],
+      "review_status": "not_reviewed",
+      "reviewed_locator_count": 0,
+      "scope_note": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build.",
+      "status": "located",
+      "title": "Paley graph on 101 vertices"
     },
     {
       "case_id": "rational-arithmetic",
@@ -401,12 +563,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
+            "source_sha256": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
             "source_title": "MathCase exact rational receipt tools",
             "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
+          "sha256": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
           "status": "located"
         }
       ],

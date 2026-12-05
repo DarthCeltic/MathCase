@@ -89,13 +89,34 @@ def _audit_row(catalog: Any, match: dict[str, Any]) -> dict[str, Any]:
         raise ExplanationAuditError(f"{case_id}: receipt_sha256 is not a lowercase SHA-256 digest")
     replay = catalog.replay(receipt)
     replay_data = replay.get("data") if isinstance(replay, dict) else None
-    if not isinstance(replay_data, dict) or replay_data.get("verdict") != REPLAY_VERDICT:
-        raise ExplanationAuditError(f"{case_id}: receipt did not replay as {REPLAY_VERDICT}")
     verdict_key, verdict = _result_field(result_data)
+    expected_replay = (
+        "REGISTERED_REPLAY_MATCH"
+        if verdict == "REGISTERED_REPLAY_PASS"
+        else REPLAY_VERDICT
+    )
+    replay_marker = replay_data.get("verdict") if isinstance(replay_data, dict) else None
+    if replay_marker is None and isinstance(replay_data, dict):
+        replay_marker = replay_data.get("status")
+    if replay_marker != expected_replay:
+        raise ExplanationAuditError(f"{case_id}: receipt did not replay as {expected_replay}")
     locators = _sources(evidence, result)
     if not locators:
         raise ExplanationAuditError(f"{case_id}: no source locator was declared")
     assumptions = evidence_data.get("assumptions")
+    receipt_digest = digest
+    receipt_digest_kind = "receipt_sha256"
+    if verdict == "REGISTERED_REPLAY_PASS":
+        # Registered replay envelopes include a measured elapsed_seconds field.
+        # Keep this audit reproducible without mislabeling a normalized digest
+        # as the packet's own receipt hash.
+        stable_core = {
+            key: value
+            for key, value in receipt.items()
+            if key not in {"receipt_sha256", "elapsed_seconds"}
+        }
+        receipt_digest = hashlib.sha256(_canonical(stable_core)).hexdigest()
+        receipt_digest_kind = "registered-replay-core-without-elapsed_seconds"
     return {
         "case_id": case_id,
         "title": match.get("title", case_id),
@@ -109,8 +130,9 @@ def _audit_row(catalog: Any, match: dict[str, Any]) -> dict[str, Any]:
         "result_field": verdict_key,
         "result_value": verdict,
         "receipt_schema": _receipt_schema(receipt),
-        "receipt_sha256": digest,
-        "replay_verdict": replay_data["verdict"],
+        "receipt_sha256": receipt_digest,
+        "receipt_digest_kind": receipt_digest_kind,
+        "replay_verdict": replay_marker,
     }
 
 
@@ -122,7 +144,11 @@ def build_audit() -> dict[str, Any]:
     from mathcase.connect import catalog
 
     matches = catalog.find_case("")["data"]["matches"]
-    rows = [_audit_row(catalog, match) for match in matches]
+    # Explanation audits cover executable check_case routes only.  Saved
+    # records exposed through get_evidence retain their own evidence boundary
+    # and must not be upgraded into a live checker by this artifact.
+    live_matches = [match for match in matches if match.get("tool") == "mathcase_check_case"]
+    rows = [_audit_row(catalog, match) for match in live_matches]
     rows.sort(key=lambda row: row["case_id"])
     return {
         "schema": SCHEMA,

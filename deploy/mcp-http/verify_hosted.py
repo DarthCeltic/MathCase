@@ -137,11 +137,27 @@ def check_catalog(tool, release, profile):
 
 def catalog_replays(tool, release, profile):
     advertised_ids, verdicts = check_catalog(tool, release, profile)
+    discovery = {
+        row["case_id"]: row
+        for row in tool("find_case")["data"].get("matches", [])
+        if isinstance(row, dict) and isinstance(row.get("case_id"), str)
+    }
     examples = {}
     for case_id in advertised_ids:
-        data = tool("get_evidence", case_id=case_id)["data"]
-        expect("catalog evidence identity", data["case_id"], case_id)
-        examples[case_id] = data["example_input"]
+        evidence = tool("get_evidence", case_id=case_id)
+        if "data" in evidence:
+            data = evidence["data"]
+            expect("catalog evidence identity", data["case_id"], case_id)
+            examples[case_id] = data.get("example_input")
+        else:
+            # A saved-only record deliberately refuses hosted execution and
+            # may not expose a ``data`` envelope.  Verify the refusal itself;
+            # do not turn it into a missing-evidence failure.  Package replay
+            # records may still expose metadata in a normal data envelope and
+            # are handled above.
+            expect("saved evidence refusal", evidence.get("refused"), True)
+            expect("saved evidence refusal code", evidence.get("code"), "LEAN_TRACE_UNAVAILABLE")
+            examples[case_id] = None
     results = {}
     replay_targets = (
         [(case_id, None) for case_id in advertised_ids]
@@ -150,6 +166,13 @@ def catalog_replays(tool, release, profile):
     )
     for case_id, wanted in replay_targets:
         inputs = examples[case_id]
+        if inputs is None:
+            results[case_id] = {
+                "verdict": "SAVED_EVIDENCE_ONLY",
+                "receipt_sha256": None,
+                "replay": "NOT_RUN_BY_HOSTED_SERVICE",
+            }
+            continue
         if not isinstance(inputs, dict):
             raise ValueError(f"catalog evidence for {case_id} must include object example_input")
         data = tool("check_case", case_id=case_id, inputs=inputs)["data"]
@@ -160,7 +183,13 @@ def catalog_replays(tool, release, profile):
         if wanted is not None:
             expect("catalog " + case_id, observed, wanted)
         replay = tool("replay", packet=native)["data"]
-        expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
+        replay_verdict = replay.get("verdict", replay.get("status"))
+        expected_replay = (
+            "REGISTERED_REPLAY_MATCH"
+            if observed == "REGISTERED_REPLAY_PASS"
+            else "RECEIPT_VERIFIED"
+        )
+        expect("catalog replay " + case_id, replay_verdict, expected_replay)
         results[case_id] = {"verdict": observed, "receipt_sha256": native["receipt_sha256"]}
 
     if profile == "candidate":

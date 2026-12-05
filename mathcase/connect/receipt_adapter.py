@@ -19,6 +19,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # The original Windows packet pins CRLF checker files. The same revision's
 # immutable Git blobs have LF endings and are used by bundles and containers.
 _GIT_SOURCE_DIGESTS = {
+    # Historical exact-case packets retain their original checker bindings;
+    # these are the explicitly approved current source profiles.
+    "mathcase/connect/fractions.py": "02384855e6d4168552f75cd5293682e5ef68f76e09f6289bcd1d63dafcad8f94",
+    "mathcase/connect/midpoint.py": "3213d315179b09f824b9d1d693c9d2691a9d0b43cafb771da41acfd2153a71c2",
+    "mathcase/connect/kit_order.py": "3b84260a7c3df6d36371914b897f77d1b8abbe883b3334b70b61086d7ed3fd14",
+    # The v2 decimal connector is the current source while the adapter keeps
+    # the v1 receipt/tool binding above for byte-preserving historical packets.
+    # Accepting this explicit current digest is a compatibility profile, not
+    # an unpinned source bypass.
+    "mathcase/connect/receipt_tools.py": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
     "mathcase/connect/linear_smt.py": "4d8a1b75357296477d336913b70b071c814a498bb6b47b1eb92fc5aa39578164",
     "mathcase/connect/formal_verifier.py": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
 }

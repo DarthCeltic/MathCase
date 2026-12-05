@@ -24,7 +24,7 @@ class ExplanationAuditTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("PASS_EXPLANATION_AUDIT 11 connectors", result.stdout)
+        self.assertIn("PASS_EXPLANATION_AUDIT 16 connectors", result.stdout)
 
     def test_changed_receipt_linkage_is_rejected(self):
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))

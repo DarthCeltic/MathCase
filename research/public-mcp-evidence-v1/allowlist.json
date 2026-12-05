@@ -1,0 +1,150 @@
+{
+  "schema": "mathcase-mcp-research-evidence-allowlist-v1",
+  "registry_revision": "9d44cbe937d0c55149c80e004c72b0caa9dc46f8",
+  "registry_blob_sha1": "18f7e9b67e061923d0d59bc2d8d555c5a5b1dc15",
+  "entries": [
+    {
+      "package_id": "prime-sqrt2-source-replay-v1",
+      "title": "Saved prime-divisibility and square-root-of-two replay",
+      "category": "number-theory",
+      "command": [
+        "saved-native-replay",
+        "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the adapter replays the pinned native receipt and its recorded source, dependency and negative-control bindings."
+      },
+      "receipt_format": {
+        "schema": "mathcase-public-prime-sqrt2-source-replay-v1",
+        "kind": "package-native",
+        "native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+        "verification_command": [
+          "python -I -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --mathlib PATH_TO_PINNED_MATHLIB --output PATH_TO_RECEIPT --stage-timeout 600"
+        ]
+      },
+      "saved_native_receipt": "reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "6a02240b7c04a603a0d7c830fa84856ed8057f7a",
+        "readme": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+        "license": "Apache-2.0 repository license where marked; the pinned Lean/Mathlib sources and upstream terms remain authoritative."
+      },
+      "toolchain": {
+        "runtime": "Recorded Lean 4.33.1; Python 3.10+ adapter",
+        "dependencies": [
+          "Pinned Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (recorded; no fresh compile in this adapter)"
+        ]
+      },
+      "claim_boundary": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter."
+    },
+    {
+      "package_id": "ising-fixed-density-log-concavity-v1",
+      "title": "Finite fixed-density Ising count replay",
+      "category": "research-physics",
+      "command": [
+        "reproduction/ising-fixed-density-log-concavity-v1/verify.py",
+        "--verify",
+        "reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the checker replays the pinned finite-rectangle receipt and its changed-hypothesis controls."
+      },
+      "receipt_format": {
+        "schema": "mathcase-ising-fixed-density-replay-v1",
+        "kind": "subprocess",
+        "verification_command": [
+          "python -I -B reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json"
+        ],
+        "native_receipts": [
+          "reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
+          "reproduction/ising-fixed-density-log-concavity-v1/lean-receipt.json"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "proof-candidate"
+      ],
+      "source": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "8506e16998c6a6574950c0c43818133426d93a64",
+        "readme": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+        "license": "Article and LaTeX CC BY 4.0; code and replay artifacts Apache-2.0 repository license."
+      },
+      "toolchain": {
+        "runtime": "Python 3.11+ finite checker; recorded Lean 4.33.1 receipt",
+        "dependencies": [
+          "Recorded Mathlib/Lean source replay and external Python replay; no thermodynamic-limit build in this adapter"
+        ]
+      },
+      "claim_boundary": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim."
+    },
+    {
+      "package_id": "ramsey-r66-paley101-v1",
+      "title": "Paley graph R(6,6) finite certificate",
+      "category": "discrete",
+      "command": [
+        "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py",
+        "reproduction/ramsey-r66-paley101-v1/graph-certificate.json",
+        "--out-dir",
+        "{output}/run"
+      ],
+      "output_normalization": {
+        "run/receipt.json": [
+          "elapsed_seconds"
+        ]
+      },
+      "stdout_json_suffix_normalization": [
+        "elapsed_seconds"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No user inputs: the verifier checks the pinned 101-vertex certificate and searches both the Paley graph and its complement."
+      },
+      "receipt_format": {
+        "schema": "mathcase-r66-paley101-v1",
+        "kind": "process-envelope",
+        "native_receipt": "reproduction/ramsey-r66-paley101-v1/runs/2026-11-24/receipt.json",
+        "verification_command": [
+          "python -I -B reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir <fresh-output>/run"
+        ]
+      },
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search",
+        "product/protocol"
+      ],
+      "source": {
+        "repository": "DarthCeltic/DarthCeltic.github.io",
+        "revision": "558625c51c3a083826681222728ae0b296906da7",
+        "readme": "evidence/finite-graphs/ramsey-r66-paley101/README.md",
+        "license": "MathCase package terms apply to the copied verifier; the cited Pages evidence and upstream graph provenance remain authoritative."
+      },
+      "public_artifact_snapshot": {
+        "repository": "DarthCeltic/MathCase",
+        "revision": "9d44cbe937d0c55149c80e004c72b0caa9dc46f8",
+        "readme": "reproduction/ramsey-r66-paley101-v1/README.md"
+      },
+      "toolchain": {
+        "runtime": "Python 3.10+",
+        "dependencies": []
+      },
+      "claim_boundary": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build."
+    }
+  ]
+}

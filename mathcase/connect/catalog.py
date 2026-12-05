@@ -14,18 +14,23 @@ from mathcase.connect import (
     decimal_arithmetic_v2,
     concrete_math,
     fractions,
+    integer_parity,
     integer_factors,
+    ising_recount,
     kit_order,
+    modular_descent,
     midpoint,
     orbital,
     probability,
     projection,
     prime_sqrt2,
     quadratic_roots,
+    recorded_lean,
     receipt_adapter,
     receipt_tools,
     registered_replay,
     registry,
+    research_evidence,
 )
 
 
@@ -43,11 +48,52 @@ TITLES = {
     integer_factors.CASE_ID: "Factor an integer and check primality up to 10^12",
     quadratic_roots.CASE_ID: "Solve a linear or quadratic equation with rational roots",
     concrete_math.CASE_ID: "Check exact everyday integer and unit operations",
+    integer_parity.CASE_ID: "Check the exact parity identity for two odd integers",
+    modular_descent.CASE_ID: "Check one diagonal quadratic by modular descent",
+    ising_recount.CASE_ID: "Recount the finite half-filled 8x8 Ising torus",
+    recorded_lean.CASE_ID: recorded_lean.TITLE,
+    "ramsey-r66-paley101-v1": "Read the saved R(6,6) >= 102 evidence record",
+    "prime-sqrt2-source-replay-v1": "Read the saved prime and square-root-of-two replay",
+    "ising-fixed-density-log-concavity-v1": "Read the saved fixed-density Ising replay",
 }
 _LEGACY_TITLES = {key: TITLES[key] for key in (
     fractions.CASE_ID, midpoint.CASE_ID, ARITHMETIC, LINEAR, kit_order.CASE_ID,
     probability.CASE_ID, calculus.CASE_ID, orbital.CASE_ID,
 )}
+_SAVED_EVIDENCE_IDS = {recorded_lean.CASE_ID, *research_evidence.ALLOWED_IDS}
+_FINITE_NATIVE_IDS = {integer_parity.CASE_ID, modular_descent.CASE_ID, ising_recount.CASE_ID}
+
+
+def _catalog_match(case_id: str, **details: Any) -> dict[str, Any]:
+    """Project one catalog row without making saved evidence look live."""
+    package = registry.get(case_id)
+    if case_id in research_evidence.ALLOWED_IDS and package is not None:
+        return {**_registry_discovery_case(package), **details}
+    if case_id in _SAVED_EVIDENCE_IDS:
+        return {
+            "case_id": case_id,
+            "title": TITLES[case_id],
+            "tool": "mathcase_get_evidence",
+            "availability": "package-replay" if case_id in research_evidence.ALLOWED_IDS else "saved-lean-goal-trace",
+            "reason": "Read the pinned record and its replay boundary; the hosted service does not claim a fresh compile.",
+            **details,
+        }
+    if case_id in _FINITE_NATIVE_IDS:
+        return {
+            "case_id": case_id,
+            "title": TITLES[case_id],
+            "tool": "mathcase_check_case",
+            "availability": "live-finite-computation",
+            **details,
+        }
+    return {
+        "case_id": case_id,
+        "title": TITLES[case_id],
+        "tool": "mathcase_check_case",
+        "availability": "live",
+        **claim_labels.connector_labels(case_id),
+        **details,
+    }
 
 
 def _registry_pointer(case_id: str) -> dict[str, Any]:
@@ -120,11 +166,22 @@ def _find_case_legacy(question: str = "") -> dict:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     query = question.strip().casefold()
     registry_matches = []
+    saved_matches = []
     if query:
         candidates = []
-        for module in (fractions, midpoint, probability, calculus, orbital):
+        saved_matches = []
+        for saved in research_evidence.find_case(question)["data"]["matches"]:
+            package = registry.get(saved["case_id"])
+            saved_matches.append(_registry_discovery_case(package) if package is not None else saved)
+        if recorded_lean.matches(query):
+            saved_matches.append(recorded_lean.discovery_row())
+        for module in (ising_recount, fractions, midpoint, probability, calculus, orbital):
             if module.find_case(query)["data"]["matches"]:
                 candidates.append(module.CASE_ID)
+        if integer_parity.parse_question(question) is not None:
+            candidates.append(integer_parity.CASE_ID)
+        if modular_descent.parse_question(question) is not None:
+            candidates.append(modular_descent.CASE_ID)
         if ARITHMETIC in query or "=" in query or re.search(r"\b(arithmetic|rational|equality|calculate)\b", query):
             candidates.append(ARITHMETIC)
         if LINEAR in query or re.search(r"\b(smt|z3|linear|implication|inequality|counterexample)\b", query):
@@ -134,11 +191,9 @@ def _find_case_legacy(question: str = "") -> dict:
         registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
     else:
         candidates = list(_LEGACY_TITLES)
-    matches = [
-        {"case_id": key, "title": _LEGACY_TITLES[key], "tool": "mathcase_check_case", "availability": "live",
-         **claim_labels.connector_labels(key)}
-        for key in candidates
-    ]
+    matches = [_catalog_match(key) for key in candidates]
+    known = {row["case_id"] for row in matches}
+    matches.extend(row for row in saved_matches if row["case_id"] not in known)
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
     return projection.envelope({
@@ -190,7 +245,6 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "tool": tool,
         "path": row["path"],
         "replay_command": row["pointers"].get("replay_command", ""),
-        "package_contract": registry.package_contract_summary(row.get("package_contract")),
     }
 
 
@@ -241,11 +295,25 @@ def find_case(question: str = "") -> dict:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     query = question.strip().casefold()
     registry_matches = []
+    saved_matches = []
+    parity_claim = None
     if query:
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         candidates = []
+        saved_matches = []
+        for saved in research_evidence.find_case(question)["data"]["matches"]:
+            package = registry.get(saved["case_id"])
+            saved_matches.append(_registry_discovery_case(package) if package is not None else saved)
+        if recorded_lean.matches(query):
+            saved_matches.append(recorded_lean.discovery_row())
+        parity_claim = integer_parity.parse_question(question)
+        descent_claim = modular_descent.parse_question(question)
+        if parity_claim is not None:
+            candidates.append(integer_parity.CASE_ID)
+        if descent_claim is not None:
+            candidates.append(modular_descent.CASE_ID)
         if not broad_theorem:
-            for module in (fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
+            for module in (ising_recount, fractions, midpoint, probability, calculus, orbital, integer_factors, quadratic_roots, concrete_math):
                 if module is fractions and not re.search(
                     r"\b(fraction|fractions|egyptian|denominator)\b|4\s*/\s*n|unit fraction", query
                 ):
@@ -280,17 +348,17 @@ def find_case(question: str = "") -> dict:
         plain_integer_question = False
     candidates = list(dict.fromkeys(candidates))
     matches = [
-        {
-            "case_id": key,
-            "title": TITLES[key],
-            "tool": "mathcase_check_case",
-            "availability": "live",
-            **claim_labels.connector_labels(key),
+        _catalog_match(
+            key,
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
             **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
-        }
+        )
         for key in candidates
     ]
+    if parity_claim is not None:
+        for row in matches:
+            if row["case_id"] == integer_parity.CASE_ID:
+                row["conclusion_parity"] = parity_claim["conclusion_parity"]
     if query and plain_integer_question:
         matches.insert(0, {
             "case_id": "plain-text-pipeline",
@@ -300,6 +368,8 @@ def find_case(question: str = "") -> dict:
             "reason": "Start a pipeline for an exact deterministic pre-check; this is not a Lean receipt.",
         })
     known = {row["case_id"] for row in matches}
+    matches.extend(row for row in saved_matches if row["case_id"] not in known)
+    known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
     data = {
         "matches": matches,
@@ -308,7 +378,7 @@ def find_case(question: str = "") -> dict:
         "registry_cases": _registry_cases(),
         "flagship_replays": registered_replay.summary(),
     }
-    if query and not candidates and not plain_integer_question and not _sqrt2_rationality_intent(query):
+    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {
             "status": "NO_TYPED_CHECKER_MATCH",
@@ -330,6 +400,16 @@ def _unsupported() -> projection.ConnectRefusal:
 
 
 def get_evidence(case_id: str) -> dict:
+    if case_id == recorded_lean.CASE_ID:
+        return recorded_lean.get_evidence()
+    if case_id in research_evidence.ALLOWED_IDS and registry.get(case_id) is None:
+        return research_evidence.get_evidence(case_id)
+    if case_id == integer_parity.CASE_ID:
+        return _label_result(integer_parity.evidence(), case_id)
+    if case_id == modular_descent.CASE_ID:
+        return _label_result(modular_descent.evidence(), case_id)
+    if case_id == ising_recount.CASE_ID:
+        return _label_result(ising_recount.get_evidence(case_id), case_id)
     if case_id == fractions.CASE_ID:
         result = fractions.get_evidence(case_id)
         result["data"]["registry"] = _registry_pointer(case_id)
@@ -438,6 +518,14 @@ def _package_evidence(case_id: str) -> dict:
             "evidence_class": package["evidence_class"],
             "claim_class": package["claim_class"],
             "check_class": package["check_class"],
+            # Live package adapters participate in the same explanation audit
+            # as native connectors.  Keep the scope and example input explicit
+            # here; package metadata alone must not be inferred as a proof.
+            "scope": (bridge_contract or {}).get("claim_boundary") or package["purpose"],
+            "example_input": {"action": "run"} if live else None,
+            "citation": (bridge_contract or {}).get("source", {}).get("readme")
+            if bridge_contract
+            else readme,
             "path": package["path"],
             "pointers": package["pointers"],
             "bridge": bridge_contract,
@@ -529,6 +617,17 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
         return _label_result(quadratic_roots.check(inputs), case_id)
     if case_id == concrete_math.CASE_ID:
         return _label_result(concrete_math.check(inputs), case_id)
+    if case_id == integer_parity.CASE_ID:
+        return _label_result(integer_parity.check(inputs), case_id)
+    if case_id == modular_descent.CASE_ID:
+        return _label_result(modular_descent.check(inputs), case_id)
+    if case_id == ising_recount.CASE_ID:
+        return _label_result(ising_recount.check(inputs), case_id)
+    if case_id == recorded_lean.CASE_ID:
+        raise projection.ConnectRefusal(
+            "CASE_SAVED_EVIDENCE_ONLY",
+            "This case exposes a pinned saved record; use mathcase_get_evidence and its replay boundary instead of a hosted fresh check.",
+        )
     package = registry.get(case_id)
     if package is not None:
         if registered_replay.is_live(case_id) and package["status"] == "runnable":
@@ -603,6 +702,12 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(quadratic_roots.replay(packet))
     if schema == concrete_math.SCHEMA:
         return labeled(concrete_math.replay(packet))
+    if schema == integer_parity.SCHEMA:
+        return labeled(integer_parity.replay(packet))
+    if schema == modular_descent.SCHEMA:
+        return labeled(modular_descent.replay(packet))
+    if schema == ising_recount.SCHEMA:
+        return labeled(ising_recount.replay(packet))
     if schema == prime_sqrt2.SCHEMA:
         return labeled(prime_sqrt2.replay(packet))
     if schema == fractions.SCHEMA:
