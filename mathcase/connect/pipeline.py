@@ -27,6 +27,7 @@ from typing import Any
 from mathcase.connect import (
     concrete_math,
     decimal_arithmetic,
+    decimal_arithmetic_v2,
     integer_factors,
     probability,
     projection,
@@ -84,11 +85,11 @@ BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
 _EQUALITY = re.compile(
-    r"^\s*(?P<lhs>[0-9][0-9\s()+*^]*)\s*(?:=|equals|is\s+equal\s+to)\s*"
-    r"(?P<rhs>[0-9][0-9\s()+*^]*)\s*[.!?]?\s*$",
+    r"^\s*(?P<lhs>[0-9.()+*/^ \t-]+)\s*(?:=|equals|is\s+equal\s+to)\s*"
+    r"(?P<rhs>[0-9.()+*/^ \t-]+)\s*[.?]?\s*$",
     re.IGNORECASE,
 )
-_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*^]*)\s*[?!.]?\s*$", re.IGNORECASE)
+_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -103,7 +104,7 @@ _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s
 _CIRCLE_AREA_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?area\s+of\s+a\s+circle\s+with\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
-_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9][0-9\s()+*/^.-]*)\s*[?!.]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
     "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
@@ -320,7 +321,7 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
     if case_id == probability.CASE_ID:
         return probability.check(inputs)
     if case_id == "rational-arithmetic":
-        return decimal_arithmetic.check_arithmetic(inputs["claim"])
+        return decimal_arithmetic_v2.check_arithmetic(inputs["claim"])
     if case_id == integer_factors.CASE_ID:
         return integer_factors.check(inputs)
     if case_id == quadratic_roots.CASE_ID:
@@ -608,6 +609,18 @@ def _replay_reuse_receipt(receipt: object) -> tuple[dict[str, Any], str]:
         ) from exc
     if not isinstance(replayed, dict):  # pragma: no cover - defensive adapter boundary
         raise _refusal("PIPELINE_REUSE_RECEIPT_REJECTED", "The receipt replay did not return a MathCase envelope.")
+    replay_data = replayed.get("data") if isinstance(replayed.get("data"), dict) else {}
+    replay_verdict = replay_data.get("verdict")
+    if replay_verdict != "RECEIPT_VERIFIED":
+        code = (
+            "PIPELINE_REUSE_RECEIPT_SUPERSEDED"
+            if replay_verdict in {"LEGACY_RECEIPT_SUPERSEDED", "LEGACY_RECEIPT_REVIEW_REQUIRED"}
+            else "PIPELINE_REUSE_RECEIPT_REJECTED"
+        )
+        raise _refusal(
+            code,
+            "The supplied receipt is not current verified evidence; reopen it for the corrected arithmetic check before reuse.",
+        )
     return replayed, target
 
 
@@ -1015,7 +1028,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["x is a rational variable and the coefficient of x is nonzero."],
             target=f"{a}*x {b:+d} = {c}",
         )
-    normalized_equality = decimal_arithmetic.normalize_claim(claim)
+    normalized_equality = decimal_arithmetic_v2.normalize_claim(claim)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
         return _native_formalization(
@@ -1045,10 +1058,10 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             target=f"P(exactly {k} heads in {n} fair flips)",
         )
     match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim)
-    if match and any(symbol in match.group("expr") for symbol in "/-"):
+    if match and any(symbol in match.group("expr") for symbol in "/-."):
         expression = match.group("expr").strip()
         try:
-            value = receipt_tools._expression(expression)
+            value = decimal_arithmetic_v2._expression(expression)
         except projection.ConnectRefusal:
             return None
         equality = f"{expression} = {value.numerator}/{value.denominator}"
@@ -1079,6 +1092,38 @@ def _decode_claim(claim: str) -> dict[str, Any]:
             expression = _safe_integer_expression(question.group("expr"))
             if expression is not None:
                 match = _EQUALITY.fullmatch(f"{question.group('expr')} = {expression[1]}")
+            elif any(symbol in question.group("expr") for symbol in ".-/"):
+                try:
+                    exact = decimal_arithmetic_v2._expression(question.group("expr"))
+                except projection.ConnectRefusal:
+                    exact = None
+                if exact is not None:
+                    match = _EQUALITY.fullmatch(
+                        f"{question.group('expr')} = {exact.numerator}/{exact.denominator}"
+                    )
+    if match:
+        candidate = f"{match.group('lhs')} = {match.group('rhs')}"
+        # Keep the historical natural-number path byte-compatible, but route
+        # decimals, fractions, negatives and division through the versioned
+        # exact-rational checker so punctuation cannot silently change meaning.
+        if any(symbol in candidate for symbol in ".-/"):
+            return _native_formalization(
+                claim,
+                case_id="rational-arithmetic",
+                inputs={"claim": candidate},
+                meaning="Compare the two exact rational expressions in the question.",
+                domain="exact rational arithmetic",
+                assumptions=["Finite decimal literals are interpreted exactly, not as binary floating-point values."],
+                target=candidate,
+            ) or {
+                "kind": "review",
+                "formalization_status": "NEEDS_REVIEW",
+                "deterministic_verdict": "NOT_INTERPRETED",
+                "formal_target": "",
+                "lean_source": "",
+                "teaching": "The exact-rational checker declined this notation; I left the original wording unchanged.",
+                "questions": ["Rewrite the equality with supported finite rational notation."],
+            }
     if not match:
         return {
             "kind": "review",
@@ -1126,7 +1171,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "The generated source is a candidate for the pinned Lean checker."
     )
     native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
-    native_receipt = decimal_arithmetic.check_arithmetic(native_claim)["data"]["receipt"]
+    native_receipt = decimal_arithmetic_v2.check_arithmetic(native_claim)["data"]["receipt"]
     statement_check = _statement_check_for_native(
         claim=claim, case_id="rational-arithmetic", inputs={"claim": native_claim},
         receipt=native_receipt, target=target, domain="Nat",

@@ -4,18 +4,81 @@
 // the same conservative arithmetic language and never sends claim text over
 // the network. General language stays a teaching/review step.
 window.MathCasePipeline = (() => {
-  const equality = /^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)?\s*(.*?)\s*(?:=|equals|is\s+equal\s+to)\s*(.*?)\s*[.!?]?\s*$/iu;
-  const expressionQuestion = /^\s*(?:what\s+is|calculate|compute|evaluate)\s+([0-9\s()+*^]+)\s*[?!.]?\s*$/iu;
+  const equality = /^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)?\s*(.*?)\s*(?:=|equals|is\s+equal\s+to)\s*(.*?)\s*[.?]?\s*$/iu;
+  const expressionQuestion = /^\s*(?:what\s+is|calculate|compute|evaluate)\s+([0-9\s()+*^./-]+)\s*[?!.]?\s*$/iu;
   const suggestionStopWords = new Set(["about", "after", "before", "check", "does", "from", "have", "into", "that", "this", "what", "with", "your"]);
 
+  function gcd(a, b) {
+    a = a < 0n ? -a : a;
+    b = b < 0n ? -b : b;
+    while (b !== 0n) [a, b] = [b, a % b];
+    return a || 1n;
+  }
+
+  function rational(numerator, denominator = 1n) {
+    if (denominator === 0n) throw new Error("division-by-zero");
+    if (denominator < 0n) [numerator, denominator] = [-numerator, -denominator];
+    const divisor = gcd(numerator, denominator);
+    const value = { numerator: numerator / divisor, denominator: denominator / divisor };
+    if (value.numerator < -(10n ** 100n) || value.numerator > 10n ** 100n || value.denominator > 10n ** 100n) {
+      throw new Error("number-limit");
+    }
+    return value;
+  }
+
+  function add(left, right) { return rational(left.numerator * right.denominator + right.numerator * left.denominator, left.denominator * right.denominator); }
+  function subtract(left, right) { return rational(left.numerator * right.denominator - right.numerator * left.denominator, left.denominator * right.denominator); }
+  function multiply(left, right) { return rational(left.numerator * right.numerator, left.denominator * right.denominator); }
+  function divide(left, right) { return rational(left.numerator * right.denominator, left.denominator * right.numerator); }
+  function negate(value) { return rational(-value.numerator, value.denominator); }
+  function decimalValue(token) {
+    const negative = token.startsWith("-");
+    const unsigned = negative || token.startsWith("+") ? token.slice(1) : token;
+    const pieces = unsigned.split(".");
+    const whole = pieces[0] || "0";
+    const fraction = pieces[1] || "";
+    const numerator = BigInt((whole + fraction) || "0") * (negative ? -1n : 1n);
+    return rational(numerator, 10n ** BigInt(fraction.length));
+  }
+
+  function formatRational(value) {
+    return value.denominator === 1n ? String(value.numerator) : `${value.numerator}/${value.denominator}`;
+  }
+
+  function cleanExpression(text) {
+    let value = String(text || "").trim();
+    if (value.endsWith("?")) value = value.slice(0, -1).trim();
+    if (!value.endsWith("...") && !value.endsWith("!") && value.endsWith(".") && !value.endsWith("..")) {
+      value = value.slice(0, -1).trim();
+    }
+    return value;
+  }
+
   function tokens(text) {
-    const compact = text.replace(/\s+/gu, "");
-    if (!compact || compact.length > 240 || !/^[0-9()+*^]+$/u.test(compact)) return null;
+    const compact = cleanExpression(text).replace(/\s+/gu, "");
+    if (!compact || compact.length > 240 || !/^[0-9()+*/^.\-]+$/u.test(compact)) return null;
     const result = [];
     let index = 0;
     while (index < compact.length) {
       const digit = compact.slice(index).match(/^\d+/u);
-      if (digit) { result.push(digit[0]); index += digit[0].length; continue; }
+      if (digit) {
+        let token = digit[0];
+        index += digit[0].length;
+        if (compact[index] === ".") {
+          const fraction = compact.slice(index + 1).match(/^\d+/u);
+          if (!fraction) return null;
+          token += `.${fraction[0]}`;
+          index += fraction[0].length + 1;
+        }
+        result.push(token);
+        continue;
+      }
+      if (compact[index] === "." && /^\.\d+/u.test(compact.slice(index))) {
+        const fraction = compact.slice(index + 1).match(/^\d+/u)[0];
+        result.push(`.${fraction}`);
+        index += fraction.length + 1;
+        continue;
+      }
       result.push(compact[index++]);
     }
     return result;
@@ -27,6 +90,11 @@ window.MathCasePipeline = (() => {
     let index = 0;
     const peek = () => values[index];
     const primary = () => {
+      if (peek() === "+" || peek() === "-") {
+        const sign = values[index++];
+        const value = primary();
+        return sign === "-" ? negate(value) : value;
+      }
       if (peek() === "(") {
         index++;
         const value = additive();
@@ -34,35 +102,45 @@ window.MathCasePipeline = (() => {
         index++;
         return value;
       }
-      if (!/^\d+$/u.test(peek() || "")) throw new Error("number");
-      const value = BigInt(values[index++]);
-      if (value > 10n ** 100n) throw new Error("number-limit");
-      return value;
+      if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/u.test(peek() || "")) throw new Error("number");
+      return decimalValue(values[index++]);
     };
     const power = () => {
       const left = primary();
       if (peek() !== "^") return left;
       index++;
       const exponent = power();
-      if (exponent > 100n || (left !== 0n && left !== 1n && String(left).length * Number(exponent || 1n) > 100)) throw new Error("power-limit");
-      const value = left ** exponent;
-      if (value > 10n ** 100n) throw new Error("result-limit");
-      return value;
+      if (exponent.denominator !== 1n || exponent.numerator < -100n || exponent.numerator > 100n) throw new Error("power-limit");
+      if (left.numerator === 0n && exponent.numerator < 0n) throw new Error("division-by-zero");
+      let value = rational(1n);
+      const count = exponent.numerator < 0n ? -exponent.numerator : exponent.numerator;
+      for (let step = 0n; step < count; step++) value = multiply(value, left);
+      return exponent.numerator < 0n ? divide(rational(1n), value) : value;
     };
     const multiplicative = () => {
       let value = power();
-      while (peek() === "*") { index++; value *= power(); if (value > 10n ** 100n) throw new Error("result-limit"); }
+      while (peek() === "*" || peek() === "/") {
+        const operator = values[index++];
+        value = operator === "*" ? multiply(value, power()) : divide(value, power());
+      }
       return value;
     };
     function additive() {
       let value = multiplicative();
-      while (peek() === "+") { index++; value += multiplicative(); if (value > 10n ** 100n) throw new Error("result-limit"); }
+      while (peek() === "+" || peek() === "-") {
+        const operator = values[index++];
+        value = operator === "+" ? add(value, multiplicative()) : subtract(value, multiplicative());
+      }
       return value;
     }
     try {
       const value = additive();
       if (index !== values.length) return null;
-      return { value, compact: values.join("") };
+      return {
+        value,
+        compact: values.join(""),
+        domain: value.denominator === 1n && value.numerator >= 0n && !values.some((token) => token.includes(".")) ? "Nat" : "Rat",
+      };
     } catch { return null; }
   }
 
@@ -73,16 +151,16 @@ window.MathCasePipeline = (() => {
   }
 
   function arithmeticStatementCheck(originalWords, formalTarget, leftValue) {
-    const left = String(leftValue);
+    const left = formatRational(leftValue);
     return {
       schema: "mathcase-statement-check-v1",
       status: "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING",
       control_status: "PASS_TRUE_AND_FALSE",
       original_words: originalWords,
       formal_statement: formalTarget,
-      domain: "Nat",
-      assumptions: ["The browser pre-check uses the small exact natural-number arithmetic grammar."],
-      checker: "browser-natural-arithmetic-precheck",
+      domain: formalTarget.includes(": Rat") ? "Rat" : "Nat",
+      assumptions: [`The browser pre-check uses the small exact ${formalTarget.includes(": Rat") ? "rational" : "natural-number"} arithmetic grammar.`],
+      checker: "browser-exact-arithmetic-precheck-v2",
       evidence: "deterministic_precheck_only",
       review: {
         machine: "MathCase browser parser and exact integer evaluation",
@@ -91,7 +169,7 @@ window.MathCasePipeline = (() => {
       },
       controls: {
         positive: { label: "typed equality is true", inputs: { claim: `${left} = ${left}` }, verdict: "ARITHMETIC_TRUE" },
-        changed: { label: "changed right side is false", inputs: { claim: `${left} = ${BigInt(left) + 1n}` }, verdict: "ARITHMETIC_FALSE" }
+        changed: { label: "changed right side is false", inputs: { claim: `${left} = ${formatRational(add(leftValue, rational(1n)))}` }, verdict: "ARITHMETIC_FALSE" }
       }
     };
   }
@@ -199,8 +277,12 @@ window.MathCasePipeline = (() => {
       state.claimSha256 = await digest(text);
       return state;
     }
-    const target = `(${left.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")} : Nat) = ${right.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")}`;
-    const trueClaim = left.value === right.value;
+    const domain = left.domain === "Nat" && right.domain === "Nat" ? "Nat" : "Rat";
+    const leanValue = (parsed) => domain === "Nat"
+      ? formatRational(parsed.value)
+      : `(${formatRational(parsed.value)} : Rat)`;
+    const target = `(${leanValue(left)}) = (${leanValue(right)})`;
+    const trueClaim = left.value.numerator === right.value.numerator && left.value.denominator === right.value.denominator;
     const source = `import Mathlib\n\ntheorem mathcase_pipeline_claim : ${target} := by\n  ${trueClaim ? "norm_num" : "-- norm_num should reject this false target"}\n`;
     const state = decorate(text, {
       schema: "mathcase-plain-pipeline-v1",
@@ -209,8 +291,8 @@ window.MathCasePipeline = (() => {
       deterministicVerdict: trueClaim ? "DETERMINISTIC_CHECKED_TRUE" : "DETERMINISTIC_CHECKED_FALSE",
       formalTarget: target,
       leanSource: source,
-      teaching: `I parsed natural-number arithmetic and evaluated it exactly: left = ${left.value}, right = ${right.value}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,
-      questions: ["Does the natural-number interpretation match what you meant?", "Run the generated source in the pinned Lean environment for a kernel receipt."],
+      teaching: `I parsed exact ${domain === "Nat" ? "natural-number" : "rational"} arithmetic and evaluated it exactly: left = ${formatRational(left.value)}, right = ${formatRational(right.value)}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,
+      questions: [`Does the ${domain === "Nat" ? "natural-number" : "rational"} interpretation match what you meant?`, "Run the generated source in the pinned Lean environment for a kernel receipt."],
       events: [{ type: "intake", claim: text }]
     });
     state.statementCheck = arithmeticStatementCheck(text, target, left.value);

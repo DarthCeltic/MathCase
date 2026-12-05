@@ -51,7 +51,7 @@ class OverviewTests(unittest.TestCase):
                 discovery = catalog.find_case(claim)["data"]
                 self.assertEqual([row["case_id"] for row in discovery["matches"]], ["rational-arithmetic"])
                 receipt = catalog.check_case("rational-arithmetic", {"claim": claim})["data"]["receipt"]
-                self.assertEqual(receipt["schema"], "mathcase-decimal-rational-equality-v1")
+                self.assertEqual(receipt["schema"], "mathcase-decimal-rational-equality-v2")
                 self.assertEqual((receipt["verdict"], receipt["left"], receipt["right"]), (verdict, left, right))
                 self.assertEqual(receipt["claim"], claim)
                 self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
@@ -62,11 +62,10 @@ class OverviewTests(unittest.TestCase):
                 self.assertEqual(refusal.exception.code, "ARITHMETIC_RECEIPT_MISMATCH")
 
         old_receipt = catalog.check_case("rational-arithmetic", {"claim": "1/2+1/2=1"})["data"]["receipt"]
-        self.assertEqual(old_receipt["schema"], "mathcase-rational-equality-v1")
-        self.assertEqual(old_receipt["receipt_sha256"], "d36b11cb820c4f47df01646f54878aa04391521324f97ca17b13e309fb99ac0d")
+        self.assertEqual(old_receipt["schema"], "mathcase-decimal-rational-equality-v2")
         self.assertEqual(catalog.replay(old_receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
         spaced_receipt = catalog.check_case("rational-arithmetic", {"claim": "  1/2+1/2=1  "})["data"]["receipt"]
-        self.assertEqual(spaced_receipt["schema"], "mathcase-rational-equality-v1")
+        self.assertEqual(spaced_receipt["schema"], "mathcase-decimal-rational-equality-v2")
 
     def test_intent_first_discovery_avoids_arithmetic_false_routes(self):
         for question in (

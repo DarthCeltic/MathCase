@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "ee1fe61dd94039b7b47ba32669ecf10bbd665a0f3d612b9fe0e05d653b3fbfe3",
+  "review_record_sha256": "c4444a6dc8654487d9067449dcd42ec6eb23fa5b34e198f45ed0032ac6f584b9",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -357,6 +357,42 @@
       "locators": [
         {
           "kind": "local",
+          "locator": "mathcase/connect/decimal_arithmetic_v2.py",
+          "path": "mathcase/connect/decimal_arithmetic_v2.py",
+          "review": {
+            "authors": [
+              "MathCase contributors"
+            ],
+            "review_status": "reviewed_supporting",
+            "source_kind": "local",
+            "source_sha256": "1703c1e4026f39796cd23a12c35f571b62221cea462634424a1a457344f426a6",
+            "source_title": "MathCase versioned exact decimal and rational arithmetic checker",
+            "support_note": "Defines the versioned finite-decimal interpretation, exact rational evaluation, receipt schema and fail-closed legacy classification used for the arithmetic correction."
+          },
+          "review_status": "reviewed_supporting",
+          "sha256": "1703c1e4026f39796cd23a12c35f571b62221cea462634424a1a457344f426a6",
+          "status": "located"
+        },
+        {
+          "kind": "local",
+          "locator": "mathcase/connect/decimal_arithmetic.py",
+          "path": "mathcase/connect/decimal_arithmetic.py",
+          "review": {
+            "authors": [
+              "MathCase contributors"
+            ],
+            "review_status": "reviewed_supporting",
+            "source_kind": "local",
+            "source_sha256": "3f817b14539d4b1521ce4b779da433496876ec28974f6184eff07d99b5acb0d2",
+            "source_title": "MathCase legacy decimal arithmetic checker",
+            "support_note": "Retains the byte-compatible legacy receipt interpretation used only to classify historical packets after the versioned arithmetic correction."
+          },
+          "review_status": "reviewed_supporting",
+          "sha256": "3f817b14539d4b1521ce4b779da433496876ec28974f6184eff07d99b5acb0d2",
+          "status": "located"
+        },
+        {
+          "kind": "local",
           "locator": "mathcase/connect/receipt_tools.py",
           "path": "mathcase/connect/receipt_tools.py",
           "review": {
@@ -375,7 +411,7 @@
         }
       ],
       "review_status": "reviewed_supporting",
-      "reviewed_locator_count": 1,
+      "reviewed_locator_count": 3,
       "scope_note": "Closed equalities of exact rational expressions.",
       "status": "located",
       "title": "Check an exact rational equality"

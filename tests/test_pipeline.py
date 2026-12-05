@@ -90,6 +90,19 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(data["cost_policy"]["provider_calls"], 0)
         self.assertEqual(len(state["receipt"]["receipt_sha256"]), 64)
 
+    def test_versioned_decimal_pipeline_keeps_punctuation_out_of_the_expression(self):
+        true_claim = pipeline.start_pipeline(".5 * 2 = 1")["data"]["pipeline"]
+        self.assertEqual(true_claim["status"], "NATIVE_CHECKED")
+        self.assertEqual(true_claim["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_TRUE")
+        self.assertEqual(true_claim["formalization"]["native_receipt"]["schema"], "mathcase-decimal-rational-equality-v2")
+        self.assertEqual(true_claim["formalization"]["native_receipt"]["left"], "1")
+        false_claim = pipeline.start_pipeline(".5 * 2 = 10")["data"]["pipeline"]
+        self.assertEqual(false_claim["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
+        for unsupported in ("3 = 3!", "1 = 0.999..."):
+            state = pipeline.start_pipeline(unsupported)["data"]["pipeline"]
+            self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+            self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
     def test_role_contracts_and_checker_outcomes_are_bound_to_events(self):
         started = pipeline.start_pipeline("Is 91 prime?")["data"]
         self.assertEqual(set(started["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})

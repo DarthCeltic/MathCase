@@ -167,6 +167,24 @@
       "source_title": "Derivative",
       "authors": ["Wikipedia contributors"],
       "support_note": "The pinned revision supports the derivative rule used by the finite polynomial connector; the connector evaluates a supplied rational point and is not a general symbolic calculus engine."
+    },
+    {
+      "case_id": "rational-arithmetic",
+      "locator": "mathcase/connect/decimal_arithmetic_v2.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "1703c1e4026f39796cd23a12c35f571b62221cea462634424a1a457344f426a6",
+      "source_title": "MathCase versioned exact decimal and rational arithmetic checker",
+      "authors": ["MathCase contributors"],
+      "support_note": "Defines the versioned finite-decimal interpretation, exact rational evaluation, receipt schema and fail-closed legacy classification used for the arithmetic correction."
+    },
+    {
+      "case_id": "rational-arithmetic",
+      "locator": "mathcase/connect/decimal_arithmetic.py",
+      "review_status": "reviewed_supporting",
+      "source_sha256": "3f817b14539d4b1521ce4b779da433496876ec28974f6184eff07d99b5acb0d2",
+      "source_title": "MathCase legacy decimal arithmetic checker",
+      "authors": ["MathCase contributors"],
+      "support_note": "Retains the byte-compatible legacy receipt interpretation used only to classify historical packets after the versioned arithmetic correction."
     }
   ]
 }

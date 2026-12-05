@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from mathcase.connect import fractions, kit_order, midpoint, projection, receipt_tools
+from mathcase.connect import decimal_arithmetic_v2, fractions, kit_order, midpoint, projection, receipt_tools
 
 
 SCHEMA = "mathcase-receipt-adapter-v1"
@@ -104,7 +104,10 @@ def _fields(value: object, required: set[str], label: str) -> dict:
 
 def _input(binding: _Binding, receipt: object) -> object:
     schema_key = "schema_version" if binding.schema == midpoint.SCHEMA else "schema"
-    if not isinstance(receipt, dict) or receipt.get(schema_key) != binding.schema:
+    allowed_schemas = {binding.schema}
+    if binding.schema == receipt_tools.SCHEMA:
+        allowed_schemas.add(decimal_arithmetic_v2.SCHEMA)
+    if not isinstance(receipt, dict) or receipt.get(schema_key) not in allowed_schemas:
         raise projection.ConnectRefusal("ADAPTER_TARGET_MISMATCH", "The enclosed receipt has the wrong schema.")
     if binding.input_field is None:
         return {"n": receipt.get("n"), "denominators": receipt.get("denominators")}
@@ -138,7 +141,10 @@ def verify_packet(packet: dict, replay_native: Callable[[dict], dict]) -> dict:
     _check_sources(binding)
 
     legacy = _fields(packet["legacy"], {"schema", "payload", "payload_sha256"}, "Legacy binding")
-    if legacy["schema"] != binding.schema or legacy["payload_sha256"] != hashlib.sha256(_canonical(legacy["payload"])).hexdigest():
+    allowed_legacy_schemas = {binding.schema}
+    if binding.schema == receipt_tools.SCHEMA:
+        allowed_legacy_schemas.add(decimal_arithmetic_v2.SCHEMA)
+    if legacy["schema"] not in allowed_legacy_schemas or legacy["payload_sha256"] != hashlib.sha256(_canonical(legacy["payload"])).hexdigest():
         raise projection.ConnectRefusal("ADAPTER_LEGACY_MISMATCH", "The legacy receipt schema or fingerprint differs.")
     native = _fields(packet["native"], {"receipt", "verdict", "board_url", "sources"}, "Native binding")
     entered = _canonical(packet["input"])

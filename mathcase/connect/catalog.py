@@ -11,6 +11,7 @@ from mathcase.connect import (
     claim_labels,
     calculus,
     decimal_arithmetic,
+    decimal_arithmetic_v2,
     concrete_math,
     fractions,
     integer_factors,
@@ -78,7 +79,7 @@ def registry_summary() -> dict[str, Any]:
 
 def _closed_numeric_equality(query: str) -> bool:
     """Recognize only closed numeric syntax for the rational arithmetic route."""
-    candidate = decimal_arithmetic.normalize_claim(query)
+    candidate = decimal_arithmetic_v2.normalize_claim(query)
     if candidate.count("=") != 1:
         return False
     left, right = (part.strip().strip("?.,! ") for part in candidate.split("="))
@@ -89,8 +90,8 @@ def _closed_numeric_equality(query: str) -> bool:
 def _requires_extended_arithmetic(claim: Any) -> bool:
     if not isinstance(claim, str):
         return False
-    normalized = decimal_arithmetic.normalize_claim(claim)
-    return normalized != claim.strip() or decimal_arithmetic.DECIMAL_LITERAL.search(normalized) is not None
+    normalized = decimal_arithmetic_v2.normalize_claim(claim)
+    return normalized != claim.strip() or decimal_arithmetic_v2.DECIMAL_LITERAL.search(normalized) is not None
 
 
 def _symbolic_or_theorem_intent(query: str) -> bool:
@@ -374,8 +375,8 @@ def get_evidence(case_id: str) -> dict:
     result = projection.envelope({
         "case_id": ARITHMETIC, "scope": "Closed equalities of exact rational expressions.",
         "example_input": {"claim": "(7/12 + 5/18) * 36 = 31"},
-        "citation": receipt_tools.SOURCE,
-    }, sources=[receipt_tools.SOURCE])
+        "citation": decimal_arithmetic_v2.SOURCE,
+    }, sources=[decimal_arithmetic_v2.SOURCE, decimal_arithmetic.SOURCE, receipt_tools.SOURCE])
     result["data"]["registry"] = _registry_pointer(case_id)
     return _label_result(result, case_id)
 
@@ -510,9 +511,7 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if case_id == ARITHMETIC:
         if inputs.keys() != {"claim"}:
             raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
-        if _requires_extended_arithmetic(inputs["claim"]):
-            return _label_result(decimal_arithmetic.check_arithmetic(inputs["claim"]), case_id)
-        return _label_result(receipt_tools.check_arithmetic(inputs["claim"]), case_id)
+        return _label_result(decimal_arithmetic_v2.check_arithmetic(inputs["claim"]), case_id)
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         return _label_result(linear_smt.check(inputs), case_id)
@@ -588,8 +587,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(case.verify_case(packet))
     if schema == receipt_tools.SCHEMA:
         return labeled(receipt_tools.verify_arithmetic_receipt(packet))
-    if schema == decimal_arithmetic.SCHEMA:
-        return labeled(decimal_arithmetic.verify_arithmetic_receipt(packet))
+    if schema in {decimal_arithmetic.SCHEMA, decimal_arithmetic_v2.SCHEMA}:
+        return labeled(decimal_arithmetic_v2.verify_arithmetic_receipt(packet))
     if schema == registered_replay.SCHEMA:
         return labeled(registered_replay.verify(packet))
     if schema == probability.SCHEMA:

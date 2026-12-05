@@ -323,6 +323,11 @@ class ExtendedHTTPTests(FractionHTTPTests):
         self.assertEqual(call("check_midpoint", A=[0, 0], B=[1, 0], C=[1, 2])["data"]["status"], "NOT_RIGHT_ANGLE")
         exact = call("check_arithmetic", claim="(7/12 + 5/18) * 36 = 31")["data"]
         self.assertEqual(exact["verdict"], "ARITHMETIC_TRUE")
+        leading = call("check_arithmetic", claim=".5 * 2 = 1")["data"]
+        self.assertEqual((leading["verdict"], leading["receipt"]["schema"], leading["receipt"]["left"]),
+                         ("ARITHMETIC_TRUE", "mathcase-decimal-rational-equality-v2", "1"))
+        self.assertEqual(call("check_arithmetic", claim=".5 * 2 = 10")["data"]["verdict"], "ARITHMETIC_FALSE")
+        self.assertEqual(call("check_arithmetic", claim="3 = 3!")["code"], "ARITHMETIC_UNSUPPORTED_NOTATION")
         self.assertEqual(call("check_arithmetic", claim="1/0 = 0")["code"], "ARITHMETIC_DIVISION_BY_ZERO")
         receipt = exact["receipt"]
         self.assertEqual(call("verify_arithmetic_receipt", receipt=receipt)["data"]["verdict"], "RECEIPT_VERIFIED")

@@ -10,7 +10,7 @@ from mcp.types import Icon, ToolAnnotations
 from pydantic import Field, SkipValidation, WithJsonSchema
 
 from mathcase import case
-from mathcase.connect import catalog, fractions, midpoint, pipeline, receipt_tools, projection as P
+from mathcase.connect import catalog, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
@@ -183,18 +183,19 @@ def mathcase_check_midpoint(A: PointArgument, B: PointArgument, C: PointArgument
 
 @_guard
 def mathcase_check_arithmetic(claim: str) -> Result[ArithmeticCheck]:
-    """Evaluate a closed equality of signed rational numbers and return a portable arithmetic receipt.
-    Example: claim="(7/12 + 5/18) * 36 = 31". Use integers, +, -, *, /, ^ and parentheses.
-    Use the pipeline for word problems or proof candidates. This check does not run Lean."""
-    return receipt_tools.check_arithmetic(claim)
+    """Evaluate a closed exact equality and return a versioned arithmetic receipt.
+    Finite decimals may have a leading dot (``.5``); recurring decimals and
+    factorial notation are declined instead of being silently rewritten.
+    This check does not run Lean."""
+    return decimal_arithmetic_v2.check_arithmetic(claim)
 
 
 @_guard
 def mathcase_verify_arithmetic_receipt(receipt: dict[str, Any]) -> Result[ReceiptReplay]:
-    """Recompute a saved arithmetic check, including its verdict and SHA-256.
-    Example: pass the entire data.receipt object from mathcase_check_arithmetic.
-    A receipt with a changed count, claim, verdict or digest is refused."""
-    return receipt_tools.verify_arithmetic_receipt(receipt)
+    """Replay a current arithmetic receipt or classify an affected legacy one.
+    A changed claim, verdict or digest is refused; an old interpretation whose
+    operands change is returned as superseded and cannot be reused as current evidence."""
+    return decimal_arithmetic_v2.verify_arithmetic_receipt(receipt)
 
 
 CasePacketArgument = Annotated[str, SkipValidation(), WithJsonSchema({"type": "object"})]

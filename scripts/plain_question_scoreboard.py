@@ -95,7 +95,7 @@ def _match_expected(question: Question, receipt: dict[str, Any]) -> bool:
             return receipt.get("exact_probability") == question.expected
         if receipt.get("schema") == "mathcase-rational-equality-v1":
             return {"left": receipt.get("left"), "right": receipt.get("right")} == question.expected
-        if receipt.get("schema") == "mathcase-decimal-rational-equality-v1":
+        if receipt.get("schema") in {"mathcase-decimal-rational-equality-v1", "mathcase-decimal-rational-equality-v2"}:
             return {"left": receipt.get("left"), "right": receipt.get("right")} == question.expected
         if receipt.get("operation") == "mean":
             return result == question.expected
