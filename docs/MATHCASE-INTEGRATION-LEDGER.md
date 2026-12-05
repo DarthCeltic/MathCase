@@ -30,7 +30,7 @@ The follow-up receipt boundary also accepts the catalog's verified
 receipts without a statement use their replayed claim boundary as the
 recorded statement; altered receipts remain rejected. The guided-loop tests
 cover a real `matrix-exponent-2x2-v1` package receipt and malformed-link
-refusals. Windows normal and optimized suites now pass 347/347.
+refusals. Windows normal and optimized suites now pass 348/348.
 
 ## Milestone 123 — public worker, route and security checkpoint
 
