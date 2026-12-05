@@ -110,7 +110,7 @@ Official limits and pricing: [GitHub Pages limits](https://docs.github.com/en/pa
 
 ## What the service checks
 
-The hosted 1.9.1 service exposes eight generic MCP tools and fourteen entries in its checker catalog. The 1.4.0 downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The first five rows below are available on both connections; the remaining rows are hosted cases. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The other tools open the interactive fraction card or work with a pipeline.
+The main-built 1.9.3 candidate exposes eight generic MCP tools and eighteen entries in its checker catalog. The 1.4.0 downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -128,6 +128,10 @@ The hosted 1.9.1 service exposes eight generic MCP tools and fourteen entries in
 | `diagonal-quadratic-modular-descent` | Can a residue check at a small prime rule out every nonzero integer solution to a homogeneous diagonal quadratic equation? Surviving primitive residues leave the question open. |
 | `ising-fixed-eight-by-eight-cut-counts` | What are the exact cut counts at 116, 118 and 120 for the half-filled 8×8 square torus? The server recomputes the fixed histogram using cyclic row transfer. |
 | `bounded-concrete-math` | Does a supplied small, fully specified arithmetic task have this exact result? Supported operations include means, interpolation estimates, one bisection step, Lorentz factors, Bayes updates, fair-coin entropy, polynomial checks and several elementary model calculations. |
+| `r0b-nat-add-assoc-v1` | Does the pinned Lean record prove associativity of natural-number addition? |
+| `ramsey-r66-paley101-v1` | Does the saved finite Paley construction provide the stated R(6,6) lower-bound evidence? |
+| `prime-sqrt2-source-replay-v1` | Do the pinned source records support the stated square-root-of-two result? |
+| `ising-fixed-density-log-concavity-v1` | Does the saved finite fixed-density Ising computation support its stated profile result? |
 
 The source connector has a separate tool surface. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
 
@@ -210,7 +214,7 @@ The [1.3.0 live protocol receipt](../deploy/mcp-http/verification/1.3.0.json) re
 
 The [1.2.0 live protocol receipt](../deploy/mcp-http/verification/1.2.0.json) exercises all twelve tools across 23 requests against [the deployed revision](https://github.com/DarthCeltic/MathCase/tree/7f1c2b0dc3a17061c198805417f180a6338162e7). The [browser record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/fraction-boards.json) checks both fraction board verdicts. The [earlier eleven-tool protocol record](https://github.com/DarthCeltic/MathCase/blob/2c3d9c87cc9ce936f3cde3967bc13a7cba5c2fbc/verification/hosted-tools.json) documents the previous build. A successful connection or a correct answer alone does not demonstrate a native tool invocation. For a client check, keep the two tool results, original board URLs and elapsed time.
 
-## Reproduce the public service check
+## Reproduce the archived 1.9.1 service check
 
 Save [`verify_host.py` from the deployed 1.9.1 source](https://github.com/DarthCeltic/MathCase/blob/b63e8b7f71381f6303798b14f9d1ef2d00e4e365/verify_host.py) and run it with Python 3.11 or newer.
 
@@ -218,4 +222,6 @@ Save [`verify_host.py` from the deployed 1.9.1 source](https://github.com/DarthC
 python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.9.1
 ```
 
-The expected status is `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN`. This versioned protocol verifier checks the deployed catalog, receipts, replay and refusal controls. It does not certify that an AI client chose to call a tool in a conversation. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+The expected status for this archived capture is `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN`. This versioned protocol verifier checks the deployed catalog, receipts, replay and refusal controls. It does not certify that an AI client chose to call a tool in a conversation. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
+
+After the owner deploys the main-built image, run the same verifier from the source tree with `--expect-version 1.9.3`. A successful current run must report `PASS_PUBLIC_HTTPS_CATALOG_18`; do not treat this candidate command as evidence that Render has already been redeployed.

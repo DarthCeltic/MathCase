@@ -1,5 +1,14 @@
 # MathCase integration ledger
 
+## Current host release boundary — source 1.9.3, not deployed
+
+The main-built source now advertises eighteen catalog case IDs. The hosted
+verifier computes its status suffix from the IDs returned by discovery, so a
+current deployment is expected to report `PASS_PUBLIC_HTTPS_CATALOG_18`.
+`PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` belongs only to the archived 1.9.1
+receipt below. The source includes `render.yaml` for the owner’s deployment
+review; no Render deployment or registry publication is claimed here.
+
 ## Milestone 122 — historical breadth-packet integration
 
 The [historical 90-question hosted audit](../reproduction/mcp-question-coverage-v1/README.md)
