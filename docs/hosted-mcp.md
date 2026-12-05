@@ -6,6 +6,7 @@ Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp
 | --- | --- |
 | Grok in Chrome | Open [Connectors](https://grok.com/connectors), select **New Connector → Custom**, and enter the server URL. Business or Enterprise teams may need an admin to enable it. [Grok setup](https://docs.x.ai/grok/connectors) |
 | Gemini web app in Chrome | Open **Settings → Connected Apps → Custom apps** at gemini.google.com. Enter the URL and select **Next**. In chat, type @ and choose the app. Google lists US availability in English for personal accounts with History on, age 18+. [Gemini setup](https://support.google.com/gemini/answer/17209137?hl=en) |
+| Gemini CLI | [Add MathCase from the terminal](#gemini-cli) and check that the server connects. |
 | Claude Code | Run `claude mcp add --transport http --scope user mathcase_preview https://mathcase-mcp.onrender.com/mcp`. Start a new conversation and check `/mcp`. |
 | Kiro | Add `"mathcase_preview": {"url": "https://mathcase-mcp.onrender.com/mcp"}` under `mcpServers` in the user MCP config. |
 | Antigravity | Add `"mathcase_preview": {"serverUrl": "https://mathcase-mcp.onrender.com/mcp"}` under `mcpServers` in the server manager's raw config. Refresh the server list. |
@@ -16,6 +17,26 @@ Ask your client to do this in a new conversation.
 > Use mathcase_preview to call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Return the verdict, receipt SHA-256 and board link. Change the last denominator to `"6575161"` and call the same tool again.
 
 Open the first board and check that the verdict is `IDENTITY_VERIFIED`. The changed claim gives `IDENTITY_FALSE`. Each link contains the inputs, so its recipient can repeat the calculation. The hosted service receives the data you submit. Use the [local bundle](mathcase-mcp-fractions.md#download-a-local-mcp-bundle) for offline calculations after installation.
+
+## Gemini CLI
+
+Run these commands from a workspace you trust.
+
+```sh
+gemini mcp add --scope user --transport http mathcase https://mathcase-mcp.onrender.com/mcp
+gemini mcp list
+```
+
+The list should show `mathcase` as connected. [Gemini CLI MCP docs](https://geminicli.com/docs/tools/mcp-server/)
+
+In a new Gemini CLI session, paste this prompt.
+
+> Use MathCase to check whether 4/157 = 1/40 + 1/2094 + 1/6575160. Change the final denominator to 6575161 and check again. Replay both receipts and show the two math verdicts and both receipt hashes.
+
+The exact checker returns `IDENTITY_VERIFIED` for the original and
+`IDENTITY_FALSE` for the changed equation. Both valid receipts return
+`RECEIPT_VERIFIED` on replay. Replay verifies that each recorded verdict
+matches the calculation.
 
 ## Bring your own problem
 
