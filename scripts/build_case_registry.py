@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import re
 import subprocess
+import tarfile
 import sys
 from pathlib import Path
 from typing import Iterable
@@ -130,6 +132,27 @@ def _tracked_duplicate_audit() -> dict:
     except (OSError, subprocess.CalledProcessError):
         return {"hash_groups": 0, "participating_files": 0, "extra_files": 0, "groups": []}
     excluded = {"reproduction/CASE_REGISTRY.json", "docs/CASE_REGISTRY.md"}
+    # Hash the committed revision, not the checkout bytes.  On Windows a
+    # text checkout may be CRLF while the pinned Git blobs are LF; using the
+    # worktree here makes the generated registry vary by checkout settings.
+    # A single archive keeps this deterministic without spawning one Git
+    # process per tracked file.  Fall back to the worktree only outside Git.
+    committed_bytes: dict[str, bytes] = {}
+    try:
+        archive = subprocess.check_output(
+            ["git", "archive", "--format=tar", "HEAD"],
+            cwd=ROOT,
+            stderr=subprocess.DEVNULL,
+        )
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+            for member in tar.getmembers():
+                if not member.isfile():
+                    continue
+                stream = tar.extractfile(member)
+                if stream is not None:
+                    committed_bytes[member.name] = stream.read()
+    except (OSError, subprocess.CalledProcessError, tarfile.TarError):
+        committed_bytes = {}
     by_hash: dict[str, list[str]] = {}
     for encoded in raw.split(b"\0"):
         if not encoded:
@@ -140,7 +163,10 @@ def _tracked_duplicate_audit() -> dict:
         path = ROOT / relative
         if not path.is_file():
             continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        payload = committed_bytes.get(relative)
+        if payload is None:
+            payload = path.read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
         by_hash.setdefault(digest, []).append(relative)
     groups = [
         {"sha256": digest, "count": len(paths), "paths": sorted(paths)}
