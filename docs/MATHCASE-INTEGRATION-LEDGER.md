@@ -29,8 +29,8 @@ The follow-up receipt boundary also accepts the catalog's verified
 `REGISTERED_REPLAY_MATCH` status alongside `RECEIPT_VERIFIED`. Package
 receipts without a statement use their replayed claim boundary as the
 recorded statement; altered receipts remain rejected. The guided-loop tests
-cover a real `matrix-exponent-2x2-v1` package receipt. Windows normal and
-optimized suites now pass 346/346.
+cover a real `matrix-exponent-2x2-v1` package receipt and malformed-link
+refusals. Windows normal and optimized suites now pass 347/347.
 
 ## Milestone 123 — public worker, route and security checkpoint
 
