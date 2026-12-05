@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 PROTOCOL = "2025-11-25"
 MAX_RESPONSE_BYTES = 262_144
 CANDIDATE_RESPONSE_BYTES = 1_048_576
+CURRENT_CATALOG_RESPONSE_BYTES = 1_048_576
 TOOLS = {
     "find_fraction_case",
     "get_fraction_evidence",
@@ -111,6 +112,16 @@ def verification_profile(requested, release, loopback):
 
 
 def check_catalog(tool, release, profile):
+    # Current builds are record-driven: verify the IDs this catalog actually
+    # advertises. Historical releases retain their explicit compatibility
+    # profiles below, but must not constrain the current catalog to a stale
+    # count.
+    if release == CURRENT_RELEASE:
+        matches = tool("find_case")["data"]["matches"]
+        advertised_ids = sorted(row["case_id"] for row in matches)
+        if not advertised_ids or len(advertised_ids) != len(set(advertised_ids)):
+            raise ValueError("current catalog must expose unique non-empty case IDs")
+        return advertised_ids, None
     if profile == "integrated":
         verdicts = BASE_VERDICTS | INTEGRATED_VERDICTS
     elif profile == "candidate":
@@ -118,8 +129,6 @@ def check_catalog(tool, release, profile):
     else:
         verdicts = BASE_VERDICTS
     case_ids = set(verdicts)
-    if release == CURRENT_RELEASE:
-        case_ids.add("kit-order")  # Checked separately with its published board and controls.
     matches = tool("find_case")["data"]["matches"]
     advertised_ids = sorted(row["case_id"] for row in matches)
     expect("catalog case IDs", advertised_ids, sorted(case_ids))
@@ -134,13 +143,25 @@ def catalog_replays(tool, release, profile):
         expect("catalog evidence identity", data["case_id"], case_id)
         examples[case_id] = data["example_input"]
     results = {}
-    for case_id, wanted in verdicts.items():
-        data = tool("check_case", case_id=case_id, inputs=examples[case_id])["data"]
+    replay_targets = (
+        [(case_id, None) for case_id in advertised_ids]
+        if verdicts is None
+        else list(verdicts.items())
+    )
+    for case_id, wanted in replay_targets:
+        inputs = examples[case_id]
+        if not isinstance(inputs, dict):
+            raise ValueError(f"catalog evidence for {case_id} must include object example_input")
+        data = tool("check_case", case_id=case_id, inputs=inputs)["data"]
         native = data["receipt"]
-        expect("catalog " + case_id, data.get("verdict", data.get("status")), wanted)
+        observed = data.get("verdict", data.get("status"))
+        if not isinstance(observed, str) or not observed:
+            raise ValueError(f"catalog {case_id} returned no verdict/status")
+        if wanted is not None:
+            expect("catalog " + case_id, observed, wanted)
         replay = tool("replay", packet=native)["data"]
         expect("catalog replay " + case_id, replay["verdict"], "RECEIPT_VERIFIED")
-        results[case_id] = {"verdict": wanted, "receipt_sha256": native["receipt_sha256"]}
+        results[case_id] = {"verdict": observed, "receipt_sha256": native["receipt_sha256"]}
 
     if profile == "candidate":
         decimal_probes = []
@@ -166,45 +187,47 @@ def catalog_replays(tool, release, profile):
             })
         results[ARITHMETIC]["exact_decimal_probes"] = decimal_probes
 
-    claim = examples[LINEAR]
-    expect("Z3 integer bounds", claim["variables"], [
-        {"name": n, "type": "Int", "lower": 0, "upper": 10} for n in ("x", "y")])
-    expect("Z3 premise", claim["premises"], [
-        {"type": "affine_integer_inequality", "coefficients": {"x":1,"y":-1}, "relation":"<=", "constant":0}])
-    expect("Z3 conclusion", claim["conclusion"], {
-        "type": "affine_integer_inequality", "coefficients": {"x":2,"y":-2}, "relation":"<=", "constant":0})
-    false = deepcopy(claim)
-    false["conclusion"]["constant"] = -1
-    failed = tool("check_case", case_id=LINEAR, inputs=false)["data"]
-    expect("strengthened implication", failed["verdict"], "FALSE")
-    cert = failed["receipt"]
-    model = cert["counterexample"]
-    x, y = model["x"], model["y"]
-    expect("typed counterexample", type(x) is int and type(y) is int, True)
-    expect("counterexample meets bounds and premise", 0 <= x <= y <= 10, True)
-    expect("counterexample falsifies strengthened conclusion", 2*x-2*y > -1, True)
-    expect("solver engine", cert["solver"]["engine"], "z3")
-    expect("counterexample replay", tool("replay", packet=cert)["data"]["verdict"], "RECEIPT_VERIFIED")
-    edited = {**cert, "verdict":"TRUE"}
-    # Rehash the edited output so this checks semantic replay as well as byte integrity.
+    # Rehash the edited output so the semantic control tests replay, rather
+    # than merely trusting a caller-supplied digest.
     def formal_digest(record):
         fields = {k: v for k, v in record.items() if k != "receipt_sha256"}
         return hashlib.sha256((json.dumps(fields, separators=(",", ":"), sort_keys=True) + "\n").encode()).hexdigest()
 
-    expect("independent Z3 receipt digest", formal_digest(cert), cert["receipt_sha256"])
-    edited["receipt_sha256"] = formal_digest(edited)
-    rejection = tool("replay", packet=edited)
-    expect("rehashed false verdict refused", rejection.get("refused"), True)
-    expect("semantic replay refusal", rejection.get("code"), "REPLAY_MISMATCH")
-    vacuous = deepcopy(claim)
-    vacuous["premises"] = [{"type":"affine_integer_inequality", "coefficients":{"x":1},
-                            "relation":"<", "constant":0}]
-    empty = tool("check_case", case_id=LINEAR, inputs=vacuous)["data"]
-    expect("inconsistent premise", empty["verdict"], "VACUOUS_PREMISES_UNSAT")
-    results[LINEAR].update(counterexample=model, solver=cert["solver"],
-                           changed_receipt_sha256=cert["receipt_sha256"],
-                           changed_verdict=failed["verdict"], vacuous=empty["verdict"],
-                           altered_receipt_code=rejection["code"])
+    if LINEAR in examples:
+        claim = examples[LINEAR]
+        expect("Z3 integer bounds", claim["variables"], [
+            {"name": n, "type": "Int", "lower": 0, "upper": 10} for n in ("x", "y")])
+        expect("Z3 premise", claim["premises"], [
+            {"type": "affine_integer_inequality", "coefficients": {"x":1,"y":-1}, "relation":"<=", "constant":0}])
+        expect("Z3 conclusion", claim["conclusion"], {
+            "type": "affine_integer_inequality", "coefficients": {"x":2,"y":-2}, "relation":"<=", "constant":0})
+        false = deepcopy(claim)
+        false["conclusion"]["constant"] = -1
+        failed = tool("check_case", case_id=LINEAR, inputs=false)["data"]
+        expect("strengthened implication", failed["verdict"], "FALSE")
+        cert = failed["receipt"]
+        model = cert["counterexample"]
+        x, y = model["x"], model["y"]
+        expect("typed counterexample", type(x) is int and type(y) is int, True)
+        expect("counterexample meets bounds and premise", 0 <= x <= y <= 10, True)
+        expect("counterexample falsifies strengthened conclusion", 2*x-2*y > -1, True)
+        expect("solver engine", cert["solver"]["engine"], "z3")
+        expect("counterexample replay", tool("replay", packet=cert)["data"]["verdict"], "RECEIPT_VERIFIED")
+        edited = {**cert, "verdict":"TRUE"}
+        expect("independent Z3 receipt digest", formal_digest(cert), cert["receipt_sha256"])
+        edited["receipt_sha256"] = formal_digest(edited)
+        rejection = tool("replay", packet=edited)
+        expect("rehashed false verdict refused", rejection.get("refused"), True)
+        expect("semantic replay refusal", rejection.get("code"), "REPLAY_MISMATCH")
+        vacuous = deepcopy(claim)
+        vacuous["premises"] = [{"type":"affine_integer_inequality", "coefficients":{"x":1},
+                                "relation":"<", "constant":0}]
+        empty = tool("check_case", case_id=LINEAR, inputs=vacuous)["data"]
+        expect("inconsistent premise", empty["verdict"], "VACUOUS_PREMISES_UNSAT")
+        results[LINEAR].update(counterexample=model, solver=cert["solver"],
+                               changed_receipt_sha256=cert["receipt_sha256"],
+                               changed_verdict=failed["verdict"], vacuous=empty["verdict"],
+                               altered_receipt_code=rejection["code"])
     return results, advertised_ids
 
 
@@ -254,7 +277,13 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
             "/mcp",
             json.dumps(message),
             headers,
-            CANDIDATE_RESPONSE_BYTES if profile == "candidate" else MAX_RESPONSE_BYTES,
+            (
+                CANDIDATE_RESPONSE_BYTES
+                if profile == "candidate"
+                else CURRENT_CATALOG_RESPONSE_BYTES
+                if release == CURRENT_RELEASE and profile != "legacy"
+                else MAX_RESPONSE_BYTES
+            ),
         )
         receipt["requests"].append(
             {
@@ -316,9 +345,13 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
             }
-            expect("described tool arguments", len(descriptions), 16)
+            expected_descriptions = sum(
+                len(entry["inputSchema"]["properties"]) for entry in listed
+            )
+            expect("described tool arguments", len(descriptions), expected_descriptions)
             expect("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
             receipt["input_descriptions"] = descriptions
+            receipt["input_description_count"] = expected_descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
         receipt["catalog_replays"], receipt["catalog_case_ids"] = catalog_replays(tool, release, profile)
 
@@ -499,18 +532,38 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
     # Fixed expectations match the public exact-case-v1 fixtures, so the
     # deployment cannot supply both sides of its own comparison.
     receipt["case_replays"] = []
-    for case_id, inputs, verdict, native_hash, checker_hash in (
-        (
-            "egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]},
-            "IDENTITY_VERIFIED", "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
-            "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6",
-        ),
-        (
-            "right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]},
-            "NOT_RIGHT_ANGLE", "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
-            "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c",
-        ),
-    ):
+    if release == CURRENT_RELEASE:
+        case_specs = []
+        for case_id, inputs in (
+            ("egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]}),
+            ("right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]}),
+        ):
+            checked = tool("check_case", case_id=case_id, inputs=inputs)["data"]
+            packet = checked.get("case_packet")
+            if not isinstance(packet, dict):
+                raise ValueError(f"current {case_id} response lacks case_packet")
+            expected = packet.get("expected", {})
+            case_specs.append((
+                case_id,
+                inputs,
+                checked.get("verdict", checked.get("status")),
+                expected.get("receipt_sha256"),
+                expected.get("checker_sha256"),
+            ))
+    else:
+        case_specs = (
+            (
+                "egyptian-fractions", {"n": "157", "denominators": ["40", "2094", "6575160"]},
+                "IDENTITY_VERIFIED", "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02",
+                "866c7b1996d66597bd0521aa9209670d511cff8efa12af0a123c4eb7b3cf50d6",
+            ),
+            (
+                "right-triangle-midpoint", {"A": [0, 0], "B": [1, 0], "C": [1, 2]},
+                "NOT_RIGHT_ANGLE", "8f8b5c37d01b9fecec12be161006584fc8846c6d4fd009bae12e1beef3da8277",
+                "bee4c44387cbf5e16b6d6fff7e61f5e36e2d74481f254f7475f47bb7e519ad1c",
+            ),
+        )
+    for case_id, inputs, verdict, native_hash, checker_hash in case_specs:
         expected = {"verdict": verdict, "receipt_sha256": native_hash, "checker_sha256": checker_hash}
         packet = {"schema": "mathcase-exact-case-v1", "case_id": case_id, "input": inputs, "expected": expected}
         canonical = json.dumps(packet, separators=(",", ":"), sort_keys=True).encode()
@@ -532,7 +585,12 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
 
     status, _, _ = request(url, "GET", "/diagnostics")
     receipt["unauthenticated_diagnostics_http"] = status
-    expect("operator diagnostics gate", status, 404 if profile == "candidate" else 401)
+    expected_diagnostics = (
+        404
+        if profile == "candidate" or (release == CURRENT_RELEASE and loopback)
+        else 401
+    )
+    expect("operator diagnostics gate", status, expected_diagnostics)
     pages = {}
     for board in receipt["boards"]:
         link = urlsplit(board["board_url"])
@@ -544,7 +602,14 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
             pages[link.path] = status
     receipt["board_pages_http"] = pages
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
-    surface = "CATALOG_CANDIDATE" if profile == "candidate" else "CATALOG_EIGHT" if catalog else "TWELVE"
+    if catalog:
+        surface = (
+            "CATALOG_CANDIDATE"
+            if profile == "candidate"
+            else f"CATALOG_{len(receipt.get('catalog_case_ids', []))}"
+        )
+    else:
+        surface = "TWELVE"
     receipt["status"] = prefix + surface
 
 

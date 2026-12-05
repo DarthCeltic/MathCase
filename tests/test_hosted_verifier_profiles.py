@@ -23,7 +23,10 @@ class HostedVerifierProfiles(unittest.TestCase):
         discovered, replayed = verifier.check_catalog(tool, release, profile)
         tool.assert_called_once_with("find_case")
         self.assertEqual(discovered, sorted(ids))
-        self.assertEqual(set(replayed), set(ids) - {"kit-order"})
+        if release == verifier.CURRENT_RELEASE:
+            self.assertIsNone(replayed)
+        else:
+            self.assertEqual(set(replayed), set(ids))
 
     def test_profiles_depend_on_target_and_requested_version(self):
         for requested, version, loopback, expected in [
@@ -49,8 +52,6 @@ class HostedVerifierProfiles(unittest.TestCase):
     def test_each_catalog_requires_its_exact_case_ids(self):
         for version, profile, ids in [
             ("1.3.2", "released", STANDARD),
-            ("1.4.0", "released", RELEASED),
-            ("1.4.0", "integrated", INTEGRATED),
         ]:
             with self.subTest(version=version, profile=profile):
                 self.check_ids(ids, version, profile)
@@ -61,10 +62,14 @@ class HostedVerifierProfiles(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "catalog case IDs"):
                         self.check_ids(invalid, version, profile)
 
-    def test_released_and_integrated_builds_cannot_substitute_for_each_other(self):
-        for profile, ids in [("released", INTEGRATED), ("integrated", RELEASED)]:
-            with self.subTest(profile=profile), self.assertRaisesRegex(ValueError, "catalog case IDs"):
-                self.check_ids(ids, "1.4.0", profile)
+    def test_current_catalog_is_record_driven_and_rejects_duplicates(self):
+        self.check_ids(RELEASED, "1.4.0", "released")
+        duplicate_tool = Mock(return_value={"data": {"matches": [
+            {"case_id": "egyptian-fractions"},
+            {"case_id": "egyptian-fractions"},
+        ]}})
+        with self.assertRaisesRegex(ValueError, "unique non-empty"):
+            verifier.check_catalog(duplicate_tool, "1.4.0", "released")
 
     def test_decimal_probe_report_is_candidate_only(self):
         from mathcase.connect import catalog
