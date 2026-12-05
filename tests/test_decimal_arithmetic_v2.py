@@ -1,4 +1,6 @@
 import copy
+import hashlib
+import json
 import unittest
 
 from mathcase.connect import catalog, decimal_arithmetic, decimal_arithmetic_v2, projection
@@ -42,6 +44,18 @@ class DecimalArithmeticV2Tests(unittest.TestCase):
         original = decimal_arithmetic.check_arithmetic("1/2 + 1/2 = 1")["data"]["receipt"]
         altered = copy.deepcopy(original)
         altered["left"] = "2"
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            decimal_arithmetic_v2.verify_arithmetic_receipt(altered)
+        self.assertEqual(refused.exception.code, "ARITHMETIC_RECEIPT_MISMATCH")
+
+    def test_v2_rehashed_wrong_verdict_is_rejected(self):
+        receipt = decimal_arithmetic_v2.check_arithmetic(".5 * 2 = 1")["data"]["receipt"]
+        altered = copy.deepcopy(receipt)
+        altered["verdict"] = "ARITHMETIC_FALSE"
+        canonical = {key: value for key, value in altered.items() if key != "receipt_sha256"}
+        altered["receipt_sha256"] = hashlib.sha256(
+            json.dumps(canonical, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
         with self.assertRaises(projection.ConnectRefusal) as refused:
             decimal_arithmetic_v2.verify_arithmetic_receipt(altered)
         self.assertEqual(refused.exception.code, "ARITHMETIC_RECEIPT_MISMATCH")
