@@ -80,7 +80,12 @@ def parse_question(question: Any) -> dict[str, str] | None:
 
 def check(inputs: Any) -> dict[str, Any]:
     receipt = _receipt(inputs)
-    return projection.envelope({"verdict": receipt["verdict"], "receipt": receipt}, sources=[SOURCE])
+    plain_answer = (
+        "True — the sum of two odd numbers is always even (1 + 1 = 2)"
+        if receipt["verdict"] == "PARITY_VERIFIED"
+        else "False — the sum of two odd numbers is always even (1 + 1 = 2)"
+    )
+    return projection.envelope({"verdict": receipt["verdict"], "plain_answer": plain_answer, "receipt": receipt}, sources=[SOURCE])
 
 
 def replay(packet: Any) -> dict[str, Any]:

@@ -87,7 +87,6 @@ class ConcreteMathTests(unittest.TestCase):
             "Is 10 divisible by 3?": ("is_divisible", False),
             "What is the square root of 144?": ("integer_sqrt", 12),
             "What is 1,000 + 1?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
-            "Is -7 prime?": ("is_prime", False),
             "Is 12 factorial equal to 479001600?": ("factorial", "CONCRETE_TRUE"),
         }
         for claim, (operation, expected) in cases.items():
@@ -120,6 +119,68 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["native_receipt"]["operation"], "circle_area")
         changed = pipeline.start_pipeline("What is the area of a circle with radius 4?")["data"]["pipeline"]
         self.assertNotEqual(changed["formalization"]["native_receipt"]["receipt_sha256"], state["formalization"]["native_receipt"]["receipt_sha256"])
+
+    def test_plain_answers_are_python_owned_and_whole_square_roots_only(self):
+        expected = {
+            "What is the square root of 144?": "12",
+            "What is the square root of 1,024?": "32",
+            "What is 1,000 + 1?": "1,000 + 1 = 1001",
+            "What is 1,000,000 / 1,000?": "1,000,000 / 1,000 = 1000",
+            "Is the sum of two odd numbers always odd?": "False — the sum of two odd numbers is always even (1 + 1 = 2)",
+            "odd + odd = odd": "False — the sum of two odd numbers is always even (1 + 1 = 2)",
+            "What is 7 * 8?": "7 × 8 = 56",
+            "What is 5/1?": "5",
+        }
+        for claim, answer in expected.items():
+            with self.subTest(claim=claim):
+                formalization = pipeline.start_pipeline(claim)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], answer)
+
+        for claim, fragment in {
+            "What is the square root of 145?": "between 12 and 13",
+            "What is the square root of 2?": "between 1 and 2",
+            "What is the square root of 0.25?": "between 0 and 1",
+            "What is the square root of -4?": "negative",
+        }.items():
+            with self.subTest(claim=claim):
+                formalization = pipeline.start_pipeline(claim)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
+                self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+                self.assertIn(fragment, formalization["teaching"])
+                self.assertNotIn("= ", formalization["teaching"])
+
+    def test_invalid_commas_and_route_boundaries_decline(self):
+        invalid = {
+            "What is 1,5 + 1?": "decimal point",
+            "What is 3,14 + 1?": "decimal point",
+            "What is 12,34 + 1?": "decimal point",
+            "What is 1,0000 + 1?": "decimal point",
+            "What is 7,8,90 + 1?": "decimal point",
+            "What is 1,000 + 1?": None,
+            "What is 1,000,000 / 1,000?": None,
+            "Is 10 divisible by 0?": None,
+            "What is 11 choose 3 from 10?": None,
+            "What is -1 factorial?": None,
+            "Convert 5 parsecs to kilometers": None,
+            "What is the average of 4, x and 15?": None,
+            "What is the area of a circle with radius -3?": None,
+            "Is the sum of two odd numbers not always even?": None,
+            "Is -7 prime?": None,
+            "Is -7 composite?": None,
+            "What is the probability of exactly 6 heads in three coin flips?": None,
+            "How many ways can I choose 11 people from 10?": None,
+            "What is 2.5 factorial?": None,
+        }
+        for claim, fragment in invalid.items():
+            with self.subTest(claim=claim):
+                formalization = pipeline.start_pipeline(claim)["data"]["pipeline"]["formalization"]
+                if fragment is None and claim in {"What is 1,000 + 1?", "What is 1,000,000 / 1,000?"}:
+                    self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                else:
+                    self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
+                    self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+                    if fragment:
+                        self.assertIn(fragment, " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])]))
 
 
 if __name__ == "__main__":

@@ -91,7 +91,7 @@ _EQUALITY = re.compile(
     re.IGNORECASE,
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
-_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -99,9 +99,9 @@ _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factoria
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
-_COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
+_COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
@@ -111,6 +111,7 @@ _CIRCLE_AREA_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?area\s+of\s
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
 _RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_NUMERIC_TOKEN = re.compile(r"(?<![A-Za-z0-9.])(?P<token>[+-]?[0-9](?:[0-9,]*[0-9])?)(?![A-Za-z0-9.])")
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
     "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
@@ -903,6 +904,7 @@ def _native_formalization(
         "native_inputs": inputs,
         "native_result": native_result,
         "native_receipt": receipt,
+        "plain_answer": _plain_answer_for_native(claim, case_id, inputs, receipt),
         "proposed_meaning": meaning,
         "domain": domain,
         "assumptions": assumptions,
@@ -923,10 +925,194 @@ def _native_formalization(
     }
 
 
+def _review_formalization(
+    teaching: str, questions: list[str], *, plain_answer: str | None = None
+) -> dict[str, Any]:
+    """Return a safe, answer-free interpretation review for unsupported input."""
+    result: dict[str, Any] = {
+        "kind": "review",
+        "formalization_status": "NEEDS_REVIEW",
+        "deterministic_verdict": "NOT_INTERPRETED",
+        "formal_target": "",
+        "lean_source": "",
+        "teaching": teaching,
+        "questions": questions,
+    }
+    if plain_answer is not None:
+        result["plain_answer"] = plain_answer
+    return result
+
+
+def _fraction_display(value: Any) -> str:
+    if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
+        return str(value)
+    numerator = str(value["numerator"])
+    denominator = str(value["denominator"])
+    return numerator if denominator == "1" else f"{numerator}/{denominator}"
+
+
+def _decimal_display(value: Any) -> str:
+    if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
+        return str(value)
+    try:
+        rendered = f"{int(value['numerator']) / int(value['denominator']):.5f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError, ZeroDivisionError):
+        return _fraction_display(value)
+    return rendered or "0"
+
+
+def _display_expression(expression: str) -> str:
+    rendered = re.sub(r"\s+", " ", expression.strip())
+    rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
+    rendered = rendered.replace("*", "×")
+    return rendered
+
+
+def _value_question_expression(claim: str) -> str:
+    expression = re.sub(
+        r"^\s*(?:what\s+is|how\s+much\s+is|compute|calculate|evaluate)\s+",
+        "",
+        claim,
+        flags=re.IGNORECASE,
+    )
+    return expression.rstrip(" ?.! ").strip()
+
+
+def _plain_answer_for_native(
+    claim: str, case_id: str, inputs: dict[str, Any], receipt: dict[str, Any]
+) -> str:
+    """Build the one human-facing answer shared by pipeline clients and board."""
+    verdict = str(receipt.get("verdict", ""))
+    if case_id == integer_parity.CASE_ID:
+        return (
+            "True — the sum of two odd numbers is always even (1 + 1 = 2)"
+            if verdict == "PARITY_VERIFIED"
+            else "False — the sum of two odd numbers is always even (1 + 1 = 2)"
+        )
+    if case_id == quadratic_roots.CASE_ID:
+        roots = receipt.get("roots", [])
+        if isinstance(roots, list) and roots:
+            return "Roots: " + " and ".join(str(root) for root in roots)
+    if case_id == probability.CASE_ID:
+        probability_value = receipt.get("exact_probability") or receipt.get("expected_probability")
+        if probability_value is not None:
+            return f"Probability: {_fraction_display(probability_value)}"
+    if case_id == integer_factors.CASE_ID:
+        factors = receipt.get("factors", [])
+        if isinstance(factors, list) and factors:
+            number = receipt.get("input", {}).get("n", inputs.get("n", "the number"))
+            rendered = " × ".join(
+                str(factor.get("prime"))
+                if int(factor.get("exponent", 1)) == 1
+                else f"{factor.get('prime')}^{factor.get('exponent')}"
+                for factor in factors
+            )
+            return f"{number} = {rendered}"
+    if case_id == "rational-arithmetic":
+        left, right = receipt.get("left", ""), receipt.get("right", "")
+        if re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE):
+            expression = _value_question_expression(claim)
+            if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
+                return _fraction_display({"numerator": right, "denominator": "1"})
+            return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
+        equal = verdict == "ARITHMETIC_TRUE"
+        return f"{'True' if equal else 'False'} — {left} {'=' if equal else '≠'} {right}"
+    operation = inputs.get("operation") if isinstance(inputs, dict) else None
+    arguments = inputs.get("arguments", {}) if isinstance(inputs, dict) else {}
+    result = receipt.get("result")
+    if operation == "integer_sqrt":
+        return str(result)
+    if operation in {"is_prime", "is_composite"}:
+        noun = "prime" if operation == "is_prime" else "composite"
+        return f"{'True' if result else 'False'} — {arguments.get('n')} is {'not ' if not result else ''}{noun}"
+    if operation == "is_divisible":
+        return f"{'True' if result else 'False'} — {arguments.get('a')} is {'not ' if not result else ''}divisible by {arguments.get('b')}"
+    if operation in {"gcd", "lcm"}:
+        return f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
+    if operation == "factorial":
+        return f"{arguments.get('n')}! = {result}"
+    if operation == "choose":
+        return f"Choices: {result}"
+    if operation == "percent":
+        return f"{arguments.get('percent')}% of {arguments.get('amount')} = {_fraction_display(result)}"
+    if operation == "mean":
+        return f"Mean: {_fraction_display(result)}"
+    if operation == "circle_area":
+        coefficient = result.get("coefficient") if isinstance(result, dict) else result
+        return f"Area: {_fraction_display(coefficient)}π"
+    if operation == "unit_convert":
+        return (
+            f"{arguments.get('value')} {arguments.get('from_unit')} = "
+            f"{_decimal_display(result)} {arguments.get('to_unit')}"
+        )
+    return str(result)
+
+
+def _prepare_grouped_numbers(claim: str) -> tuple[str, str | None]:
+    """Strip only valid thousands separators; refuse decimal-looking commas."""
+    for match in _NUMERIC_TOKEN.finditer(claim):
+        token = match.group("token")
+        if "," in token and not re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+", token):
+            return claim, token
+    return re.sub(r"(?<=\d),(?=\d)", "", claim), None
+
+
+def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
+    try:
+        value = Fraction(raw)
+    except (ValueError, ZeroDivisionError):
+        return _review_formalization(
+            "I could not read that square-root input as an exact number.",
+            ["Use a nonnegative integer such as 144 if you want a whole-number square root."],
+        )
+    if value < 0:
+        teaching = f"The square root of {raw} is not a real whole number because the input is negative."
+        return _review_formalization(
+            teaching,
+            ["Use a nonnegative integer if you want a whole-number square root."],
+            plain_answer=teaching,
+        )
+    if value.denominator != 1:
+        lower = math.isqrt(value.numerator // value.denominator)
+        while (lower + 1) ** 2 * value.denominator <= value.numerator:
+            lower += 1
+        while lower ** 2 * value.denominator > value.numerator:
+            lower -= 1
+        teaching = f"The square root of {raw} is not a whole number; it lies between {lower} and {lower + 1}."
+        return _review_formalization(
+            teaching,
+            ["Use a whole-number input whose square root you want checked."],
+            plain_answer=teaching,
+        )
+    integer = value.numerator
+    root = math.isqrt(integer)
+    if root * root != integer:
+        teaching = f"The square root of {raw} is not a whole number; it lies between {root} and {root + 1}."
+        return _review_formalization(
+            teaching,
+            ["Use a perfect square such as 144 or 1,024 if you want a whole-number root."],
+            plain_answer=teaching,
+        )
+    return {}
+
+
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    claim_for_math, invalid_comma = _prepare_grouped_numbers(claim)
+    if invalid_comma is not None:
+        teaching = (
+            f"I left the number {invalid_comma} unread because its comma is not valid thousands grouping. "
+            "It may be using a comma as a decimal point instead."
+        )
+        return _review_formalization(
+            teaching,
+            [
+                "Should the comma be a decimal point, as in 1.5?",
+                "Or did you mean a thousands separator, as in 1,500?",
+            ],
+            plain_answer=teaching,
+        )
     has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
-    claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     parity_inputs = integer_parity.parse_question(claim_for_math)
     if parity_inputs is not None:
@@ -1060,12 +1246,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         )
     match = _SQRT_QUESTION.fullmatch(claim_for_math)
     if match:
-        n = int(match.group("n"))
+        raw = match.group("n")
+        review = _sqrt_review(claim, raw)
+        if review:
+            return review
+        n = int(Fraction(raw))
         return _native_formalization(
             claim, case_id=concrete_math.CASE_ID,
             inputs={"operation": "integer_sqrt", "arguments": {"n": n}, "expected": None},
             meaning=f"Compute the integer square root of {n}.", domain="nonnegative integers",
-            assumptions=["The result is the floor of the nonnegative real square root."], target=f"isqrt({n})",
+            assumptions=["The input is a perfect square and the result is its whole-number square root."], target=f"sqrt({n})",
         )
     match = _FACTOR_QUESTION.fullmatch(claim_for_math)
     if match:
@@ -1273,6 +1463,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "native_inputs": {"claim": native_claim},
         "native_result": {"left": native_receipt["left"], "right": native_receipt["right"]},
         "native_receipt": native_receipt,
+        "plain_answer": _plain_answer_for_native(claim, "rational-arithmetic", {"claim": native_claim}, native_receipt),
         "statement_check": statement_check,
         "teaching": teaching,
         "questions": [
@@ -1337,7 +1528,7 @@ def _board_url(state: dict[str, Any]) -> str:
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
-        "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result",
+        "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result", "plain_answer",
         "native_receipt", "statement_check",
     )
     compact = {
@@ -1706,7 +1897,7 @@ def _invalidate_semantic_evidence(state: dict[str, Any], event: dict[str, Any], 
     formalization["deterministic_verdict"] = "NOT_INTERPRETED"
     formalization["formal_target"] = ""
     formalization["lean_source"] = ""
-    for name in ("native_verdict", "native_case_id", "native_inputs", "native_result", "native_receipt", "statement_check"):
+    for name in ("native_verdict", "native_case_id", "native_inputs", "native_result", "native_receipt", "plain_answer", "statement_check"):
         formalization.pop(name, None)
     formalization["evidence_status"] = "INVALIDATED"
     formalization["evidence_invalidated"] = {

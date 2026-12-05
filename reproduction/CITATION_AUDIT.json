@@ -298,7 +298,7 @@
           "kind": "local",
           "locator": "mathcase/connect/integer_parity.py",
           "path": "mathcase/connect/integer_parity.py",
-          "sha256": "f0b51b274e10c252ed0df2d83bd712cca6cf3c08b36f50f7dfbe01f2fb875c2e",
+          "sha256": "d792f2a6d14a541fb7bcab37affedea9bfa79dd97c70849fb73d22066e00aa04",
           "status": "located"
         }
       ],
