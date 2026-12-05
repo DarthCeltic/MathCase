@@ -90,12 +90,17 @@ _EQUALITY = re.compile(
     re.IGNORECASE,
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
-_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
+_FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*%\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
+_PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
+_COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
+_DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
@@ -239,7 +244,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "Record a result, explanation request, or debugging issue and iterate",
         ],
         "ai_guidance": {
-            "role": "bounded proposer and teacher, never an authority",
+            "role": "MathCase helper",
             "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
             "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
             "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call a provider through MathCase", "spend paid credits"],
@@ -888,7 +893,7 @@ def _native_formalization(
         "exact_target": target,
         "clarification_required": False,
         "teaching": (
-            f"I matched this unambiguous sentence to the typed {case_id} connector and ran its exact local checker. "
+            "MathCase ran the exact local checker for the parsed inputs. "
             "The attached receipt is replayable; it does not prove a broader theorem or use a provider."
         ),
         "questions": [
@@ -904,7 +909,9 @@ def _native_formalization(
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
-    match = _PRIME_QUESTION.fullmatch(claim)
+    claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
+    claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
+    match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))
         inputs = {"operation": "is_prime", "arguments": {"n": n}, "expected": None}
@@ -914,7 +921,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The input is the exact nonnegative integer written in the question."],
             target=f"is_prime({n})",
         )
-    match = _GCD_QUESTION.fullmatch(claim)
+    match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
     if match:
         a, b = int(match.group("a")), int(match.group("b"))
         inputs = {"operation": "gcd", "arguments": {"a": a, "b": b}, "expected": None}
@@ -924,7 +931,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The result is the nonnegative greatest common divisor."],
             target=f"gcd({a}, {b})",
         )
-    match = _LCM_QUESTION.fullmatch(claim)
+    match = _LCM_QUESTION.fullmatch(claim_for_math)
     if match:
         a, b = int(match.group("a")), int(match.group("b"))
         inputs = {"operation": "lcm", "arguments": {"a": a, "b": b}, "expected": None}
@@ -934,7 +941,17 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The result uses the nonnegative least common multiple convention."],
             target=f"lcm({a}, {b})",
         )
-    match = _FACTORIAL_QUESTION.fullmatch(claim)
+    match = _FACTORIAL_EQUALITY_QUESTION.fullmatch(claim_for_math)
+    if match:
+        n, expected = int(match.group("n")), int(match.group("expected"))
+        inputs = {"operation": "factorial", "arguments": {"n": n}, "expected": expected}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Check whether {n}! equals {expected}.", domain="nonnegative integers",
+            assumptions=["Factorial uses the standard n! convention for a nonnegative integer n."],
+            target=f"factorial({n}) = {expected}",
+        )
+    match = _FACTORIAL_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))
         inputs = {"operation": "factorial", "arguments": {"n": n}, "expected": None}
@@ -944,7 +961,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["Factorial uses the standard n! convention for a nonnegative integer n."],
             target=f"factorial({n})",
         )
-    match = _CHOOSE_QUESTION.fullmatch(claim)
+    match = _CHOOSE_QUESTION.fullmatch(claim_for_math)
     if match:
         k, n = int(match.group("k")), int(match.group("n"))
         inputs = {"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None}
@@ -954,7 +971,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["Order does not matter and each person can be chosen at most once."],
             target=f"binomial({n}, {k})",
         )
-    match = _PERCENT_QUESTION.fullmatch(claim)
+    match = _PERCENT_QUESTION.fullmatch(claim_for_math)
     if match:
         percent, amount = match.group("percent"), match.group("amount")
         inputs = {"operation": "percent", "arguments": {"percent": percent, "amount": amount}, "expected": None}
@@ -964,7 +981,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The percent and amount are exact decimal quantities, not measurements with uncertainty."],
             target=f"({percent}/100) * {amount}",
         )
-    match = _UNIT_QUESTION.fullmatch(claim)
+    match = _UNIT_QUESTION.fullmatch(claim_for_math)
     if match:
         value, from_unit, to_unit = match.group("value"), match.group("from_unit"), match.group("to_unit")
         inputs = {"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None}
@@ -974,7 +991,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
-    match = _MEAN_QUESTION.fullmatch(claim)
+    match = _MEAN_QUESTION.fullmatch(claim_for_math)
     if match:
         raw_values = [part.strip() for part in re.split(r",|\band\b", match.group("values"), flags=re.IGNORECASE) if part.strip()]
         if len(raw_values) >= 2 and all(re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", value) for value in raw_values):
@@ -985,7 +1002,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["Each listed value is exact and all values receive equal weight."],
                 target=f"mean({', '.join(raw_values)})",
             )
-    match = _CIRCLE_AREA_QUESTION.fullmatch(claim)
+    match = _CIRCLE_AREA_QUESTION.fullmatch(claim_for_math)
     if match:
         radius = match.group("radius")
         inputs = {"operation": "circle_area", "arguments": {"radius": radius}, "expected": None}
@@ -996,7 +1013,34 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The figure is a Euclidean circle and pi is kept symbolic; no measurement uncertainty is inferred."],
             target=f"area(circle, radius={radius}) = pi*({radius})^2",
         )
-    match = _FACTOR_QUESTION.fullmatch(claim)
+    match = _COMPOSITE_QUESTION.fullmatch(claim_for_math)
+    if match:
+        n = int(match.group("n"))
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID,
+            inputs={"operation": "is_composite", "arguments": {"n": n}, "expected": None},
+            meaning=f"Determine whether {n} is composite.", domain="integers",
+            assumptions=["Composite means an integer at least 2 that is not prime."], target=f"is_composite({n})",
+        )
+    match = _DIVISIBLE_QUESTION.fullmatch(claim_for_math)
+    if match:
+        a, b = int(match.group("a")), int(match.group("b"))
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID,
+            inputs={"operation": "is_divisible", "arguments": {"a": a, "b": b}, "expected": None},
+            meaning=f"Determine whether {a} is divisible by {b}.", domain="integers",
+            assumptions=["Divisibility uses exact integer remainder and the divisor is nonzero."], target=f"{b} ∣ {a}",
+        )
+    match = _SQRT_QUESTION.fullmatch(claim_for_math)
+    if match:
+        n = int(match.group("n"))
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID,
+            inputs={"operation": "integer_sqrt", "arguments": {"n": n}, "expected": None},
+            meaning=f"Compute the integer square root of {n}.", domain="nonnegative integers",
+            assumptions=["The result is the floor of the nonnegative real square root."], target=f"isqrt({n})",
+        )
+    match = _FACTOR_QUESTION.fullmatch(claim_for_math)
     if match:
         n = match.group("n")
         return _native_formalization(
@@ -1028,7 +1072,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["x is a rational variable and the coefficient of x is nonzero."],
             target=f"{a}*x {b:+d} = {c}",
         )
-    normalized_equality = decimal_arithmetic_v2.normalize_claim(claim)
+    normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
         return _native_formalization(
@@ -1057,7 +1101,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The flips are independent and each has probability 1/2 of heads."],
             target=f"P(exactly {k} heads in {n} fair flips)",
         )
-    match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim)
+    match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim_for_math)
     if match and any(symbol in match.group("expr") for symbol in "/-."):
         expression = match.group("expr").strip()
         try:
@@ -1078,7 +1122,9 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     native = _decode_native_claim(claim)
     if native is not None:
         return native
-    cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim, flags=re.IGNORECASE)
+    claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
+    claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim_for_math, flags=re.IGNORECASE)
     # A few everyday spellings are safe aliases for the tiny arithmetic
     # grammar.  Anything outside these exact substitutions remains reviewable.
     cleaned = re.sub(r"\bmultiplied\s+by\b", "*", cleaned, flags=re.IGNORECASE)
@@ -1087,7 +1133,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     cleaned = re.sub(r"\bequal\s+to\b", "=", cleaned, flags=re.IGNORECASE)
     match = _EQUALITY.fullmatch(cleaned)
     if not match:
-        question = _EXPRESSION_QUESTION.fullmatch(claim)
+        question = _EXPRESSION_QUESTION.fullmatch(claim_for_math)
         if question:
             expression = _safe_integer_expression(question.group("expr"))
             if expression is not None:

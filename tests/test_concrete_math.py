@@ -8,6 +8,9 @@ class ConcreteMathTests(unittest.TestCase):
     def test_typed_operations_compute_and_replay(self):
         examples = [
             {"operation": "is_prime", "arguments": {"n": 97}, "expected": None},
+            {"operation": "is_composite", "arguments": {"n": 97}, "expected": None},
+            {"operation": "is_divisible", "arguments": {"a": 10, "b": 3}, "expected": None},
+            {"operation": "integer_sqrt", "arguments": {"n": 144}, "expected": None},
             {"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None},
             {"operation": "lcm", "arguments": {"a": 4, "b": 6}, "expected": None},
             {"operation": "factorial", "arguments": {"n": 12}, "expected": None},
@@ -72,6 +75,34 @@ class ConcreteMathTests(unittest.TestCase):
         state = pipeline.start_pipeline("What is the derivative of x^3?")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_new_plain_question_shapes_are_typed_and_changed_inputs_replay(self):
+        cases = {
+            "gcd(48, 180)": ("gcd", 12),
+            "Is 7 × 8 = 56?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
+            "Is 3 x 4 equal to 12?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
+            "What is 15 percent of 80?": ("percent", {"numerator": "12", "denominator": "1"}),
+            "Is 97 composite?": ("is_composite", False),
+            "Is 10 divisible by 3?": ("is_divisible", False),
+            "What is the square root of 144?": ("integer_sqrt", 12),
+            "What is 1,000 + 1?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
+            "Is -7 prime?": ("is_prime", False),
+            "Is 12 factorial equal to 479001600?": ("factorial", "CONCRETE_TRUE"),
+        }
+        for claim, (operation, expected) in cases.items():
+            with self.subTest(claim=claim):
+                state = pipeline.start_pipeline(claim)["data"]["pipeline"]
+                formalization = state["formalization"]
+                self.assertIn(state["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
+                receipt = formalization["native_receipt"]
+                if operation == "rational-arithmetic":
+                    self.assertEqual(formalization["deterministic_verdict"], expected)
+                elif operation == "factorial":
+                    self.assertEqual(receipt["verdict"], expected)
+                else:
+                    self.assertEqual(receipt["operation"], operation)
+                    self.assertEqual(receipt["result"], expected)
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_circle_area_is_exact_symbolic_pi_and_changes_with_radius(self):
         state = pipeline.start_pipeline("What is the area of a circle with radius 3?")["data"]["pipeline"]

@@ -99,8 +99,9 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
     operation = inputs["operation"]
     arguments = inputs["arguments"]
     expected = inputs["expected"]
-    if not isinstance(operation, str) or operation not in {"is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"}:
-        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
+    allowed_operations = {"is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"}
+    if not isinstance(operation, str) or operation not in allowed_operations:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, is_composite, is_divisible, integer_sqrt, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
     if not isinstance(arguments, dict):
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
 
@@ -110,8 +111,29 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
         # Trial division is intentionally bounded. A plain-question front
         # door must decline a huge primality request rather than turning a
         # cheap local route into an unbounded computation.
-        n = _integer(arguments["n"], "n", minimum=0, maximum=_MAX_PRIME)
+        n = _integer(arguments["n"], "n", minimum=-_MAX_PRIME, maximum=_MAX_PRIME)
         result: Any = _prime(n)
+        normalized_arguments = {"n": n}
+    elif operation == "is_composite":
+        if set(arguments) != {"n"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_composite arguments require n.")
+        n = _integer(arguments["n"], "n", minimum=-_MAX_PRIME, maximum=_MAX_PRIME)
+        result = n >= 2 and not _prime(n)
+        normalized_arguments = {"n": n}
+    elif operation == "is_divisible":
+        if set(arguments) != {"a", "b"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_divisible arguments require a and b.")
+        a = _integer(arguments["a"], "a")
+        b = _integer(arguments["b"], "b")
+        if b == 0:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "b must be nonzero for divisibility.")
+        result = a % b == 0
+        normalized_arguments = {"a": a, "b": b}
+    elif operation == "integer_sqrt":
+        if set(arguments) != {"n"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "integer_sqrt arguments require n.")
+        n = _integer(arguments["n"], "n", minimum=0)
+        result = math.isqrt(n)
         normalized_arguments = {"n": n}
     elif operation in {"gcd", "lcm"}:
         if set(arguments) != {"a", "b"}:
@@ -220,7 +242,7 @@ def find_case(question: str) -> dict[str, Any]:
     if not isinstance(question, str) or not question.strip() or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
     lowered = question.casefold()
-    words = ("prime", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "average", "mean", "circle", "convert", "miles", "kilometers", "kilometres", "unit")
+    words = ("prime", "composite", "divisible", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "average", "mean", "circle", "convert", "miles", "kilometers", "kilometres", "unit")
     matches = [{"case_id": CASE_ID, "title": "Exact everyday arithmetic, geometry, and unit operations", "tool": "mathcase_check_case"}] if any(word in lowered for word in words) else []
     return projection.envelope({"matches": matches}, sources=[SOURCE])
 
@@ -232,11 +254,11 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"],
+            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },
