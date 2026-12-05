@@ -75,10 +75,13 @@ class ConcreteMathTests(unittest.TestCase):
         state = pipeline.start_pipeline("What is the derivative of x^3?")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertEqual(state["formalization"]["case_suggestions"][0]["case_id"], "polynomial-derivative")
 
     def test_new_plain_question_shapes_are_typed_and_changed_inputs_replay(self):
         cases = {
             "gcd(48, 180)": ("gcd", 12),
+            "gcd(12,18)": ("gcd", 6),
+            "lcm(4, 6)": ("lcm", 12),
             "Is the sum of two odd numbers always even?": ("odd-sum-parity", "PARITY_VERIFIED"),
             "Is 7 × 8 = 56?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
             "Is 3 x 4 equal to 12?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
@@ -122,13 +125,15 @@ class ConcreteMathTests(unittest.TestCase):
 
     def test_plain_answers_are_python_owned_and_whole_square_roots_only(self):
         expected = {
-            "What is the square root of 144?": "12",
-            "What is the square root of 1,024?": "32",
+            "What is the square root of 144?": "√144 = 12",
+            "What is the square root of 1,024?": "√1024 = 32",
             "What is 1,000 + 1?": "1,000 + 1 = 1001",
             "What is 1,000,000 / 1,000?": "1,000,000 / 1,000 = 1000",
             "Is the sum of two odd numbers always odd?": "False — the sum of two odd numbers is always even (1 + 1 = 2)",
             "odd + odd = odd": "False — the sum of two odd numbers is always even (1 + 1 = 2)",
             "What is 7 * 8?": "7 × 8 = 56",
+            "What is 7 x 8?": "7 × 8 = 56",
+            "Is 7 x 8 equal to 56?": "True — 7 × 8 = 56",
             "What is 5/1?": "5",
         }
         for claim, answer in expected.items():
@@ -149,6 +154,31 @@ class ConcreteMathTests(unittest.TestCase):
                 self.assertIn(fragment, formalization["teaching"])
                 self.assertNotIn("= ", formalization["teaching"])
 
+    def test_next_plain_routes_have_named_boundaries_and_python_answers(self):
+        factorial_false = pipeline.start_pipeline("Is 5 factorial equal to 100?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(factorial_false["plain_answer"], "False — 5! = 120, not 100")
+        factorial_true = pipeline.start_pipeline("Is 12 factorial equal to 479001600?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(factorial_true["plain_answer"], "True — 12! = 479001600")
+
+        mean = pipeline.start_pipeline("What is the average of 100,200 and 300?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(mean["plain_answer"], "Mean of 100200 and 300 = 50250")
+        ambiguous = pipeline.start_pipeline("What is the average of 1,000, 200 and 300?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(ambiguous["formalization_status"], "NEEDS_REVIEW")
+        self.assertIn("comma-grouped number", ambiguous["teaching"])
+
+        negative_prime = pipeline.start_pipeline("Is -7 prime?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(negative_prime["plain_answer"], "False — primes are whole numbers greater than 1")
+        derivative = pipeline.start_pipeline("What is the derivative of x^3 at x = 2?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(derivative["native_case_id"], "polynomial-derivative")
+        self.assertEqual(derivative["plain_answer"], "Derivative of x^3 at x = 2 = 12")
+
+        kit = pipeline.start_pipeline("I need 37 kits and packs come in 6, how many packs?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(kit["case_suggestions"][0]["case_id"], "kit-order")
+        sqrt_two = pipeline.start_pipeline("Is the square root of 2 rational?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(sqrt_two["case_suggestions"][0]["case_id"], "prime-sqrt2-source-replay-v1")
+        linear = pipeline.start_pipeline("If x < 5 and y < 3, is x + y < 8 for integers?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(linear["case_suggestions"][0]["case_id"], "linear-integer-implication")
+
     def test_invalid_commas_and_route_boundaries_decline(self):
         invalid = {
             "What is 1,5 + 1?": "decimal point",
@@ -165,7 +195,6 @@ class ConcreteMathTests(unittest.TestCase):
             "What is the average of 4, x and 15?": None,
             "What is the area of a circle with radius -3?": None,
             "Is the sum of two odd numbers not always even?": None,
-            "Is -7 prime?": None,
             "Is -7 composite?": None,
             "What is the probability of exactly 6 heads in three coin flips?": None,
             "How many ways can I choose 11 people from 10?": None,
