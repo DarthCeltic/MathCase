@@ -93,7 +93,7 @@ class ConcreteMathTests(unittest.TestCase):
             with self.subTest(claim=claim):
                 state = pipeline.start_pipeline(claim)["data"]["pipeline"]
                 formalization = state["formalization"]
-                self.assertIn(state["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
                 receipt = formalization["native_receipt"]
                 if operation == "rational-arithmetic":
                     self.assertEqual(formalization["deterministic_verdict"], expected)
@@ -103,6 +103,13 @@ class ConcreteMathTests(unittest.TestCase):
                     self.assertEqual(receipt["operation"], operation)
                     self.assertEqual(receipt["result"], expected)
                 self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
+        changed = pipeline.start_pipeline("What is 1,000 + 2?")["data"]["pipeline"]
+        self.assertEqual(changed["status"], "NATIVE_CHECKED")
+        self.assertNotEqual(
+            changed["formalization"]["native_receipt"]["receipt_sha256"],
+            pipeline.start_pipeline("What is 1,000 + 1?")["data"]["pipeline"]["formalization"]["native_receipt"]["receipt_sha256"],
+        )
 
     def test_circle_area_is_exact_symbolic_pi_and_changes_with_radius(self):
         state = pipeline.start_pipeline("What is the area of a circle with radius 3?")["data"]["pipeline"]

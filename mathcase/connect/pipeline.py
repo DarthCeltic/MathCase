@@ -909,6 +909,7 @@ def _native_formalization(
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
@@ -1102,8 +1103,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             target=f"P(exactly {k} heads in {n} fair flips)",
         )
     match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim_for_math)
-    if match and any(symbol in match.group("expr") for symbol in "/-."):
+    if match:
         expression = match.group("expr").strip()
+        integer_value = _safe_integer_expression(expression)
+        if integer_value is not None and has_grouped_integer:
+            _, value = integer_value
+            equality = f"{expression} = {value}"
+            return _native_formalization(
+                claim, case_id="rational-arithmetic", inputs={"claim": equality},
+                meaning=f"Evaluate the exact natural-number expression {expression}.", domain="exact natural-number arithmetic",
+                assumptions=["The expression uses only nonnegative integers, parentheses, +, *, and integer powers."],
+                target=equality,
+            )
+        if not any(symbol in expression for symbol in "/-."):
+            return None
         try:
             value = decimal_arithmetic_v2._expression(expression)
         except projection.ConnectRefusal:
