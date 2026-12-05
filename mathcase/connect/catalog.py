@@ -11,6 +11,7 @@ from mathcase.connect import (
     calculus,
     concrete_math,
     decimal_arithmetic,
+    decimal_arithmetic_v2,
     fractions,
     ising_recount,
     integer_factors,
@@ -52,10 +53,10 @@ TITLES = {
 
 
 def _closed_numeric_equality(query: str) -> bool:
-    candidate = decimal_arithmetic.normalize_claim(query)
+    candidate = decimal_arithmetic_v2.normalize_claim(query)
     if candidate.count("=") != 1:
         return False
-    left, right = (part.strip().strip("?.,! ") for part in candidate.split("="))
+    left, right = (part.strip() for part in candidate.split("="))
     allowed = re.compile(r"[0-9.()+*/^ \t-]+")
     return bool(left and right and allowed.fullmatch(left) and allowed.fullmatch(right))
 
@@ -63,8 +64,8 @@ def _closed_numeric_equality(query: str) -> bool:
 def _requires_extended_arithmetic(claim: Any) -> bool:
     if not isinstance(claim, str):
         return False
-    normalized = decimal_arithmetic.normalize_claim(claim)
-    return normalized != claim.strip() or decimal_arithmetic.DECIMAL_LITERAL.search(normalized) is not None
+    normalized = decimal_arithmetic_v2.normalize_claim(claim)
+    return normalized != claim.strip() or decimal_arithmetic.DECIMAL_LITERAL.search(normalized) is not None or "." in normalized
 
 
 def _symbolic_or_theorem_intent(query: str) -> bool:
@@ -221,9 +222,11 @@ def get_evidence(case_id: str) -> dict:
         "case_id": ARITHMETIC, "scope": "Closed equalities of exact rational expressions.",
         "example_input": {"claim": "(7/12 + 5/18) * 36 = 31"},
         "citation": receipt_tools.SOURCE,
-        "decimal_schema": decimal_arithmetic.SCHEMA,
-        "decimal_source": decimal_arithmetic.SOURCE,
-    }, sources=[receipt_tools.SOURCE, decimal_arithmetic.SOURCE])
+        "decimal_schema": decimal_arithmetic_v2.SCHEMA,
+        "decimal_interpretation_version": decimal_arithmetic_v2.INTERPRETATION_VERSION,
+        "decimal_source": decimal_arithmetic_v2.SOURCE,
+        "legacy_decimal_schema": decimal_arithmetic.SCHEMA,
+    }, sources=[receipt_tools.SOURCE, decimal_arithmetic.SOURCE, decimal_arithmetic_v2.SOURCE])
 
 
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
@@ -239,9 +242,7 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if case_id == ARITHMETIC:
         if inputs.keys() != {"claim"}:
             raise projection.ConnectRefusal("ARITHMETIC_INPUT_INVALID", "Supply one field named claim.")
-        if _requires_extended_arithmetic(inputs["claim"]):
-            return decimal_arithmetic.check_arithmetic(inputs["claim"])
-        return receipt_tools.check_arithmetic(inputs["claim"])
+        return decimal_arithmetic_v2.check_arithmetic(inputs["claim"])
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         if isinstance(inputs, dict) and inputs.get("kind") == unbounded_linear.CLAIM_KIND:
@@ -282,8 +283,10 @@ def replay(packet: dict[str, Any]) -> dict:
         return case.verify_case(packet)
     if schema == receipt_tools.SCHEMA:
         return receipt_tools.verify_arithmetic_receipt(packet)
+    if schema == decimal_arithmetic_v2.SCHEMA:
+        return decimal_arithmetic_v2.verify_arithmetic_receipt(packet)
     if schema == decimal_arithmetic.SCHEMA:
-        return decimal_arithmetic.verify_arithmetic_receipt(packet)
+        return decimal_arithmetic_v2.replay_legacy_receipt(packet)
     if schema == unbounded_linear.SCHEMA:
         return unbounded_linear.replay(packet)
     if schema == integer_parity.SCHEMA:

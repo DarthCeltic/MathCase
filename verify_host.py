@@ -42,7 +42,7 @@ LEAN_TRACE = "r0b-nat-add-assoc-v1"
 V17_CASE_IDS = V16_CASE_IDS | {ISING, MODULAR}
 CONCRETE_MATH = "bounded-concrete-math"
 V19_CASE_IDS = V17_CASE_IDS | {CONCRETE_MATH}
-RESEARCH_RELEASES = {"1.7.0", "1.8.0", "1.9.0", "1.9.1"}
+RESEARCH_RELEASES = {"1.7.0", "1.8.0", "1.9.0", "1.9.1", "1.9.2"}
 V15_VERDICTS = {
     "finite-binomial-probability": "PROBABILITY_VERIFIED",
     "polynomial-derivative": "DERIVATIVE_VERIFIED",
@@ -110,7 +110,7 @@ def verify_icons(url, server, loopback):
 
 
 def catalog_replays(tool, release):
-    case_ids = V19_CASE_IDS if release in {"1.9.0", "1.9.1"} else V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
+    case_ids = V19_CASE_IDS if release in {"1.9.0", "1.9.1", "1.9.2"} else V17_CASE_IDS if release in RESEARCH_RELEASES else V16_CASE_IDS if release == "1.6.0" else V15_CASE_IDS if release == "1.5.0" else CASE_IDS | {"kit-order"} if release == "1.4.0" else CASE_IDS
     matches = tool("find_case")["data"]["matches"]
     expect("live catalog case IDs", sorted(row["case_id"] for row in matches if row["tool"] == "mathcase_check_case"), sorted(case_ids))
     examples = {}
@@ -326,7 +326,7 @@ def catalog_replays(tool, release):
         results[MODULAR] = {"verdict": descent["verdict"], "receipt_sha256": descent["receipt"]["receipt_sha256"],
                             "raw_equation_matches": [], "pipeline_lean_status": "NOT_RUN"}
 
-    if release in {"1.8.0", "1.9.0", "1.9.1"}:
+    if release in {"1.8.0", "1.9.0", "1.9.1", "1.9.2"}:
         equation = tool("check_case", case_id="quadratic-rational-roots", inputs={"coefficients": [1, -5, 6]})["data"]
         native = equation["receipt"]
         expect("quadratic witness", native["witness"]["discriminant"], "1")
@@ -358,7 +358,7 @@ def catalog_replays(tool, release):
         runs = trace["trace_receipt"]["runs"]
         expect("saved trace original and changed exits", [runs[name]["exit_code"] for name in ("MathCaseR0b.lean", "R0bTrace.lean", "R0bBroken.lean")], [0, 0, 1])
         expect("saved compiler checkpoints", len(runs["R0bTrace.lean"]["checkpoints"]), 3)
-        if release in {"1.9.0", "1.9.1"}:
+        if release in {"1.9.0", "1.9.1", "1.9.2"}:
             controls = trace["verified_controls"]
             broken = controls["broken_control"]
             expect("broken control line replacement", (broken["original_source_line"], broken["changed_line"], broken["replaces"], broken["replacement"]), (14, 17, "rw [ih]", "rfl"))
@@ -383,7 +383,7 @@ def catalog_replays(tool, release):
                                             "supported_pipeline": evidence["status"],
                                             "unresolved_pipeline": explanation["explanation_evidence"]["status"],
                                             "lean_trace_receipt": trace["receipt_file_sha256"]}
-    if release in {"1.9.0", "1.9.1"}:
+    if release in {"1.9.0", "1.9.1", "1.9.2"}:
         exact = tool("get_evidence", case_id=CONCRETE_MATH)["data"]
         expected_ops = ["arithmetic_mean", "linear_interpolation", "bisection_step", "lorentz_factor", "bayes_positive_test",
                         "fair_coin_entropy", "constant_acceleration_displacement", "hooke_force", "constant_speed_time",
@@ -446,7 +446,7 @@ def catalog_replays(tool, release):
         expect("R66 evidence status is explicit", (r66["availability"], r66["checker_status"], r66["fresh_compilation_status"]),
                ("package-replay", "NOT_EXECUTED_BY_HOSTED_SERVICE", "NOT_RUN"))
         expect("R66 claim boundary", "not the exact value" in r66["scope"], True)
-        if release == "1.9.1":
+        if release in {"1.9.1", "1.9.2"}:
             attribution_query = "Who constructed the 101-vertex graph used in the known lower bound R(6,6) >= 102, and what source can I inspect?"
             attribution_route = tool("find_case", question=attribution_query)["data"]["matches"][0]
             expect("R66 attribution wording handoff", (attribution_route["case_id"], attribution_route["tool"]),
@@ -752,6 +752,14 @@ def verify(target, receipt, allow_loopback, expect_version=None):
         tool("verify_arithmetic_receipt", receipt={**saved, "right": "32"}).get("code"),
         "ARITHMETIC_RECEIPT_MISMATCH",
     )
+    for legacy, verdict in (
+        ({"schema": "mathcase-decimal-rational-equality-v1", "claim": ".5 * 2 = 1", "left": "10", "right": "1", "verdict": "ARITHMETIC_FALSE", "receipt_sha256": "eb6391e7095e35c6045b68c98bd917460fb2729293298295ec420380dd693117"}, "LEGACY_RECEIPT_SUPERSEDED"),
+        ({"schema": "mathcase-decimal-rational-equality-v1", "claim": ".5 * 2 = 10", "left": "10", "right": "10", "verdict": "ARITHMETIC_TRUE", "receipt_sha256": "658bbd1463ab671f547252b78d43c7c802a40c4d4761ca0b4ad9d17fc01def66"}, "LEGACY_RECEIPT_SUPERSEDED"),
+        ({"schema": "mathcase-decimal-rational-equality-v1", "claim": "0.5 * 2 = 1", "left": "1", "right": "1", "verdict": "ARITHMETIC_TRUE", "receipt_sha256": "590765deeff868676c9842e4c29038ccb9123e90175aa7cd1f9b4aa39f2372d2"}, "RECEIPT_VERIFIED"),
+        ({"schema": "mathcase-decimal-rational-equality-v1", "claim": "1 = 0.999...", "left": "1", "right": "999/1000", "verdict": "ARITHMETIC_FALSE", "receipt_sha256": "bf9a9ff4326ae4c94767c5f0e8c1be75d9b070d902f60f5a160457902cfa7d41"}, "LEGACY_RECEIPT_REVIEW_REQUIRED"),
+        ({"schema": "mathcase-decimal-rational-equality-v1", "claim": "3 = 3!", "left": "3", "right": "3", "verdict": "ARITHMETIC_TRUE", "receipt_sha256": "81d9bc7f20cf68a7d402c6516045e07d9a43440929848a9b9e50c3a2cd953e68"}, "LEGACY_RECEIPT_REVIEW_REQUIRED"),
+    ):
+        expect("legacy arithmetic classification", tool("verify_arithmetic_receipt", receipt=legacy)["data"]["verdict"], verdict)
     receipt["arithmetic_receipt"] = saved
 
     # Fixed expectations match the public exact-case-v1 fixtures, so the
@@ -812,7 +820,7 @@ def verify(target, receipt, allow_loopback, expect_version=None):
     prefix = "PASS_LOOPBACK_" if loopback else "PASS_PUBLIC_HTTPS_"
     version = receipt["server"].get("version")
     surface = "CATALOG_THIRTEEN" if catalog and version in RESEARCH_RELEASES else "CATALOG_ELEVEN" if catalog and version == "1.6.0" else "CATALOG_TEN" if catalog and version == "1.5.0" else "CATALOG_EIGHT" if catalog else "TWELVE"
-    if catalog and version in {"1.9.0", "1.9.1"}:
+    if catalog and version in {"1.9.0", "1.9.1", "1.9.2"}:
         surface = "CATALOG_FOURTEEN"
     receipt["status"] = prefix + surface
 

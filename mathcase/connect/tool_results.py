@@ -44,13 +44,15 @@ class PipelineState(Payload):
 
 
 class ArithmeticReceipt(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    schema_id: Literal["mathcase-rational-equality-v1"] = Field(alias="schema")
+    model_config = ConfigDict(extra="allow", strict=True)
+    schema_id: Literal["mathcase-rational-equality-v1", "mathcase-decimal-rational-equality-v1", "mathcase-decimal-rational-equality-v2"] = Field(alias="schema")
     claim: str
     left: str
     right: str
     verdict: Literal["ARITHMETIC_TRUE", "ARITHMETIC_FALSE"]
     receipt_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    interpretation_version: str | None = None
+    normalized_claim: str | None = None
 
 
 class ArithmeticCheck(Payload):
@@ -59,8 +61,9 @@ class ArithmeticCheck(Payload):
 
 
 class ReceiptReplay(Payload):
-    verdict: Literal["RECEIPT_VERIFIED"]
-    receipt: ArithmeticReceipt
+    verdict: Literal["RECEIPT_VERIFIED", "LEGACY_RECEIPT_SUPERSEDED", "LEGACY_RECEIPT_REVIEW_REQUIRED"]
+    receipt: ArithmeticReceipt | None = None
+    status: str | None = None
 
 
 T = TypeVar("T", bound=Payload)
