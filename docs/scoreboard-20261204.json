@@ -33,11 +33,10 @@
       "question": "What is the derivative of x^3?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "I found the polynomial-derivative checker, but this sentence does not say where to evaluate the derivative.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "Which point should I use, for example: 'What is the derivative of x^3 at x = 2?'",
+        "Should the answer be a symbolic derivative rather than a value at one point?"
       ],
       "model_calls": 0
     },
@@ -150,11 +149,10 @@
       "question": "If x < 5 and y < 3, is x + y < 8 for integers?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "I found the bounded linear-integer implication checker, but it needs closed lower and upper bounds for every variable.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "What lower bounds should I use for x and y?",
+        "Should the conclusion be checked over a finite integer box such as 0 \u2264 x < 5 and 0 \u2264 y < 3?"
       ],
       "model_calls": 0
     },
@@ -163,11 +161,10 @@
       "question": "I need 37 kits and packs come in 6, how many packs?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "I found the kit-order checker, but a guaranteed pack count needs the kits already on hand and the exact fixed loss per pack.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "How many usable kits do you already have, and how many kits are unusable in each pack?",
+        "Should the loss be a fixed per-pack count rather than a historical average?"
       ],
       "model_calls": 0
     },
@@ -191,11 +188,10 @@
       "question": "Is the square root of 2 rational?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "I found the pinned square-root-of-two source replay. It is saved package evidence, not a fresh Lean compile on this host.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "Open the saved prime/square-root-of-two replay and its exact source boundary.",
+        "If you need a fresh proof, state the Lean/Mathlib environment that should run it."
       ],
       "model_calls": 0
     },

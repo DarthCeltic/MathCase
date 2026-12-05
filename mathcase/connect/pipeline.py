@@ -25,11 +25,13 @@ from threading import RLock
 from typing import Any
 
 from mathcase.connect import (
+    calculus,
     concrete_math,
     decimal_arithmetic,
     decimal_arithmetic_v2,
     integer_factors,
     integer_parity,
+    kit_order,
     probability,
     projection,
     quadratic_roots,
@@ -91,10 +93,11 @@ _EQUALITY = re.compile(
     re.IGNORECASE,
 )
 _EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
-_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+_PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -107,6 +110,9 @@ _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
+_DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
+_DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
+_SQRT2_RATIONALITY_QUESTION = re.compile(r"^\s*is\s+(?:the\s+)?(?:square\s+root\s+of\s+2|sqrt\s*\(?\s*2\s*\)?)\s+(?:a\s+)?(?:rational|irrational)\s*[?!.]?\s*$", re.IGNORECASE)
 _CIRCLE_AREA_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?area\s+of\s+a\s+circle\s+with\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -335,6 +341,13 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
         return quadratic_roots.check(inputs)
     if case_id == integer_parity.CASE_ID:
         return integer_parity.check(inputs)
+    if case_id == calculus.CASE_ID:
+        return calculus.check(inputs)
+    if case_id == kit_order.CASE_ID:
+        return kit_order.check(inputs)
+    if case_id == "linear-integer-implication":
+        from mathcase.connect import linear_smt
+        return linear_smt.check(inputs)
     raise _refusal("PIPELINE_NATIVE_CASE_UNSUPPORTED", f"No native statement control is allowlisted for {case_id}.")
 
 
@@ -563,6 +576,29 @@ def _statement_check_for_native(
                     "expected": expected_roots, "actual": actual_roots,
                 },
             )
+    elif case_id == calculus.CASE_ID:
+        positive_inputs = deepcopy(inputs)
+        positive = _control_summary(
+            positive_inputs, _native_check(case_id, positive_inputs),
+            "typed derivative value is true",
+            control_verdict="TYPED_RESULT_TRUE",
+            comparison={"field": "computed_derivative", "relation": "equal", "expected": receipt.get("computed_derivative")},
+        )
+        changed_inputs = deepcopy(inputs)
+        changed_x = dict(changed_inputs["x"])
+        changed_x["numerator"] = int(changed_x["numerator"]) + 1
+        changed_inputs["x"] = changed_x
+        changed_checked = _native_check(case_id, changed_inputs)
+        changed = _control_summary(
+            changed_inputs, changed_checked,
+            "changed evaluation point is not the saved derivative result",
+            control_verdict="TYPED_RESULT_FALSE",
+            comparison={
+                "field": "computed_derivative", "relation": "different",
+                "expected": receipt.get("computed_derivative"),
+                "actual": changed_checked["data"]["receipt"].get("computed_derivative"),
+            },
+        )
     reason = (
         "The checker produced no safe nearby changed-result control; meaning review remains pending."
         if case_id in {integer_factors.CASE_ID, quadratic_roots.CASE_ID}
@@ -892,7 +928,13 @@ def _native_formalization(
         "DETERMINISTIC_CHECKED_FALSE" if verdict.endswith("_FALSE") else
         verdict
     ) if case_id == "rational-arithmetic" else verdict
-    native_result = data.get("result", data.get("exact_probability", data.get("receipt", {}).get("right")))
+    native_result = data.get(
+        "result",
+        data.get(
+            "exact_probability",
+            data.get("computed_derivative", data.get("receipt", {}).get("right")),
+        ),
+    )
     return {
         "kind": "concrete",
         "formalization_status": "NATIVE_CHECKED",
@@ -943,6 +985,31 @@ def _review_formalization(
     return result
 
 
+def _review_with_route(
+    teaching: str,
+    questions: list[str],
+    *,
+    case_id: str,
+    title: str,
+    availability: str = "live",
+    reason: str = "Review the missing typed inputs before selecting this checker.",
+) -> dict[str, Any]:
+    """Name an existing checker while keeping an incomplete sentence unverified."""
+    result = _review_formalization(teaching, questions)
+    result["case_suggestions"] = [{
+        "case_id": case_id,
+        "title": title,
+        "availability": availability,
+        "tool": "mathcase_get_evidence" if availability != "live" else "mathcase_check_case",
+        "reason": reason,
+    }]
+    result["case_suggestion_status"] = "MATCHED"
+    result["case_suggestion_explanation"] = (
+        f"I found the {title} checker, but I did not run it because the sentence still needs the named inputs above."
+    )
+    return result
+
+
 def _fraction_display(value: Any) -> str:
     if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
         return str(value)
@@ -964,6 +1031,7 @@ def _decimal_display(value: Any) -> str:
 def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\s+", " ", expression.strip())
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = rendered.replace("*", "×")
     return rendered
 
@@ -983,6 +1051,10 @@ def _plain_answer_for_native(
 ) -> str:
     """Build the one human-facing answer shared by pipeline clients and board."""
     verdict = str(receipt.get("verdict", ""))
+    if case_id == calculus.CASE_ID:
+        computed = receipt.get("computed_derivative", {})
+        point = inputs.get("x", {}) if isinstance(inputs, dict) else {}
+        return f"Derivative of x^3 at x = {_fraction_display(point)} = {_fraction_display(computed)}"
     if case_id == integer_parity.CASE_ID:
         return (
             "True — the sum of two odd numbers is always even (1 + 1 = 2)"
@@ -1016,26 +1088,51 @@ def _plain_answer_for_native(
                 return _fraction_display({"numerator": right, "denominator": "1"})
             return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
         equal = verdict == "ARITHMETIC_TRUE"
+        if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
+            expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
+            expression = re.sub(r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+", " = ", expression, flags=re.IGNORECASE)
+            expression = expression.rstrip(" ?.! ")
+            if "=" in expression:
+                lhs, rhs = expression.split("=", 1)
+                return f"{'True' if equal else 'False'} — {_display_expression(lhs)} {'=' if equal else '≠'} {rhs.strip()}"
         return f"{'True' if equal else 'False'} — {left} {'=' if equal else '≠'} {right}"
     operation = inputs.get("operation") if isinstance(inputs, dict) else None
     arguments = inputs.get("arguments", {}) if isinstance(inputs, dict) else {}
     result = receipt.get("result")
     if operation == "integer_sqrt":
-        return str(result)
+        return f"√{arguments.get('n')} = {result}"
     if operation in {"is_prime", "is_composite"}:
         noun = "prime" if operation == "is_prime" else "composite"
+        if operation == "is_prime" and int(arguments.get("n", 0)) < 2:
+            return "False — primes are whole numbers greater than 1"
         return f"{'True' if result else 'False'} — {arguments.get('n')} is {'not ' if not result else ''}{noun}"
     if operation == "is_divisible":
         return f"{'True' if result else 'False'} — {arguments.get('a')} is {'not ' if not result else ''}divisible by {arguments.get('b')}"
     if operation in {"gcd", "lcm"}:
         return f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
     if operation == "factorial":
-        return f"{arguments.get('n')}! = {result}"
+        n = arguments.get("n")
+        expected = inputs.get("expected") if isinstance(inputs, dict) else None
+        if expected is not None:
+            if result == expected:
+                return f"True — {n}! = {result}"
+            return f"False — {n}! = {result}, not {expected}"
+        return f"{n}! = {result}"
     if operation == "choose":
         return f"Choices: {result}"
     if operation == "percent":
         return f"{arguments.get('percent')}% of {arguments.get('amount')} = {_fraction_display(result)}"
     if operation == "mean":
+        values = arguments.get("values", [])
+        if isinstance(values, list) and values:
+            rendered_values = [str(value) for value in values]
+            if len(rendered_values) == 1:
+                value_text = rendered_values[0]
+            elif len(rendered_values) == 2:
+                value_text = " and ".join(rendered_values)
+            else:
+                value_text = ", ".join(rendered_values[:-1]) + " and " + rendered_values[-1]
+            return f"Mean of {value_text} = {_fraction_display(result)}"
         return f"Mean: {_fraction_display(result)}"
     if operation == "circle_area":
         coefficient = result.get("coefficient") if isinstance(result, dict) else result
@@ -1050,6 +1147,10 @@ def _plain_answer_for_native(
 
 def _prepare_grouped_numbers(claim: str) -> tuple[str, str | None]:
     """Strip only valid thousands separators; refuse decimal-looking commas."""
+    # Commas inside the two explicit binary function forms are argument
+    # separators, never decimal punctuation or thousands grouping.
+    if _GCD_PAREN_QUESTION.fullmatch(claim) or _LCM_PAREN_QUESTION.fullmatch(claim):
+        return claim, None
     for match in _NUMERIC_TOKEN.finditer(claim):
         token = match.group("token")
         if "," in token and not re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+", token):
@@ -1124,6 +1225,47 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["Both inputs are arbitrary integers with odd parity."],
             target=f"(2a + 1) + (2b + 1) is {conclusion}",
         )
+    if _SQRT2_RATIONALITY_QUESTION.fullmatch(claim_for_math):
+        asked_irrational = "irrational" in claim_for_math.casefold()
+        return _review_with_route(
+            "I found the pinned square-root-of-two source replay. It is saved package evidence, not a fresh Lean compile on this host.",
+            [
+                "Open the saved prime/square-root-of-two replay and its exact source boundary.",
+                "If you need a fresh proof, state the Lean/Mathlib environment that should run it.",
+            ],
+            case_id="prime-sqrt2-source-replay-v1",
+            title="saved square-root-of-two source replay",
+            availability="package-replay",
+            reason=(
+                "The pinned record addresses the standard irrationality statement. "
+                f"Your wording asks whether the square root of 2 is {'irrational' if asked_irrational else 'rational'}; review that boundary before reusing it."
+            ),
+        )
+    derivative_at = _DERIVATIVE_AT_QUESTION.fullmatch(claim_for_math)
+    if derivative_at:
+        x_value = Fraction(derivative_at.group("x"))
+        derivative_value = 3 * x_value**2
+        x_input = {"numerator": x_value.numerator, "denominator": x_value.denominator}
+        expected = {"numerator": derivative_value.numerator, "denominator": derivative_value.denominator}
+        return _native_formalization(
+            claim, case_id=calculus.CASE_ID,
+            inputs={"coefficients": [0, 0, 0, 1], "x": x_input, "expected": expected},
+            meaning=f"Evaluate the derivative of x^3 at x = {derivative_at.group('x')}.",
+            domain="rational polynomial differentiation",
+            assumptions=["The polynomial is x^3 and the evaluation point is the exact rational value written."],
+            target=f"(x^3)' at x={derivative_at.group('x')} = {derivative_value}",
+        )
+    if _DERIVATIVE_QUESTION.fullmatch(claim_for_math):
+        return _review_with_route(
+            "I found the polynomial-derivative checker, but this sentence does not say where to evaluate the derivative.",
+            [
+                "Which point should I use, for example: 'What is the derivative of x^3 at x = 2?'",
+                "Should the answer be a symbolic derivative rather than a value at one point?",
+            ],
+            case_id=calculus.CASE_ID,
+            title="exact derivative of a polynomial",
+            reason="The live checker evaluates a finite polynomial at a supplied rational point; it does not guess a symbolic output.",
+        )
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))
@@ -1131,7 +1273,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         return _native_formalization(
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
             meaning=f"Determine whether {n} is prime.", domain="integers",
-            assumptions=["The input is the exact nonnegative integer written in the question."],
+            assumptions=["The input is the exact integer written in the question; primes are whole numbers greater than 1."],
             target=f"is_prime({n})",
         )
     match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
@@ -1144,7 +1286,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The result is the nonnegative greatest common divisor."],
             target=f"gcd({a}, {b})",
         )
-    match = _LCM_QUESTION.fullmatch(claim_for_math)
+    match = _LCM_PAREN_QUESTION.fullmatch(claim_for_math) or _LCM_QUESTION.fullmatch(claim_for_math)
     if match:
         a, b = int(match.group("a")), int(match.group("b"))
         inputs = {"operation": "lcm", "arguments": {"a": a, "b": b}, "expected": None}
@@ -1206,6 +1348,21 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         )
     match = _MEAN_QUESTION.fullmatch(claim_for_math)
     if match:
+        original_mean = _MEAN_QUESTION.fullmatch(claim)
+        original_values = original_mean.group("values") if original_mean else match.group("values")
+        grouped_tokens = re.findall(r"[+-]?\d{1,3}(?:,\d{3})+", original_values)
+        # A grouped token followed by a comma-separated list is ambiguous:
+        # ``1,000, 200 and 300`` could be one scalar plus two list entries or
+        # four entries. Keep the user's wording visible and ask which meaning
+        # they intended instead of silently changing the list.
+        if grouped_tokens and (len(grouped_tokens) > 1 or re.search(r",\s", original_values)):
+            return _review_formalization(
+                "I found a comma-grouped number inside a list, so I did not guess whether the comma is part of a number or a list separator.",
+                [
+                    "Should the comma be a thousands separator inside one number?",
+                    "Or should I read each comma-separated item as a separate list value?",
+                ],
+            )
         raw_values = [part.strip() for part in re.split(r",|\band\b", match.group("values"), flags=re.IGNORECASE) if part.strip()]
         if len(raw_values) >= 2 and all(re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", value) for value in raw_values):
             inputs = {"operation": "mean", "arguments": {"values": raw_values}, "expected": None}
@@ -1265,6 +1422,28 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Factor the exact positive integer {n}.", domain="positive integers",
             assumptions=["The input is the exact positive base-10 integer written in the question."],
             target=f"factor({n})",
+        )
+    if re.search(r"\b(?:kit|kits)\b", claim_for_math, re.IGNORECASE) and re.search(r"\b(?:pack|packs)\b", claim_for_math, re.IGNORECASE):
+        return _review_with_route(
+            "I found the kit-order checker, but a guaranteed pack count needs the kits already on hand and the exact fixed loss per pack.",
+            [
+                "How many usable kits do you already have, and how many kits are unusable in each pack?",
+                "Should the loss be a fixed per-pack count rather than a historical average?",
+            ],
+            case_id=kit_order.CASE_ID,
+            title="minimum whole-pack order",
+            reason="The checker refuses to infer stock or a loss guarantee from a natural-language order request.",
+        )
+    if re.search(r"\b(?:integer|integers)\b", claim_for_math, re.IGNORECASE) and re.search(r"[<>]", claim_for_math):
+        return _review_with_route(
+            "I found the bounded linear-integer implication checker, but it needs closed lower and upper bounds for every variable.",
+            [
+                "What lower bounds should I use for x and y?",
+                "Should the conclusion be checked over a finite integer box such as 0 ≤ x < 5 and 0 ≤ y < 3?",
+            ],
+            case_id="linear-integer-implication",
+            title="bounded linear-integer implication",
+            reason="The live Z3 checker proves only quantified claims over explicitly supplied finite integer bounds; it does not infer missing lower bounds.",
         )
     match = _QUADRATIC_QUESTION.fullmatch(claim)
     if match:
