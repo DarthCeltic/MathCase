@@ -183,6 +183,8 @@ def _link_receipts(raw: object, *, field: str) -> list[dict[str, Any]]:
         if isinstance(item, dict) and set(item) <= {"receipt", "statement"}:
             receipt = item.get("receipt")
             statement_override = item.get("statement")
+            if statement_override is not None and not isinstance(statement_override, str):
+                raise _refusal("GUIDED_RECEIPT_INVALID", "A linked statement override must be text copied from the checker receipt.")
         replayed = _replay_linked_receipt(receipt)
         assert isinstance(receipt, dict)
         data = replayed["data"]
@@ -323,6 +325,8 @@ def apply_step(session: dict[str, Any] | None, claim: str, step: str, note: str)
         supplied = data
     elif step == "attack":
         data = _json_note(note)
+        if "refutes" in data and not isinstance(data["refutes"], bool):
+            raise _refusal("GUIDED_ATTACK_INVALID", "attack.refutes must be a JSON boolean.")
         linked = _link_receipts(data.get("witness_receipts"), field="witness_receipts")
         witness = data.get("witness")
         if data.get("refutes") and not isinstance(witness, dict):

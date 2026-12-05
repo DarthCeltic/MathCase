@@ -119,6 +119,21 @@ class GuidedLoopTests(unittest.TestCase):
         self.assertEqual(linked[0]["verdict"], "REGISTERED_REPLAY_MATCH")
         self.assertIn("ordinary/Strassen multiplication", linked[0]["statement"])
 
+    def test_malformed_link_metadata_is_a_guided_refusal(self):
+        receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
+        with self.assertRaises(projection.ConnectRefusal) as bad_statement:
+            guided_loop._link_receipts([{"receipt": receipt, "statement": 4}], field="receipts")
+        self.assertEqual(bad_statement.exception.code, "GUIDED_RECEIPT_INVALID")
+
+        started = pipeline.start_pipeline("Check one exact instance.")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["exact"], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"input": 1}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The instance is true."))
+        with self.assertRaises(projection.ConnectRefusal) as bad_refutes:
+            pipeline.guided_step(pid, "attack", _note(witness_receipts=[receipt], refutes="false"))
+        self.assertEqual(bad_refutes.exception.code, "GUIDED_ATTACK_INVALID")
+
     def test_write_up_requires_a_statement_or_digest_not_the_word_receipt(self):
         receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
         started = pipeline.start_pipeline("Check this instance.")["data"]
