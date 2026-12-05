@@ -28,12 +28,27 @@ can be reused as current pipeline evidence.
 ## Independent controls
 
 The pinned GSM8K calculator audit (4,282 original annotations and 4,282
-plus-one controls) was run against implementation commit `5a9fab52`. Every
+plus-one controls) was run against implementation commit `2aa6fb8e`. Every
 original annotation agreed with the independent rational oracle and replayed
 (4,282/4,282); every plus-one control was false and replayed (4,282/4,282).
 The 147 leading-zero equivalence controls and their 147 changed controls also
 all agreed and replayed. There were no refusals or mismatches in this finite
 dataset.
+
+The upstream bytes are pinned to [the GSM8K test split](https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl),
+SHA-256 `3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14`.
+The independent standard-library runner is committed at
+[`scripts/replay_gsm8k_arithmetic.py`](../scripts/replay_gsm8k_arithmetic.py).
+From the repository root, reproduce the counts with:
+
+```text
+python -I -B scripts/replay_gsm8k_arithmetic.py --revision 2aa6fb8e --output audit.json
+```
+
+It fetches only the pinned upstream test bytes, archives the requested MathCase
+revision, checks the annotations with an independent exact-fraction parser,
+and replays each returned receipt. It does not solve the word problems or make
+provider calls.
 
 The two captured hosted packets classify as follows under the corrected
 reader: the two leading-dot affected rows are superseded with corrected
@@ -48,6 +63,7 @@ From a clean checkout, install the pinned test requirements and run:
 python -I -B -m unittest discover -s tests -t .
 python -I -B -O -m unittest discover -s tests -t .
 node --test tests/test-arithmetic-pipeline.cjs
+python -I -B scripts/replay_gsm8k_arithmetic.py --revision 2aa6fb8e --output audit.json
 ```
 
 The focused gates include the v2 checker, MCP HTTP, catalog replay, pipeline
