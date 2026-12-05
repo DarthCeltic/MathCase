@@ -213,6 +213,24 @@ def mathcase_continue_pipeline(
     return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint, role)
 
 
+@mcp.tool(annotations=PIPELINE_ACTION)
+@_guard
+def mathcase_guided_step(
+    pipeline_id: public.PipelineId = "",
+    step: public.GuidedStep = "",
+    note: public.PipelineNote = "",
+    checkpoint: public.PipelineCheckpoint = None,
+    role: public.PipelineRole = "user",
+) -> dict[str, Any]:
+    """Advance one ordered provider-free guided session step.
+
+    Use pose, try_small_cases, conjecture, attack, choose_method, check and
+    write_up in order; the caller's AI supplies the content and MathCase
+    enforces receipts, counterexample searches and unsupported-claim refusal.
+    """
+    return pipeline.guided_step(pipeline_id, step, note, checkpoint, role)
+
+
 @mcp.tool(annotations=READ_ONLY)
 @_guard
 def mathcase_pipeline_status(pipeline_id: public.PipelineId = "", checkpoint: public.PipelineCheckpoint = None) -> dict[str, Any]:

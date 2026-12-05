@@ -1,0 +1,57 @@
+{
+  "schema_version": "mathcase-taste-style-reference-proposal-v1",
+  "purpose": "Reference-only exposition guidance; no source text is copied and no reader or Lean result is implied.",
+  "quality_dimensions": [
+    "statement fidelity and proof correctness",
+    "problem significance and useful next questions",
+    "fit between method, structure and audience",
+    "conceptual economy with dependency costs exposed",
+    "assumptions and equality or boundary cases explained",
+    "generalization and reuse without gratuitous abstraction",
+    "human readability and transfer",
+    "formal-code maintainability and reproducibility"
+  ],
+  "canon_moves": [
+    "motivation_before_statement",
+    "example_before_generality",
+    "naming_the_invariant",
+    "point_is_compression",
+    "naive_approach_failure",
+    "closing_moral"
+  ],
+  "examples": [
+    {
+      "id": "TS01",
+      "title": "Odd numbers build squares",
+      "claim": "For every natural n, 1 + 3 + ... + (2n - 1) = n^2, with the empty sum 0.",
+      "alternatives": [
+        {"name": "Growing-square picture", "mode": "picture", "best_for": "Seeing why the next odd layer makes a square.", "tradeoff": "A picture must explain all n, not only a few drawings."},
+        {"name": "Induction", "mode": "induction", "best_for": "A reusable recurrence proof skeleton.", "tradeoff": "The geometric reason can be less visible."},
+        {"name": "Sum formula", "mode": "formula", "best_for": "A reader who already knows finite arithmetic sums.", "tradeoff": "It depends on another theorem."}
+      ],
+      "status": "known result; unrated, Lean not run, no reader test"
+    },
+    {
+      "id": "TS12",
+      "title": "A convincing pattern that breaks",
+      "claim": "The conjecture that n^2+n+41 is prime for every natural n is false.",
+      "alternatives": [
+        {"name": "One exact witness", "mode": "picture", "best_for": "Ending a universal claim with one transparent counterexample.", "tradeoff": "It does not classify every failure."},
+        {"name": "Search then factor", "mode": "induction", "best_for": "Showing how a bounded attack finds a witness.", "tradeoff": "A finite search is evidence for the attack, not a proof of a universal positive claim."},
+        {"name": "Infinite obstruction", "mode": "formula", "best_for": "Reusing the factorization at multiples of 41.", "tradeoff": "It is more structure than the first counterexample needs."}
+      ],
+      "status": "known counterexample; unrated, Lean not run, no reader test"
+    },
+    {
+      "id": "TS14",
+      "title": "A computation with a small certificate",
+      "claim": "gcd(84,30)=6; Euclidean reduction preserves common divisors for integers a>=0,b>0.",
+      "alternatives": [
+        {"name": "Euclidean steps", "mode": "picture", "best_for": "A fast computation with a visible decreasing remainder.", "tradeoff": "Invariant and termination are separate obligations."},
+        {"name": "Invariant proof", "mode": "induction", "best_for": "Explaining why each remainder step preserves common divisors.", "tradeoff": "It is less immediate as a numerical calculation."},
+        {"name": "Bezout certificate", "mode": "formula", "best_for": "A cheap independent certificate after the computation.", "tradeoff": "The certificate alone does not explain termination."}
+      ],
+      "status": "known result; unrated, Lean not run, no reader test"
+    }
+  ]
+}

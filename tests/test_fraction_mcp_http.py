@@ -26,9 +26,11 @@ PUBLIC_TOOLS = {
     "mathcase_check_fraction",
     "mathcase_start_pipeline",
     "mathcase_continue_pipeline",
+    "mathcase_guided_step",
+    "mathcase_get_guided_prompt",
     "mathcase_pipeline_status",
 }
-PIPELINE_ACTION_TOOLS = {"mathcase_start_pipeline", "mathcase_continue_pipeline"}
+PIPELINE_ACTION_TOOLS = {"mathcase_start_pipeline", "mathcase_continue_pipeline", "mathcase_guided_step"}
 INPUT = {"n": "157", "denominators": ["6575160", "40", "2094"]}
 LEGACY_VERSION = "2025-11-25"
 PROXY_HOST = "mathcase.audit.example"
@@ -348,6 +350,7 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_find_case", "mathcase_get_evidence", "mathcase_check_case", "mathcase_replay",
         "mathcase_check_fraction", "mathcase_start_pipeline", "mathcase_continue_pipeline",
         "mathcase_pipeline_status", "mathcase_get_coverage", "mathcase_plain_question",
+        "mathcase_guided_step", "mathcase_get_guided_prompt",
     }
 
     def test_catalog_exact_decimal_question_over_streamable_http(self):

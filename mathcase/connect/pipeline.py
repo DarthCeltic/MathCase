@@ -38,6 +38,7 @@ from mathcase.connect import (
     receipt_tools,
     registered_replay,
     registry,
+    guided_loop,
 )
 from mathcase.connect.pipeline_store import FilePipelineStore, PipelineStoreError
 
@@ -60,7 +61,8 @@ MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
             "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case",
-            "accept_case")
+            "accept_case", "guided_pose", "guided_try_small_cases", "guided_conjecture",
+            "guided_attack", "guided_choose_method", "guided_check", "guided_write_up")
 ROLE_IDS = ("user", "proposer", "formalizer", "critic", "explainer")
 AI_ROLE_CONTRACTS = {
     "proposer": {
@@ -1763,6 +1765,9 @@ def _receipt(state: dict[str, Any], *, profile: str | None = None) -> dict[str, 
         core["evidence_invalidated_sha256"] = _sha(
             state["formalization"].get("evidence_invalidated", {})
         )
+    guided_session = state.get("guided_session")
+    if isinstance(guided_session, dict):
+        core["guided_session_sha256"] = _sha(guided_session)
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -2109,6 +2114,7 @@ def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
         "issues": [],
         "results": [],
         "selected_case": None,
+        "guided_session": None,
         "receipt": None,
     }
 
@@ -2358,6 +2364,16 @@ def _apply_action(
         state["status"] = "CASE_ACCEPTED_LIVE" if selected["availability"] == "live" else "CASE_ACCEPTED_REVIEW"
         event["case"] = selected
         event["selection_mode"] = "sole_suggestion" if not note else "named_suggestion"
+    elif action.startswith("guided_"):
+        step = action.removeprefix("guided_")
+        session, record = guided_loop.apply_step(
+            state.get("guided_session"), state["claim"], step, note,
+        )
+        state["guided_session"] = session
+        state["status"] = "GUIDED_FINISHED" if session["status"] == "FINISHED" else f"GUIDED_{session['next_step'].upper()}"
+        event["guided_step"] = step
+        event["guided_record"] = record
+        event["guided_session_sha256"] = _sha(session)
     elif action == "reuse_checked_step":
         if not note:
             raise _refusal("PIPELINE_REUSE_REQUIRED", "Supply a JSON note with source_case, step_id and source_receipt_sha256.")
@@ -2588,6 +2604,14 @@ def start_pipeline(claim: str, title: str = "") -> dict[str, Any]:
     return result
 
 
+def guided_prompt() -> dict[str, Any]:
+    """Expose the provider-free guided-loop prompt and claim rules."""
+    return projection.envelope(
+        {"schema": "mathcase-guided-prompt-envelope-v1", "prompt": guided_loop.prompt()},
+        sources=[SOURCE_URL],
+    )
+
+
 def pipeline_status(pipeline_id: str = "", checkpoint: dict[str, Any] | None = None) -> dict[str, Any]:
     with _SESSION_LOCK:
         return _envelope(_load(pipeline_id, checkpoint))
@@ -2602,5 +2626,24 @@ def continue_pipeline(pipeline_id: str = "", action: str = "", note: str = "", r
         if checkpoint is None:
             _persist(state)
             _SESSIONS[_session_key(pipeline_id)] = deepcopy(state)
+        return result
+
+
+def guided_step(pipeline_id: str = "", step: str = "", note: str = "",
+                checkpoint: dict[str, Any] | None = None, role: str = "user") -> dict[str, Any]:
+    """Run one ordered provider-free guided-loop step through the pipeline.
+
+    The explicit wrapper keeps the MCP contract discoverable while the same
+    action implementation remains replayable through ``continue_pipeline``.
+    """
+    if step not in guided_loop.STEPS:
+        raise _refusal("GUIDED_STEP_INVALID", f"Choose one of: {', '.join(guided_loop.STEPS)}.")
+    with _SESSION_LOCK:
+        state = _load(pipeline_id, checkpoint)
+        _apply_action(state, f"guided_{step}", note, role=role)
+        result = _envelope(state)
+        if checkpoint is None:
+            _persist(state)
+            _SESSIONS[_session_key(state["pipeline_id"])] = deepcopy(state)
         return result
 

@@ -74,6 +74,13 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "checked_by": "Explore links and bounded saved evidence, never an unrestricted proof",
         "boundary": "open claims decline or point to scoped evidence up to N",
     },
+    {
+        "kind": "guided proof and revision",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["Odd numbers build squares (TS01)", "n^2+n+41 counterexample (TS12)", "gcd certificate (TS14)"],
+        "checked_by": "ordered provider-free session records, bounded attack, and replayable receipt",
+        "boundary": "the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14",
+    },
 )
 
 

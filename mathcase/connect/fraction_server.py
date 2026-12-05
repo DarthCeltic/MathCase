@@ -82,7 +82,12 @@ PipelineAction = Annotated[
     str, Field(description="Choose an action from data.next_actions in the last pipeline response, "
                            "for example clarify_claim, accept_case, select_case, request_explanation or reuse_checked_step. "
                            "accept_case accepts the sole bounded suggestion with an empty note; for several suggestions, "
-                           "put one suggested registry case ID in note. select_case remains the explicit review path."),
+                           "put one suggested registry case ID in note. select_case remains the explicit review path. "
+                           "Guided actions are guided_pose, guided_try_small_cases, guided_conjecture, guided_attack, "
+                           "guided_choose_method, guided_check and guided_write_up."),
+]
+GuidedStep = Annotated[
+    str, Field(description="Ordered guided-loop step: pose, try_small_cases, conjecture, attack, choose_method, check or write_up."),
 ]
 PipelineNote = Annotated[str, Field(description="Text to record for add_result or report_issue, up to 4,000 characters.")]
 PipelineRevision = Annotated[str, Field(description="Replacement claim text for revise_claim, up to 4,000 characters.")]
@@ -187,6 +192,12 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
 
 
 @_guard
+def mathcase_get_guided_prompt() -> Result[Payload]:
+    """Return the ordered pose-to-write-up prompt and receipt claim rules."""
+    return pipeline.guided_prompt()
+
+
+@_guard
 def mathcase_continue_pipeline(
     pipeline_id: PipelineId = "", action: PipelineAction = "", note: PipelineNote = "",
     revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
@@ -197,6 +208,21 @@ def mathcase_continue_pipeline(
     selection/reuse actions, and revision for revise_claim.
     A result supplied by a caller is recorded as their observation."""
     return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint, role)
+
+
+@_guard
+def mathcase_guided_step(
+    pipeline_id: PipelineId = "", step: GuidedStep = "", note: PipelineNote = "",
+    checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
+) -> Result[PipelineState]:
+    """Advance the ordered pose-to-write-up loop without provider calls.
+
+    Supply the same checkpoint returned by the previous step when moving
+    between clients. The caller supplies the question, observations, methods
+    and prose; MathCase enforces order, bounded attacks, receipts and claim
+    citations for the three first-slice examples.
+    """
+    return pipeline.guided_step(pipeline_id, step, note, checkpoint, role)
 
 
 @_guard
@@ -309,7 +335,7 @@ def mathcase_get_coverage() -> Result[Payload]:
 
 CATALOG_TOOLS = (
     mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay,
-    mathcase_get_coverage, mathcase_plain_question,
+    mathcase_get_coverage, mathcase_plain_question, mathcase_get_guided_prompt,
 )
 
 
@@ -344,6 +370,8 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         if not include_local:
             raise ValueError("The compact catalog requires the full set of checkers.")
         read_only.extend(CATALOG_TOOLS)
+    else:
+        read_only.append(mathcase_get_guided_prompt)
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,
@@ -351,7 +379,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         ])
     for tool in read_only:
         server.tool(annotations=READ_ONLY)(tool)
-    for tool in (mathcase_start_pipeline, mathcase_continue_pipeline):
+    for tool in (mathcase_start_pipeline, mathcase_continue_pipeline, mathcase_guided_step):
         server.tool(annotations=PIPELINE_ACTION)(tool)
     return server
 
