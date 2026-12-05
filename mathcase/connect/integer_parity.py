@@ -65,6 +65,8 @@ def parse_question(question: Any) -> dict[str, str] | None:
     text = " ".join(question.casefold().strip().rstrip("?.! ").split())
     templates = (
         r"(?:the )?sum of two odd (?:integers|numbers) (?:is always|must be|have to be|always be|is|be) (even|odd)",
+        r"(?:the )?sum of two odd (?:integers|numbers) always (even|odd)",
+        r"is (?:the )?sum of two odd (?:integers|numbers) always (even|odd)",
         r"does (?:the )?sum of two odd (?:integers|numbers) (?:always )?(?:have to be|stay|be) (even|odd)",
         r"if [a-z][a-z0-9_]* and [a-z][a-z0-9_]* are odd,? is (?:their )?sum (even|odd)",
         r"odd\s*\+\s*odd (?:is|=)\s*(even|odd)",

@@ -29,6 +29,7 @@ from mathcase.connect import (
     decimal_arithmetic,
     decimal_arithmetic_v2,
     integer_factors,
+    integer_parity,
     probability,
     projection,
     quadratic_roots,
@@ -331,6 +332,8 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
         return integer_factors.check(inputs)
     if case_id == quadratic_roots.CASE_ID:
         return quadratic_roots.check(inputs)
+    if case_id == integer_parity.CASE_ID:
+        return integer_parity.check(inputs)
     raise _refusal("PIPELINE_NATIVE_CASE_UNSUPPORTED", f"No native statement control is allowlisted for {case_id}.")
 
 
@@ -504,6 +507,19 @@ def _statement_check_for_native(
             changed_inputs = {"claim": f"{left} = {left + 1}"}
             positive = _control_summary(positive_inputs, _native_check(case_id, positive_inputs), "typed equality is true")
             changed = _control_summary(changed_inputs, _native_check(case_id, changed_inputs), "changed right side is false")
+    elif case_id == integer_parity.CASE_ID:
+        positive_inputs = deepcopy(inputs)
+        positive_inputs["conclusion_parity"] = "even"
+        changed_inputs = deepcopy(inputs)
+        changed_inputs["conclusion_parity"] = "odd"
+        positive = _control_summary(
+            positive_inputs, _native_check(case_id, positive_inputs),
+            "the even conclusion matches the symbolic identity",
+        )
+        changed = _control_summary(
+            changed_inputs, _native_check(case_id, changed_inputs),
+            "the changed odd conclusion is rejected",
+        )
     elif case_id == integer_factors.CASE_ID:
         expected_factors = receipt.get("factors")
         changed_control = _factor_control_inputs(inputs, expected_factors)
@@ -912,6 +928,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
+    parity_inputs = integer_parity.parse_question(claim_for_math)
+    if parity_inputs is not None:
+        conclusion = parity_inputs["conclusion_parity"]
+        return _native_formalization(
+            claim, case_id=integer_parity.CASE_ID, inputs=parity_inputs,
+            meaning=f"Check whether the sum of two odd integers is {conclusion}.",
+            domain="integer parity",
+            assumptions=["Both inputs are arbitrary integers with odd parity."],
+            target=f"(2a + 1) + (2b + 1) is {conclusion}",
+        )
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))

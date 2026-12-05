@@ -3,12 +3,12 @@
   "suite_id": "mathcase-30-plain-questions-v1",
   "question_count": 30,
   "counts": {
-    "checked_right": 20,
+    "checked_right": 21,
     "checked_wrong": 0,
-    "declined_useful_reason": 10,
+    "declined_useful_reason": 9,
     "declined_no_route": 0
   },
-  "changed_controls_passed": 20,
+  "changed_controls_passed": 21,
   "replay_controls": {
     "all_checked_receipts_replayed": true,
     "provider_calls": 0,
@@ -59,14 +59,20 @@
     {
       "number": 4,
       "question": "Is the sum of two odd numbers always even?",
-      "status": "declined_useful_reason",
-      "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
-      "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
-      ],
+      "status": "checked_right",
+      "case_id": "odd-sum-parity",
+      "verdict": "PARITY_VERIFIED",
+      "result": {
+        "claim": {
+          "left_parity": "odd",
+          "right_parity": "odd",
+          "conclusion_parity": "even"
+        },
+        "verdict": "PARITY_VERIFIED"
+      },
+      "receipt_sha256": "1308b779e54d01a672d43696ca293362f4260ae1c7cc33b84fa67583cff26d33",
+      "replay": true,
+      "changed_control": true,
       "model_calls": 0
     },
     {

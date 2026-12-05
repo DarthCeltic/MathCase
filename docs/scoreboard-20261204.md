@@ -3,11 +3,11 @@
 This is a deterministic local front-door baseline. Checked rows carry a native receipt and are replayed through the catalog; useful declines are not failures. No provider or paid call is used.
 
 - Suite: `mathcase-30-plain-questions-v1` (30 questions)
-- Checked and right: **20**
+- Checked and right: **21**
 - Checked and wrong: **0**
-- Declined with a useful reason: **10**
+- Declined with a useful reason: **9**
 - Declined with no route: **0**
-- Changed-input controls passed: **20**
+- Changed-input controls passed: **21**
 - Provider calls / paid credits: **0 / 0**
 - Wall time on this run: **omitted from the stable release artifact** (machine-dependent)
 
@@ -16,7 +16,7 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | 1 | Is 91 prime? | checked_right | bounded-concrete-math | `1233c2765ca37b2b8d6f4e2024ff6642bc85be1f1fc17c5a2e4fe1791cadced8` |
 | 2 | What is the derivative of x^3? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
 | 3 | Is 0.1 + 0.2 equal to 0.3? | checked_right | rational-arithmetic | `9585520ba9d17a842b9238d82bffec2cc247c5a66985a2c60205b1c48f177ac4` |
-| 4 | Is the sum of two odd numbers always even? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 4 | Is the sum of two odd numbers always even? | checked_right | odd-sum-parity | `1308b779e54d01a672d43696ca293362f4260ae1c7cc33b84fa67583cff26d33` |
 | 5 | How many ways can I choose 3 people from 10? | checked_right | bounded-concrete-math | `616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73` |
 | 6 | Solve x^2 - 5x + 6 = 0 | checked_right | quadratic-rational-roots | `b8c5593fd78d9b25776a6c6c41edf5bb91528ea81aebd78bd14166d136ca98d4` |
 | 7 | What is the probability of exactly two heads in three coin flips? | checked_right | finite-binomial-probability | `0e9157d47d465c1b9f9551c2130e55bd8cd85a0cf04bbe6ae6fc9d786724da4c` |

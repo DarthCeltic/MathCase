@@ -41,7 +41,7 @@ QUESTIONS = (
     Question(1, "Is 91 prime?", "result", False, "Is 92 prime?"),
     Question(2, "What is the derivative of x^3?"),
     Question(3, "Is 0.1 + 0.2 equal to 0.3?", "verdict", "ARITHMETIC_TRUE", "Is 0.1 + 0.2 equal to 0.4?"),
-    Question(4, "Is the sum of two odd numbers always even?"),
+    Question(4, "Is the sum of two odd numbers always even?", "verdict", "PARITY_VERIFIED", "Is the sum of two odd numbers always odd?"),
     Question(5, "How many ways can I choose 3 people from 10?", "result", 120, "How many ways can I choose 4 people from 10?"),
     Question(6, "Solve x^2 - 5x + 6 = 0", "roots", ["2", "3"], "Solve x^2 - 5x + 7 = 0"),
     Question(7, "What is the probability of exactly two heads in three coin flips?", "result", {"numerator": "3", "denominator": "8"}, "What is the probability of exactly one head in three coin flips?"),
@@ -118,6 +118,8 @@ def _display_result(receipt: dict[str, Any]) -> Any:
         return receipt["factors"]
     if "exact_probability" in receipt:
         return receipt["exact_probability"]
+    if receipt.get("schema") == "mathcase-symbolic-odd-sum-parity-v1":
+        return {"claim": receipt.get("normalized_claim"), "verdict": receipt.get("verdict")}
     return {"left": receipt.get("left"), "right": receipt.get("right")}
 
 

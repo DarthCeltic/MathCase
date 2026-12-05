@@ -79,6 +79,7 @@ class ConcreteMathTests(unittest.TestCase):
     def test_new_plain_question_shapes_are_typed_and_changed_inputs_replay(self):
         cases = {
             "gcd(48, 180)": ("gcd", 12),
+            "Is the sum of two odd numbers always even?": ("odd-sum-parity", "PARITY_VERIFIED"),
             "Is 7 × 8 = 56?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
             "Is 3 x 4 equal to 12?": ("rational-arithmetic", "DETERMINISTIC_CHECKED_TRUE"),
             "What is 15 percent of 80?": ("percent", {"numerator": "12", "denominator": "1"}),
@@ -96,6 +97,8 @@ class ConcreteMathTests(unittest.TestCase):
                 self.assertEqual(state["status"], "NATIVE_CHECKED")
                 receipt = formalization["native_receipt"]
                 if operation == "rational-arithmetic":
+                    self.assertEqual(formalization["deterministic_verdict"], expected)
+                elif operation == "odd-sum-parity":
                     self.assertEqual(formalization["deterministic_verdict"], expected)
                 elif operation == "factorial":
                     self.assertEqual(receipt["verdict"], expected)
