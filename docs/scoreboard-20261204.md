@@ -14,7 +14,7 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | # | Question | Outcome | Case | Receipt / reason |
 |---:|---|---|---|---|
 | 1 | Is 91 prime? | checked_right | bounded-concrete-math | `1233c2765ca37b2b8d6f4e2024ff6642bc85be1f1fc17c5a2e4fe1791cadced8` |
-| 2 | What is the derivative of x^3? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 2 | What is the derivative of x^3? | declined_useful_reason | — | `I found the polynomial-derivative checker, but this sentence does not say where ` |
 | 3 | Is 0.1 + 0.2 equal to 0.3? | checked_right | rational-arithmetic | `9585520ba9d17a842b9238d82bffec2cc247c5a66985a2c60205b1c48f177ac4` |
 | 4 | Is the sum of two odd numbers always even? | checked_right | odd-sum-parity | `1308b779e54d01a672d43696ca293362f4260ae1c7cc33b84fa67583cff26d33` |
 | 5 | How many ways can I choose 3 people from 10? | checked_right | bounded-concrete-math | `616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73` |
@@ -22,10 +22,10 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | 7 | What is the probability of exactly two heads in three coin flips? | checked_right | finite-binomial-probability | `0e9157d47d465c1b9f9551c2130e55bd8cd85a0cf04bbe6ae6fc9d786724da4c` |
 | 8 | Is every even number greater than 2 the sum of two primes? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
 | 9 | Is 1/3 + 1/6 = 1/2? | checked_right | rational-arithmetic | `d1873a40ecfb74c58ecac56dd473f8f6d3e02df2a63d9ebb99f0b61a6d1e3f19` |
-| 10 | If x < 5 and y < 3, is x + y < 8 for integers? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
-| 11 | I need 37 kits and packs come in 6, how many packs? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 10 | If x < 5 and y < 3, is x + y < 8 for integers? | declined_useful_reason | — | `I found the bounded linear-integer implication checker, but it needs closed lowe` |
+| 11 | I need 37 kits and packs come in 6, how many packs? | declined_useful_reason | — | `I found the kit-order checker, but a guaranteed pack count needs the kits alread` |
 | 12 | What is 15% of 80? | checked_right | bounded-concrete-math | `b973c09580d03331ee48eedcdcc8b493e264a81e1e910c42e2e2b66e2e3350d6` |
-| 13 | Is the square root of 2 rational? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 13 | Is the square root of 2 rational? | declined_useful_reason | — | `I found the pinned square-root-of-two source replay. It is saved package evidenc` |
 | 14 | Convert 5 miles to kilometers | checked_right | bounded-concrete-math | `05b404665bacbd16cd09873d28ad7b58aefabc677bc3ab6b28962844e0406ad8` |
 | 15 | What is 2 + 2? | checked_right | rational-arithmetic | `442efb0e091b4b8c79384885fdf07f37bb4aac7e3379a97753b81b4881ff4b13` |
 | 16 | Is 7 times 8 equal to 54? | checked_right | rational-arithmetic | `09071194f8a695356f0ad48768939ef0c344c196844834c25fcf5f45908607bf` |
