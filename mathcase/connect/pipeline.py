@@ -249,13 +249,13 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     elif any(word in lowered for word in ("derivative", "integral", "limit", "continuous")):
         category, subcategory = "calculus", "domain, hypotheses, and quantified conclusion"
     else:
-        category, subcategory = "open formalization", "objects, assumptions, and conclusion"
+        category, subcategory = "unmatched question", "mathematical kind and exact target still needed"
     exact_stage = (
         "Replay the attached native receipt before sharing it"
         if formalization.get("kind") == "concrete"
-        else "Run the pinned Lean checker and save a receipt"
+        else "Attach a pinned Lean receipt before calling the target proved"
         if formalization.get("formal_target")
-        else "Choose an exact proposition before running Lean"
+        else "Choose an exact proposition before selecting a checker"
     )
     if formalization.get("kind") == "arithmetic":
         interpretation = "A closed equality over natural-number arithmetic."
@@ -273,12 +273,12 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         assumptions = []
         clarification_required = True
     breakdown = [
-        "Capture the question in the user's own words",
+        "Read the question and preserve the user's own words",
         f"Classify it as {category} ({subcategory})",
-        "List objects, domains, assumptions, and the requested conclusion",
-        "Preserve the wording while proposing an exact target only when safe",
+        "State the domain and assumptions needed for a safe check",
+        "Propose an exact target only when the wording supports it",
         exact_stage,
-        "Record a result, explanation request, or debugging issue and iterate",
+        "Record the result or the next clarification",
     ]
     if formalization.get("native_receipt"):
         receipt = formalization["native_receipt"]
@@ -1819,14 +1819,13 @@ def _decode_claim(claim: str) -> dict[str, Any]:
             "formal_target": "",
             "lean_source": "",
             "teaching": (
-                "I did not find a unique safe proposition in this sentence. "
-                "Before Lean can check it, decide what the objects are, state the "
-                "assumptions, and say exactly what should be proved."
+                "I could not identify a supported mathematical kind and exact "
+                "target from this wording, so I did not run a checker."
             ),
             "questions": [
-                "What are the variables and their domains?",
-                "Which assumptions are required?",
-                "What exact conclusion should Lean check?",
+            "Which mathematical kind is this: arithmetic, geometry, probability, or something else?",
+            "What inputs, domain, or assumptions should the checker use?",
+            "What exact result should be checked?",
             ],
         }
     left = _safe_integer_expression(match.group("lhs"))
@@ -1854,8 +1853,8 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     teaching = (
         f"I parsed both sides as natural-number arithmetic and evaluated them exactly: "
         f"left = {left_value}, right = {right_value}. "
-        "That is a deterministic pre-check, not yet a Lean kernel receipt. "
-        "The generated source is a candidate for the pinned Lean checker."
+        "That is an exact arithmetic result, not yet a Lean kernel receipt. "
+        "The formal target is preserved separately if a pinned proof is needed."
     )
     native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
     native_receipt = decimal_arithmetic_v2.check_arithmetic(native_claim)["data"]["receipt"]
@@ -1880,7 +1879,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "teaching": teaching,
         "questions": [
             "Does the natural-number interpretation match what you meant?",
-            "If it is true, run the generated source in the pinned Lean environment.",
+            "If a kernel proof is needed, attach a pinned Lean receipt for this exact target.",
         ],
     }
 
@@ -2398,7 +2397,7 @@ def _apply_action(
             )
         state["status"] = "CHECK_READY_LOCAL_ONLY" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
         event["checker_verdict"] = "NOT_RUN"
-        event["check_boundary"] = "The deterministic pre-check ran locally; no Lean process or provider was started by MCP."
+        event["check_boundary"] = "The local arithmetic interpretation ran; no Lean process or provider was started by MCP."
     elif action == "add_result":
         if not note:
             raise _refusal("PIPELINE_RESULT_REQUIRED", "Provide a short result or observation in note.")

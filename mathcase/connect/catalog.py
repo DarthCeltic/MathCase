@@ -366,7 +366,7 @@ def find_case(question: str = "") -> dict:
             "title": "Evaluate a closed integer arithmetic question",
             "tool": "mathcase_start_pipeline",
             "availability": "candidate",
-            "reason": "Start a pipeline for an exact deterministic pre-check; this is not a Lean receipt.",
+            "reason": "Start a pipeline for an exact interpretation; this is not a Lean receipt.",
         })
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in saved_matches if row["case_id"] not in known)

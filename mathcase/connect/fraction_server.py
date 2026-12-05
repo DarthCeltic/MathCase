@@ -206,7 +206,8 @@ def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> 
     """Create a reviewable session record from one plain-text claim.
 
     The operation creates a new saved checkpoint and does not delete or overwrite
-    existing records. It performs a deterministic pre-check; it does not run Lean."""
+    existing records. It records a bounded interpretation when available; it
+    does not run Lean."""
     return pipeline.start_pipeline(claim, title)
 
 

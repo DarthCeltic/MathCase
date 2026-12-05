@@ -338,7 +338,8 @@ tools `mathcase_start_pipeline`, `mathcase_continue_pipeline`, and
 AI client.
 
 Every response also carries a problem category (arithmetic, number theory,
-geometry, probability, calculus, discrete mathematics, or open formalization),
+geometry, probability, calculus, discrete mathematics, or an unmatched
+question needing clarification),
 a six-step breakdown, and bounded AI guidance: preserve the user's wording and
 assumptions, ask clarifying questions, explain results, and never invent a
 formal proposition or claim a proof without a receipt.
@@ -356,7 +357,7 @@ evidence response and does not change the 79-package reproduction registry:
 | Probability | What is the sample space, event, and probability model? | Enumerate a finite model or write the exact random variable |
 | Calculus | What is the domain, regularity assumption, and quantified limit statement? | Check hypotheses and a symbolic/local example |
 | Discrete mathematics | What are the vertices, edges, colors, or finite constraints? | Build a finite instance and preserve the exact constraints |
-| Open formalization | Which objects, assumptions, and conclusion are still missing? | Ask a clarifying question; do not invent a theorem |
+| Needs clarification | Which mathematical kind, inputs, and exact result are still missing? | Ask a clarifying question; do not invent a theorem |
 
 The new examples are `finite-binomial-probability`,
 `polynomial-derivative`, and `orbital-escape-speed-squared`. Each preserves
