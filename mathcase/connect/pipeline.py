@@ -114,6 +114,32 @@ _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
+_WORD_ARITHMETIC_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
+    r"(?P<op>times|plus|minus|divided\s+by)\s+"
+    r"(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_HALF_OF_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?half\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_FRACTION_OF_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_GOLDBACH_QUESTION = re.compile(
+    r"^\s*is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_LARGEST_PRIME_QUESTION = re.compile(
+    r"^\s*is\s+there\s+a\s+largest\s+prime(?:\s+number)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_UNSUPPORTED_SYMBOLIC_DERIVATIVE = re.compile(
+    r"\b(?:sin|cos|tan|exp|log|ln)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^",
+    re.IGNORECASE,
+)
 _SQRT2_RATIONALITY_QUESTION = re.compile(r"^\s*is\s+(?:the\s+)?(?:square\s+root\s+of\s+2|sqrt\s*\(?\s*2\s*\)?)\s+(?:a\s+)?(?:rational|irrational)\s*[?!.]?\s*$", re.IGNORECASE)
 _CIRCLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
@@ -236,6 +262,26 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         domain = "unspecified"
         assumptions = []
         clarification_required = True
+    breakdown = [
+        "Capture the question in the user's own words",
+        f"Classify it as {category} ({subcategory})",
+        "List objects, domains, assumptions, and the requested conclusion",
+        "Preserve the wording while proposing an exact target only when safe",
+        exact_stage,
+        "Record a result, explanation request, or debugging issue and iterate",
+    ]
+    if formalization.get("native_receipt"):
+        receipt = formalization["native_receipt"]
+        case_id = formalization.get("native_case_id", "the typed checker")
+        operation = formalization.get("native_inputs", {}).get("operation") if isinstance(formalization.get("native_inputs"), dict) else None
+        breakdown = [
+            "Read the question and preserved the original wording",
+            f"Parsed the typed inputs for {operation or case_id}",
+            "Ran the exact bounded checker",
+            f"Attached receipt {receipt.get('receipt_sha256', '')}",
+        ]
+    elif formalization.get("kind") == "review":
+        breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     return {
         **formalization,
         "proposed_meaning": interpretation,
@@ -249,14 +295,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ),
         "problem_category": category,
         "problem_subcategory": subcategory,
-        "breakdown": [
-            "Capture the question in the user's own words",
-            f"Classify it as {category} ({subcategory})",
-            "List objects, domains, assumptions, and the requested conclusion",
-            "Preserve the wording while proposing an exact target only when safe",
-            exact_stage,
-            "Record a result, explanation request, or debugging issue and iterate",
-        ],
+        "breakdown": breakdown,
         "ai_guidance": {
             "role": "MathCase helper",
             "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
@@ -1061,6 +1100,9 @@ def _decimal_display(value: Any) -> str:
 def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\s+", " ", expression.strip())
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bplus\b", "+", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = rendered.replace("*", "×")
     return rendered
@@ -1125,7 +1167,13 @@ def _plain_answer_for_native(
             return f"{number} = {rendered}"
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
-        if re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE):
+        is_value_question = bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE))
+        is_worded_expression = bool(re.fullmatch(
+            r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
+            claim,
+            re.IGNORECASE,
+        ))
+        if is_value_question or is_worded_expression:
             expression = _value_question_expression(claim)
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
@@ -1294,6 +1342,79 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "The pinned record addresses the standard irrationality statement. "
                 f"Your wording asks whether the square root of 2 is {'irrational' if asked_irrational else 'rational'}; review that boundary before reusing it."
             ),
+        )
+    if _GOLDBACH_QUESTION.fullmatch(claim_for_math):
+        result = _review_formalization(
+            "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
+            [
+                "What upper bound N should a finite Goldbach search test?",
+                "Would you like to open Explore and save the bounded run as evidence up to N?",
+            ],
+            plain_answer="Goldbach's conjecture remains open; a bounded search is evidence up to N, not a proof.",
+        )
+        result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
+        result["explore_label"] = "Explore bounded evidence for open questions"
+        return result
+    if _LARGEST_PRIME_QUESTION.fullmatch(claim_for_math):
+        result = _review_formalization(
+            "This is a number-theory question about whether the primes have an endpoint. MathCase does not run a general theorem route here; Explore keeps the statement and its evidence boundary visible.",
+            [
+                "Would you like to open Explore for the saved prime evidence and source boundary?",
+                "Or should I check a specific integer for primality?",
+            ],
+            plain_answer="There is no largest prime; MathCase routes the general statement to its scoped Explore record.",
+        )
+        result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
+        result["explore_label"] = "Explore the saved number-theory evidence"
+        return result
+    if re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
+        return _review_formalization(
+            "I can differentiate polynomials in x only; this expression needs a broader symbolic-calculus checker.",
+            [
+                "Can you rewrite the expression as a finite polynomial in x?",
+                "Or would you like a supported example such as 'What is the derivative of x^3?'?",
+            ],
+            plain_answer="I can differentiate polynomials in x only.",
+        )
+    word_operation = _WORD_ARITHMETIC_QUESTION.fullmatch(claim_for_math)
+    half_of = _HALF_OF_QUESTION.fullmatch(claim_for_math)
+    fraction_of = _FRACTION_OF_QUESTION.fullmatch(claim_for_math)
+    if word_operation or half_of or fraction_of:
+        if word_operation:
+            left, right = word_operation.group("a"), word_operation.group("b")
+            operation = word_operation.group("op").casefold()
+            operator = {"times": "*", "plus": "+", "minus": "-", "divided by": "/"}[operation]
+            if operator == "/" and Fraction(right) == 0:
+                return _review_formalization(
+                    "I cannot divide by zero, so I did not run a checker.",
+                    ["Use a nonzero divisor if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
+            expression = f"{left} {operator} {right}"
+            meaning = f"Evaluate the exact expression {expression}."
+        elif half_of:
+            left, right, expression = "1", half_of.group("n"), f"1/2 * {half_of.group('n')}"
+            meaning = f"Evaluate half of {right} exactly."
+        else:
+            numerator, denominator, right = fraction_of.group("num"), fraction_of.group("den"), fraction_of.group("n")
+            if int(denominator) == 0:
+                return _review_formalization(
+                    "I cannot divide by zero, so I did not run a checker.",
+                    ["Use a nonzero denominator if you want an exact fraction checked."],
+                    plain_answer="A fraction with denominator zero is undefined.",
+                )
+            left, expression = f"{numerator}/{denominator}", f"{numerator}/{denominator} * {right}"
+            meaning = f"Evaluate {left} of {right} exactly."
+        exact = decimal_arithmetic_v2._expression(expression)
+        native_claim = f"{expression} = {exact.numerator}/{exact.denominator}"
+        return _native_formalization(
+            claim,
+            case_id="rational-arithmetic",
+            inputs={"claim": native_claim},
+            meaning=meaning,
+            domain="exact rational arithmetic",
+            assumptions=["The numbers are exact finite decimals or fractions; no measurement uncertainty is inferred."],
+            target=native_claim,
         )
     derivative_at = _DERIVATIVE_AT_QUESTION.fullmatch(claim_for_math)
     if derivative_at:
@@ -1790,6 +1911,7 @@ def _board_url(state: dict[str, Any]) -> str:
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
+        "explore_url", "explore_label",
         "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result", "plain_answer",
         "native_receipt", "statement_check",
     )
@@ -1885,7 +2007,12 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
-        "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
+        "next_actions": (
+            [] if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("status") == "FINISHED"
+            else [f"guided_{state['guided_session']['next_step']}"]
+            if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("next_step")
+            else list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else []
+        ),
         "cost_policy": {
             "provider_calls": 0,
             "paid_credits_used": 0,

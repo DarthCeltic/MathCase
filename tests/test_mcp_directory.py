@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+from importlib.util import find_spec
+from pathlib import Path
+import sys
 import unittest
 
 from mathcase.connect import fraction_server, mcp_server
@@ -86,6 +89,69 @@ class McpDirectoryTests(unittest.TestCase):
                 self.assertIn("code", result)
                 self.assertNotEqual(result["code"], "INTERNAL_SERVER_ERROR")
                 self.assertTrue(result.get("reason") or result.get("why"))
+
+    @unittest.skipUnless(find_spec("mcp") is not None, "requires the pinned MCP SDK")
+    def test_protocol_call_for_every_tool_returns_a_useful_invalid_input(self):
+        """Exercise the advertised wire surface, not only Python wrappers."""
+        invalid = {
+            "mathcase_check_fraction": {"n": "not-an-integer", "denominators": []},
+            "mathcase_find_case": {"question": 3},
+            "mathcase_get_evidence": {"case_id": 3},
+            "mathcase_check_case": {"case_id": 3, "inputs": []},
+            "mathcase_replay": {"packet": "not-json"},
+            "mathcase_get_coverage": {"unexpected": True},
+            "mathcase_plain_question": {"claim": 3},
+            "mathcase_get_guided_prompt": {"unexpected": True},
+            "mathcase_overview": {"unexpected": True},
+            "mathcase_r0b_receipt": {"unexpected": True},
+            "mathcase_system_map": {"unexpected": True},
+            "mathcase_start_pipeline": {"claim": 3},
+            "mathcase_continue_pipeline": {"pipeline_id": 3, "action": 3},
+            "mathcase_guided_step": {"pipeline_id": 3, "step": 3},
+            "mathcase_pipeline_status": {"pipeline_id": 3},
+            "mathcase_get_lean_revision_case": {"unexpected": True},
+            "mathcase_check_lean_revision": {"source": 3},
+            "mathcase_replay_lean_revision": {"receipt": "not-json"},
+        }
+        no_input_tools = {
+            "mathcase_get_coverage", "mathcase_get_guided_prompt", "mathcase_overview",
+            "mathcase_r0b_receipt", "mathcase_system_map", "mathcase_get_lean_revision_case",
+        }
+
+        async def exercise():
+            import anyio
+            from mcp import Client, StdioServerParameters
+
+            params = StdioServerParameters(
+                command=sys.executable,
+                cwd=str(Path(__file__).resolve().parents[1]),
+                args=["-B", "-m", "mathcase.connect.mcp_server"],
+            )
+            async with Client(params, read_timeout_seconds=10) as client:
+                names = {tool.name for tool in (await client.list_tools()).tools}
+                self.assertEqual(names, set(invalid))
+                for name, arguments in invalid.items():
+                    with self.subTest(tool=name):
+                        try:
+                            result = await client.call_tool(name, arguments)
+                        except Exception as exc:  # SDK-side schema rejection is still a useful protocol error.
+                            self.assertTrue(str(exc).strip())
+                            continue
+                        if result.is_error:
+                            continue
+                        content = result.structured_content or {}
+                        if name in no_input_tools:
+                            # These tools have no user input to validate; the wire
+                            # call is intentionally a successful read-only call.
+                            self.assertNotEqual(content.get("code"), "INTERNAL_SERVER_ERROR")
+                            continue
+                        self.assertIn("code", content)
+                        self.assertNotEqual(content.get("code"), "INTERNAL_SERVER_ERROR")
+                        self.assertTrue(content.get("reason") or content.get("why"))
+
+            await anyio.sleep(0)
+
+        asyncio.run(exercise())
 
 
 if __name__ == "__main__":

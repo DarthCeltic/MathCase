@@ -13,6 +13,7 @@ from mathcase.connect import (
     decimal_arithmetic,
     decimal_arithmetic_v2,
     concrete_math,
+    guided_loop,
     fractions,
     integer_parity,
     integer_factors,
@@ -690,6 +691,13 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(decimal_arithmetic_v2.verify_arithmetic_receipt(packet))
     if schema == registered_replay.SCHEMA:
         return labeled(registered_replay.verify(packet))
+    if schema in {guided_loop.LEGACY_RECEIPT_SCHEMA, guided_loop.RECEIPT_SCHEMA}:
+        replayed = guided_loop.replay_receipt(packet)
+        return labeled(projection.envelope(
+            {"verdict": "RECEIPT_VERIFIED", "status": replayed["status"], "receipt": replayed["receipt"],
+             "receipt_sha256": replayed["receipt_sha256"], "board_url": None},
+            sources=["mathcase/connect/guided_loop.py"],
+        ))
     if schema == probability.SCHEMA:
         return labeled(probability.replay(packet))
     if schema in {calculus.SCHEMA, calculus.SYMBOLIC_SCHEMA}:

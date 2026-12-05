@@ -2,6 +2,7 @@
 
 import base64
 import functools
+import logging
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
@@ -28,6 +29,7 @@ READ_ONLY = ToolAnnotations(
 BRAND_DIR = P.PROJECT_ROOT / "assets" / "mathcase-branding-kit"
 ICON_ROUTE = "/mathcase-icon.png"
 WEBSITE = "https://darthceltic.github.io/mathcase/"
+LOGGER = logging.getLogger(__name__)
 
 
 def server_icon(public_origin: str = "") -> Icon:
@@ -167,6 +169,13 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
                 "contract": P.CONTRACT,
                 "code": "INVALID_INPUT",
                 "reason": str(invalid) or "The supplied input is not valid for this tool.",
+            }
+        except Exception:
+            LOGGER.exception("Unexpected exception in MathCase MCP tool %s", function.__name__)
+            return {
+                "contract": P.CONTRACT,
+                "code": "INTERNAL_TOOL_ERROR",
+                "reason": "The checker failed internally; no result was certified. Retry or report the tool name.",
             }
 
     return wrapped
@@ -412,7 +421,9 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
     if compact:
         if not include_local:
             raise ValueError("The compact catalog requires the full set of checkers.")
-        read_only.extend(CATALOG_TOOLS)
+        # The directory release keeps guided sessions out of the hosted
+        # extended toolset until the receipt-linking acceptance tests pass.
+        read_only.extend(tool for tool in CATALOG_TOOLS if tool is not mathcase_get_guided_prompt)
     else:
         read_only.append(mathcase_get_guided_prompt)
     if include_local:
@@ -422,8 +433,10 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         ])
     for tool in read_only:
         register_tool(server, tool, READ_ONLY)
-    for tool in (mathcase_start_pipeline, mathcase_continue_pipeline, mathcase_guided_step):
+    for tool in (mathcase_start_pipeline, mathcase_continue_pipeline):
         register_tool(server, tool, PIPELINE_ACTION)
+    if not compact:
+        register_tool(server, mathcase_guided_step, PIPELINE_ACTION)
     return server
 
 

@@ -1,7 +1,10 @@
 import json
+from importlib.util import find_spec
+from pathlib import Path
+import sys
 import unittest
 
-from mathcase.connect import fraction_server, guided_loop, pipeline, projection
+from mathcase.connect import catalog, fraction_server, guided_loop, pipeline, projection
 
 
 def _note(**values):
@@ -16,78 +19,227 @@ class GuidedLoopTests(unittest.TestCase):
         self.assertEqual(result["data"]["prompt"]["steps"][-1]["step"], "write_up")
         self.assertIn("receipt", result["data"]["prompt"]["claim_rule"])
 
-    def _finish(self, claim, *, attack_assertion=None):
+    def _finish(self, claim, case_id, receipts, *, attack_receipts=None, witness=None):
         started = pipeline.start_pipeline(claim)["data"]
         pid = started["pipeline"]["pipeline_id"]
         with self.assertRaises(projection.ConnectRefusal) as skipped:
             pipeline.guided_step(pid, "check", "")
         self.assertEqual(skipped.exception.code, "GUIDED_STEP_ORDER")
-        steps = [
-            ("pose", _note(assumptions=["Use the domain stated in the question."])),
-            ("try_small_cases", _note(cases=[{"input": 1, "observation": "checked"}, {"input": 2, "observation": "checked"}])),
-            ("conjecture", _note(statement="The stated claim holds within its declared scope.")),
-            ("attack", ""),
-            ("choose_method", _note(methods=[
-                {"name": "direct computation", "best_for": "small exact instances", "tradeoff": "bounded rather than universal"},
-                {"name": "structural proof", "best_for": "a reusable invariant", "tradeoff": "requires a proof of the invariant"},
-            ])),
-            ("check", ""),
-            ("write_up", _note(
-                text="The checked result is supported by the receipt.",
-                not_proved="The finite check is not proved for every possible input.",
-                next_question="What broader case should be checked next?",
-            )),
-        ]
-        current = None
-        for step, note in steps:
-            current = pipeline.guided_step(pid, step, note)
-        data = current["data"]
-        session = data["pipeline"]["guided_session"]
+        pose = pipeline.guided_step(pid, "pose", _note(assumptions=["Use the declared checker scope."], case_id=case_id))["data"]
+        self.assertEqual(pose["next_actions"], ["guided_try_small_cases"])
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"input": 1, "observation": "checked"}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The caller's proposed statement."))
+        attack = pipeline.guided_step(pid, "attack", _note(
+            witness_receipts=attack_receipts or receipts,
+            witness=witness,
+            refutes=bool(witness),
+        ))["data"]
+        self.assertEqual(attack["next_actions"], ["guided_choose_method"])
+        pipeline.guided_step(pid, "choose_method", _note(methods=[
+            {"name": "direct computation", "best_for": "small exact instances", "tradeoff": "bounded"},
+            {"name": "structural proof", "best_for": "a reusable invariant", "tradeoff": "needs a proof"},
+        ]))
+        checked = pipeline.guided_step(pid, "check", _note(receipts=receipts))["data"]
+        self.assertEqual(checked["next_actions"], ["guided_write_up"])
+        statement = checked["pipeline"]["guided_session"]["records"][-1]["output"]["linked_receipts"][0]["statement"]
+        current = pipeline.guided_step(pid, "write_up", _note(
+            text=f"The checked statement {statement} is supported by its linked receipt.",
+            not_proved="The caller wording is not proved beyond the checked instances.",
+            next_question="What broader statement should be checked next?",
+        ))
+        session = current["data"]["pipeline"]["guided_session"]
         self.assertEqual(session["status"], "FINISHED")
-        self.assertIsNotNone(session["receipt"])
         self.assertEqual(guided_loop.replay_receipt(session["receipt"])["status"], "REPLAY_MATCH")
-        restored = pipeline.pipeline_status(checkpoint=data["checkpoint"])["data"]
+        self.assertEqual(catalog.replay(session["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        restored = pipeline.pipeline_status(checkpoint=current["data"]["checkpoint"])["data"]
         self.assertEqual(restored["pipeline"]["guided_session"], session)
-        if attack_assertion:
-            attack = next(row for row in session["records"] if row["step"] == "attack")["output"]
-            attack_assertion(attack)
-        return data
+        return session
 
-    def test_ts01_identity_session_replays(self):
-        self._finish("For every natural n, 1 + 3 + ... + (2n - 1) = n^2.")
-
-    def test_ts12_attack_finds_n_41(self):
-        self._finish(
-            "The conjecture n^2+n+41 is prime for every natural n.",
-            attack_assertion=lambda attack: self.assertEqual(attack["counterexample"]["n"], 41),
-        )
-
-    def test_ts14_certificate_session_replays(self):
-        self._finish("gcd(84,30)=6 with a certificate.")
-
-    def test_unsupported_writeup_is_refused(self):
-        started = pipeline.start_pipeline("For every natural n, 1 + 3 + ... + (2n - 1) = n^2.")["data"]
-        pid = started["pipeline"]["pipeline_id"]
-        notes = [
-            ("pose", _note(assumptions=[])),
-            ("try_small_cases", _note(cases=[1])),
-            ("conjecture", _note(statement="The identity holds.")),
-            ("attack", ""),
-            ("choose_method", _note(methods=[
-                {"name": "direct", "best_for": "small inputs", "tradeoff": "bounded"},
-                {"name": "induction", "best_for": "all natural n", "tradeoff": "needs a proof"},
-            ])),
-            ("check", ""),
-        ]
-        for step, note in notes:
-            result = pipeline.guided_step(pid, step, note)
+    def test_pose_refuses_unsupported_claim_before_any_guided_step(self):
+        started = pipeline.start_pipeline("Explain the Riemann hypothesis in this session.")["data"]
         with self.assertRaises(projection.ConnectRefusal) as refused:
-            pipeline.guided_step(pid, "write_up", _note(
-                text="The identity is true for every n.",
-                not_proved="None.",
-                next_question="What is next?",
-            ))
+            pipeline.guided_step(started["pipeline"]["pipeline_id"], "pose", _note(assumptions=[], case_id="not-a-registered-case"))
+        self.assertEqual(refused.exception.code, "GUIDED_CASE_UNSUPPORTED")
+
+    def test_prose_only_check_is_refused(self):
+        started = pipeline.start_pipeline("Is 1+3+5+...+(2n-1)=n^2 for every n?")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["n is natural"], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"n": 1, "result": 1}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The odd-sum identity holds."))
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.guided_step(pid, "attack", _note(witness_receipts=[]))
+        self.assertEqual(refused.exception.code, "GUIDED_RECEIPTS_REQUIRED")
+
+    def test_false_gcd_receipt_is_replayed_and_recorded_as_refuted(self):
+        receipt = catalog.check_case("bounded-concrete-math", {"operation": "gcd", "arguments": {"a": 84, "b": 30}, "expected": 7})["data"]["receipt"]
+        self.assertEqual(receipt["verdict"], "CONCRETE_FALSE")
+        session = self._finish("Give a certificate that gcd(84,30) = 7", "bounded-concrete-math", [receipt], witness={"a": 84, "b": 30, "claimed": 7})
+        status = session["records"][5]["output"]["status_text"]
+        self.assertIn("refuted", status)
+        self.assertIn("gcd(84, 30)", status)
+
+    def test_quadratic_counterexample_receipt_is_linked_at_n_40(self):
+        receipt = catalog.check_case("integer-primality-factorization", {"n": "1681"})["data"]["receipt"]
+        self.assertEqual(receipt["verdict"], "COMPOSITE")
+        session = self._finish(
+            "Is n^2+n+41 prime for every n?", "integer-primality-factorization", [receipt],
+            witness={"n": 40, "value": 1681, "factorization": [41, 41]},
+        )
+        self.assertIn("1681 is composite", session["records"][5]["output"]["status_text"])
+
+    def test_odd_sum_uses_instance_receipts_and_does_not_claim_universal_proof(self):
+        receipts = [
+            catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"],
+            catalog.check_case("rational-arithmetic", {"claim": "1 + 3 + 5 = 9"})["data"]["receipt"],
+        ]
+        session = self._finish("Is 1+3+5+...+(2n-1) = n^2 for every n?", "rational-arithmetic", receipts)
+        status = session["records"][5]["output"]["status_text"]
+        self.assertIn("checked instances:", status)
+        self.assertIn("Not proved for all n", status)
+
+    def test_linked_receipt_with_changed_number_is_rejected_at_link_time(self):
+        receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
+        altered = {**receipt, "claim": "1 + 3 = 5"}
+        started = pipeline.start_pipeline("Check this instance.")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["exact"], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"input": 1}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The instance is true."))
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.guided_step(pid, "attack", _note(witness_receipts=[altered]))
+        self.assertEqual(refused.exception.code, "GUIDED_RECEIPT_REJECTED")
+
+    def test_write_up_requires_a_statement_or_digest_not_the_word_receipt(self):
+        receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
+        started = pipeline.start_pipeline("Check this instance.")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["exact"], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"input": 1}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The instance is true."))
+        pipeline.guided_step(pid, "attack", _note(witness_receipts=[receipt]))
+        pipeline.guided_step(pid, "choose_method", _note(methods=[
+            {"name": "direct", "best_for": "small inputs", "tradeoff": "bounded"},
+            {"name": "proof", "best_for": "all inputs", "tradeoff": "more work"},
+        ]))
+        pipeline.guided_step(pid, "check", _note(receipts=[receipt]))
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.guided_step(pid, "write_up", _note(text="This receipt proves everything.", not_proved="Not proved.", next_question="What next?"))
         self.assertEqual(refused.exception.code, "GUIDED_WRITEUP_UNSUPPORTED")
+
+
+@unittest.skipUnless(find_spec("mcp") is not None, "requires the pinned MCP SDK")
+class GuidedLoopProtocolTests(unittest.TestCase):
+    async def _protocol_flow(self):
+        from mcp import Client, StdioServerParameters
+
+        async with Client(StdioServerParameters(
+            command=sys.executable,
+            cwd=str(Path(__file__).resolve().parents[1]),
+            args=["-B", "-m", "mathcase.connect.mcp_server"],
+        ), read_timeout_seconds=15) as client:
+            self.client = client
+            await self._run_protocol_controls()
+
+    async def call(self, name, arguments):
+        result = await self.client.call_tool(name, arguments)
+        self.assertFalse(result.is_error, name)
+        return result.structured_content
+
+    async def prepare(self, claim, case_id):
+        started = await self.call("mathcase_start_pipeline", {"claim": claim})
+        pid = started["data"]["pipeline"]["pipeline_id"]
+        await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "pose",
+            "note": _note(assumptions=["Use the registered checker scope."], case_id=case_id),
+        })
+        await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "try_small_cases",
+            "note": _note(cases=[{"input": 1, "observation": "recorded"}]),
+        })
+        await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "conjecture",
+            "note": _note(statement="The caller's proposed statement."),
+        })
+        return pid
+
+    async def advance_to_check(self, pid, receipt, *, witness=None, refutes=False):
+        await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "attack",
+            "note": _note(witness_receipts=[receipt], witness=witness, refutes=refutes),
+        })
+        await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "choose_method",
+            "note": _note(methods=[
+                {"name": "direct", "best_for": "small exact cases", "tradeoff": "bounded"},
+                {"name": "proof", "best_for": "general claims", "tradeoff": "requires a proof"},
+            ]),
+        })
+
+    async def _run_protocol_controls(self):
+        false_gcd = (await self.call("mathcase_check_case", {
+            "case_id": "bounded-concrete-math",
+            "inputs": {"operation": "gcd", "arguments": {"a": 84, "b": 30}, "expected": 7},
+        })) ["data"]["receipt"]
+        composite = (await self.call("mathcase_check_case", {
+            "case_id": "integer-primality-factorization", "inputs": {"n": "1681"},
+        })) ["data"]["receipt"]
+        instance = (await self.call("mathcase_check_case", {
+            "case_id": "rational-arithmetic", "inputs": {"claim": "1 + 3 = 4"},
+        })) ["data"]["receipt"]
+        parity = (await self.call("mathcase_check_case", {
+            "case_id": "odd-sum-parity",
+            "inputs": {"left_parity": "odd", "right_parity": "odd", "conclusion_parity": "even"},
+        })) ["data"]["receipt"]
+
+        # A prose claim cannot pass check without a linked checker receipt.
+        pid = await self.prepare("Check this prose claim.", "rational-arithmetic")
+        await self.advance_to_check(pid, instance)
+        refused = await self.client.call_tool("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "check", "note": _note(receipts=[]),
+        })
+        self.assertFalse(refused.is_error)
+        self.assertEqual(refused.structured_content["code"], "GUIDED_RECEIPTS_REQUIRED")
+
+        # A false concrete receipt is recorded as a refutation, not a session verdict.
+        pid = await self.prepare("Give a certificate that gcd(84,30) = 7", "bounded-concrete-math")
+        await self.advance_to_check(pid, false_gcd, witness={"a": 84, "b": 30, "claimed": 7}, refutes=True)
+        checked = await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "check", "note": _note(receipts=[false_gcd]),
+        })
+        self.assertIn("refuted", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
+
+        # The caller supplies n=40; MathCase links the independently checked 1681 witness.
+        pid = await self.prepare("Is n^2+n+41 prime for every n?", "integer-primality-factorization")
+        await self.advance_to_check(pid, composite, witness={"n": 40, "value": 1681, "factorization": [41, 41]}, refutes=True)
+        checked = await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "check",
+            "note": _note(receipts=[composite], witness={"n": 40, "value": 1681}),
+        })
+        self.assertIn("1681 is composite", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
+
+        # Instance receipts for a universal identity are reported as instances only.
+        pid = await self.prepare("Is odd + odd always even for every instance?", "odd-sum-parity")
+        await self.advance_to_check(pid, parity)
+        checked = await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "check", "note": _note(receipts=[parity, instance]),
+        })
+        status = checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"]
+        self.assertIn("checked instances:", status)
+        self.assertIn("Not proved for all n", status)
+
+        # Rehashing a linked receipt after changing its claim is refused at link time.
+        altered = {**instance, "claim": "1 + 3 = 5"}
+        pid = await self.prepare("Check this altered receipt.", "rational-arithmetic")
+        rejected = await self.client.call_tool("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "attack", "note": _note(witness_receipts=[altered]),
+        })
+        self.assertFalse(rejected.is_error)
+        self.assertEqual(rejected.structured_content["code"], "GUIDED_RECEIPT_REJECTED")
+
+    def test_tools_call_receipt_linking_controls(self):
+        import anyio
+        anyio.run(self._protocol_flow)
 
 
 if __name__ == "__main__":

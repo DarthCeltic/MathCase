@@ -84,7 +84,12 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(state["formalization"]["clarification_required"])
         self.assertEqual(state["formalization"]["exact_target"], state["formalization"]["formal_target"])
         self.assertEqual(data["claim_tree"][0]["status"], "CAPTURED")
-        self.assertEqual(len(state["formalization"]["breakdown"]), 6)
+        self.assertEqual(state["formalization"]["breakdown"], [
+            "Read the question and preserved the original wording",
+            "Parsed the typed inputs for rational-arithmetic",
+            "Ran the exact bounded checker",
+            f"Attached receipt {state['formalization']['native_receipt']['receipt_sha256']}",
+        ])
         self.assertIn("must_preserve", state["formalization"]["ai_guidance"])
         self.assertEqual(data["cost_policy"]["paid_credits_used"], 0)
         self.assertEqual(data["cost_policy"]["provider_calls"], 0)
@@ -128,6 +133,38 @@ class PipelineTests(unittest.TestCase):
         state = pipeline.start_pipeline("2 + 2 equals 5")["data"]["pipeline"]
         self.assertEqual(state["formalization"]["deterministic_verdict"], "DETERMINISTIC_CHECKED_FALSE")
         self.assertIn("reject", state["formalization"]["lean_source"])
+
+    def test_worded_arithmetic_routes_to_exact_receipts_and_rejects_zero_division(self):
+        cases = {
+            "What is 6 times 7?": "6 × 7 = 42",
+            "12 plus 30": "12 + 30 = 42",
+            "100 minus 58": "100 - 58 = 42",
+            "144 divided by 12": "144 / 12 = 12",
+            "2.5 times 4": "2.5 × 4 = 10",
+            "half of 50": "half of 50 = 25",
+            "1/3 of 90": "1/3 of 90 = 30",
+        }
+        for question, answer in cases.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], answer)
+                self.assertEqual(state["formalization"]["native_receipt"]["schema"], "mathcase-decimal-rational-equality-v2")
+        refused = pipeline.start_pipeline("144 divided by 0?")["data"]["pipeline"]
+        self.assertEqual(refused["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertEqual(refused["formalization"]["plain_answer"], "Division by zero is undefined.")
+
+    def test_open_questions_and_unsupported_calculus_have_named_next_steps(self):
+        goldbach = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]["formalization"]
+        largest = pipeline.start_pipeline("Is there a largest prime number?")["data"]["pipeline"]["formalization"]
+        for formalization in (goldbach, largest):
+            self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+            self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
+            self.assertTrue(any("Explore" in question for question in formalization["questions"]))
+        for question in ("What is the derivative of sin(x)?", "What is the derivative of e^x?", "What is the derivative of (x+1)^2?"):
+            formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+            self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+            self.assertIn("polynomials in x only", formalization["teaching"])
 
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
