@@ -3,12 +3,12 @@
   "suite_id": "mathcase-30-plain-questions-v1",
   "question_count": 30,
   "counts": {
-    "checked_right": 21,
+    "checked_right": 23,
     "checked_wrong": 0,
-    "declined_useful_reason": 9,
+    "declined_useful_reason": 7,
     "declined_no_route": 0
   },
-  "changed_controls_passed": 21,
+  "changed_controls_passed": 23,
   "replay_controls": {
     "all_checked_receipts_replayed": true,
     "provider_calls": 0,
@@ -31,13 +31,13 @@
     {
       "number": 2,
       "question": "What is the derivative of x^3?",
-      "status": "declined_useful_reason",
-      "case_id": null,
-      "reason": "I found the polynomial-derivative checker, but this sentence does not say where to evaluate the derivative.",
-      "questions": [
-        "Which point should I use, for example: 'What is the derivative of x^3 at x = 2?'",
-        "Should the answer be a symbolic derivative rather than a value at one point?"
-      ],
+      "status": "checked_right",
+      "case_id": "polynomial-derivative",
+      "verdict": "SYMBOLIC_DERIVATIVE_VERIFIED",
+      "result": "3x^2",
+      "receipt_sha256": "10bc831da609573618b4fbd0e9e402b1fc0cf413783b8093d05c2456e7cdfdb4",
+      "replay": true,
+      "changed_control": true,
       "model_calls": 0
     },
     {
@@ -433,14 +433,13 @@
     {
       "number": 30,
       "question": "What is the derivative of 4x^5 - 2x?",
-      "status": "declined_useful_reason",
-      "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
-      "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
-      ],
+      "status": "checked_right",
+      "case_id": "polynomial-derivative",
+      "verdict": "SYMBOLIC_DERIVATIVE_VERIFIED",
+      "result": "20x^4 - 2",
+      "receipt_sha256": "0aaf0ede59fc7f9879e18b3a6f2b995543846f6960156e260dee8abf0457c5cc",
+      "replay": true,
+      "changed_control": true,
       "model_calls": 0
     }
   ]

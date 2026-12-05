@@ -61,7 +61,7 @@
       "case_id": "polynomial-derivative",
       "locator": "mathcase/connect/calculus.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "cb4e24584954fbd86477d8c921c24e46cd7a7a096bef75bd949473bee96da09a",
+      "source_sha256": "85b9cf7a4549cd03d18dd6434b3c568adc1e8ac48f3ca0370c50d0cbd08b7ae3",
       "source_title": "MathCase polynomial derivative connector",
       "authors": ["MathCase contributors"],
       "support_note": "Evaluates the exact derivative of a finite integer-coefficient polynomial at a rational point; it is not a general symbolic calculus engine."

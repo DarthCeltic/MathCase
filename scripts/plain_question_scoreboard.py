@@ -39,7 +39,7 @@ class Question:
 
 QUESTIONS = (
     Question(1, "Is 91 prime?", "result", False, "Is 92 prime?"),
-    Question(2, "What is the derivative of x^3?"),
+    Question(2, "What is the derivative of x^3?", "computed_polynomial", "3x^2", "What is the derivative of x^3 + sin(x)?"),
     Question(3, "Is 0.1 + 0.2 equal to 0.3?", "verdict", "ARITHMETIC_TRUE", "Is 0.1 + 0.2 equal to 0.4?"),
     Question(4, "Is the sum of two odd numbers always even?", "verdict", "PARITY_VERIFIED", "Is the sum of two odd numbers always odd?"),
     Question(5, "How many ways can I choose 3 people from 10?", "result", 120, "How many ways can I choose 4 people from 10?"),
@@ -67,7 +67,7 @@ QUESTIONS = (
     Question(27, "What is the average of 4, 8 and 15?", "result", {"numerator": "9", "denominator": "1"}, "What is the average of 4, 8 and 16?"),
     Question(28, "If I flip 10 coins what is the chance of exactly 5 heads?", "result", {"numerator": "63", "denominator": "256"}, "If I flip 10 coins what is the chance of exactly 4 heads?"),
     Question(29, "Is there a largest prime number?"),
-    Question(30, "What is the derivative of 4x^5 - 2x?"),
+    Question(30, "What is the derivative of 4x^5 - 2x?", "computed_polynomial", "20x^4 - 2", "What is the derivative of 4x^5 - 2x + sin(x)?"),
 )
 
 
@@ -81,6 +81,8 @@ def _native_answer(state: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[s
 
 
 def _match_expected(question: Question, receipt: dict[str, Any]) -> bool:
+    if question.expected_kind == "computed_polynomial":
+        return receipt.get("computed_polynomial") == question.expected
     if question.expected_kind == "verdict":
         return receipt.get("verdict") == question.expected
     if question.expected_kind == "result":
@@ -118,6 +120,8 @@ def _display_result(receipt: dict[str, Any]) -> Any:
         return receipt["factors"]
     if "exact_probability" in receipt:
         return receipt["exact_probability"]
+    if "computed_polynomial" in receipt:
+        return receipt["computed_polynomial"]
     if receipt.get("schema") == "mathcase-symbolic-odd-sum-parity-v1":
         return {"claim": receipt.get("normalized_claim"), "verdict": receipt.get("verdict")}
     return {"left": receipt.get("left"), "right": receipt.get("right")}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from fractions import Fraction
 from typing import Any
 
@@ -13,6 +14,7 @@ from mathcase.connect import projection
 
 CASE_ID = "polynomial-derivative"
 SCHEMA = "mathcase-polynomial-derivative-v1"
+SYMBOLIC_SCHEMA = "mathcase-polynomial-symbolic-derivative-v1"
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SCOPE = (
     "Exact derivative of a finite polynomial with integer coefficients at a supplied rational point. "
@@ -43,6 +45,107 @@ def _fraction(value: Any, name: str) -> Fraction:
 
 def _canonical(value: dict[str, Any]) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _checked_coefficients(value: Any) -> list[int]:
+    if not isinstance(value, list) or not 1 <= len(value) <= 21:
+        raise projection.ConnectRefusal("CALCULUS_INPUT_INVALID", "coefficients must contain 1 to 21 integers.")
+    return [
+        _integer(coefficient, f"coefficients[{index}]", minimum=-10**9, maximum=10**9)
+        for index, coefficient in enumerate(value)
+    ]
+
+
+def parse_symbolic_expression(expression: str) -> tuple[list[int], str] | None:
+    """Parse a small polynomial in x without evaluating arbitrary code.
+
+    The grammar is deliberately finite: signed integer coefficients, ``x``
+    terms, optional ``^`` powers, and integer constants.  Anything else stays
+    on the interpretation-review path.
+    """
+    if not isinstance(expression, str):
+        return None
+    text = re.sub(r"\s+", "", expression)
+    if not text or len(text) > 160 or text[0] not in "+-" and not text[0].isdigit() and text[0] != "x":
+        return None
+    coefficients: dict[int, int] = {}
+    index = 0
+    while index < len(text):
+        if index and text[index] not in "+-":
+            return None
+        sign = 1
+        if text[index] in "+-":
+            sign = -1 if text[index] == "-" else 1
+            index += 1
+            if index >= len(text):
+                return None
+        number_match = re.match(r"\d+", text[index:])
+        coefficient = int(number_match.group(0)) if number_match else 1
+        if number_match:
+            index += len(number_match.group(0))
+        if coefficient > 10**9:
+            return None
+        if index < len(text) and text[index] == "x":
+            index += 1
+            power = 1
+            if index < len(text) and text[index] == "^":
+                index += 1
+                power_match = re.match(r"\d+", text[index:])
+                if not power_match:
+                    return None
+                power = int(power_match.group(0))
+                index += len(power_match.group(0))
+            if power > 20:
+                return None
+        elif number_match:
+            power = 0
+        else:
+            return None
+        coefficients[power] = coefficients.get(power, 0) + sign * coefficient
+    highest = max(coefficients, default=0)
+    result = [coefficients.get(power, 0) for power in range(highest + 1)]
+    if any(abs(value) > 10**9 for value in result):
+        return None
+    return result, format_polynomial(result)
+
+
+def format_polynomial(coefficients: list[int]) -> str:
+    terms: list[str] = []
+    for power in range(len(coefficients) - 1, -1, -1):
+        coefficient = coefficients[power]
+        if coefficient == 0:
+            continue
+        magnitude = abs(coefficient)
+        if power == 0:
+            body = str(magnitude)
+        elif power == 1:
+            body = ("" if magnitude == 1 else str(magnitude)) + "x"
+        else:
+            body = ("" if magnitude == 1 else str(magnitude)) + f"x^{power}"
+        if not terms:
+            terms.append(("-" if coefficient < 0 else "") + body)
+        else:
+            terms.append((" - " if coefficient < 0 else " + ") + body)
+    return "".join(terms) if terms else "0"
+
+
+def _symbolic_receipt(inputs: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(inputs, dict) or set(inputs) != {"coefficients"}:
+        raise projection.ConnectRefusal("CALCULUS_INPUT_INVALID", "Supply polynomial coefficients for a symbolic derivative.")
+    coefficients = _checked_coefficients(inputs["coefficients"])
+    derivative = [index * coefficient for index, coefficient in enumerate(coefficients)][1:] or [0]
+    core = {
+        "schema": SYMBOLIC_SCHEMA,
+        "case_id": CASE_ID,
+        "input": {"coefficients": coefficients},
+        "computed_coefficients": derivative,
+        "computed_polynomial": format_polynomial(derivative),
+        "verdict": "SYMBOLIC_DERIVATIVE_VERIFIED",
+        "assumptions": ["The input is a finite polynomial in x with integer coefficients."],
+        "scope": "Formal differentiation of a bounded finite polynomial; no domain-specific evaluation is inferred.",
+        "verification_kind": "exact symbolic coefficient differentiation",
+    }
+    return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
 def find_case(question: str) -> dict[str, Any]:
@@ -100,6 +203,23 @@ def _evaluate(inputs: dict[str, Any]) -> dict[str, Any]:
 
 
 def check(inputs: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(inputs, dict) and set(inputs) == {"coefficients"}:
+        receipt = _symbolic_receipt(inputs)
+        return projection.envelope(
+            {
+                "case_id": CASE_ID,
+                "verdict": receipt["verdict"],
+                "statement": "Differentiate the supplied finite polynomial symbolically.",
+                "scope": receipt["scope"],
+                "assumptions": receipt["assumptions"],
+                "computed_coefficients": receipt["computed_coefficients"],
+                "computed_polynomial": receipt["computed_polynomial"],
+                "receipt": receipt,
+                "board_url": BOARD_URL,
+                "model_note": "This is an exact coefficient calculation; it does not infer a domain or prove a new calculus theorem.",
+            },
+            sources=["mathcase/connect/calculus.py"],
+        )
     receipt = _evaluate(inputs)
     return projection.envelope(
         {
@@ -118,6 +238,14 @@ def check(inputs: dict[str, Any]) -> dict[str, Any]:
 
 
 def replay(packet: object) -> dict[str, Any]:
+    if isinstance(packet, dict) and packet.get("schema") == SYMBOLIC_SCHEMA:
+        expected = _symbolic_receipt(packet.get("input"))
+        if _canonical(packet) != _canonical(expected):
+            raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved symbolic calculus receipt differs from exact recomputation.")
+        return projection.envelope(
+            {"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": expected["scope"]},
+            sources=["mathcase/connect/calculus.py"],
+        )
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
         raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
     expected = _evaluate(packet.get("input"))

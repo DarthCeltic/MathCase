@@ -566,8 +566,8 @@ class NativeCompatibilityTests(unittest.TestCase):
         async def compare():
             compact = await read_schemas("fraction_server")
             source = await read_schemas("mcp_server")
-            self.assertEqual(len(compact), 8)
-            self.assertEqual(sum(len(schema["properties"]) for schema in compact.values()), 17)
+            self.assertEqual(len(compact), 10)
+            self.assertEqual(sum(len(schema["properties"]) for schema in compact.values()), 18)
             for name, schema in compact.items():
                 self.assertEqual(source[name], schema, name)
                 for field, definition in schema["properties"].items():
@@ -586,7 +586,7 @@ class NativeCompatibilityTests(unittest.TestCase):
             async with Client(transport) as client:
                 self.assertEqual(str(client.protocol_version), "2026-07-28")
                 names = {t.name for t in (await client.list_tools()).tools}
-                self.assertEqual(len(names), 8)
+                self.assertEqual(len(names), 10)
                 self.assertIn("mathcase_check_fraction", names)
                 self.assertNotIn("mathcase_check_midpoint", names)
                 for name, args, key, verdict in (

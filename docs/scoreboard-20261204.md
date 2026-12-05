@@ -3,18 +3,18 @@
 This is a deterministic local front-door baseline. Checked rows carry a native receipt and are replayed through the catalog; useful declines are not failures. No provider or paid call is used.
 
 - Suite: `mathcase-30-plain-questions-v1` (30 questions)
-- Checked and right: **21**
+- Checked and right: **23**
 - Checked and wrong: **0**
-- Declined with a useful reason: **9**
+- Declined with a useful reason: **7**
 - Declined with no route: **0**
-- Changed-input controls passed: **21**
+- Changed-input controls passed: **23**
 - Provider calls / paid credits: **0 / 0**
 - Wall time on this run: **omitted from the stable release artifact** (machine-dependent)
 
 | # | Question | Outcome | Case | Receipt / reason |
 |---:|---|---|---|---|
 | 1 | Is 91 prime? | checked_right | bounded-concrete-math | `1233c2765ca37b2b8d6f4e2024ff6642bc85be1f1fc17c5a2e4fe1791cadced8` |
-| 2 | What is the derivative of x^3? | declined_useful_reason | — | `I found the polynomial-derivative checker, but this sentence does not say where ` |
+| 2 | What is the derivative of x^3? | checked_right | polynomial-derivative | `10bc831da609573618b4fbd0e9e402b1fc0cf413783b8093d05c2456e7cdfdb4` |
 | 3 | Is 0.1 + 0.2 equal to 0.3? | checked_right | rational-arithmetic | `9585520ba9d17a842b9238d82bffec2cc247c5a66985a2c60205b1c48f177ac4` |
 | 4 | Is the sum of two odd numbers always even? | checked_right | odd-sum-parity | `1308b779e54d01a672d43696ca293362f4260ae1c7cc33b84fa67583cff26d33` |
 | 5 | How many ways can I choose 3 people from 10? | checked_right | bounded-concrete-math | `616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73` |
@@ -42,4 +42,4 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | 27 | What is the average of 4, 8 and 15? | checked_right | bounded-concrete-math | `50a9e9f14f3a884d66849fa628283014eac3f3b94152b7a652fb1ab5a9052719` |
 | 28 | If I flip 10 coins what is the chance of exactly 5 heads? | checked_right | finite-binomial-probability | `ed0c4f9d8cb5a3adaca24f78c77b25c66a2a638e122fdd816b8e550da28b7a42` |
 | 29 | Is there a largest prime number? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
-| 30 | What is the derivative of 4x^5 - 2x? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 30 | What is the derivative of 4x^5 - 2x? | checked_right | polynomial-derivative | `0aaf0ede59fc7f9879e18b3a6f2b995543846f6960156e260dee8abf0457c5cc` |

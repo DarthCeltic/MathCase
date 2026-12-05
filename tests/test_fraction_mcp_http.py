@@ -347,7 +347,7 @@ class CatalogHTTPTests(FractionHTTPTests):
     expected_tools = {
         "mathcase_find_case", "mathcase_get_evidence", "mathcase_check_case", "mathcase_replay",
         "mathcase_check_fraction", "mathcase_start_pipeline", "mathcase_continue_pipeline",
-        "mathcase_pipeline_status",
+        "mathcase_pipeline_status", "mathcase_get_coverage", "mathcase_plain_question",
     }
 
     def test_catalog_exact_decimal_question_over_streamable_http(self):

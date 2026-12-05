@@ -10,7 +10,7 @@ from mcp.types import Icon, ToolAnnotations
 from pydantic import Field, SkipValidation, WithJsonSchema
 
 from mathcase import case
-from mathcase.connect import catalog, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P
+from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
@@ -141,6 +141,52 @@ def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> 
 
 
 @_guard
+def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
+    """Answer one plain-language question with the same projection as the board.
+
+    The engine owns the answer sentence, worked-out steps, unchecked boundary,
+    status, and replayable receipt.  This tool never calls a provider or runs
+    Lean for an individual question.
+    """
+    envelope = pipeline.start_pipeline(claim)
+    state = envelope["data"]["pipeline"]
+    formalization = state.get("formalization", {})
+    receipt = formalization.get("native_receipt")
+    if not isinstance(receipt, dict):
+        receipt = None
+    answer = formalization.get("plain_answer")
+    if not isinstance(answer, str) or not answer:
+        answer = formalization.get("teaching") or "I need your interpretation before I can check this safely."
+    worked = formalization.get("breakdown")
+    if not isinstance(worked, list) or not worked:
+        worked = ["Preserved the question", "No supported checker ran"]
+    not_checked = formalization.get("model_note")
+    if not isinstance(not_checked, str) or not not_checked:
+        not_checked = (
+            "Checked with exact arithmetic. Not yet proved in Lean."
+            if receipt is not None
+            else "No checker ran; the wording needs one clarification before a safe result."
+        )
+    return P.envelope(
+        {
+            "schema": "mathcase-plain-question-v1",
+            "question": state.get("claim", claim),
+            "answer_sentence": answer,
+            "how_worked": worked,
+            "not_checked": not_checked,
+            "status": state.get("status"),
+            "questions": formalization.get("questions", []),
+            "category": formalization.get("problem_category"),
+            "receipt": receipt,
+            "receipt_sha256": receipt.get("receipt_sha256") if receipt else None,
+            "pipeline_id": state.get("pipeline_id"),
+        },
+        sources=["mathcase/connect/pipeline.py", "mathcase/connect/fraction_server.py"],
+        untrusted=["question", "answer_sentence", "how_worked", "not_checked"],
+    )
+
+
+@_guard
 def mathcase_continue_pipeline(
     pipeline_id: PipelineId = "", action: PipelineAction = "", note: PipelineNote = "",
     revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
@@ -255,7 +301,16 @@ def mathcase_replay(packet: ReplayPacket) -> Result[Payload]:
     return catalog.replay(packet)
 
 
-CATALOG_TOOLS = (mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay)
+@_guard
+def mathcase_get_coverage() -> Result[Payload]:
+    """Return the engine-generated map of supported math kinds and boundaries."""
+    return coverage.get_map()
+
+
+CATALOG_TOOLS = (
+    mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay,
+    mathcase_get_coverage, mathcase_plain_question,
+)
 
 
 class CatalogServer(MCPServer):

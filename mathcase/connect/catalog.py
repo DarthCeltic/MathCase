@@ -692,7 +692,7 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(registered_replay.verify(packet))
     if schema == probability.SCHEMA:
         return labeled(probability.replay(packet))
-    if schema == calculus.SCHEMA:
+    if schema in {calculus.SCHEMA, calculus.SYMBOLIC_SCHEMA}:
         return labeled(calculus.replay(packet))
     if schema == orbital.SCHEMA:
         return labeled(orbital.replay(packet))

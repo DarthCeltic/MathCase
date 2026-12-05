@@ -577,28 +577,52 @@ def _statement_check_for_native(
                 },
             )
     elif case_id == calculus.CASE_ID:
-        positive_inputs = deepcopy(inputs)
-        positive = _control_summary(
-            positive_inputs, _native_check(case_id, positive_inputs),
-            "typed derivative value is true",
-            control_verdict="TYPED_RESULT_TRUE",
-            comparison={"field": "computed_derivative", "relation": "equal", "expected": receipt.get("computed_derivative")},
-        )
-        changed_inputs = deepcopy(inputs)
-        changed_x = dict(changed_inputs["x"])
-        changed_x["numerator"] = int(changed_x["numerator"]) + 1
-        changed_inputs["x"] = changed_x
-        changed_checked = _native_check(case_id, changed_inputs)
-        changed = _control_summary(
-            changed_inputs, changed_checked,
-            "changed evaluation point is not the saved derivative result",
-            control_verdict="TYPED_RESULT_FALSE",
-            comparison={
-                "field": "computed_derivative", "relation": "different",
-                "expected": receipt.get("computed_derivative"),
-                "actual": changed_checked["data"]["receipt"].get("computed_derivative"),
-            },
-        )
+        if "computed_coefficients" in receipt and "x" not in inputs:
+            positive_inputs = deepcopy(inputs)
+            positive = _control_summary(
+                positive_inputs, _native_check(case_id, positive_inputs),
+                "typed symbolic derivative is true",
+                control_verdict="TYPED_RESULT_TRUE",
+                comparison={"field": "computed_coefficients", "relation": "equal", "expected": receipt.get("computed_coefficients")},
+            )
+            changed_inputs = deepcopy(inputs)
+            changed_coefficients = list(changed_inputs["coefficients"])
+            changed_coefficients[-1] += 1
+            changed_inputs["coefficients"] = changed_coefficients
+            changed_checked = _native_check(case_id, changed_inputs)
+            changed = _control_summary(
+                changed_inputs, changed_checked,
+                "changed polynomial coefficient is rejected",
+                control_verdict="TYPED_RESULT_FALSE",
+                comparison={
+                    "field": "computed_coefficients", "relation": "different",
+                    "expected": receipt.get("computed_coefficients"),
+                    "actual": changed_checked["data"]["receipt"].get("computed_coefficients"),
+                },
+            )
+        else:
+            positive_inputs = deepcopy(inputs)
+            positive = _control_summary(
+                positive_inputs, _native_check(case_id, positive_inputs),
+                "typed derivative value is true",
+                control_verdict="TYPED_RESULT_TRUE",
+                comparison={"field": "computed_derivative", "relation": "equal", "expected": receipt.get("computed_derivative")},
+            )
+            changed_inputs = deepcopy(inputs)
+            changed_x = dict(changed_inputs["x"])
+            changed_x["numerator"] = int(changed_x["numerator"]) + 1
+            changed_inputs["x"] = changed_x
+            changed_checked = _native_check(case_id, changed_inputs)
+            changed = _control_summary(
+                changed_inputs, changed_checked,
+                "changed evaluation point is not the saved derivative result",
+                control_verdict="TYPED_RESULT_FALSE",
+                comparison={
+                    "field": "computed_derivative", "relation": "different",
+                    "expected": receipt.get("computed_derivative"),
+                    "actual": changed_checked["data"]["receipt"].get("computed_derivative"),
+                },
+            )
     reason = (
         "The checker produced no safe nearby changed-result control; meaning review remains pending."
         if case_id in {integer_factors.CASE_ID, quadratic_roots.CASE_ID}
@@ -1046,12 +1070,25 @@ def _value_question_expression(claim: str) -> str:
     return expression.rstrip(" ?.! ").strip()
 
 
+def _symbolic_derivative_input(claim: str) -> tuple[list[int], str] | None:
+    match = re.fullmatch(
+        r"\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+(.+?)\s*[?!.]?\s*",
+        claim,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return calculus.parse_symbolic_expression(match.group(1))
+
+
 def _plain_answer_for_native(
     claim: str, case_id: str, inputs: dict[str, Any], receipt: dict[str, Any]
 ) -> str:
     """Build the one human-facing answer shared by pipeline clients and board."""
     verdict = str(receipt.get("verdict", ""))
     if case_id == calculus.CASE_ID:
+        if "computed_coefficients" in receipt:
+            return f"Derivative of {_display_expression(_value_question_expression(claim).replace('the derivative of ', ''))} = {receipt.get('computed_polynomial')}"
         computed = receipt.get("computed_derivative", {})
         point = inputs.get("x", {}) if isinstance(inputs, dict) else {}
         return f"Derivative of x^3 at x = {_fraction_display(point)} = {_fraction_display(computed)}"
@@ -1199,6 +1236,17 @@ def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    hex_match = re.search(r"(?<![A-Za-z0-9])0x[0-9A-Fa-f]+(?![A-Za-z0-9])", claim)
+    if hex_match:
+        token = hex_match.group(0)
+        return _review_formalization(
+            f"I did not read {token} as a decimal number because it uses a hexadecimal 0x prefix.",
+            [
+                "Should this be a hexadecimal number, such as 0x10?",
+                "Or should I use the decimal value, such as 16?",
+            ],
+            plain_answer=f"I did not read {token} as a decimal number because it uses a hexadecimal 0x prefix.",
+        )
     claim_for_math, invalid_comma = _prepare_grouped_numbers(claim)
     if invalid_comma is not None:
         teaching = (
@@ -1254,6 +1302,19 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             domain="rational polynomial differentiation",
             assumptions=["The polynomial is x^3 and the evaluation point is the exact rational value written."],
             target=f"(x^3)' at x={derivative_at.group('x')} = {derivative_value}",
+        )
+    symbolic_derivative = _symbolic_derivative_input(claim_for_math)
+    if symbolic_derivative is not None:
+        coefficients, normalized = symbolic_derivative
+        derivative_coefficients = [index * value for index, value in enumerate(coefficients)][1:] or [0]
+        return _native_formalization(
+            claim,
+            case_id=calculus.CASE_ID,
+            inputs={"coefficients": coefficients},
+            meaning=f"Differentiate the finite polynomial {normalized} symbolically.",
+            domain="symbolic polynomial differentiation",
+            assumptions=["The expression is a finite polynomial in x with integer coefficients."],
+            target=f"derivative({normalized}) = {calculus.format_polynomial(derivative_coefficients)}",
         )
     if _DERIVATIVE_QUESTION.fullmatch(claim_for_math):
         return _review_with_route(
@@ -1355,7 +1416,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         # ``1,000, 200 and 300`` could be one scalar plus two list entries or
         # four entries. Keep the user's wording visible and ask which meaning
         # they intended instead of silently changing the list.
-        if grouped_tokens and (len(grouped_tokens) > 1 or re.search(r",\s", original_values)):
+        grouped_pair = bool(
+            re.fullmatch(
+                r"\s*[+-]?\d{1,3}(?:,\d{3})+\s+and\s+[+-]?\d{1,3}(?:,\d{3})+\s*",
+                original_values,
+            )
+        )
+        if grouped_tokens and not grouped_pair and (len(grouped_tokens) > 1 or re.search(r",\s", original_values)):
             return _review_formalization(
                 "I found a comma-grouped number inside a list, so I did not guess whether the comma is part of a number or a list separator.",
                 [

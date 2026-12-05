@@ -1,0 +1,94 @@
+"""Engine-owned coverage map for the plain-question and catalog surfaces.
+
+The map is deliberately a small, deterministic contract: a kind is only
+advertised with an example, a state, and the checker/evidence boundary that
+supports it.  It is returned by MCP and can be rendered by the visitor site;
+it is not a claim that every wording in a mathematical subject is supported.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from mathcase.connect import projection
+
+
+SCHEMA = "mathcase-coverage-map-v1"
+SOURCE = "mathcase/connect/coverage.py"
+
+
+_ROWS: tuple[dict[str, Any], ...] = (
+    {
+        "kind": "exact arithmetic",
+        "state": "answers",
+        "examples": ["What is 2 + 2?", "Is 7 times 8 equal to 54?"],
+        "checked_by": "bounded-concrete-math and decimal-rational receipt replay",
+        "boundary": "finite exact integers and decimals; unsupported notation declines",
+    },
+    {
+        "kind": "number properties",
+        "state": "answers",
+        "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
+        "checked_by": "typed bounded-concrete-math receipt",
+        "boundary": "allowlisted finite inputs and exact integer arithmetic",
+    },
+    {
+        "kind": "roots and factors",
+        "state": "answers",
+        "examples": ["What is the square root of 144?", "Factor 1001"],
+        "checked_by": "integer and quadratic root/factor receipts",
+        "boundary": "whole-number roots and bounded integer factorization only",
+    },
+    {
+        "kind": "geometry basics",
+        "state": "answers",
+        "examples": ["What is the area of a circle with radius 3?", "Check a right-triangle midpoint"],
+        "checked_by": "exact coefficient-of-pi and midpoint checkers",
+        "boundary": "typed dimensions or coordinates; no unit inference",
+    },
+    {
+        "kind": "probability",
+        "state": "answers",
+        "examples": ["What is the probability of exactly two heads in three coin flips?"],
+        "checked_by": "finite binomial probability receipt",
+        "boundary": "finite independent-trial models with stated assumptions",
+    },
+    {
+        "kind": "symbolic polynomial calculus",
+        "state": "answers",
+        "examples": ["What is the derivative of x^3?"],
+        "checked_by": "bounded polynomial coefficient differentiation receipt",
+        "boundary": "finite integer-coefficient polynomials; no arbitrary expressions",
+    },
+    {
+        "kind": "linear inequalities",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["If x < 5 and y < 3, is x + y < 8 for integers?"],
+        "checked_by": "linear SMT checker is available for typed bounds",
+        "boundary": "plain-language route asks for explicit domain/bounds before checking",
+    },
+    {
+        "kind": "research and open problems",
+        "state": "not_yet",
+        "examples": ["Is every even number greater than 2 the sum of two primes?", "Is there a largest prime number?"],
+        "checked_by": "Explore links and bounded saved evidence, never an unrestricted proof",
+        "boundary": "open claims decline or point to scoped evidence up to N",
+    },
+)
+
+
+def get_map() -> dict[str, Any]:
+    """Return a copy-safe, deterministic map for MCP and the visitor site."""
+    return projection.envelope(
+        {
+            "schema": SCHEMA,
+            "entries": [dict(row, examples=list(row["examples"])) for row in _ROWS],
+            "states": {
+                "answers": "The engine can produce an exact result and replayable receipt.",
+                "recognised_not_yet_checkable": "The wording is recognised, but a typed assumption or checker input is still needed.",
+                "not_yet": "No safe current route; use the named next step or Explore evidence.",
+            },
+            "policy": "A kind is covered only when this row, its checker boundary, and tests ship together.",
+        },
+        sources=[SOURCE],
+    )

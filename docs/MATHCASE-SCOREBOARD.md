@@ -25,34 +25,34 @@ The current local baseline is:
 
 | Outcome | Rows |
 |---|---:|
-| Checked and right | 20 |
+| Checked and right | 23 |
 | Checked and wrong | 0 |
-| Declined with a useful reason | 10 |
+| Declined with a useful reason | 7 |
 | Declined with no route | 0 |
-| Changed-input controls passed | 20 / 20 checked rows |
+| Changed-input controls passed | 23 / 23 checked rows |
 | Provider calls / paid credits | 0 / 0 |
 
-The 20 checked rows cover exact primality, combinations, fair-coin
+The 23 checked rows cover exact primality, combinations, fair-coin
 probability, rational and finite-decimal arithmetic (including the false
 `7 times 8 = 54` claim), percentages, exact miles-to-kilometres conversion,
 gcd, factorial, powers, one quadratic and one linear rational equation,
-factorization, an exact arithmetic mean, and a circle-area result represented
-exactly as a coefficient of pi. Derivatives, universal
+factorization, an exact arithmetic mean, a circle-area result represented
+exactly as a coefficient of pi, and bounded symbolic derivatives of finite
+integer-coefficient polynomials. Universal
 conjectures, geometry without typed coordinates, kit-yield questions missing
 the loss assumption, square-root-of-two evidence, and recurring notation are
 still declined with a clarification path. Every checked row has a changed
 input control; an out-of-scope changed equation is counted as a safe decline.
-This reaches the first 20/30 front-door target; the remaining ten are retained
-as deliberate declines until their assumptions and checkers are ready.
+This reaches 23/30 on the deterministic front door; the remaining seven are
+retained as deliberate declines until their assumptions and checkers are ready.
 
-## Why the ten declines are useful
+## Why the seven declines are useful
 
 These rows are deliberately not guessed. Each one names the missing piece that
 would make a future route honest:
 
 | Prompt shape | Why MathCase declines now | What would unlock a checked result |
 | --- | --- | --- |
-| Derivative of `x^3` or `4x^5 - 2x` | The live calculus checker evaluates a supplied coefficient list at a rational point; it is not a symbolic-expression parser. | An explicit polynomial representation, derivative target and domain, plus a changed-polynomial control. |
 | Sum of two odd numbers | This is a universal symbolic theorem, not a finite numeric calculation. | A theorem-capable parity checker or a pinned Lean target with the odd-integer assumptions visible. |
 | `x < 5`, `y < 3` implies `x + y < 8` | The current affine-integer checker requires typed finite bounds; the sentence asks about all integers. | Explicit bounds, or a separate all-integers proof route. |
 | Goldbach | This is an open universal conjecture, not a finite proposition supplied with a bound. | A finite bound stated by the user, or a cited proof record; never a guessed global verdict. |
@@ -81,7 +81,7 @@ python -I -B scripts/plain_question_scoreboard.py --stable \
 The public-tests workflow rebuilds both files and compares their bytes on
 every push, pull request, scheduled run, and manual dispatch. This is a
 release baseline, not a claim that the front door understands arbitrary
-English or that the ten declined questions have been solved.
+English or that the seven declined questions have been solved.
 
 ## Frozen 90-question hosted breadth audit
 

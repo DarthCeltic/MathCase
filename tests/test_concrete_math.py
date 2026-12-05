@@ -73,9 +73,10 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["native_case_id"], "rational-arithmetic")
         self.assertEqual(catalog.replay(state["formalization"]["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
         state = pipeline.start_pipeline("What is the derivative of x^3?")["data"]["pipeline"]
-        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
-        self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
-        self.assertEqual(state["formalization"]["case_suggestions"][0]["case_id"], "polynomial-derivative")
+        self.assertEqual(state["status"], "NATIVE_CHECKED")
+        self.assertEqual(state["formalization"]["deterministic_verdict"], "SYMBOLIC_DERIVATIVE_VERIFIED")
+        self.assertEqual(state["formalization"]["native_case_id"], "polynomial-derivative")
+        self.assertEqual(state["formalization"]["plain_answer"], "Derivative of x^3 = 3x^2")
 
     def test_new_plain_question_shapes_are_typed_and_changed_inputs_replay(self):
         cases = {
@@ -162,6 +163,9 @@ class ConcreteMathTests(unittest.TestCase):
 
         mean = pipeline.start_pipeline("What is the average of 100,200 and 300?")["data"]["pipeline"]["formalization"]
         self.assertEqual(mean["plain_answer"], "Mean of 100200 and 300 = 50250")
+        grouped_mean = pipeline.start_pipeline("What is the average of 1,000 and 2,000?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(grouped_mean["plain_answer"], "Mean of 1000 and 2000 = 1500")
+        self.assertEqual(grouped_mean["formalization_status"], "NATIVE_CHECKED")
         ambiguous = pipeline.start_pipeline("What is the average of 1,000, 200 and 300?")["data"]["pipeline"]["formalization"]
         self.assertEqual(ambiguous["formalization_status"], "NEEDS_REVIEW")
         self.assertIn("comma-grouped number", ambiguous["teaching"])
@@ -199,6 +203,7 @@ class ConcreteMathTests(unittest.TestCase):
             "What is the probability of exactly 6 heads in three coin flips?": None,
             "How many ways can I choose 11 people from 10?": None,
             "What is 2.5 factorial?": None,
+            "What is 0x10 + 1?": "hexadecimal",
         }
         for claim, fragment in invalid.items():
             with self.subTest(claim=claim):

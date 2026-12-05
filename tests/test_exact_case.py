@@ -106,6 +106,7 @@ class ExactCaseWireTests(unittest.IsolatedAsyncioTestCase):
                 "mathcase_pipeline_status", "mathcase_r0b_receipt", "mathcase_replay",
                 "mathcase_start_pipeline", "mathcase_system_map", "mathcase_check_lean_revision",
                 "mathcase_get_lean_revision_case", "mathcase_replay_lean_revision",
+                "mathcase_get_coverage", "mathcase_plain_question",
             }
             self.assertEqual(names, expected)
             for path in (FRACTION, MIDPOINT):

@@ -1,17 +1,31 @@
+import hashlib
 import unittest
+from pathlib import Path
 
 from scripts.plain_question_scoreboard import run_scoreboard
 
 
+ROOT = Path(__file__).resolve().parents[1]
+HISTORICAL_HASHES = {
+    "docs/scoreboard-20261204-v1-historical.json": "635bcacd73258ae1fd2011f7a151cdc8c4145e4f0c2eee672b5ba6dd6307e57e",
+    "docs/scoreboard-20261204-v1-historical.md": "1678b67bb35c04ca13f5ef4a67a290b0be94f4a8f33a792d94f0640a9c00b2da",
+}
+
+
 class PlainQuestionScoreboardTests(unittest.TestCase):
+    def test_v1_historical_artifacts_are_byte_stable(self):
+        for relative, expected in HISTORICAL_HASHES.items():
+            with self.subTest(relative=relative):
+                self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), expected)
+
     def test_release_baseline_has_no_wrong_verified_rows(self):
         report = run_scoreboard()
         self.assertEqual(report["question_count"], 30)
         self.assertEqual(report["counts"]["checked_wrong"], 0)
-        self.assertEqual(report["counts"]["checked_right"], 21)
-        self.assertEqual(report["counts"]["declined_useful_reason"], 9)
+        self.assertEqual(report["counts"]["checked_right"], 23)
+        self.assertEqual(report["counts"]["declined_useful_reason"], 7)
         self.assertEqual(report["counts"]["declined_no_route"], 0)
-        self.assertEqual(report["changed_controls_passed"], 21)
+        self.assertEqual(report["changed_controls_passed"], 23)
         self.assertTrue(report["replay_controls"]["all_checked_receipts_replayed"])
         self.assertEqual(report["replay_controls"]["provider_calls"], 0)
         self.assertEqual(report["replay_controls"]["paid_credits_used"], 0)
