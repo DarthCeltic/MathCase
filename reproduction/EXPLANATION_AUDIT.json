@@ -269,7 +269,7 @@
       "claim_class": "bounded_computation",
       "receipt_digest_kind": "registered-replay-core-without-elapsed_seconds",
       "receipt_schema": "mathcase-registered-replay-v1",
-      "receipt_sha256": "8677676e0ffb93a9194595c1113c3fb21f707c98c1881e0687d4483db570d16a",
+      "receipt_sha256": "2bcbae40052053ddb713c8e2c03a5bc0e23f0c6ad45efbc017175e52be1c13a1",
       "replay_verdict": "REGISTERED_REPLAY_MATCH",
       "result_field": "verdict",
       "result_value": "REGISTERED_REPLAY_PASS",

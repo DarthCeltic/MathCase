@@ -612,6 +612,31 @@ class RegisteredReplayTests(unittest.TestCase):
             normalized = registered_replay._stable_stdout_bytes("test-suffix", raw)
         self.assertEqual(normalized, b'PASS\n{"value":7}\n')
 
+    def test_declared_json_suffix_stdout_normalization_is_cross_platform(self):
+        with patch(
+            "mathcase.connect.registered_replay.describe",
+            return_value={"stdout_json_suffix_normalization": ["elapsed_seconds"]},
+        ):
+            lf = registered_replay._stable_stdout_bytes(
+                "test-suffix", b"PASS\n{\"elapsed_seconds\":1.0,\"value\":7}\n"
+            )
+            crlf = registered_replay._stable_stdout_bytes(
+                "test-suffix", b"PASS\r\n{\"elapsed_seconds\":1.0,\"value\":7}\r\n"
+            )
+        self.assertEqual(lf, crlf)
+
+    def test_raw_stdout_routes_use_path_and_newline_normalization(self):
+        raw_stdout = [
+            row for row in registered_replay.BRIDGE_RECORDS.values()
+            if not row.get("stdout_normalization") and not row.get("stdout_json_suffix_normalization")
+        ]
+        self.assertEqual(len(raw_stdout), 21)
+        output_dir = Path("C:/work/run")
+        self.assertEqual(
+            registered_replay._normalize(b"PASS\n", output_dir),
+            registered_replay._normalize(b"PASS\r\n", output_dir),
+        )
+
     def test_runner_refuses_unknown_receipt_without_running_code(self):
         with self.assertRaises(ConnectRefusal) as error:
             registered_replay.verify({"schema": registered_replay.SCHEMA, "package_id": "nope"})

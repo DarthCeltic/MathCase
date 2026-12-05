@@ -202,6 +202,11 @@ def _stable_stdout_bytes(package_id: str, raw: bytes) -> bytes:
             ) from exc
         for dotted in suffix_rules:
             _remove_json_path(value, dotted.split("."))
+        # The JSON suffix is canonical, but the human-readable prefix comes
+        # from a subprocess whose text mode differs between Windows and Unix.
+        # Normalize both newline spellings before hashing so the same checker
+        # receipt has one cross-platform stdout digest.
+        prefix = prefix.replace("\r\n", "\n").replace("\r", "\n")
         return prefix.encode("utf-8") + _canonical(value)
     if not rules:
         return raw

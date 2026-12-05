@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mathcase-mcp
+    env: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./deploy/mcp-http/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: false
