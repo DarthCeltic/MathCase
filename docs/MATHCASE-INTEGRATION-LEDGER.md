@@ -15,7 +15,7 @@ instances, changed-receipt rejection, and unsupported write-up claims.
 The hosted `extended` profile intentionally remains ten tools and excludes
 `mathcase_guided_step` and `mathcase_get_guided_prompt` until this acceptance
 slice is released; source stdio retains them for qualification. Windows
-normal and optimized suites each pass 343/343. This checkpoint is local only;
+normal and optimized suites each pass 345/345. This checkpoint is local only;
 no source push, Render deployment or hosted guided-session claim is made.
 
 The same local checkpoint now gives recognised coverage examples an honest
