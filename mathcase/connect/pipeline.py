@@ -115,7 +115,11 @@ _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT2_RATIONALITY_QUESTION = re.compile(r"^\s*is\s+(?:the\s+)?(?:square\s+root\s+of\s+2|sqrt\s*\(?\s*2\s*\)?)\s+(?:a\s+)?(?:rational|irrational)\s*[?!.]?\s*$", re.IGNORECASE)
-_CIRCLE_AREA_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?area\s+of\s+a\s+circle\s+with\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
+_CIRCLE_AREA_QUESTIONS = (
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+circle\s+has\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?its\s+area\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*circle\s+area\s+(?:for|with)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+)
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
 _RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
@@ -1441,7 +1445,14 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["Each listed value is exact and all values receive equal weight."],
                 target=f"mean({', '.join(raw_values)})",
             )
-    match = _CIRCLE_AREA_QUESTION.fullmatch(claim_for_math)
+    match = next(
+        (
+            candidate_match
+            for candidate in _CIRCLE_AREA_QUESTIONS
+            if (candidate_match := candidate.fullmatch(claim_for_math)) is not None
+        ),
+        None,
+    )
     if match:
         radius = match.group("radius")
         inputs = {"operation": "circle_area", "arguments": {"radius": radius}, "expected": None}

@@ -40,11 +40,24 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "whole-number roots and bounded integer factorization only",
     },
     {
-        "kind": "geometry basics",
+        "kind": "circle area",
         "state": "answers",
-        "examples": ["What is the area of a circle with radius 3?", "Check a right-triangle midpoint"],
-        "checked_by": "exact coefficient-of-pi and midpoint checkers",
-        "boundary": "typed dimensions or coordinates; no unit inference",
+        "examples": [
+            "What is the area of a circle with radius 3?",
+            "Find the area of a circle with radius 3.",
+            "Calculate the area of a circle of radius 3.",
+            "A circle has radius 3. What is its area?",
+            "Circle area for radius 3?",
+        ],
+        "checked_by": "exact coefficient-of-pi receipt and replay",
+        "boundary": "typed nonnegative radius; pi stays symbolic and units are not inferred",
+    },
+    {
+        "kind": "triangle midpoint",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["Check a right-triangle midpoint"],
+        "checked_by": "typed coordinate midpoint checker is available through MCP",
+        "boundary": "plain-language route needs the three integer-coordinate points before checking",
     },
     {
         "kind": "probability",

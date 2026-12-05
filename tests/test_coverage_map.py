@@ -1,6 +1,6 @@
 import unittest
 
-from mathcase.connect import coverage
+from mathcase.connect import coverage, pipeline
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -25,6 +25,17 @@ class CoverageMapTests(unittest.TestCase):
         self.assertNotIn("tampered", second["entries"][0]["examples"])
         open_rows = [row for row in second["entries"] if row["state"] == "not_yet"]
         self.assertTrue(any("Explore" in row["checked_by"] for row in open_rows))
+
+    def test_every_map_example_reaches_the_declared_engine_state(self):
+        for row in coverage.get_map()["data"]["entries"]:
+            for question in row["examples"]:
+                with self.subTest(kind=row["kind"], question=question):
+                    state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                    if row["state"] == "answers":
+                        self.assertIn(state["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
+                        self.assertTrue(state["formalization"].get("plain_answer"))
+                    else:
+                        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
 
 
 if __name__ == "__main__":
