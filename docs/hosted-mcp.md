@@ -110,7 +110,7 @@ Official limits and pricing: [GitHub Pages limits](https://docs.github.com/en/pa
 
 ## What the service checks
 
-The main-built 1.9.4 candidate exposes eight generic MCP tools and eighteen entries in its checker catalog. The 1.4.0 downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The other tools open the interactive fraction card or work with a pipeline.
+The main-built 1.9.4 candidate exposes twelve hosted MCP tools and eighteen entries in its checker catalog. The 1.4.0 downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. The other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
