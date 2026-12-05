@@ -28,5 +28,5 @@ def build_fraction_app(
         description="An editable exact check of one supplied unit-fraction equality.",
         prefers_border=False,
     )
-    app.tool(resource_uri=URI, name=CHECK_TOOL, annotations=annotations)(check_tool)
+    app.tool(resource_uri=URI, name=CHECK_TOOL, title="Check a fraction identity", annotations=annotations)(check_tool)
     return app

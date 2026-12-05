@@ -144,7 +144,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         (fraction_server.mathcase_pipeline_status, fraction_server.READ_ONLY),
     ):
         mcp.remove_tool(tool.__name__)
-        mcp.tool(annotations=annotations)(_serialize_pipeline(tool))
+        mcp.tool(title=fraction_server.TOOL_TITLES[tool.__name__], annotations=annotations)(_serialize_pipeline(tool))
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:

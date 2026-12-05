@@ -17,7 +17,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.9.3"
+VERSION = "1.9.4"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -41,10 +41,61 @@ def server_icon(public_origin: str = "") -> Icon:
 
 PIPELINE_ACTION = ToolAnnotations(
     read_only_hint=False,
-    destructive_hint=False,
+    # These actions create or update a portable saved session/checkpoint.  They
+    # never delete receipts, but they are state-changing operations and must not
+    # be presented to a directory as read-only lookups.
+    destructive_hint=True,
     idempotent_hint=False,
     open_world_hint=False,
 )
+
+TOOL_TITLES = {
+    "mathcase_check_fraction": "Check a fraction identity",
+    "mathcase_find_fraction_case": "Find a fraction case",
+    "mathcase_get_fraction_evidence": "Read fraction evidence",
+    "mathcase_find_case": "Find a MathCase case",
+    "mathcase_get_evidence": "Read case evidence",
+    "mathcase_check_case": "Run a registered math check",
+    "mathcase_replay": "Replay a MathCase receipt",
+    "mathcase_get_coverage": "View the math coverage map",
+    "mathcase_plain_question": "Answer a plain math question",
+    "mathcase_get_guided_prompt": "Read the guided problem-solving prompt",
+    "mathcase_start_pipeline": "Start a MathCase session",
+    "mathcase_continue_pipeline": "Continue a MathCase session",
+    "mathcase_guided_step": "Advance a guided math session",
+    "mathcase_pipeline_status": "Read MathCase session status",
+    "mathcase_find_midpoint_case": "Find a triangle midpoint case",
+    "mathcase_get_midpoint_evidence": "Read midpoint evidence",
+    "mathcase_check_midpoint": "Check a triangle midpoint",
+    "mathcase_check_arithmetic": "Check exact arithmetic",
+    "mathcase_verify_arithmetic_receipt": "Replay an arithmetic receipt",
+    "mathcase_verify_case": "Replay an exact-case receipt",
+    "mathcase_overview": "View the MathCase overview",
+    "mathcase_r0b_receipt": "Read the R0b receipt",
+    "mathcase_system_map": "View the MathCase system map",
+    "mathcase_get_lean_revision_case": "Read the Lean revision case",
+    "mathcase_check_lean_revision": "Check a Lean revision",
+    "mathcase_replay_lean_revision": "Replay a Lean revision receipt",
+}
+
+SERVER_INSTRUCTIONS = (
+    "MathCase exposes bounded mathematical checks, evidence and receipt replay, "
+    "plain-language intake, and reviewable session records. Tool results include "
+    "the stated scope, source metadata and a refusal code when an input is not "
+    "supported. The connector makes no provider calls and does not spend paid "
+    "credits. Lean revision checks use an allowlisted Lean 4.33.1 environment "
+    "without fetching dependencies. Session actions create portable records and "
+    "do not delete prior receipts."
+)
+
+
+def register_tool(server: MCPServer, function: Callable[..., Any], annotations: ToolAnnotations):
+    """Register a tool with a stable directory title and policy hints."""
+    try:
+        title = TOOL_TITLES[function.__name__]
+    except KeyError as exc:
+        raise RuntimeError(f"Missing human-readable title for {function.__name__}") from exc
+    return server.tool(title=title, annotations=annotations)(function)
 
 # The pinned MCP SDK pre-parses JSON-looking strings whenever an argument's
 # annotation is not literally ``str``.  Keep the annotation's runtime shape
@@ -111,21 +162,25 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
             return function(*args, **kwargs)
         except P.ConnectRefusal as refusal:
             return {"contract": P.CONTRACT, **refusal.as_dict()}
+        except (TypeError, ValueError, KeyError, IndexError) as invalid:
+            return {
+                "contract": P.CONTRACT,
+                "code": "INVALID_INPUT",
+                "reason": str(invalid) or "The supplied input is not valid for this tool.",
+            }
 
     return wrapped
 
 
 @_guard
 def mathcase_find_fraction_case(question: str) -> Result[Matches]:
-    """Find the matching catalog case for a unit-fraction question. Example: question="Check 4/157".
-    Use the returned case_id for evidence or use mathcase_check_fraction when denominators are known."""
+    """Find a catalog entry matching a unit-fraction question or expression."""
     return fractions.find_case(question)
 
 
 @_guard
 def mathcase_get_fraction_evidence(case_id: str) -> Result[Evidence]:
-    """Fetch the scope, example and citation before explaining what a fraction check establishes.
-    Example: case_id="egyptian-fractions"."""
+    """Return the scope, example input and citation for a unit-fraction case."""
     return fractions.get_evidence(case_id)
 
 
@@ -139,9 +194,10 @@ def mathcase_check_fraction(n: TargetDenominator, denominators: UnitDenominators
 
 @_guard
 def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> Result[PipelineState]:
-    """Turn a plain-text claim into a candidate Lean target or questions for human review.
-    Example: claim="What is 2 + 2?". Save data.checkpoint to resume from another client
-    or after a restart. The result records a deterministic pre-check; this tool does not run Lean."""
+    """Create a reviewable session record from one plain-text claim.
+
+    The operation creates a new saved checkpoint and does not delete or overwrite
+    existing records. It performs a deterministic pre-check; it does not run Lean."""
     return pipeline.start_pipeline(claim, title)
 
 
@@ -202,11 +258,10 @@ def mathcase_continue_pipeline(
     pipeline_id: PipelineId = "", action: PipelineAction = "", note: PipelineNote = "",
     revision: PipelineRevision = "", checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
 ) -> Result[PipelineState]:
-    """Continue from data.checkpoint on any server, or from pipeline_id in the same server process.
-    Example: action="clarify_claim" with a JSON note containing meaning, domain,
-    assumptions and optional exact_target. Use note for add_result/report_issue,
-    selection/reuse actions, and revision for revise_claim.
-    A result supplied by a caller is recorded as their observation."""
+    """Append one validated action to a saved session record.
+
+    The operation changes only that session's checkpoint; it does not delete
+    prior receipts. Actions and notes are recorded as caller-supplied observations."""
     return pipeline.continue_pipeline(pipeline_id, action, note, revision, checkpoint, role)
 
 
@@ -215,12 +270,11 @@ def mathcase_guided_step(
     pipeline_id: PipelineId = "", step: GuidedStep = "", note: PipelineNote = "",
     checkpoint: PipelineCheckpoint = None, role: PipelineRole = "user",
 ) -> Result[PipelineState]:
-    """Advance the ordered pose-to-write-up loop without provider calls.
+    """Append one ordered step to a provider-free guided session.
 
-    Supply the same checkpoint returned by the previous step when moving
-    between clients. The caller supplies the question, observations, methods
-    and prose; MathCase enforces order, bounded attacks, receipts and claim
-    citations for the three first-slice examples.
+    The session records caller-supplied questions, observations, methods and
+    prose while enforcing step order, bounded attacks, receipts and claim
+    citations for the first-slice examples. It changes the session record only.
     """
     return pipeline.guided_step(pipeline_id, step, note, checkpoint, role)
 
@@ -233,15 +287,13 @@ def mathcase_pipeline_status(pipeline_id: PipelineId = "", checkpoint: PipelineC
 
 @_guard
 def mathcase_find_midpoint_case(question: str) -> Result[Matches]:
-    """Find a worked case for a right-triangle midpoint question. Example: question="midpoint of the hypotenuse".
-    Use the returned case_id to request the general theorem and scope."""
+    """Find a catalog entry matching a right-triangle midpoint question."""
     return midpoint.find_case(question)
 
 
 @_guard
 def mathcase_get_midpoint_evidence(case_id: str) -> Result[Evidence]:
-    """Get the theorem source, coordinate example and scope for the midpoint case.
-    Example: case_id="right-triangle-midpoint"."""
+    """Return theorem source, coordinate example and scope for a midpoint case."""
     return midpoint.get_evidence(case_id)
 
 
@@ -249,7 +301,7 @@ def mathcase_get_midpoint_evidence(case_id: str) -> Result[Evidence]:
 def mathcase_check_midpoint(A: PointArgument, B: PointArgument, C: PointArgument) -> Result[MidpointCheck]:
     """Check perpendicular vectors at A and three midpoint distances with exact integer arithmetic.
     Example: A=[0,0], B=[1,0], C=[0,2]. Supply coordinates in [-1000000,1000000].
-    Give the returned board_url to reopen this particular receipt."""
+    The result includes the exact verdict, receipt and board URL."""
     return midpoint.check_midpoint(A, B, C)
 
 
@@ -294,36 +346,31 @@ class CaseReplay(Payload):
 
 @_guard
 def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
-    """Replay a mathcase-exact-case-v1 JSON object for fractions or coordinate midpoints.
-
-    Pass the complete object, including its expected verdict and receipt/checker
-    digests. Returns REPLAY_MATCH and the original board link on exact agreement.
-    """
+    """Replay a versioned exact-case packet for a fraction or coordinate midpoint."""
     return case.verify_case(packet)
 
 
 @_guard
 def mathcase_find_case(question: SearchQuestion = "") -> Result[CatalogMatches]:
-    """Search supported checks. Omit question to list all case IDs. An empty match means unsupported."""
+    """Search the registered check catalog by question text or search words."""
     return catalog.find_case(question)
 
 
 @_guard
 def mathcase_get_evidence(case_id: CaseId) -> Result[Payload]:
-    """Read a case's assumptions, source, evidence type and example_input before running it."""
+    """Return a registered case's assumptions, source, evidence type and example input."""
     return catalog.get_evidence(case_id)
 
 
 @_guard
 def mathcase_check_case(case_id: CaseId, inputs: CaseInputs) -> Result[Payload]:
-    """Run one registered checker. Use the input shape from mathcase_get_evidence.
-    Return the original receipt, counterexample or refusal and board_url when present."""
+    """Run one registered checker against a JSON input object and return its receipt or refusal."""
     return catalog.check_case(case_id, inputs)
 
 
 @_guard
 def mathcase_replay(packet: ReplayPacket) -> Result[Payload]:
-    """Recompute a saved MathCase receipt or exact-case packet with its registered checker."""
+    """Recompute a saved registered receipt or exact-case packet."""
     return catalog.replay(packet)
 
 
@@ -358,11 +405,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
     server_type = CatalogServer if compact else MCPServer
     server = server_type(
         name=name, title="MathCase", version=version, website_url=WEBSITE, icons=[server_icon(public_origin)],
-        instructions=(
-            "Report the verdict with its stated scope. Return board_url unchanged when present. "
-            "Relay the code and why for a refusal. Pipeline results are candidates or review notes. "
-            "These tools make no provider calls and do not run Lean."
-        ),
+        instructions=SERVER_INSTRUCTIONS,
         extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
     )
     read_only = [mathcase_find_fraction_case, mathcase_get_fraction_evidence, mathcase_pipeline_status]
@@ -378,9 +421,9 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
             mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case,
         ])
     for tool in read_only:
-        server.tool(annotations=READ_ONLY)(tool)
+        register_tool(server, tool, READ_ONLY)
     for tool in (mathcase_start_pipeline, mathcase_continue_pipeline, mathcase_guided_step):
-        server.tool(annotations=PIPELINE_ACTION)(tool)
+        register_tool(server, tool, PIPELINE_ACTION)
     return server
 
 
