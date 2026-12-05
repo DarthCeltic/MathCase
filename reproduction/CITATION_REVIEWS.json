@@ -79,7 +79,7 @@
       "case_id": "rational-arithmetic",
       "locator": "mathcase/connect/receipt_tools.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
+      "source_sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
       "source_title": "MathCase exact rational receipt tools",
       "authors": ["MathCase contributors"],
       "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."

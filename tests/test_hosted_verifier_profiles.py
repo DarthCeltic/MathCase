@@ -30,6 +30,9 @@ class HostedVerifierProfiles(unittest.TestCase):
 
     def test_profiles_depend_on_target_and_requested_version(self):
         for requested, version, loopback, expected in [
+            (None, verifier.CURRENT_RELEASE, True, "integrated"),
+            ("integrated", verifier.CURRENT_RELEASE, False, "integrated"),
+            ("candidate", verifier.CURRENT_RELEASE, True, "candidate"),
             (None, "1.4.0", False, "released"),
             (None, "1.4.0", True, "integrated"),
             ("integrated", "1.4.0", False, "integrated"),
@@ -63,13 +66,13 @@ class HostedVerifierProfiles(unittest.TestCase):
                         self.check_ids(invalid, version, profile)
 
     def test_current_catalog_is_record_driven_and_rejects_duplicates(self):
-        self.check_ids(RELEASED, "1.4.0", "released")
+        self.check_ids(RELEASED, verifier.CURRENT_RELEASE, "released")
         duplicate_tool = Mock(return_value={"data": {"matches": [
             {"case_id": "egyptian-fractions"},
             {"case_id": "egyptian-fractions"},
         ]}})
         with self.assertRaisesRegex(ValueError, "unique non-empty"):
-            verifier.check_catalog(duplicate_tool, "1.4.0", "released")
+            verifier.check_catalog(duplicate_tool, verifier.CURRENT_RELEASE, "released")
 
     def test_decimal_probe_report_is_candidate_only(self):
         from mathcase.connect import catalog
@@ -92,11 +95,11 @@ class HostedVerifierProfiles(unittest.TestCase):
                     raise
             raise AssertionError(name)
 
-        released, _ = verifier.catalog_replays(tool, "1.4.0", "released")
+        released, _ = verifier.catalog_replays(tool, verifier.CURRENT_RELEASE, "released")
         self.assertNotIn("exact_decimal_probes", released[verifier.ARITHMETIC])
         ids[:] = sorted(set(verifier.BASE_VERDICTS) | set(verifier.INTEGRATED_VERDICTS)
                         | set(verifier.CANDIDATE_VERDICTS) | {"kit-order"})
-        candidate, candidate_ids = verifier.catalog_replays(tool, "1.4.0", "candidate")
+        candidate, candidate_ids = verifier.catalog_replays(tool, verifier.CURRENT_RELEASE, "candidate")
         self.assertEqual(
             set(candidate_ids),
             set(verifier.BASE_VERDICTS) | set(verifier.INTEGRATED_VERDICTS)
@@ -115,7 +118,7 @@ class HostedVerifierProfiles(unittest.TestCase):
         legacy_tools = [{"name": "mathcase_" + name} for name in verifier.TOOLS]
         replies = [
             response({"status": "ok"}),
-            response({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL, "serverInfo": {"version": "1.4.0"}}}),
+            response({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL, "serverInfo": {"version": verifier.CURRENT_RELEASE}}}),
             (202, b"", None),
             response({"id": 2, "result": {"tools": legacy_tools}}),
         ]

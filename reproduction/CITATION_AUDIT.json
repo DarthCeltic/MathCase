@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "060210711de9669baee6d0faf9a07a30e1e47dbcdbb1f4e33ebe5201bd4b531d",
+  "review_record_sha256": "049f1ed4e430777b00408975993a5bef551cbb20de61255e2e845471ab06f18f",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -203,7 +203,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "sha256": "3e93261938087aeb297a7301f284eca052fc6c5a21e58331f5dc0c064f9f357c",
           "status": "located"
         }
       ],
@@ -418,7 +418,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "sha256": "3e93261938087aeb297a7301f284eca052fc6c5a21e58331f5dc0c064f9f357c",
           "status": "located"
         }
       ],
@@ -504,7 +504,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "6dc72a32adefc2b91d85a483ed82595e94eb2558c0eafde9f8cb5aa02099b7f2",
+          "sha256": "3e93261938087aeb297a7301f284eca052fc6c5a21e58331f5dc0c064f9f357c",
           "status": "located"
         }
       ],
@@ -563,12 +563,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
+            "source_sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
             "source_title": "MathCase exact rational receipt tools",
             "support_note": "Provides canonical exact-rational equality receipts and replay binding for the closed arithmetic connector."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "f045cd31f6b79629be87e738e58db8f2af48af5a3184c0ba350f4729603c0778",
+          "sha256": "0ea1129a7a9ed0c01f81b8f307a9ab3128702821b335a7e4675c025c2c9dc639",
           "status": "located"
         }
       ],

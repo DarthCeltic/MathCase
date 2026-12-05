@@ -34,8 +34,8 @@ CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
 LINEAR = "linear-integer-implication"
 ARITHMETIC = "rational-arithmetic"
-CURRENT_RELEASE = "1.4.0"
-RELEASES = {"1.2.0", "1.3.0", "1.3.1", "1.3.2", CURRENT_RELEASE}
+CURRENT_RELEASE = "1.9.3"
+RELEASES = {"1.2.0", "1.3.0", "1.3.1", "1.3.2", "1.4.0", CURRENT_RELEASE}
 PROFILES = ("released", "integrated", "legacy", "candidate")
 BASE_VERDICTS = {
     "egyptian-fractions": "IDENTITY_VERIFIED",
@@ -103,8 +103,8 @@ def verification_profile(requested, release, loopback):
     if release not in RELEASES:
         raise ValueError(f"Unsupported verification version: {release}")
     if requested is None:
-        return "integrated" if loopback and release == CURRENT_RELEASE else "released"
-    if requested not in PROFILES or (requested in {"integrated", "candidate"} and release != CURRENT_RELEASE):
+        return "integrated" if loopback and release in {"1.4.0", CURRENT_RELEASE} else "released"
+    if requested not in PROFILES or (requested in {"integrated", "candidate"} and release not in {"1.4.0", CURRENT_RELEASE}):
         raise ValueError(f"Unsupported verification profile for {release}: {requested}")
     if requested == "candidate" and not loopback:
         raise ValueError("The candidate profile is loopback-only; it is not a released hosted profile.")
@@ -369,7 +369,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
     if catalog:
-        if release in {"1.3.2", "1.4.0"}:
+        if release in {"1.3.2", "1.4.0", CURRENT_RELEASE}:
             descriptions = {
                 f"{entry['name']}.{arg}": field.get("description", "")
                 for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
@@ -406,7 +406,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
             }
         )
 
-    if catalog and release == "1.4.0":
+    if catalog and release in {"1.4.0", CURRENT_RELEASE}:
         kit_id = "kit-order"
         original = tool("get_evidence", case_id=kit_id)["data"]["example_input"]
         kit_records = []
