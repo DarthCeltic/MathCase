@@ -385,6 +385,9 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind == "linear_systems":
         from mathcase.connect import linear_systems
         return linear_systems.check_linear_systems(kind, problem, answer)
+    if kind in {"power", "root", "log", "power_identity"}:
+        from mathcase.connect import exponents_roots
+        return exponents_roots.check_exponents(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, whole-number or calculus kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):

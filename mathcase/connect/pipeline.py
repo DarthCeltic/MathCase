@@ -428,6 +428,12 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
+        elif re.search(r"\b(?:power|powers|exponent|exponents|raised to)\b", lowered):
+            structured_kind_hint = "power"
+        elif re.search(r"\b(?:log|logarithm|logarithms)\b", lowered):
+            structured_kind_hint = "log"
+        elif re.search(r"\b(?:square root|cube root|root)\b", lowered) and not re.search(r"\bx\s*\^|quadratic", lowered):
+            structured_kind_hint = "root"
         elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
             structured_kind_hint = "roots"
         elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:

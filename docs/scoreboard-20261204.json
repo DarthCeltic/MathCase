@@ -194,7 +194,7 @@
       "questions": [
         "Open the saved prime/square-root-of-two replay and its exact source boundary.",
         "If you need a fresh proof, state the Lean/Mathlib environment that should run it.",
-        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='root' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
