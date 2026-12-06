@@ -94,6 +94,42 @@ def check_question_contract(tool, path):
     return {"schema": contract["schema"], "question_count": len(rows)}
 
 
+def check_structured_contract(tool, path):
+    """Compare the exact structured-math door with its checked-in contract."""
+    contract = json.loads(Path(path).read_text(encoding="utf-8"))
+    expect("structured contract schema", contract.get("schema"), "mathcase-structured-question-contract-v1")
+    rows = contract.get("questions")
+    if not isinstance(rows, list) or len(rows) < 60:
+        raise ValueError("structured contract must contain at least 60 questions")
+    counts = {"checked": 0, "refused": 0}
+    for index, row in enumerate(rows):
+        kind = row.get("kind")
+        problem = row.get("problem")
+        answer = row.get("answer")
+        expected = row.get("expected")
+        if not isinstance(kind, str) or not isinstance(problem, str) or not isinstance(answer, str):
+            raise ValueError(f"structured row {index} has invalid formal inputs")
+        if not isinstance(expected, dict):
+            raise ValueError(f"structured row {index} has no expected verdict or refusal")
+        observed = tool("check_math", kind=kind, problem=problem, answer=answer)
+        if "verdict" in expected:
+            data = observed.get("data")
+            if not isinstance(data, dict):
+                raise ValueError(f"structured row {index} returned no data")
+            expect(f"structured verdict {index}", data.get("verdict"), expected["verdict"])
+            receipt = data.get("receipt")
+            if not isinstance(receipt, dict):
+                raise ValueError(f"structured row {index} returned no receipt")
+            replayed = tool("replay", packet=receipt)
+            expect(f"structured replay {index}", replayed.get("data", {}).get("verdict"), "RECEIPT_VERIFIED")
+            counts["checked"] += 1
+        else:
+            expect(f"structured refusal {index}", observed.get("refused"), True)
+            expect(f"structured refusal code {index}", observed.get("code"), expected.get("code"))
+            counts["refused"] += 1
+    return {"schema": contract["schema"], "question_count": len(rows), "counts": counts}
+
+
 def request(url, method, path, body=None, headers=None, max_response_bytes=MAX_RESPONSE_BYTES):
     transport = (
         http.client.HTTPSConnection
@@ -295,7 +331,8 @@ def catalog_replays(tool, release, profile):
     return results, advertised_ids
 
 
-def verify(target, receipt, allow_loopback, expect_version=None, profile=None, question_contract=None):
+def verify(target, receipt, allow_loopback, expect_version=None, profile=None, question_contract=None,
+           structured_contract=None):
     url = urlsplit(target)
     loopback = url.scheme == "http" and url.hostname in {
         "localhost",
@@ -407,6 +444,10 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
         if "mathcase_plain_question" not in receipt["tool_names"]:
             raise ValueError("question contract requires mathcase_plain_question")
         receipt["question_contract"] = check_question_contract(tool, question_contract)
+    if structured_contract is not None:
+        if "mathcase_check_math" not in receipt["tool_names"]:
+            raise ValueError("structured contract requires mathcase_check_math")
+        receipt["structured_question_contract"] = check_structured_contract(tool, structured_contract)
     if catalog:
         if release in {"1.3.2", "1.4.0", CURRENT_RELEASE}:
             descriptions = {
@@ -652,6 +693,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
     expected_called = set(TOOLS) | (CATALOG if catalog else set())
     if question_contract is not None:
         expected_called.add("plain_question")
+    if structured_contract is not None:
+        expected_called.update({"check_math", "replay"})
     expect("called tools", sorted(called), sorted(expected_called))
 
     status, _, _ = request(url, "GET", "/diagnostics")
@@ -701,6 +744,11 @@ def main():
         type=Path,
         help="Plain-question contract to replay through the current service (defaults to the source-tree contract)",
     )
+    parser.add_argument(
+        "--structured-contract",
+        type=Path,
+        help="Structured question contract to replay through mathcase_check_math and mathcase_replay",
+    )
     args = parser.parse_args()
     receipt = {
         "utc": datetime.now(timezone.utc).isoformat(),
@@ -719,6 +767,7 @@ def main():
             args.expect_version,
             args.profile,
             question_contract,
+            args.structured_contract,
         )
     except (
         ValueError,

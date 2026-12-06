@@ -5,6 +5,36 @@ from mathcase.connect import catalog, coverage, fraction_server, pipeline, proje
 
 
 class CoverageMapTests(unittest.TestCase):
+    @staticmethod
+    def _structured_example(example: str) -> tuple[str, str, str] | None:
+        if not example.startswith("kind="):
+            return None
+        kind, marker, rest = example.partition(", problem='")
+        if not marker:
+            raise AssertionError(f"malformed structured coverage example: {example}")
+        problem, answer = rest.rsplit("', answer='", 1)
+        if not answer.endswith("'"):
+            raise AssertionError(f"malformed structured coverage example: {example}")
+        return kind.removeprefix("kind="), problem, answer[:-1]
+
+    def test_every_structured_map_example_is_a_true_checked_claim(self):
+        from mathcase.connect import fraction_server
+
+        checked = 0
+        for row in coverage.get_map()["data"]["entries"]:
+            for example in row["examples"]:
+                parsed = self._structured_example(example)
+                if parsed is None:
+                    continue
+                kind, problem, answer = parsed
+                with self.subTest(kind=kind, example=example):
+                    result = fraction_server.mathcase_check_math(kind, problem, answer)
+                    self.assertTrue(result.get("data"), result)
+                    verdict = result["data"]["verdict"]
+                    self.assertTrue(verdict.endswith("_TRUE"), result)
+                checked += 1
+        self.assertGreaterEqual(checked, 60)
+
     def test_engine_map_has_states_examples_and_boundaries(self):
         result = coverage.get_map()
         data = result["data"]

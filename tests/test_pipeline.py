@@ -370,6 +370,33 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(board["formalization"]["formal_target"], "")
                 self.assertEqual(board["formalization"]["questions"], state["formalization"]["questions"])
 
+    def test_no_checked_evidence_never_claims_a_checked_verdict(self):
+        claims = (
+            "Explain this graph claim",
+            "All nontrivial zeros of the Riemann zeta function have real part 1/2",
+            "Study a new knot invariant",
+            "What is 2 + 2?",
+        )
+        for claim in claims:
+            with self.subTest(claim=claim):
+                started = pipeline.start_pipeline(claim)["data"]
+                explained = pipeline.continue_pipeline(
+                    started["pipeline"]["pipeline_id"], "request_explanation",
+                    checkpoint=started["checkpoint"],
+                )["data"]
+                evidence = explained["explanation_evidence"]
+                status_words = " ".join(
+                    str(value)
+                    for value in (
+                        explained["pipeline"].get("status"),
+                        explained["pipeline"]["formalization"].get("deterministic_verdict"),
+                        explained["pipeline"]["receipt"].get("status"),
+                    )
+                )
+                if evidence["status"] == "NO_CHECKED_EVIDENCE":
+                    self.assertNotIn("CHECKED_TRUE", status_words)
+                    self.assertNotIn("CHECKED_FALSE", status_words)
+
     def test_explanation_points_to_current_checker_receipt(self):
         started = pipeline.start_pipeline("Is 0.1 + 0.2 = 0.3?")["data"]
         explained = pipeline.continue_pipeline(
