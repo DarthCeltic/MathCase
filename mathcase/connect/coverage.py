@@ -197,7 +197,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
     {
         "kind": "determinants, inverses and rank",
         "state": "recognised_not_yet_checkable",
-        "examples": ["kind=determinant, problem='[[1,2],[3,4]]', answer='-2'", "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[3/2,-1/2]]'"] ,
+        "examples": ["kind=determinant, problem='[[1,2],[3,4]]', answer='-2'", "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[\"3/2\",\"-1/2\"]]'"] ,
         "checked_by": "mathcase_check_math independent determinant methods, exact Gauss-Jordan inverse and RREF rank",
         "boundary": "square matrices of size 1 through 8; singular inverses decline",
     },
@@ -292,7 +292,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": [
             "kind=unit_conversion, problem='{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}', answer='301752/15625'",
-            "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/25'",
+            "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/250'",
         ],
         "checked_by": "mathcase_check_math pinned exact unit table and Fraction conversion",
         "boundary": "length, time and mass aliases in one dimension only; unsupported units and cross-dimension conversions decline",
@@ -342,7 +342,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "examples": [
             "kind=complex_add, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"4\",\"imag\":\"1\"}'",
             "kind=complex_multiply, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"5\",\"imag\":\"5\"}'",
-            "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/2\",\"imag\":\"5/2\"}'",
+            "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/10\",\"imag\":\"7/10\"}'",
             "kind=complex_modulus_squared, problem='{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}', answer='25'",
         ],
         "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt replay",
