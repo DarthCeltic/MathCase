@@ -172,6 +172,12 @@ def _pow(base: Expr, exponent: int) -> Expr:
 def _func(name: str, arg: Expr) -> Expr:
     if name not in {"exp", "ln", "sin", "cos", "tan", "sqrt"}:
         raise _refusal("CALCULUS_NOTATION_INVALID", f"Function {name} is not in the supported notation.")
+    # A constant square root is an exact constant, so simplify the one
+    # boundary value that is useful in otherwise polynomial expressions.
+    # Domain checks for ln/sqrt happen in the parser before simplification;
+    # this keeps an invalid term from disappearing inside ``0 * ...``.
+    if name == "sqrt" and _is_const(arg) and _value(arg) == 0:
+        return _c(0)
     return ("func", name, arg)
 
 
@@ -241,6 +247,11 @@ class _Parser:
         result = self.primary()
         if self.peek().value == "^":
             self.take("^")
+            if self.peek().value == "(":
+                raise _refusal(
+                    "CALCULUS_NOTATION_INVALID",
+                    "Use an unparenthesized negative integer exponent, for example x^-3.",
+                )
             sign = -1 if self.peek().value == "-" else 1
             if self.peek().value in {"+", "-"}:
                 self.take()
@@ -266,6 +277,7 @@ class _Parser:
                 self.take("(")
                 argument = self.expression()
                 self.take(")")
+                _guard_function_domain(token.value, argument)
                 return _func(token.value, argument)
             raise _refusal("CALCULUS_NOTATION_INVALID", "Only x, pi, e and supported named functions are allowed.")
         if token.value == "(":
@@ -277,6 +289,33 @@ class _Parser:
 
 def _parse(text: str) -> Expr:
     return _Parser(text).parse()
+
+
+def _known_constant(expr: Expr) -> Fraction | None:
+    """Return a provably constant rational value, when the AST permits it."""
+    try:
+        numerator, denominator = _poly_rational(expr)
+    except projection.ConnectRefusal:
+        return None
+    if not denominator or len(numerator) > 1 or len(denominator) > 1:
+        return None
+    if not numerator:
+        numerator_degree, numerator_value = 0, Fraction(0)
+    else:
+        numerator_degree, numerator_value = next(iter(numerator.items()))
+    denominator_degree, denominator_value = next(iter(denominator.items()))
+    if denominator_value == 0 or numerator_degree != denominator_degree:
+        return None
+    return numerator_value / denominator_value
+
+
+def _guard_function_domain(name: str, argument: Expr) -> None:
+    """Reject a function whose exact argument is provably outside its domain."""
+    value = _known_constant(argument)
+    if name == "ln" and value is not None and value <= 0:
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A logarithm of a non-positive constant is undefined on the real domain.")
+    if name == "sqrt" and value is not None and value < 0:
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A square root of a negative constant is undefined on the real domain.")
 
 
 def _format(expr: Expr, parent: int = 0) -> str:
@@ -549,6 +588,83 @@ def _eval_exact(expr: Expr, point: Fraction) -> Fraction | None:
     return None
 
 
+def _constant_exact(expr: Expr) -> Fraction | None:
+    """Return a constant rational value when exact polynomial reduction proves it.
+
+    This intentionally does not assign values to ``x``, ``e`` or ``pi``.  A
+    polynomial such as ``x - x - 1`` is nevertheless reduced to ``-1`` so a
+    constant domain error is not hidden behind a symbolic spelling.
+    """
+    try:
+        polynomial = _poly_exact(expr)
+    except projection.ConnectRefusal:
+        return None
+    if not polynomial or set(polynomial) <= {0}:
+        return polynomial.get(0, Fraction(0))
+    return None
+
+
+def _validate_constant_domains(expr: Expr) -> None:
+    """Reject exact constant log/square-root arguments outside the real domain."""
+    kind = expr[0]
+    if kind == "func":
+        name, argument = expr[1], expr[2]
+        value = _constant_exact(argument)
+        if name == "ln" and value is not None and value <= 0:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDEFINED",
+                "A logarithm of a non-positive constant is undefined on the real domain.",
+            )
+        if name == "sqrt" and value is not None and value < 0:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDEFINED",
+                "A square root of a negative constant is undefined on the real domain.",
+            )
+        _validate_constant_domains(argument)
+        return
+    if kind in {"add", "mul"}:
+        for item in expr[1]:
+            _validate_constant_domains(item)
+        return
+    if kind == "div":
+        _validate_constant_domains(expr[1])
+        _validate_constant_domains(expr[2])
+        return
+    if kind == "pow":
+        _validate_constant_domains(expr[1])
+
+
+def _domain_valid_at(expr: Expr, point: Fraction) -> bool:
+    """Require every known domain condition to hold at a candidate witness."""
+    kind = expr[0]
+    if kind in {"const", "var", "symbol"}:
+        return True
+    if kind in {"add", "mul"}:
+        return all(_domain_valid_at(item, point) for item in expr[1])
+    if kind == "div":
+        denominator = _eval_exact(expr[2], point)
+        return (
+            denominator is not None
+            and denominator != 0
+            and _domain_valid_at(expr[1], point)
+            and _domain_valid_at(expr[2], point)
+        )
+    if kind == "pow":
+        base = _eval_exact(expr[1], point)
+        if expr[2] < 0 and (base is None or base == 0):
+            return False
+        return _domain_valid_at(expr[1], point)
+    if kind == "func":
+        name, argument = expr[1], expr[2]
+        value = _eval_exact(argument, point)
+        if name == "ln" and (value is None or value <= 0):
+            return False
+        if name == "sqrt" and (value is None or value < 0):
+            return False
+        return _domain_valid_at(argument, point)
+    return False
+
+
 def _poly_text(poly: dict[int, Fraction]) -> str:
     if not poly:
         return "0"
@@ -619,8 +735,14 @@ def _special_antiderivative(integrand: Expr) -> Expr | None:
     return None
 
 
-def _false_witness(left: Expr, right: Expr) -> tuple[int, Fraction] | None:
+def _false_witness(
+    left: Expr,
+    right: Expr,
+    domain_expressions: tuple[Expr, ...] = (),
+) -> tuple[int, Fraction] | None:
     for point in (Fraction(0), Fraction(1), Fraction(-1), Fraction(2), Fraction(-2)):
+        if any(not _domain_valid_at(expression, point) for expression in domain_expressions):
+            continue
         try:
             num_left, den_left = _poly_rational(left)
             num_right, den_right = _poly_rational(right)
@@ -664,22 +786,28 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("CALCULUS_INPUT_INVALID", "problem and answer must be non-empty formal strings.")
     if kind == "derivative":
         left, right = _parse(problem), _parse(answer)
+        _validate_constant_domains(left)
+        _validate_constant_domains(right)
         computed = _derivative(left)
         if _expression_equal(computed, right):
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(computed), ["Parsed the expression as an exact symbolic AST.", "Applied sum, product, quotient, chain and supported function rules.", f"Canonical derivative: {_format(computed)}."], {"derivative": _json_expr(computed)})
         witness = None
         for point in (Fraction(0), Fraction(1), Fraction(-1), Fraction(2), Fraction(-2)):
+            if not _domain_valid_at(left, point) or not _domain_valid_at(right, point):
+                continue
             left_value, right_value = _eval_exact(computed, point), _eval_exact(right, point)
             if left_value is not None and right_value is not None and left_value != right_value:
                 witness = (int(point), left_value)
                 break
         if witness is None:
-            witness = _false_witness(computed, right)
+            witness = _false_witness(computed, right, (left, right))
         if witness is None:
             raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "This checker could not show the claimed derivative equal to, or different from, the exact derivative.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(computed), ["Differentiated the exact expression.", f"At x={witness[0]}, the computed derivative is {witness[1]}, so the claim differs."], {"derivative": _json_expr(computed), "witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
     if kind == "antiderivative":
         integrand, claimed = _parse(problem), _parse(answer)
+        _validate_constant_domains(integrand)
+        _validate_constant_domains(claimed)
         special = False
         try:
             polynomial = _poly_exact(integrand)
@@ -697,7 +825,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         if _expression_equal(derivative, integrand):
             parse_note = "Parsed the integrand as one of the supported exact special forms." if special else "Parsed the integrand as an exact polynomial."
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(claimed), [parse_note, "Differentiated the claimed antiderivative.", "The derivative equals the integrand; an additive constant is ignored."], {"integrand": _json_expr(integrand), "derivative": _json_expr(derivative), "canonical_antiderivative": _json_expr(expected)})
-        witness = _false_witness(derivative, integrand)
+        witness = _false_witness(derivative, integrand, (integrand, claimed))
         if witness is None:
             raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "This checker could not show the claimed antiderivative equal to, or different from, the exact antiderivative.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(expected), ["Differentiated the claimed antiderivative.", f"At x={witness[0]}, its derivative is {witness[1]}, not the integrand."], {"witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
@@ -706,7 +834,9 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         if "a" not in fields or "b" not in fields:
             raise _refusal("CALCULUS_INPUT_INVALID", "Use expression; a=0; b=1 for an exact definite integral.")
         a, b = _parse_fraction(fields["a"]), _parse_fraction(fields["b"])
-        polynomial = _poly_exact(_parse(expression))
+        parsed = _parse(expression)
+        _validate_constant_domains(parsed)
+        polynomial = _poly_exact(parsed)
         antiderivative = {degree + 1: coefficient / (degree + 1) for degree, coefficient in polynomial.items()}
         expected = sum(coefficient * (b ** degree - a ** degree) for degree, coefficient in antiderivative.items())
         claimed = _parse_fraction(answer)
@@ -717,7 +847,9 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         location = fields.get("at", fields.get("x"))
         if location is None:
             raise _refusal("CALCULUS_INPUT_INVALID", "Use expression; at=1 or expression; at=inf for a limit.")
-        numerator, denominator = _poly_rational(_parse(expression))
+        parsed = _parse(expression)
+        _validate_constant_domains(parsed)
+        numerator, denominator = _poly_rational(parsed)
         if location.casefold() in {"inf", "+inf", "infinity", "+infinity"}:
             if not numerator:
                 expected = Fraction(0)
@@ -746,13 +878,15 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("CALCULUS_INPUT_INVALID", "Use expression; at=2 for a tangent line.")
     point = _parse_fraction(fields.get("at", fields.get("x", "")))
     parsed = _parse(expression)
+    _validate_constant_domains(parsed)
     polynomial = _poly_exact(parsed)
     value = _poly_eval(polynomial, point)
     slope = _poly_eval(_poly(_derivative(parsed)), point)
     expected = _add(_c(value), _mul(_c(slope), _add(("var", "x"), _c(-point))))
     claimed = _parse(answer)
+    _validate_constant_domains(claimed)
     if not _polynomial_equal(expected, claimed):
-        witness = _false_witness(expected, claimed)
+        witness = _false_witness(expected, claimed, (parsed, claimed))
         if witness is None:
             raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "The tangent-line claim could not be compared safely.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(expected), [f"Evaluated f({point}) exactly as {_fraction_text(value)}.", f"Differentiated and evaluated f'({point}) exactly as {_fraction_text(slope)}.", f"At x={witness[0]}, the claimed line differs."], {"point": _fraction_text(point), "value": _fraction_text(value), "slope": _fraction_text(slope), "witness": witness[0]})

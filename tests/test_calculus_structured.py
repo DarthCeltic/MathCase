@@ -75,6 +75,39 @@ class CalculusStructuredTests(unittest.TestCase):
             self.assertIn(result["code"], {"CALCULUS_NOT_SUPPORTED", "CALCULUS_LIMIT_UNDEFINED", "CALCULUS_NOT_PROVABLY_EQUAL"})
         self.assertEqual(fraction_server.mathcase_check_math("limit", "(x^2 - 1)/(x - 1); at=1", "2")["data"]["verdict"], "CALCULUS_TRUE")
 
+    def test_undefined_constant_domains_cannot_hide_in_zero_terms(self):
+        for kind, problem, answer, message in (
+            ("derivative", "x", "1 + 0*ln(-1)", "A logarithm of a non-positive constant is undefined on the real domain."),
+            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "A square root of a negative constant is undefined on the real domain."),
+            ("derivative", "ln(x/x - 2)", "0", "A logarithm of a non-positive constant is undefined on the real domain."),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                self.assertEqual(result.get("code"), "CALCULUS_DOMAIN_UNDEFINED")
+                self.assertIn(message, result.get("why", ""))
+
+    def test_constant_domain_controls_and_negative_exponent_boundary(self):
+        for problem, answer in (
+            ("ln(1)", "0"),
+            ("ln(2)*x", "ln(2)"),
+            ("sqrt(0)*x", "0"),
+            ("ln(x - x + 1)", "0"),
+            ("ln(x)", "1/x"),
+            ("x", "1 + 0*ln(2)"),
+        ):
+            with self.subTest(problem=problem):
+                self.assertEqual(
+                    fraction_server.mathcase_check_math("derivative", problem, answer)["data"]["verdict"],
+                    "CALCULUS_TRUE",
+                )
+        self.assertEqual(
+            fraction_server.mathcase_check_math("derivative", "x^-3", "-3*x^-4")["data"]["verdict"],
+            "CALCULUS_TRUE",
+        )
+        refused = fraction_server.mathcase_check_math("derivative", "x^(-3)", "-3*x^-4")
+        self.assertEqual(refused.get("code"), "CALCULUS_NOTATION_INVALID")
+        self.assertIn("unparenthesized negative integer exponent", refused.get("why", ""))
+
     def test_round_two_limits_special_antiderivatives_and_fraction_forms(self):
         limits = (
             ("(x^2 - 5*x + 6)/(x - 2); at=2", "-1", "-5"),
@@ -138,43 +171,120 @@ class CalculusStructuredTests(unittest.TestCase):
                 self.assertNotEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
                 self.assertEqual(result.get("code"), "CALCULUS_NOT_PROVABLY_EQUAL")
 
+    def test_constant_domain_refusals_and_defined_witnesses(self):
+        expected_code = "CALCULUS_DOMAIN_UNDEFINED"
+        cases = (
+            ("derivative", "ln(-1)", "0", "A logarithm of a non-positive constant"),
+            ("derivative", "ln(-1)*x", "ln(-1)", "A logarithm of a non-positive constant"),
+            ("derivative", "ln(x - x - 1)", "0", "A logarithm of a non-positive constant"),
+            ("antiderivative", "0", "ln(-1)", "A logarithm of a non-positive constant"),
+            ("derivative", "ln(0)", "0", "A logarithm of a non-positive constant"),
+            ("derivative", "sqrt(-4)", "0", "A square root of a negative constant"),
+        )
+        for kind, problem, answer, message in cases:
+            with self.subTest(kind=kind, problem=problem):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                self.assertEqual(result.get("code"), expected_code)
+                self.assertIn(message, result.get("why", ""))
+
+        for kind, problem, answer, witness_point in (
+            ("derivative", "ln(x)", "1", 2),
+            ("derivative", "ln(-x)", "-1/x", -1),
+            ("antiderivative", "1/x", "ln(x) + x^2/2 - x", 2),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                self.assertEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
+                self.assertEqual(result["data"]["receipt"]["details"]["witness"]["x"], witness_point)
+
     def test_generated_derivative_witnesses_match_independent_math_oracle(self):
-        """A witness is checked against Python math, never accepted from the receipt alone."""
-        checked = 0
-        for cycle in range(20):
-            coefficient = (cycle % 5) - 2
-            degree = 2 + (cycle % 3)
-            quotient_a = 1 + (cycle % 3)
-            quotient_b = quotient_a + 1
-            cases = (
-                (f"x^{degree} + {coefficient}*x + 1", f"{degree}*x^{degree - 1} + {coefficient}", "x", lambda x, d=degree, c=coefficient: d * x ** (d - 1) + c),
-                ("sin(x)", "cos(x)", "x", lambda x: math.cos(x)),
-                ("cos(x)", "-sin(x)", "x", lambda x: -math.sin(x)),
-                ("exp(x)", "exp(x)", "x", lambda x: math.exp(x)),
-                ("ln(x + 1)", "1/(x + 1)", "x", lambda x: 1.0 / (x + 1.0)),
-                ("sqrt(x + 1)", "1/(2*sqrt(x + 1))", "x", lambda x: 1.0 / (2.0 * math.sqrt(x + 1.0))),
-                (f"(x + {quotient_a})/(x + {quotient_b})", f"1/(x + {quotient_b})^2", "x", lambda x, b=quotient_b: 1.0 / (x + b) ** 2),
-                (f"x^{degree}", f"{degree}*x^{degree - 1}", "x", lambda x, d=degree: d * x ** (d - 1)),
-                ("e*x", "e", "x", lambda x: math.e),
-                ("pi*x", "pi", "x", lambda x: math.pi),
-            )
-            for expression, correct, wrong, oracle in cases:
-                for answer, is_correct in ((correct, True), (wrong, False)):
-                    checked += 1
-                    result = fraction_server.mathcase_check_math("derivative", expression, answer)
-                    data = result.get("data", {})
-                    verdict = data.get("verdict")
-                    if is_correct:
-                        self.assertEqual(verdict, "CALCULUS_TRUE", (expression, answer, result))
-                    else:
-                        self.assertIn(verdict, {"CALCULUS_FALSE", None}, (expression, answer, result))
-                    if verdict == "CALCULUS_FALSE":
-                        witness = data["receipt"]["details"].get("witness")
-                        self.assertIsNotNone(witness, (expression, answer, result))
-                        observed = float(Fraction(witness["computed"]))
-                        expected = oracle(float(witness["x"]))
-                        self.assertAlmostEqual(observed, expected, places=9, msg=(expression, answer, witness))
-        self.assertEqual(checked, 400)
+        """Many distinct derivatives use Python's numerical slope as an oracle."""
+        rng = random.Random(20261206)
+        cases = []
+
+        def add(expression, correct, wrong_a, wrong_b, function, claim_a, claim_b, domain=lambda x: True):
+            cases.append({
+                "expression": expression,
+                "correct": correct,
+                "wrong": ((wrong_a, claim_a), (wrong_b, claim_b)),
+                "function": function,
+                "domain": domain,
+            })
+
+        for index in range(20):
+            degree = 2 + index % 5
+            coefficient = (index % 9) - 4
+            constant = (index % 7) - 3
+            expression = f"x^{degree} + {coefficient}*x + {constant}"
+            correct = f"{degree}*x^{degree - 1} + {coefficient}"
+            fn = lambda x, d=degree, c=coefficient, k=constant: x**d + c*x + k
+            add(expression, correct, f"{correct} + 1", f"{degree}*x^{degree} + {coefficient}", fn, lambda x, d=degree, c=coefficient: d*x**(d-1) + c + 1, lambda x, d=degree, c=coefficient: d*x**d + c)
+
+        for index in range(20):
+            shift = f"{index + 1}/10"
+            value = (index + 1) / 10
+            add(f"sin(x + {shift})", f"cos(x + {shift})", f"sin(x + {shift})", f"-cos(x + {shift})", lambda x, a=value: math.sin(x + a), lambda x, a=value: math.sin(x + a), lambda x, a=value: -math.cos(x + a))
+            add(f"cos(x + {shift})", f"-sin(x + {shift})", f"sin(x + {shift})", f"-cos(x + {shift})", lambda x, a=value: math.cos(x + a), lambda x, a=value: math.sin(x + a), lambda x, a=value: -math.cos(x + a))
+
+        for index in range(20):
+            shift = f"{index + 1}/10"
+            value = (index + 1) / 10
+            add(f"exp(x + {shift})", f"exp(x + {shift})", f"exp(x + {shift}) + 1", f"2*exp(x + {shift})", lambda x, a=value: math.exp(x + a), lambda x, a=value: math.exp(x + a) + 1, lambda x, a=value: 2 * math.exp(x + a))
+            offset = index + 2
+            add(f"ln(x + {offset})", f"1/(x + {offset})", f"1/(x + {offset})^2", "x", lambda x, a=offset: math.log(x + a), lambda x, a=offset: 1 / (x + a) ** 2, lambda x: x, lambda x, a=offset: x + a > 0)
+
+        for index in range(20):
+            offset = index + 4
+            add(f"sqrt(x + {offset})", f"1/(2*sqrt(x + {offset}))", f"1/sqrt(x + {offset})", f"sqrt(x + {offset})", lambda x, a=offset: math.sqrt(x + a), lambda x, a=offset: 1 / math.sqrt(x + a), lambda x, a=offset: math.sqrt(x + a), lambda x, a=offset: x + a >= 0)
+            shift = (index + 1) / 100
+            shift_text = f"{index + 1}/100"
+            add(f"tan(x + {shift_text})", f"1/cos(x + {shift_text})^2", f"tan(x + {shift_text})", f"1/cos(x + {shift_text})", lambda x, a=shift: math.tan(x + a), lambda x, a=shift: math.tan(x + a), lambda x, a=shift: 1 / math.cos(x + a), lambda x, a=shift: abs(math.cos(x + a)) > 1e-9)
+
+        for index in range(20):
+            shift = index + 1
+            shift_text = str(shift)
+            add(f"x*sin(x + {shift_text})", f"sin(x + {shift_text}) + x*cos(x + {shift_text})", f"sin(x + {shift_text}) + cos(x + {shift_text})", f"x*sin(x + {shift_text})", lambda x, a=shift: x * math.sin(x + a), lambda x, a=shift: math.sin(x + a) + math.cos(x + a), lambda x, a=shift: x * math.sin(x + a))
+            a, b = shift, shift + 3
+            delta = b - a
+            add(f"(x + {a})/(x + {b})", f"{delta}/(x + {b})^2", f"{delta}/(x + {b})", f"-{delta}/(x + {b})^2", lambda x, aa=a, bb=b: (x + aa) / (x + bb), lambda x, d=delta, bb=b: d / (x + bb), lambda x, d=delta, bb=b: -d / (x + bb) ** 2, lambda x, bb=b: x + bb != 0)
+
+        for index in range(20):
+            offset = index + 1
+            exponent = 2 + index % 4
+            add(f"(x + {offset})^{exponent}", f"{exponent}*(x + {offset})^{exponent - 1}", f"{exponent}*(x + {offset})^{exponent}", f"{exponent}*(x + {offset})^{exponent - 1} + 1", lambda x, a=offset, n=exponent: (x + a) ** n, lambda x, a=offset, n=exponent: n * (x + a) ** n, lambda x, a=offset, n=exponent: n * (x + a) ** (n - 1) + 1)
+            add(f"e*x + {offset}", "e", "pi", "1", lambda x, a=offset: math.e * x + a, lambda x: math.pi, lambda x: 1)
+            add(f"pi*x + {offset}", "pi", "e", "1", lambda x, a=offset: math.pi * x + a, lambda x: math.e, lambda x: 1)
+
+        rng.shuffle(cases)
+        self.assertGreaterEqual(len(cases), 200)
+
+        def numerical_slope(function, point):
+            h = 1e-6
+            return (function(point + h) - function(point - h)) / (2 * h)
+
+        false_count = 0
+        for case in cases:
+            expression = case["expression"]
+            correct_result = fraction_server.mathcase_check_math("derivative", expression, case["correct"])
+            self.assertIn(correct_result.get("data", {}).get("verdict"), {"CALCULUS_TRUE", None}, case)
+            for wrong, claim_function in case["wrong"]:
+                result = fraction_server.mathcase_check_math("derivative", expression, wrong)
+                verdict = result.get("data", {}).get("verdict")
+                self.assertIn(verdict, {"CALCULUS_FALSE", None}, (expression, wrong, result))
+                if verdict != "CALCULUS_FALSE":
+                    continue
+                false_count += 1
+                details = result["data"]["receipt"]["details"]
+                witness = details.get("witness")
+                self.assertIsNotNone(witness, (expression, wrong, result))
+                point = float(witness["x"])
+                self.assertTrue(case["domain"](point), (expression, wrong, witness))
+                observed = float(Fraction(witness["computed"]))
+                expected = numerical_slope(case["function"], point)
+                tolerance = max(1e-3, abs(expected) * 1e-6)
+                self.assertLessEqual(abs(observed - expected), tolerance, (expression, wrong, witness, expected))
+                self.assertGreater(abs(claim_function(point) - observed), tolerance, (expression, wrong, witness))
+        self.assertGreater(false_count, 0)
 
     def test_undecidable_calculus_messages_do_not_claim_difference(self):
         expected_derivative = "This checker could not show the claimed derivative equal to, or different from, the exact derivative."
