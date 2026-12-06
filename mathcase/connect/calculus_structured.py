@@ -507,7 +507,9 @@ def _eval_exact(expr: Expr, point: Fraction) -> Fraction | None:
     if kind == "var":
         return point if expr[1] == "x" else None
     if kind == "symbol":
-        return Fraction(1) if expr[1] == "e" and point == 0 else None
+        # Named constants such as e and pi are not exact rational values.
+        # Never turn them into a rational witness (e is not 1 at x=0).
+        return None
     if kind == "add":
         values = [_eval_exact(item, point) for item in expr[1]]
         return sum(values, Fraction(0)) if all(value is not None for value in values) else None
@@ -674,7 +676,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         if witness is None:
             witness = _false_witness(computed, right)
         if witness is None:
-            raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "The claimed derivative differs, but this exact boundary has no safe witness.")
+            raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "This checker could not show the claimed derivative equal to, or different from, the exact derivative.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(computed), ["Differentiated the exact expression.", f"At x={witness[0]}, the computed derivative is {witness[1]}, so the claim differs."], {"derivative": _json_expr(computed), "witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
     if kind == "antiderivative":
         integrand, claimed = _parse(problem), _parse(answer)
@@ -697,7 +699,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(claimed), [parse_note, "Differentiated the claimed antiderivative.", "The derivative equals the integrand; an additive constant is ignored."], {"integrand": _json_expr(integrand), "derivative": _json_expr(derivative), "canonical_antiderivative": _json_expr(expected)})
         witness = _false_witness(derivative, integrand)
         if witness is None:
-            raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "The claimed antiderivative could not be compared safely on the rational polynomial boundary.")
+            raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "This checker could not show the claimed antiderivative equal to, or different from, the exact antiderivative.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(expected), ["Differentiated the claimed antiderivative.", f"At x={witness[0]}, its derivative is {witness[1]}, not the integrand."], {"witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
     if kind == "definite_integral":
         expression, fields = _field_problem(problem)

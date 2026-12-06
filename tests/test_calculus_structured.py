@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import math
 import unittest
 from fractions import Fraction
 
@@ -124,6 +125,72 @@ class CalculusStructuredTests(unittest.TestCase):
                 self.assertIn(result.get("data", {}).get("verdict"), {"CALCULUS_FALSE", None})
                 if result.get("code"):
                     self.assertTrue(result["code"].startswith("CALCULUS_"))
+
+    def test_named_constants_never_create_rational_witnesses(self):
+        for problem, answer in (
+            ("x*ln(e)", "1"),
+            ("ln(e^2)*x", "2"),
+            ("e*x", "2"),
+            ("x*exp(e - 1)", "2"),
+        ):
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, answer)
+                self.assertNotEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
+                self.assertEqual(result.get("code"), "CALCULUS_NOT_PROVABLY_EQUAL")
+
+    def test_generated_derivative_witnesses_match_independent_math_oracle(self):
+        """A witness is checked against Python math, never accepted from the receipt alone."""
+        checked = 0
+        for cycle in range(20):
+            coefficient = (cycle % 5) - 2
+            degree = 2 + (cycle % 3)
+            quotient_a = 1 + (cycle % 3)
+            quotient_b = quotient_a + 1
+            cases = (
+                (f"x^{degree} + {coefficient}*x + 1", f"{degree}*x^{degree - 1} + {coefficient}", "x", lambda x, d=degree, c=coefficient: d * x ** (d - 1) + c),
+                ("sin(x)", "cos(x)", "x", lambda x: math.cos(x)),
+                ("cos(x)", "-sin(x)", "x", lambda x: -math.sin(x)),
+                ("exp(x)", "exp(x)", "x", lambda x: math.exp(x)),
+                ("ln(x + 1)", "1/(x + 1)", "x", lambda x: 1.0 / (x + 1.0)),
+                ("sqrt(x + 1)", "1/(2*sqrt(x + 1))", "x", lambda x: 1.0 / (2.0 * math.sqrt(x + 1.0))),
+                (f"(x + {quotient_a})/(x + {quotient_b})", f"1/(x + {quotient_b})^2", "x", lambda x, b=quotient_b: 1.0 / (x + b) ** 2),
+                (f"x^{degree}", f"{degree}*x^{degree - 1}", "x", lambda x, d=degree: d * x ** (d - 1)),
+                ("e*x", "e", "x", lambda x: math.e),
+                ("pi*x", "pi", "x", lambda x: math.pi),
+            )
+            for expression, correct, wrong, oracle in cases:
+                for answer, is_correct in ((correct, True), (wrong, False)):
+                    checked += 1
+                    result = fraction_server.mathcase_check_math("derivative", expression, answer)
+                    data = result.get("data", {})
+                    verdict = data.get("verdict")
+                    if is_correct:
+                        self.assertEqual(verdict, "CALCULUS_TRUE", (expression, answer, result))
+                    else:
+                        self.assertIn(verdict, {"CALCULUS_FALSE", None}, (expression, answer, result))
+                    if verdict == "CALCULUS_FALSE":
+                        witness = data["receipt"]["details"].get("witness")
+                        self.assertIsNotNone(witness, (expression, answer, result))
+                        observed = float(Fraction(witness["computed"]))
+                        expected = oracle(float(witness["x"]))
+                        self.assertAlmostEqual(observed, expected, places=9, msg=(expression, answer, witness))
+        self.assertEqual(checked, 400)
+
+    def test_undecidable_calculus_messages_do_not_claim_difference(self):
+        expected_derivative = "This checker could not show the claimed derivative equal to, or different from, the exact derivative."
+        for problem, answer in (
+            ("x*ln(x)", "ln(x)+1"),
+            ("tan(x)", "1+tan(x)^2"),
+            ("sqrt(x)", "sqrt(x)/(2*x)"),
+            ("ln(x)^2", "2*ln(x)/x"),
+        ):
+            with self.subTest(kind="derivative", problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, answer)
+                self.assertEqual(result.get("code"), "CALCULUS_NOT_PROVABLY_EQUAL")
+                self.assertEqual(result.get("why"), expected_derivative)
+        antiderivative = fraction_server.mathcase_check_math("antiderivative", "sin(x)", "cos(x)")
+        self.assertEqual(antiderivative.get("code"), "CALCULUS_NOT_PROVABLY_EQUAL")
+        self.assertEqual(antiderivative.get("why"), "This checker could not show the claimed antiderivative equal to, or different from, the exact antiderivative.")
 
     def test_generated_cancelled_limits_use_independent_fraction_oracle(self):
         rng = random.Random(20261211)
