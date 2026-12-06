@@ -176,7 +176,7 @@ class PipelineTests(unittest.TestCase):
             "What is the area of a triangle with base 6 and height 4?": ("triangle_area", "Area of triangle with base 6 and height 4 = 12"),
             "What is the ratio of 12 to 18?": ("ratio_simplify", "Ratio 12:18 = 2:3"),
             "Simplify the ratio 12:18": ("ratio_simplify", "Ratio 12:18 = 2:3"),
-            "What is the unit rate for 120 miles in 3 hours?": ("unit_rate", "Unit rate: 40 per 1 (from 120 per 3)"),
+            "What is the unit rate for 120 miles in 3 hours?": ("unit_rate", "Unit rate: 40 miles per hour"),
         }
         for question, (operation, answer) in cases.items():
             with self.subTest(question=question):

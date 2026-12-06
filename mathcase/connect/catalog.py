@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+from fractions import Fraction
+import copy
 from typing import Any
 
 from mathcase import case
@@ -589,6 +591,53 @@ def _label_result(result: dict, case_id: str) -> dict:
     return result
 
 
+def _decimalize_terminating_arguments(value: Any, *, path: str = "argument") -> Any:
+    """Translate saved terminating fraction spellings back to checker input.
+
+    Concrete receipts intentionally canonicalize exact decimal inputs as
+    fractions.  Replaying must therefore normalize both schema generations
+    without mutating the saved packet or accepting a non-terminating value
+    that the typed connector could not have produced.
+    """
+    if isinstance(value, list):
+        return [
+            _decimalize_terminating_arguments(item, path=f"{path}[{index}]")
+            for index, item in enumerate(value)
+        ]
+    if isinstance(value, dict):
+        return {
+            key: _decimalize_terminating_arguments(item, path=f"{path}.{key}")
+            for key, item in value.items()
+        }
+    if not isinstance(value, str) or "/" not in value:
+        return value
+    try:
+        fraction = Fraction(value.replace(" ", ""))
+    except (TypeError, ValueError, ZeroDivisionError) as exc:
+        raise projection.ConnectRefusal(
+            "REPLAY_INVALID", f"The {path} is not an exact terminating fraction."
+        ) from exc
+    denominator = abs(fraction.denominator)
+    twos = fives = 0
+    while denominator % 2 == 0:
+        denominator //= 2
+        twos += 1
+    while denominator % 5 == 0:
+        denominator //= 5
+        fives += 1
+    if denominator != 1:
+        raise projection.ConnectRefusal(
+            "REPLAY_INVALID", f"The {path} is not an exact terminating fraction."
+        )
+    places = max(twos, fives)
+    scaled = fraction * (10 ** places)
+    digits = str(abs(scaled.numerator)).rjust(places + 1, "0")
+    if places:
+        digits = digits[:-places] + "." + digits[-places:]
+        digits = digits.rstrip("0").rstrip(".")
+    return ("-" if scaled.numerator < 0 else "") + (digits or "0")
+
+
 def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     if not isinstance(inputs, dict):
         raise projection.ConnectRefusal("CASE_INPUT_INVALID", "Supply inputs as a JSON object.")
@@ -709,7 +758,21 @@ def replay(packet: dict[str, Any]) -> dict:
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return labeled(quadratic_roots.replay(packet))
     if schema in {concrete_math.SCHEMA, concrete_math.SCHEMA_V2}:
-        return labeled(concrete_math.replay(packet))
+        # Both concrete schemas canonicalize exact decimal inputs as fraction
+        # strings.  Recompute through the public checker after translating
+        # only terminating fractions, including values nested in lists such
+        # as mean(...), then compare the fresh receipt byte-for-byte.
+        recompute = copy.deepcopy(packet)
+        recompute["arguments"] = _decimalize_terminating_arguments(
+            recompute.get("arguments"), path="arguments"
+        )
+        checked = concrete_math.check({key: recompute.get(key) for key in ("operation", "arguments", "expected")})
+        fresh = checked["data"]["receipt"]
+        if json.dumps(packet, sort_keys=True, separators=(",", ":")) != json.dumps(fresh, sort_keys=True, separators=(",", ":")):
+            raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
+        return labeled(projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": concrete_math.CASE_ID,
+                                            "receipt": fresh, "board_url": checked["data"]["board_url"],
+                                            "scope": concrete_math.SCOPE}, sources=[concrete_math.SOURCE]))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

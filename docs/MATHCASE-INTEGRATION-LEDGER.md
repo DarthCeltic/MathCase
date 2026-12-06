@@ -40,10 +40,10 @@ The current source inventory is 82 registry rows (25 runnable, 57 documented,
 0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
 portable package-v1 manifests (59 top-level rows plus one nested companion).
 The Render deployment remains an owner action; until it is confirmed live, no
-current host parity, 1.9.6 bundle publication, or daily host parity job is
+current host parity, 1.9.7 bundle publication, or daily host parity job is
 claimed.
 
-## Current host release boundary — source 1.9.6, not deployed
+## Current host release boundary — source 1.9.7, not deployed
 
 The main-built source now advertises eighteen catalog case IDs. The hosted
 verifier computes its status suffix from the IDs returned by discovery, so a
