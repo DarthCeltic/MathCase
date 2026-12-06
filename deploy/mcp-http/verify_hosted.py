@@ -8,6 +8,7 @@ import hashlib
 import http.client
 import itertools
 import json
+from pathlib import Path
 import sys
 from time import monotonic
 from urllib.parse import urlsplit
@@ -31,10 +32,25 @@ TOOLS = {
     "verify_case",
 }
 CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
-CATALOG_SURFACE = CATALOG | {"start_pipeline", "continue_pipeline", "pipeline_status", "check_fraction"}
+CATALOG_SURFACE = CATALOG | {
+    "get_coverage", "plain_question", "start_pipeline", "continue_pipeline",
+    "pipeline_status", "check_fraction",
+}
 LINEAR = "linear-integer-implication"
 ARITHMETIC = "rational-arithmetic"
-CURRENT_RELEASE = "1.9.6"
+SOURCE_ROOT = Path(__file__).resolve().parents[2]
+
+
+def source_version():
+    """Read the release version from the source tree used to build the image."""
+    source = (SOURCE_ROOT / "mathcase" / "connect" / "fraction_server.py").read_text(encoding="utf-8")
+    for line in source.splitlines():
+        if line.startswith("VERSION = "):
+            return json.loads(line.partition("=")[2].strip())
+    raise ValueError("mathcase/connect/fraction_server.py has no VERSION constant")
+
+
+CURRENT_RELEASE = source_version()
 RELEASES = {"1.2.0", "1.3.0", "1.3.1", "1.3.2", "1.4.0", CURRENT_RELEASE}
 PROFILES = ("released", "integrated", "legacy", "candidate")
 BASE_VERDICTS = {
@@ -57,6 +73,25 @@ CANDIDATE_VERDICTS = {
 def expect(label, actual, wanted):
     if actual != wanted:
         raise ValueError(f"{label}: expected {wanted!r}, received {actual!r}")
+
+
+def check_question_contract(tool, path):
+    """Compare the plain-question wire surface with the checked-in contract."""
+    contract = json.loads(Path(path).read_text(encoding="utf-8"))
+    expect("question contract schema", contract.get("schema"), "mathcase-question-contract-v1")
+    rows = contract.get("questions")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("question contract must contain a non-empty questions list")
+    for row in rows:
+        question = row.get("question")
+        if not isinstance(question, str) or not question:
+            raise ValueError("question contract contains an invalid question")
+        data = tool("plain_question", claim=question)["data"]
+        expect(f"plain answer {question}", data.get("answer_sentence"), row["answer_sentence"])
+        expect(f"plain status {question}", data.get("status"), row["status"])
+        observed = (data.get("receipt") or {}).get("verdict")
+        expect(f"plain verdict {question}", observed, row.get("verdict"))
+    return {"schema": contract["schema"], "question_count": len(rows)}
 
 
 def request(url, method, path, body=None, headers=None, max_response_bytes=MAX_RESPONSE_BYTES):
@@ -260,7 +295,7 @@ def catalog_replays(tool, release, profile):
     return results, advertised_ids
 
 
-def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
+def verify(target, receipt, allow_loopback, expect_version=None, profile=None, question_contract=None):
     url = urlsplit(target)
     loopback = url.scheme == "http" and url.hostname in {
         "localhost",
@@ -368,6 +403,10 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None):
             "object",
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
+    if question_contract is not None:
+        if "mathcase_plain_question" not in receipt["tool_names"]:
+            raise ValueError("question contract requires mathcase_plain_question")
+        receipt["question_contract"] = check_question_contract(tool, question_contract)
     if catalog:
         if release in {"1.3.2", "1.4.0", CURRENT_RELEASE}:
             descriptions = {
@@ -654,6 +693,11 @@ def main():
         action="store_true",
         help="Permit HTTP on loopback for local preflight",
     )
+    parser.add_argument(
+        "--question-contract",
+        type=Path,
+        help="Plain-question contract to replay through the current service (defaults to the source-tree contract)",
+    )
     args = parser.parse_args()
     receipt = {
         "utc": datetime.now(timezone.utc).isoformat(),
@@ -662,7 +706,17 @@ def main():
         "boards": [],
     }
     try:
-        verify(args.endpoint, receipt, args.allow_loopback, args.expect_version, args.profile)
+        question_contract = args.question_contract
+        if question_contract is None and args.expect_version == CURRENT_RELEASE:
+            question_contract = SOURCE_ROOT / "config" / "plain_question_contract.json"
+        verify(
+            args.endpoint,
+            receipt,
+            args.allow_loopback,
+            args.expect_version,
+            args.profile,
+            question_contract,
+        )
     except (
         ValueError,
         KeyError,
