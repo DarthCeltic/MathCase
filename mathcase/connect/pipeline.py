@@ -1714,10 +1714,42 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
         left, right = cleaned.split("=", 1)
         expression, expected_text, claim_mode = left.strip(), right.strip(), True
 
+    # Preserve the established arithmetic route for caret notation.  The
+    # plain-power addition owns the learner-friendly word forms, while the
+    # versioned arithmetic receipt remains the compatibility contract for `^`.
+    if "^" in expression:
+        return None
+
+    # A yes/no claim without an equality word is still recognizable, but it
+    # needs one unambiguous rewrite before the checker can run.
+    missing_equal = re.fullmatch(
+        rf"(?:is|does)\s+(?P<base>{_POWER_BASE})\s+(?P<word>squared|cubed)\s+(?P<expected>[+-]?\d+(?:\.\d+)?)",
+        cleaned,
+        re.IGNORECASE,
+    )
+    if missing_equal:
+        base, word, expected = missing_equal.group("base"), missing_equal.group("word"), missing_equal.group("expected")
+        return _power_review(
+            "I need the equality stated explicitly before I run the power checker.",
+            [f'Ask it as "Is {base} {word} equal to {expected}?"'],
+        )
+
+    # Number words are not silently converted: make the missing input clear.
+    if re.search(r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+(?:squared|cubed)\b", expression, re.IGNORECASE):
+        return _power_review(
+            "I could not read the base as one exact number, so I did not run a checker.",
+            ['Write the number in digits, like "What is 12 squared?"'],
+        )
+
     parts = _power_expression_parts(expression)
     if parts is None:
         if re.search(r"\b(?:squared|cubed|to\s+the\s+(?:power|[0-9]))\b|\^", expression, re.IGNORECASE):
             if re.search(r"\b(?:squared|cubed)\b", expression, re.IGNORECASE) and re.search(r"(?:[+*/-]\s*[0-9]|\b(?:plus|minus|times|divided\s+by)\b)", expression, re.IGNORECASE):
+                return _power_review(
+                    "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                )
+            if re.search(r"\bto\s+the\s+(?:power|[0-9]+(?:st|nd|rd|th))\b", expression, re.IGNORECASE) and re.search(r"\b(?:plus|minus|times|divided\s+by)\s+[+-]?\d", expression, re.IGNORECASE):
                 return _power_review(
                     "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
                     ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],

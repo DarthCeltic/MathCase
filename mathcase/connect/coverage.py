@@ -309,9 +309,9 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "answers",
         "examples": [
             "What is 12 squared?",
+            "What is the square of 12?",
             "What is 5 cubed?",
             "What is 2 to the power of 10?",
-            "What is 2^10?",
             "What is (2/3) squared?",
         ],
         "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
