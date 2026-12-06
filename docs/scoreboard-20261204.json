@@ -121,11 +121,10 @@
       "question": "Is every even number greater than 2 the sum of two primes?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "What upper bound N should a finite Goldbach search test?",
+        "Would you like to open Explore and save the bounded run as evidence up to N?"
       ],
       "model_calls": 0
     },
@@ -342,11 +341,10 @@
       "question": "Is the sum of the angles in a triangle 180 degrees?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "I recognize a geometry question, but this wording does not provide a supported shape and complete dimensions.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "Which shape and dimensions should I use?",
+        "For a working example, try 'What is the area of a circle with radius 3?'?"
       ],
       "model_calls": 0
     },
@@ -422,11 +420,10 @@
       "question": "Is there a largest prime number?",
       "status": "declined_useful_reason",
       "case_id": null,
-      "reason": "I did not find a unique safe proposition in this sentence. Before Lean can check it, decide what the objects are, state the assumptions, and say exactly what should be proved.",
+      "reason": "This is a number-theory question about whether the primes have an endpoint. MathCase does not run a general theorem route here; Explore keeps the statement and its evidence boundary visible.",
       "questions": [
-        "What are the variables and their domains?",
-        "Which assumptions are required?",
-        "What exact conclusion should Lean check?"
+        "Would you like to open Explore for the saved prime evidence and source boundary?",
+        "Or should I check a specific integer for primality?"
       ],
       "model_calls": 0
     },
