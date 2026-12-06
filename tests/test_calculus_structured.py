@@ -75,6 +75,39 @@ class CalculusStructuredTests(unittest.TestCase):
             self.assertIn(result["code"], {"CALCULUS_NOT_SUPPORTED", "CALCULUS_LIMIT_UNDEFINED", "CALCULUS_NOT_PROVABLY_EQUAL"})
         self.assertEqual(fraction_server.mathcase_check_math("limit", "(x^2 - 1)/(x - 1); at=1", "2")["data"]["verdict"], "CALCULUS_TRUE")
 
+    def test_undefined_constant_domains_cannot_hide_in_zero_terms(self):
+        for kind, problem, answer, message in (
+            ("derivative", "x", "1 + 0*ln(-1)", "ln requires a positive argument"),
+            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "sqrt requires a non-negative argument"),
+            ("derivative", "ln(x/x - 2)", "0", "ln requires a positive argument"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                self.assertEqual(result.get("code"), "CALCULUS_DOMAIN_UNDEFINED")
+                self.assertIn(message, result.get("why", ""))
+
+    def test_constant_domain_controls_and_negative_exponent_boundary(self):
+        for problem, answer in (
+            ("ln(1)", "0"),
+            ("ln(2)*x", "ln(2)"),
+            ("sqrt(0)*x", "0"),
+            ("ln(x - x + 1)", "0"),
+            ("ln(x)", "1/x"),
+            ("x", "1 + 0*ln(2)"),
+        ):
+            with self.subTest(problem=problem):
+                self.assertEqual(
+                    fraction_server.mathcase_check_math("derivative", problem, answer)["data"]["verdict"],
+                    "CALCULUS_TRUE",
+                )
+        self.assertEqual(
+            fraction_server.mathcase_check_math("derivative", "x^-3", "-3*x^-4")["data"]["verdict"],
+            "CALCULUS_TRUE",
+        )
+        refused = fraction_server.mathcase_check_math("derivative", "x^(-3)", "-3*x^-4")
+        self.assertEqual(refused.get("code"), "CALCULUS_NOTATION_INVALID")
+        self.assertIn("unparenthesized negative integer exponent", refused.get("why", ""))
+
     def test_round_two_limits_special_antiderivatives_and_fraction_forms(self):
         limits = (
             ("(x^2 - 5*x + 6)/(x - 2); at=2", "-1", "-5"),

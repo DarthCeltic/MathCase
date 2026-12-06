@@ -172,6 +172,12 @@ def _pow(base: Expr, exponent: int) -> Expr:
 def _func(name: str, arg: Expr) -> Expr:
     if name not in {"exp", "ln", "sin", "cos", "tan", "sqrt"}:
         raise _refusal("CALCULUS_NOTATION_INVALID", f"Function {name} is not in the supported notation.")
+    # A constant square root is an exact constant, so simplify the one
+    # boundary value that is useful in otherwise polynomial expressions.
+    # Domain checks for ln/sqrt happen in the parser before simplification;
+    # this keeps an invalid term from disappearing inside ``0 * ...``.
+    if name == "sqrt" and _is_const(arg) and _value(arg) == 0:
+        return _c(0)
     return ("func", name, arg)
 
 
@@ -241,6 +247,11 @@ class _Parser:
         result = self.primary()
         if self.peek().value == "^":
             self.take("^")
+            if self.peek().value == "(":
+                raise _refusal(
+                    "CALCULUS_NOTATION_INVALID",
+                    "Use an unparenthesized negative integer exponent, for example x^-3.",
+                )
             sign = -1 if self.peek().value == "-" else 1
             if self.peek().value in {"+", "-"}:
                 self.take()
@@ -266,6 +277,7 @@ class _Parser:
                 self.take("(")
                 argument = self.expression()
                 self.take(")")
+                _guard_function_domain(token.value, argument)
                 return _func(token.value, argument)
             raise _refusal("CALCULUS_NOTATION_INVALID", "Only x, pi, e and supported named functions are allowed.")
         if token.value == "(":
@@ -277,6 +289,33 @@ class _Parser:
 
 def _parse(text: str) -> Expr:
     return _Parser(text).parse()
+
+
+def _known_constant(expr: Expr) -> Fraction | None:
+    """Return a provably constant rational value, when the AST permits it."""
+    try:
+        numerator, denominator = _poly_rational(expr)
+    except projection.ConnectRefusal:
+        return None
+    if not denominator or len(numerator) > 1 or len(denominator) > 1:
+        return None
+    if not numerator:
+        numerator_degree, numerator_value = 0, Fraction(0)
+    else:
+        numerator_degree, numerator_value = next(iter(numerator.items()))
+    denominator_degree, denominator_value = next(iter(denominator.items()))
+    if denominator_value == 0 or numerator_degree != denominator_degree:
+        return None
+    return numerator_value / denominator_value
+
+
+def _guard_function_domain(name: str, argument: Expr) -> None:
+    """Reject a function whose exact argument is provably outside its domain."""
+    value = _known_constant(argument)
+    if name == "ln" and value is not None and value <= 0:
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "ln requires a positive argument on this exact boundary.")
+    if name == "sqrt" and value is not None and value < 0:
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "sqrt requires a non-negative argument on this exact boundary.")
 
 
 def _format(expr: Expr, parent: int = 0) -> str:
