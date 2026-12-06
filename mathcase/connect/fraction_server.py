@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.12.0"
+VERSION = "1.13.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -163,8 +163,9 @@ StructuredKind = Annotated[
         "permutations", "sequence_sum", "sequence_term", "derivative", "antiderivative",
         "definite_integral", "limit", "tangent_line", "matrix_sum", "matrix_product",
         "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair",
+        "mean", "median", "mode", "range", "variance", "binomial_probability",
     ],
-    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus or matrix notation documented in the coverage map."),
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix or statistics notation documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,

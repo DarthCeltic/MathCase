@@ -369,6 +369,9 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind in {"matrix_sum", "matrix_product", "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair"}:
         from mathcase.connect import matrices
         return matrices.check_matrices(kind, problem, answer)
+    if kind in {"mean", "median", "mode", "range", "variance", "binomial_probability"}:
+        from mathcase.connect import statistics_probability
+        return statistics_probability.check_statistics(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, whole-number or calculus kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):

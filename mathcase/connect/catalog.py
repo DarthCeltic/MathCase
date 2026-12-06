@@ -39,6 +39,7 @@ from mathcase.connect import (
     registry,
     research_evidence,
     structured_math,
+    statistics_probability,
 )
 
 
@@ -788,6 +789,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(calculus_structured.replay(packet))
     if schema == matrices.SCHEMA:
         return labeled(matrices.replay(packet))
+    if schema == statistics_probability.SCHEMA:
+        return labeled(statistics_probability.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:
