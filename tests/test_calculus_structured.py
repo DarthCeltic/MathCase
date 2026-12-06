@@ -77,9 +77,9 @@ class CalculusStructuredTests(unittest.TestCase):
 
     def test_undefined_constant_domains_cannot_hide_in_zero_terms(self):
         for kind, problem, answer, message in (
-            ("derivative", "x", "1 + 0*ln(-1)", "ln requires a positive argument"),
-            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "sqrt requires a non-negative argument"),
-            ("derivative", "ln(x/x - 2)", "0", "ln requires a positive argument"),
+            ("derivative", "x", "1 + 0*ln(-1)", "A logarithm of a non-positive constant is undefined on the real domain."),
+            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "A square root of a negative constant is undefined on the real domain."),
+            ("derivative", "ln(x/x - 2)", "0", "A logarithm of a non-positive constant is undefined on the real domain."),
         ):
             with self.subTest(kind=kind, problem=problem):
                 result = fraction_server.mathcase_check_math(kind, problem, answer)

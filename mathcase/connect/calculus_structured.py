@@ -313,9 +313,9 @@ def _guard_function_domain(name: str, argument: Expr) -> None:
     """Reject a function whose exact argument is provably outside its domain."""
     value = _known_constant(argument)
     if name == "ln" and value is not None and value <= 0:
-        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "ln requires a positive argument on this exact boundary.")
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A logarithm of a non-positive constant is undefined on the real domain.")
     if name == "sqrt" and value is not None and value < 0:
-        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "sqrt requires a non-negative argument on this exact boundary.")
+        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A square root of a negative constant is undefined on the real domain.")
 
 
 def _format(expr: Expr, parent: int = 0) -> str:
