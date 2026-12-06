@@ -349,7 +349,7 @@
       "questions": [
         "Which shape and dimensions should I use?",
         "For a working example, try 'What is the area of a circle with radius 3?'?",
-        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='pythagoras' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
