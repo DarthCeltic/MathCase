@@ -430,7 +430,7 @@
       "questions": [
         "Would you like to open Explore for the saved prime evidence and source boundary?",
         "Or should I check a specific integer for primality?",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "For an exact formal check, use kind='primality' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
