@@ -125,7 +125,7 @@
       "questions": [
         "What upper bound N should a finite Goldbach search test?",
         "Would you like to open Explore and save the bounded run as evidence up to N?",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -153,7 +153,7 @@
       "questions": [
         "What lower bounds should I use for x and y?",
         "Should the conclusion be checked over a finite integer box such as 0 \u2264 x < 5 and 0 \u2264 y < 3?",
-        "For an exact formal check, use kind='inequality' with problem and answer; English meaning is not inferred."
+        "Use formal kind='inequality' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -166,7 +166,7 @@
       "questions": [
         "How many usable kits do you already have, and how many kits are unusable in each pack?",
         "Should the loss be a fixed per-pack count rather than a historical average?",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -194,7 +194,7 @@
       "questions": [
         "Open the saved prime/square-root-of-two replay and its exact source boundary.",
         "If you need a fresh proof, state the Lean/Mathlib environment that should run it.",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -349,7 +349,7 @@
       "questions": [
         "Which shape and dimensions should I use?",
         "For a working example, try 'What is the area of a circle with radius 3?'?",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -387,7 +387,7 @@
       "reason": "The exact-rational checker declined this notation; I left the original wording unchanged.",
       "questions": [
         "Rewrite the equality with supported finite rational notation.",
-        "For an exact formal check, use kind='evaluate' with problem and answer; English meaning is not inferred."
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -430,7 +430,7 @@
       "questions": [
         "Would you like to open Explore for the saved prime evidence and source boundary?",
         "Or should I check a specific integer for primality?",
-        "For an exact formal check, use kind='primality' with problem and answer; English meaning is not inferred."
+        "Use formal kind='primality' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
