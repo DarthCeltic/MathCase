@@ -1995,13 +1995,10 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["x is a rational variable and the coefficient of x is nonzero."],
             target=f"{a}*x {b:+d} = {c}",
         )
-    equality_input = re.sub(
-        r"(?P<a>[+-]?\d+\s*/\s*\d+)\s*/\s*(?P<b>[+-]?\d+\s*/\s*\d+)"
-        r"(?=\s*(?:=|equals?|equal\s+to|is\s+equal\s+to))",
-        r"(\g<a>) / (\g<b>)",
-        claim_for_math,
-    )
-    normalized_equality = decimal_arithmetic_v2.normalize_claim(equality_input)
+    # Symbolic division is intentionally left associative, matching the
+    # value-question path.  The word form "divided by" is handled separately
+    # above; callers who need a different grouping can use explicit brackets.
+    normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
         return _native_formalization(
@@ -2135,12 +2132,6 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         flags=re.IGNORECASE,
     )
     cleaned = re.sub(r"\bdivided\s+by\b", "/", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(
-        r"(?P<a>[+-]?\d+\s*/\s*\d+)\s*/\s*(?P<b>[+-]?\d+\s*/\s*\d+)"
-        r"(?=\s*(?:=|equals?|equal\s+to|is\s+equal\s+to))",
-        r"(\g<a>) / (\g<b>)",
-        cleaned,
-    )
     cleaned = re.sub(r"\bequal\s+to\b", "=", cleaned, flags=re.IGNORECASE)
     match = _EQUALITY.fullmatch(cleaned)
     if not match:

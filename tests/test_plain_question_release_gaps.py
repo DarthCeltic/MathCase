@@ -87,7 +87,7 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
             ("6", "x", "3", "18", "19"),
             ("1/2", "×", "2", "1", "2"),
             ("6", "times", "3", "18", "19"),
-            ("1/2", "/", "1/4", "2", "3"),
+            ("1", "/", "4", "1/4", "3"),
             ("1/2", "divided by", "1/4", "2", "3"),
         ]
         forms = (
@@ -144,6 +144,55 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
                 self.assertIsInstance(data["questions"], list)
                 self.assertGreaterEqual(len(data["questions"]), 1)
                 self.assertIsNone(data["receipt"])
+
+    def test_value_and_equality_questions_agree_on_left_associative_operator_chains(self):
+        """A claim must use the same left-to-right expression as its value question."""
+        operands_by_style = (
+            (["64", "8", "4", "2", "1"], True),
+            (["6.0", "2", "1.5", "2", "1"], True),
+            (["1/2", "2", "4", "2", "1"], True),
+            (["1,000", "2", "5", "2", "1"], True),
+        )
+        # These are the symbol spellings accepted for arbitrary expression
+        # chains.  Word spellings remain covered by the two-operand matrix
+        # above because the front door intentionally keeps those patterns
+        # conservative.
+        operators = ("+", "-", "*", "x", "×", "/")
+        for operands, allow_unspaced in operands_by_style:
+            for operator in operators:
+                for length in (3, 4, 5):
+                    selected = operands[:length]
+                    spacings = (False, True) if allow_unspaced else (True,)
+                    if operator in {"x", "×"}:
+                        spacings = (True,)
+                    for spaced in spacings:
+                        separator = f" {operator} " if spaced else operator
+                        expression = separator.join(selected)
+                        expected = self._fraction_expression(
+                            expression.replace("x", "*").replace("×", "*").replace(",", "")
+                        )
+                        true_question = f"What is {expression}?"
+                        claim_question = f"Is {expression} = {expected}?"
+                        false_value = expected + 1
+                        false_question = f"Is {expression} = {false_value}?"
+                        with self.subTest(expression=expression):
+                            value_form = self._formalization(true_question)
+                            true_form = self._formalization(claim_question)
+                            false_form = self._formalization(false_question)
+                            for form in (value_form, true_form, false_form):
+                                receipt = form.get("native_receipt")
+                                self.assertIsInstance(receipt, dict)
+                                self.assertEqual(Fraction(receipt["left"]), expected)
+                            self.assertEqual(
+                                true_form["native_receipt"]["verdict"], "ARITHMETIC_TRUE"
+                            )
+                            self.assertEqual(
+                                false_form["native_receipt"]["verdict"], "ARITHMETIC_FALSE"
+                            )
+                            self.assertEqual(
+                                self._fraction_expression(value_form["plain_answer"].split(" = ", 1)[0]),
+                                expected,
+                            )
 
     def test_junk_and_unsupported_spacing_return_plain_question_shape(self):
         for question in ("What is 1 000 + 1?", "What is 1/0?", "This is not a supported route"):
