@@ -16,11 +16,11 @@
       "claim_class": "bounded_computation",
       "receipt_digest_kind": "receipt_sha256",
       "receipt_schema": "mathcase-bounded-concrete-math-v1",
-      "receipt_sha256": "a617505ca463d17ce472a7812cb2660e217606eace5c9096260ffea6d0a72893",
+      "receipt_sha256": "ffaf6fba507ba5901f785db7578a04604039d15f1c7bdf432400a69f059d1155",
       "replay_verdict": "RECEIPT_VERIFIED",
       "result_field": "verdict",
       "result_value": "CONCRETE_COMPUTED",
-      "scope": "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+      "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
       "source_count": 1,
       "source_locators": [
         "mathcase/connect/concrete_math.py"

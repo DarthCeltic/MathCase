@@ -38,6 +38,11 @@ The separately supplied outside set is reported beside this release table, not
 used to tune the routes: **set 01, 2026-12-05 — 50 right, 0 wrong, 25
 declined**. Its questions are not part of the checked-in 30-prompt artifact.
 
+The next separately supplied outside set is also reported without changing the
+frozen prompts: **set 02, 2026-12-05 — 64 right, 0 wrong, 33 declined** across
+97 questions. It was hand-checked after the guided-loop release and is not a
+held-out artifact used to tune these routes.
+
 The 23 checked rows cover exact primality, combinations, fair-coin
 probability, rational and finite-decimal arithmetic (including the false
 `7 times 8 = 54` claim), percentages, exact miles-to-kilometres conversion,

@@ -116,7 +116,17 @@ _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+comm
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+(?:people|items|objects))?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_CHOOSE_QUESTIONS = (
+    re.compile(
+        r"^\s*(?:(?:how\s+many\s+ways\s+can\s+i|in\s+how\s+many\s+ways\s+can)\s+)?"
+        r"(?:choose|pick)\s+(?P<k>[0-9]+)(?:\s+[A-Za-z]+)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"^\s*in\s+how\s+many\s+ways\s+can\s+(?P<k>[0-9]+)\s+[A-Za-z]+\s+be\s+(?:chosen|picked)\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$",
+        re.IGNORECASE,
+    ),
+)
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -125,6 +135,7 @@ _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\
 _UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
+_QUADRATIC_NO_LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
@@ -170,6 +181,30 @@ _CIRCLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*a\s+circle\s+has\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?its\s+area\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*circle\s+area\s+(?:for|with)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+)
+_NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
+    r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>-[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_RECTANGLE_AREA_QUESTIONS = (
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+by\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?area\s*[?!.]?\s*$", re.IGNORECASE),
+)
+_RECTANGLE_PERIMETER_QUESTIONS = (
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+by\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?perimeter\s*[?!.]?\s*$", re.IGNORECASE),
+)
+_TRIANGLE_AREA_QUESTIONS = (
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?triangle\s+with\s+base\s+(?P<base>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+triangle\s+has\s+base\s+(?P<base>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?area\s*[?!.]?\s*$", re.IGNORECASE),
+)
+_RATIO_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+the\s+ratio\s+of\s+(?P<a>[0-9]+)\s+to\s+(?P<b>[0-9]+)|simplify\s+(?:the\s+)?ratio\s+(?P<sa>[0-9]+)\s*:\s*(?P<sb>[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_UNIT_RATE_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+the\s+unit\s+rate\s+for\s+|a\s+car\s+travels\s+)(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+(?:in|over)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
 )
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -1112,11 +1147,43 @@ def _fraction_display(value: Any) -> str:
     return numerator if denominator == "1" else f"{numerator}/{denominator}"
 
 
+def _is_terminating_fraction(value: Any) -> bool:
+    if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
+        return False
+    try:
+        denominator = abs(int(value["denominator"]))
+    except (TypeError, ValueError):
+        return False
+    if denominator == 0:
+        return False
+    for factor in (2, 5):
+        while denominator % factor == 0:
+            denominator //= factor
+    return denominator == 1
+
+
 def _decimal_display(value: Any) -> str:
     if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
         return str(value)
     try:
-        rendered = f"{int(value['numerator']) / int(value['denominator']):.5f}".rstrip("0").rstrip(".")
+        numerator = int(value["numerator"])
+        denominator = int(value["denominator"])
+        if denominator == 0:
+            raise ZeroDivisionError
+        # A terminating decimal is exact.  Only round non-terminating values;
+        # displaying '=' for a rounded conversion would turn an estimate into
+        # a false equality.
+        reduced_denominator = abs(denominator)
+        for factor in (2, 5):
+            while reduced_denominator % factor == 0:
+                reduced_denominator //= factor
+        if reduced_denominator == 1:
+            from decimal import Decimal, localcontext
+            with localcontext() as context:
+                context.prec = max(32, len(str(abs(numerator))) + len(str(abs(denominator))) + 8)
+                rendered = format(Decimal(numerator) / Decimal(denominator), "f")
+            return rendered.rstrip("0").rstrip(".") or "0"
+        rendered = f"{numerator / denominator:.5f}".rstrip("0").rstrip(".")
     except (TypeError, ValueError, ZeroDivisionError):
         return _fraction_display(value)
     return rendered or "0"
@@ -1206,6 +1273,8 @@ def _plain_answer_for_native(
                 return _fraction_display({"numerator": right, "denominator": "1"})
             return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
         equal = verdict == "ARITHMETIC_TRUE"
+        if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
+            return "True — 0^0 = 1 by convention"
         if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
             expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
             expression = re.sub(r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+", " = ", expression, flags=re.IGNORECASE)
@@ -1255,9 +1324,26 @@ def _plain_answer_for_native(
     if operation == "circle_area":
         coefficient = result.get("coefficient") if isinstance(result, dict) else result
         return f"Area: {_fraction_display(coefficient)}π"
+    if operation in {"rectangle_area", "rectangle_perimeter"}:
+        dimensions = receipt.get("arguments", {})
+        width = dimensions.get("width")
+        height = dimensions.get("height")
+        label = "Area" if operation == "rectangle_area" else "Perimeter"
+        return f"{label} of rectangle {width} × {height} = {_fraction_display(result)}"
+    if operation == "triangle_area":
+        dimensions = receipt.get("arguments", {})
+        return f"Area of triangle with base {dimensions.get('base')} and height {dimensions.get('height')} = {_fraction_display(result)}"
+    if operation == "ratio_simplify":
+        dimensions = receipt.get("arguments", {})
+        return f"Ratio {dimensions.get('a')}:{dimensions.get('b')} = {result.get('a')}:{result.get('b')}"
+    if operation == "unit_rate":
+        dimensions = receipt.get("arguments", {})
+        return f"Unit rate: {_fraction_display(result)} per 1 (from {dimensions.get('amount')} per {dimensions.get('count')})"
     if operation == "unit_convert":
         exact = _fraction_display(result)
         rounded = _decimal_display(result)
+        if isinstance(result, dict) and _is_terminating_fraction(result):
+            return f"{arguments.get('value')} {arguments.get('from_unit')} = {rounded} {arguments.get('to_unit')}"
         return (
             f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
             f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
@@ -1319,6 +1405,15 @@ def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    if re.search(r"\bcube\s+root\b|\bcbrt\b", claim, re.IGNORECASE):
+        return _review_formalization(
+            "Cube roots are not checked by the current exact front door, so I did not run a checker.",
+            [
+                "Use a supported square-root question, such as 'What is the square root of 144?', for a whole-number check.",
+                "Or provide a pinned cube-root checker and its exact domain.",
+            ],
+            plain_answer="Cube roots are not checked by the current exact front door.",
+        )
     hex_match = re.search(r"(?<![A-Za-z0-9])0x[0-9A-Fa-f]+(?![A-Za-z0-9])", claim)
     if hex_match:
         token = hex_match.group(0)
@@ -1561,7 +1656,11 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["Factorial uses the standard n! convention for a nonnegative integer n."],
             target=f"factorial({n})",
         )
-    match = _CHOOSE_QUESTION.fullmatch(claim_for_math)
+    match = None
+    for candidate in _CHOOSE_QUESTIONS:
+        match = candidate.fullmatch(claim_for_math)
+        if match:
+            break
     if match:
         k, n = int(match.group("k")), int(match.group("n"))
         inputs = {"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None}
@@ -1654,6 +1753,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         ),
         None,
     )
+    negative_circle = _NEGATIVE_CIRCLE_AREA_QUESTION.fullmatch(claim_for_math)
+    if negative_circle:
+        return _review_formalization(
+            "A circle radius cannot be negative, so I did not run the area checker.",
+            [
+                "Use a nonnegative radius, such as 3, if you want the exact area checked.",
+                "If -2 was meant as a coordinate or signed quantity, please name that different model.",
+            ],
+            plain_answer="A circle radius cannot be negative.",
+        )
     if match:
         radius = match.group("radius")
         inputs = {"operation": "circle_area", "arguments": {"radius": radius}, "expected": None}
@@ -1663,6 +1772,93 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             domain="Euclidean plane geometry",
             assumptions=["The figure is a Euclidean circle and pi is kept symbolic; no measurement uncertainty is inferred."],
             target=f"area(circle, radius={radius}) = pi*({radius})^2",
+        )
+    match = next(
+        (
+            candidate_match
+            for candidate in _RECTANGLE_AREA_QUESTIONS
+            if (candidate_match := candidate.fullmatch(claim_for_math)) is not None
+        ),
+        None,
+    )
+    if match:
+        width, height = match.group("width"), match.group("height")
+        inputs = {"operation": "rectangle_area", "arguments": {"width": width, "height": height}, "expected": None}
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs=inputs,
+            meaning=f"Compute the exact area of a rectangle with width {width} and height {height}.",
+            domain="Euclidean plane geometry",
+            assumptions=["Width and height are nonnegative exact numbers; the figure is a Euclidean rectangle."],
+            target=f"area(rectangle, width={width}, height={height})",
+        )
+    match = next(
+        (
+            candidate_match
+            for candidate in _RECTANGLE_PERIMETER_QUESTIONS
+            if (candidate_match := candidate.fullmatch(claim_for_math)) is not None
+        ),
+        None,
+    )
+    if match:
+        width, height = match.group("width"), match.group("height")
+        inputs = {"operation": "rectangle_perimeter", "arguments": {"width": width, "height": height}, "expected": None}
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs=inputs,
+            meaning=f"Compute the exact perimeter of a rectangle with width {width} and height {height}.",
+            domain="Euclidean plane geometry",
+            assumptions=["Width and height are nonnegative exact numbers; the figure is a Euclidean rectangle."],
+            target=f"perimeter(rectangle, width={width}, height={height})",
+        )
+    match = next(
+        (
+            candidate_match
+            for candidate in _TRIANGLE_AREA_QUESTIONS
+            if (candidate_match := candidate.fullmatch(claim_for_math)) is not None
+        ),
+        None,
+    )
+    if match:
+        base, height = match.group("base"), match.group("height")
+        inputs = {"operation": "triangle_area", "arguments": {"base": base, "height": height}, "expected": None}
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs=inputs,
+            meaning=f"Compute the exact area of a triangle with base {base} and height {height}.",
+            domain="Euclidean plane geometry",
+            assumptions=["Base and height are nonnegative exact numbers measured in compatible units."],
+            target=f"area(triangle, base={base}, height={height})",
+        )
+    match = _RATIO_QUESTION.fullmatch(claim_for_math)
+    if match:
+        a = match.group("a") or match.group("sa")
+        b = match.group("b") or match.group("sb")
+        inputs = {"operation": "ratio_simplify", "arguments": {"a": int(a), "b": int(b)}, "expected": None}
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs=inputs,
+            meaning=f"Reduce the exact ratio {a}:{b} by its greatest common divisor.",
+            domain="positive integer ratios",
+            assumptions=["Both ratio parts are positive integers and the ratio is dimensionless."],
+            target=f"ratio({a}, {b})",
+        )
+    match = _UNIT_RATE_QUESTION.fullmatch(claim_for_math)
+    if match:
+        amount, unit, count, period = match.group("amount", "unit", "count", "period")
+        inputs = {"operation": "unit_rate", "arguments": {"amount": amount, "count": count}, "expected": None}
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs=inputs,
+            meaning=f"Compute the exact rate {amount} {unit} per {count} {period}.",
+            domain="exact ratios and rates",
+            assumptions=["The amount and count are exact quantities and the count is positive."],
+            target=f"rate({amount}, {count})",
         )
     match = _COMPOSITE_QUESTION.fullmatch(claim_for_math)
     if match:
@@ -1698,6 +1894,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     match = _FACTOR_QUESTION.fullmatch(claim_for_math)
     if match:
         n = match.group("n")
+        if n == "1":
+            return _review_formalization(
+                "1 is the multiplicative identity and has no prime factors; I did not run the factor checker.",
+                [
+                    "Use an integer at least 2 for prime factorization, such as 97.",
+                    "Or ask whether 1 is prime if that is the question you meant.",
+                ],
+                plain_answer="1 has no prime factors.",
+            )
         return _native_formalization(
             claim, case_id=integer_factors.CASE_ID, inputs={"n": n},
             meaning=f"Factor the exact positive integer {n}.", domain="positive integers",
@@ -1725,6 +1930,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             case_id="linear-integer-implication",
             title="bounded linear-integer implication",
             reason="The live Z3 checker proves only quantified claims over explicitly supplied finite integer bounds; it does not infer missing lower bounds.",
+        )
+    match = _QUADRATIC_NO_LINEAR_QUESTION.fullmatch(claim)
+    if match:
+        c = int(match.group("c").replace(" ", ""))
+        inputs = {"coefficients": [1, 0, c]}
+        return _native_formalization(
+            claim, case_id=quadratic_roots.CASE_ID, inputs=inputs,
+            meaning=f"Solve x^2 {c:+d} = 0 over the rationals.", domain="rational roots",
+            assumptions=["x is a rational variable and the equation has rational roots."],
+            target=f"x^2 {c:+d} = 0",
         )
     match = _QUADRATIC_QUESTION.fullmatch(claim)
     if match:
@@ -2138,6 +2353,20 @@ def _question_guidance_projection(claim: str) -> dict[str, Any]:
 def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     state["receipt"] = _receipt(state)
     checkpoint = _checkpoint(state)
+    if len(state["events"]) <= MAX_TRANSITIONS:
+        available_actions = [
+            action for action in _ACTIONS
+            if guided_actions_enabled() or not action.startswith("guided_")
+        ]
+        # A new legacy-guided session starts with one honest next step.  Once
+        # pose has been recorded, the guided loop supplies exactly the next
+        # ordered action; advertising all seven at intake invited callers to
+        # skip the saved-session contract.
+        if guided_actions_enabled() and not isinstance(state.get("guided_session"), dict):
+            available_actions = [action for action in available_actions if not action.startswith("guided_")]
+            available_actions.append("guided_pose")
+    else:
+        available_actions = []
     result = {
         "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
         "claim_tree": _claim_tree(state),
@@ -2146,7 +2375,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             [] if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("status") == "FINISHED"
             else [f"guided_{state['guided_session']['next_step']}"]
             if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("next_step")
-            else [action for action in _ACTIONS if guided_actions_enabled() or not action.startswith("guided_")] if len(state["events"]) <= MAX_TRANSITIONS else []
+            else available_actions
         ),
         "cost_policy": {
             "provider_calls": 0,

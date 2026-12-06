@@ -7,10 +7,10 @@
       "case_id": "bounded-concrete-math",
       "locator": "mathcase/connect/concrete_math.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "40d0fa0c198f90b49287a1bdcb1263609b51e2229bb5b3844172847aba2d30e2",
+      "source_sha256": "66e7c85009740fe0e73f03030da13b539d6291091d36d1fd47cb7e76725842f3",
       "source_title": "MathCase bounded concrete connector",
       "authors": ["MathCase contributors"],
-      "support_note": "Defines the allowlisted exact integer, rational, percentage, unit and circle-coefficient operations named by the connector scope."
+      "support_note": "Defines the allowlisted exact integer, rational, percentage, unit, geometry, ratio and circle-coefficient operations named by the connector scope."
     },
     {
       "case_id": "finite-binomial-probability",

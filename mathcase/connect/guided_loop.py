@@ -187,7 +187,14 @@ def _verdict_label(verdict: Any) -> str:
 
 def _statement_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any] | None = None) -> str:
     body = _statement_body_from_receipt(receipt, replay_data)
-    return f"{_verdict_label(receipt.get('verdict'))}: {body}"
+    label = _verdict_label(receipt.get("verdict"))
+    # Factor receipts already spell out “1681 is composite/prime”.  Keep one
+    # verdict-bearing prefix, without producing the misleading
+    # “composite: 1681 is composite” duplication.
+    suffix = f" is {label}"
+    if label in {"prime", "composite"} and body.casefold().endswith(suffix):
+        body = body[: -len(suffix)].rstrip()
+    return f"{label}: {body}"
 
 
 def _link_receipts(raw: object, *, field: str) -> list[dict[str, Any]]:
