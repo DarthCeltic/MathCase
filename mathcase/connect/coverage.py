@@ -214,6 +214,49 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "independent Bernoulli trials with 0 <= n <= 100, 0 <= k <= n and exact 0 <= p <= 1; no empirical frequency claim",
     },
     {
+        "kind": "geometry areas, perimeters and volume",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=circle_area, problem='{\"radius\":\"3\"}', answer='9*pi'",
+            "kind=rectangle_perimeter, problem='{\"width\":6,\"height\":9}', answer='30'",
+            "kind=triangle_area, problem='{\"base\":6,\"height\":4}', answer='12'",
+            "kind=cube_volume, problem='{\"side\":3}', answer='27'",
+        ],
+        "checked_by": "mathcase_check_math exact Fraction geometry formulas with symbolic pi",
+        "boundary": "supplied non-negative exact dimensions only; no diagram or measured-world inference",
+    },
+    {
+        "kind": "coordinate geometry",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=pythagoras, problem='{\"a\":3,\"b\":4}', answer='5'",
+            "kind=distance, problem='{\"x1\":0,\"y1\":0,\"x2\":3,\"y2\":4}', answer='5'",
+            "kind=midpoint, problem='{\"x1\":0,\"y1\":0,\"x2\":4,\"y2\":6}', answer='[2,3]'",
+        ],
+        "checked_by": "mathcase_check_math exact rational differences and symbolic square roots",
+        "boundary": "two supplied coordinate points; vertical slopes and unsupported irrational approximations decline",
+    },
+    {
+        "kind": "lines through two points",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=slope, problem='{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}', answer='2'",
+            "kind=line_through_points, problem='{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}', answer='{\"slope\":2,\"intercept\":1}'",
+        ],
+        "checked_by": "mathcase_check_math exact slope and substitution-derived intercept",
+        "boundary": "distinct x-coordinates are required for y=mx+b; vertical lines decline",
+    },
+    {
+        "kind": "exact unit conversion",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=unit_conversion, problem='{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}', answer='301752/15625'",
+            "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/25'",
+        ],
+        "checked_by": "mathcase_check_math pinned exact unit table and Fraction conversion",
+        "boundary": "length, time and mass aliases in one dimension only; unsupported units and cross-dimension conversions decline",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
