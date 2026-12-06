@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import unittest
 
@@ -9,11 +10,19 @@ class HostedToolsetDocsTests(unittest.TestCase):
     def test_current_docs_describe_the_released_extended_boundary(self):
         hosted = (ROOT / "docs" / "hosted-mcp.md").read_text(encoding="utf-8")
         bundle = (ROOT / "docs" / "mathcase-mcp-fractions.md").read_text(encoding="utf-8")
+        manifest = json.loads((ROOT / "deploy" / "mcp-bundle" / "manifest.json").read_text(encoding="utf-8"))
+        version = manifest["version"]
+        tool_count = len(manifest["tools"])
+        bundle_readme = (ROOT / "deploy" / "mcp-bundle" / "README.md").read_text(encoding="utf-8")
         self.assertIn("source `extended` profile exposes 11 hosted MCP tools", hosted)
         self.assertIn("guided-session tools remain source-stdio only", hosted)
         self.assertIn("eleven-tool `extended` surface", bundle)
         self.assertNotIn("exposes twelve hosted MCP tools", hosted)
         self.assertNotIn("hosted service](hosted-mcp.md) currently exposes its twelve-tool", bundle)
+        self.assertIn(f"bundle is `{version}` with {tool_count} tools", bundle)
+        self.assertIn(f"version `{version}` lists {tool_count} tools", bundle_readme)
+        self.assertNotIn("release candidate", bundle_readme.casefold())
+        self.assertNotIn("after the owner publishes", bundle_readme.casefold())
 
 
 if __name__ == "__main__":
