@@ -115,9 +115,11 @@ jobs:
           exit 1
       - name: Run the source-tree host verifier and question contract
         run: >-
+          python3 -I -B scripts/build_structured_question_contract.py --check &&
           python3 -I -B deploy/mcp-http/verify_hosted.py
           --allow-loopback --profile integrated
           --question-contract config/plain_question_contract.json
+          --structured-contract config/structured_question_contract.json
           http://127.0.0.1:17860/mcp
       - name: Stop the image
         if: always()

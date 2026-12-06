@@ -1,0 +1,1095 @@
+{
+  "schema": "mathcase-structured-question-contract-v1",
+  "source": "mathcase/connect/structured_math.py",
+  "questions": [
+    {
+      "kind": "evaluate",
+      "problem": "2+2",
+      "answer": "4",
+      "expected": {
+        "verdict": "STRUCTURED_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "evaluate",
+      "problem": "2+2",
+      "answer": "5",
+      "expected": {
+        "verdict": "STRUCTURED_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "identity",
+      "problem": "x^2+2*x+1",
+      "answer": "(x+1)^2",
+      "expected": {
+        "verdict": "STRUCTURED_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "identity",
+      "problem": "x^2",
+      "answer": "x^2+1",
+      "expected": {
+        "verdict": "STRUCTURED_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "simplify",
+      "problem": "(x+1)^2",
+      "answer": "x^2+2*x+1",
+      "expected": {
+        "verdict": "STRUCTURED_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "roots",
+      "problem": "x^2 - 5*x + 6",
+      "answer": "2, 3",
+      "expected": {
+        "verdict": "ALGEBRA_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "roots",
+      "problem": "x^2 - 5*x + 6",
+      "answer": "2, 4",
+      "expected": {
+        "verdict": "ALGEBRA_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "factorization",
+      "problem": "x^2 - 5*x + 6",
+      "answer": "(x - 2)*(x - 3)",
+      "expected": {
+        "verdict": "ALGEBRA_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_system",
+      "problem": "x+y=5; x-y=1",
+      "answer": "x=3; y=2",
+      "expected": {
+        "verdict": "ALGEBRA_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "inequality",
+      "problem": "2*x+3 < 11",
+      "answer": "x < 4",
+      "expected": {
+        "verdict": "ALGEBRA_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "gcd",
+      "problem": "84,30",
+      "answer": "6",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "gcd",
+      "problem": "84,30",
+      "answer": "7",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "lcm",
+      "problem": "4,6",
+      "answer": "12",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "lcm",
+      "problem": "4,6",
+      "answer": "10",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "modular",
+      "problem": "14 mod 5",
+      "answer": "4",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "modular",
+      "problem": "14 mod 5",
+      "answer": "3",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "modular_inverse",
+      "problem": "3 mod 7",
+      "answer": "5",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "modular_inverse",
+      "problem": "3 mod 7",
+      "answer": "4",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "congruences",
+      "problem": "x ≡ 2 (mod 3); x ≡ 3 (mod 5)",
+      "answer": "8",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "congruences",
+      "problem": "x ≡ 2 (mod 3); x ≡ 3 (mod 5)",
+      "answer": "7",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "divisibility",
+      "problem": "6|42",
+      "answer": "true",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "divisibility",
+      "problem": "6|42",
+      "answer": "false",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "primality",
+      "problem": "97",
+      "answer": "prime",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "primality",
+      "problem": "97",
+      "answer": "composite",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "integer_factorization",
+      "problem": "360",
+      "answer": "2^3 * 3^2 * 5",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "integer_factorization",
+      "problem": "360",
+      "answer": "2^2 * 3^2 * 5",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "base_conversion",
+      "problem": "value=255; from=10; to=16",
+      "answer": "FF",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "base_conversion",
+      "problem": "value=255; from=10; to=16",
+      "answer": "FE",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "factorial",
+      "problem": "5",
+      "answer": "120",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "factorial",
+      "problem": "5",
+      "answer": "121",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "choose",
+      "problem": "n=8; k=3",
+      "answer": "56",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "choose",
+      "problem": "n=8; k=3",
+      "answer": "55",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "permutations",
+      "problem": "n=5; k=2",
+      "answer": "20",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "permutations",
+      "problem": "n=5; k=2",
+      "answer": "21",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sequence_sum",
+      "problem": "type=arithmetic; first=1; difference=2; terms=5",
+      "answer": "25",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sequence_sum",
+      "problem": "type=arithmetic; first=1; difference=2; terms=5",
+      "answer": "26",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sequence_term",
+      "problem": "type=geometric; first=3; ratio=2; index=4",
+      "answer": "48",
+      "expected": {
+        "verdict": "NUMBER_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sequence_term",
+      "problem": "type=geometric; first=3; ratio=2; index=4",
+      "answer": "49",
+      "expected": {
+        "verdict": "NUMBER_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "recurrence_term",
+      "problem": "first=2; multiplier=3; increment=1; index=4",
+      "answer": "202",
+      "expected": {
+        "verdict": "SEQUENCE_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "recurrence_term",
+      "problem": "first=2; multiplier=3; increment=1; index=4",
+      "answer": "203",
+      "expected": {
+        "verdict": "SEQUENCE_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "recurrence_sum",
+      "problem": "first=1; multiplier=2; increment=0; terms=5",
+      "answer": "31",
+      "expected": {
+        "verdict": "SEQUENCE_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "recurrence_sum",
+      "problem": "first=1; multiplier=2; increment=0; terms=5",
+      "answer": "32",
+      "expected": {
+        "verdict": "SEQUENCE_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "derivative",
+      "problem": "x^3 + 2*x",
+      "answer": "3*x^2 + 2",
+      "expected": {
+        "verdict": "CALCULUS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "derivative",
+      "problem": "x^3 + 2*x",
+      "answer": "3*x^2 + 1",
+      "expected": {
+        "verdict": "CALCULUS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "antiderivative",
+      "problem": "3*x^2 + 2",
+      "answer": "x^3 + 2*x",
+      "expected": {
+        "verdict": "CALCULUS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "antiderivative",
+      "problem": "3*x^2 + 2",
+      "answer": "x^3 + x",
+      "expected": {
+        "verdict": "CALCULUS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "definite_integral",
+      "problem": "x^2; a=0; b=3",
+      "answer": "9",
+      "expected": {
+        "verdict": "CALCULUS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "definite_integral",
+      "problem": "x^2; a=0; b=3",
+      "answer": "8",
+      "expected": {
+        "verdict": "CALCULUS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "limit",
+      "problem": "(x^2 - 1)/(x - 1); at=2",
+      "answer": "3",
+      "expected": {
+        "verdict": "CALCULUS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "limit",
+      "problem": "(x^2 - 1)/(x - 1); at=2",
+      "answer": "4",
+      "expected": {
+        "verdict": "CALCULUS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "tangent_line",
+      "problem": "x^2; at=2",
+      "answer": "4*x - 4",
+      "expected": {
+        "verdict": "CALCULUS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "tangent_line",
+      "problem": "x^2; at=2",
+      "answer": "4*x - 3",
+      "expected": {
+        "verdict": "CALCULUS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_sum",
+      "problem": "{\"A\":[[1,2],[3,4]],\"B\":[[5,6],[7,8]]}",
+      "answer": "[[6,8],[10,12]]",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_sum",
+      "problem": "{\"A\":[[1,2],[3,4]],\"B\":[[5,6],[7,8]]}",
+      "answer": "[[6,8],[10,13]]",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_product",
+      "problem": "{\"A\":[[1,2],[3,4]],\"B\":[[2,0],[1,2]]}",
+      "answer": "[[4,4],[10,8]]",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_product",
+      "problem": "{\"A\":[[1,2],[3,4]],\"B\":[[2,0],[1,2]]}",
+      "answer": "[[4,4],[10,9]]",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "determinant",
+      "problem": "[[1,2],[3,4]]",
+      "answer": "-2",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "determinant",
+      "problem": "[[1,2],[3,4]]",
+      "answer": "-1",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_inverse",
+      "problem": "[[1,2],[3,4]]",
+      "answer": "[[-2,1],[\"3/2\",\"-1/2\"]]",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_inverse",
+      "problem": "[[1,2],[3,4]]",
+      "answer": "[[-2,1],[\"3/2\",\"1/2\"]]",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_solve",
+      "problem": "{\"A\":[[2,0],[0,3]],\"b\":[4,9]}",
+      "answer": "[2,3]",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_solve",
+      "problem": "{\"A\":[[2,0],[0,3]],\"b\":[4,9]}",
+      "answer": "[2,4]",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_rank",
+      "problem": "[[1,2],[2,4]]",
+      "answer": "1",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "matrix_rank",
+      "problem": "[[1,2],[2,4]]",
+      "answer": "2",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "eigenpair",
+      "problem": "[[2,0],[0,3]]",
+      "answer": "{\"value\":2,\"vector\":[1,0]}",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "eigenpair",
+      "problem": "[[2,0],[0,3]]",
+      "answer": "{\"value\":3,\"vector\":[1,0]}",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "mean",
+      "problem": "[1,2,4]",
+      "answer": "7/3",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "mean",
+      "problem": "[1,2,4]",
+      "answer": "3",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "median",
+      "problem": "[1,2,4,8]",
+      "answer": "3",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "median",
+      "problem": "[1,2,4,8]",
+      "answer": "4",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "mode",
+      "problem": "[1,2,2,3]",
+      "answer": "[2]",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "mode",
+      "problem": "[1,2,2,3]",
+      "answer": "[1]",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "range",
+      "problem": "[-2,1,5]",
+      "answer": "7",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "range",
+      "problem": "[-2,1,5]",
+      "answer": "8",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "variance",
+      "problem": "[1,2,3]",
+      "answer": "2/3",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "variance",
+      "problem": "[1,2,3]",
+      "answer": "1",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "binomial_probability",
+      "problem": "{\"n\":3,\"k\":2,\"p\":\"1/2\"}",
+      "answer": "3/8",
+      "expected": {
+        "verdict": "STATISTICS_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "binomial_probability",
+      "problem": "{\"n\":3,\"k\":2,\"p\":\"1/2\"}",
+      "answer": "1/2",
+      "expected": {
+        "verdict": "STATISTICS_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "circle_area",
+      "problem": "{\"radius\":3}",
+      "answer": "9*pi",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "circle_circumference",
+      "problem": "{\"radius\":\"3/2\"}",
+      "answer": "3*pi",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "rectangle_area",
+      "problem": "{\"width\":6,\"height\":9}",
+      "answer": "54",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "rectangle_perimeter",
+      "problem": "{\"width\":6,\"height\":9}",
+      "answer": "30",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "triangle_area",
+      "problem": "{\"base\":6,\"height\":4}",
+      "answer": "12",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "cube_volume",
+      "problem": "{\"side\":3}",
+      "answer": "27",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "pythagoras",
+      "problem": "{\"a\":3,\"b\":4}",
+      "answer": "5",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "distance",
+      "problem": "{\"x1\":0,\"y1\":0,\"x2\":3,\"y2\":4}",
+      "answer": "5",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "slope",
+      "problem": "{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}",
+      "answer": "2",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "midpoint",
+      "problem": "{\"x1\":0,\"y1\":0,\"x2\":4,\"y2\":6}",
+      "answer": "[2,3]",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "line_through_points",
+      "problem": "{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}",
+      "answer": "{\"slope\":2,\"intercept\":1}",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "unit_conversion",
+      "problem": "{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}",
+      "answer": "301752/15625",
+      "expected": {
+        "verdict": "GEOMETRY_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "ratio_simplify",
+      "problem": "{\"left\":12,\"right\":18}",
+      "answer": "2:3",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "ratio_equal",
+      "problem": "{\"left\":\"2:3\",\"right\":\"4:6\"}",
+      "answer": "true",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "proportion",
+      "problem": "{\"a\":2,\"b\":3,\"c\":4}",
+      "answer": "6",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "unit_rate",
+      "problem": "{\"total\":18,\"count\":4,\"total_unit\":\"dollars\",\"count_unit\":\"boxes\"}",
+      "answer": "9/2",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "percent_change",
+      "problem": "{\"old\":100,\"new\":125}",
+      "answer": "25%",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "simple_interest",
+      "problem": "{\"principal\":1000,\"rate\":\"5%\",\"periods\":2}",
+      "answer": "100",
+      "expected": {
+        "verdict": "RATIO_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_systems",
+      "problem": "{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}",
+      "answer": "{\"x\":\"2\",\"y\":\"1\"}",
+      "expected": {
+        "verdict": "LINEAR_SYSTEM_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_systems",
+      "problem": "{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}",
+      "answer": "{\"x\":\"3\",\"y\":\"1\"}",
+      "expected": {
+        "verdict": "LINEAR_SYSTEM_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "power",
+      "problem": "{\"base\":\"2\",\"exponent\":10}",
+      "answer": "1024",
+      "expected": {
+        "verdict": "EXPONENT_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "root",
+      "problem": "{\"radicand\":\"144\",\"index\":2}",
+      "answer": "12",
+      "expected": {
+        "verdict": "EXPONENT_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "log",
+      "problem": "{\"base\":\"2\",\"argument\":\"8\"}",
+      "answer": "3",
+      "expected": {
+        "verdict": "EXPONENT_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "power_identity",
+      "problem": "{\"base\":2,\"left_exponent\":3,\"right_exponent\":5,\"operator\":\"+\"}",
+      "answer": "true",
+      "expected": {
+        "verdict": "EXPONENT_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sin",
+      "problem": "{\"angle\":\"30\",\"unit\":\"degrees\"}",
+      "answer": "1/2",
+      "expected": {
+        "verdict": "TRIG_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "cos",
+      "problem": "{\"angle\":\"60\",\"unit\":\"degrees\"}",
+      "answer": "1/2",
+      "expected": {
+        "verdict": "TRIG_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "tan",
+      "problem": "{\"angle\":\"45\",\"unit\":\"degrees\"}",
+      "answer": "1",
+      "expected": {
+        "verdict": "TRIG_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_add",
+      "problem": "{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}",
+      "answer": "{\"real\":\"4\",\"imag\":\"1\"}",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_subtract",
+      "problem": "{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}",
+      "answer": "{\"real\":\"-2\",\"imag\":\"3\"}",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_multiply",
+      "problem": "{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}",
+      "answer": "{\"real\":\"5\",\"imag\":\"5\"}",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_divide",
+      "problem": "{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}",
+      "answer": "{\"real\":\"1/10\",\"imag\":\"7/10\"}",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_conjugate",
+      "problem": "{\"value\":{\"real\":\"1/2\",\"imag\":\"-3/4\"}}",
+      "answer": "{\"real\":\"1/2\",\"imag\":\"3/4\"}",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_modulus_squared",
+      "problem": "{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}",
+      "answer": "25",
+      "expected": {
+        "verdict": "COMPLEX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "evaluate",
+      "problem": "1/0",
+      "answer": "0",
+      "expected": {
+        "code": "STRUCTURED_DIVISION_BY_ZERO"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "inequality",
+      "problem": "x^2 < 4",
+      "answer": "x < 2",
+      "expected": {
+        "code": "ALGEBRA_LINEAR_ONLY"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "modular_inverse",
+      "problem": "6 mod 9",
+      "answer": "1",
+      "expected": {
+        "code": "NUMBER_INVERSE_UNDEFINED"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "factorial",
+      "problem": "-1",
+      "answer": "1",
+      "expected": {
+        "code": "NUMBER_LIMIT_EXCEEDED"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sequence_sum",
+      "problem": "type=arithmetic; first=1; difference=2",
+      "answer": "3",
+      "expected": {
+        "code": "NUMBER_SEQUENCE_INVALID"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "circle_area",
+      "problem": "{\"radius\":-1}",
+      "answer": "1*pi",
+      "expected": {
+        "code": "GEOMETRY_DOMAIN_INVALID"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "unit_rate",
+      "problem": "{\"total\":3,\"count\":0,\"total_unit\":\"dollars\",\"count_unit\":\"boxes\"}",
+      "answer": "1",
+      "expected": {
+        "code": "RATIO_DOMAIN_INVALID"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "power",
+      "problem": "{\"base\":\"0\",\"exponent\":-1}",
+      "answer": "0",
+      "expected": {
+        "code": "POWER_UNDEFINED"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "sin",
+      "problem": "{\"angle\":\"22.5\",\"unit\":\"degrees\"}",
+      "answer": "0",
+      "expected": {
+        "code": "TRIG_ANGLE_UNSUPPORTED"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "complex_divide",
+      "problem": "{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"0\",\"imag\":\"0\"}}",
+      "answer": "{\"real\":\"0\",\"imag\":\"0\"}",
+      "expected": {
+        "code": "COMPLEX_DIVISION_BY_ZERO"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    }
+  ]
+}
