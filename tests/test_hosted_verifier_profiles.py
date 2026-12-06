@@ -127,6 +127,13 @@ class HostedVerifierProfiles(unittest.TestCase):
             verifier.verify("https://mathcase-mcp.onrender.com/mcp", receipt, False)
         self.assertEqual(receipt["verification_profile"], "released")
 
+    def test_current_surface_reads_version_from_source_and_includes_plain_contract_tools(self):
+        from mathcase.connect.fraction_server import VERSION
+
+        self.assertEqual(verifier.CURRENT_RELEASE, VERSION)
+        self.assertIn("get_coverage", verifier.CATALOG_SURFACE)
+        self.assertIn("plain_question", verifier.CATALOG_SURFACE)
+
 
 if __name__ == "__main__":
     unittest.main()

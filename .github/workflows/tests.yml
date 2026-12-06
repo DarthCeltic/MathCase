@@ -89,3 +89,36 @@ jobs:
             --markdown scoreboard.generated.md
           cmp --silent docs/scoreboard-20261204.json scoreboard.generated.json
           cmp --silent docs/scoreboard-20261204.md scoreboard.generated.md
+
+  container:
+    name: Build and probe the MCP image
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the main deploy image
+        run: docker build -f deploy/mcp-http/Dockerfile -t mathcase-mcp-ci .
+      - name: Start the extended image
+        run: docker run -d --rm --name mathcase-mcp-ci -p 17860:7860 -e MATHCASE_MCP_TOOLSET=extended mathcase-mcp-ci
+      - name: Wait for health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:17860/healthz | grep -q '"status":"ok"'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs mathcase-mcp-ci
+          exit 1
+      - name: Run the source-tree host verifier and question contract
+        run: >-
+          python3 -I -B deploy/mcp-http/verify_hosted.py
+          --allow-loopback --profile integrated
+          --question-contract config/plain_question_contract.json
+          http://127.0.0.1:17860/mcp
+      - name: Stop the image
+        if: always()
+        run: docker rm -f mathcase-mcp-ci || true
