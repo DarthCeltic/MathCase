@@ -44,6 +44,7 @@ from mathcase.connect import (
     ratios_rates,
     linear_systems,
     exponents_roots,
+    sequences_series,
 )
 
 
@@ -789,6 +790,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(algebra.replay(packet))
     if schema == number_theory.SCHEMA:
         return labeled(number_theory.replay(packet))
+    if schema == sequences_series.SCHEMA:
+        return labeled(sequences_series.replay(packet))
     if schema == calculus_structured.SCHEMA:
         return labeled(calculus_structured.replay(packet))
     if schema == matrices.SCHEMA:

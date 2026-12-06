@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.17.0"
+VERSION = "1.18.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -160,7 +160,7 @@ StructuredKind = Annotated[
         "evaluate", "identity", "simplify", "roots", "factorization", "linear_system", "inequality",
         "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
         "primality", "integer_factorization", "base_conversion", "factorial", "choose",
-        "permutations", "sequence_sum", "sequence_term", "derivative", "antiderivative",
+        "permutations", "sequence_sum", "sequence_term", "recurrence_term", "recurrence_sum", "derivative", "antiderivative",
         "definite_integral", "limit", "tangent_line", "matrix_sum", "matrix_product",
         "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair",
         "mean", "median", "mode", "range", "variance", "binomial_probability",

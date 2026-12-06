@@ -142,6 +142,24 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "zero-based index at most 10000; exact rational inputs only",
     },
     {
+        "kind": "finite affine recurrence terms",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=recurrence_term, problem='first=2; multiplier=3; increment=1; index=4', answer='202'",
+        ],
+        "checked_by": "mathcase-sequences-series-v1 exact Fraction recurrence replay",
+        "boundary": "a supplied a_0 and affine recurrence through index 1000; finite instance only, with no infinite convergence claim",
+    },
+    {
+        "kind": "finite recurrence series",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=recurrence_sum, problem='first=1; multiplier=2; increment=0; terms=5', answer='31'",
+        ],
+        "checked_by": "mathcase-sequences-series-v1 exact finite-term generation and Fraction summation",
+        "boundary": "the first 1000 generated terms are summed exactly; no infinite series, limit or convergence claim",
+    },
+    {
         "kind": "calculus derivatives",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=derivative, problem='x^3 + 2*x', answer='3*x^2 + 2'", "kind=derivative, problem='sin(x^2)', answer='2*x*cos(x^2)'"],
