@@ -20,7 +20,7 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | 5 | How many ways can I choose 3 people from 10? | checked_right | bounded-concrete-math | `616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73` |
 | 6 | Solve x^2 - 5x + 6 = 0 | checked_right | quadratic-rational-roots | `b8c5593fd78d9b25776a6c6c41edf5bb91528ea81aebd78bd14166d136ca98d4` |
 | 7 | What is the probability of exactly two heads in three coin flips? | checked_right | finite-binomial-probability | `0e9157d47d465c1b9f9551c2130e55bd8cd85a0cf04bbe6ae6fc9d786724da4c` |
-| 8 | Is every even number greater than 2 the sum of two primes? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 8 | Is every even number greater than 2 the sum of two primes? | declined_useful_reason | — | `This is Goldbach's conjecture. MathCase does not claim a proof from a bounded se` |
 | 9 | Is 1/3 + 1/6 = 1/2? | checked_right | rational-arithmetic | `d1873a40ecfb74c58ecac56dd473f8f6d3e02df2a63d9ebb99f0b61a6d1e3f19` |
 | 10 | If x < 5 and y < 3, is x + y < 8 for integers? | declined_useful_reason | — | `I found the bounded linear-integer implication checker, but it needs closed lowe` |
 | 11 | I need 37 kits and packs come in 6, how many packs? | declined_useful_reason | — | `I found the kit-order checker, but a guaranteed pack count needs the kits alread` |
@@ -35,11 +35,11 @@ This is a deterministic local front-door baseline. Checked rows carry a native r
 | 20 | What is the area of a circle with radius 3? | checked_right | bounded-concrete-math | `43dff397d0b5d97b2cae9515218e2ba93d2d6b7b6b7ed65c90ccc668ca604fc5` |
 | 21 | Is 2^10 equal to 1024? | checked_right | rational-arithmetic | `bd3fcbcbc8edb4faebef1c6a4118ea96da91ef6918cc1af06672fee0b7afd234` |
 | 22 | What is the gcd of 84 and 126? | checked_right | bounded-concrete-math | `b8769a1b140168b34b6b37b520a98c9bd9d0b00dd1b02f396fbed3e4883c5922` |
-| 23 | Is the sum of the angles in a triangle 180 degrees? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 23 | Is the sum of the angles in a triangle 180 degrees? | declined_useful_reason | — | `I recognize a geometry question, but this wording does not provide a supported s` |
 | 24 | Solve 3x + 7 = 22 | checked_right | quadratic-rational-roots | `872efce4d5638a9391af679720469b7db8024262e77dab8c146b791954e1294c` |
 | 25 | What is 12 factorial? | checked_right | bounded-concrete-math | `1470b1a7eb6bb5a889af07e8cff3deb94e2ade0995665eed61a58b09b9b103fc` |
 | 26 | Is 0.999... equal to 1? | declined_useful_reason | — | `The exact-rational checker declined this notation; I left the original wording u` |
 | 27 | What is the average of 4, 8 and 15? | checked_right | bounded-concrete-math | `50a9e9f14f3a884d66849fa628283014eac3f3b94152b7a652fb1ab5a9052719` |
 | 28 | If I flip 10 coins what is the chance of exactly 5 heads? | checked_right | finite-binomial-probability | `ed0c4f9d8cb5a3adaca24f78c77b25c66a2a638e122fdd816b8e550da28b7a42` |
-| 29 | Is there a largest prime number? | declined_useful_reason | — | `I did not find a unique safe proposition in this sentence. Before Lean can check` |
+| 29 | Is there a largest prime number? | declined_useful_reason | — | `This is a number-theory question about whether the primes have an endpoint. Math` |
 | 30 | What is the derivative of 4x^5 - 2x? | checked_right | polynomial-derivative | `0aaf0ede59fc7f9879e18b3a6f2b995543846f6960156e260dee8abf0457c5cc` |

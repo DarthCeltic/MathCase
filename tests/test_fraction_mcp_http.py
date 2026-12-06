@@ -342,6 +342,17 @@ class ExtendedHTTPTests(FractionHTTPTests):
         packet["expected"]["receipt_sha256"] = "0" * 64
         self.assertEqual(call("verify_case", packet=packet)["code"], "CASE_REPLAY_MISMATCH")
 
+    def test_legacy_extended_pipeline_advertises_guided_actions_when_enabled(self):
+        status, _headers, response = self.rpc("tools/call", {
+            "name": "mathcase_start_pipeline", "arguments": {"claim": "Check a guided claim."},
+        })
+        self.assertEqual(status, 200)
+        data = response["result"]["structuredContent"]["data"]
+        self.assertTrue({
+            "guided_pose", "guided_try_small_cases", "guided_conjecture", "guided_attack",
+            "guided_choose_method", "guided_check", "guided_write_up",
+        } <= set(data["next_actions"]))
+
 
 class CatalogHTTPTests(FractionHTTPTests):
     """Exercise the catalog-enabled Streamable HTTP deployment profile locally."""
@@ -350,7 +361,6 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_find_case", "mathcase_get_evidence", "mathcase_check_case", "mathcase_replay",
         "mathcase_check_fraction", "mathcase_start_pipeline", "mathcase_continue_pipeline",
         "mathcase_pipeline_status", "mathcase_get_coverage", "mathcase_plain_question",
-        "mathcase_guided_step", "mathcase_get_guided_prompt",
     }
 
     def test_catalog_exact_decimal_question_over_streamable_http(self):
@@ -448,6 +458,24 @@ class CatalogHTTPTests(FractionHTTPTests):
         self.assertFalse(result[2]["result"].get("isError"))
         unknown = self.rpc("tools/call", {"name": "mathcase_not_a_tool", "arguments": {}})
         self.assertTrue(unknown[2]["result"].get("isError"))
+
+    def test_extended_profile_gates_guided_actions_with_the_tool_switch(self):
+        status, _headers, response = self.rpc("tools/call", {
+            "name": "mathcase_start_pipeline", "arguments": {"claim": "Check a guided claim."},
+        })
+        self.assertEqual(status, 200)
+        structured = response["result"]["structuredContent"]
+        pipeline_data = structured["data"]
+        self.assertFalse(any(action.startswith("guided_") for action in pipeline_data["next_actions"]))
+        refused = self.rpc("tools/call", {
+            "name": "mathcase_continue_pipeline",
+            "arguments": {
+                "pipeline_id": pipeline_data["pipeline"]["pipeline_id"],
+                "action": "guided_pose",
+                "note": "{}",
+            },
+        })[2]["result"]["structuredContent"]
+        self.assertEqual(refused["code"], "GUIDED_ACTIONS_DISABLED")
 
 
 if __name__ == "__main__":

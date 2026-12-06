@@ -14,6 +14,7 @@ default remains portable-checkpoint-only and does not create a store.
 from __future__ import annotations
 
 import functools
+import logging
 from collections.abc import Callable
 from typing import Annotated, Any
 
@@ -46,6 +47,7 @@ PIPELINE_ACTION = ToolAnnotations(
     idempotent_hint=False,
     open_world_hint=False,
 )
+LOGGER = logging.getLogger(__name__)
 
 # The pinned MCP SDK pre-parses JSON-looking strings whenever an argument's
 # annotation is not literally ``str``.  Keep the annotation's runtime shape
@@ -78,6 +80,13 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
                 "contract": P.CONTRACT,
                 "code": "INVALID_INPUT",
                 "reason": str(invalid) or "The supplied input is not valid for this tool.",
+            }
+        except Exception:
+            LOGGER.exception("Unexpected exception in MathCase MCP tool %s", function.__name__)
+            return {
+                "contract": P.CONTRACT,
+                "code": "INTERNAL_TOOL_ERROR",
+                "reason": "The checker failed internally; no result was certified. Retry or report the tool name.",
             }
 
     return wrapped

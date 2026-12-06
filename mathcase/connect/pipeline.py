@@ -59,10 +59,24 @@ STATEMENT_CHECK_SCHEMA = "mathcase-statement-check-v1"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
+_GUIDED_ACTIONS_ENABLED: ContextVar[bool] = ContextVar("mathcase_guided_actions_enabled", default=True)
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
             "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case",
             "accept_case", "guided_pose", "guided_try_small_cases", "guided_conjecture",
             "guided_attack", "guided_choose_method", "guided_check", "guided_write_up")
+
+
+def set_guided_actions_enabled(enabled: bool) -> Token[bool]:
+    """Bind whether this transport may create or advance guided sessions."""
+    return _GUIDED_ACTIONS_ENABLED.set(bool(enabled))
+
+
+def reset_guided_actions_enabled(token: Token[bool]) -> None:
+    _GUIDED_ACTIONS_ENABLED.reset(token)
+
+
+def guided_actions_enabled() -> bool:
+    return _GUIDED_ACTIONS_ENABLED.get()
 ROLE_IDS = ("user", "proposer", "formalizer", "critic", "explainer")
 AI_ROLE_CONTRACTS = {
     "proposer": {
@@ -94,7 +108,7 @@ _EQUALITY = re.compile(
     r"(?P<rhs>[0-9.()+*/^ \t-]+)\s*[.?]?\s*$",
     re.IGNORECASE,
 )
-_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -102,18 +116,55 @@ _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+comm
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+(?:people|items|objects))?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
+_WORD_ARITHMETIC_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
+    r"(?P<op>times|plus|minus|divided\s+by)\s+"
+    r"(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_HALF_OF_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?half\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_FRACTION_OF_QUESTION = re.compile(
+    r"^\s*(?:what\s+is\s+)?(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_GOLDBACH_QUESTION = re.compile(
+    r"^\s*is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_LARGEST_PRIME_QUESTION = re.compile(
+    r"^\s*is\s+there\s+a\s+largest\s+prime(?:\s+number)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_MIDPOINT_QUESTION = re.compile(
+    r"^\s*(?:check|find|show|what\s+is)\s+(?:a\s+)?(?:right[- ]triangle|triangle)\s+midpoint(?:\s+construction)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_GUIDED_PROOF_QUESTION = re.compile(
+    r"^\s*(?:odd\s+numbers\s+build\s+squares\s*\(\s*TS01\s*\)|"
+    r"n\s*\^\s*2\s*\+\s*n\s*\+\s*41\s+counterexample\s*\(\s*TS12\s*\)|"
+    r"gcd\s+certificate\s*\(\s*TS14\s*\))\s*$",
+    re.IGNORECASE,
+)
+_UNSUPPORTED_SYMBOLIC_DERIVATIVE = re.compile(
+    r"\b(?:sin|cos|tan|exp|log|ln)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^",
+    re.IGNORECASE,
+)
 _SQRT2_RATIONALITY_QUESTION = re.compile(r"^\s*is\s+(?:the\s+)?(?:square\s+root\s+of\s+2|sqrt\s*\(?\s*2\s*\)?)\s+(?:a\s+)?(?:rational|irrational)\s*[?!.]?\s*$", re.IGNORECASE)
 _CIRCLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
@@ -122,7 +173,7 @@ _CIRCLE_AREA_QUESTIONS = (
 )
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
-_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _NUMERIC_TOKEN = re.compile(r"(?<![A-Za-z0-9.])(?P<token>[+-]?[0-9](?:[0-9,]*[0-9])?)(?![A-Za-z0-9.])")
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
@@ -213,13 +264,13 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     elif any(word in lowered for word in ("derivative", "integral", "limit", "continuous")):
         category, subcategory = "calculus", "domain, hypotheses, and quantified conclusion"
     else:
-        category, subcategory = "open formalization", "objects, assumptions, and conclusion"
+        category, subcategory = "unmatched question", "mathematical kind and exact target still needed"
     exact_stage = (
         "Replay the attached native receipt before sharing it"
         if formalization.get("kind") == "concrete"
-        else "Run the pinned Lean checker and save a receipt"
+        else "Attach a pinned Lean receipt before calling the target proved"
         if formalization.get("formal_target")
-        else "Choose an exact proposition before running Lean"
+        else "Choose an exact proposition before selecting a checker"
     )
     if formalization.get("kind") == "arithmetic":
         interpretation = "A closed equality over natural-number arithmetic."
@@ -236,6 +287,26 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         domain = "unspecified"
         assumptions = []
         clarification_required = True
+    breakdown = [
+        "Read the question and preserve the user's own words",
+        f"Classify it as {category} ({subcategory})",
+        "State the domain and assumptions needed for a safe check",
+        "Propose an exact target only when the wording supports it",
+        exact_stage,
+        "Record the result or the next clarification",
+    ]
+    if formalization.get("native_receipt"):
+        receipt = formalization["native_receipt"]
+        case_id = formalization.get("native_case_id", "the typed checker")
+        operation = formalization.get("native_inputs", {}).get("operation") if isinstance(formalization.get("native_inputs"), dict) else None
+        breakdown = [
+            "Read the question and preserved the original wording",
+            f"Parsed the typed inputs for {operation or case_id}",
+            "Ran the exact bounded checker",
+            f"Attached receipt {receipt.get('receipt_sha256', '')}",
+        ]
+    elif formalization.get("kind") == "review":
+        breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     return {
         **formalization,
         "proposed_meaning": interpretation,
@@ -249,14 +320,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ),
         "problem_category": category,
         "problem_subcategory": subcategory,
-        "breakdown": [
-            "Capture the question in the user's own words",
-            f"Classify it as {category} ({subcategory})",
-            "List objects, domains, assumptions, and the requested conclusion",
-            "Preserve the wording while proposing an exact target only when safe",
-            exact_stage,
-            "Record a result, explanation request, or debugging issue and iterate",
-        ],
+        "breakdown": breakdown,
         "ai_guidance": {
             "role": "MathCase helper",
             "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
@@ -1061,6 +1125,9 @@ def _decimal_display(value: Any) -> str:
 def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\s+", " ", expression.strip())
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bplus\b", "+", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = rendered.replace("*", "×")
     return rendered
@@ -1116,6 +1183,8 @@ def _plain_answer_for_native(
         factors = receipt.get("factors", [])
         if isinstance(factors, list) and factors:
             number = receipt.get("input", {}).get("n", inputs.get("n", "the number"))
+            if verdict == "PRIME" and len(factors) == 1 and int(factors[0].get("exponent", 1)) == 1:
+                return f"{number} is prime"
             rendered = " × ".join(
                 str(factor.get("prime"))
                 if int(factor.get("exponent", 1)) == 1
@@ -1125,7 +1194,13 @@ def _plain_answer_for_native(
             return f"{number} = {rendered}"
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
-        if re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE):
+        is_value_question = bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE))
+        is_worded_expression = bool(re.fullmatch(
+            r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
+            claim,
+            re.IGNORECASE,
+        ))
+        if is_value_question or is_worded_expression:
             expression = _value_question_expression(claim)
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
@@ -1181,9 +1256,11 @@ def _plain_answer_for_native(
         coefficient = result.get("coefficient") if isinstance(result, dict) else result
         return f"Area: {_fraction_display(coefficient)}π"
     if operation == "unit_convert":
+        exact = _fraction_display(result)
+        rounded = _decimal_display(result)
         return (
-            f"{arguments.get('value')} {arguments.get('from_unit')} = "
-            f"{_decimal_display(result)} {arguments.get('to_unit')}"
+            f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
+            f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
         )
     return str(result)
 
@@ -1267,6 +1344,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer=teaching,
         )
+    if re.search(r"/\s*0(?:\D|$)", claim_for_math):
+        return _review_formalization(
+            "Division by zero is undefined, so I did not run a checker.",
+            ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+            plain_answer="Division by zero is undefined.",
+        )
     has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     parity_inputs = integer_parity.parse_question(claim_for_math)
@@ -1294,6 +1377,101 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "The pinned record addresses the standard irrationality statement. "
                 f"Your wording asks whether the square root of 2 is {'irrational' if asked_irrational else 'rational'}; review that boundary before reusing it."
             ),
+        )
+    if _GOLDBACH_QUESTION.fullmatch(claim_for_math):
+        result = _review_formalization(
+            "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
+            [
+                "What upper bound N should a finite Goldbach search test?",
+                "Would you like to open Explore and save the bounded run as evidence up to N?",
+            ],
+            plain_answer="Goldbach's conjecture remains open; a bounded search is evidence up to N, not a proof.",
+        )
+        result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
+        result["explore_label"] = "Explore bounded evidence for open questions"
+        return result
+    if _LARGEST_PRIME_QUESTION.fullmatch(claim_for_math):
+        result = _review_formalization(
+            "This is a number-theory question about whether the primes have an endpoint. MathCase does not run a general theorem route here; Explore keeps the statement and its evidence boundary visible.",
+            [
+                "Would you like to open Explore for the saved prime evidence and source boundary?",
+                "Or should I check a specific integer for primality?",
+            ],
+            plain_answer="There is no largest prime; MathCase routes the general statement to its scoped Explore record.",
+        )
+        result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
+        result["explore_label"] = "Explore the saved number-theory evidence"
+        return result
+    if _MIDPOINT_QUESTION.fullmatch(claim_for_math):
+        return _review_with_route(
+            "I recognise a triangle-midpoint question, but I need the three integer-coordinate points before the typed checker can run.",
+            [
+                "What are the coordinates of A, B and C?",
+                "For a working example, try A=(0,0), B=(1,0), C=(0,2).",
+            ],
+            case_id="right-triangle-midpoint",
+            title="right-triangle midpoint checker",
+            reason="The coordinate checker needs three explicit integer-coordinate points; it does not infer a diagram.",
+        )
+    if _GUIDED_PROOF_QUESTION.fullmatch(claim_for_math):
+        return _review_with_route(
+            "I recognise a guided proof-and-revision session, but the session must link receipts from registered checkers rather than checking the prose itself.",
+            [
+                "Which registered checker receipt should the session link first?",
+                "For a working example, run a typed checker and supply its receipt to the guided check step.",
+            ],
+            case_id="rational-arithmetic",
+            title="receipt-linked guided session",
+            reason="The guided loop records caller wording and replays linked checker receipts; it never interprets a proof claim by keywords.",
+        )
+    if re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
+        return _review_formalization(
+            "I can differentiate polynomials in x only; this expression needs a broader symbolic-calculus checker.",
+            [
+                "Can you rewrite the expression as a finite polynomial in x?",
+                "Or would you like a supported example such as 'What is the derivative of x^3?'?",
+            ],
+            plain_answer="I can differentiate polynomials in x only.",
+        )
+    word_operation = _WORD_ARITHMETIC_QUESTION.fullmatch(claim_for_math)
+    half_of = _HALF_OF_QUESTION.fullmatch(claim_for_math)
+    fraction_of = _FRACTION_OF_QUESTION.fullmatch(claim_for_math)
+    if word_operation or half_of or fraction_of:
+        if word_operation:
+            left, right = word_operation.group("a"), word_operation.group("b")
+            operation = word_operation.group("op").casefold()
+            operator = {"times": "*", "plus": "+", "minus": "-", "divided by": "/"}[operation]
+            if operator == "/" and Fraction(right) == 0:
+                return _review_formalization(
+                    "I cannot divide by zero, so I did not run a checker.",
+                    ["Use a nonzero divisor if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
+            expression = f"{left} {operator} {right}"
+            meaning = f"Evaluate the exact expression {expression}."
+        elif half_of:
+            left, right, expression = "1", half_of.group("n"), f"1/2 * {half_of.group('n')}"
+            meaning = f"Evaluate half of {right} exactly."
+        else:
+            numerator, denominator, right = fraction_of.group("num"), fraction_of.group("den"), fraction_of.group("n")
+            if int(denominator) == 0:
+                return _review_formalization(
+                    "I cannot divide by zero, so I did not run a checker.",
+                    ["Use a nonzero denominator if you want an exact fraction checked."],
+                    plain_answer="A fraction with denominator zero is undefined.",
+                )
+            left, expression = f"{numerator}/{denominator}", f"{numerator}/{denominator} * {right}"
+            meaning = f"Evaluate {left} of {right} exactly."
+        exact = decimal_arithmetic_v2._expression(expression)
+        native_claim = f"{expression} = {exact.numerator}/{exact.denominator}"
+        return _native_formalization(
+            claim,
+            case_id="rational-arithmetic",
+            inputs={"claim": native_claim},
+            meaning=meaning,
+            domain="exact rational arithmetic",
+            assumptions=["The numbers are exact finite decimals or fractions; no measurement uncertainty is inferred."],
+            target=native_claim,
         )
     derivative_at = _DERIVATIVE_AT_QUESTION.fullmatch(claim_for_math)
     if derivative_at:
@@ -1389,8 +1567,8 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         inputs = {"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None}
         return _native_formalization(
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
-            meaning=f"Compute the number of {k}-element choices from {n} people.", domain="finite combinatorics",
-            assumptions=["Order does not matter and each person can be chosen at most once."],
+            meaning=f"Compute the number of {k}-element choices from {n} items.", domain="finite combinatorics",
+            assumptions=["Order does not matter and each item can be chosen at most once."],
             target=f"binomial({n}, {k})",
         )
     match = _PERCENT_QUESTION.fullmatch(claim_for_math)
@@ -1411,6 +1589,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
             meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
+            target=f"convert({value}, {from_unit}, {to_unit})",
+        )
+    match = _UNIT_EQUALITY_QUESTION.fullmatch(claim_for_math)
+    if match:
+        value, from_unit, expected, to_unit = (
+            match.group("value"), match.group("from_unit"), match.group("expected"), match.group("to_unit")
+        )
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs={"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None},
+            meaning=f"Convert {value} {from_unit} to {to_unit}; the written {expected} is treated as a rounded estimate.",
+            domain="exact unit conversion",
+            assumptions=["The named units use MathCase's allowlisted exact factors; the displayed decimal is rounded, not an exact equality."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
     match = _MEAN_QUESTION.fullmatch(claim_for_math)
@@ -1445,6 +1637,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["Each listed value is exact and all values receive equal weight."],
                 target=f"mean({', '.join(raw_values)})",
             )
+    if re.fullmatch(r"\s*area\s*:\s*1\s*/\s*4\s*(?:π|pi)\s*[?!.]?\s*", claim_for_math, re.IGNORECASE):
+        return _review_formalization(
+            "I read the expression as π/4, but the wording is ambiguous and I did not run a checker.",
+            [
+                "Should I use π/4 as the exact expression?",
+                "Or did you mean a geometric area with a specified shape and dimensions?",
+            ],
+            plain_answer="I read 1/4π as π/4, but I need you to confirm that reading before checking.",
+        )
     match = next(
         (
             candidate_match
@@ -1581,7 +1782,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if match:
         expression = match.group("expr").strip()
         integer_value = _safe_integer_expression(expression)
-        if integer_value is not None and has_grouped_integer:
+        if integer_value is not None and (has_grouped_integer or "(" in expression or ")" in expression):
             _, value = integer_value
             equality = f"{expression} = {value}"
             return _native_formalization(
@@ -1590,6 +1791,8 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["The expression uses only nonnegative integers, parentheses, +, *, and integer powers."],
                 target=equality,
             )
+        if integer_value is not None:
+            return None
         if not any(symbol in expression for symbol in "/-."):
             return None
         try:
@@ -1602,6 +1805,57 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Evaluate the exact rational expression {expression}.", domain="exact rational arithmetic",
             assumptions=["The expression uses only integers, parentheses, +, -, *, /, and integer powers."],
             target=equality,
+        )
+    return None
+
+
+def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
+    """Give a recognized kind a concrete boundary instead of a generic decline."""
+    lowered = claim.casefold()
+    if re.search(r"\b(?:integral|limit|sin\s*\(|cos\s*\(|tan\s*\(|exp\s*\(|log\s*\(|ln\s*\(|e\s*\^)", lowered):
+        return _review_formalization(
+            "I recognize a calculus expression, but the live checker handles finite polynomial derivatives only.",
+            [
+                "Can you rewrite it as a finite polynomial in x?",
+                "For a working example, try 'What is the derivative of x^3?'?",
+            ],
+            plain_answer="I can differentiate polynomials in x only; this expression is not checked yet.",
+        )
+    if re.search(r"\b(?:area|perimeter|volume|hypotenuse|angle|triangle|rectangle|circle)\b", lowered):
+        return _review_formalization(
+            "I recognize a geometry question, but this wording does not provide a supported shape and complete dimensions.",
+            [
+                "Which shape and dimensions should I use?",
+                "For a working example, try 'What is the area of a circle with radius 3?'?",
+            ],
+            plain_answer="Geometry is recognised, but this shape or dimension set is not checked yet.",
+        )
+    if re.search(r"\b(?:probability|chance|odds)\b", lowered):
+        return _review_formalization(
+            "I recognize a probability question, but I need a finite experiment and its assumptions.",
+            [
+                "What finite outcomes and probabilities should I use?",
+                "For a working example, try 'What is the probability of exactly two heads in three fair coin flips?'?",
+            ],
+            plain_answer="Probability is recognised, but this experiment is not specified for a checker.",
+        )
+    if re.search(r"\b(?:equation|solve|root|factor)\b", lowered):
+        return _review_formalization(
+            "I recognize an equation or factorisation request, but its notation is outside the supported exact forms.",
+            [
+                "Can you write the equation with explicit integer coefficients?",
+                "For a working example, try 'Solve x^2 - 5x + 6 = 0'?",
+            ],
+            plain_answer="This equation form is not checked yet.",
+        )
+    if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
+        return _review_formalization(
+            "I recognize a unit-conversion request, but the units or wording are not in the allowlisted exact table.",
+            [
+                "Which allowlisted units should I convert?",
+                "For a working example, try 'Convert 10 kilometers to miles'?",
+            ],
+            plain_answer="These units are not checked by the current exact conversion table.",
         )
     return None
 
@@ -1659,6 +1913,9 @@ def _decode_claim(claim: str) -> dict[str, Any]:
                 "questions": ["Rewrite the equality with supported finite rational notation."],
             }
     if not match:
+        specific = _specific_unmatched_review(claim)
+        if specific is not None:
+            return specific
         return {
             "kind": "review",
             "formalization_status": "NEEDS_REVIEW",
@@ -1666,14 +1923,13 @@ def _decode_claim(claim: str) -> dict[str, Any]:
             "formal_target": "",
             "lean_source": "",
             "teaching": (
-                "I did not find a unique safe proposition in this sentence. "
-                "Before Lean can check it, decide what the objects are, state the "
-                "assumptions, and say exactly what should be proved."
+                "I could not identify a supported mathematical kind and exact "
+                "target from this wording, so I did not run a checker."
             ),
             "questions": [
-                "What are the variables and their domains?",
-                "Which assumptions are required?",
-                "What exact conclusion should Lean check?",
+            "Which mathematical kind is this: arithmetic, geometry, probability, or something else?",
+            "What inputs, domain, or assumptions should the checker use?",
+            "What exact result should be checked?",
             ],
         }
     left = _safe_integer_expression(match.group("lhs"))
@@ -1701,8 +1957,8 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     teaching = (
         f"I parsed both sides as natural-number arithmetic and evaluated them exactly: "
         f"left = {left_value}, right = {right_value}. "
-        "That is a deterministic pre-check, not yet a Lean kernel receipt. "
-        "The generated source is a candidate for the pinned Lean checker."
+        "That is an exact arithmetic result, not yet a Lean kernel receipt. "
+        "The formal target is preserved separately if a pinned proof is needed."
     )
     native_claim = f"{match.group('lhs')} = {match.group('rhs')}"
     native_receipt = decimal_arithmetic_v2.check_arithmetic(native_claim)["data"]["receipt"]
@@ -1727,7 +1983,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         "teaching": teaching,
         "questions": [
             "Does the natural-number interpretation match what you meant?",
-            "If it is true, run the generated source in the pinned Lean environment.",
+            "If a kernel proof is needed, attach a pinned Lean receipt for this exact target.",
         ],
     }
 
@@ -1790,6 +2046,7 @@ def _board_url(state: dict[str, Any]) -> str:
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
         "proposed_meaning", "assumptions", "domain", "exact_target", "clarification_required",
         "case_suggestions", "case_suggestion_status", "case_suggestion_explanation",
+        "explore_url", "explore_label",
         "evidence_status", "evidence_invalidated", "native_case_id", "native_inputs", "native_result", "plain_answer",
         "native_receipt", "statement_check",
     )
@@ -1885,7 +2142,12 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
-        "next_actions": list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else [],
+        "next_actions": (
+            [] if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("status") == "FINISHED"
+            else [f"guided_{state['guided_session']['next_step']}"]
+            if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("next_step")
+            else [action for action in _ACTIONS if guided_actions_enabled() or not action.startswith("guided_")] if len(state["events"]) <= MAX_TRANSITIONS else []
+        ),
         "cost_policy": {
             "provider_calls": 0,
             "paid_credits_used": 0,
@@ -2185,6 +2447,8 @@ def _apply_action(
         raise _refusal("PIPELINE_HISTORY_LIMIT", f"Each pipeline supports up to {MAX_TRANSITIONS} transitions.")
     if action not in _ACTIONS:
         raise _refusal("PIPELINE_ACTION_INVALID", f"Choose one of: {', '.join(_ACTIONS)}.")
+    if action.startswith("guided_") and not guided_actions_enabled():
+        raise _refusal("GUIDED_ACTIONS_DISABLED", "Guided actions are not enabled on this hosted profile.")
     if note:
         note = _validate_text(note, name="note", limit=MAX_EVENT_CHARS)
     if revision:
@@ -2239,7 +2503,7 @@ def _apply_action(
             )
         state["status"] = "CHECK_READY_LOCAL_ONLY" if state["formalization"]["kind"] == "arithmetic" else "NEEDS_FORMALIZATION_REVIEW"
         event["checker_verdict"] = "NOT_RUN"
-        event["check_boundary"] = "The deterministic pre-check ran locally; no Lean process or provider was started by MCP."
+        event["check_boundary"] = "The local arithmetic interpretation ran; no Lean process or provider was started by MCP."
     elif action == "add_result":
         if not note:
             raise _refusal("PIPELINE_RESULT_REQUIRED", "Provide a short result or observation in note.")

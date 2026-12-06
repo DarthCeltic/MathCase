@@ -20,6 +20,22 @@ class PlainQuestionMCPTests(unittest.TestCase):
         self.assertTrue(data["questions"])
         self.assertIn("No checker ran", data["not_checked"])
 
+    def test_current_copy_uses_plain_boundaries_not_internal_formalization_jargon(self):
+        declined = fraction_server.mathcase_plain_question("Explain this graph claim")["data"]
+        visible = " ".join([
+            declined["answer_sentence"],
+            *declined["how_worked"],
+            declined["not_checked"],
+            *declined["questions"],
+        ])
+        for phrase in ("unique safe proposition", "open formalization", "objects, assumptions, and conclusion"):
+            self.assertNotIn(phrase, visible)
+        self.assertIn("mathematical kind", visible)
+
+        checked = fraction_server.mathcase_plain_question("What is 2 + 2?")["data"]
+        self.assertNotIn("Run the pinned Lean checker", " ".join(checked["how_worked"]))
+        self.assertIn("Not yet proved in Lean", checked["not_checked"])
+
 
 if __name__ == "__main__":
     unittest.main()

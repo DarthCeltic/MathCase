@@ -20,9 +20,10 @@ theorem mathcase_pipeline_claim : (2 + 2 : Nat) = 4 := by
   norm_num
 ```
 
-The result also explains that the integer pre-check is not a Lean receipt. It
-classifies the question as arithmetic, number theory, geometry, probability,
-calculus, discrete mathematics, or open formalization, then gives a six-step
+The result also explains that the exact arithmetic interpretation is not a
+Lean receipt. It classifies the question as arithmetic, number theory,
+geometry, probability, calculus, discrete mathematics, or an unmatched
+question needing clarification, then gives a six-step
 breakdown and bounded guidance for any AI helping with the next step. A human
 can compare the target with the question before accepting it. A false equality
 receives a candidate expected to fail; it is not reported as a proof. A broad sentence such as “Every prime divides a square” returns
