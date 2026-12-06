@@ -240,12 +240,32 @@ class CalculusStructuredTests(unittest.TestCase):
         self.assertIn("pi", unknown.get("why", ""))
         self.assertIn("domain of ln", unknown.get("why", ""))
 
+    def test_tangent_constant_poles_use_the_same_domain_rule(self):
+        for problem in ("tan(pi/2)", "tan(-pi/2)", "tan(5*pi/2)"):
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, "0")
+                self.assertEqual(result.get("code"), "CALCULUS_DOMAIN_UNDEFINED")
+                self.assertEqual(
+                    result.get("why"),
+                    f"tan needs cos of its argument to be nonzero. Here cos({problem[4:-1]}) is 0.",
+                )
+        for problem in ("tan(1)", "tan(pi/4)", "tan(e)"):
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, "0")
+                self.assertEqual(result.get("code"), "CALCULUS_DOMAIN_UNDECIDED")
+                self.assertIn(problem[4:-1], result.get("why", ""))
+        self.assertEqual(
+            fraction_server.mathcase_check_math("derivative", "tan(x)", "1/cos(x)^2")["data"]["verdict"],
+            "CALCULUS_TRUE",
+        )
+
     def test_generated_zero_terms_cannot_hide_domain_faults(self):
         undefined = (
             "ln(-e)", "ln(-pi)", "sqrt(-e)", "sqrt(-pi)", "ln(3 - pi)",
             "ln(1 - e)", "ln(sin(0))", "sqrt(e - 3)", "1/sin(0)",
             "1/ln(1)", "ln(x - x - 1)", "1/(x - x)", "ln((x - 1)/(x - 1) - 2)",
             "ln((x^2 - 1)/(x - 1) - x - 3)", "1/(pi - pi)",
+            "tan(1)", "tan(pi/4)", "tan(T)",
         )
         templates = (
             "1 + 0*{term}",

@@ -37,6 +37,8 @@ MAX_COMPONENT = 10**18
 class _Tok:
     kind: str
     value: str
+    start: int = 0
+    end: int = 0
 
 
 Expr = tuple[Any, ...]
@@ -193,6 +195,7 @@ class _Parser:
             raise _refusal("CALCULUS_NOTATION_INVALID", "Give one non-empty formal calculus expression.")
         if len(text) > MAX_CHARS:
             raise _refusal("CALCULUS_LIMIT_EXCEEDED", "A calculus expression is limited to 500 characters.")
+        self.text = text
         self.tokens: list[_Tok] = []
         position = 0
         while position < len(text):
@@ -201,9 +204,12 @@ class _Parser:
             match = _TOKENS.match(text, position)
             if not match:
                 raise _refusal("CALCULUS_NOTATION_INVALID", "Use exact numbers, x, pi, e, functions and + - * / ^.")
-            self.tokens.append(_Tok("number" if match.group("number") else "name" if match.group("name") else "op", match.group(0).strip()))
+            self.tokens.append(_Tok(
+                "number" if match.group("number") else "name" if match.group("name") else "op",
+                match.group(0).strip(), match.start(), match.end(),
+            ))
             position = match.end()
-        self.tokens.append(_Tok("end", ""))
+        self.tokens.append(_Tok("end", "", len(text), len(text)))
         self.index = 0
 
     def peek(self, value: str | None = None) -> _Tok:
@@ -277,10 +283,11 @@ class _Parser:
             if token.value in {"pi", "e"}:
                 return ("symbol", token.value)
             if self.peek().value == "(":
-                self.take("(")
+                opening = self.take("(")
                 argument = self.expression()
-                self.take(")")
-                _guard_function_domain(token.value, argument)
+                closing = self.take(")")
+                argument_text = self.text[opening.end:closing.start].strip()
+                _guard_function_domain(token.value, argument, argument_text)
                 return _func(token.value, argument)
             raise _refusal("CALCULUS_NOTATION_INVALID", "Only x, pi, e and supported named functions are allowed.")
         if token.value == "(":
@@ -364,9 +371,82 @@ def _domain_label(name: str) -> str:
     return "ln" if name == "ln" else "sqrt" if name == "sqrt" else "division"
 
 
-def _guard_function_domain(name: str, argument: Expr) -> None:
+def _pi_linear(expr: Expr) -> tuple[Fraction, Fraction] | None:
+    """Return (pi coefficient, rational offset) for a small linear angle."""
+    kind = expr[0]
+    if kind == "symbol":
+        return (Fraction(1), Fraction(0)) if expr[1] == "pi" else None
+    if kind == "const":
+        return Fraction(0), _value(expr)
+    if kind == "add":
+        parts = [_pi_linear(item) for item in expr[1]]
+        if any(part is None for part in parts):
+            return None
+        return (
+            sum((part[0] for part in parts), Fraction(0)),
+            sum((part[1] for part in parts), Fraction(0)),
+        )
+    if kind == "mul":
+        result = (Fraction(0), Fraction(1))
+        for item in expr[1]:
+            part = _pi_linear(item)
+            if part is None:
+                return None
+            if part[0] and result[0]:
+                return None
+            if part[0]:
+                result = (part[0] * result[1], part[1] * result[1])
+            else:
+                result = (result[0] * part[1], result[1] * part[1])
+        return result
+    if kind == "div":
+        numerator, denominator = _pi_linear(expr[1]), _pi_linear(expr[2])
+        if numerator is None or denominator is None or denominator[0] != 0 or denominator[1] == 0:
+            return None
+        return numerator[0] / denominator[1], numerator[1] / denominator[1]
+    if kind == "pow" and expr[2] == 0:
+        return Fraction(0), Fraction(1)
+    return None
+
+
+def _cos_zero_status(expr: Expr) -> bool | None:
+    """Return True/False when cos(expr) is exactly zero/nonzero, else unknown."""
+    constant = _constant_exact(expr)
+    if constant is not None:
+        return False if constant == 0 else None
+    linear = _pi_linear(expr)
+    if linear is None or linear[1] != 0:
+        return None
+    coefficient = linear[0]
+    # Among rational multiples of pi, cosine vanishes exactly at odd half-turns.
+    if coefficient.denominator == 2 and coefficient.numerator % 2:
+        return True
+    # Keep the boundary conservative: only integer multiples are certified
+    # nonzero here; values such as pi/4 remain undecided by design.
+    if coefficient.denominator == 1:
+        return False
+    return None
+
+
+def _guard_function_domain(name: str, argument: Expr, display: str | None = None) -> None:
     """Check every function argument before simplification can hide it."""
+    shown = display or _format(argument)
     if name == "ln" and _ln_e_power_value(argument) is not None:
+        return
+    if name == "tan":
+        if _contains_variable(argument):
+            return
+        zero_status = _cos_zero_status(argument)
+        if zero_status is True:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDEFINED",
+                f"tan needs cos of its argument to be nonzero. Here cos({shown}) is 0.",
+            )
+        if zero_status is None:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDECIDED",
+                f"This checker cannot tell whether cos({shown}) is nonzero for tan.",
+            )
         return
     value = _exact_domain_value(argument)
     if name == "ln" and value is not None and value <= 0:
