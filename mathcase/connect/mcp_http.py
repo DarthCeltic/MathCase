@@ -97,12 +97,16 @@ class _TenantAuth:
             pipeline.reset_tenant_context(context)
 
 
-def _serialize_pipeline(tool):
+def _serialize_pipeline(tool, *, guided_enabled: bool = True):
     """Check the history quota and freeze each HTTP response inside the same lock."""
     @wraps(tool)
     def guarded(**arguments):
         with _PIPELINE_LOCK:
-            result = deepcopy(tool(**arguments))
+            token = pipeline.set_guided_actions_enabled(guided_enabled)
+            try:
+                result = deepcopy(tool(**arguments))
+            finally:
+                pipeline.reset_guided_actions_enabled(token)
             if "data" in result:
                 data = result["data"]
                 used = len(data["pipeline"]["events"]) - 1
@@ -138,13 +142,16 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
 
     mcp = fraction_server.create_server(include_local=toolset != "core", compact=toolset == "extended",
                                         public_origin=f"https://{public_host}" if public_host else "")
+    guided_enabled = toolset != "extended"
     for tool, annotations in (
         (fraction_server.mathcase_start_pipeline, fraction_server.PIPELINE_ACTION),
         (fraction_server.mathcase_continue_pipeline, fraction_server.PIPELINE_ACTION),
         (fraction_server.mathcase_pipeline_status, fraction_server.READ_ONLY),
     ):
         mcp.remove_tool(tool.__name__)
-        mcp.tool(title=fraction_server.TOOL_TITLES[tool.__name__], annotations=annotations)(_serialize_pipeline(tool))
+        mcp.tool(title=fraction_server.TOOL_TITLES[tool.__name__], annotations=annotations)(
+            _serialize_pipeline(tool, guided_enabled=guided_enabled)
+        )
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:

@@ -154,6 +154,33 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(refused["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(refused["formalization"]["plain_answer"], "Division by zero is undefined.")
 
+    def test_outside_set_front_door_routes_specific_kinds_and_never_uses_rounded_equals(self):
+        expression = pipeline.start_pipeline("What is (12 + 8) * 3?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(expression["plain_answer"], "(12 + 8) × 3 = 60")
+        choose = pipeline.start_pipeline("How many ways can I choose 3 items from 10?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(choose["plain_answer"], "Choices: 120")
+        unit = pipeline.start_pipeline("10 kilometers = 6.21371 miles")["data"]["pipeline"]["formalization"]
+        self.assertIn("78125/12573 miles", unit["plain_answer"])
+        self.assertIn("≈ 6.21371 miles, rounded", unit["plain_answer"])
+        self.assertNotIn("= 6.21371 miles", unit["plain_answer"])
+        factor = pipeline.start_pipeline("Factor 97")["data"]["pipeline"]["formalization"]
+        self.assertEqual(factor["plain_answer"], "97 is prime")
+        ambiguous = pipeline.start_pipeline("Area: 1/4π")["data"]["pipeline"]["formalization"]
+        self.assertIn("π/4", ambiguous["plain_answer"])
+        self.assertIn("confirm", ambiguous["plain_answer"])
+
+    def test_recognized_declines_name_a_reason_and_next_step(self):
+        for question, reason in {
+            "What is 1/0?": "Division by zero is undefined",
+            "What is the derivative of sin(x)?": "polynomials in x only",
+            "What is the area of a rectangle?": "geometry question",
+        }.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                text = " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])])
+                self.assertIn(reason, text)
+                self.assertTrue(formalization["questions"])
+
     def test_open_questions_and_unsupported_calculus_have_named_next_steps(self):
         goldbach = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]["formalization"]
         largest = pipeline.start_pipeline("Is there a largest prime number?")["data"]["pipeline"]["formalization"]

@@ -76,8 +76,34 @@ class GuidedLoopTests(unittest.TestCase):
         self.assertEqual(receipt["verdict"], "CONCRETE_FALSE")
         session = self._finish("Give a certificate that gcd(84,30) = 7", "bounded-concrete-math", [receipt], witness={"a": 84, "b": 30, "claimed": 7})
         status = session["records"][5]["output"]["status_text"]
-        self.assertIn("refuted", status)
+        self.assertIn("caller reports a counterexample; checked fact:", status)
         self.assertIn("gcd(84, 30)", status)
+
+    def test_linked_statement_includes_verdict_and_write_up_must_quote_it(self):
+        receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 + 5 = 10"})["data"]["receipt"]
+        self.assertEqual(receipt["verdict"], "ARITHMETIC_FALSE")
+        started = pipeline.start_pipeline("Check the odd-sum instance.")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["exact"], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"input": "1+3+5"}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The instance is true."))
+        pipeline.guided_step(pid, "attack", _note(witness_receipts=[receipt]))
+        pipeline.guided_step(pid, "choose_method", _note(methods=[
+            {"name": "direct", "best_for": "small exact cases", "tradeoff": "bounded"},
+            {"name": "proof", "best_for": "general claims", "tradeoff": "needs a proof"},
+        ]))
+        checked = pipeline.guided_step(pid, "check", _note(receipts=[receipt]))["data"]
+        status = checked["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"]
+        self.assertIn("false: 1 + 3 + 5 = 10", status)
+        with self.assertRaises(projection.ConnectRefusal) as bare:
+            pipeline.guided_step(pid, "write_up", _note(
+                text="1 + 3 + 5 = 10.", not_proved="The caller wording is not checked.", next_question="What next?",
+            ))
+        self.assertEqual(bare.exception.code, "GUIDED_WRITEUP_UNSUPPORTED")
+        finished = pipeline.guided_step(pid, "write_up", _note(
+            text="false: 1 + 3 + 5 = 10.", not_proved="The caller wording is not checked.", next_question="What next?",
+        ))["data"]
+        self.assertEqual(finished["pipeline"]["guided_session"]["records"][-2]["output"]["caller_reported_refutation"], False)
 
     def test_quadratic_counterexample_receipt_is_linked_at_n_40(self):
         receipt = catalog.check_case("integer-primality-factorization", {"n": "1681"})["data"]["receipt"]
@@ -109,6 +135,39 @@ class GuidedLoopTests(unittest.TestCase):
         with self.assertRaises(projection.ConnectRefusal) as refused:
             pipeline.guided_step(pid, "attack", _note(witness_receipts=[altered]))
         self.assertEqual(refused.exception.code, "GUIDED_RECEIPT_REJECTED")
+
+    def test_refuting_witness_cannot_reuse_a_receipt_for_another_input(self):
+        receipt = catalog.check_case(
+            "bounded-concrete-math",
+            {"operation": "gcd", "arguments": {"a": 84, "b": 30}, "expected": 7},
+        )["data"]["receipt"]
+        started = pipeline.start_pipeline("Give a certificate that gcd(100,75) = 25.")["data"]
+        pid = started["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["exact integers"], case_id="bounded-concrete-math"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"a": 100, "b": 75}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="gcd(100,75) = 25"))
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            pipeline.guided_step(
+                pid,
+                "attack",
+                _note(
+                    witness_receipts=[receipt],
+                    witness={"a": 100, "b": 75, "claimed": 25},
+                    refutes=True,
+                ),
+            )
+        self.assertEqual(refused.exception.code, "GUIDED_WITNESS_MISMATCH")
+
+    def test_guided_receipt_replay_checks_each_ordered_record_digest(self):
+        receipt = catalog.check_case("rational-arithmetic", {"claim": "1 + 3 = 4"})["data"]["receipt"]
+        session = self._finish("Check this instance.", "rational-arithmetic", [receipt])
+        tampered = json.loads(json.dumps(session["receipt"]))
+        tampered["records"][0]["supplied"]["assumptions"] = ["changed"]
+        core = {key: value for key, value in tampered.items() if key not in {"schema", "receipt_sha256"}}
+        tampered["receipt_sha256"] = guided_loop._sha(core)
+        with self.assertRaises(projection.ConnectRefusal) as refused:
+            guided_loop.replay_receipt(tampered)
+        self.assertEqual(refused.exception.code, "GUIDED_RECEIPT_MISMATCH")
 
     def test_registered_package_replay_is_a_verified_link(self):
         receipt = catalog.check_case("matrix-exponent-2x2-v1", {"action": "run"})["data"]["receipt"]
@@ -231,7 +290,18 @@ class GuidedLoopProtocolTests(unittest.TestCase):
         checked = await self.call("mathcase_guided_step", {
             "pipeline_id": pid, "step": "check", "note": _note(receipts=[false_gcd]),
         })
-        self.assertIn("refuted", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
+        self.assertIn("caller reports a counterexample; checked fact:", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
+
+        # A caller may report a counterexample, but MathCase labels the claim
+        # rather than pretending the linked positive fact refuted it.
+        pid = await self.prepare("Is n^2+n+41 always prime?", "rational-arithmetic")
+        await self.advance_to_check(pid, instance, witness={"n": 2}, refutes=True)
+        checked = await self.call("mathcase_guided_step", {
+            "pipeline_id": pid, "step": "check", "note": _note(receipts=[instance]),
+        })
+        output = checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]
+        self.assertIn("caller reports a counterexample; checked fact:", output["status_text"])
+        self.assertTrue(output["caller_reported_refutation"])
 
         # The caller supplies n=40; MathCase links the independently checked 1681 witness.
         pid = await self.prepare("Is n^2+n+41 prime for every n?", "integer-primality-factorization")

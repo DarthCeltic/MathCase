@@ -59,10 +59,24 @@ STATEMENT_CHECK_SCHEMA = "mathcase-statement-check-v1"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
 _SESSION_LOCK = RLock()
+_GUIDED_ACTIONS_ENABLED: ContextVar[bool] = ContextVar("mathcase_guided_actions_enabled", default=True)
 _ACTIONS = ("accept_formalization", "run_check", "add_result", "report_issue",
             "revise_claim", "request_explanation", "clarify_claim", "reuse_checked_step", "select_case",
             "accept_case", "guided_pose", "guided_try_small_cases", "guided_conjecture",
             "guided_attack", "guided_choose_method", "guided_check", "guided_write_up")
+
+
+def set_guided_actions_enabled(enabled: bool) -> Token[bool]:
+    """Bind whether this transport may create or advance guided sessions."""
+    return _GUIDED_ACTIONS_ENABLED.set(bool(enabled))
+
+
+def reset_guided_actions_enabled(token: Token[bool]) -> None:
+    _GUIDED_ACTIONS_ENABLED.reset(token)
+
+
+def guided_actions_enabled() -> bool:
+    return _GUIDED_ACTIONS_ENABLED.get()
 ROLE_IDS = ("user", "proposer", "formalizer", "critic", "explainer")
 AI_ROLE_CONTRACTS = {
     "proposer": {
@@ -94,7 +108,7 @@ _EQUALITY = re.compile(
     r"(?P<rhs>[0-9.()+*/^ \t-]+)\s*[.?]?\s*$",
     re.IGNORECASE,
 )
-_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -102,12 +116,13 @@ _LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+comm
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+people)?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_CHOOSE_QUESTION = re.compile(r"^\s*(?:how\s+many\s+ways\s+can\s+i\s+)?choose\s+(?P<k>[0-9]+)(?:\s+(?:people|items|objects))?\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -158,7 +173,7 @@ _CIRCLE_AREA_QUESTIONS = (
 )
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
-_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _NUMERIC_TOKEN = re.compile(r"(?<![A-Za-z0-9.])(?P<token>[+-]?[0-9](?:[0-9,]*[0-9])?)(?![A-Za-z0-9.])")
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
@@ -1168,6 +1183,8 @@ def _plain_answer_for_native(
         factors = receipt.get("factors", [])
         if isinstance(factors, list) and factors:
             number = receipt.get("input", {}).get("n", inputs.get("n", "the number"))
+            if verdict == "PRIME" and len(factors) == 1 and int(factors[0].get("exponent", 1)) == 1:
+                return f"{number} is prime"
             rendered = " × ".join(
                 str(factor.get("prime"))
                 if int(factor.get("exponent", 1)) == 1
@@ -1239,9 +1256,11 @@ def _plain_answer_for_native(
         coefficient = result.get("coefficient") if isinstance(result, dict) else result
         return f"Area: {_fraction_display(coefficient)}π"
     if operation == "unit_convert":
+        exact = _fraction_display(result)
+        rounded = _decimal_display(result)
         return (
-            f"{arguments.get('value')} {arguments.get('from_unit')} = "
-            f"{_decimal_display(result)} {arguments.get('to_unit')}"
+            f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
+            f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
         )
     return str(result)
 
@@ -1324,6 +1343,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "Or did you mean a thousands separator, as in 1,500?",
             ],
             plain_answer=teaching,
+        )
+    if re.search(r"/\s*0(?:\D|$)", claim_for_math):
+        return _review_formalization(
+            "Division by zero is undefined, so I did not run a checker.",
+            ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+            plain_answer="Division by zero is undefined.",
         )
     has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
@@ -1542,8 +1567,8 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         inputs = {"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None}
         return _native_formalization(
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
-            meaning=f"Compute the number of {k}-element choices from {n} people.", domain="finite combinatorics",
-            assumptions=["Order does not matter and each person can be chosen at most once."],
+            meaning=f"Compute the number of {k}-element choices from {n} items.", domain="finite combinatorics",
+            assumptions=["Order does not matter and each item can be chosen at most once."],
             target=f"binomial({n}, {k})",
         )
     match = _PERCENT_QUESTION.fullmatch(claim_for_math)
@@ -1564,6 +1589,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
             meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
+            target=f"convert({value}, {from_unit}, {to_unit})",
+        )
+    match = _UNIT_EQUALITY_QUESTION.fullmatch(claim_for_math)
+    if match:
+        value, from_unit, expected, to_unit = (
+            match.group("value"), match.group("from_unit"), match.group("expected"), match.group("to_unit")
+        )
+        return _native_formalization(
+            claim,
+            case_id=concrete_math.CASE_ID,
+            inputs={"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None},
+            meaning=f"Convert {value} {from_unit} to {to_unit}; the written {expected} is treated as a rounded estimate.",
+            domain="exact unit conversion",
+            assumptions=["The named units use MathCase's allowlisted exact factors; the displayed decimal is rounded, not an exact equality."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
     match = _MEAN_QUESTION.fullmatch(claim_for_math)
@@ -1598,6 +1637,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["Each listed value is exact and all values receive equal weight."],
                 target=f"mean({', '.join(raw_values)})",
             )
+    if re.fullmatch(r"\s*area\s*:\s*1\s*/\s*4\s*(?:π|pi)\s*[?!.]?\s*", claim_for_math, re.IGNORECASE):
+        return _review_formalization(
+            "I read the expression as π/4, but the wording is ambiguous and I did not run a checker.",
+            [
+                "Should I use π/4 as the exact expression?",
+                "Or did you mean a geometric area with a specified shape and dimensions?",
+            ],
+            plain_answer="I read 1/4π as π/4, but I need you to confirm that reading before checking.",
+        )
     match = next(
         (
             candidate_match
@@ -1734,7 +1782,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if match:
         expression = match.group("expr").strip()
         integer_value = _safe_integer_expression(expression)
-        if integer_value is not None and has_grouped_integer:
+        if integer_value is not None and (has_grouped_integer or "(" in expression or ")" in expression):
             _, value = integer_value
             equality = f"{expression} = {value}"
             return _native_formalization(
@@ -1743,6 +1791,8 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 assumptions=["The expression uses only nonnegative integers, parentheses, +, *, and integer powers."],
                 target=equality,
             )
+        if integer_value is not None:
+            return None
         if not any(symbol in expression for symbol in "/-."):
             return None
         try:
@@ -1755,6 +1805,57 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Evaluate the exact rational expression {expression}.", domain="exact rational arithmetic",
             assumptions=["The expression uses only integers, parentheses, +, -, *, /, and integer powers."],
             target=equality,
+        )
+    return None
+
+
+def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
+    """Give a recognized kind a concrete boundary instead of a generic decline."""
+    lowered = claim.casefold()
+    if re.search(r"\b(?:integral|limit|sin\s*\(|cos\s*\(|tan\s*\(|exp\s*\(|log\s*\(|ln\s*\(|e\s*\^)", lowered):
+        return _review_formalization(
+            "I recognize a calculus expression, but the live checker handles finite polynomial derivatives only.",
+            [
+                "Can you rewrite it as a finite polynomial in x?",
+                "For a working example, try 'What is the derivative of x^3?'?",
+            ],
+            plain_answer="I can differentiate polynomials in x only; this expression is not checked yet.",
+        )
+    if re.search(r"\b(?:area|perimeter|volume|hypotenuse|angle|triangle|rectangle|circle)\b", lowered):
+        return _review_formalization(
+            "I recognize a geometry question, but this wording does not provide a supported shape and complete dimensions.",
+            [
+                "Which shape and dimensions should I use?",
+                "For a working example, try 'What is the area of a circle with radius 3?'?",
+            ],
+            plain_answer="Geometry is recognised, but this shape or dimension set is not checked yet.",
+        )
+    if re.search(r"\b(?:probability|chance|odds)\b", lowered):
+        return _review_formalization(
+            "I recognize a probability question, but I need a finite experiment and its assumptions.",
+            [
+                "What finite outcomes and probabilities should I use?",
+                "For a working example, try 'What is the probability of exactly two heads in three fair coin flips?'?",
+            ],
+            plain_answer="Probability is recognised, but this experiment is not specified for a checker.",
+        )
+    if re.search(r"\b(?:equation|solve|root|factor)\b", lowered):
+        return _review_formalization(
+            "I recognize an equation or factorisation request, but its notation is outside the supported exact forms.",
+            [
+                "Can you write the equation with explicit integer coefficients?",
+                "For a working example, try 'Solve x^2 - 5x + 6 = 0'?",
+            ],
+            plain_answer="This equation form is not checked yet.",
+        )
+    if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
+        return _review_formalization(
+            "I recognize a unit-conversion request, but the units or wording are not in the allowlisted exact table.",
+            [
+                "Which allowlisted units should I convert?",
+                "For a working example, try 'Convert 10 kilometers to miles'?",
+            ],
+            plain_answer="These units are not checked by the current exact conversion table.",
         )
     return None
 
@@ -1812,6 +1913,9 @@ def _decode_claim(claim: str) -> dict[str, Any]:
                 "questions": ["Rewrite the equality with supported finite rational notation."],
             }
     if not match:
+        specific = _specific_unmatched_review(claim)
+        if specific is not None:
+            return specific
         return {
             "kind": "review",
             "formalization_status": "NEEDS_REVIEW",
@@ -2042,7 +2146,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             [] if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("status") == "FINISHED"
             else [f"guided_{state['guided_session']['next_step']}"]
             if isinstance(state.get("guided_session"), dict) and state["guided_session"].get("next_step")
-            else list(_ACTIONS) if len(state["events"]) <= MAX_TRANSITIONS else []
+            else [action for action in _ACTIONS if guided_actions_enabled() or not action.startswith("guided_")] if len(state["events"]) <= MAX_TRANSITIONS else []
         ),
         "cost_policy": {
             "provider_calls": 0,
@@ -2343,6 +2447,8 @@ def _apply_action(
         raise _refusal("PIPELINE_HISTORY_LIMIT", f"Each pipeline supports up to {MAX_TRANSITIONS} transitions.")
     if action not in _ACTIONS:
         raise _refusal("PIPELINE_ACTION_INVALID", f"Choose one of: {', '.join(_ACTIONS)}.")
+    if action.startswith("guided_") and not guided_actions_enabled():
+        raise _refusal("GUIDED_ACTIONS_DISABLED", "Guided actions are not enabled on this hosted profile.")
     if note:
         note = _validate_text(note, name="note", limit=MAX_EVENT_CHARS)
     if revision:

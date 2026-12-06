@@ -140,7 +140,7 @@ def _replay_linked_receipt(receipt: object) -> dict[str, Any]:
     return replayed
 
 
-def _statement_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any] | None = None) -> str:
+def _statement_body_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any] | None = None) -> str:
     for key in ("statement", "claim"):
         value = receipt.get(key)
         if isinstance(value, str) and value.strip():
@@ -171,6 +171,23 @@ def _statement_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any]
             return boundary.strip()
     digest = receipt.get("receipt_sha256", "")
     return f"linked receipt {digest}"
+
+
+def _verdict_label(verdict: Any) -> str:
+    """Use a short human label while preserving the checker statement text."""
+    token = str(verdict or "").upper()
+    if token.endswith("_FALSE") or token in {"FALSE", "COMPOSITE", "COUNTEREXAMPLE"}:
+        return "false" if token != "COMPOSITE" else "composite"
+    if token.endswith("_TRUE") or token in {"TRUE", "PRIME"}:
+        return "true" if token != "PRIME" else "prime"
+    if token.endswith(("_VERIFIED", "_PASS", "_MATCH")):
+        return "verified"
+    return token.casefold() or "unchecked"
+
+
+def _statement_from_receipt(receipt: dict[str, Any], replay_data: dict[str, Any] | None = None) -> str:
+    body = _statement_body_from_receipt(receipt, replay_data)
+    return f"{_verdict_label(receipt.get('verdict'))}: {body}"
 
 
 def _link_receipts(raw: object, *, field: str) -> list[dict[str, Any]]:
@@ -216,6 +233,47 @@ def _link_receipts(raw: object, *, field: str) -> list[dict[str, Any]]:
     return linked
 
 
+def _validate_witness_binding(linked: list[dict[str, Any]], witness: dict[str, Any]) -> None:
+    """Ensure caller-supplied witness coordinates belong to the linked receipt.
+
+    This is deliberately structural: the guided loop does not decide whether a
+    witness disproves a theorem. It only prevents a receipt for one input from
+    being presented as evidence about another input.
+    """
+    for item in linked:
+        receipt = item.get("receipt")
+        if not isinstance(receipt, dict):
+            continue
+        arguments = receipt.get("arguments")
+        if isinstance(arguments, dict):
+            for witness_key, argument_key in (("a", "a"), ("b", "b"), ("claimed", "expected")):
+                if witness_key in witness and argument_key in arguments:
+                    if str(witness[witness_key]) != str(arguments[argument_key]):
+                        raise _refusal(
+                            "GUIDED_WITNESS_MISMATCH",
+                            "The linked receipt checks different witness inputs than the caller supplied.",
+                        )
+        input_value = receipt.get("input")
+        if isinstance(input_value, dict) and "value" in witness and "n" in input_value:
+            if str(witness["value"]) != str(input_value["n"]):
+                raise _refusal(
+                    "GUIDED_WITNESS_MISMATCH",
+                    "The linked receipt checks a different witness value than the caller supplied.",
+                )
+        factors = receipt.get("factors")
+        if isinstance(factors, list) and "factorization" in witness:
+            expanded: list[str] = []
+            for factor in factors:
+                if isinstance(factor, dict) and "prime" in factor and isinstance(factor.get("exponent"), int):
+                    expanded.extend([str(factor["prime"])] * factor["exponent"])
+            supplied = [str(value) for value in witness.get("factorization", [])] if isinstance(witness.get("factorization"), list) else []
+            if expanded and supplied != expanded:
+                raise _refusal(
+                    "GUIDED_WITNESS_MISMATCH",
+                    "The linked receipt's factorization differs from the caller-supplied witness.",
+                )
+
+
 def _universal_claim(claim: str) -> bool:
     return bool(re.search(r"\b(?:for every|for all|always|universal)\b", claim.casefold()))
 
@@ -223,7 +281,7 @@ def _universal_claim(claim: str) -> bool:
 def _linked_status(claim: str, linked: list[dict[str, Any]], *, refuted: bool = False) -> str:
     statements = "; ".join(item["statement"] for item in linked)
     if refuted:
-        return f"refuted by checked instance: {statements}. Caller wording remains not checked."
+        return f"caller reports a counterexample; checked fact: {statements}. Caller wording remains not checked."
     if _universal_claim(claim):
         return f"checked instances: {statements}. Not proved for all n."
     return f"checked statement: {statements}. Caller wording remains not checked."
@@ -255,6 +313,15 @@ def replay_receipt(packet: object) -> dict[str, Any]:
     linked = core.get("linked_receipts")
     if not isinstance(linked, list) or [item.get("receipt_sha256") for item in linked if isinstance(item, dict)] != core.get("linked_receipt_sha256"):
         raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt linked-digest list is inconsistent.")
+    records = core.get("records")
+    if not isinstance(records, list) or [record.get("step") for record in records if isinstance(record, dict)] != list(STEPS):
+        raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt does not contain the ordered guided records.")
+    for record in records:
+        if not isinstance(record, dict):
+            raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt contains a malformed record.")
+        body = {key: record.get(key) for key in ("step", "supplied", "output")}
+        if record.get("record_sha256") != _sha(body):
+            raise _refusal("GUIDED_RECEIPT_MISMATCH", "A guided record digest does not match its contents.")
     for item in linked:
         if not isinstance(item, dict):
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt contains a malformed linked record.")
@@ -331,11 +398,14 @@ def apply_step(session: dict[str, Any] | None, claim: str, step: str, note: str)
         witness = data.get("witness")
         if data.get("refutes") and not isinstance(witness, dict):
             raise _refusal("GUIDED_WITNESS_REQUIRED", "A refutation must include the caller's structured witness.")
+        refuted = bool(data.get("refutes"))
+        if refuted:
+            _validate_witness_binding(linked, witness)
         # MathCase does not interpret the caller's prose or decide whether a
         # witness is mathematically contradictory. The caller declares that
-        # relationship; MathCase only requires the linked receipt to replay.
-        refuted = bool(data.get("refutes"))
-        output = {"linked_receipts": [{key: item[key] for key in ("case_id", "verdict", "statement", "receipt_sha256")} for item in linked], "witness": deepcopy(witness), "refuted": refuted, "status_text": _linked_status(claim, linked, refuted=refuted)}
+        # relationship; MathCase only checks that its receipt and coordinates
+        # refer to the same input.
+        output = {"linked_receipts": [{key: item[key] for key in ("case_id", "verdict", "statement", "receipt_sha256")} for item in linked], "witness": deepcopy(witness), "caller_reported_refutation": refuted, "status_text": _linked_status(claim, linked, refuted=refuted)}
         session["linked_receipts"].extend(linked)
         session["refuted"] = session.get("refuted", False) or refuted
         supplied = data
@@ -356,7 +426,7 @@ def apply_step(session: dict[str, Any] | None, claim: str, step: str, note: str)
         data = _json_note(note)
         linked = _link_receipts(data.get("receipts"), field="receipts")
         refuted = bool(session.get("refuted", False))
-        output = {"linked_receipts": [{key: item[key] for key in ("case_id", "verdict", "statement", "receipt_sha256")} for item in linked], "status_text": _linked_status(claim, linked, refuted=refuted), "refuted": refuted}
+        output = {"linked_receipts": [{key: item[key] for key in ("case_id", "verdict", "statement", "receipt_sha256")} for item in linked], "status_text": _linked_status(claim, linked, refuted=refuted), "caller_reported_refutation": refuted}
         session["linked_receipts"].extend(linked)
         supplied = data
     else:
