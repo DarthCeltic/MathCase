@@ -326,6 +326,17 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "bounded integer exponents with exact rational bases; undefined zero-base operations decline",
     },
     {
+        "kind": "exact trigonometric values",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=sin, problem='{\"angle\":\"30\",\"unit\":\"degrees\"}', answer='1/2'",
+            "kind=cos, problem='{\"angle\":\"pi/4\",\"unit\":\"radians\"}', answer='sqrt(2)/2'",
+            "kind=tan, problem='{\"angle\":\"60\",\"unit\":\"degrees\"}', answer='sqrt(3)'",
+        ],
+        "checked_by": "mathcase-trigonometry-v1 exact standard-angle table and receipt replay",
+        "boundary": "standard angles from 0 through 330 degrees or exact pi multiples; undefined tangent and non-standard/decimal angles decline",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
