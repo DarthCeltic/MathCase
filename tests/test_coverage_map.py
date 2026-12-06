@@ -11,7 +11,7 @@ class CoverageMapTests(unittest.TestCase):
         self.assertEqual(data["schema"], "mathcase-coverage-map-v1")
         self.assertGreaterEqual(len(data["entries"]), 8)
         self.assertEqual({row["state"] for row in data["entries"]}, {
-            "answers", "checked_structured_not_plain", "not_yet",
+            "answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet",
         })
         for row in data["entries"]:
             self.assertTrue(row["kind"])
@@ -27,6 +27,17 @@ class CoverageMapTests(unittest.TestCase):
         open_rows = [row for row in second["entries"] if row["state"] == "not_yet"]
         self.assertTrue(any("Explore" in row["checked_by"] for row in open_rows))
 
+    def test_typed_only_rows_keep_their_declared_boundary(self):
+        rows = coverage.get_map()["data"]["entries"]
+        self.assertEqual(
+            [row["kind"] for row in rows if row["state"] == "recognised_not_yet_checkable"],
+            ["triangle midpoint", "linear inequalities", "guided proof and revision"],
+        )
+        self.assertEqual(
+            [row["kind"] for row in rows if row["state"] == "checked_structured_not_plain" and row["kind"] == "linear inequalities"],
+            ["linear inequalities"],
+        )
+
     def test_every_map_example_reaches_the_declared_engine_state(self):
         for row in coverage.get_map()["data"]["entries"]:
             for question in row["examples"]:
@@ -35,6 +46,8 @@ class CoverageMapTests(unittest.TestCase):
                     if row["state"] == "answers":
                         self.assertIn(state["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
                         self.assertTrue(state["formalization"].get("plain_answer"))
+                    elif row["state"] == "recognised_not_yet_checkable":
+                        self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
                     else:
                         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
 
@@ -48,6 +61,10 @@ class CoverageMapTests(unittest.TestCase):
                         self.assertIn(data["status"], {"NATIVE_CHECKED", "READY_FOR_LEAN_CHECK"})
                         self.assertTrue(data.get("answer_sentence"))
                         self.assertTrue(data.get("receipt_sha256"))
+                    elif row["state"] == "recognised_not_yet_checkable":
+                        self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                        self.assertTrue(data.get("answer_sentence"))
+                        self.assertTrue(data.get("questions"))
                     else:
                         self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
                         self.assertTrue(data.get("answer_sentence"))

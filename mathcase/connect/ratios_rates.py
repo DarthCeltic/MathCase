@@ -208,7 +208,11 @@ def check_ratios(kind: str, problem: str, answer: str) -> dict[str, Any]:
         verdict = "RATIO_TRUE" if result == claimed else "RATIO_FALSE"
         computed_text = f"{result[0]}:{result[1]}"
         claimed_text = f"{claimed[0]}:{claimed[1]}"
-        sentence = f"True — the ratio is already in simplest form {computed_text}" if verdict == "RATIO_TRUE" else f"False — the simplest form is {computed_text}, not {claimed_text}"
+        sentence = (
+            f"True — {canonical['left']}:{canonical['right']} in simplest form is {computed_text}"
+            if verdict == "RATIO_TRUE"
+            else f"False — {canonical['left']}:{canonical['right']} in simplest form is {computed_text}, not {claimed_text}"
+        )
     else:
         verdict = "RATIO_TRUE" if result == claimed else "RATIO_FALSE"
         computed_text = _answer_text(kind, result)
@@ -220,9 +224,23 @@ def check_ratios(kind: str, problem: str, answer: str) -> dict[str, Any]:
         else:
             sentence = f"False — the ratio equality {label} is {str(result).lower()}"
     elif kind != "ratio_simplify" and verdict == "RATIO_TRUE":
-        sentence = f"True — {label} = {_answer_text(kind, result)}"
+        if kind == "percent_change":
+            sentence = f"True — the change from {canonical['old']} to {canonical['new']} is {_answer_text(kind, result)}"
+        elif kind == "proportion":
+            sentence = f"True — solving the proportion gives {_answer_text(kind, result)}"
+        elif kind == "simple_interest":
+            sentence = f"True — the simple interest is {_answer_text(kind, result)}"
+        else:
+            sentence = f"True — {label} = {_answer_text(kind, result)}"
     elif kind != "ratio_simplify":
-        sentence = f"False — {label} = {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        if kind == "percent_change":
+            sentence = f"False — the change from {canonical['old']} to {canonical['new']} is {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        elif kind == "proportion":
+            sentence = f"False — solving the proportion gives {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        elif kind == "simple_interest":
+            sentence = f"False — the simple interest is {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        else:
+            sentence = f"False — {label} = {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
     core = {
         "schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical,
         "answer": claimed_text, "computed": computed_text,

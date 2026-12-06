@@ -125,7 +125,47 @@ class StructuredDoorFixTests(unittest.TestCase):
                 true_text = _data(kind, problem, answer)["answer_sentence"]
                 false_text = _data(kind, problem, wrong)["answer_sentence"]
                 self.assertIn(fact, true_text)
-                self.assertIn(fact, false_text)
+                if kind == "power_identity":
+                    self.assertIn("identity holds", false_text)
+                else:
+                    self.assertIn(fact, false_text)
+
+    def test_round_two_sentence_shapes_name_the_values(self):
+        self.assertIn("12:18 in simplest form is 2:3", _data("ratio_simplify", '{"left":12,"right":18}', "2:3")["answer_sentence"])
+        self.assertIn("change from 80 to 100 is 25%", _data("percent_change", '{"old":80,"new":100}', "25%")["answer_sentence"])
+        identity_false = _data("power_identity", '{"base":"3","left_exponent":2,"right_exponent":5,"operator":"*"}', "false")["answer_sentence"]
+        self.assertIn("identity holds", identity_false)
+        eigen = _data("eigenpair", "[[2,0],[0,3]]", '{"value":2,"vector":[1,1]}')["answer_sentence"]
+        self.assertIn("A v = [2,3]", eigen)
+        self.assertIn("2 × v = [2,2]", eigen)
+        linear = _data("linear_systems", '{"matrix":[[1,1],[1,-1]],"rhs":[4,2],"variables":["x","y"]}', '{"x":"3","y":"1"}')
+        self.assertIn("x = 3, y = 1", linear["answer_sentence"])
+        midpoint = _data("midpoint", '{"x1":0,"y1":0,"x2":2,"y2":-2}', '["1","-1"]')
+        self.assertIn("(1, -1)", midpoint["answer_sentence"])
+        self.assertIn("π", _data("circle_area", '{"radius":"1"}', "1*pi")["answer_sentence"])
+        self.assertIn("(9/4)π", _data("circle_area", '{"radius":"3/2"}', "9/4*pi")["answer_sentence"])
+        complex_answer = _data(
+            "complex_subtract",
+            '{"left":{"real":"3","imag":"-2"},"right":{"real":"0","imag":"-1"}}',
+            '{"real":"3","imag":"-1"}',
+        )
+        self.assertIn("3 - i", complex_answer["answer_sentence"])
+
+    def test_structured_door_never_exposes_python_exception_text(self):
+        cases = (
+            ("antiderivative", "exp(x)", "exp(x)"),
+            ("antiderivative", "1/x", "ln(x)"),
+            ("antiderivative", "2*x*cos(x^2)", "sin(x^2)"),
+            ("antiderivative", "1/x^2", "-1/x"),
+            ("pythagoras", '{"a":"1/2","b":"1/2"}', "1/2*sqrt(2)"),
+        )
+        for kind, problem, answer in cases:
+            with self.subTest(kind=kind):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                text = json.dumps(result, ensure_ascii=False)
+                self.assertNotIn("Traceback", text)
+                self.assertNotIn("NoneType", text)
+                self.assertNotIn("tuple index out of range", text)
 
 
 if __name__ == "__main__":

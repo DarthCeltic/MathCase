@@ -332,11 +332,16 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         result = {"divisor": divisor, "value": value, "expected": expected, "claimed": claimed, "quotient": quotient, "remainder": remainder}
         worked = [f"Divided {value} by {divisor} exactly.", f"The quotient is {quotient} with remainder {remainder}."]
         fact = f"{divisor} divides {value}" if expected else f"{divisor} does not divide {value}"
-        claim = "divides" if claimed else "does not divide"
+        equation = f"{value} = {divisor} × {quotient}"
+        if remainder:
+            equation += f" + {remainder}"
+        else:
+            equation += "; remainder 0"
+        claimed_fact = f"{divisor} {'divides' if claimed else 'does not divide'} {value}"
         sentence = (
-            f"True — {fact} ({value} = {divisor} × {quotient})"
+            f"True — {fact} ({equation})"
             if verdict == "NUMBER_TRUE"
-            else f"False — {fact} (remainder {remainder}); the claim said {divisor} {claim} {value}"
+            else f"False — {fact} ({equation}), not the claim that {claimed_fact}"
         )
     elif kind == "primality":
         value = _integer(problem, name="n")

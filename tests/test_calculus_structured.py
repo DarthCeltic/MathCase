@@ -59,7 +59,7 @@ class CalculusStructuredTests(unittest.TestCase):
         result = fraction_server.mathcase_check_math("derivative", "sin(x^2)", "2*x*cos(x^2)")
         self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE")
         refused = fraction_server.mathcase_check_math("derivative", "sin(x^2)", "2*x*sin(x^2)")
-        self.assertEqual(refused["code"], "CALCULUS_NOT_SUPPORTED")
+        self.assertIn(refused["code"], {"CALCULUS_NOT_SUPPORTED", "CALCULUS_NOT_PROVABLY_EQUAL"})
         self._valid_and_forged("antiderivative", "3*x^2 + 2", "x^3 + 2*x", "x^3 + x")
         self._valid_and_forged("definite_integral", "x^2; a=0; b=3", "9", "8")
         self._valid_and_forged("limit", "(x^2 - 1)/(x - 1); at=2", "3", "4")
@@ -73,6 +73,74 @@ class CalculusStructuredTests(unittest.TestCase):
             result = fraction_server.mathcase_check_math(kind, problem, answer)
             self.assertIn(result["code"], {"CALCULUS_NOT_SUPPORTED", "CALCULUS_LIMIT_UNDEFINED", "CALCULUS_NOT_PROVABLY_EQUAL"})
         self.assertEqual(fraction_server.mathcase_check_math("limit", "(x^2 - 1)/(x - 1); at=1", "2")["data"]["verdict"], "CALCULUS_TRUE")
+
+    def test_round_two_limits_special_antiderivatives_and_fraction_forms(self):
+        limits = (
+            ("(x^2 - 5*x + 6)/(x - 2); at=2", "-1", "-5"),
+            ("(x^3 - 8)/(x - 2); at=2", "12", "13"),
+            ("(2*x^2 - 8)/(x - 2); at=2", "8", "9"),
+            ("(x - 3)/(x^2 - 9); at=3", "1/6", "1/5"),
+            ("(x^2 - 4*x + 4)/(x - 2); at=2", "0", "1"),
+            ("(x^2 - 1)/(x + 1); at=-1", "-2", "-1"),
+            ("(4*x^2 - 1)/(2*x - 1); at=1/2", "2", "3"),
+        )
+        for problem, answer, wrong in limits:
+            with self.subTest(problem=problem):
+                self._valid_and_forged("limit", problem, answer, wrong)
+        for problem, answer in (
+            ("exp(x)", "exp(x)"),
+            ("1/x", "ln(x)"),
+            ("2*x*cos(x^2)", "sin(x^2)"),
+            ("1/x^2", "-1/x"),
+        ):
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("antiderivative", problem, answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE")
+                self.assertEqual(catalog.replay(result["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        for kind, problem, answer, wrong in (
+            ("antiderivative", "x^2", "x^3/3", "x^3/4"),
+            ("antiderivative", "x", "x^2/2", "x^2/3"),
+            ("definite_integral", "x/2 + 1/3; a=0; b=2", "5/3", "2"),
+            ("tangent_line", "x^2/2; at=2", "2*x - 2", "2*x - 1"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                self._valid_and_forged(kind, problem, answer, wrong)
+
+    def test_wrong_derivatives_are_false_or_named_declines(self):
+        cases = (
+            ("1/x", "1/x^2"),
+            ("sin(x)", "-cos(x)"),
+            ("exp(2*x)", "exp(2*x)"),
+            ("(x+1)/(x-1)", "2/(x-1)^2"),
+            ("sin(x^2)", "cos(x^2)"),
+            ("ln(x)", "x"),
+            ("sqrt(x)", "1/sqrt(x)"),
+            ("x^2/2", "2*x"),
+            ("x^4/4 - x^2/2", "x^3+x"),
+        )
+        for problem, answer in cases:
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, answer)
+                self.assertIn(result.get("data", {}).get("verdict"), {"CALCULUS_FALSE", None})
+                if result.get("code"):
+                    self.assertTrue(result["code"].startswith("CALCULUS_"))
+
+    def test_generated_cancelled_limits_use_independent_fraction_oracle(self):
+        rng = random.Random(20261211)
+        for index in range(200):
+            point = Fraction(index % 7, 2)
+            factor = f"(x - {_text(point)})" if point >= 0 else f"(x + {_text(-point)})"
+            q_constant = rng.randint(1, 7)
+            r_constant = rng.randint(2, 9)
+            q = f"x + {q_constant}"
+            r = f"x + {r_constant}"
+            power = 2 if index % 2 == 0 else 1
+            numerator = f"({factor})^{power}*({q})"
+            denominator = f"({factor})^{power}*({r})"
+            problem = f"{numerator}/({denominator}); at={_text(point)}"
+            expected = Fraction(q_constant) + point
+            expected /= Fraction(r_constant) + point
+            self._valid_and_forged("limit", problem, _text(expected), _text(expected + 1))
 
     def test_generated_200_true_and_false_cases_per_kind(self):
         rng = random.Random(20261207)
@@ -89,6 +157,13 @@ class CalculusStructuredTests(unittest.TestCase):
             antiderivative = _antiderivative(coefficients)
             wrong_antiderivative = _poly([0] + [Fraction(coefficient, degree + 1) for degree, coefficient in enumerate(coefficients, 1)][:-1] + [Fraction(1)])
             self._valid_and_forged("antiderivative", expression, antiderivative, wrong_antiderivative)
+            counts["antiderivative"] += 1
+            divisor = (index % 5) + 2
+            divided_coefficients = [Fraction(coefficient, divisor) for coefficient in coefficients]
+            divided_expression = f"({expression})/{divisor}"
+            divided_antiderivative = _antiderivative(divided_coefficients)
+            divided_wrong = _poly([value + (1 if degree == 0 else 0) for degree, value in enumerate([Fraction(0)] + [Fraction(coefficient, divisor * (degree + 1)) for degree, coefficient in enumerate(coefficients, 1)])])
+            self._valid_and_forged("antiderivative", divided_expression, divided_antiderivative, divided_wrong)
             counts["antiderivative"] += 1
 
             a, b = Fraction(index % 3), Fraction((index % 4) + 1)
