@@ -418,6 +418,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "limit"
         elif re.search(r"\b(?:tangent line|tangent)\b", lowered):
             structured_kind_hint = "tangent_line"
+        elif re.search(r"\b(?:matrix|matrices|determinant|eigenvalue|eigenvector|rank|inverse matrix)\b", lowered):
+            structured_kind_hint = "matrix_sum"
         elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
             structured_kind_hint = "roots"
         elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:
