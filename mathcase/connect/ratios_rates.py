@@ -84,6 +84,17 @@ def _parse_ratio(value: Any, field: str) -> Fraction:
     return left / right
 
 
+def _parse_ratio_pair(value: Any, field: str) -> tuple[int, int]:
+    if not isinstance(value, str) or value.count(":") != 1:
+        raise _refusal("RATIO_INPUT_INVALID", f"{field} must be written as a:b.")
+    left_text, right_text = (part.strip() for part in value.split(":", 1))
+    left = _parse_fraction(left_text, f"{field}.left")
+    right = _parse_fraction(right_text, f"{field}.right")
+    if left.denominator != 1 or right.denominator != 1 or right == 0:
+        raise _refusal("RATIO_INPUT_INVALID", f"{field} must use non-zero whole-number parts.")
+    return int(left), int(right)
+
+
 def _require_fields(raw: dict[str, Any], fields: tuple[str, ...]) -> None:
     missing = [field for field in fields if field not in raw]
     if missing:
@@ -99,7 +110,9 @@ def _parse_answer(value: str, kind: str) -> Fraction | bool:
             raise _refusal("RATIO_INPUT_INVALID", "ratio_equal answers must be true or false.")
         return text == "true"
     if kind == "ratio_simplify":
-        return _parse_ratio(value, "answer") if ":" in value else _parse_fraction(value, "answer")
+        return _parse_ratio_pair(value, "answer")
+    if kind == "percent_change" and not value.strip().endswith("%"):
+        raise _refusal("RATIO_INPUT_INVALID", "percent_change answers must include the '%' sign.")
     return _parse_fraction(value, "answer", percent=kind == "percent_change")
 
 
@@ -148,8 +161,11 @@ def _canonical_problem(kind: str, raw: dict[str, Any]) -> dict[str, Any]:
 
 def _compute(kind: str, canonical: dict[str, Any]) -> tuple[Fraction | bool, str, list[str]]:
     if kind == "ratio_simplify":
-        value = _parse_fraction(canonical["left"], "left") / _parse_fraction(canonical["right"], "right")
-        return value, _ratio_text(value), [f"Read the ratio {canonical['left']}:{canonical['right']}.", f"Reduced left/right to {_ratio_text(value)}."]
+        left = _parse_fraction(canonical["left"], "left")
+        right = _parse_fraction(canonical["right"], "right")
+        value = left / right
+        pair = (value.numerator, value.denominator)
+        return pair, f"{pair[0]}:{pair[1]}", [f"Read the ratio {canonical['left']}:{canonical['right']}.", f"Reduced the exact quotient to {pair[0]}:{pair[1]}."]
     if kind == "ratio_equal":
         left = _parse_ratio(canonical["left"], "left"); right = _parse_ratio(canonical["right"], "right")
         return left == right, f"{canonical['left']} and {canonical['right']}", [f"Compared {canonical['left']} as {left} and {canonical['right']} as {right}."]
@@ -176,6 +192,8 @@ def _compute(kind: str, canonical: dict[str, Any]) -> tuple[Fraction | bool, str
 def _answer_text(kind: str, result: Fraction | bool) -> str:
     if isinstance(result, bool):
         return "true" if result else "false"
+    if kind == "percent_change":
+        return f"{_fraction_text(result * 100)}%"
     return _fraction_text(result)
 
 
@@ -186,19 +204,46 @@ def check_ratios(kind: str, problem: str, answer: str) -> dict[str, Any]:
     canonical = _canonical_problem(kind, raw)
     result, label, worked = _compute(kind, canonical)
     claimed = _parse_answer(answer, kind)
-    verdict = "RATIO_TRUE" if result == claimed else "RATIO_FALSE"
-    if isinstance(result, bool):
+    if kind == "ratio_simplify":
+        verdict = "RATIO_TRUE" if result == claimed else "RATIO_FALSE"
+        computed_text = f"{result[0]}:{result[1]}"
+        claimed_text = f"{claimed[0]}:{claimed[1]}"
+        sentence = (
+            f"True — {canonical['left']}:{canonical['right']} in simplest form is {computed_text}"
+            if verdict == "RATIO_TRUE"
+            else f"False — {canonical['left']}:{canonical['right']} in simplest form is {computed_text}, not {claimed_text}"
+        )
+    else:
+        verdict = "RATIO_TRUE" if result == claimed else "RATIO_FALSE"
+        computed_text = _answer_text(kind, result)
+        claimed_text = _answer_text(kind, claimed)
+        sentence = None
+    if kind != "ratio_simplify" and isinstance(result, bool):
         if result == claimed:
             sentence = f"True — the ratio equality {label} is {str(result).lower()}"
         else:
             sentence = f"False — the ratio equality {label} is {str(result).lower()}"
-    elif verdict == "RATIO_TRUE":
-        sentence = f"True — {label} = {_answer_text(kind, result)}"
-    else:
-        sentence = f"False — {label} = {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+    elif kind != "ratio_simplify" and verdict == "RATIO_TRUE":
+        if kind == "percent_change":
+            sentence = f"True — the change from {canonical['old']} to {canonical['new']} is {_answer_text(kind, result)}"
+        elif kind == "proportion":
+            sentence = f"True — solving the proportion gives {_answer_text(kind, result)}"
+        elif kind == "simple_interest":
+            sentence = f"True — the simple interest is {_answer_text(kind, result)}"
+        else:
+            sentence = f"True — {label} = {_answer_text(kind, result)}"
+    elif kind != "ratio_simplify":
+        if kind == "percent_change":
+            sentence = f"False — the change from {canonical['old']} to {canonical['new']} is {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        elif kind == "proportion":
+            sentence = f"False — solving the proportion gives {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        elif kind == "simple_interest":
+            sentence = f"False — the simple interest is {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
+        else:
+            sentence = f"False — {label} = {_answer_text(kind, result)}, not {_answer_text(kind, claimed)}"
     core = {
         "schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical,
-        "answer": _answer_text(kind, claimed), "computed": _answer_text(kind, result),
+        "answer": claimed_text, "computed": computed_text,
         "verdict": verdict, "scope": SCOPE,
         "limits": {"rational_absolute_value": MAX_ABS, "kinds": sorted(KINDS)},
     }

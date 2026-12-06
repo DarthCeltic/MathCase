@@ -46,6 +46,8 @@ class GeometryUnitsTests(unittest.TestCase):
         self._check("triangle_area", _json({"base": 6, "height": 4}), "12", "13")
         self._check("cube_volume", _json({"side": 3}), "27", "28")
         self._check("pythagoras", _json({"a": 3, "b": 4}), "5", "6")
+        self._check("pythagoras", _json({"a": "1/2", "b": "1/2"}), "1/2*sqrt(2)", "sqrt(2)")
+        self._check("pythagoras", _json({"a": 1, "b": 3}), "1*sqrt(10)", "2*sqrt(10)")
         self._check("distance", _json({"x1": 0, "y1": 0, "x2": 3, "y2": 4}), "5", "6")
         self._check("slope", _json({"x1": 0, "y1": 1, "x2": 2, "y2": 5}), "2", "3")
         self._check("midpoint", _json({"x1": 0, "y1": 0, "x2": 4, "y2": 6}), "[2,3]", "[2,4]")
@@ -100,6 +102,32 @@ class GeometryUnitsTests(unittest.TestCase):
         changed = dict(packet); changed["problem"] = _json({"width": 2, "height": 4})
         with self.assertRaises(Exception):
             catalog.replay(changed)
+
+    def test_generated_equivalent_square_root_spellings(self):
+        rng = random.Random(20261211)
+        square_free = ((1, 1, 2), (1, 2, 5), (1, 3, 10), (2, 3, 13), (1, 4, 17))
+        for index in range(200):
+            coefficient = Fraction(1 + rng.randrange(1, 8), 1 + rng.randrange(1, 5))
+            first, second, radicand = square_free[index % len(square_free)]
+            radicand = Fraction(radicand)
+            problem = _json({"a": _fraction_text(coefficient * first), "b": _fraction_text(coefficient * second)})
+            # The independent oracle is the squared value c^2*r, not the
+            # connector's canonical string representation.
+            square = coefficient * coefficient * radicand
+            answers = (
+                f"{_fraction_text(coefficient)}*sqrt({_fraction_text(radicand)})",
+                f"sqrt({_fraction_text(square)})",
+                f"{_fraction_text(coefficient * 2)}*sqrt({_fraction_text(radicand / 4)})",
+            )
+            for answer in answers:
+                with self.subTest(index=index, answer=answer):
+                    result = fraction_server.mathcase_check_math("pythagoras", problem, answer)
+                    self.assertEqual(result["data"]["verdict"], "GEOMETRY_TRUE")
+                    self.assertEqual(catalog.replay(result["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                    forged = dict(result["data"]["receipt"])
+                    forged["answer"] = "0"
+                    with self.assertRaises(Exception):
+                        catalog.replay(forged)
 
 
 if __name__ == "__main__":

@@ -41,12 +41,12 @@ def _refusal(code: str, message: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, message)
 
 
-def _integer(text: str, *, name: str = "integer") -> int:
+def _integer(text: str, *, name: str = "integer", maximum: int = MAX_ABS) -> int:
     if not isinstance(text, str) or not re.fullmatch(r"[+-]?\d+", text.strip()):
         raise _refusal("NUMBER_NOTATION_INVALID", f"Use one exact {name} literal.")
     value = int(text.strip())
-    if abs(value) > MAX_ABS:
-        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Each integer must have absolute value at most {MAX_ABS}.")
+    if abs(value) > maximum:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Each {name} must have absolute value at most {maximum}.")
     return value
 
 
@@ -157,15 +157,30 @@ def _parse_sequence(problem: str) -> tuple[str, dict[str, Fraction | int]]:
     return sequence_type, parsed
 
 
-def _parse_base(problem: str) -> tuple[int, int, int]:
-    match = re.fullmatch(r"\s*value\s*=\s*([+-]?\d+)\s*;\s*from\s*=\s*(\d+)\s*;\s*to\s*=\s*(\d+)\s*", problem, re.I)
+def _parse_base(problem: str) -> tuple[str, int, int]:
+    match = re.fullmatch(r"\s*value\s*=\s*([+-]?[0-9A-Za-z]+)\s*;\s*from\s*=\s*(\d+)\s*;\s*to\s*=\s*(\d+)\s*", problem, re.I)
     if not match:
         raise _refusal("NUMBER_BASE_INVALID", "Use value=255; from=10; to=16.")
-    value = _integer(match.group(1), name="value")
+    value = match.group(1).upper()
     source_base, target_base = int(match.group(2)), int(match.group(3))
     if not 2 <= source_base <= 36 or not 2 <= target_base <= 36:
         raise _refusal("NUMBER_BASE_INVALID", "Bases must be between 2 and 36.")
     return value, source_base, target_base
+
+
+def _parse_digits(text: str, base: int) -> int:
+    """Interpret the written digits in their declared source base."""
+    sign = -1 if text.startswith("-") else 1
+    digits = text[1:] if text[:1] in "+-" else text
+    alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    if not digits or any(character not in alphabet[:base] for character in digits):
+        raise _refusal("NUMBER_BASE_INVALID", f"The value contains a digit not valid in base {base}.")
+    value = 0
+    for character in digits:
+        value = value * base + alphabet.index(character)
+        if value > MAX_ABS:
+            raise _refusal("NUMBER_LIMIT_EXCEEDED", f"The converted integer must have absolute value at most {MAX_ABS}.")
+    return sign * value
 
 
 def _digits(value: int, base: int) -> str:
@@ -287,7 +302,8 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             expected = inverse % modulus
             result = {"value": value, "modulus": modulus, "expected": expected, "claimed": claimed, "check": (value * claimed) % modulus}
             worked = [f"Used the extended Euclidean algorithm: {value}*({inverse}) + {modulus}*({_egcd(value, modulus)[2]}) = 1.", f"Reduced the inverse to {expected} modulo {modulus}."]
-            sentence = f"True — the inverse of {value} modulo {modulus} is {expected}" if claimed == expected else f"False — the inverse of {value} modulo {modulus} is {expected}, not {claimed}"
+            fact = f"the least non-negative inverse of {value} modulo {modulus} is {expected} ({value} × {expected} ≡ 1 mod {modulus})"
+            sentence = f"True — {fact}" if claimed == expected else f"False — {fact}, not {claimed}"
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
     elif kind == "congruences":
         pairs = _parse_congruences(problem)
@@ -315,13 +331,23 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         quotient, remainder = divmod(value, divisor)
         result = {"divisor": divisor, "value": value, "expected": expected, "claimed": claimed, "quotient": quotient, "remainder": remainder}
         worked = [f"Divided {value} by {divisor} exactly.", f"The quotient is {quotient} with remainder {remainder}."]
-        sentence = f"True — {divisor} divides {value} ({value} = {divisor} × {quotient})" if verdict == "NUMBER_TRUE" else f"False — {divisor} does not divide {value} (remainder {remainder})"
+        fact = f"{divisor} divides {value}" if expected else f"{divisor} does not divide {value}"
+        equation = f"{value} = {divisor} × {quotient}"
+        if remainder:
+            equation += f" + {remainder}"
+        else:
+            equation += "; remainder 0"
+        claimed_fact = f"{divisor} {'divides' if claimed else 'does not divide'} {value}"
+        sentence = (
+            f"True — {fact} ({equation})"
+            if verdict == "NUMBER_TRUE"
+            else f"False — {fact} ({equation}), not the claim that {claimed_fact}"
+        )
     elif kind == "primality":
         value = _integer(problem, name="n")
         if value < 2:
-            expected = False
-        else:
-            expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
+            raise _refusal("NUMBER_PRIMALITY_DOMAIN", "Values below 2 are neither prime nor composite; use a whole number greater than 1.")
+        expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
         claimed_text = answer.strip().lower()
         if claimed_text not in {"prime", "composite"}:
             raise _refusal("NUMBER_PRIMALITY_INVALID", "Answer with prime or composite.")
@@ -345,13 +371,14 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         worked = [f"Divided {value} by exact prime factors.", f"Multiplied the claimed factors back to {claimed_product}.", f"Canonical prime factorization is {expected}."]
         sentence = f"True — {value} = {expected}" if verdict == "NUMBER_TRUE" else f"False — the prime factorization of {value} is {expected}, not {_factor_text(claimed_factors)}"
     elif kind == "base_conversion":
-        value, source_base, target_base = _parse_base(problem)
+        written_value, source_base, target_base = _parse_base(problem)
+        value = _parse_digits(written_value, source_base)
         expected = _digits(value, target_base)
         claimed = answer.strip().upper()
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
-        result = {"value": value, "from_base": source_base, "to_base": target_base, "expected": expected, "claimed": claimed}
-        worked = [f"Read {value} as an exact base-{source_base} integer.", f"Repeatedly divided by base {target_base} and read the remainders as {expected}."]
-        sentence = f"True — {value} in base {target_base} is {expected}" if verdict == "NUMBER_TRUE" else f"False — {value} in base {target_base} is {expected}, not {claimed}"
+        result = {"written_value": written_value, "value": value, "from_base": source_base, "to_base": target_base, "expected": expected, "claimed": claimed}
+        worked = [f"Read {written_value} as the exact base-{source_base} integer {value}.", f"Repeatedly divided by base {target_base} and read the remainders as {expected}."]
+        sentence = f"True — {written_value} in base {source_base} is {expected} in base {target_base}" if verdict == "NUMBER_TRUE" else f"False — {written_value} in base {source_base} is {expected} in base {target_base}, not {claimed}"
     elif kind in {"factorial", "choose", "permutations"}:
         if kind == "factorial":
             n = _integer(problem, name="n")
@@ -365,7 +392,7 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
                 raise _refusal("NUMBER_COUNT_INVALID", "Use 0 <= k <= n <= 100.")
             expected = math.comb(n, k) if kind == "choose" else math.perm(n, k)
             label = f"C({n},{k})" if kind == "choose" else f"P({n},{k})"
-        claimed = _integer(answer, name="result")
+        claimed = _integer(answer, name="result", maximum=10**200)
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
         result = {"expected": expected, "claimed": claimed, "n": n, **({"k": k} if kind != "factorial" else {})}
         worked = [f"Applied the exact {kind} recurrence to the bounded integer input.", f"Computed {label} = {expected}."]
@@ -398,7 +425,7 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
         result = {"sequence_type": sequence_type, "index": index, "expected": _fraction_text(expected), "claimed": _fraction_text(claimed)}
         worked = [f"Used the exact {sequence_type} nth-term rule at zero-based index {index}.", f"Computed the term as {_fraction_text(expected)}."]
-        sentence = f"True — the term at index {index} is {_fraction_text(expected)}" if verdict == "NUMBER_TRUE" else f"False — the term at index {index} is {_fraction_text(expected)}, not {_fraction_text(claimed)}"
+        sentence = f"True — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}" if verdict == "NUMBER_TRUE" else f"False — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}, not {_fraction_text(claimed)}"
     else:  # pragma: no cover - KINDS is exhaustive
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "This whole-number kind is not enabled.")
     return _result(kind, problem, answer, verdict, result, worked, sentence)

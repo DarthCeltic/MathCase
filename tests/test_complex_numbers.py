@@ -140,7 +140,7 @@ class ComplexNumberTests(unittest.TestCase):
     def test_coverage_advertises_the_same_checked_boundary(self):
         rows = coverage.get_map()["data"]["entries"]
         row = next(item for item in rows if item["kind"] == "exact complex arithmetic")
-        self.assertEqual(row["state"], "recognised_not_yet_checkable")
+        self.assertEqual(row["state"], "checked_structured_not_plain")
         self.assertIn("Fraction", row["checked_by"])
         self.assertIn("zero division", row["boundary"])
 

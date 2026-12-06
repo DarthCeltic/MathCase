@@ -346,7 +346,13 @@ def check_matrices(kind: str, problem: str, answer: str) -> dict[str, Any]:
     product = [sum(matrix[row][column] * vector[column] for column in range(len(matrix))) for row in range(len(matrix))]
     expected = [eigenvalue * item for item in vector]
     equal = product == expected
-    sentence = f"{'True' if equal else 'False'} — A v = {_canonical(_encode_vector(expected))}" + ("" if equal else f", but A v = {_canonical(_encode_vector(product))}")
+    if equal:
+        sentence = f"True — A v = {_canonical(_encode_vector(product))}"
+    else:
+        sentence = (
+            f"False — A v = {_canonical(_encode_vector(product))}; "
+            f"{_fraction_text(eigenvalue)} × v = {_canonical(_encode_vector(expected))}"
+        )
     return _result(kind, problem, answer, "MATRIX_TRUE" if equal else "MATRIX_FALSE", {"eigenvalue": _encode_fraction(eigenvalue), "vector": _encode_vector(vector), "Av": _encode_vector(product), "lambda_v": _encode_vector(expected)}, ["Parsed the rational matrix and non-zero vector.", "Multiplied A by v exactly.", f"Compared Av with λv for λ={_fraction_text(eigenvalue)}."], sentence)
 
 

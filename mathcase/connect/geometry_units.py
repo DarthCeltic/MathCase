@@ -89,7 +89,24 @@ def _sqrt_fraction(value: Fraction) -> str:
     denominator_root = math.isqrt(value.denominator)
     if numerator_root * numerator_root == value.numerator and denominator_root * denominator_root == value.denominator:
         return _fraction_text(Fraction(numerator_root, denominator_root))
-    return f"sqrt({_fraction_text(value)})"
+    numerator, denominator = value.numerator, value.denominator
+    outside_n = outside_d = 1
+    factor = 2
+    while factor * factor <= numerator:
+        while numerator % (factor * factor) == 0:
+            numerator //= factor * factor
+            outside_n *= factor
+        factor += 1
+    factor = 2
+    while factor * factor <= denominator:
+        while denominator % (factor * factor) == 0:
+            denominator //= factor * factor
+            outside_d *= factor
+        factor += 1
+    outside = Fraction(outside_n, outside_d)
+    inner = Fraction(numerator, denominator)
+    radical = f"sqrt({_fraction_text(inner)})"
+    return radical if outside == 1 else f"{_fraction_text(outside)}*{radical}"
 
 
 def _parse_sqrt_answer(value: str) -> str:
@@ -99,6 +116,19 @@ def _parse_sqrt_answer(value: str) -> str:
     match = re.fullmatch(r"sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
     if match:
         return _sqrt_fraction(_parse_fraction(match.group(1), "answer"))
+    product = re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\*\s*sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
+    if product:
+        coefficient = _parse_fraction(product.group(1), "answer coefficient")
+        radicand = _parse_fraction(product.group(2), "answer radicand")
+        if radicand < 0:
+            raise _refusal("GEOMETRY_DOMAIN_INVALID", "A real square root requires a non-negative radicand.")
+        if coefficient == 0 or radicand == 0:
+            return "0"
+        # Compare the number represented by c*sqrt(r), rather than its
+        # spelling.  The square is c^2*r and the sign is the sign of c, so
+        # sqrt(1/2), (1/2)*sqrt(2), and sqrt(8)/4 share one canonical form.
+        canonical = _sqrt_fraction(coefficient * coefficient * radicand)
+        return canonical if coefficient > 0 else f"-{canonical}"
     return _fraction_text(_parse_fraction(text, "answer"))
 
 
@@ -108,6 +138,11 @@ def _parse_pi_answer(value: str) -> str:
     text = value.strip().lower().replace("π", "pi").replace(" ", "")
     if text == "pi":
         return "1*pi"
+    if text.startswith("pi/"):
+        denominator = _parse_fraction(text[3:], "answer denominator")
+        if denominator == 0:
+            raise _refusal("GEOMETRY_INPUT_INVALID", "The pi denominator cannot be zero.")
+        return f"{_fraction_text(Fraction(1, 1) / denominator)}*pi"
     match = re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\*?pi", text)
     if not match:
         raise _refusal("GEOMETRY_INPUT_INVALID", "Use an exact coefficient such as 9*pi or pi.")
@@ -130,7 +165,8 @@ def _unit_table() -> dict[str, tuple[str, Fraction, str]]:
         "meter": ("length", Fraction(1), "meter"), "meters": ("length", Fraction(1), "meter"), "m": ("length", Fraction(1), "meter"),
         "kilometer": ("length", Fraction(1000), "kilometer"), "kilometers": ("length", Fraction(1000), "kilometer"), "km": ("length", Fraction(1000), "kilometer"),
         "mile": ("length", Fraction(201168, 125), "mile"), "miles": ("length", Fraction(201168, 125), "mile"),
-        "foot": ("length", Fraction(381, 125), "foot"), "feet": ("length", Fraction(381, 125), "foot"), "ft": ("length", Fraction(381, 125), "foot"),
+        # 1 foot = 0.3048 m = 381/1250 m.
+        "foot": ("length", Fraction(381, 1250), "foot"), "feet": ("length", Fraction(381, 1250), "foot"), "ft": ("length", Fraction(381, 1250), "foot"),
         "inch": ("length", Fraction(127, 5000), "inch"), "inches": ("length", Fraction(127, 5000), "inch"),
         "second": ("time", Fraction(1), "second"), "seconds": ("time", Fraction(1), "second"), "s": ("time", Fraction(1), "second"),
         "minute": ("time", Fraction(60), "minute"), "minutes": ("time", Fraction(60), "minute"),
@@ -212,7 +248,24 @@ def _parse_claim(kind: str, answer: str) -> str:
 
 
 def _display(value: str) -> str:
-    return value.replace("*pi", "π").replace("sqrt(", "√(")
+    text = value.replace("*pi", "π").replace("sqrt(", "√(")
+    if text == "1π":
+        return "π"
+    match = re.fullmatch(r"(-?\d+/\d+)π", text)
+    if match:
+        return f"({match.group(1)})π"
+    return text
+
+
+def _vector_display(value: str) -> str:
+    """Render a canonical two-entry JSON vector as learner-facing coordinates."""
+    try:
+        parsed = json.loads(value)
+    except (TypeError, json.JSONDecodeError):
+        return value
+    if isinstance(parsed, list):
+        return "(" + ", ".join(str(item) for item in parsed) + ")"
+    return value
 
 
 def check_geometry(kind: str, problem: str, answer: str) -> dict[str, Any]:
@@ -221,7 +274,9 @@ def check_geometry(kind: str, problem: str, answer: str) -> dict[str, Any]:
     computed, label, worked, canonical_problem = _compute(kind, raw)
     claimed = _parse_claim(kind, answer)
     verdict = "GEOMETRY_TRUE" if computed == claimed else "GEOMETRY_FALSE"
-    sentence = f"True — {label} = {_display(computed)}" if verdict == "GEOMETRY_TRUE" else f"False — {label} = {_display(computed)}, not {_display(claimed)}"
+    computed_display = _vector_display(computed) if kind == "midpoint" else _display(computed)
+    claimed_display = _vector_display(claimed) if kind == "midpoint" else _display(claimed)
+    sentence = f"True — {label} = {computed_display}" if verdict == "GEOMETRY_TRUE" else f"False — {label} = {computed_display}, not {claimed_display}"
     core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"rational_absolute_value": MAX_ABS, "maximum_dimension": 8, "unit_table": sorted(_unit_table())}}
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}

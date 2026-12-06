@@ -39,6 +39,11 @@ def _fraction_text(value: Fraction) -> str:
     return str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
 
 
+def _power_base_text(value: Fraction) -> str:
+    text = _fraction_text(value)
+    return f"({text})" if value < 0 or value.denominator != 1 else text
+
+
 def _fraction(value: Any, field: str) -> Fraction:
     if isinstance(value, bool) or not isinstance(value, (int, str)):
         raise _refusal("EXPONENT_INPUT_INVALID", f"{field} must be an exact integer, decimal or fraction string.")
@@ -165,7 +170,7 @@ def _compute(kind: str, raw: dict[str, Any]) -> tuple[str, str, list[str], str, 
         if base == 0 and exponent < 0:
             raise _refusal("POWER_UNDEFINED", "Zero to a negative power is undefined.")
         computed = _fraction_text(base**exponent)
-        return computed, f"{_fraction_text(base)}^{exponent}", [f"Read base {_fraction_text(base)} and exponent {exponent}.", "Applied exact integer power arithmetic."], _canonical_problem(kind, raw), False
+        return computed, f"{_power_base_text(base)}^{exponent}", [f"Read base {_fraction_text(base)} and exponent {exponent}.", "Applied exact integer power arithmetic."], _canonical_problem(kind, raw), False
     if kind == "root":
         radicand = _fraction(raw.get("radicand"), "radicand")
         index = _integer(raw.get("index"), "index", minimum=2, maximum=12)
@@ -183,11 +188,16 @@ def _compute(kind: str, raw: dict[str, Any]) -> tuple[str, str, list[str], str, 
         argument = _fraction(raw.get("argument"), "argument")
         if base <= 1 or argument <= 0:
             raise _refusal("LOG_DOMAIN_INVALID", "A logarithm needs base greater than 1 and a positive argument.")
-        for exponent in range(-MAX_EXPONENT, MAX_EXPONENT + 1):
-            if base**exponent == argument:
-                computed = str(exponent)
-                return computed, f"log_{_fraction_text(base)}({_fraction_text(argument)})", [f"Read base {_fraction_text(base)} and argument {_fraction_text(argument)}.", f"Checked base^{exponent} = {_fraction_text(argument)} exactly."], _canonical_problem(kind, raw), False
-        raise _refusal("LOG_NOT_INTEGRAL", "The supplied logarithm is not an integer exponent in the bounded exact domain.")
+        for denominator in range(1, 13):
+            root = _nth_perfect_root(base, denominator)
+            if root is None or root <= 0:
+                continue
+            for numerator in range(-MAX_EXPONENT, MAX_EXPONENT + 1):
+                if root ** numerator == argument:
+                    exponent = Fraction(numerator, denominator)
+                    computed = _fraction_text(exponent)
+                    return computed, f"log_{_fraction_text(base)}({_fraction_text(argument)})", [f"Read base {_fraction_text(base)} and argument {_fraction_text(argument)}.", f"Checked base^{computed} = {_fraction_text(argument)} exactly."], _canonical_problem(kind, raw), False
+        raise _refusal("LOG_NOT_INTEGRAL", "The supplied logarithm is not an exact rational exponent in the bounded exact domain.")
     base = _fraction(raw.get("base"), "base")
     left = _integer(raw.get("left_exponent"), "left_exponent")
     right = _integer(raw.get("right_exponent"), "right_exponent")
@@ -216,7 +226,16 @@ def _compute(kind: str, raw: dict[str, Any]) -> tuple[str, str, list[str], str, 
         except ZeroDivisionError as exc:
             raise _refusal("POWER_UNDEFINED", "This exponent quotient is undefined for the supplied base.") from exc
     computed = "true" if claimed == expected else "false"
-    return computed, f"{_fraction_text(base)}^{left} {operator} {right}", ["Evaluated both sides with exact powers.", f"Compared {claimed} with {expected}."], _canonical_problem(kind, raw), False
+    base_text = _power_base_text(base)
+    if operator == "+":
+        label = f"{base_text}^{left} * {base_text}^{right} = {base_text}^{left + right}"
+    elif operator == "-":
+        label = f"{base_text}^{left} / {base_text}^{right} = {base_text}^{left - right}"
+    elif operator == "*":
+        label = f"({base_text}^{left})^{right} = {base_text}^{left * right}"
+    else:
+        label = f"{base_text}^{left} / {base_text}^{right} = {base_text}^{left - right}"
+    return computed, label, ["Evaluated both sides with exact powers.", f"Compared the checked identity {label}."], _canonical_problem(kind, raw), False
 
 
 def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
@@ -228,7 +247,15 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind == "power_identity" and claimed not in {"true", "false"}:
         raise _refusal("EXPONENT_INPUT_INVALID", "power_identity answer must be true or false.")
     verdict = "EXPONENT_TRUE" if claimed == computed else "EXPONENT_FALSE"
-    sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
+    if kind == "power_identity":
+        if verdict == "EXPONENT_TRUE":
+            sentence = f"True — {label}"
+        elif computed == "true":
+            sentence = "False — the identity holds; the claim said it does not."
+        else:
+            sentence = "False — the identity does not hold; the claim said it does."
+    else:
+        sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
     core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": MAX_ABS}}
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}

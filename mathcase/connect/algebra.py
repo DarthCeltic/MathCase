@@ -117,7 +117,15 @@ def _format_roots(roots: list[Fraction]) -> str:
 
 
 def _root_check(problem: str, answer: str) -> tuple[str, dict[str, Any], list[str]]:
-    parsed = _parse(problem)
+    equation = problem.strip()
+    if "=" in equation:
+        if equation.count("=") != 1:
+            raise _refusal("ALGEBRA_ROOTS_INVALID", "Give one polynomial equation with a zero right-hand side.")
+        left_text, right_text = (part.strip() for part in equation.split("=", 1))
+        if _parse_closed(right_text) != 0:
+            raise _refusal("ALGEBRA_ROOTS_INVALID", "Root equations must have zero on the right-hand side.")
+        equation = left_text
+    parsed = _parse(equation)
     poly = _poly(parsed, names={"x"})
     coefficients = _coefficients(poly, "x")
     degree = max(coefficients, default=0)

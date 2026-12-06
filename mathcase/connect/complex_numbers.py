@@ -132,7 +132,7 @@ def _answer_json(value: tuple[Fraction, Fraction]) -> str:
 
 def _component_text(value: Fraction, *, imaginary: bool = False) -> str:
     text = _fraction_text(abs(value))
-    if imaginary and value == 1:
+    if imaginary and abs(value) == 1:
         return "i"
     if imaginary:
         return f"{text}i"

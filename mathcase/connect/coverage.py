@@ -316,7 +316,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=log, problem='{\"base\":\"2\",\"argument\":\"8\"}', answer='3'"],
         "checked_by": "mathcase-exponents-roots-v1 exact bounded search for an integer exponent",
-        "boundary": "base greater than 1, positive rational argument and an integer logarithm within the exponent bound; non-integral logs decline",
+        "boundary": "base greater than 1, positive rational argument and an exact rational logarithm with denominator at most 12 within the exponent bound; unsupported irrational forms decline",
     },
     {
         "kind": "power identities",
@@ -448,12 +448,31 @@ _ROWS: tuple[dict[str, Any], ...] = (
 
 def get_map() -> dict[str, Any]:
     """Return a copy-safe, deterministic map for MCP and the visitor site."""
+    # These rows are intentionally not promoted by the structured mathematics
+    # dispatcher: midpoint has its own coordinate tool, linear inequalities
+    # retain the older typed-boundary wording, and guided proof is a session
+    # protocol rather than a mathcase_check_math result.
+    not_math_dispatch_rows = {"triangle midpoint", "guided proof and revision"}
     return projection.envelope(
         {
             "schema": SCHEMA,
-            "entries": [dict(row, examples=list(row["examples"])) for row in _ROWS],
+            "entries": [
+                dict(
+                    row,
+                    state=(
+                        "checked_structured_not_plain"
+                        if row["state"] == "recognised_not_yet_checkable"
+                        and row["kind"] not in not_math_dispatch_rows
+                        and not (row["kind"] == "linear inequalities" and row["checked_by"].startswith("linear SMT checker"))
+                        else row["state"]
+                    ),
+                    examples=list(row["examples"]),
+                )
+                for row in _ROWS
+            ],
             "states": {
                 "answers": "The engine can produce an exact result and replayable receipt.",
+                "checked_structured_not_plain": "The structured checker can verify a typed claim; plain-English input is not answered yet.",
                 "recognised_not_yet_checkable": "The wording is recognised, but a typed assumption or checker input is still needed.",
                 "not_yet": "No safe current route; use the named next step or Explore evidence.",
             },

@@ -133,10 +133,12 @@ def check_linear_systems(kind: str, problem: str, answer: str) -> dict[str, Any]
     verdict = "LINEAR_SYSTEM_TRUE" if claimed == expected and substitution == rhs else "LINEAR_SYSTEM_FALSE"
     expected_map = {name: _fraction_text(value) for name, value in zip(variables, expected)}
     claimed_map = {name: _fraction_text(value) for name, value in zip(variables, claimed)}
+    expected_text = ", ".join(f"{name} = {value}" for name, value in expected_map.items())
+    claimed_text = ", ".join(f"{name} = {value}" for name, value in claimed_map.items())
     sentence = (
-        f"True — the exact solution is {expected_map}."
+        f"True — the exact solution is {expected_text}."
         if verdict == "LINEAR_SYSTEM_TRUE"
-        else f"False — the exact solution is {expected_map}, not {claimed_map}."
+        else f"False — the exact solution is {expected_text}, not {claimed_text}."
     )
     canonical_problem = _canonical_problem(matrix, rhs, variables)
     core = {
