@@ -23,6 +23,7 @@ from mathcase.connect import (
     ising_recount,
     kit_order,
     modular_descent,
+    number_theory,
     midpoint,
     orbital,
     probability,
@@ -779,6 +780,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(structured_math.replay(packet))
     if schema == algebra.SCHEMA:
         return labeled(algebra.replay(packet))
+    if schema == number_theory.SCHEMA:
+        return labeled(number_theory.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:
