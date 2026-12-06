@@ -250,11 +250,11 @@ _POWER_WORD_QUESTION = re.compile(
     rf"^\s*(?P<base>{_POWER_BASE})\s+(?P<word>squared|cubed)\s*$", re.IGNORECASE
 )
 _POWER_OF_QUESTION = re.compile(
-    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+power\s+of\s+(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
+    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+power\s+of\s+(?P<exponent>[+-]?(?:[0-9]+(?:\.[0-9]+)?(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
     re.IGNORECASE,
 )
 _POWER_ORDINAL_QUESTION = re.compile(
-    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))(?:st|nd|rd|th)\s+power\s*$",
+    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+(?P<exponent>[+-]?(?:[0-9]+(?:\.[0-9]+)?(?:\s*/\s*[+-]?[0-9]+)?))(?:st|nd|rd|th)\s+power\s*$",
     re.IGNORECASE,
 )
 _POWER_CARET_QUESTION = re.compile(
@@ -1694,7 +1694,11 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
     cleaned = claim.strip().rstrip(" ?.! ").strip()
     if re.search(r"\b(?:derivative|differentiate|integral|integrate|limit|solve|equation)\b", cleaned, re.IGNORECASE):
         return None
-    prefix_match = re.match(r"^(?:what\s+is|how\s+much\s+is|calculate|compute|evaluate)\s+(.+)$", cleaned, re.IGNORECASE)
+    prefix_match = re.match(
+        r"^(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|evaluate)\s+(.+)$",
+        cleaned,
+        re.IGNORECASE,
+    )
     if prefix_match:
         cleaned = prefix_match.group(1).strip()
 
@@ -1744,6 +1748,11 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
     parts = _power_expression_parts(expression)
     if parts is None:
         if re.search(r"\b(?:squared|cubed|to\s+the\s+(?:power|[0-9]))\b|\^", expression, re.IGNORECASE):
+            if re.search(r"\b(?:squared|cubed)\b.*\b(?:squared|cubed)\b", expression, re.IGNORECASE):
+                return _power_review(
+                    "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                )
             if re.search(r"\b(?:squared|cubed)\b", expression, re.IGNORECASE) and re.search(r"(?:[+*/-]\s*[0-9]|\b(?:plus|minus|times|divided\s+by)\b)", expression, re.IGNORECASE):
                 return _power_review(
                     "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
@@ -1755,7 +1764,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
                     ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
                 )
             return _power_review(
-                "I recognize a power question, but the base must be a specific number, not a variable or a mixed expression.",
+                "I can only check a power whose base is a number written in digits, like 12, 1.5 or (2/3).",
                 ["Which numeric base and whole-number exponent should I use?", "For a working example, try 'What is 12 squared?'?"],
             )
         return None

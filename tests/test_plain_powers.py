@@ -38,6 +38,9 @@ class PlainPowerTests(unittest.TestCase):
             "Is 12 squared equal to 144?": "True — 12 squared = 144",
             "Is 12 squared equal to 140?": "False — 12 squared = 144, not 140",
             "What is 2 to the power of -1?": "2 to the power of -1 = 1/2",
+            "What's 9 cubed?": "9 cubed = 729",
+            "whats 2 squared?": "2 squared = 4",
+            "WHAT'S 3 cubed?": "3 cubed = 27",
         }
         for question, answer in expected.items():
             with self.subTest(question=question):
@@ -54,8 +57,12 @@ class PlainPowerTests(unittest.TestCase):
             "What is 0 to the power of -1?": "divides by zero",
             "What is 2 to the power of 1/2?": "whole-number exponents only",
             "What is 12 squared plus 5?": "mixed expression",
-            "What is x squared?": "specific number",
+            "What is x squared?": "number written in digits",
+            "What is pi squared?": "number written in digits",
+            "What is e cubed?": "number written in digits",
             "What is 10 to the power of 100000?": "size limit",
+            "What is 9 to the power of 0.5?": "whole-number exponents only",
+            "What is 3 squared squared?": "mixed expression",
         }
         for question, fragment in cases.items():
             with self.subTest(question=question):
