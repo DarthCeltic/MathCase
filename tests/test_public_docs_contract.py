@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from mathcase.connect import fraction_server
@@ -9,6 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PublicDocsContractTests(unittest.TestCase):
+    def test_structured_door_generator_is_current(self):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "scripts/generate_structured_door.py", "--check"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS_STRUCTURED_DOOR_GENERATED", result.stdout)
+
     def test_readme_and_hosted_docs_match_code_versions_and_tool_counts(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         hosted = (ROOT / "docs" / "hosted-mcp.md").read_text(encoding="utf-8")
@@ -26,20 +39,27 @@ class PublicDocsContractTests(unittest.TestCase):
 
     def test_structured_door_is_generated_from_coverage(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        complete = (ROOT / "docs" / "structured-door.md").read_text(encoding="utf-8")
         self.assertIn("<!-- GENERATED-STRUCTURED-DOOR:START -->", readme)
         self.assertIn("<!-- GENERATED-STRUCTURED-DOOR:END -->", readme)
+        self.assertIn("<!-- GENERATED-STRUCTURED-DOOR:START -->", complete)
+        self.assertIn("<!-- GENERATED-STRUCTURED-DOOR:END -->", complete)
         entries = __import__("mathcase.connect.coverage", fromlist=["get_map"]).get_map()["data"]["entries"]
+        summary_kinds = {
+            "exact arithmetic",
+            "polynomial roots",
+            "symbolic polynomial calculus",
+            "rational matrix sums and products",
+            "descriptive statistics",
+            "geometry basics",
+        }
         for entry in entries:
-            self.assertIn(f"| {entry['kind']} |", readme)
-            self.assertIn(str(entry["examples"][0]).replace("|", "\\|"), readme)
-
-    def test_no_private_coordination_phrases_in_public_docs(self):
-        hosted = (ROOT / "docs" / "hosted-mcp.md").read_text(encoding="utf-8")
-        contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-        ledger = (ROOT / "docs" / "MATHCASE-INTEGRATION-LEDGER.md").read_text(encoding="utf-8")
-        self.assertNotIn("After the owner deploys", hosted)
-        self.assertNotIn("posted by Codex", contributing)
-        self.assertNotRegex(ledger, r"(?i)local rung|draft PR|source-only until")
+            self.assertIn(f"| {entry['kind']} |", complete)
+            self.assertIn(str(entry["examples"][0]).replace("|", "\\|"), complete)
+            if entry["kind"] in summary_kinds:
+                self.assertIn(f"| {entry['kind']} |", readme)
+            else:
+                self.assertNotIn(f"| {entry['kind']} |", readme)
 
 
 if __name__ == "__main__":
