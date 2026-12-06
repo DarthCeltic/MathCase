@@ -109,7 +109,7 @@ class ReceiptAdapterTests(unittest.TestCase):
         packet["native"]["receipt"]["computed"]["equal_squared_distances"] = 1
         self.refused("ADAPTER_NATIVE_MISMATCH", packet)
 
-    def test_historical_rational_checker_blob_stays_pinned(self):
+    def test_historical_rational_receipt_source_blob_stays_pinned(self):
         packet = fixture("rational-arithmetic")
         source = packet["provenance"]["checker_sources"][0]
         self.assertEqual(source["path"], "mathcase/connect/receipt_tools.py")

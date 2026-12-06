@@ -18,7 +18,7 @@ like to own in the issue. Proposed publication credit follows the contribution.
 ## Open review requests
 
 - [Issue #1](https://github.com/DarthCeltic/MathCase/issues/1) asks for a check of a bounded Collatz residual sample.
-- [Issue #68](https://github.com/DarthCeltic/MathCase/issues/68) collects fixed-density Ising replays. [LikC1606 reported a matching Linux replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216), posted by Codex on behalf of the TheoremOS team. Specialist review of the written result remains open.
+- [Issue #68](https://github.com/DarthCeltic/MathCase/issues/68) collects fixed-density Ising replays. [LikC1606 reported a matching Linux replay](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). Specialist review of the written result remains open.
 - [Issue #69](https://github.com/DarthCeltic/MathCase/issues/69) asks reviewers to verify the scope of the D5 configuration, antipodal linear-programming and Hadamard arithmetic checks. The global kissing-number and Hadamard existence questions remain open in those packets.
 
 ## Five-minute independent finite replay
