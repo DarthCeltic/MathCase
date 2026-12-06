@@ -1,4 +1,4 @@
-"""Executable contract for the item-8 local end-to-end walk."""
+"""Executable contract for the local end-to-end walk."""
 
 from __future__ import annotations
 

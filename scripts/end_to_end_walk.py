@@ -132,7 +132,7 @@ def _connector_walk() -> dict[str, Any]:
     evidence_data = evidence.get("data", {})
     source = SOURCE.read_text(encoding="utf-8")
     case_info = mcp_server.mathcase_get_lean_revision_case()
-    receipt = mcp_server.mathcase_check_lean_revision(source, attempt_label="item8-r0b")
+    receipt = mcp_server.mathcase_check_lean_revision(source, attempt_label="end-to-end-r0b")
     # The saved R0b evidence is portable.  A fresh Lean compile is an
     # additional local capability and is allowed to be absent in the small
     # CI image; never turn that absence into a fabricated PASS.
@@ -215,7 +215,7 @@ def main() -> int:
         _run("catalog-build", [str(binary), "catalog-build", "--draft", str(draft), "--output", str(snapshot)], cwd=ROOT, work=work)
         _run("catalog-validate", [str(binary), "catalog-validate", "--snapshot", str(snapshot)], cwd=ROOT, work=work)
         dossier = work / "r0b-intake-dossier.json"
-        _run("case-init", [str(binary), "case-init", "--snapshot", str(snapshot), "--problem-id", "r0b-nat-add-assoc", "--case-id", "r0b-case-item8", "--created-at", CAPTURED_AT, "--snapshot-reference", "docs/end-to-end/r0b-catalog.snapshot.json", "--output", str(dossier)], cwd=ROOT, work=work)
+        _run("case-init", [str(binary), "case-init", "--snapshot", str(snapshot), "--problem-id", "r0b-nat-add-assoc", "--case-id", "r0b-case-end-to-end", "--created-at", CAPTURED_AT, "--snapshot-reference", "docs/end-to-end/r0b-catalog.snapshot.json", "--output", str(dossier)], cwd=ROOT, work=work)
         store = work / "dossier-store"
         _run("dossier-store", [str(binary), "dossier-store", "--dossier", str(dossier), "--store-root", str(store)], cwd=ROOT, work=work)
         connector = _connector_walk()
