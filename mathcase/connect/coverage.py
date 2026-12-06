@@ -214,6 +214,19 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "independent Bernoulli trials with 0 <= n <= 100, 0 <= k <= n and exact 0 <= p <= 1; no empirical frequency claim",
     },
     {
+        "kind": "formal ratios, proportions and rates",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=ratio_simplify, problem='{\"left\":12,\"right\":18}', answer='2:3'",
+            "kind=ratio_equal, problem='{\"left\":\"2:3\",\"right\":\"4:6\"}', answer='true'",
+            "kind=proportion, problem='{\"a\":2,\"b\":3,\"c\":4}', answer='6'",
+            "kind=unit_rate, problem='{\"total\":18,\"count\":4,\"total_unit\":\"dollars\",\"count_unit\":\"boxes\"}', answer='9/2'",
+            "kind=percent_change, problem='{\"old\":100,\"new\":125}', answer='25%'",
+        ],
+        "checked_by": "mathcase_check_math exact ratio reduction, cross-multiplication, rate division and Fraction percentage change",
+        "boundary": "finite exact rational inputs; unit words are labels, zero divisors and zero starting values decline, no physical conversion or population claim",
+    },
+    {
         "kind": "geometry areas, perimeters and volume",
         "state": "recognised_not_yet_checkable",
         "examples": [

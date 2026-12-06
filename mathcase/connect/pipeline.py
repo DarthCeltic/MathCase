@@ -424,6 +424,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "mean"
         elif re.search(r"\b(?:circle|rectangle|triangle|cube|hypotenuse|distance|slope|midpoint|line through|convert|conversion|kilometers?|miles?|meters?|feet|inches)\b", lowered) and re.search(r"\d", lowered):
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
+        elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
+            structured_kind_hint = "ratio_simplify"
         elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
             structured_kind_hint = "roots"
         elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:

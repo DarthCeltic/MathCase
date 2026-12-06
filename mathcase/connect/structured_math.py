@@ -379,6 +379,9 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     }:
         from mathcase.connect import geometry_units
         return geometry_units.check_geometry(kind, problem, answer)
+    if kind in {"ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest"}:
+        from mathcase.connect import ratios_rates
+        return ratios_rates.check_ratios(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, whole-number or calculus kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):
