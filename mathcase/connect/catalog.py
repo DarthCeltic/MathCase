@@ -46,6 +46,7 @@ from mathcase.connect import (
     exponents_roots,
     sequences_series,
     trigonometry,
+    complex_numbers,
 )
 
 
@@ -809,6 +810,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(exponents_roots.replay(packet))
     if schema == trigonometry.SCHEMA:
         return labeled(trigonometry.replay(packet))
+    if schema == complex_numbers.SCHEMA:
+        return labeled(complex_numbers.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

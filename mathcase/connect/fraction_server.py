@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.19.0"
+VERSION = "1.20.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -169,8 +169,10 @@ StructuredKind = Annotated[
         "line_through_points", "unit_conversion",
         "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
         "power", "root", "log", "power_identity", "sin", "cos", "tan",
+        "complex_add", "complex_subtract", "complex_multiply", "complex_divide",
+        "complex_conjugate", "complex_modulus_squared",
     ],
-    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms or trigonometry documented in the coverage map."),
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms, trigonometry or rectangular complex arithmetic documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,
@@ -346,7 +348,7 @@ def mathcase_check_math(
     counting kinds use the Rung 3 exact certificate boundary; calculus kinds
     use exact symbolic differentiation and rational polynomial calculus; matrix kinds
     use bounded exact rational linear algebra and exact 2x2/3x3 systems; power, root,
-    log and trigonometric kinds use exact rational/symbolic standard-domain checks. The result is
+    log, trigonometric and rectangular complex kinds use exact rational/symbolic standard-domain checks. The result is
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """

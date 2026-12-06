@@ -394,8 +394,14 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind in {"sin", "cos", "tan"}:
         from mathcase.connect import trigonometry
         return trigonometry.check_trigonometry(kind, problem, answer)
+    if kind in {
+        "complex_add", "complex_subtract", "complex_multiply", "complex_divide",
+        "complex_conjugate", "complex_modulus_squared",
+    }:
+        from mathcase.connect import complex_numbers
+        return complex_numbers.check_complex(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
-        raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, whole-number or calculus kinds.")
+        raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, number, calculus, trigonometry or complex kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):
         raise _refusal("STRUCTURED_INPUT_INVALID", "problem and answer must be formal-expression strings.")
     left = _parse(problem)
