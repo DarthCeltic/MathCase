@@ -11,6 +11,7 @@ from typing import Any
 from mathcase import case
 from mathcase.connect import (
     claim_labels,
+    algebra,
     calculus,
     decimal_arithmetic,
     decimal_arithmetic_v2,
@@ -776,6 +777,8 @@ def replay(packet: dict[str, Any]) -> dict:
                                             "scope": concrete_math.SCOPE}, sources=[concrete_math.SOURCE]))
     if schema == structured_math.SCHEMA:
         return labeled(structured_math.replay(packet))
+    if schema == algebra.SCHEMA:
+        return labeled(algebra.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

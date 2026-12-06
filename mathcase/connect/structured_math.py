@@ -351,6 +351,11 @@ def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result:
 
 def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     """Check evaluate, identity or simplify in the structured exact grammar."""
+    if kind in {"roots", "factorization", "linear_system", "inequality"}:
+        # Lazy import keeps the Rung 1 parser independent while letting the
+        # shared MCP door carry the Rung 2 receipt schema.
+        from mathcase.connect import algebra
+        return algebra.check_algebra(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use kind evaluate, identity, or simplify.")
     if not isinstance(problem, str) or not isinstance(answer, str):

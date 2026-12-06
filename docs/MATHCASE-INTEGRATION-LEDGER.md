@@ -1,5 +1,17 @@
 # MathCase integration ledger
 
+## Local Rung 2 — exact algebra by substitution
+
+The local Rung 2 source branch extends the shared `mathcase_check_math` door
+with `roots`, `factorization`, `linear_system` and `inequality`. The algebra
+receipt schema is `mathcase-algebra-v1`; replay recomputes the exact result
+through the catalog. Roots are limited to degree-one/two rational-root cases,
+factorisation is checked by expansion without inferring irreducibility, systems
+require a non-zero determinant, and inequalities are one-variable linear
+forms. Unsupported irrational roots, singular systems and nonlinear forms
+decline with named codes. This is source-only until its draft PR is reviewed;
+no host deployment or site pin move is claimed.
+
 ## Local Rung 1 — structured exact-math door
 
 The local Rung 1 source branch adds `mathcase_check_math` to every profile that

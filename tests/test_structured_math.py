@@ -95,6 +95,19 @@ class StructuredMathTests(unittest.TestCase):
         self.assertEqual(data["structured_kind_hint"], "evaluate")
         self.assertTrue(any("kind='evaluate'" in question for question in data["questions"]))
 
+    def test_plain_algebra_declines_name_the_rung_two_kind(self):
+        cases = [
+            ("Solve x^2 - 2 = 0", "roots"),
+            ("Factor x^2 - 5x + 6", "factorization"),
+            ("Solve x+y=5 and x-y=1", "linear_system"),
+            ("Is 2x + 3 < 11?", "inequality"),
+        ]
+        for question, kind in cases:
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["structured_kind_hint"], kind)
+                self.assertTrue(any(f"kind='{kind}'" in text for text in data["questions"]))
+
     def test_wire_tool_has_formal_contract(self):
         result = fraction_server.mathcase_check_math("evaluate", "2 + 2", "4")
         self.assertEqual(result["data"]["receipt"]["schema"], structured_math.SCHEMA)

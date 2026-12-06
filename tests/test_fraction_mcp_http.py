@@ -158,6 +158,13 @@ class FractionHTTPTests(unittest.TestCase):
                     self.assertFalse(replayed_structured.is_error)
                     self.assertEqual(replayed_structured.structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
 
+                algebra = await client.call_tool(
+                    "mathcase_check_math",
+                    {"kind": "roots", "problem": "x^2 - 5*x + 6", "answer": "2, 3"},
+                )
+                self.assertFalse(algebra.is_error)
+                self.assertEqual(algebra.structured_content["data"]["verdict"], "ALGEBRA_TRUE")
+
                 wrong = await client.call_tool(
                     "mathcase_check_fraction", {"n": "157", "denominators": ["40", "2094", "6575161"]},
                 )
