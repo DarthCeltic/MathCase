@@ -2,8 +2,8 @@
   "manifest_version": "0.4",
   "name": "mathcase-fractions",
   "display_name": "MathCase Exact Checks + Pipeline",
-  "version": "1.4.0",
-  "description": "Check fractions, geometry, arithmetic, bounded integer claims and kit orders. Replay each result.",
+  "version": "1.20.0",
+  "description": "Check exact mathematics, plain questions, structured kinds and bounded claims. Replay each result.",
   "author": {
     "name": "Ryan (DarthCeltic)",
     "url": "https://github.com/DarthCeltic"
@@ -26,35 +26,47 @@
   "tools": [
     {
       "name": "mathcase_find_case",
-      "description": "Find a supported check by question or list all four case IDs."
+      "description": "Search the registered check catalog by question text or search words."
     },
     {
       "name": "mathcase_get_evidence",
-      "description": "Read a case's scope, example and sources before checking your input."
+      "description": "Return a registered case's assumptions, source, evidence type and example input."
     },
     {
       "name": "mathcase_check_case",
-      "description": "Run a supported checker with its case ID and inputs to get the exact result and receipt."
+      "description": "Run one registered checker against a JSON input object and return its receipt or refusal."
     },
     {
       "name": "mathcase_replay",
-      "description": "Pass a saved receipt or exact-case packet to recompute it and check for changed values."
+      "description": "Recompute a saved registered receipt or exact-case packet."
     },
     {
       "name": "mathcase_check_fraction",
-      "description": "Check 4/n against three unit fractions, e.g. n=\"157\", denominators=[\"40\",\"2094\",\"6575160\"]. Return the exact receipt and board link."
+      "description": "Test a supplied equality 4/n = 1/x + 1/y + 1/z using exact integer cross-products. Example: n=\"157\", denominators=[\"40\",\"2094\",\"6575160\"]."
     },
     {
       "name": "mathcase_start_pipeline",
-      "description": "Start a proof candidate from a claim, e.g. \"What is 2 + 2?\". Broad claims go to human review."
+      "description": "Create a reviewable session record from one plain-text claim. It records a bounded interpretation when available; it does not run Lean."
     },
     {
       "name": "mathcase_continue_pipeline",
-      "description": "Continue a returned pipeline_id with a listed action, e.g. request_explanation."
+      "description": "Append one validated action to a saved session record. Actions and notes are recorded as caller-supplied observations."
     },
     {
       "name": "mathcase_pipeline_status",
-      "description": "Read the current recorded state, actions and receipt of a pipeline."
+      "description": "Replay data.checkpoint to recover its status and events, or read a live pipeline_id."
+    },
+    {
+      "name": "mathcase_get_coverage",
+      "description": "Return the engine-generated map of supported math kinds and boundaries."
+    },
+    {
+      "name": "mathcase_plain_question",
+      "description": "Answer one plain-language question with the same projection as the board. The engine supplies the answer, worked-out steps, unchecked boundary, status and replayable receipt; it never calls a provider or runs Lean for an individual question."
+    },
+    {
+      "name": "mathcase_check_math",
+      "description": "Check formal exact mathematics without interpreting English. The result is bounded by the expression, token, variable, degree and witness limits returned in the receipt."
     }
   ],
   "compatibility": {

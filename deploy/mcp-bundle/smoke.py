@@ -15,7 +15,8 @@ ALTERED_FRACTION_DIGEST = "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd2885817
 MIDPOINT_DIGEST = "22b1ddfa8bea62d22b332ff8f33e6704816812a2a8463ca888f9afd467239bcf"
 CATALOG_TOOLS = {"mathcase_" + name for name in (
     "find_case", "get_evidence", "check_case", "replay", "check_fraction",
-    "start_pipeline", "continue_pipeline", "pipeline_status",
+    "start_pipeline", "continue_pipeline", "pipeline_status", "get_coverage",
+    "plain_question", "check_math",
 )}
 COMPATIBILITY_TOOLS = {"mathcase_" + name for name in (
     "find_fraction_case", "get_fraction_evidence", "find_midpoint_case", "get_midpoint_evidence",
@@ -173,7 +174,7 @@ async def probe(process, manifest, install, candidate):
             f"{entry['name']}.{arg}": field.get("description", "")
             for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
         }
-        match("described tool arguments", len(descriptions), 16)
+        match("described tool arguments", len(descriptions), 21)
         match("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
     if version >= (1, 1, 0):
         started = (await tool("start_pipeline", claim="2 + 2 = 4"))["data"]["pipeline"]
@@ -237,6 +238,14 @@ async def probe(process, manifest, install, candidate):
                 "verdict": result["verdict"], "receipt_sha256": result["receipt"]["receipt_sha256"],
                 "changed_expected_code": rejected["code"],
             })
+
+    coverage = await tool("get_coverage")
+    match("coverage contract", coverage["contract"], "mathcase-connect-v1")
+    match("coverage entries", isinstance(coverage["data"].get("entries"), list), True)
+    plain = await tool("plain_question", claim="What is 2 + 2?")
+    match("plain question answer", plain["data"]["answer_sentence"], "2 + 2 = 4")
+    structured = await tool("check_math", kind="mean", problem="[1,2,3]", answer="2")
+    match("structured mean", structured["data"]["verdict"], "STATISTICS_TRUE")
 
     compatibility = set()
     solver_result = None
