@@ -649,7 +649,10 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             "receipt_sha256": native_hash, "altered_receipt_code": rejection["code"],
         })
 
-    expect("called tools", sorted(called), sorted(TOOLS | (CATALOG if catalog else set())))
+    expected_called = set(TOOLS) | (CATALOG if catalog else set())
+    if question_contract is not None:
+        expected_called.add("plain_question")
+    expect("called tools", sorted(called), sorted(expected_called))
 
     status, _, _ = request(url, "GET", "/diagnostics")
     receipt["unauthenticated_diagnostics_http"] = status
