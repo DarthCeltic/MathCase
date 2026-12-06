@@ -77,9 +77,9 @@ class CalculusStructuredTests(unittest.TestCase):
 
     def test_undefined_constant_domains_cannot_hide_in_zero_terms(self):
         for kind, problem, answer, message in (
-            ("derivative", "x", "1 + 0*ln(-1)", "A logarithm of a non-positive constant is undefined on the real domain."),
-            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "A square root of a negative constant is undefined on the real domain."),
-            ("derivative", "ln(x/x - 2)", "0", "A logarithm of a non-positive constant is undefined on the real domain."),
+            ("derivative", "x", "1 + 0*ln(-1)", "ln needs a positive number. Here its argument is -1."),
+            ("tangent_line", "x^2; at=1", "2*x - 1 + 0*sqrt(-1)", "sqrt needs a number that is zero or more. Here its argument is -1."),
+            ("derivative", "ln(x/x - 2)", "0", "ln needs a positive number. Here its argument is -1."),
         ):
             with self.subTest(kind=kind, problem=problem):
                 result = fraction_server.mathcase_check_math(kind, problem, answer)
@@ -174,12 +174,12 @@ class CalculusStructuredTests(unittest.TestCase):
     def test_constant_domain_refusals_and_defined_witnesses(self):
         expected_code = "CALCULUS_DOMAIN_UNDEFINED"
         cases = (
-            ("derivative", "ln(-1)", "0", "A logarithm of a non-positive constant"),
-            ("derivative", "ln(-1)*x", "ln(-1)", "A logarithm of a non-positive constant"),
-            ("derivative", "ln(x - x - 1)", "0", "A logarithm of a non-positive constant"),
-            ("antiderivative", "0", "ln(-1)", "A logarithm of a non-positive constant"),
-            ("derivative", "ln(0)", "0", "A logarithm of a non-positive constant"),
-            ("derivative", "sqrt(-4)", "0", "A square root of a negative constant"),
+            ("derivative", "ln(-1)", "0", "ln needs a positive number. Here its argument is -1."),
+            ("derivative", "ln(-1)*x", "ln(-1)", "ln needs a positive number. Here its argument is -1."),
+            ("derivative", "ln(x - x - 1)", "0", "ln needs a positive number. Here its argument is -1."),
+            ("antiderivative", "0", "ln(-1)", "ln needs a positive number. Here its argument is -1."),
+            ("derivative", "ln(0)", "0", "ln needs a positive number. Here its argument is 0."),
+            ("derivative", "sqrt(-4)", "0", "sqrt needs a number that is zero or more. Here its argument is -4."),
         )
         for kind, problem, answer, message in cases:
             with self.subTest(kind=kind, problem=problem):
@@ -196,6 +196,80 @@ class CalculusStructuredTests(unittest.TestCase):
                 result = fraction_server.mathcase_check_math(kind, problem, answer)
                 self.assertEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
                 self.assertEqual(result["data"]["receipt"]["details"]["witness"]["x"], witness_point)
+
+    def test_domain_rule_covers_reducible_and_unknown_constants(self):
+        rows = (
+            ("derivative", "x", "1 + 0*ln(-e)"),
+            ("derivative", "x", "1 + 0*sqrt(-pi)"),
+            ("derivative", "x", "1 + 0*ln(sin(0))"),
+            ("derivative", "x", "1 + 0*ln(3 - pi)"),
+            ("derivative", "x", "1 + 0*ln(1 - e)"),
+            ("derivative", "x", "1 + 0*sqrt(e - 3)"),
+            ("derivative", "x", "1 + 0*(1/sin(0))"),
+            ("derivative", "x", "1 + 0*(1/ln(1))"),
+            ("derivative", "x + 0*ln(-e)", "1"),
+            ("antiderivative", "1", "x + 0*ln(-e)"),
+            ("derivative", "ln((x - 1)/(x - 1) - 2)", "0"),
+            ("derivative", "ln((x + 1)/(x + 1) - 2)", "0"),
+            ("derivative", "ln((x^2 - 1)/(x - 1) - x - 3)", "0"),
+            ("derivative", "ln((2*x + 2)/(x + 1) - 3)", "0"),
+            ("derivative", "ln(-1)", "0"),
+            ("derivative", "sqrt(-4)", "0"),
+            ("derivative", "ln(x - x - 1)", "0"),
+        )
+        for kind, problem, answer in rows:
+            with self.subTest(kind=kind, problem=problem):
+                result = fraction_server.mathcase_check_math(kind, problem, answer)
+                self.assertTrue(
+                    result.get("code", "").startswith("CALCULUS_DOMAIN_")
+                    or result.get("code") == "CALCULUS_DIVISION_BY_ZERO",
+                    result,
+                )
+                self.assertNotEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
+
+        self.assertEqual(
+            fraction_server.mathcase_check_math("derivative", "ln(-1)", "0")["why"],
+            "ln needs a positive number. Here its argument is -1.",
+        )
+        self.assertEqual(
+            fraction_server.mathcase_check_math("derivative", "sqrt(-4)", "0")["why"],
+            "sqrt needs a number that is zero or more. Here its argument is -4.",
+        )
+        unknown = fraction_server.mathcase_check_math("derivative", "ln(pi - 3)", "0")
+        self.assertEqual(unknown.get("code"), "CALCULUS_DOMAIN_UNDECIDED")
+        self.assertIn("pi", unknown.get("why", ""))
+        self.assertIn("domain of ln", unknown.get("why", ""))
+
+    def test_generated_zero_terms_cannot_hide_domain_faults(self):
+        undefined = (
+            "ln(-e)", "ln(-pi)", "sqrt(-e)", "sqrt(-pi)", "ln(3 - pi)",
+            "ln(1 - e)", "ln(sin(0))", "sqrt(e - 3)", "1/sin(0)",
+            "1/ln(1)", "ln(x - x - 1)", "1/(x - x)", "ln((x - 1)/(x - 1) - 2)",
+            "ln((x^2 - 1)/(x - 1) - x - 3)", "1/(pi - pi)",
+        )
+        templates = (
+            "1 + 0*{term}",
+            "1 + ({term} - {term})",
+            "1 + ({term})^0",
+            "1 + (x - x)*{term}",
+        )
+        for index in range(150):
+            term = undefined[index % len(undefined)]
+            expression = templates[index % len(templates)].format(term=term)
+            result = fraction_server.mathcase_check_math("derivative", "x", expression)
+            with self.subTest(index=index, expression=expression):
+                self.assertTrue(result.get("code", "").startswith("CALCULUS_"), result)
+                self.assertNotEqual(result.get("data", {}).get("verdict"), "CALCULUS_FALSE")
+
+        defined = ("1", "2", "1/2", "sqrt(4)", "ln(1)", "sin(0)", "exp(0)", "e")
+        for index in range(150):
+            term = defined[index % len(defined)]
+            # Keep the valid controls provably equal to the derivative while
+            # varying the exact, supported term being multiplied by zero.
+            expression = templates[0].format(term=term)
+            result = fraction_server.mathcase_check_math("derivative", "x", expression)
+            with self.subTest(defined=index, expression=expression):
+                self.assertFalse(result.get("refused"), result)
 
     def test_generated_derivative_witnesses_match_independent_math_oracle(self):
         """Many distinct derivatives use Python's numerical slope as an oracle."""
