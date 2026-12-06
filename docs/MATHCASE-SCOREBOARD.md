@@ -26,7 +26,7 @@ The current local baseline is:
 | Outcome | Rows |
 |---|---:|
 | Checked and right | 23 |
-| Checked and wrong | 0 |
+| Checked and wrong | 0 (over the 30 frozen prompts in this release) |
 | Declined with a useful reason | 7 |
 | Declined with no route | 0 |
 | Changed-input controls passed | 23 / 23 checked rows |
@@ -34,14 +34,15 @@ The current local baseline is:
 
 ## Outside question set 01
 
-The separately supplied outside set is reported beside this release table, not
-used to tune the routes: **set 01, 2026-12-05 — 50 right, 0 wrong, 25
-declined**. Its questions are not part of the checked-in 30-prompt artifact.
+The separately supplied outside set is reported beside this release table:
+**set 01, 2026-12-05 — 50 right, 0 wrong, 25 declined**, scored before the
+fixes that followed on commit `6683f2f8`. Its questions are not part of the
+checked-in 30-prompt artifact, and the set was later used diagnostically.
 
 The next separately supplied outside set is also reported without changing the
 frozen prompts: **set 02, 2026-12-05 — 64 right, 0 wrong, 33 declined** across
-97 questions. It was hand-checked after the guided-loop release and is not a
-held-out artifact used to tune these routes.
+97 questions, scored before the fixes that followed on commit `0d861879`.
+Both sets were later used to guide fixes, so they are no longer unseen.
 
 The 23 checked rows cover exact primality, combinations, fair-coin
 probability, rational and finite-decimal arithmetic (including the false

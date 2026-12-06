@@ -16,7 +16,7 @@ import anyio
 from mcp import Client, StdioServerParameters
 import uvicorn
 
-from mathcase.connect import fractions
+from mathcase.connect import fraction_server, fractions
 from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
@@ -29,6 +29,7 @@ PUBLIC_TOOLS = {
     "mathcase_guided_step",
     "mathcase_get_guided_prompt",
     "mathcase_pipeline_status",
+    "mathcase_plain_question",
 }
 PIPELINE_ACTION_TOOLS = {"mathcase_start_pipeline", "mathcase_continue_pipeline", "mathcase_guided_step"}
 INPUT = {"n": "157", "denominators": ["6575160", "40", "2094"]}
@@ -39,6 +40,13 @@ REQUEST_HEADERS = {
     "Content-Type": "application/json",
     "MCP-Protocol-Version": LEGACY_VERSION,
 }
+
+
+def _without_pipeline_id(result):
+    """Compare engine payloads while ignoring the intentionally fresh session ID."""
+    normalized = json.loads(json.dumps(result))
+    normalized.get("data", {}).pop("pipeline_id", None)
+    return normalized
 
 
 class FractionHTTPTests(unittest.TestCase):
@@ -174,6 +182,19 @@ class FractionHTTPTests(unittest.TestCase):
                     local_pipeline.structured_content["data"]["pipeline"]["status"],
                     "NEEDS_FORMALIZATION_REVIEW",
                 )
+
+        anyio.run(check)
+
+    def test_plain_question_tools_call_matches_direct_engine(self):
+        """Every HTTP profile exposes the same plain-question result as source."""
+        async def check():
+            url = f"http://127.0.0.1:{self.port}/mcp"
+            claim = "What is 2 + 2 = 5?"
+            direct = fraction_server.mathcase_plain_question(claim)
+            async with Client(url, read_timeout_seconds=4) as client:
+                response = await client.call_tool("mathcase_plain_question", {"claim": claim})
+                self.assertFalse(response.is_error)
+                self.assertEqual(_without_pipeline_id(response.structured_content), _without_pipeline_id(direct))
 
         anyio.run(check)
 

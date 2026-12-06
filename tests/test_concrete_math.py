@@ -215,7 +215,7 @@ class ConcreteMathTests(unittest.TestCase):
         linear = pipeline.start_pipeline("If x < 5 and y < 3, is x + y < 8 for integers?")["data"]["pipeline"]["formalization"]
         self.assertEqual(linear["case_suggestions"][0]["case_id"], "linear-integer-implication")
 
-    def test_fable_outside_set_followups_have_specific_boundaries(self):
+    def test_outside_set_followups_have_specific_boundaries(self):
         roots = pipeline.start_pipeline("Solve x^2 - 4 = 0")["data"]["pipeline"]["formalization"]
         self.assertEqual(roots["formalization_status"], "NATIVE_CHECKED")
         self.assertEqual(roots["plain_answer"], "Roots: -2 and 2")

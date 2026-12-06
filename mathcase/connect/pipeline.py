@@ -1196,8 +1196,8 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
-    rendered = rendered.replace("*", "×")
-    return rendered
+    rendered = re.sub(r"\s*\*\s*", " × ", rendered)
+    return re.sub(r"\s+", " ", rendered).strip()
 
 
 def _value_question_expression(claim: str) -> str:
@@ -1262,19 +1262,35 @@ def _plain_answer_for_native(
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
         is_value_question = bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE))
+        claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))
         is_worded_expression = bool(re.fullmatch(
             r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
             claim,
             re.IGNORECASE,
         ))
-        if is_value_question or is_worded_expression:
+        if (is_value_question and not claimed_equality) or is_worded_expression:
             expression = _value_question_expression(claim)
+            if re.fullmatch(r"0\s*\^\s*0", expression, re.IGNORECASE):
+                return "0^0 = 1 by convention"
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
             return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
         equal = verdict == "ARITHMETIC_TRUE"
         if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
             return "True — 0^0 = 1 by convention"
+        # The receipt is the source of truth for an accepted equality.  Do not
+        # re-parse the caller's prose here: it may use a spelling (x, times,
+        # plus, grouped numbers, ...) that the sentence parser already
+        # normalized before producing this receipt.
+        normalized_claim = receipt.get("normalized_claim")
+        if isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
+            raw_lhs, _raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
+            lhs = _display_expression(raw_lhs)
+            computed_left = _fraction_display(left)
+            claimed_right = _fraction_display(right)
+            if equal:
+                return f"True — {lhs} = {computed_left}"
+            return f"False — {lhs} = {computed_left}, not {claimed_right}"
         if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
             expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
             expression = re.sub(r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+", " = ", expression, flags=re.IGNORECASE)
@@ -1405,6 +1421,21 @@ def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    spaced_number = re.search(r"(?<![A-Za-z0-9])[+-]?\d{1,3}(?:\s+\d{3})+(?![A-Za-z0-9])", claim)
+    if spaced_number:
+        token = spaced_number.group(0)
+        teaching = (
+            f"I left {token} unread because spaces are not a supported thousands separator. "
+            "I did not run a checker."
+        )
+        return _review_formalization(
+            teaching,
+            [
+                "Did you mean a thousands separator, as in 1,000?",
+                "Or is the space separating two numbers in a list?",
+            ],
+            plain_answer=teaching,
+        )
     if re.search(r"\bcube\s+root\b|\bcbrt\b", claim, re.IGNORECASE):
         return _review_formalization(
             "Cube roots are not checked by the current exact front door, so I did not run a checker.",
@@ -1964,6 +1995,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["x is a rational variable and the coefficient of x is nonzero."],
             target=f"{a}*x {b:+d} = {c}",
         )
+    # Symbolic division is intentionally left associative, matching the
+    # value-question path.  The word form "divided by" is handled separately
+    # above; callers who need a different grouping can use explicit brackets.
     normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
@@ -2087,6 +2121,17 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     cleaned = re.sub(r"\bmultiplied\s+by\b", "*", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\btimes\b", "*", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bplus\b", "+", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bminus\b", "-", cleaned, flags=re.IGNORECASE)
+    # Parenthesize fraction operands so "1/2 divided by 1/4" means
+    # (1/2)/(1/4), rather than the left-associative 1/2/1/4.
+    _word_number = r"[+-]?(?:\d[\d,]*(?:\.\d+)?(?:\s*/\s*[+-]?\d[\d,]*(?:\.\d+)?)?|\.\d+)"
+    cleaned = re.sub(
+        rf"(?P<a>{_word_number})\s+divided\s+by\s+(?P<b>{_word_number})",
+        r"(\g<a>) / (\g<b>)",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\bdivided\s+by\b", "/", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bequal\s+to\b", "=", cleaned, flags=re.IGNORECASE)
     match = _EQUALITY.fullmatch(cleaned)
     if not match:
