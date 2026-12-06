@@ -337,6 +337,18 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "listed standard angles from 0 through 330 degrees (integer degree inputs reduce modulo 360) or the matching exact pi multiples; undefined tangent and non-standard/decimal angles decline",
     },
     {
+        "kind": "exact complex arithmetic",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=complex_add, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"4\",\"imag\":\"1\"}'",
+            "kind=complex_multiply, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"5\",\"imag\":\"5\"}'",
+            "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/2\",\"imag\":\"5/2\"}'",
+            "kind=complex_modulus_squared, problem='{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}', answer='25'",
+        ],
+        "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt replay",
+        "boundary": "rectangular exact rational components only; nonzero divisors are required, while floats, polar/transcendental forms, oversized values and zero division decline",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
