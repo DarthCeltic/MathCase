@@ -60,7 +60,7 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 
 The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
 
-### Free hosting choices and the data boundary
+### Free hosting choices and the data and privacy limits
 
 The static visitor can stay on GitHub Pages at no hosting cost for a public
 repository. GitHub documents a 1 GB published-site limit, a soft 100 GB/month
@@ -79,7 +79,7 @@ provisioned worker. Cloudflare Workers Paid starts at $5/month when the free
 CPU/request envelope is not enough, with a spend limit available. A durable
 cross-device case store is not claimed by any free option here.
 
-The public connector remains provider-free. A user may opt in to a paid or
+The public connector does not call an AI provider. A user may opt in to a paid or
 OAuth-backed route only through a `mathcase-provider-consent-v1` record that
 names the provider, purpose, fields, scopes, network permission and hard cost
 ceiling. MathCase stores no token, key, prompt or provider response in that
@@ -131,9 +131,9 @@ The source `extended` profile exposes 11 hosted MCP tools and 18 entries in its 
 | `ising-fixed-eight-by-eight-cut-counts` | What are the exact cut counts at 116, 118 and 120 for the half-filled 8×8 square torus? The server recomputes the fixed histogram using cyclic row transfer. |
 | `bounded-concrete-math` | Does a supplied small, fully specified arithmetic task have this exact result? Supported operations include means, interpolation estimates, one bisection step, Lorentz factors, Bayes updates, fair-coin entropy, polynomial checks and several elementary model calculations. |
 | `structured-math` | Does a formal exact expression evaluate to the supplied value, or do two rational polynomial/function expressions agree? The formal checker is bounded by the receipt's expression, variable, degree and witness limits. |
-| `r0b-nat-add-assoc-v1` | Does the pinned Lean record prove associativity of natural-number addition? |
+| `r0b-nat-add-assoc-v1` | Does the recorded Lean file prove associativity of natural-number addition? |
 | `ramsey-r66-paley101-v1` | Does the saved finite Paley construction provide the stated R(6,6) lower-bound evidence? |
-| `prime-sqrt2-source-replay-v1` | Do the pinned source records support the stated square-root-of-two result? |
+| `prime-sqrt2-source-replay-v1` | Do the recorded source files support the stated square-root-of-two result? |
 | `ising-fixed-density-log-concavity-v1` | Does the saved finite fixed-density Ising computation support its stated profile result? |
 
 The source connector has a separate tool surface. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
@@ -196,7 +196,7 @@ MATHCASE_PIPELINE_TENANT_TOKENS='{"alpha":"replace-with-a-random-secret"}'
 Pass the matching `Authorization: Bearer ...` header on `/mcp`. The app rejects
 missing or invalid credentials before the MCP request is parsed and stores each
 tenant under a hashed directory below `MATHCASE_PIPELINE_STORE/tenants/`.
-This is an operator-owned boundary, not MathCase account authentication or a
+This is an operator-owned setting, not MathCase account authentication or a
 credential-free hosted feature. Keep the public Render service in its current
 stateless mode; do not put bearer tokens in a client prompt, repository, or
 public deployment log.

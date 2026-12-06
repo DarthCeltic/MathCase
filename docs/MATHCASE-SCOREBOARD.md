@@ -1,8 +1,8 @@
 # MathCase plain-question scoreboard v1
 
 This is the first release-safe baseline for the plain-language front door. It
-is a deterministic local run, not a model benchmark. A checked row carries a
-native receipt and the scoreboard replays that receipt through the catalog.
+is an exact local run, not a model benchmark. A checked row carries a
+receipt and the scoreboard replays that receipt through the catalog.
 Rows without an unambiguous translator are counted as useful declines rather
 than guessed answers. The run makes no provider calls and spends no paid
 credits.
@@ -37,7 +37,7 @@ The current local baseline is:
 The separately supplied outside set is reported beside this release table:
 **set 01, 2026-12-05 — 50 right, 0 wrong, 25 declined**, scored before the
 fixes that followed on commit `6683f2f8`. Its questions are not part of the
-checked-in 30-prompt artifact, and the set was later used diagnostically.
+checked-in 30-prompt report, and the set was later used diagnostically.
 
 The next separately supplied outside set is also reported without changing the
 frozen prompts: **set 02, 2026-12-05 — 64 right, 0 wrong, 33 declined** across
@@ -55,7 +55,7 @@ conjectures, geometry without typed coordinates, kit-yield questions missing
 the loss assumption, square-root-of-two evidence, and recurring notation are
 still declined with a clarification path. Every checked row has a changed
 input control; an out-of-scope changed equation is counted as a safe decline.
-This reaches 23/30 on the deterministic front door; the remaining seven are
+This reaches 23/30 on the exact front door; the remaining seven are
 retained as deliberate declines until their assumptions and checkers are ready.
 
 ## Why the seven declines are useful
@@ -69,7 +69,7 @@ would make a future route honest:
 | `x < 5`, `y < 3` implies `x + y < 8` | The current affine-integer checker requires typed finite bounds; the sentence asks about all integers. | Explicit bounds, or a separate all-integers proof route. |
 | Goldbach | This is an open universal conjecture, not a finite proposition supplied with a bound. | A finite bound stated by the user, or a cited proof record; never a guessed global verdict. |
 | “37 kits, packs of 6” | Loss, usable yield and whether partial packs count are unspecified. | The missing inventory and loss assumptions, then the existing kit-order checker. |
-| Is `√2` rational? | The available artifact is a saved source replay, not a fresh hosted proof. | A pinned proof record or a compatible local Lean/Mathlib replay. |
+| Is `√2` rational? | The available record is a saved source replay, not a fresh hosted proof. | A recorded proof file or a compatible local Lean/Mathlib replay. |
 | Triangle angles sum to 180° | The geometry domain and triangle assumptions are not stated. | Euclidean geometry, a triangle object and the exact theorem target. |
 | `0.999... = 1` | The notation and base/limit interpretation are not declared. | An explicit recurring-decimal definition and exact target. |
 | Largest prime number | The statement is an unbounded theorem question. | A finite reformulation or a cited theorem record; no finite checker can certify the global claim. |
@@ -78,7 +78,7 @@ The scoreboard therefore measures safe routing, not how often MathCase can be
 persuaded to answer. A decline with a concrete next requirement is preferable
 to a false receipt.
 
-## Stable release artifact
+## Stable release report
 
 The checked-in [JSON report](scoreboard-20261204.json) and
 [Markdown report](scoreboard-20261204.md) omit machine-dependent wall time.
@@ -98,7 +98,7 @@ English or that the seven declined questions have been solved.
 ## Frozen 90-question hosted breadth audit
 
 The separate [MSC2020 breadth packet](../reproduction/mcp-question-coverage-v1/)
-records a provider-free hosted audit of 90 frozen prompts across all 63
+records a no-AI hosted audit of 90 frozen prompts across all 63
 top-level MSC2020 areas. It is a historical 1.9.0 endpoint capture, not a
 current-server or model benchmark. Its saved response is checked without a
 network call by:
@@ -117,7 +117,7 @@ python -I -B reproduction/mcp-question-coverage-v1/check_breadth_audit.py
 | Typed refusals | 3 |
 | Transport errors / provider calls / paid credits | 0 / 0 / 0 |
 
-The packet also preserves the fixture and exact 1.9.0 capture, with hashes and
+The packet also preserves the example and exact 1.9.0 capture, with hashes and
 the endpoint version. The current hosted preview is tracked separately in the
 integration ledger; this distinction prevents a saved response from being
 reported as a fresh deployment or a proof of arbitrary English mathematics.
