@@ -20,10 +20,11 @@ from mathcase.connect import projection
 
 CASE_ID = "bounded-concrete-math"
 SCHEMA = "mathcase-bounded-concrete-math-v1"
+SCHEMA_V2 = "mathcase-bounded-concrete-math-v2"
 SOURCE = "mathcase/connect/concrete_math.py"
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 SCOPE = (
-    "Exact finite typed arithmetic operations, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. "
+    "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. "
     "This is not a symbolic algebra, numerical-analysis, or empirical-world model."
 )
 
@@ -33,6 +34,9 @@ _MAX_FACTORIAL = 100
 _MAX_CHOOSE = 1000
 _MAX_MEAN_VALUES = 100
 _DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
+_V2_OPERATIONS = {
+    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate",
+}
 
 # Factors are exact metres per unit.  Keep aliases explicit so a request with
 # an unknown or ambiguous unit declines instead of silently converting it.
@@ -93,17 +97,23 @@ def _prime(value: int) -> bool:
     return True
 
 
-def _evaluate(inputs: Any) -> dict[str, Any]:
+def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     if not isinstance(inputs, dict) or set(inputs) != {"operation", "arguments", "expected"}:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Supply operation, arguments, and expected (use null when computing a result).")
     operation = inputs["operation"]
     arguments = inputs["arguments"]
     expected = inputs["expected"]
-    allowed_operations = {"is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"}
+    allowed_operations = {"is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", *_V2_OPERATIONS}
     if not isinstance(operation, str) or operation not in allowed_operations:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, is_composite, is_divisible, integer_sqrt, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
     if not isinstance(arguments, dict):
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
+
+    required_schema = SCHEMA_V2 if operation in _V2_OPERATIONS else SCHEMA
+    if schema is None:
+        schema = required_schema
+    if schema not in {SCHEMA, SCHEMA_V2} or schema != required_schema:
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"Operation {operation} requires receipt schema {required_schema}.")
 
     if operation == "is_prime":
         if set(arguments) != {"n"}:
@@ -176,6 +186,37 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "radius must be a nonnegative bounded exact number.")
         result = {"coefficient": _fraction_result(radius * radius), "symbol": "pi"}
         normalized_arguments = {"radius": str(radius)}
+    elif operation in {"rectangle_area", "rectangle_perimeter", "triangle_area"}:
+        required = {"width", "height"} if operation.startswith("rectangle") else {"base", "height"}
+        if set(arguments) != required:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{operation} arguments require {', '.join(sorted(required))}.")
+        values = {name: _decimal(arguments[name], name) for name in required}
+        if any(value < 0 for value in values.values()):
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{operation} dimensions must be nonnegative exact numbers.")
+        if operation == "rectangle_area":
+            result = _fraction_result(values["width"] * values["height"])
+        elif operation == "rectangle_perimeter":
+            result = _fraction_result(2 * (values["width"] + values["height"]))
+        else:
+            result = _fraction_result(values["base"] * values["height"] / 2)
+        normalized_arguments = {name: str(values[name]) for name in sorted(values)}
+    elif operation == "ratio_simplify":
+        if set(arguments) != {"a", "b"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "ratio_simplify arguments require a and b.")
+        a = _integer(arguments["a"], "a", minimum=1)
+        b = _integer(arguments["b"], "b", minimum=1)
+        divisor = math.gcd(a, b)
+        result = {"a": a // divisor, "b": b // divisor}
+        normalized_arguments = {"a": a, "b": b}
+    elif operation == "unit_rate":
+        if set(arguments) != {"amount", "count"}:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_rate arguments require amount and count.")
+        amount = _decimal(arguments["amount"], "amount")
+        count = _decimal(arguments["count"], "count")
+        if count <= 0:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "count must be positive for a unit rate.")
+        result = _fraction_result(amount / count)
+        normalized_arguments = {"amount": str(amount), "count": str(count)}
     else:
         if set(arguments) != {"value", "from_unit", "to_unit"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
@@ -198,7 +239,7 @@ def _evaluate(inputs: Any) -> dict[str, Any]:
     exact_match = expected is not None and type(expected) is type(result) and expected == result
     verdict = "CONCRETE_COMPUTED" if expected is None else ("CONCRETE_TRUE" if exact_match else "CONCRETE_FALSE")
     core = {
-        "schema": SCHEMA,
+        "schema": schema,
         "case_id": CASE_ID,
         "operation": operation,
         "arguments": normalized_arguments,
@@ -230,9 +271,9 @@ def check(inputs: dict[str, Any]) -> dict[str, Any]:
 
 
 def replay(packet: object) -> dict[str, Any]:
-    if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
-        raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
-    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")})
+    if not isinstance(packet, dict) or packet.get("schema") not in {SCHEMA, SCHEMA_V2}:
+        raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA} or {SCHEMA_V2}.")
+    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"])
     if _canonical(packet) != _canonical(expected):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])
@@ -242,8 +283,17 @@ def find_case(question: str) -> dict[str, Any]:
     if not isinstance(question, str) or not question.strip() or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use a question of 1 to 500 characters.")
     lowered = question.casefold()
-    words = ("prime", "composite", "divisible", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "average", "mean", "circle", "convert", "miles", "kilometers", "kilometres", "unit")
-    matches = [{"case_id": CASE_ID, "title": "Exact everyday arithmetic, geometry, and unit operations", "tool": "mathcase_check_case"}] if any(word in lowered for word in words) else []
+    words = ("prime", "composite", "divisible", "gcd", "greatest common divisor", "lcm", "least common multiple", "factorial", "choose", "combination", "%", "percent", "percentage", "average", "mean", "circle", "ratio", "rate", "speed", "convert", "miles", "kilometers", "kilometres", "unit")
+    geometry_shape = bool(
+        re.search(r"\b(?:rectangle|triangle)\b", lowered)
+        and re.search(r"\b(?:area|perimeter)\b", lowered)
+        and re.search(r"\d", lowered)
+    )
+    keyword_match = any(
+        (word in lowered if word == "%" else re.search(rf"\b{re.escape(word)}\b", lowered) is not None)
+        for word in words
+    )
+    matches = [{"case_id": CASE_ID, "title": "Exact everyday arithmetic, geometry, and unit operations", "tool": "mathcase_check_case"}] if keyword_match or geometry_shape else []
     return projection.envelope({"matches": matches}, sources=[SOURCE])
 
 
@@ -254,11 +304,12 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"],
+            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"],
+            "schemas": [SCHEMA, SCHEMA_V2],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },

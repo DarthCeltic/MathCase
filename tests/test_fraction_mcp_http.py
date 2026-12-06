@@ -348,10 +348,13 @@ class ExtendedHTTPTests(FractionHTTPTests):
         })
         self.assertEqual(status, 200)
         data = response["result"]["structuredContent"]["data"]
-        self.assertTrue({
-            "guided_pose", "guided_try_small_cases", "guided_conjecture", "guided_attack",
-            "guided_choose_method", "guided_check", "guided_write_up",
-        } <= set(data["next_actions"]))
+        self.assertIn("guided_pose", data["next_actions"])
+        self.assertNotIn("guided_try_small_cases", data["next_actions"])
+        self.assertNotIn("guided_conjecture", data["next_actions"])
+        self.assertNotIn("guided_attack", data["next_actions"])
+        self.assertNotIn("guided_choose_method", data["next_actions"])
+        self.assertNotIn("guided_check", data["next_actions"])
+        self.assertNotIn("guided_write_up", data["next_actions"])
 
 
 class CatalogHTTPTests(FractionHTTPTests):

@@ -112,7 +112,8 @@ class GuidedLoopTests(unittest.TestCase):
             "Is n^2+n+41 prime for every n?", "integer-primality-factorization", [receipt],
             witness={"n": 40, "value": 1681, "factorization": [41, 41]},
         )
-        self.assertIn("1681 is composite", session["records"][5]["output"]["status_text"])
+        self.assertIn("composite: 1681", session["records"][5]["output"]["status_text"])
+        self.assertNotIn("composite: 1681 is composite", session["records"][5]["output"]["status_text"])
 
     def test_odd_sum_uses_instance_receipts_and_does_not_claim_universal_proof(self):
         receipts = [
@@ -310,7 +311,7 @@ class GuidedLoopProtocolTests(unittest.TestCase):
             "pipeline_id": pid, "step": "check",
             "note": _note(receipts=[composite], witness={"n": 40, "value": 1681}),
         })
-        self.assertIn("1681 is composite", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
+        self.assertIn("composite: 1681", checked["data"]["pipeline"]["guided_session"]["records"][-1]["output"]["status_text"])
 
         # Instance receipts for a universal identity are reported as instances only.
         pid = await self.prepare("Is odd + odd always even for every instance?", "odd-sum-parity")

@@ -28,6 +28,38 @@ class ConcreteMathTests(unittest.TestCase):
                 self.assertEqual(replay["verdict"], "RECEIPT_VERIFIED")
                 self.assertEqual(replay["receipt"], result["receipt"])
 
+    def test_geometry_and_ratio_v2_operations_replay_with_new_schema(self):
+        examples = [
+            {"operation": "rectangle_area", "arguments": {"width": "5", "height": "3"}, "expected": None},
+            {"operation": "rectangle_perimeter", "arguments": {"width": "5", "height": "3"}, "expected": None},
+            {"operation": "triangle_area", "arguments": {"base": "6", "height": "4"}, "expected": None},
+            {"operation": "ratio_simplify", "arguments": {"a": 12, "b": 18}, "expected": None},
+            {"operation": "unit_rate", "arguments": {"amount": "120", "count": "3"}, "expected": None},
+        ]
+        for inputs in examples:
+            with self.subTest(operation=inputs["operation"]):
+                result = concrete_math.check(inputs)["data"]
+                self.assertEqual(result["receipt"]["schema"], concrete_math.SCHEMA_V2)
+                replay = concrete_math.replay(result["receipt"])["data"]
+                self.assertEqual(replay["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(replay["receipt"], result["receipt"])
+
+    def test_v1_receipts_keep_their_original_schema(self):
+        result = concrete_math.check({"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None})["data"]
+        self.assertEqual(result["receipt"]["schema"], concrete_math.SCHEMA)
+        self.assertEqual(concrete_math.replay(result["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_geometry_and_rate_controls_decline_or_refuse(self):
+        for inputs in (
+            {"operation": "rectangle_area", "arguments": {"width": "-1", "height": "3"}, "expected": None},
+            {"operation": "triangle_area", "arguments": {"base": "3", "height": "x"}, "expected": None},
+            {"operation": "ratio_simplify", "arguments": {"a": 0, "b": 3}, "expected": None},
+            {"operation": "unit_rate", "arguments": {"amount": "120", "count": "0"}, "expected": None},
+        ):
+            with self.subTest(operation=inputs["operation"]):
+                with self.assertRaises(projection.ConnectRefusal):
+                    concrete_math.check(inputs)
+
     def test_changed_inputs_and_unknown_units_fail_closed(self):
         inputs = {"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None}
         receipt = concrete_math.check(inputs)["data"]["receipt"]
@@ -63,7 +95,7 @@ class ConcreteMathTests(unittest.TestCase):
         state = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(state["formalization"]["deterministic_verdict"], "NOT_INTERPRETED")
-        for question in ("What is the area of a triangle with base 3 and height 4?", "What is the sum of the angles in a triangle?"):
+        for question in ("What is the sum of the angles in a triangle?",):
             ids = {row["case_id"] for row in catalog.find_case(question)["data"]["matches"]}
             self.assertNotIn(concrete_math.CASE_ID, ids)
 
@@ -182,6 +214,32 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(sqrt_two["case_suggestions"][0]["case_id"], "prime-sqrt2-source-replay-v1")
         linear = pipeline.start_pipeline("If x < 5 and y < 3, is x + y < 8 for integers?")["data"]["pipeline"]["formalization"]
         self.assertEqual(linear["case_suggestions"][0]["case_id"], "linear-integer-implication")
+
+    def test_fable_outside_set_followups_have_specific_boundaries(self):
+        roots = pipeline.start_pipeline("Solve x^2 - 4 = 0")["data"]["pipeline"]["formalization"]
+        self.assertEqual(roots["formalization_status"], "NATIVE_CHECKED")
+        self.assertEqual(roots["plain_answer"], "Roots: -2 and 2")
+        for question, expected in (
+            ("How many ways can I pick 3 books from 7?", "Choices: 35"),
+            ("In how many ways can 4 students be chosen from 9?", "Choices: 126"),
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertEqual(formalization["plain_answer"], expected)
+        cube = pipeline.start_pipeline("What is the cube root of 64?")["data"]["pipeline"]["formalization"]
+        self.assertIn("Cube roots are not checked", cube["plain_answer"])
+        factor_one = pipeline.start_pipeline("Factor 1")["data"]["pipeline"]["formalization"]
+        self.assertIn("no prime factors", factor_one["plain_answer"])
+        negative_radius = pipeline.start_pipeline("What is the area of a circle with radius -2?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(negative_radius["plain_answer"], "A circle radius cannot be negative.")
+        convention = pipeline.start_pipeline("0^0 = 1")["data"]["pipeline"]["formalization"]
+        self.assertIn("by convention", convention["plain_answer"])
+
+    def test_terminating_unit_conversion_is_exact_not_rounded(self):
+        formalization = pipeline.start_pipeline("Convert 5 feet to meters")["data"]["pipeline"]["formalization"]
+        self.assertEqual(formalization["plain_answer"], "5 feet = 1.524 meters")
+        self.assertNotIn("rounded", formalization["plain_answer"])
 
     def test_invalid_commas_and_route_boundaries_decline(self):
         invalid = {

@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from mathcase.connect import decimal_arithmetic, pipeline, projection
+from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection
 
 
 class PipelineTests(unittest.TestCase):
@@ -168,6 +168,36 @@ class PipelineTests(unittest.TestCase):
         ambiguous = pipeline.start_pipeline("Area: 1/4π")["data"]["pipeline"]["formalization"]
         self.assertIn("π/4", ambiguous["plain_answer"])
         self.assertIn("confirm", ambiguous["plain_answer"])
+
+    def test_geometry_and_ratio_rate_front_door_routes_with_v2_receipts(self):
+        cases = {
+            "What is the area of a rectangle with width 5 and height 3?": ("rectangle_area", "Area of rectangle 5 × 3 = 15"),
+            "A rectangle is 5 by 3. What is its perimeter?": ("rectangle_perimeter", "Perimeter of rectangle 5 × 3 = 16"),
+            "What is the area of a triangle with base 6 and height 4?": ("triangle_area", "Area of triangle with base 6 and height 4 = 12"),
+            "What is the ratio of 12 to 18?": ("ratio_simplify", "Ratio 12:18 = 2:3"),
+            "Simplify the ratio 12:18": ("ratio_simplify", "Ratio 12:18 = 2:3"),
+            "What is the unit rate for 120 miles in 3 hours?": ("unit_rate", "Unit rate: 40 per 1 (from 120 per 3)"),
+        }
+        for question, (operation, answer) in cases.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertEqual(formalization["native_receipt"]["schema"], concrete_math.SCHEMA_V2)
+                self.assertEqual(formalization["native_receipt"]["operation"], operation)
+                self.assertEqual(formalization["plain_answer"], answer)
+
+    def test_geometry_and_rate_boundary_inputs_decline(self):
+        for question in (
+            "What is the area of a rectangle with width -5 and height 3?",
+            "What is the area of a triangle with base 6 and height x?",
+            "What is the ratio of 0 to 18?",
+            "What is the unit rate for 120 miles in 0 hours?",
+            "What is the area of a rectangle?",
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
+                self.assertTrue(formalization.get("questions"))
 
     def test_recognized_declines_name_a_reason_and_next_step(self):
         for question, reason in {

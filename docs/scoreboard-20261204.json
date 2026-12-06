@@ -23,7 +23,7 @@
       "case_id": "bounded-concrete-math",
       "verdict": "CONCRETE_COMPUTED",
       "result": false,
-      "receipt_sha256": "1233c2765ca37b2b8d6f4e2024ff6642bc85be1f1fc17c5a2e4fe1791cadced8",
+      "receipt_sha256": "d8a3a22638736a2acbc318191f6b84a42d28e90bf0f2739c9acd70683ff2c0c3",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -81,7 +81,7 @@
       "case_id": "bounded-concrete-math",
       "verdict": "CONCRETE_COMPUTED",
       "result": 120,
-      "receipt_sha256": "616456d940130c7f3f44414c4ab03c3fff898134fd187f4cdd777547b5412f73",
+      "receipt_sha256": "79865f6f308ee868a7da5ca7f1fd642075f7e42ab6ae7277a69cb3db0fde049c",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -177,7 +177,7 @@
         "numerator": "12",
         "denominator": "1"
       },
-      "receipt_sha256": "b973c09580d03331ee48eedcdcc8b493e264a81e1e910c42e2e2b66e2e3350d6",
+      "receipt_sha256": "b1c9ee64d543caed24c3b7711e2d02787b4717f188a6fd5191b77a9f2f3bcb9a",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -204,7 +204,7 @@
         "numerator": "25146",
         "denominator": "3125"
       },
-      "receipt_sha256": "05b404665bacbd16cd09873d28ad7b58aefabc677bc3ab6b28962844e0406ad8",
+      "receipt_sha256": "9eb321acb70adc1582505f7568781d1a5286470610960f753d285b1a73a1078f",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -271,7 +271,7 @@
       "case_id": "bounded-concrete-math",
       "verdict": "CONCRETE_COMPUTED",
       "result": true,
-      "receipt_sha256": "a617505ca463d17ce472a7812cb2660e217606eace5c9096260ffea6d0a72893",
+      "receipt_sha256": "ffaf6fba507ba5901f785db7578a04604039d15f1c7bdf432400a69f059d1155",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -304,7 +304,7 @@
         },
         "symbol": "pi"
       },
-      "receipt_sha256": "43dff397d0b5d97b2cae9515218e2ba93d2d6b7b6b7ed65c90ccc668ca604fc5",
+      "receipt_sha256": "0240393ac1a855bc40e6bbdd828ba86867400077249f0cafc768a3d1fee10a67",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -331,7 +331,7 @@
       "case_id": "bounded-concrete-math",
       "verdict": "CONCRETE_COMPUTED",
       "result": 42,
-      "receipt_sha256": "b8769a1b140168b34b6b37b520a98c9bd9d0b00dd1b02f396fbed3e4883c5922",
+      "receipt_sha256": "d27b526fed9ef9d35ba8447665b5f445cf30323c23a5d43f6f366447da178bf6",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -369,7 +369,7 @@
       "case_id": "bounded-concrete-math",
       "verdict": "CONCRETE_COMPUTED",
       "result": 479001600,
-      "receipt_sha256": "1470b1a7eb6bb5a889af07e8cff3deb94e2ade0995665eed61a58b09b9b103fc",
+      "receipt_sha256": "af27044d549a240416c731429a6fb2c0b5f3b3ad11321ec2d6e3547dea7a6c12",
       "replay": true,
       "changed_control": true,
       "model_calls": 0
@@ -395,7 +395,7 @@
         "numerator": "9",
         "denominator": "1"
       },
-      "receipt_sha256": "50a9e9f14f3a884d66849fa628283014eac3f3b94152b7a652fb1ab5a9052719",
+      "receipt_sha256": "2f3182d28a2e6aa7fb1e2a83a874c7a2698a54279bceb20ce4c54ace0dd8d0c8",
       "replay": true,
       "changed_control": true,
       "model_calls": 0

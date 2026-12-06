@@ -53,6 +53,32 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "typed nonnegative radius; pi stays symbolic and units are not inferred",
     },
     {
+        "kind": "geometry basics",
+        "state": "answers",
+        "examples": [
+            "What is the area of a rectangle with width 5 and height 3?",
+            "A rectangle is 5 by 3. What is its area?",
+            "What is the perimeter of a rectangle with width 5 and height 3?",
+            "A rectangle is 5 by 3. What is its perimeter?",
+            "What is the area of a triangle with base 6 and height 4?",
+        ],
+        "checked_by": "exact rectangle and triangle geometry receipts with replay",
+        "boundary": "nonnegative exact dimensions in compatible units; no diagram inference or measurement uncertainty",
+    },
+    {
+        "kind": "ratios and rates",
+        "state": "answers",
+        "examples": [
+            "What is the ratio of 12 to 18?",
+            "Simplify the ratio 12:18",
+            "What is the ratio of 4 to 6?",
+            "What is the unit rate for 120 miles in 3 hours?",
+            "A car travels 60 kilometers in 2 hours.",
+        ],
+        "checked_by": "exact ratio reduction and unit-rate receipts with replay",
+        "boundary": "positive integer ratios and positive exact rates; units are labels, not inferred conversions",
+    },
+    {
         "kind": "triangle midpoint",
         "state": "recognised_not_yet_checkable",
         "examples": ["Check a right-triangle midpoint"],
