@@ -170,6 +170,27 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "rational polynomial functions at rational points; no floating-point slope or diagram inference",
     },
     {
+        "kind": "rational matrix sums and products",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=matrix_sum, problem='{\"A\": [[1,2]], \"B\": [[3,4]]}', answer='[[4,6]]'", "kind=matrix_product, problem='{\"A\": [[1,2]], \"B\": [[3],[4]]}', answer='[[11]]'"],
+        "checked_by": "mathcase_check_math exact row/column arithmetic over Fraction",
+        "boundary": "rectangular matrices with at most 8 rows and columns; exact integer or n/d entries only",
+    },
+    {
+        "kind": "determinants, inverses and rank",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=determinant, problem='[[1,2],[3,4]]', answer='-2'", "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[3/2,-1/2]]'"] ,
+        "checked_by": "mathcase_check_math independent determinant methods, exact Gauss-Jordan inverse and RREF rank",
+        "boundary": "square matrices of size 1 through 8; singular inverses decline",
+    },
+    {
+        "kind": "linear systems and rational eigenpairs",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=linear_solve, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'", "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"],
+        "checked_by": "mathcase_check_math exact RREF substitution and Av = lambda v",
+        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],

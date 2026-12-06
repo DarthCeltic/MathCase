@@ -14,6 +14,7 @@ from mathcase.connect import (
     algebra,
     calculus,
     calculus_structured,
+    matrices,
     decimal_arithmetic,
     decimal_arithmetic_v2,
     concrete_math,
@@ -785,6 +786,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(number_theory.replay(packet))
     if schema == calculus_structured.SCHEMA:
         return labeled(calculus_structured.replay(packet))
+    if schema == matrices.SCHEMA:
+        return labeled(matrices.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

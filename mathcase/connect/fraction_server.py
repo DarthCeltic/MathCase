@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.11.0"
+VERSION = "1.12.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -161,9 +161,10 @@ StructuredKind = Annotated[
         "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
         "primality", "integer_factorization", "base_conversion", "factorial", "choose",
         "permutations", "sequence_sum", "sequence_term", "derivative", "antiderivative",
-        "definite_integral", "limit", "tangent_line",
+        "definite_integral", "limit", "tangent_line", "matrix_sum", "matrix_product",
+        "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair",
     ],
-    Field(description="Formal exact kind: algebra, number theory, counting, sequence or calculus notation documented in the coverage map."),
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus or matrix notation documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,
@@ -337,7 +338,8 @@ def mathcase_check_math(
     variables. ``roots``, ``factorization``, ``linear_system`` and
     ``inequality`` use the Rung 2 exact algebra boundary; whole-number and
     counting kinds use the Rung 3 exact certificate boundary; calculus kinds
-    use exact symbolic differentiation and rational polynomial calculus. The result is
+    use exact symbolic differentiation and rational polynomial calculus; matrix kinds
+    use bounded exact rational linear algebra. The result is
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """
