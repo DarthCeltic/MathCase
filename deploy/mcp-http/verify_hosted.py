@@ -34,7 +34,7 @@ TOOLS = {
 CATALOG = {"find_case", "get_evidence", "check_case", "replay"}
 CATALOG_SURFACE = CATALOG | {
     "get_coverage", "plain_question", "start_pipeline", "continue_pipeline",
-    "pipeline_status", "check_fraction",
+    "pipeline_status", "check_fraction", "check_math",
 }
 LINEAR = "linear-integer-implication"
 ARITHMETIC = "rational-arithmetic"

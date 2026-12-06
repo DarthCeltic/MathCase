@@ -1,5 +1,42 @@
 # MathCase integration ledger
 
+## Local Rung 3 — exact whole-number and counting door
+
+The local Rung 3 source branch extends `mathcase_check_math` with the
+`mathcase-number-theory-v1` receipt schema. It covers formal gcd/lcm with a
+Bezout certificate, modular remainders and inverses, two-row congruences,
+divisibility, bounded primality and integer factorization, base conversion,
+factorials, combinations, permutations, and bounded arithmetic/geometric
+sequence sums and terms. Every receipt is recomputed by `mathcase_replay`;
+changed claims and forged packets refuse. This is a formal structured door,
+not English interpretation or an unrestricted number-theory theorem. The
+coverage map names each boundary and current plain-language follow-up. This
+is source-only until its draft PR is reviewed; no host deployment or site pin
+move is claimed.
+
+## Local Rung 2 — exact algebra by substitution
+
+The local Rung 2 source branch extends the shared `mathcase_check_math` door
+with `roots`, `factorization`, `linear_system` and `inequality`. The algebra
+receipt schema is `mathcase-algebra-v1`; replay recomputes the exact result
+through the catalog. Roots are limited to degree-one/two rational-root cases,
+factorisation is checked by expansion without inferring irreducibility, systems
+require a non-zero determinant, and inequalities are one-variable linear
+forms. Unsupported irrational roots, singular systems and nonlinear forms
+decline with named codes. This is source-only until its draft PR is reviewed;
+no host deployment or site pin move is claimed.
+
+## Local Rung 1 — structured exact-math door
+
+The local Rung 1 source branch adds `mathcase_check_math` to every profile that
+offers `mathcase_plain_question`. It accepts only documented formal notation
+and supports exact closed evaluation plus polynomial and rational-function
+identity/simplification checks over bounded rational variables. Every result
+has a `mathcase-structured-math-v1` receipt; `mathcase_replay` recomputes it
+through the catalog. Plain-language declines name the matching structured kind
+without silently interpreting English. This is source-only at version 1.9.8:
+no host deployment, site pin move, merge or registry publication is claimed.
+
 ## Local checkpoint — receipt-linked guided sessions
 
 The local source branch `codex/stage4-symbolic-calculus-20261205` at
@@ -40,10 +77,10 @@ The current source inventory is 82 registry rows (25 runnable, 57 documented,
 0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
 portable package-v1 manifests (59 top-level rows plus one nested companion).
 The Render deployment remains an owner action; until it is confirmed live, no
-current host parity, 1.9.6 bundle publication, or daily host parity job is
+current host parity, 1.9.7 bundle publication, or daily host parity job is
 claimed.
 
-## Current host release boundary — source 1.9.6, not deployed
+## Current host release boundary — source 1.9.7, not deployed
 
 The main-built source now advertises eighteen catalog case IDs. The hosted
 verifier computes its status suffix from the IDs returned by discovery, so a

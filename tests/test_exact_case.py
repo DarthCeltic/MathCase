@@ -107,6 +107,7 @@ class ExactCaseWireTests(unittest.IsolatedAsyncioTestCase):
                 "mathcase_start_pipeline", "mathcase_system_map", "mathcase_check_lean_revision",
                 "mathcase_get_lean_revision_case", "mathcase_replay_lean_revision",
                 "mathcase_get_coverage", "mathcase_plain_question",
+                "mathcase_check_math",
                 "mathcase_guided_step", "mathcase_get_guided_prompt",
             }
             self.assertEqual(names, expected)

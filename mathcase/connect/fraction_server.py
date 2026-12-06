@@ -11,14 +11,14 @@ from mcp.types import Icon, ToolAnnotations
 from pydantic import Field, SkipValidation, WithJsonSchema
 
 from mathcase import case
-from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P
+from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P, structured_math
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
 
 
-VERSION = "1.9.6"
+VERSION = "1.20.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -61,6 +61,7 @@ TOOL_TITLES = {
     "mathcase_replay": "Replay a MathCase receipt",
     "mathcase_get_coverage": "View the math coverage map",
     "mathcase_plain_question": "Answer a plain math question",
+    "mathcase_check_math": "Check a math result",
     "mathcase_get_guided_prompt": "Read the guided problem-solving prompt",
     "mathcase_start_pipeline": "Start a MathCase session",
     "mathcase_continue_pipeline": "Continue a MathCase session",
@@ -152,6 +153,30 @@ PipelineCheckpoint = Annotated[
     dict[str, Any] | None,
     Field(description="Complete data.checkpoint object from the previous pipeline response. "
                       "Supply it unchanged to resume on a different client or after a restart."),
+]
+
+StructuredKind = Annotated[
+    Literal[
+        "evaluate", "identity", "simplify", "roots", "factorization", "linear_system", "inequality",
+        "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
+        "primality", "integer_factorization", "base_conversion", "factorial", "choose",
+        "permutations", "sequence_sum", "sequence_term", "recurrence_term", "recurrence_sum", "derivative", "antiderivative",
+        "definite_integral", "limit", "tangent_line", "matrix_sum", "matrix_product",
+        "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair",
+        "mean", "median", "mode", "range", "variance", "binomial_probability",
+        "circle_area", "circle_circumference", "rectangle_area", "rectangle_perimeter",
+        "triangle_area", "cube_volume", "pythagoras", "distance", "slope", "midpoint",
+        "line_through_points", "unit_conversion",
+        "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
+        "power", "root", "log", "power_identity", "sin", "cos", "tan",
+        "complex_add", "complex_subtract", "complex_multiply", "complex_divide",
+        "complex_conjugate", "complex_modulus_squared",
+    ],
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms, trigonometry or rectangular complex arithmetic documented in the coverage map."),
+]
+StructuredExpression = Annotated[
+    str,
+    Field(description="Formal exact expression using integers, fractions, variables, parentheses and + - * / ^; no English."),
 ]
 
 
@@ -300,6 +325,7 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
             "status": state.get("status"),
             "questions": formalization.get("questions", []),
             "category": formalization.get("problem_category"),
+            "structured_kind_hint": formalization.get("structured_kind_hint"),
             "receipt": receipt,
             "receipt_sha256": receipt.get("receipt_sha256") if receipt else None,
             "pipeline_id": state.get("pipeline_id"),
@@ -307,6 +333,26 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
         sources=["mathcase/connect/pipeline.py", "mathcase/connect/fraction_server.py"],
         untrusted=["question", "answer_sentence", "how_worked", "not_checked"],
     )
+
+
+@_guard
+def mathcase_check_math(
+    kind: StructuredKind, problem: StructuredExpression, answer: StructuredExpression,
+) -> Result[Payload]:
+    """Check formal exact mathematics without interpreting English.
+
+    ``evaluate`` compares closed rational expressions. ``identity`` and
+    ``simplify`` compare polynomial or rational-function forms over rational
+    variables. ``roots``, ``factorization``, ``linear_system`` and
+    ``inequality`` use the Rung 2 exact algebra boundary; whole-number and
+    counting kinds use the Rung 3 exact certificate boundary; calculus kinds
+    use exact symbolic differentiation and rational polynomial calculus; matrix kinds
+    use bounded exact rational linear algebra and exact 2x2/3x3 systems; power, root,
+    log, trigonometric and rectangular complex kinds use exact rational/symbolic standard-domain checks. The result is
+    bounded by the expression, token, variable, degree and witness limits
+    returned in the receipt.
+    """
+    return structured_math.check_math(kind, problem, answer)
 
 
 @_guard
@@ -444,7 +490,7 @@ def mathcase_get_coverage() -> Result[Payload]:
 
 CATALOG_TOOLS = (
     mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay,
-    mathcase_get_coverage, mathcase_plain_question, mathcase_get_guided_prompt,
+    mathcase_get_coverage, mathcase_plain_question, mathcase_check_math, mathcase_get_guided_prompt,
 )
 
 
@@ -478,7 +524,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         # extended toolset until the receipt-linking acceptance tests pass.
         read_only.extend(tool for tool in CATALOG_TOOLS if tool is not mathcase_get_guided_prompt)
     else:
-        read_only.extend([mathcase_get_guided_prompt, mathcase_plain_question])
+        read_only.extend([mathcase_get_guided_prompt, mathcase_plain_question, mathcase_check_math])
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,

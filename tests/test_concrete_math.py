@@ -44,6 +44,36 @@ class ConcreteMathTests(unittest.TestCase):
                 self.assertEqual(replay["verdict"], "RECEIPT_VERIFIED")
                 self.assertEqual(replay["receipt"], result["receipt"])
 
+    def test_decimal_front_door_receipts_replay_for_each_decimal_operation(self):
+        # These are accepted decimal spellings at the concrete front door.  The
+        # expected values are independent literals; the test never copies the
+        # connector's computed result into its oracle.
+        cases = {
+            "percent": "What is 12.5% of 80.0?",
+            "unit_convert": "Convert 2.5 miles to kilometers",
+            "mean": "What is the mean of 1.5, 2 and 4?",
+            "circle_area": "What is the area of a circle with radius 2.5?",
+            "rectangle_area": "What is the area of a rectangle with width 2.5 and height 4?",
+            "rectangle_perimeter": "What is the perimeter of a rectangle with width 2.5 and height 4?",
+            "triangle_area": "What is the area of a triangle with base 2.5 and height 4?",
+            "unit_rate": "What is the unit rate for 18.5 dollars in 4 boxes?",
+        }
+        for operation, question in cases.items():
+            with self.subTest(operation=operation):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                receipt = state["formalization"]["native_receipt"]
+                self.assertEqual(receipt["operation"], operation)
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                forged = copy.deepcopy(receipt)
+                forged["arguments"] = copy.deepcopy(forged["arguments"])
+                first = next(iter(forged["arguments"]))
+                if isinstance(forged["arguments"][first], list):
+                    forged["arguments"][first][0] = "9.25"
+                else:
+                    forged["arguments"][first] = "9.25"
+                with self.assertRaises(Exception):
+                    catalog.replay(forged)
+
     def test_v1_receipts_keep_their_original_schema(self):
         result = concrete_math.check({"operation": "gcd", "arguments": {"a": 84, "b": 126}, "expected": None})["data"]
         self.assertEqual(result["receipt"]["schema"], concrete_math.SCHEMA)

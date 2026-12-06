@@ -124,7 +124,8 @@
       "reason": "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
       "questions": [
         "What upper bound N should a finite Goldbach search test?",
-        "Would you like to open Explore and save the bounded run as evidence up to N?"
+        "Would you like to open Explore and save the bounded run as evidence up to N?",
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -151,7 +152,8 @@
       "reason": "I found the bounded linear-integer implication checker, but it needs closed lower and upper bounds for every variable.",
       "questions": [
         "What lower bounds should I use for x and y?",
-        "Should the conclusion be checked over a finite integer box such as 0 \u2264 x < 5 and 0 \u2264 y < 3?"
+        "Should the conclusion be checked over a finite integer box such as 0 \u2264 x < 5 and 0 \u2264 y < 3?",
+        "Use formal kind='inequality' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -163,7 +165,8 @@
       "reason": "I found the kit-order checker, but a guaranteed pack count needs the kits already on hand and the exact fixed loss per pack.",
       "questions": [
         "How many usable kits do you already have, and how many kits are unusable in each pack?",
-        "Should the loss be a fixed per-pack count rather than a historical average?"
+        "Should the loss be a fixed per-pack count rather than a historical average?",
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -190,7 +193,8 @@
       "reason": "I found the pinned square-root-of-two source replay. It is saved package evidence, not a fresh Lean compile on this host.",
       "questions": [
         "Open the saved prime/square-root-of-two replay and its exact source boundary.",
-        "If you need a fresh proof, state the Lean/Mathlib environment that should run it."
+        "If you need a fresh proof, state the Lean/Mathlib environment that should run it.",
+        "Use formal kind='root' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -344,7 +348,8 @@
       "reason": "I recognize a geometry question, but this wording does not provide a supported shape and complete dimensions.",
       "questions": [
         "Which shape and dimensions should I use?",
-        "For a working example, try 'What is the area of a circle with radius 3?'?"
+        "For a working example, try 'What is the area of a circle with radius 3?'?",
+        "Use formal kind='pythagoras' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -381,7 +386,8 @@
       "case_id": null,
       "reason": "The exact-rational checker declined this notation; I left the original wording unchanged.",
       "questions": [
-        "Rewrite the equality with supported finite rational notation."
+        "Rewrite the equality with supported finite rational notation.",
+        "Use formal kind='evaluate' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
@@ -423,7 +429,8 @@
       "reason": "This is a number-theory question about whether the primes have an endpoint. MathCase does not run a general theorem route here; Explore keeps the statement and its evidence boundary visible.",
       "questions": [
         "Would you like to open Explore for the saved prime evidence and source boundary?",
-        "Or should I check a specific integer for primality?"
+        "Or should I check a specific integer for primality?",
+        "Use formal kind='primality' with problem and answer; English meaning is not inferred."
       ],
       "model_calls": 0
     },
