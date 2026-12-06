@@ -426,7 +426,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         # extended toolset until the receipt-linking acceptance tests pass.
         read_only.extend(tool for tool in CATALOG_TOOLS if tool is not mathcase_get_guided_prompt)
     else:
-        read_only.append(mathcase_get_guided_prompt)
+        read_only.extend([mathcase_get_guided_prompt, mathcase_plain_question])
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,

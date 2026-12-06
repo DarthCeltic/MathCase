@@ -708,7 +708,7 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(integer_factors.replay(packet))
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return labeled(quadratic_roots.replay(packet))
-    if schema == concrete_math.SCHEMA:
+    if schema in {concrete_math.SCHEMA, concrete_math.SCHEMA_V2}:
         return labeled(concrete_math.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))

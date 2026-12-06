@@ -1262,19 +1262,33 @@ def _plain_answer_for_native(
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
         is_value_question = bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE))
+        claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))
         is_worded_expression = bool(re.fullmatch(
             r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
             claim,
             re.IGNORECASE,
         ))
-        if is_value_question or is_worded_expression:
+        if (is_value_question and not claimed_equality) or is_worded_expression:
             expression = _value_question_expression(claim)
+            if re.fullmatch(r"0\s*\^\s*0", expression, re.IGNORECASE):
+                return "0^0 = 1 by convention"
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
             return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
         equal = verdict == "ARITHMETIC_TRUE"
         if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
             return "True — 0^0 = 1 by convention"
+        equality_match = re.search(
+            r"(?P<lhs>[0-9.()+*/^ \t-]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<rhs>[0-9.()+*/^ \t-]+)",
+            claim,
+            re.IGNORECASE,
+        )
+        if equality_match:
+            lhs = _display_expression(equality_match.group("lhs"))
+            rhs = equality_match.group("rhs").strip()
+            if equal:
+                return f"True — {lhs} = {left}"
+            return f"False — {lhs} = {left}, not {rhs}"
         if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
             expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
             expression = re.sub(r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+", " = ", expression, flags=re.IGNORECASE)
@@ -1405,6 +1419,21 @@ def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
 
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
+    spaced_number = re.search(r"(?<![A-Za-z0-9])[+-]?\d{1,3}(?:\s+\d{3})+(?![A-Za-z0-9])", claim)
+    if spaced_number:
+        token = spaced_number.group(0)
+        teaching = (
+            f"I left {token} unread because spaces are not a supported thousands separator. "
+            "I did not run a checker."
+        )
+        return _review_formalization(
+            teaching,
+            [
+                "Did you mean a thousands separator, as in 1,000?",
+                "Or is the space separating two numbers in a list?",
+            ],
+            plain_answer=teaching,
+        )
     if re.search(r"\bcube\s+root\b|\bcbrt\b", claim, re.IGNORECASE):
         return _review_formalization(
             "Cube roots are not checked by the current exact front door, so I did not run a checker.",

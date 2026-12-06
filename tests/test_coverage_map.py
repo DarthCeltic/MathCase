@@ -1,6 +1,7 @@
+import copy
 import unittest
 
-from mathcase.connect import coverage, fraction_server, pipeline
+from mathcase.connect import catalog, coverage, fraction_server, pipeline, projection
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -52,6 +53,21 @@ class CoverageMapTests(unittest.TestCase):
                         self.assertTrue(data.get("answer_sentence"))
                         self.assertTrue(data.get("questions"))
                         self.assertNotIn("unique safe proposition", data["answer_sentence"])
+
+    def test_every_answered_example_replays_and_rejects_a_changed_field(self):
+        for row in coverage.get_map()["data"]["entries"]:
+            if row["state"] != "answers":
+                continue
+            for question in row["examples"]:
+                with self.subTest(kind=row["kind"], question=question):
+                    data = fraction_server.mathcase_plain_question(question)["data"]
+                    receipt = data["receipt"]
+                    self.assertIsInstance(receipt, dict)
+                    self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                    changed = copy.deepcopy(receipt)
+                    changed["receipt_sha256"] = "0" * 64
+                    with self.assertRaises(projection.ConnectRefusal):
+                        catalog.replay(changed)
 
 
 if __name__ == "__main__":

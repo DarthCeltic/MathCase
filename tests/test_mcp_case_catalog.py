@@ -10,11 +10,17 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from mathcase.connect import catalog, pipeline
+from mathcase.connect import catalog, fraction_server as public, pipeline
 from mathcase.connect.projection import ConnectRefusal
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _without_pipeline_id(result):
+    normalized = deepcopy(result)
+    normalized.get("data", {}).pop("pipeline_id", None)
+    return normalized
 CASES = {
     "egyptian-fractions": ("unit fractions", "IDENTITY_VERIFIED"),
     "right-triangle-midpoint": ("right triangle midpoint", "RIGHT_ANGLE_EQUAL_DISTANCES"),
@@ -616,6 +622,13 @@ class NativeCompatibilityTests(unittest.TestCase):
                 )
                 self.assertFalse(replayed.is_error)
                 self.assertEqual(replayed.structured_content["data"]["status"], "REGISTERED_REPLAY_MATCH")
+
+                direct = public.mathcase_plain_question("What is 2 + 2 = 5?")
+                plain = await client.call_tool(
+                    "mathcase_plain_question", {"claim": "What is 2 + 2 = 5?"}
+                )
+                self.assertFalse(plain.is_error)
+                self.assertEqual(_without_pipeline_id(plain.structured_content), _without_pipeline_id(direct))
 
         anyio.run(exercise)
 
