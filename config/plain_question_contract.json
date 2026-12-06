@@ -65,7 +65,7 @@
     {"question":"What is 0 to the power of -1?","answer_sentence":"Zero to a negative power divides by zero, so it is undefined.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 2 to the power of 1/2?","answer_sentence":"This power uses a non-whole-number exponent; the plain checker handles whole-number exponents only.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 12 squared plus 5?","answer_sentence":"I can check one exact power at a time; this mixed expression needs explicit parentheses.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
-    {"question":"What is x squared?","answer_sentence":"I recognize a power question, but the base must be a specific number, not a variable or a mixed expression.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"What is x squared?","answer_sentence":"I can only check a power whose base is a number written in digits, like 12, 1.5 or (2/3).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 10 to the power of 100000?","answer_sentence":"That exponent is outside the exact checker size limit, so I did not run a checker.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null}
   ]
 }
