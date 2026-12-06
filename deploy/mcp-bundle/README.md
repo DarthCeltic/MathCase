@@ -1,6 +1,8 @@
 # Local MathCase MCP bundle
 
-Version 1.20.0 lists eleven tools over stdio. Ask your client to find a case,
+The checked-in `manifest.json` is the source of truth for this bundle's version
+and tool list. At this revision, version `1.20.0` lists 11 tools over stdio.
+Ask your client to find a case,
 read its assumptions, run it with your inputs, and replay its receipt. The
 bundle also exposes the generated coverage map, the plain-question front door,
 and the structured exact-math checker. Compatibility aliases keep earlier
@@ -8,7 +10,7 @@ fraction, midpoint, arithmetic and packet prompts working.
 
 ## Connect
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have Python 3.11 or later available. The release candidate is `mathcase-fractions-v1.20.0`; after the owner publishes it, download that bundle and its checksums. If your client supports MCP bundles, open the `.mcpb` file in the client. A client that accepts raw MCP configuration can extract the bundle and use the launch arguments in `manifest.json`, replacing `${__dirname}` with the absolute extraction directory. Use the absolute `uv` executable path when the client omits it from `PATH`. For a connection by URL, see the [hosted service](../../docs/hosted-mcp.md).
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have Python 3.11 or later available. Use a bundle whose version and tools match the checked-in `manifest.json`; its reproducible build names the release `mathcase-fractions-v1.20.0`. If your client supports MCP bundles, open the `.mcpb` file in the client. A client that accepts raw MCP configuration can extract the bundle and use the launch arguments in `manifest.json`, replacing `${__dirname}` with the absolute extraction directory. Use the absolute `uv` executable path when the client omits it from `PATH`. For a connection by URL, see the [hosted service](../../docs/hosted-mcp.md).
 
 On first launch, uv installs the pinned MCP SDK, Z3 solver and their dependencies. MathCase checks inputs locally without a provider key. Ask the client to verify `4/157` using `40`, `2094`, and `6575160`. The verdict is `IDENTITY_VERIFIED` and both exact cross-products are `2202941606400`. Open the board URL in the result. Change the last denominator to `6575161` and check again to see a false identity.
 
