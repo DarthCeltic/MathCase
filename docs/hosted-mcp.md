@@ -4,8 +4,10 @@ Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp
 
 | Client | Add the server |
 | --- | --- |
-| Grok in Chrome | Open [Connectors](https://grok.com/connectors), select **New Connector → Custom**, and enter the server URL. Business or Enterprise teams may need an admin to enable it. [Grok setup](https://docs.x.ai/grok/connectors) |
+| Claude (web or desktop) | In Claude, open **Customize → Connectors → + Add → Add custom connector → paste the server address**. Start a new conversation and ask it to use MathCase. |
+| ChatGPT | In ChatGPT desktop, open **Settings → Plugins → MCPs → Add MCP server**, paste the server address, then start a new chat and ask it to use MathCase. |
 | Gemini web app in Chrome | Open **Settings → Connected Apps → Custom apps** at gemini.google.com. Enter the URL and select **Next**. In chat, type @ and choose the app. Google lists US availability in English for personal accounts with History on, age 18+. [Gemini setup](https://support.google.com/gemini/answer/17209137?hl=en) |
+| Grok in Chrome | Open [Connectors](https://grok.com/connectors), select **New Connector → Custom**, and enter the server URL. Business or Enterprise teams may need an admin to enable it. [Grok setup](https://docs.x.ai/grok/connectors) |
 | Gemini CLI | [Add MathCase from the terminal](#gemini-cli) and check that the server connects. |
 | Claude Code | Run `claude mcp add --transport http --scope user mathcase_preview https://mathcase-mcp.onrender.com/mcp`. Start a new conversation and check `/mcp`. |
 | Kiro | Add `"mathcase_preview": {"url": "https://mathcase-mcp.onrender.com/mcp"}` under `mcpServers` in the user MCP config. |

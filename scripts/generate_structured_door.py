@@ -43,7 +43,7 @@ def _display_state(value: object) -> str:
 
 
 def _table(entries: list[dict]) -> list[str]:
-    lines = ["| Kind | State | Example | Checked by |", "| --- | --- | --- | --- |"]
+    lines = ["| Kind | How to ask | Example | Checked by |", "| --- | --- | --- | --- |"]
     for entry in entries:
         examples = "<br>".join(_cell(value) for value in entry["examples"])
         lines.append(

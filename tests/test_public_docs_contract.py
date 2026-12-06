@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -63,6 +64,16 @@ class PublicDocsContractTests(unittest.TestCase):
         self.assertNotIn("| typed input |", readme)
         self.assertNotIn("| answers |", complete)
         self.assertNotIn("| typed input |", complete)
+
+    def test_readme_doc_anchors_have_matching_headings(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for target, anchor in re.findall(r"\]\((docs/[^)#]+)#([^)]+)\)", readme):
+            target_text = (ROOT / target).read_text(encoding="utf-8")
+            headings = {
+                re.sub(r"[^a-z0-9 -]", "", heading.casefold()).strip().replace(" ", "-")
+                for heading in re.findall(r"^#{1,6}\s+(.+?)\s*$", target_text, re.MULTILINE)
+            }
+            self.assertIn(anchor.casefold(), headings, f"{target}#{anchor} has no heading")
 
 
 if __name__ == "__main__":

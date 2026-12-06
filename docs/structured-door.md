@@ -5,7 +5,7 @@
 
 This table is generated from the coverage map (`mathcase.connect.coverage.get_map()`), one row per kind. "Needs more input" means MathCase recognises the question but needs it in a set form or with more detail. "Not yet" means it declines.
 
-| Kind | State | Example | Checked by |
+| Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
 | exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
 | formal rational expressions | ask in a set form | kind=evaluate, problem='1/2 + 1/3', answer='5/6'<br>kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'<br>kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1' | mathcase_check_math exact rational parser, canonical polynomial comparison and bounded rational witnesses |

@@ -4,7 +4,7 @@
 
 MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every answer comes with a receipt anyone can check again.
 
-**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude](docs/hosted-mcp.md#claude-code) · [Connect ChatGPT](docs/hosted-mcp.md#chatgpt) · [Connect Gemini](docs/hosted-mcp.md#gemini-web-app-in-chrome)
+**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title)
 
 Paste `What is 2 + 2 = 5?` to see MathCase catch the false claim and show the
 computed value. Every checked result has a receipt that can be replayed.
@@ -34,7 +34,7 @@ Ask “If two integer orders are between 0 and 10 units and the first is no larg
 
 6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
 
-| Kind | State | Example | Checked by |
+| Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
 | exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
 | polynomial roots | ask in a set form | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
