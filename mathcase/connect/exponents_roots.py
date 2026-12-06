@@ -183,10 +183,15 @@ def _compute(kind: str, raw: dict[str, Any]) -> tuple[str, str, list[str], str, 
         argument = _fraction(raw.get("argument"), "argument")
         if base <= 1 or argument <= 0:
             raise _refusal("LOG_DOMAIN_INVALID", "A logarithm needs base greater than 1 and a positive argument.")
-        for exponent in range(-MAX_EXPONENT, MAX_EXPONENT + 1):
-            if base**exponent == argument:
-                computed = str(exponent)
-                return computed, f"log_{_fraction_text(base)}({_fraction_text(argument)})", [f"Read base {_fraction_text(base)} and argument {_fraction_text(argument)}.", f"Checked base^{exponent} = {_fraction_text(argument)} exactly."], _canonical_problem(kind, raw), False
+        for denominator in range(1, 13):
+            root = _nth_perfect_root(base, denominator)
+            if root is None or root <= 0:
+                continue
+            for numerator in range(-MAX_EXPONENT, MAX_EXPONENT + 1):
+                if root ** numerator == argument:
+                    exponent = Fraction(numerator, denominator)
+                    computed = _fraction_text(exponent)
+                    return computed, f"log_{_fraction_text(base)}({_fraction_text(argument)})", [f"Read base {_fraction_text(base)} and argument {_fraction_text(argument)}.", f"Checked base^{computed} = {_fraction_text(argument)} exactly."], _canonical_problem(kind, raw), False
         raise _refusal("LOG_NOT_INTEGRAL", "The supplied logarithm is not an integer exponent in the bounded exact domain.")
     base = _fraction(raw.get("base"), "base")
     left = _integer(raw.get("left_exponent"), "left_exponent")
@@ -216,7 +221,15 @@ def _compute(kind: str, raw: dict[str, Any]) -> tuple[str, str, list[str], str, 
         except ZeroDivisionError as exc:
             raise _refusal("POWER_UNDEFINED", "This exponent quotient is undefined for the supplied base.") from exc
     computed = "true" if claimed == expected else "false"
-    return computed, f"{_fraction_text(base)}^{left} {operator} {right}", ["Evaluated both sides with exact powers.", f"Compared {claimed} with {expected}."], _canonical_problem(kind, raw), False
+    if operator == "+":
+        label = f"{_fraction_text(base)}^{left} * {_fraction_text(base)}^{right} = {_fraction_text(base)}^{left + right}"
+    elif operator == "-":
+        label = f"{_fraction_text(base)}^{left} / {_fraction_text(base)}^{right} = {_fraction_text(base)}^{left - right}"
+    elif operator == "*":
+        label = f"({_fraction_text(base)}^{left})^{right} = {_fraction_text(base)}^{left * right}"
+    else:
+        label = f"{_fraction_text(base)}^{left} / {_fraction_text(base)}^{right} = {_fraction_text(base)}^{left - right}"
+    return computed, label, ["Evaluated both sides with exact powers.", f"Compared the checked identity {label}."], _canonical_problem(kind, raw), False
 
 
 def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
@@ -228,7 +241,10 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind == "power_identity" and claimed not in {"true", "false"}:
         raise _refusal("EXPONENT_INPUT_INVALID", "power_identity answer must be true or false.")
     verdict = "EXPONENT_TRUE" if claimed == computed else "EXPONENT_FALSE"
-    sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
+    if kind == "power_identity":
+        sentence = f"True — {label}" if verdict == "EXPONENT_TRUE" else f"False — {label}"
+    else:
+        sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
     core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": MAX_ABS}}
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}

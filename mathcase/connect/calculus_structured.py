@@ -419,6 +419,105 @@ def _poly_eval(poly: dict[int, Fraction], point: Fraction) -> Fraction:
     return sum(coefficient * point ** degree for degree, coefficient in poly.items())
 
 
+def _divide_by_linear(poly: dict[int, Fraction], point: Fraction) -> dict[int, Fraction]:
+    """Divide a univariate polynomial by (x - point), assuming exact divisibility."""
+    if not poly:
+        return {}
+    degree = max(poly)
+    coefficients = [poly.get(index, Fraction(0)) for index in range(degree, -1, -1)]
+    quotient: list[Fraction] = [coefficients[0]]
+    for coefficient in coefficients[1:-1]:
+        quotient.append(coefficient + quotient[-1] * point)
+    remainder = coefficients[-1] + quotient[-1] * point
+    if remainder != 0:
+        raise _refusal("CALCULUS_LIMIT_UNDEFINED", "The requested cancellation was not exact.")
+    return {degree - 1 - index: value for index, value in enumerate(reversed(quotient)) if value}
+
+
+def _cancel_at_point(numerator: dict[int, Fraction], denominator: dict[int, Fraction], point: Fraction) -> tuple[dict[int, Fraction], dict[int, Fraction]]:
+    while _poly_eval(numerator, point) == 0 and _poly_eval(denominator, point) == 0 and numerator and denominator:
+        numerator = _divide_by_linear(numerator, point)
+        denominator = _divide_by_linear(denominator, point)
+    return numerator, denominator
+
+
+def _expand_small_powers(expr: Expr) -> Expr:
+    kind = expr[0]
+    if kind in {"const", "var", "symbol"}:
+        return expr
+    if kind == "func":
+        return ("func", expr[1], _expand_small_powers(expr[2]))
+    if kind == "add":
+        return _add(*(_expand_small_powers(item) for item in expr[1]))
+    if kind == "mul":
+        return _mul(*(_expand_small_powers(item) for item in expr[1]))
+    if kind == "div":
+        return ("div", _expand_small_powers(expr[1]), _expand_small_powers(expr[2]))
+    if kind == "pow":
+        base = _expand_small_powers(expr[1])
+        if 0 < expr[2] <= 12:
+            return _mul(*([base] * expr[2]))
+        return ("pow", base, expr[2])
+    return expr
+
+
+def _rational_equal(left: Expr, right: Expr) -> bool:
+    left, right = _expand_small_powers(left), _expand_small_powers(right)
+    try:
+        left_num, left_den = _poly_rational(left)
+        right_num, right_den = _poly_rational(right)
+    except projection.ConnectRefusal:
+        return False
+    return _poly_add(_multiply_poly(left_num, right_den), _poly_scale(_multiply_poly(right_num, left_den), Fraction(-1))) == {}
+
+
+def _eval_exact(expr: Expr, point: Fraction) -> Fraction | None:
+    kind = expr[0]
+    if kind == "const":
+        return _value(expr)
+    if kind == "var":
+        return point if expr[1] == "x" else None
+    if kind == "symbol":
+        return Fraction(1) if expr[1] == "e" and point == 0 else None
+    if kind == "add":
+        values = [_eval_exact(item, point) for item in expr[1]]
+        return sum(values, Fraction(0)) if all(value is not None for value in values) else None
+    if kind == "mul":
+        result = Fraction(1)
+        for item in expr[1]:
+            value = _eval_exact(item, point)
+            if value is None:
+                return None
+            result *= value
+        return result
+    if kind == "div":
+        left, right = _eval_exact(expr[1], point), _eval_exact(expr[2], point)
+        if left is None or right in (None, 0):
+            return None
+        return left / right
+    if kind == "pow":
+        value = _eval_exact(expr[1], point)
+        return None if value is None else value ** expr[2]
+    if kind == "func":
+        name, arg = expr[1], _eval_exact(expr[2], point)
+        if name == "sin" and arg == 0:
+            return Fraction(0)
+        if name == "cos" and arg == 0:
+            return Fraction(1)
+        if name == "tan" and arg == 0:
+            return Fraction(0)
+        if name == "exp" and arg == 0:
+            return Fraction(1)
+        if name == "ln" and arg == 1:
+            return Fraction(0)
+        if name == "sqrt" and arg is not None and arg >= 0:
+            root = int(arg.numerator ** 0.5)
+            if root * root == arg.numerator and arg.denominator == 1:
+                return Fraction(root)
+        return None
+    return None
+
+
 def _poly_text(poly: dict[int, Fraction]) -> str:
     if not poly:
         return "0"
@@ -514,21 +613,36 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind == "derivative":
         left, right = _parse(problem), _parse(answer)
         computed = _derivative(left)
-        if _same(computed, right):
+        if _same(computed, right) or _same(_expand_small_powers(computed), _expand_small_powers(right)) or _rational_equal(computed, right):
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(computed), ["Parsed the expression as an exact symbolic AST.", "Applied sum, product, quotient, chain and supported function rules.", f"Canonical derivative: {_format(computed)}."], {"derivative": _json_expr(computed)})
         if _polynomial_equal(computed, right):
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(computed), ["Parsed the expression as an exact symbolic AST.", "Applied sum, product, quotient and chain rules.", f"Canonical derivative: {_format(computed)}."], {"derivative": _json_expr(computed)})
-        witness = _false_witness(computed, right)
+        witness = None
+        for point in (Fraction(0), Fraction(1), Fraction(-1), Fraction(2), Fraction(-2)):
+            left_value, right_value = _eval_exact(computed, point), _eval_exact(right, point)
+            if left_value is not None and right_value is not None and left_value != right_value:
+                witness = (int(point), left_value)
+                break
+        if witness is None:
+            witness = _false_witness(computed, right)
         if witness is None:
             raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "The claimed derivative differs, but this exact boundary has no safe witness.")
         return _result(kind, problem, answer, "CALCULUS_FALSE", _format(computed), ["Differentiated the exact expression.", f"At x={witness[0]}, the computed derivative is {witness[1]}, so the claim differs."], {"derivative": _json_expr(computed), "witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
     if kind == "antiderivative":
         integrand, claimed = _parse(problem), _parse(answer)
-        polynomial = _poly(integrand)
-        integrated = {degree + 1: coefficient / (degree + 1) for degree, coefficient in polynomial.items()}
-        expected = _parse(_poly_text(integrated))
+        try:
+            polynomial = _poly(integrand)
+            integrated = {degree + 1: coefficient / (degree + 1) for degree, coefficient in polynomial.items()}
+            expected = _parse(_poly_text(integrated))
+        except projection.ConnectRefusal:
+            if _same(integrand, _parse("cos(x)")):
+                expected = _parse("sin(x)")
+            elif _same(integrand, _parse("sin(x)")):
+                expected = _parse("-cos(x)")
+            else:
+                expected = None
         derivative = _derivative(claimed)
-        if _polynomial_equal(derivative, integrand):
+        if _same(derivative, integrand) or _same(_expand_small_powers(derivative), _expand_small_powers(integrand)) or _polynomial_equal(derivative, integrand):
             return _result(kind, problem, answer, "CALCULUS_TRUE", _format(claimed), ["Parsed the integrand as an exact polynomial.", "Differentiated the claimed antiderivative.", "The derivative equals the integrand; an additive constant is ignored."], {"integrand": _json_expr(integrand), "derivative": _json_expr(derivative), "canonical_antiderivative": _json_expr(expected)})
         witness = _false_witness(derivative, integrand)
         if witness is None:
@@ -566,6 +680,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
                     expected = numerator[n_degree] / denominator[d_degree]
         else:
             point = _parse_fraction(location)
+            numerator, denominator = _cancel_at_point(numerator, denominator, point)
             den = _poly_eval(denominator, point)
             if den == 0:
                 raise _refusal("CALCULUS_LIMIT_UNDEFINED", "The denominator is zero at the requested point; this boundary does not infer a one-sided limit.")

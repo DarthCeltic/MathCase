@@ -66,13 +66,13 @@ class CalculusStructuredTests(unittest.TestCase):
         self._valid_and_forged("limit", "(2*x^2 + 1)/(x^2 + 3); at=inf", "2", "3")
         self._valid_and_forged("tangent_line", "x^2; at=2", "4*x - 4", "4*x - 3")
         for kind, problem, answer in (
-            ("antiderivative", "sin(x)", "-cos(x)"),
+            ("antiderivative", "sin(x^2)", "-cos(x^2)/2"),
             ("definite_integral", "sin(x); a=0; b=1", "1"),
-            ("limit", "(x^2 - 1)/(x - 1); at=1", "2"),
             ("tangent_line", "sqrt(x); at=1", "1 + (x - 1)/2"),
         ):
             result = fraction_server.mathcase_check_math(kind, problem, answer)
             self.assertIn(result["code"], {"CALCULUS_NOT_SUPPORTED", "CALCULUS_LIMIT_UNDEFINED", "CALCULUS_NOT_PROVABLY_EQUAL"})
+        self.assertEqual(fraction_server.mathcase_check_math("limit", "(x^2 - 1)/(x - 1); at=1", "2")["data"]["verdict"], "CALCULUS_TRUE")
 
     def test_generated_200_true_and_false_cases_per_kind(self):
         rng = random.Random(20261207)

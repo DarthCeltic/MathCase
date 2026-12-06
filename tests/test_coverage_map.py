@@ -11,7 +11,7 @@ class CoverageMapTests(unittest.TestCase):
         self.assertEqual(data["schema"], "mathcase-coverage-map-v1")
         self.assertGreaterEqual(len(data["entries"]), 8)
         self.assertEqual({row["state"] for row in data["entries"]}, {
-            "answers", "recognised_not_yet_checkable", "not_yet",
+            "answers", "checked_structured_not_plain", "not_yet",
         })
         for row in data["entries"]:
             self.assertTrue(row["kind"])

@@ -89,7 +89,24 @@ def _sqrt_fraction(value: Fraction) -> str:
     denominator_root = math.isqrt(value.denominator)
     if numerator_root * numerator_root == value.numerator and denominator_root * denominator_root == value.denominator:
         return _fraction_text(Fraction(numerator_root, denominator_root))
-    return f"sqrt({_fraction_text(value)})"
+    numerator, denominator = value.numerator, value.denominator
+    outside_n = outside_d = 1
+    factor = 2
+    while factor * factor <= numerator:
+        while numerator % (factor * factor) == 0:
+            numerator //= factor * factor
+            outside_n *= factor
+        factor += 1
+    factor = 2
+    while factor * factor <= denominator:
+        while denominator % (factor * factor) == 0:
+            denominator //= factor * factor
+            outside_d *= factor
+        factor += 1
+    outside = Fraction(outside_n, outside_d)
+    inner = Fraction(numerator, denominator)
+    radical = f"sqrt({_fraction_text(inner)})"
+    return radical if outside == 1 else f"{_fraction_text(outside)}*{radical}"
 
 
 def _parse_sqrt_answer(value: str) -> str:
@@ -99,6 +116,16 @@ def _parse_sqrt_answer(value: str) -> str:
     match = re.fullmatch(r"sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
     if match:
         return _sqrt_fraction(_parse_fraction(match.group(1), "answer"))
+    product = re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\*\s*sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
+    if product:
+        coefficient = _parse_fraction(product.group(1), "answer coefficient")
+        radicand = _parse_fraction(product.group(2), "answer radicand")
+        if radicand < 0:
+            raise _refusal("GEOMETRY_DOMAIN_INVALID", "A real square root requires a non-negative radicand.")
+        expected = _sqrt_fraction(radicand)
+        if not expected.startswith("sqrt("):
+            return _fraction_text(coefficient * Fraction(expected))
+        return f"{_fraction_text(coefficient)}*{expected}"
     return _fraction_text(_parse_fraction(text, "answer"))
 
 
@@ -108,6 +135,11 @@ def _parse_pi_answer(value: str) -> str:
     text = value.strip().lower().replace("π", "pi").replace(" ", "")
     if text == "pi":
         return "1*pi"
+    if text.startswith("pi/"):
+        denominator = _parse_fraction(text[3:], "answer denominator")
+        if denominator == 0:
+            raise _refusal("GEOMETRY_INPUT_INVALID", "The pi denominator cannot be zero.")
+        return f"{_fraction_text(Fraction(1, 1) / denominator)}*pi"
     match = re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\*?pi", text)
     if not match:
         raise _refusal("GEOMETRY_INPUT_INVALID", "Use an exact coefficient such as 9*pi or pi.")
@@ -130,7 +162,8 @@ def _unit_table() -> dict[str, tuple[str, Fraction, str]]:
         "meter": ("length", Fraction(1), "meter"), "meters": ("length", Fraction(1), "meter"), "m": ("length", Fraction(1), "meter"),
         "kilometer": ("length", Fraction(1000), "kilometer"), "kilometers": ("length", Fraction(1000), "kilometer"), "km": ("length", Fraction(1000), "kilometer"),
         "mile": ("length", Fraction(201168, 125), "mile"), "miles": ("length", Fraction(201168, 125), "mile"),
-        "foot": ("length", Fraction(381, 125), "foot"), "feet": ("length", Fraction(381, 125), "foot"), "ft": ("length", Fraction(381, 125), "foot"),
+        # 1 foot = 0.3048 m = 381/1250 m.
+        "foot": ("length", Fraction(381, 1250), "foot"), "feet": ("length", Fraction(381, 1250), "foot"), "ft": ("length", Fraction(381, 1250), "foot"),
         "inch": ("length", Fraction(127, 5000), "inch"), "inches": ("length", Fraction(127, 5000), "inch"),
         "second": ("time", Fraction(1), "second"), "seconds": ("time", Fraction(1), "second"), "s": ("time", Fraction(1), "second"),
         "minute": ("time", Fraction(60), "minute"), "minutes": ("time", Fraction(60), "minute"),

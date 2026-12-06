@@ -451,9 +451,21 @@ def get_map() -> dict[str, Any]:
     return projection.envelope(
         {
             "schema": SCHEMA,
-            "entries": [dict(row, examples=list(row["examples"])) for row in _ROWS],
+            "entries": [
+                dict(
+                    row,
+                    state=(
+                        "checked_structured_not_plain"
+                        if row["state"] == "recognised_not_yet_checkable"
+                        else row["state"]
+                    ),
+                    examples=list(row["examples"]),
+                )
+                for row in _ROWS
+            ],
             "states": {
                 "answers": "The engine can produce an exact result and replayable receipt.",
+                "checked_structured_not_plain": "The structured checker can verify a typed claim; plain-English input is not answered yet.",
                 "recognised_not_yet_checkable": "The wording is recognised, but a typed assumption or checker input is still needed.",
                 "not_yet": "No safe current route; use the named next step or Explore evidence.",
             },

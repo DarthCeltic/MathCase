@@ -78,7 +78,7 @@ class RatioRateTests(unittest.TestCase):
             old = Fraction(1 + index % 29); new = old + Fraction(index % 11, 2)
             percent_problem = _json({"old": _text(old), "new": _text(new)})
             change = (new - old) / old
-            self._check("percent_change", percent_problem, _text(change), _text(change + 1))
+            self._check("percent_change", percent_problem, _text(change * 100) + "%", _text((change + 1) * 100) + "%")
             counts["percent_change"] += 1
             principal = Fraction(100 + index % 23); rate_fraction = Fraction(1 + index % 5, 100); periods = Fraction(1 + index % 4)
             interest_problem = _json({"principal": _text(principal), "rate": _text(rate_fraction), "periods": _text(periods)})
