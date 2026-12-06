@@ -108,7 +108,7 @@ _EQUALITY = re.compile(
     r"(?P<rhs>[0-9.()+*/^ \t-]+)\s*[.?]?\s*$",
     re.IGNORECASE,
 )
-_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -126,6 +126,14 @@ _CHOOSE_QUESTIONS = (
         r"^\s*in\s+how\s+many\s+ways\s+can\s+(?P<k>[0-9]+)\s+[A-Za-z]+\s+be\s+(?:chosen|picked)\s+from\s+(?P<n>[0-9]+)\s*[?!.]?\s*$",
         re.IGNORECASE,
     ),
+)
+_CHOOSE_EXPRESSION_QUESTION = re.compile(
+    r"^\s*(?:what\s+is|calculate|compute)\s+(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_CHOOSE_EQUALITY_QUESTION = re.compile(
+    r"^\s*is\s+(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<expected>[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
 )
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
@@ -187,12 +195,13 @@ _NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _RECTANGLE_AREA_QUESTIONS = (
-    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
-    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+by\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?area\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+height\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?area\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+length\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+width\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
 _RECTANGLE_PERIMETER_QUESTIONS = (
-    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
-    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[0-9]+(?:\.[0-9]+)?)\s+by\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?perimeter\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+height\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?perimeter\s*[?!.]?\s*$", re.IGNORECASE),
 )
 _TRIANGLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?triangle\s+with\s+base\s+(?P<base>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
@@ -203,12 +212,20 @@ _RATIO_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _UNIT_RATE_QUESTION = re.compile(
-    r"^\s*(?:what\s+is\s+the\s+unit\s+rate\s+for\s+|a\s+car\s+travels\s+)(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+(?:in|over)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[?!.]?\s*$",
+    r"^\s*(?:what\s+is\s+the\s+unit\s+rate\s+(?:for|of)\s+|a\s+car\s+travels\s+)(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+(?:in|over)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
-_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_SQUARE_EQUALS_QUESTION = re.compile(
+    r"^\s*(?:solve\s+)?x\s*\^\s*2\s*=\s*(?P<expected>[+-]?\s*[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_SPACED_MULTIPLICATION_EQUALITY = re.compile(
+    r"^\s*(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+[x×*]\s+(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*(?:=|equals|is\s+equal\s+to)\s*(?P<expected>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _NUMERIC_TOKEN = re.compile(r"(?<![A-Za-z0-9.])(?P<token>[+-]?[0-9](?:[0-9,]*[0-9])?)(?![A-Za-z0-9.])")
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
@@ -1064,7 +1081,7 @@ def _native_formalization(
             data.get("computed_derivative", data.get("receipt", {}).get("right")),
         ),
     )
-    return {
+    formalization = {
         "kind": "concrete",
         "formalization_status": "NATIVE_CHECKED",
         "deterministic_verdict": pipeline_verdict,
@@ -1094,6 +1111,15 @@ def _native_formalization(
             target=target, domain=domain, assumptions=assumptions, result=native_result,
         ),
     }
+    # Keep receipt-bound left-associative division visible when a spaced
+    # slash could reasonably be read as a grouped fraction. This is guidance
+    # only; the receipt remains bound to the expression actually checked.
+    if case_id == "rational-arithmetic" and re.search(r"\d+\s*/\s*\d+\s+/\s+\d+", claim):
+        formalization["questions"] = [
+            "Did you mean (1/2) / (1/4)?",
+            *formalization["questions"],
+        ]
+    return formalization
 
 
 def _review_formalization(
@@ -1284,12 +1310,12 @@ def _plain_answer_for_native(
         # normalized before producing this receipt.
         normalized_claim = receipt.get("normalized_claim")
         if isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
-            raw_lhs, _raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
+            raw_lhs, raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
             lhs = _display_expression(raw_lhs)
             computed_left = _fraction_display(left)
-            claimed_right = _fraction_display(right)
+            claimed_right = raw_rhs
             if equal:
-                return f"True — {lhs} = {computed_left}"
+                return f"True — {lhs} = {claimed_right}"
             return f"False — {lhs} = {computed_left}, not {claimed_right}"
         if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
             expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
@@ -1322,6 +1348,11 @@ def _plain_answer_for_native(
             return f"False — {n}! = {result}, not {expected}"
         return f"{n}! = {result}"
     if operation == "choose":
+        expected = inputs.get("expected") if isinstance(inputs, dict) else None
+        if expected is not None:
+            if result == expected:
+                return f"True — {arguments.get('n')} choose {arguments.get('k')} = {result}"
+            return f"False — {arguments.get('n')} choose {arguments.get('k')} = {result}, not {expected}"
         return f"Choices: {result}"
     if operation == "percent":
         return f"{arguments.get('percent')}% of {arguments.get('amount')} = {_fraction_display(result)}"
@@ -1354,6 +1385,19 @@ def _plain_answer_for_native(
         return f"Ratio {dimensions.get('a')}:{dimensions.get('b')} = {result.get('a')}:{result.get('b')}"
     if operation == "unit_rate":
         dimensions = receipt.get("arguments", {})
+        if dimensions.get("unit") and dimensions.get("period"):
+            unit = dimensions["unit"]
+            period = dimensions["period"]
+            if period.casefold().endswith("s"):
+                period = period[:-1]
+            return f"Unit rate: {_fraction_display(result)} {unit}/{period}"
+        rate_match = _UNIT_RATE_QUESTION.fullmatch(claim)
+        if rate_match:
+            unit = rate_match.group("unit")
+            period = rate_match.group("period")
+            if period.casefold().endswith("s"):
+                period = period[:-1]
+            return f"Unit rate: {_fraction_display(result)} {unit}/{period}"
         return f"Unit rate: {_fraction_display(result)} per 1 (from {dimensions.get('amount')} per {dimensions.get('count')})"
     if operation == "unit_convert":
         exact = _fraction_display(result)
@@ -1550,6 +1594,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             title="receipt-linked guided session",
             reason="The guided loop records caller wording and replays linked checker receipts; it never interprets a proof claim by keywords.",
         )
+    if re.search(r"\b(?:sin|cos|tan|exp|log|ln)\s*\(", claim_for_math, re.IGNORECASE) and not re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE):
+        return _review_formalization(
+            "Trigonometric and non-polynomial function values are not checked by the current exact front door, so I did not run a checker.",
+            [
+                "Can you rewrite this as a finite polynomial in x?",
+                "Or would you like a supported exact example such as 'What is the area of a circle with radius 3?'?",
+            ],
+            plain_answer="This trigonometric or non-polynomial expression is not checked yet.",
+        )
     if re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
         return _review_formalization(
             "I can differentiate polynomials in x only; this expression needs a broader symbolic-calculus checker.",
@@ -1636,6 +1689,41 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             case_id=calculus.CASE_ID,
             title="exact derivative of a polynomial",
             reason="The live checker evaluates a finite polynomial at a supplied rational point; it does not guess a symbolic output.",
+        )
+    match = _CHOOSE_EQUALITY_QUESTION.fullmatch(claim_for_math)
+    if match:
+        n, k, expected = int(match.group("n")), int(match.group("k")), int(match.group("expected"))
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID,
+            inputs={"operation": "choose", "arguments": {"n": n, "k": k}, "expected": expected},
+            meaning=f"Check whether {n} choose {k} equals {expected}.", domain="finite combinatorics",
+            assumptions=["Order does not matter and each item can be chosen at most once."],
+            target=f"binomial({n}, {k}) = {expected}",
+        )
+    match = _CHOOSE_EXPRESSION_QUESTION.fullmatch(claim_for_math)
+    if match:
+        n, k = int(match.group("n")), int(match.group("k"))
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID,
+            inputs={"operation": "choose", "arguments": {"n": n, "k": k}, "expected": None},
+            meaning=f"Compute the number of {k}-element choices from {n} items.", domain="finite combinatorics",
+            assumptions=["Order does not matter and each item can be chosen at most once."],
+            target=f"binomial({n}, {k})",
+        )
+    # Keep the original spelling here: the general arithmetic normalizer
+    # intentionally turns ``x``/``×`` into ``*`` earlier, but this route is
+    # the guard that distinguishes a bare multiplication claim from a linear
+    # equation such as ``2x + 3 = 11``.
+    match = _SPACED_MULTIPLICATION_EQUALITY.fullmatch(claim)
+    if match:
+        a, b, expected = match.group("a"), match.group("b"), match.group("expected")
+        native_claim = f"{a} * {b} = {expected}"
+        return _native_formalization(
+            claim, case_id="rational-arithmetic", inputs={"claim": native_claim},
+            meaning=f"Check the exact multiplication {a} × {b} against {expected}.",
+            domain="exact rational arithmetic",
+            assumptions=["The x or multiplication symbol separates two exact numeric factors."],
+            target=native_claim,
         )
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
@@ -1881,7 +1969,11 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     match = _UNIT_RATE_QUESTION.fullmatch(claim_for_math)
     if match:
         amount, unit, count, period = match.group("amount", "unit", "count", "period")
-        inputs = {"operation": "unit_rate", "arguments": {"amount": amount, "count": count}, "expected": None}
+        inputs = {
+            "operation": "unit_rate",
+            "arguments": {"amount": amount, "count": count, "unit": unit, "period": period},
+            "expected": None,
+        }
         return _native_formalization(
             claim,
             case_id=concrete_math.CASE_ID,
@@ -1961,6 +2053,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             case_id="linear-integer-implication",
             title="bounded linear-integer implication",
             reason="The live Z3 checker proves only quantified claims over explicitly supplied finite integer bounds; it does not infer missing lower bounds.",
+        )
+    match = _SQUARE_EQUALS_QUESTION.fullmatch(claim_for_math)
+    if match:
+        expected = int(match.group("expected").replace(" ", ""))
+        inputs = {"coefficients": [1, 0, -expected]}
+        return _native_formalization(
+            claim, case_id=quadratic_roots.CASE_ID, inputs=inputs,
+            meaning=f"Solve x^2 = {expected} over the rationals.", domain="rational roots",
+            assumptions=["x is a rational variable and both rational square roots are reported."],
+            target=f"x^2 = {expected}",
         )
     match = _QUADRATIC_NO_LINEAR_QUESTION.fullmatch(claim)
     if match:

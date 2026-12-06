@@ -33,7 +33,13 @@ _MAX_PRIME = 10**12
 _MAX_FACTORIAL = 100
 _MAX_CHOOSE = 1000
 _MAX_MEAN_VALUES = 100
-_DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
+# Exact decimal inputs are the historical spelling.  Schema-v2 geometry and
+# rate routes also accept a simple rational literal such as ``5/2``; keeping
+# this parser exact avoids silently converting a fractional dimension through
+# binary floating point.
+_DECIMAL = re.compile(
+    r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?$"
+)
 _V2_OPERATIONS = {
     "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate",
 }
@@ -76,7 +82,7 @@ def _decimal(value: Any, name: str) -> Fraction:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{name} must be an exact decimal string or integer.")
     try:
         return Fraction(value.strip())
-    except ValueError as exc:
+    except (ValueError, ZeroDivisionError) as exc:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{name} is not a valid exact decimal.") from exc
 
 
@@ -209,14 +215,23 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         result = {"a": a // divisor, "b": b // divisor}
         normalized_arguments = {"a": a, "b": b}
     elif operation == "unit_rate":
-        if set(arguments) != {"amount", "count"}:
-            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_rate arguments require amount and count.")
+        argument_names = set(arguments)
+        if argument_names not in ({"amount", "count"}, {"amount", "count", "unit", "period"}):
+            raise projection.ConnectRefusal(
+                "CONCRETE_INPUT_INVALID",
+                "unit_rate arguments require amount and count, with optional unit and period labels.",
+            )
         amount = _decimal(arguments["amount"], "amount")
         count = _decimal(arguments["count"], "count")
         if count <= 0:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "count must be positive for a unit rate.")
         result = _fraction_result(amount / count)
         normalized_arguments = {"amount": str(amount), "count": str(count)}
+        if argument_names == {"amount", "count", "unit", "period"}:
+            for label in ("unit", "period"):
+                if not isinstance(arguments[label], str) or not re.fullmatch(r"[A-Za-z]+", arguments[label]):
+                    raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"{label} must be a plain unit label.")
+            normalized_arguments.update({"unit": arguments["unit"], "period": arguments["period"]})
     else:
         if set(arguments) != {"value", "from_unit", "to_unit"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
