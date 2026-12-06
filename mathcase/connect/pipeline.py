@@ -29,6 +29,7 @@ from mathcase.connect import (
     concrete_math,
     decimal_arithmetic,
     decimal_arithmetic_v2,
+    exponents_roots,
     integer_factors,
     integer_parity,
     kit_order,
@@ -243,6 +244,23 @@ _UNIT_SINGULARS = {
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
 _RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_POWER_NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))?"
+_POWER_BASE = rf"(?:\({_POWER_NUMBER}\)|{_POWER_NUMBER})"
+_POWER_WORD_QUESTION = re.compile(
+    rf"^\s*(?P<base>{_POWER_BASE})\s+(?P<word>squared|cubed)\s*$", re.IGNORECASE
+)
+_POWER_OF_QUESTION = re.compile(
+    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+power\s+of\s+(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
+    re.IGNORECASE,
+)
+_POWER_ORDINAL_QUESTION = re.compile(
+    rf"^\s*(?P<base>{_POWER_BASE})\s+to\s+the\s+(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))(?:st|nd|rd|th)\s+power\s*$",
+    re.IGNORECASE,
+)
+_POWER_CARET_QUESTION = re.compile(
+    rf"^\s*(?P<base>{_POWER_BASE})\s*\^\s*(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
+    re.IGNORECASE,
+)
 _SQUARE_EQUALS_QUESTION = re.compile(
     r"^\s*(?:solve\s+)?x\s*\^\s*2\s*=\s*(?P<expected>[+-]?\s*[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -559,6 +577,10 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
         return integer_parity.check(inputs)
     if case_id == calculus.CASE_ID:
         return calculus.check(inputs)
+    if case_id == exponents_roots.CASE_ID:
+        return exponents_roots.check_exponents(
+            inputs["kind"], inputs["problem"], inputs["answer"]
+        )
     if case_id == kit_order.CASE_ID:
         return kit_order.check(inputs)
     if case_id == "linear-integer-implication":
@@ -1168,13 +1190,16 @@ def _native_formalization(
         "DETERMINISTIC_CHECKED_FALSE" if verdict.endswith("_FALSE") else
         verdict
     ) if case_id == "rational-arithmetic" else verdict
-    native_result = data.get(
-        "result",
-        data.get(
-            "exact_probability",
-            data.get("computed_derivative", data.get("receipt", {}).get("right")),
-        ),
-    )
+    if case_id == exponents_roots.CASE_ID:
+        native_result = receipt.get("computed")
+    else:
+        native_result = data.get(
+            "result",
+            data.get(
+                "exact_probability",
+                data.get("computed_derivative", data.get("receipt", {}).get("right")),
+            ),
+        )
     formalization = {
         "kind": "concrete",
         "formalization_status": "NATIVE_CHECKED",
@@ -1411,6 +1436,15 @@ def _plain_answer_for_native(
 ) -> str:
     """Build the one human-facing answer shared by pipeline clients and board."""
     verdict = str(receipt.get("verdict", ""))
+    if case_id == exponents_roots.CASE_ID:
+        label = str(inputs.get("display_label", "the supplied power"))
+        computed = str(receipt.get("computed", ""))
+        if inputs.get("display_mode") == "claim":
+            claimed = str(inputs.get("display_claimed", receipt.get("answer", "")))
+            if verdict == "EXPONENT_TRUE":
+                return f"True — {label} = {computed}"
+            return f"False — {label} = {computed}, not {claimed}"
+        return f"{label} = {computed}"
     if case_id == calculus.CASE_ID:
         if "computed_coefficients" in receipt:
             return f"Derivative of {_display_expression(_value_question_expression(claim).replace('the derivative of ', ''))} = {receipt.get('computed_polynomial')}"
@@ -1618,6 +1652,178 @@ def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
     return {}
 
 
+def _power_expression_parts(expression: str) -> dict[str, str] | None:
+    """Parse one numeric power spelling without interpreting a larger expression."""
+    text = expression.strip().rstrip(" ?.! ").strip()
+    word_match = _POWER_WORD_QUESTION.fullmatch(text)
+    if word_match:
+        base = word_match.group("base").strip()
+        word = word_match.group("word").casefold()
+        exponent = "2" if word == "squared" else "3"
+        return {
+            "base": base,
+            "exponent": exponent,
+            "label": f"{base.replace(' ', '')} {word}",
+            "mode": "value",
+        }
+    for pattern, mode in ((_POWER_OF_QUESTION, "power"), (_POWER_ORDINAL_QUESTION, "power"), (_POWER_CARET_QUESTION, "caret")):
+        match = pattern.fullmatch(text)
+        if match:
+            base = match.group("base").strip()
+            exponent = re.sub(r"\s+", "", match.group("exponent"))
+            if mode == "caret":
+                label = f"{base.replace(' ', '')}^{exponent}"
+            else:
+                label = f"{base.replace(' ', '')} to the power of {exponent}"
+            return {"base": base, "exponent": exponent, "label": label, "mode": "value"}
+    # The natural-language variant "the square of 12" is deliberately kept
+    # separate so the output uses the same learner-facing label as "12 squared".
+    square_of = re.fullmatch(rf"the\s+square\s+of\s+(?P<base>{_POWER_BASE})", text, re.IGNORECASE)
+    if square_of:
+        base = square_of.group("base").strip()
+        return {"base": base, "exponent": "2", "label": f"{base.replace(' ', '')} squared", "mode": "value"}
+    return None
+
+
+def _power_review(reason: str, questions: list[str]) -> dict[str, Any]:
+    return _review_formalization(reason, questions, plain_answer=reason)
+
+
+def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
+    """Translate one closed power expression into the existing exact checker."""
+    cleaned = claim.strip().rstrip(" ?.! ").strip()
+    if re.search(r"\b(?:derivative|differentiate|integral|integrate|limit|solve|equation)\b", cleaned, re.IGNORECASE):
+        return None
+    prefix_match = re.match(r"^(?:what\s+is|how\s+much\s+is|calculate|compute|evaluate)\s+(.+)$", cleaned, re.IGNORECASE)
+    if prefix_match:
+        cleaned = prefix_match.group(1).strip()
+
+    # Equality forms are parsed before value forms, but only after removing a
+    # yes/no prefix.  This keeps the exact same base/exponent interpretation on
+    # both sides of the front door.
+    claim_mode = False
+    expected_text: str | None = None
+    expression = cleaned
+    equality = re.match(r"^(?:is|does)\s+(.+?)\s+(?:equal\s+to|equals?)\s+(.+)$", cleaned, re.IGNORECASE)
+    if equality is None:
+        equality = re.match(r"^(?:is|does)\s+(.+?)\s*=\s*(.+)$", cleaned, re.IGNORECASE)
+    if equality is not None:
+        claim_mode = True
+        expression, expected_text = equality.group(1).strip(), equality.group(2).strip()
+    elif "=" in cleaned:
+        left, right = cleaned.split("=", 1)
+        expression, expected_text, claim_mode = left.strip(), right.strip(), True
+
+    parts = _power_expression_parts(expression)
+    if parts is None:
+        if re.search(r"\b(?:squared|cubed|to\s+the\s+(?:power|[0-9]))\b|\^", expression, re.IGNORECASE):
+            if re.search(r"\b(?:squared|cubed)\b", expression, re.IGNORECASE) and re.search(r"(?:[+*/-]\s*[0-9]|\b(?:plus|minus|times|divided\s+by)\b)", expression, re.IGNORECASE):
+                return _power_review(
+                    "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                )
+            return _power_review(
+                "I recognize a power question, but the base must be a specific number, not a variable or a mixed expression.",
+                ["Which numeric base and whole-number exponent should I use?", "For a working example, try 'What is 12 squared?'?"],
+            )
+        return None
+
+    base_text = parts["base"]
+    compact_base = base_text.strip()
+    parenthesized = compact_base.startswith("(") and compact_base.endswith(")")
+    base_literal = compact_base[1:-1] if parenthesized else compact_base
+    if not parenthesized and base_literal.startswith("-") and parts["exponent"] in {"2", "3"}:
+        return _power_review(
+            "A negative base without parentheses is ambiguous, so I did not run a checker.",
+            ["Did you mean '(-3) squared'?", "Or did you mean '-(3 squared)'?"],
+        )
+    try:
+        base = Fraction(re.sub(r"\s+", "", base_literal))
+    except (ValueError, ZeroDivisionError):
+        return _power_review(
+            "I could not read the base as one exact number, so I did not run a checker.",
+            ["Which numeric base should I use?", "For a working example, try 'What is 12 squared?'?"],
+        )
+    exponent_text = parts["exponent"]
+    try:
+        exponent_fraction = Fraction(exponent_text)
+    except (ValueError, ZeroDivisionError):
+        exponent_fraction = None
+    if exponent_fraction is None or exponent_fraction.denominator != 1:
+        return _power_review(
+            "This power uses a non-whole-number exponent; the plain checker handles whole-number exponents only.",
+            ["Can you give a whole-number exponent?", "For a working example, try 'What is 2 to the power of 10?'?"],
+        )
+    exponent = exponent_fraction.numerator
+    if base == 0 and exponent == 0:
+        return _power_review(
+            "0 to the power of 0 is convention-dependent, so I did not run a checker.",
+            ["Which convention should I use for 0^0?", "For a working example, try 'What is 2 to the power of 10?'?"],
+        )
+    if base == 0 and exponent < 0:
+        return _power_review(
+            "Zero to a negative power divides by zero, so it is undefined.",
+            ["Use a nonzero base for a negative exponent.", "For a working example, try 'What is 2 to the power of -1?'?"],
+        )
+    if abs(exponent) > exponents_roots.MAX_EXPONENT:
+        return _power_review(
+            "That exponent is outside the exact checker size limit, so I did not run a checker.",
+            ["Use an exponent from -1000 through 1000.", "For a working example, try 'What is 2 to the power of 10?'?"],
+        )
+    try:
+        computed = base**exponent
+    except (OverflowError, ZeroDivisionError):
+        return _power_review(
+            "That exact power is outside the checker size limit, so I did not run a checker.",
+            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'?"],
+        )
+    if abs(computed.numerator) > exponents_roots.MAX_ABS or computed.denominator > exponents_roots.MAX_ABS:
+        return _power_review(
+            "That exact power is outside the checker size limit, so I did not run a checker.",
+            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'?"],
+        )
+    computed_text = _fraction_display({"numerator": str(computed.numerator), "denominator": str(computed.denominator)})
+    answer_text = computed_text
+    display_claimed = None
+    if claim_mode:
+        if not expected_text:
+            return _power_review(
+                "I could not read the claimed value, so I did not run a checker.",
+                ["What exact value should I compare with the power?", "For a working example, try 'Is 12 squared equal to 144?'?"],
+            )
+        try:
+            claimed = Fraction(re.sub(r"\s+", "", expected_text))
+        except (ValueError, ZeroDivisionError):
+            return _power_review(
+                "I could not read the claimed value as one exact number, so I did not run a checker.",
+                ["What exact numeric value should I compare?", "For a working example, try 'Is 12 squared equal to 144?'?"],
+            )
+        display_claimed = expected_text.replace(" ", "")
+        answer_text = _fraction_display({"numerator": str(claimed.numerator), "denominator": str(claimed.denominator)})
+    canonical_base = str(base.numerator) if base.denominator == 1 else f"{base.numerator}/{base.denominator}"
+    canonical_problem = json.dumps(
+        {"base": canonical_base, "exponent": exponent}, sort_keys=True, separators=(",", ":")
+    )
+    inputs: dict[str, Any] = {
+        "kind": "power",
+        "problem": canonical_problem,
+        "answer": answer_text,
+        "display_label": parts["label"],
+        "display_mode": "claim" if claim_mode else "value",
+    }
+    if display_claimed is not None:
+        inputs["display_claimed"] = display_claimed
+    return _native_formalization(
+        claim,
+        case_id=exponents_roots.CASE_ID,
+        inputs=inputs,
+        meaning=f"Evaluate the exact power {parts['label']}.",
+        domain="exact rational powers",
+        assumptions=["The base is the exact rational number written and the exponent is a whole number."],
+        target=f"{parts['label']} = {computed_text}",
+    )
+
+
 def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     """Recognize only fixed, conservative sentence shapes for live connectors."""
     spaced_number = re.search(r"(?<![A-Za-z0-9])[+-]?\d{1,3}(?:\s+\d{3})+(?![A-Za-z0-9])", claim)
@@ -1675,6 +1881,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
             plain_answer="Division by zero is undefined.",
         )
+    power = _plain_power_formalization(claim_for_math)
+    if power is not None:
+        return power
     has_grouped_integer = bool(re.search(r"(?<=\d),(?=\d)", claim))
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     parity_inputs = integer_parity.parse_question(claim_for_math)

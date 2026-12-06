@@ -58,7 +58,7 @@ QUESTIONS = (
     Question(18, "Is 97 a prime number?", "result", True, "Is 99 a prime number?"),
     Question(19, "What is 3/4 + 1/8?", "result", {"left": "7/8", "right": "7/8"}, "What is 3/4 + 1/4?"),
     Question(20, "What is the area of a circle with radius 3?", "result", {"coefficient": {"numerator": "9", "denominator": "1"}, "symbol": "pi"}, "What is the area of a circle with radius 4?"),
-    Question(21, "Is 2^10 equal to 1024?", "verdict", "ARITHMETIC_TRUE", "Is 2^10 equal to 1023?"),
+    Question(21, "Is 2^10 equal to 1024?", "verdict", "EXPONENT_TRUE", "Is 2^10 equal to 1023?"),
     Question(22, "What is the gcd of 84 and 126?", "result", 42, "What is the gcd of 85 and 126?"),
     Question(23, "Is the sum of the angles in a triangle 180 degrees?"),
     Question(24, "Solve 3x + 7 = 22", "roots", ["5"], "Solve 3x + 7 = 23"),
@@ -68,6 +68,22 @@ QUESTIONS = (
     Question(28, "If I flip 10 coins what is the chance of exactly 5 heads?", "result", {"numerator": "63", "denominator": "256"}, "If I flip 10 coins what is the chance of exactly 4 heads?"),
     Question(29, "Is there a largest prime number?"),
     Question(30, "What is the derivative of 4x^5 - 2x?", "computed_polynomial", "20x^4 - 2", "What is the derivative of 4x^5 - 2x + sin(x)?"),
+)
+
+# The stable release scoreboard remains the 30-question baseline above.  New
+# plain-language coverage is kept in a separate deterministic list so a
+# release can score it without rewriting the historical 30-row artifact.
+POWER_QUESTIONS = (
+    Question(31, "What is 12 squared?", "power", "144", "What is 13 squared?"),
+    Question(32, "What is the square of 12?", "power", "144", "What is the square of 13?"),
+    Question(33, "What is 5 cubed?", "power", "125", "What is 6 cubed?"),
+    Question(34, "What is 2 to the power of 10?", "power", "1024", "What is 2 to the power of 9?"),
+    Question(35, "What is 2 to the 10th power?", "power", "1024", "What is 2 to the 9th power?"),
+    Question(36, "What is 2^10?", "power", "1024", "What is 2^9?"),
+    Question(37, "What is (2/3) squared?", "power", "4/9", "What is (2/3) cubed?"),
+    Question(38, "What is (-3) squared?", "power", "9", "What is (-4) squared?"),
+    Question(39, "Is 12 squared equal to 144?", "power", "144", "Is 12 squared equal to 140?"),
+    Question(40, "What is 2 to the power of -1?", "power", "1/2", "What is 2 to the power of -2?"),
 )
 
 
@@ -81,6 +97,8 @@ def _native_answer(state: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[s
 
 
 def _match_expected(question: Question, receipt: dict[str, Any]) -> bool:
+    if question.expected_kind == "power":
+        return receipt.get("computed") == question.expected
     if question.expected_kind == "computed_polynomial":
         return receipt.get("computed_polynomial") == question.expected
     if question.expected_kind == "verdict":
@@ -127,12 +145,12 @@ def _display_result(receipt: dict[str, Any]) -> Any:
     return {"left": receipt.get("left"), "right": receipt.get("right")}
 
 
-def run_scoreboard() -> dict[str, Any]:
+def run_scoreboard(question_set: tuple[Question, ...] = QUESTIONS, suite_id: str = SUITE_ID) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     counts = {"checked_right": 0, "checked_wrong": 0, "declined_useful_reason": 0, "declined_no_route": 0}
     changed_controls = 0
     started_at = time.perf_counter()
-    for question in QUESTIONS:
+    for question in question_set:
         data = pipeline.start_pipeline(question.question)["data"]
         state = data["pipeline"]
         formalization = state["formalization"]
@@ -180,14 +198,19 @@ def run_scoreboard() -> dict[str, Any]:
     elapsed_ms = round((time.perf_counter() - started_at) * 1000, 3)
     return {
         "schema": SCHEMA,
-        "suite_id": SUITE_ID,
-        "question_count": len(QUESTIONS),
+        "suite_id": suite_id,
+        "question_count": len(question_set),
         "counts": counts,
         "changed_controls_passed": changed_controls,
         "replay_controls": {"all_checked_receipts_replayed": all(row.get("replay", True) for row in rows), "provider_calls": 0, "paid_credits_used": 0},
         "elapsed_ms": elapsed_ms,
         "rows": rows,
     }
+
+
+def run_power_scoreboard() -> dict[str, Any]:
+    """Score the plain power additions without rewriting the stable v1 file."""
+    return run_scoreboard(POWER_QUESTIONS, "mathcase-plain-powers-v1")
 
 
 def _markdown(report: dict[str, Any]) -> str:

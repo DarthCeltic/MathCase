@@ -305,6 +305,19 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "integer exponents and bounded exact rational bases; zero to a negative power and oversized values decline",
     },
     {
+        "kind": "plain exact powers",
+        "state": "answers",
+        "examples": [
+            "What is 12 squared?",
+            "What is 5 cubed?",
+            "What is 2 to the power of 10?",
+            "What is 2^10?",
+            "What is (2/3) squared?",
+        ],
+        "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
+        "boundary": "numeric rational bases and whole-number exponents within the exact size limit; ambiguous signs, variables, zero to a negative power and 0^0 decline",
+    },
+    {
         "kind": "exact roots",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=root, problem='{\"radicand\":\"144\",\"index\":2}', answer='12'", "kind=root, problem='{\"radicand\":\"2\",\"index\":2}', answer='sqrt(2)'"],

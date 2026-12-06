@@ -223,7 +223,8 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
 
     def test_zero_power_plain_question_explains_convention(self):
         answer = self._formalization("What is 0^0?")["plain_answer"]
-        self.assertEqual(answer, "0^0 = 1 by convention")
+        self.assertIn("convention-dependent", answer)
+        self.assertEqual(self._formalization("What is 0^0?")["formalization_status"], "NEEDS_REVIEW")
 
 
 if __name__ == "__main__":
