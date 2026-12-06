@@ -37,6 +37,8 @@ MAX_COMPONENT = 10**18
 class _Tok:
     kind: str
     value: str
+    start: int = 0
+    end: int = 0
 
 
 Expr = tuple[Any, ...]
@@ -142,6 +144,9 @@ def _mul(*items: Expr) -> Expr:
 def _div(left: Expr, right: Expr) -> Expr:
     if _is_zero(right):
         raise _refusal("CALCULUS_DIVISION_BY_ZERO", "Division by zero is undefined in the calculus expression.")
+    _guard_denominator_domain(right)
+    if _is_zero(left):
+        return _c(0)
     if _is_const(right):
         divisor = _value(right)
         if _is_const(left):
@@ -190,6 +195,7 @@ class _Parser:
             raise _refusal("CALCULUS_NOTATION_INVALID", "Give one non-empty formal calculus expression.")
         if len(text) > MAX_CHARS:
             raise _refusal("CALCULUS_LIMIT_EXCEEDED", "A calculus expression is limited to 500 characters.")
+        self.text = text
         self.tokens: list[_Tok] = []
         position = 0
         while position < len(text):
@@ -198,9 +204,12 @@ class _Parser:
             match = _TOKENS.match(text, position)
             if not match:
                 raise _refusal("CALCULUS_NOTATION_INVALID", "Use exact numbers, x, pi, e, functions and + - * / ^.")
-            self.tokens.append(_Tok("number" if match.group("number") else "name" if match.group("name") else "op", match.group(0).strip()))
+            self.tokens.append(_Tok(
+                "number" if match.group("number") else "name" if match.group("name") else "op",
+                match.group(0).strip(), match.start(), match.end(),
+            ))
             position = match.end()
-        self.tokens.append(_Tok("end", ""))
+        self.tokens.append(_Tok("end", "", len(text), len(text)))
         self.index = 0
 
     def peek(self, value: str | None = None) -> _Tok:
@@ -274,10 +283,11 @@ class _Parser:
             if token.value in {"pi", "e"}:
                 return ("symbol", token.value)
             if self.peek().value == "(":
-                self.take("(")
+                opening = self.take("(")
                 argument = self.expression()
-                self.take(")")
-                _guard_function_domain(token.value, argument)
+                closing = self.take(")")
+                argument_text = self.text[opening.end:closing.start].strip()
+                _guard_function_domain(token.value, argument, argument_text)
                 return _func(token.value, argument)
             raise _refusal("CALCULUS_NOTATION_INVALID", "Only x, pi, e and supported named functions are allowed.")
         if token.value == "(":
@@ -291,31 +301,190 @@ def _parse(text: str) -> Expr:
     return _Parser(text).parse()
 
 
-def _known_constant(expr: Expr) -> Fraction | None:
-    """Return a provably constant rational value, when the AST permits it."""
-    try:
-        numerator, denominator = _poly_rational(expr)
-    except projection.ConnectRefusal:
-        return None
-    if not denominator or len(numerator) > 1 or len(denominator) > 1:
+def _contains_variable(expr: Expr) -> bool:
+    """Whether an expression still depends on a symbolic variable."""
+    kind = expr[0]
+    if kind == "var":
+        return True
+    if kind == "func":
+        return _contains_variable(expr[2])
+    if kind == "pow":
+        return _contains_variable(expr[1])
+    if kind in {"add", "mul"}:
+        return any(_contains_variable(item) for item in expr[1])
+    if kind == "div":
+        return _contains_variable(expr[1]) or _contains_variable(expr[2])
+    return False
+
+
+def _constant_from_rational_parts(
+    numerator: dict[int, Fraction], denominator: dict[int, Fraction]
+) -> Fraction | None:
+    """Return a constant ratio, including after common polynomial factors cancel."""
+    if not denominator:
         return None
     if not numerator:
-        numerator_degree, numerator_value = 0, Fraction(0)
-    else:
-        numerator_degree, numerator_value = next(iter(numerator.items()))
-    denominator_degree, denominator_value = next(iter(denominator.items()))
-    if denominator_value == 0 or numerator_degree != denominator_degree:
+        return Fraction(0)
+    if set(numerator) != set(denominator):
         return None
-    return numerator_value / denominator_value
+    degrees = sorted(numerator)
+    ratio = numerator[degrees[0]] / denominator[degrees[0]]
+    if all(numerator[degree] == ratio * denominator[degree] for degree in degrees):
+        return ratio
+    return None
 
 
-def _guard_function_domain(name: str, argument: Expr) -> None:
-    """Reject a function whose exact argument is provably outside its domain."""
-    value = _known_constant(argument)
+def _e_power_exponent(expr: Expr) -> int | None:
+    if expr[0] == "symbol" and expr[1] == "e":
+        return 1
+    if expr[0] == "pow":
+        base_exponent = _e_power_exponent(expr[1])
+        return None if base_exponent is None else base_exponent * expr[2]
+    if expr[0] == "div" and _is_one(expr[1]):
+        denominator_exponent = _e_power_exponent(expr[2])
+        return None if denominator_exponent is None else -denominator_exponent
+    return None
+
+
+def _ln_e_power_value(expr: Expr) -> Fraction | None:
+    """Known values for the explicitly supported ln(e^n) exception."""
+    exponent = _e_power_exponent(expr)
+    if exponent is not None:
+        return Fraction(exponent)
+    return None
+
+
+def _exact_domain_value(expr: Expr) -> Fraction | None:
+    """Evaluate the small exact constant boundary without assigning e or pi."""
+    value = _constant_exact(expr)
+    if value is not None:
+        return value
+    if _contains_variable(expr):
+        return None
+    try:
+        return _eval_exact(expr, Fraction(0))
+    except (ArithmeticError, TypeError, ValueError):
+        return None
+
+
+def _domain_label(name: str) -> str:
+    return "ln" if name == "ln" else "sqrt" if name == "sqrt" else "division"
+
+
+def _pi_linear(expr: Expr) -> tuple[Fraction, Fraction] | None:
+    """Return (pi coefficient, rational offset) for a small linear angle."""
+    kind = expr[0]
+    if kind == "symbol":
+        return (Fraction(1), Fraction(0)) if expr[1] == "pi" else None
+    if kind == "const":
+        return Fraction(0), _value(expr)
+    if kind == "add":
+        parts = [_pi_linear(item) for item in expr[1]]
+        if any(part is None for part in parts):
+            return None
+        return (
+            sum((part[0] for part in parts), Fraction(0)),
+            sum((part[1] for part in parts), Fraction(0)),
+        )
+    if kind == "mul":
+        result = (Fraction(0), Fraction(1))
+        for item in expr[1]:
+            part = _pi_linear(item)
+            if part is None:
+                return None
+            if part[0] and result[0]:
+                return None
+            if part[0]:
+                result = (part[0] * result[1], part[1] * result[1])
+            else:
+                result = (result[0] * part[1], result[1] * part[1])
+        return result
+    if kind == "div":
+        numerator, denominator = _pi_linear(expr[1]), _pi_linear(expr[2])
+        if numerator is None or denominator is None or denominator[0] != 0 or denominator[1] == 0:
+            return None
+        return numerator[0] / denominator[1], numerator[1] / denominator[1]
+    if kind == "pow" and expr[2] == 0:
+        return Fraction(0), Fraction(1)
+    return None
+
+
+def _cos_zero_status(expr: Expr) -> bool | None:
+    """Return True/False when cos(expr) is exactly zero/nonzero, else unknown."""
+    constant = _constant_exact(expr)
+    if constant is not None:
+        return False if constant == 0 else None
+    linear = _pi_linear(expr)
+    if linear is None or linear[1] != 0:
+        return None
+    coefficient = linear[0]
+    # Among rational multiples of pi, cosine vanishes exactly at odd half-turns.
+    if coefficient.denominator == 2 and coefficient.numerator % 2:
+        return True
+    # Keep the boundary conservative: only integer multiples are certified
+    # nonzero here; values such as pi/4 remain undecided by design.
+    if coefficient.denominator == 1:
+        return False
+    return None
+
+
+def _guard_function_domain(name: str, argument: Expr, display: str | None = None) -> None:
+    """Check every function argument before simplification can hide it."""
+    shown = display or _format(argument)
+    if name == "ln" and _ln_e_power_value(argument) is not None:
+        return
+    if name == "tan":
+        if _contains_variable(argument):
+            return
+        zero_status = _cos_zero_status(argument)
+        if zero_status is True:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDEFINED",
+                f"tan needs cos of its argument to be nonzero. Here cos({shown}) is 0.",
+            )
+        if zero_status is None:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDECIDED",
+                f"This checker cannot tell whether cos({shown}) is nonzero for tan.",
+            )
+        return
+    value = _exact_domain_value(argument)
     if name == "ln" and value is not None and value <= 0:
-        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A logarithm of a non-positive constant is undefined on the real domain.")
+        raise _refusal(
+            "CALCULUS_DOMAIN_UNDEFINED",
+            f"ln needs a positive number. Here its argument is {_fraction_text(value)}.",
+        )
     if name == "sqrt" and value is not None and value < 0:
-        raise _refusal("CALCULUS_DOMAIN_UNDEFINED", "A square root of a negative constant is undefined on the real domain.")
+        raise _refusal(
+            "CALCULUS_DOMAIN_UNDEFINED",
+            f"sqrt needs a number that is zero or more. Here its argument is {_fraction_text(value)}.",
+        )
+    if name in {"ln", "sqrt"} and value is None and not _contains_variable(argument):
+        raise _refusal(
+            "CALCULUS_DOMAIN_UNDECIDED",
+            f"This checker cannot tell whether {_format(argument)} is in the domain of {_domain_label(name)}.",
+        )
+
+
+def _guard_denominator_domain(denominator: Expr) -> None:
+    """Require a constant denominator to be exactly known and nonzero."""
+    constant = _constant_exact(denominator)
+    if constant is not None:
+        if constant == 0:
+            raise _refusal("CALCULUS_DIVISION_BY_ZERO", "Division by zero is undefined in the calculus expression.")
+        return
+    if _contains_variable(denominator):
+        return
+    if _ln_e_power_value(denominator) is not None:
+        return
+    value = _exact_domain_value(denominator)
+    if value == 0:
+        raise _refusal("CALCULUS_DIVISION_BY_ZERO", "Division by zero is undefined in the calculus expression.")
+    if value is None:
+        raise _refusal(
+            "CALCULUS_DOMAIN_UNDECIDED",
+            f"This checker cannot tell whether {_format(denominator)} is in the domain of division.",
+        )
 
 
 def _format(expr: Expr, parent: int = 0) -> str:
@@ -362,6 +531,11 @@ def _derivative(expr: Expr) -> Expr:
     if kind == "func":
         name, arg = expr[1], expr[2]
         inner = _derivative(arg)
+        # A constant function has zero derivative. The input function's
+        # domain was checked while parsing; do not manufacture a new
+        # denominator for its zero derivative.
+        if _is_zero(inner):
+            return _c(0)
         if name == "exp":
             return _mul(_func("exp", arg), inner)
         if name == "ln":
@@ -589,37 +763,20 @@ def _eval_exact(expr: Expr, point: Fraction) -> Fraction | None:
 
 
 def _constant_exact(expr: Expr) -> Fraction | None:
-    """Return a constant rational value when exact polynomial reduction proves it.
-
-    This intentionally does not assign values to ``x``, ``e`` or ``pi``.  A
-    polynomial such as ``x - x - 1`` is nevertheless reduced to ``-1`` so a
-    constant domain error is not hidden behind a symbolic spelling.
-    """
+    """Reduce a rational AST and detect constants hidden by common factors."""
     try:
-        polynomial = _poly_exact(expr)
+        numerator, denominator = _poly_rational(expr)
     except projection.ConnectRefusal:
         return None
-    if not polynomial or set(polynomial) <= {0}:
-        return polynomial.get(0, Fraction(0))
-    return None
+    return _constant_from_rational_parts(numerator, denominator)
 
 
 def _validate_constant_domains(expr: Expr) -> None:
-    """Reject exact constant log/square-root arguments outside the real domain."""
+    """Recheck function and denominator domains after parsing the full claim."""
     kind = expr[0]
     if kind == "func":
         name, argument = expr[1], expr[2]
-        value = _constant_exact(argument)
-        if name == "ln" and value is not None and value <= 0:
-            raise _refusal(
-                "CALCULUS_DOMAIN_UNDEFINED",
-                "A logarithm of a non-positive constant is undefined on the real domain.",
-            )
-        if name == "sqrt" and value is not None and value < 0:
-            raise _refusal(
-                "CALCULUS_DOMAIN_UNDEFINED",
-                "A square root of a negative constant is undefined on the real domain.",
-            )
+        _guard_function_domain(name, argument)
         _validate_constant_domains(argument)
         return
     if kind in {"add", "mul"}:
@@ -627,6 +784,7 @@ def _validate_constant_domains(expr: Expr) -> None:
             _validate_constant_domains(item)
         return
     if kind == "div":
+        _guard_denominator_domain(expr[2])
         _validate_constant_domains(expr[1])
         _validate_constant_domains(expr[2])
         return
