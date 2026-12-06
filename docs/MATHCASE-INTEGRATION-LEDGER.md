@@ -1,8 +1,8 @@
 # MathCase integration ledger
 
-## Local Rung 3 — exact whole-number and counting door
+## Release milestone — exact whole-number and counting door
 
-The local Rung 3 source branch extends `mathcase_check_math` with the
+The source profile extends `mathcase_check_math` with the
 `mathcase-number-theory-v1` receipt schema. It covers formal gcd/lcm with a
 Bezout certificate, modular remainders and inverses, two-row congruences,
 divisibility, bounded primality and integer factorization, base conversion,
@@ -11,31 +11,31 @@ sequence sums and terms. Every receipt is recomputed by `mathcase_replay`;
 changed claims and forged packets refuse. This is a formal structured door,
 not English interpretation or an unrestricted number-theory theorem. The
 coverage map names each boundary and current plain-language follow-up. This
-is source-only until its draft PR is reviewed; no host deployment or site pin
-move is claimed.
+is available through the source connector; hosted availability depends on the
+deployed profile.
 
-## Local Rung 2 — exact algebra by substitution
+## Release milestone — exact algebra by substitution
 
-The local Rung 2 source branch extends the shared `mathcase_check_math` door
+The source profile extends the shared `mathcase_check_math` door
 with `roots`, `factorization`, `linear_system` and `inequality`. The algebra
 receipt schema is `mathcase-algebra-v1`; replay recomputes the exact result
 through the catalog. Roots are limited to degree-one/two rational-root cases,
 factorisation is checked by expansion without inferring irreducibility, systems
 require a non-zero determinant, and inequalities are one-variable linear
 forms. Unsupported irrational roots, singular systems and nonlinear forms
-decline with named codes. This is source-only until its draft PR is reviewed;
-no host deployment or site pin move is claimed.
+decline with named codes. The hosted profile reports its own availability and
+version; this entry describes the source contract.
 
-## Local Rung 1 — structured exact-math door
+## Release milestone — structured exact-math door
 
-The local Rung 1 source branch adds `mathcase_check_math` to every profile that
+The source profile adds `mathcase_check_math` to every profile that
 offers `mathcase_plain_question`. It accepts only documented formal notation
 and supports exact closed evaluation plus polynomial and rational-function
 identity/simplification checks over bounded rational variables. Every result
 has a `mathcase-structured-math-v1` receipt; `mathcase_replay` recomputes it
 through the catalog. Plain-language declines name the matching structured kind
-without silently interpreting English. This is source-only at version 1.9.8:
-no host deployment, site pin move, merge or registry publication is claimed.
+without silently interpreting English. A hosted deployment must be checked
+separately against this source contract.
 
 ## Local checkpoint — receipt-linked guided sessions
 

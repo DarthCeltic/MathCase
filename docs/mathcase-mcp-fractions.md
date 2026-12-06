@@ -78,14 +78,14 @@ args = ["--directory", "C:/path/to/MathCase", "run", "--no-project", "--with-req
 
 The bundle also includes `mathcase_start_pipeline`,
 `mathcase_continue_pipeline`, and `mathcase_pipeline_status`. Those tools do
-not call a model. They return a deterministic arithmetic candidate or a
+not call a model. They return an exact arithmetic candidate or a
 `NEEDS_FORMALIZATION_REVIEW` teaching stage, then let a user attach a result,
-report a debugging issue, request an explanation, or revise the claim. The [hosted service](hosted-mcp.md) currently exposes its eleven-tool `extended` surface over HTTPS; guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released. The eight-tool bundle described above is historical.
+report a debugging issue, request an explanation, or revise the claim. The [hosted service](hosted-mcp.md) currently exposes its eleven-tool `extended` surface over HTTPS; guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
 
 ## Check a fresh installation
 
-1. Install the published 1.4.0 bundle and open a fresh MCP client session. Verify that it lists eight tools including `mathcase_check_case` and `mathcase_replay`.
+1. Install the bundle and open a fresh MCP client session. Verify that the tools it lists match `manifest.json`, including `mathcase_check_case` and `mathcase_replay`.
 2. Call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Repeat with the last denominator changed to `"6575161"`. The first call should return `IDENTITY_VERIFIED` and the second `IDENTITY_FALSE`.
 3. Open each returned board URL. Check that the board shows the same denominators and verdict the tool returned. To document a replay, record the bundle SHA-256, client and version, both receipt SHA-256 values, and the board outcomes.

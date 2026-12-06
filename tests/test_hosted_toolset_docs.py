@@ -14,7 +14,7 @@ class HostedToolsetDocsTests(unittest.TestCase):
         version = manifest["version"]
         tool_count = len(manifest["tools"])
         bundle_readme = (ROOT / "deploy" / "mcp-bundle" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("`extended` profile exposes eleven hosted MCP tools", hosted)
+        self.assertIn("source `extended` profile exposes 11 hosted MCP tools", hosted)
         self.assertIn("guided-session tools remain source-stdio only", hosted)
         self.assertIn("eleven-tool `extended` surface", bundle)
         self.assertNotIn("exposes twelve hosted MCP tools", hosted)

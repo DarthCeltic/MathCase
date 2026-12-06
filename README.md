@@ -2,23 +2,24 @@
 
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
-The identity `4/157 = 1/40 + 1/2094 + 1/6575160` is exact. Change only the last denominator to `6575161`, and the residual is `1/43232735600760`. Python's default `math.isclose` accepts both comparisons. MathCase checks them by exact integer cross-multiplication in the [fraction checker](mathcase/connect/fractions.py), with focused examples in [its tests](tests/test_fraction_mcp.py).
+MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every answer comes with a receipt anyone can check again.
 
-MathCase turns a question in ordinary words into a bounded, checkable case. It keeps the original wording, proposed assumptions, checker, receipt and replay boundary together so a result can be inspected and changed without silently becoming a stronger claim.
+**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title)
 
-**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect your AI client to the hosted preview](docs/hosted-mcp.md) · [Recount an 8×8 grid in Python](docs/ising-8x8-replay.md)
+Paste `What is 2 + 2 = 5?` to see MathCase catch the false claim and show the
+computed value. Every checked result has a receipt that can be replayed.
 
 [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data boundary](docs/hosted-mcp.md#free-hosting-choices-and-the-data-boundary)
 
 ## Try MathCase in your AI client
 
-The same four tools find a case, describe its assumptions, run its checker and replay the result. Choose the connection your client supports.
+The same checker, receipt and replay boundary is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
-| Hosted preview | 8 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. [Client instructions and public test record](docs/hosted-mcp.md) |
-| Download 1.4.0 | 8 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then open the [MCP bundle](https://github.com/DarthCeltic/MathCase/releases/download/mathcase-fractions-v1.4.0/mathcase-fractions.mcpb). First launch downloads dependencies. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
-| Source checkout | 14 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
+| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
+| Downloadable MCP bundle | 11 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then download the bundle from the [latest release](https://github.com/DarthCeltic/MathCase/releases/latest). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
 
@@ -27,6 +28,24 @@ In a new connected chat, ask the following question.
 Open each returned board link to inspect its receipt and let someone else replay the comparison.
 
 Ask “If two integer orders are between 0 and 10 units and the first is no larger than the second, could twice the first exceed twice the second?” MathCase can run the translated implication in Z3 and check a changed version that has a counterexample. Save a pipeline checkpoint to carry work into another chat. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
+
+<!-- GENERATED-STRUCTURED-DOOR:START -->
+## The structured door
+
+6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+
+| Kind | How to ask | Example | Checked by |
+| --- | --- | --- | --- |
+| exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
+| polynomial roots | ask in a set form | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
+| symbolic polynomial calculus | ask in plain words | What is the derivative of x^3? | bounded polynomial coefficient differentiation receipt |
+| rational matrix sums and products | ask in a set form | kind=matrix_sum, problem='{"A": [[1,2]], "B": [[3,4]]}', answer='[[4,6]]'<br>kind=matrix_product, problem='{"A": [[1,2]], "B": [[3],[4]]}', answer='[[11]]' | mathcase_check_math exact row/column arithmetic over Fraction |
+| descriptive statistics | ask in a set form | kind=mean, problem='[1,2,4]', answer='7/3'<br>kind=median, problem='[1,2,4,8]', answer='3'<br>kind=mode, problem='[1,2,2,3]', answer='[2]'<br>kind=range, problem='[-2,1,5]', answer='7'<br>kind=variance, problem='[1,2,3]', answer='2/3' | mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance |
+| geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |
+
+
+If a question does not fit one of these forms, MathCase says so, names the nearest kind and what is missing, and gives an example it can check. It does not answer open research questions.
+<!-- GENERATED-STRUCTURED-DOOR:END -->
 
 To replay someone else’s saved fraction or midpoint case, pass the same [versioned case file](docs/exact-case.md) to Python or to the MCP tool `mathcase_replay`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
