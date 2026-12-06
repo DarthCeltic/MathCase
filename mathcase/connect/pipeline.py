@@ -386,7 +386,15 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     structured_kind_hint = None
     if formalization.get("kind") == "review":
-        if re.search(r"\b(?:simplify|reduce|canonical)\b", lowered):
+        if re.search(r"\b(?:factor|factorise|factorize)\b", lowered):
+            structured_kind_hint = "factorization"
+        elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
+            structured_kind_hint = "roots"
+        elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:
+            structured_kind_hint = "linear_system"
+        elif re.search(r"(?:<=|>=|<|>)", lowered) and re.search(r"(?:\bx\b|[0-9)]x)", lowered):
+            structured_kind_hint = "inequality"
+        elif re.search(r"\b(?:simplify|reduce|canonical)\b", lowered):
             structured_kind_hint = "simplify"
         elif re.search(r"\b[a-z]\b|[a-z]\s*\^|[a-z]\s*[+*/-]", lowered) and re.search(r"=|equals?", lowered):
             structured_kind_hint = "identity"
