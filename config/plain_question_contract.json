@@ -35,11 +35,19 @@
     {"question":"What is -36 x -35?","answer_sentence":"-36 × -35 = 1260","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"-36 x -35 = 1260","answer_sentence":"True — -36 × -35 = 1260","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"Solve x^2 = 4","answer_sentence":"Roots: -2 and 2","status":"NATIVE_CHECKED","verdict":"EXACT_RATIONAL_SOLUTIONS"},
-    {"question":"What is the unit rate of 60 kilometers in 2 hours?","answer_sentence":"Unit rate: 30 kilometers/hour","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the unit rate of 60 kilometers in 2 hours?","answer_sentence":"Unit rate: 30 kilometers per hour","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is the area of a rectangle with length 6 and width 4?","answer_sentence":"Area of rectangle 6 × 4 = 24","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is cos(60 degrees)?","answer_sentence":"This trigonometric or non-polynomial expression is not checked yet.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"Is 7/8 = 0.875?","answer_sentence":"True — 7/8 = 0.875","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"What is 1/2 / 1/4?","answer_sentence":"1/2 / 1/4 = 1/8","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
-    {"question":"What is 0^0?","answer_sentence":"0^0 = 1 by convention","status":"READY_FOR_LEAN_CHECK","verdict":"ARITHMETIC_TRUE"}
+    {"question":"What is 0^0?","answer_sentence":"0^0 = 1 by convention","status":"READY_FOR_LEAN_CHECK","verdict":"ARITHMETIC_TRUE"},
+    {"question":"What is 12.5% of 80?","answer_sentence":"12.5% of 80 = 10","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the mean of 1.5, 2 and 4?","answer_sentence":"Mean of 1.5, 2 and 4 = 5/2","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the area of a circle with radius 2.5?","answer_sentence":"Area: 25/4π","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Convert 2.5 miles to kilometers","answer_sentence":"2.5 miles = 4.02336 kilometers","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the area of a rectangle with width 2.5 and height 4?","answer_sentence":"Area of rectangle 5/2 × 4 = 10","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the perimeter of a rectangle with width 2.5 and height 4?","answer_sentence":"Perimeter of rectangle 5/2 × 4 = 13","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the area of a triangle with base 2.5 and height 4?","answer_sentence":"Area of triangle with base 5/2 and height 4 = 5","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is the unit rate for 2.5 dollars in 4 hours?","answer_sentence":"Unit rate: 5/8 dollars per hour","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"}
   ]
 }

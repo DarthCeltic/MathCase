@@ -128,11 +128,11 @@ _CHOOSE_QUESTIONS = (
     ),
 )
 _CHOOSE_EXPRESSION_QUESTION = re.compile(
-    r"^\s*(?:what\s+is|calculate|compute)\s+(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*[?!.]?\s*$",
+    r"^\s*(?:(?:what\s+is|what's|calculate|compute)\s+)?(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _CHOOSE_EQUALITY_QUESTION = re.compile(
-    r"^\s*is\s+(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<expected>[0-9]+)\s*[?!.]?\s*$",
+    r"^\s*(?:is\s+)?(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<expected>[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -198,10 +198,14 @@ _RECTANGLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+height\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?area\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+length\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+width\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+rectangle\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?rectangle\s+with\s+sides\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
 _RECTANGLE_PERIMETER_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+height\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?perimeter\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+length\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+width\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
 _TRIANGLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?triangle\s+with\s+base\s+(?P<base>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
@@ -212,9 +216,30 @@ _RATIO_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _UNIT_RATE_QUESTION = re.compile(
-    r"^\s*(?:what\s+is\s+the\s+unit\s+rate\s+(?:for|of)\s+|a\s+car\s+travels\s+)(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+(?:in|over)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[?!.]?\s*$",
+    r"^\s*(?:what\s+is\s+the\s+unit\s+rate\s+(?:for|of)\s+|a\s+car\s+travels\s+)(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+(?:in|over|for)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
+_UNIT_RATE_VARIANTS = (
+    re.compile(
+        r"^\s*a\s+(?:car\s+(?:goes|travels)|runner\s+covers)\s+"
+        r"(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+"
+        r"(?:in|over)\s+(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)"
+        r"\s*[.!?]\s*what\s+is\s+the\s+unit\s+rate\s*[?!.]?\s*$",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"^\s*(?P<amount>[0-9]+(?:\.[0-9]+)?)\s+(?P<unit>[A-Za-z]+)\s+for\s+"
+        r"(?P<count>[0-9]+(?:\.[0-9]+)?)\s+(?P<period>[A-Za-z]+)\s*[.!?]\s*"
+        r"(?:what\s+is\s+the\s+unit\s+rate\s*)?[?!.]?\s*$",
+        re.IGNORECASE,
+    ),
+)
+_UNIT_SINGULARS = {
+    "hours": "hour", "minutes": "minute", "seconds": "second", "days": "day",
+    "weeks": "week", "miles": "mile", "kilometers": "kilometer", "kilometres": "kilometre",
+    "meters": "meter", "metres": "metre", "pounds": "pound", "boxes": "box",
+    "inches": "inch", "feet": "foot", "dollars": "dollar", "seconds": "second",
+}
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
 _RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
@@ -1111,14 +1136,18 @@ def _native_formalization(
             target=target, domain=domain, assumptions=assumptions, result=native_result,
         ),
     }
-    # Keep receipt-bound left-associative division visible when a spaced
-    # slash could reasonably be read as a grouped fraction. This is guidance
-    # only; the receipt remains bound to the expression actually checked.
-    if case_id == "rational-arithmetic" and re.search(r"\d+\s*/\s*\d+\s+/\s+\d+", claim):
-        formalization["questions"] = [
-            "Did you mean (1/2) / (1/4)?",
-            *formalization["questions"],
-        ]
+    # Keep receipt-bound left-associative division visible only when a spaced
+    # slash sits between two fraction operands.  This is guidance only; the
+    # receipt remains bound to the expression actually checked.
+    if case_id == "rational-arithmetic":
+        hint = _spaced_fraction_division_hint(claim)
+        if hint:
+            formalization["questions"] = [hint, *formalization["questions"]]
+    if inputs.get("operation") == "unit_rate":
+        formalization["model_note"] = (
+            "Checked the exact amount/count arithmetic. Unit words are copied from the question; "
+            "no unit conversion was checked. Not yet proved in Lean."
+        )
     return formalization
 
 
@@ -1262,6 +1291,31 @@ def _display_expression(expression: str) -> str:
     return re.sub(r"\s+", " ", rendered).strip()
 
 
+def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
+    for pattern in (_UNIT_RATE_QUESTION, *_UNIT_RATE_VARIANTS):
+        match = pattern.fullmatch(claim)
+        if match is not None:
+            return match
+    return None
+
+
+def _singular_unit(word: str) -> str:
+    return _UNIT_SINGULARS.get(word.casefold(), word)
+
+
+def _spaced_fraction_division_hint(claim: str) -> str | None:
+    match = re.search(
+        r"(?P<left>[+-]?\d+\s*/\s*[+-]?\d+)\s+/\s+"
+        r"(?P<right>[+-]?\d+\s*/\s*[+-]?\d+)",
+        claim,
+    )
+    if match is None:
+        return None
+    left = re.sub(r"\s+", "", match.group("left"))
+    right = re.sub(r"\s+", "", match.group("right"))
+    return f"Did you mean ({left}) / ({right})?"
+
+
 def _value_question_expression(claim: str) -> str:
     expression = re.sub(
         r"^\s*(?:what\s+is|how\s+much\s+is|compute|calculate|evaluate)\s+",
@@ -1349,7 +1403,7 @@ def _plain_answer_for_native(
             raw_lhs, raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
             lhs = _display_expression(raw_lhs)
             computed_left = _fraction_display(left)
-            claimed_right = raw_rhs
+            claimed_right = _display_expression(raw_rhs)
             if equal:
                 return f"True — {lhs} = {claimed_right}"
             return f"False — {lhs} = {computed_left}, not {claimed_right}"
@@ -1423,17 +1477,13 @@ def _plain_answer_for_native(
         dimensions = receipt.get("arguments", {})
         if dimensions.get("unit") and dimensions.get("period"):
             unit = dimensions["unit"]
-            period = dimensions["period"]
-            if period.casefold().endswith("s"):
-                period = period[:-1]
-            return f"Unit rate: {_fraction_display(result)} {unit}/{period}"
-        rate_match = _UNIT_RATE_QUESTION.fullmatch(claim)
+            period = _singular_unit(dimensions["period"])
+            return f"Unit rate: {_fraction_display(result)} {unit} per {period}"
+        rate_match = _match_unit_rate_question(claim)
         if rate_match:
             unit = rate_match.group("unit")
-            period = rate_match.group("period")
-            if period.casefold().endswith("s"):
-                period = period[:-1]
-            return f"Unit rate: {_fraction_display(result)} {unit}/{period}"
+            period = _singular_unit(rate_match.group("period"))
+            return f"Unit rate: {_fraction_display(result)} {unit} per {period}"
         return f"Unit rate: {_fraction_display(result)} per 1 (from {dimensions.get('amount')} per {dimensions.get('count')})"
     if operation == "unit_convert":
         exact = _fraction_display(result)
@@ -2024,7 +2074,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["Both ratio parts are positive integers and the ratio is dimensionless."],
             target=f"ratio({a}, {b})",
         )
-    match = _UNIT_RATE_QUESTION.fullmatch(claim_for_math)
+    match = _match_unit_rate_question(claim_for_math)
     if match:
         amount, unit, count, period = match.group("amount", "unit", "count", "period")
         inputs = {"operation": "unit_rate", "arguments": {"amount": amount, "count": count}, "expected": None}
