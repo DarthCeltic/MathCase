@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.9.4"
+VERSION = "1.9.5"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -181,6 +181,55 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
     return wrapped
 
 
+def _plain_question_decline(claim: Any, refusal: P.ConnectRefusal) -> Result[Payload]:
+    """Project front-door input refusals into the board's plain-question shape."""
+    code = refusal.code
+    if code == "PIPELINE_INPUT_INVALID":
+        if isinstance(claim, str) and claim.strip():
+            answer = "That question is too long or contains unsupported control characters, so I did not run a checker."
+        else:
+            answer = "I need a mathematical question before I can check anything."
+        questions = [
+            "What exact calculation or claim should I read?",
+            "Which numbers, units, or assumptions should I use?",
+        ]
+    elif code == "ARITHMETIC_INPUT_INVALID":
+        answer = "I could not read that as one supported exact arithmetic question, so I did not run a checker."
+        questions = [
+            "Can you rewrite it as one expression or equality with the numbers visible?",
+            "Which operation and values should I check?",
+        ]
+    else:
+        answer = f"I could not safely read that question ({code}), so I did not run a checker."
+        questions = [
+            "What exact mathematical claim should I check?",
+            "Can you give one operation and its inputs?",
+        ]
+    result = P.envelope(
+        {
+            "schema": "mathcase-plain-question-v1",
+            "question": claim if isinstance(claim, str) else "",
+            "answer_sentence": answer,
+            "how_worked": ["Preserved the original wording", "No supported checker ran"],
+            "not_checked": "No checker ran; the wording needs one clarification before a safe result.",
+            "status": "NEEDS_REVIEW",
+            "questions": questions,
+            "category": "plain-question-decline",
+            "decline_code": code,
+            "receipt": None,
+            "receipt_sha256": None,
+            "pipeline_id": None,
+        },
+        sources=["mathcase/connect/pipeline.py", "mathcase/connect/fraction_server.py"],
+        untrusted=["question", "answer_sentence", "how_worked", "not_checked"],
+    )
+    # Keep the standard tool error code at the transport boundary as well as
+    # the richer plain-question decline payload.
+    result["code"] = code
+    result["reason"] = answer
+    return result
+
+
 @_guard
 def mathcase_find_fraction_case(question: str) -> Result[Matches]:
     """Find a catalog entry matching a unit-fraction question or expression."""
@@ -219,7 +268,10 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
     status, and replayable receipt.  This tool never calls a provider or runs
     Lean for an individual question.
     """
-    envelope = pipeline.start_pipeline(claim)
+    try:
+        envelope = pipeline.start_pipeline(claim)
+    except P.ConnectRefusal as refusal:
+        return _plain_question_decline(claim, refusal)
     state = envelope["data"]["pipeline"]
     formalization = state.get("formalization", {})
     receipt = formalization.get("native_receipt")

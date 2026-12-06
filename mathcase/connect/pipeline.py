@@ -1196,8 +1196,8 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
-    rendered = rendered.replace("*", "×")
-    return rendered
+    rendered = re.sub(r"\s*\*\s*", " × ", rendered)
+    return re.sub(r"\s+", " ", rendered).strip()
 
 
 def _value_question_expression(claim: str) -> str:
@@ -1278,17 +1278,19 @@ def _plain_answer_for_native(
         equal = verdict == "ARITHMETIC_TRUE"
         if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
             return "True — 0^0 = 1 by convention"
-        equality_match = re.search(
-            r"(?P<lhs>[0-9.()+*/^ \t-]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<rhs>[0-9.()+*/^ \t-]+)",
-            claim,
-            re.IGNORECASE,
-        )
-        if equality_match:
-            lhs = _display_expression(equality_match.group("lhs"))
-            rhs = equality_match.group("rhs").strip()
+        # The receipt is the source of truth for an accepted equality.  Do not
+        # re-parse the caller's prose here: it may use a spelling (x, times,
+        # plus, grouped numbers, ...) that the sentence parser already
+        # normalized before producing this receipt.
+        normalized_claim = receipt.get("normalized_claim")
+        if isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
+            raw_lhs, _raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
+            lhs = _display_expression(raw_lhs)
+            computed_left = _fraction_display(left)
+            claimed_right = _fraction_display(right)
             if equal:
-                return f"True — {lhs} = {left}"
-            return f"False — {lhs} = {left}, not {rhs}"
+                return f"True — {lhs} = {computed_left}"
+            return f"False — {lhs} = {computed_left}, not {claimed_right}"
         if re.search(r"\btimes\b|\bx\b|\*", claim, flags=re.IGNORECASE):
             expression = re.sub(r"^\s*is\s+", "", claim, flags=re.IGNORECASE)
             expression = re.sub(r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+", " = ", expression, flags=re.IGNORECASE)
@@ -1993,7 +1995,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["x is a rational variable and the coefficient of x is nonzero."],
             target=f"{a}*x {b:+d} = {c}",
         )
-    normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
+    equality_input = re.sub(
+        r"(?P<a>[+-]?\d+\s*/\s*\d+)\s*/\s*(?P<b>[+-]?\d+\s*/\s*\d+)"
+        r"(?=\s*(?:=|equals?|equal\s+to|is\s+equal\s+to))",
+        r"(\g<a>) / (\g<b>)",
+        claim_for_math,
+    )
+    normalized_equality = decimal_arithmetic_v2.normalize_claim(equality_input)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
         return _native_formalization(
@@ -2116,6 +2124,23 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     cleaned = re.sub(r"\bmultiplied\s+by\b", "*", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\btimes\b", "*", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\bplus\b", "+", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bminus\b", "-", cleaned, flags=re.IGNORECASE)
+    # Parenthesize fraction operands so "1/2 divided by 1/4" means
+    # (1/2)/(1/4), rather than the left-associative 1/2/1/4.
+    _word_number = r"[+-]?(?:\d[\d,]*(?:\.\d+)?(?:\s*/\s*[+-]?\d[\d,]*(?:\.\d+)?)?|\.\d+)"
+    cleaned = re.sub(
+        rf"(?P<a>{_word_number})\s+divided\s+by\s+(?P<b>{_word_number})",
+        r"(\g<a>) / (\g<b>)",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\bdivided\s+by\b", "/", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"(?P<a>[+-]?\d+\s*/\s*\d+)\s*/\s*(?P<b>[+-]?\d+\s*/\s*\d+)"
+        r"(?=\s*(?:=|equals?|equal\s+to|is\s+equal\s+to))",
+        r"(\g<a>) / (\g<b>)",
+        cleaned,
+    )
     cleaned = re.sub(r"\bequal\s+to\b", "=", cleaned, flags=re.IGNORECASE)
     match = _EQUALITY.fullmatch(cleaned)
     if not match:

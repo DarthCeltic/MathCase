@@ -1,3 +1,4 @@
+import ast
 import random
 import unittest
 from fractions import Fraction
@@ -46,6 +47,103 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
                     self.assertIn(str(independent_value), answer)
                 else:
                     self.assertTrue(answer.startswith("True"), answer)
+
+    @staticmethod
+    def _fraction_expression(text):
+        tree = ast.parse(text.replace("×", "*").replace(",", ""), mode="eval")
+
+        def visit(node):
+            if isinstance(node, ast.Expression):
+                return visit(node.body)
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+                return Fraction(str(node.value))
+            if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+                value = visit(node.operand)
+                return value if isinstance(node.op, ast.UAdd) else -value
+            if isinstance(node, ast.BinOp):
+                left, right = visit(node.left), visit(node.right)
+                if isinstance(node.op, ast.Add):
+                    return left + right
+                if isinstance(node.op, ast.Sub):
+                    return left - right
+                if isinstance(node.op, ast.Mult):
+                    return left * right
+                if isinstance(node.op, ast.Div):
+                    return left / right
+            raise AssertionError(f"unsupported printed expression: {text!r}")
+
+        return visit(tree)
+
+    def test_all_supported_operator_spellings_build_answers_from_receipts(self):
+        # These are the spellings accepted by the front door.  The four
+        # question forms ensure the sentence builder never falls back to
+        # reparsing the caller's prose.
+        cases = [
+            ("6", "+", "3", "9", "10"),
+            ("0.5", "plus", "0.25", "3/4", "1"),
+            ("-6", "-", "3", "-9", "-8"),
+            ("-6", "minus", "3", "-9", "-8"),
+            ("1,000", "*", "2", "2000", "2001"),
+            ("6", "x", "3", "18", "19"),
+            ("1/2", "×", "2", "1", "2"),
+            ("6", "times", "3", "18", "19"),
+            ("1/2", "/", "1/4", "2", "3"),
+            ("1/2", "divided by", "1/4", "2", "3"),
+        ]
+        forms = (
+            "What is {a} {op} {b} = {c}?",
+            "Is {a} {op} {b} = {c}?",
+            "{a} {op} {b} = {c}",
+            "What is {a} {op} {b} equal to {c}?",
+        )
+        for a, op, b, true_value, false_value in cases:
+            normalized_op = (op.replace("plus", "+").replace("minus", "-")
+                             .replace("times", "*").replace("divided by", "/")
+                             .replace("x", "*").replace("×", "*"))
+            left_value, right_value = Fraction(a.replace(",", "")), Fraction(b.replace(",", ""))
+            if normalized_op == "+":
+                expected_left = left_value + right_value
+            elif normalized_op == "-":
+                expected_left = left_value - right_value
+            elif normalized_op == "*":
+                expected_left = left_value * right_value
+            else:
+                expected_left = left_value / right_value
+            for form in forms:
+                for claimed, should_be_true in ((true_value, True), (false_value, False)):
+                    question = form.format(a=a, op=op, b=b, c=claimed)
+                    with self.subTest(question=question):
+                        formalization = self._formalization(question)
+                        receipt = formalization.get("native_receipt")
+                        answer = formalization.get("plain_answer")
+                        self.assertIsInstance(receipt, dict)
+                        self.assertIsInstance(answer, str)
+                        self.assertEqual(Fraction(receipt["left"]), expected_left)
+                        self.assertEqual(answer.count("="), 1, answer)
+                        prefix, body = answer.split(" — ", 1)
+                        self.assertEqual(prefix, "True" if should_be_true else "False")
+                        rendered_left, rendered_value = body.split(" = ", 1)
+                        computed_text = rendered_value.split(", not ", 1)[0]
+                        self.assertEqual(self._fraction_expression(rendered_left), expected_left)
+                        self.assertEqual(Fraction(computed_text), expected_left)
+                        if should_be_true:
+                            self.assertNotIn(", not ", body)
+                            self.assertEqual(Fraction(claimed), expected_left)
+                        else:
+                            self.assertIn(f", not {claimed}", body)
+
+    def test_plain_question_catches_raw_front_door_refusals(self):
+        for question in ("", "   ", "x" * 5000, "Calculate 64 20*9 6283?"):
+            with self.subTest(question=question[:20]):
+                result = fraction_server.mathcase_plain_question(question)
+                data = result["data"]
+                self.assertEqual(data["schema"], "mathcase-plain-question-v1")
+                self.assertIsInstance(data["answer_sentence"], str)
+                self.assertTrue(data["answer_sentence"])
+                self.assertIsInstance(data["how_worked"], list)
+                self.assertIsInstance(data["questions"], list)
+                self.assertGreaterEqual(len(data["questions"]), 1)
+                self.assertIsNone(data["receipt"])
 
     def test_junk_and_unsupported_spacing_return_plain_question_shape(self):
         for question in ("What is 1 000 + 1?", "What is 1/0?", "This is not a supported route"):
