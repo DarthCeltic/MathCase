@@ -191,6 +191,16 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search",
     },
     {
+        "kind": "exact 2x2 and 3x3 linear systems",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=linear_systems, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
+            "kind=linear_systems, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'",
+        ],
+        "checked_by": "mathcase_check_math exact Gaussian elimination followed by substitution into every row",
+        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline",
+    },
+    {
         "kind": "descriptive statistics",
         "state": "recognised_not_yet_checkable",
         "examples": [

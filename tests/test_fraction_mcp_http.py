@@ -374,6 +374,14 @@ class ExtendedHTTPTests(FractionHTTPTests):
         self.assertEqual(call("check_arithmetic", claim=".5 * 2 = 10")["data"]["verdict"], "ARITHMETIC_FALSE")
         self.assertEqual(call("check_arithmetic", claim="3 = 3!")["code"], "ARITHMETIC_UNSUPPORTED_NOTATION")
         self.assertEqual(call("check_arithmetic", claim="1/0 = 0")["code"], "ARITHMETIC_DIVISION_BY_ZERO")
+        system = call(
+            "check_math",
+            kind="linear_systems",
+            problem='{"matrix":[[2,1],[1,-1]],"rhs":[5,1],"variables":["x","y"]}',
+            answer='{"x":"2","y":"1"}',
+        )["data"]
+        self.assertEqual(system["verdict"], "LINEAR_SYSTEM_TRUE")
+        self.assertEqual(system["receipt"]["schema"], "mathcase-linear-systems-v1")
         receipt = exact["receipt"]
         self.assertEqual(call("verify_arithmetic_receipt", receipt=receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
         self.assertEqual(call("verify_arithmetic_receipt", receipt={**receipt, "right": "32"})["code"], "ARITHMETIC_RECEIPT_MISMATCH")
