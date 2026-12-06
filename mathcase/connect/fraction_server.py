@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.16.0"
+VERSION = "1.17.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -168,8 +168,9 @@ StructuredKind = Annotated[
         "triangle_area", "cube_volume", "pythagoras", "distance", "slope", "midpoint",
         "line_through_points", "unit_conversion",
         "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
+        "power", "root", "log", "power_identity",
     ],
-    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates or units notation documented in the coverage map."),
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots or logarithms documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,
@@ -344,7 +345,8 @@ def mathcase_check_math(
     ``inequality`` use the Rung 2 exact algebra boundary; whole-number and
     counting kinds use the Rung 3 exact certificate boundary; calculus kinds
     use exact symbolic differentiation and rational polynomial calculus; matrix kinds
-    use bounded exact rational linear algebra and exact 2x2/3x3 systems. The result is
+    use bounded exact rational linear algebra and exact 2x2/3x3 systems; power, root
+    and log kinds use exact rational arithmetic and integral-domain checks. The result is
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """

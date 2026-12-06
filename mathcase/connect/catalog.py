@@ -43,6 +43,7 @@ from mathcase.connect import (
     geometry_units,
     ratios_rates,
     linear_systems,
+    exponents_roots,
 )
 
 
@@ -800,6 +801,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(ratios_rates.replay(packet))
     if schema == linear_systems.SCHEMA:
         return labeled(linear_systems.replay(packet))
+    if schema == exponents_roots.SCHEMA:
+        return labeled(exponents_roots.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:
