@@ -84,7 +84,7 @@ For the archived hosted 1.9.1 preview, use the deploy-specific verifier linked i
 
 For this source tree, run `python -I -B deploy/mcp-http/verify_hosted.py --allow-loopback --profile integrated http://127.0.0.1:7860/mcp` against the local image. The verifier reads the expected version from `mathcase/connect/fraction_server.py`, checks every current catalog record, and replays the checked-in `config/plain_question_contract.json` through `mathcase_plain_question`. For an integrated server on HTTPS, add `--profile integrated`. To verify a released image on loopback, add `--profile released`. The opt-in `--profile candidate` expects the bounded integer factorization and rational quadratic-root records plus exact-decimal probes; candidate is loopback-only and is not a public release profile.
 
-The default expected version is the source-tree release (currently 1.15.0). Use `--expect-version` to select a supported historical release or `--profile legacy` to select the compatibility surface. The JSON report identifies the selected profile, version, catalog IDs and question-contract count. A mismatch exits non-zero.
+The default expected version is the source-tree release (currently 1.16.0). Use `--expect-version` to select a supported historical release or `--profile legacy` to select the compatibility surface. The JSON report identifies the selected profile, version, catalog IDs and question-contract count. A mismatch exits non-zero.
 
 ## Operator diagnostics
 

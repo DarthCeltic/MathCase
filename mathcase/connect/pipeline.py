@@ -422,6 +422,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "matrix_sum"
         elif re.search(r"\b(?:mean|average|median|mode|range|variance|standard deviation|probability|binomial)\b", lowered):
             structured_kind_hint = "mean"
+        elif re.search(r"\b(?:system|equations|simultaneous)\b", lowered) and re.search(r"\bx\d*\s*=|\by\d*\s*=|\bz\d*\s*=|\bmatrix\b", lowered):
+            structured_kind_hint = "linear_systems"
         elif re.search(r"\b(?:circle|rectangle|triangle|cube|hypotenuse|distance|slope|midpoint|line through|convert|conversion|kilometers?|miles?|meters?|feet|inches)\b", lowered) and re.search(r"\d", lowered):
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
