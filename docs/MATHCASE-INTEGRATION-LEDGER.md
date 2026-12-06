@@ -1,5 +1,19 @@
 # MathCase integration ledger
 
+## Local Rung 3 — exact whole-number and counting door
+
+The local Rung 3 source branch extends `mathcase_check_math` with the
+`mathcase-number-theory-v1` receipt schema. It covers formal gcd/lcm with a
+Bezout certificate, modular remainders and inverses, two-row congruences,
+divisibility, bounded primality and integer factorization, base conversion,
+factorials, combinations, permutations, and bounded arithmetic/geometric
+sequence sums and terms. Every receipt is recomputed by `mathcase_replay`;
+changed claims and forged packets refuse. This is a formal structured door,
+not English interpretation or an unrestricted number-theory theorem. The
+coverage map names each boundary and current plain-language follow-up. This
+is source-only until its draft PR is reviewed; no host deployment or site pin
+move is claimed.
+
 ## Local Rung 2 — exact algebra by substitution
 
 The local Rung 2 source branch extends the shared `mathcase_check_math` door

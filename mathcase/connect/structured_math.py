@@ -356,6 +356,13 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
         # shared MCP door carry the Rung 2 receipt schema.
         from mathcase.connect import algebra
         return algebra.check_algebra(kind, problem, answer)
+    if kind in {
+        "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
+        "primality", "integer_factorization", "base_conversion", "factorial",
+        "choose", "permutations", "sequence_sum", "sequence_term",
+    }:
+        from mathcase.connect import number_theory
+        return number_theory.check_number_theory(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use kind evaluate, identity, or simplify.")
     if not isinstance(problem, str) or not isinstance(answer, str):

@@ -386,8 +386,28 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     structured_kind_hint = None
     if formalization.get("kind") == "review":
-        if re.search(r"\b(?:factor|factorise|factorize)\b", lowered):
+        if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
+            structured_kind_hint = "gcd"
+        elif re.search(r"\b(?:lcm|least common multiple)\b", lowered):
+            structured_kind_hint = "lcm"
+        elif re.search(r"\b(?:modular inverse|inverse modulo)\b", lowered):
+            structured_kind_hint = "modular_inverse"
+        elif re.search(r"\b(?:congruence|congruent|modulo|mod)\b", lowered):
+            structured_kind_hint = "modular"
+        elif re.search(r"\b(?:divides|divisibility)\b", lowered):
+            structured_kind_hint = "divisibility"
+        elif re.search(r"\b(?:prime|primality)\b", lowered):
+            structured_kind_hint = "primality"
+        elif re.search(r"\b(?:factor|factorise|factorize)\b", lowered):
             structured_kind_hint = "factorization"
+        elif re.search(r"\b(?:base|binary|hexadecimal|hex)\b", lowered):
+            structured_kind_hint = "base_conversion"
+        elif re.search(r"\b(?:factorial)\b", lowered):
+            structured_kind_hint = "factorial"
+        elif re.search(r"\b(?:choose|combination|permutation|arrangements)\b", lowered):
+            structured_kind_hint = "choose"
+        elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered):
+            structured_kind_hint = "sequence_sum"
         elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
             structured_kind_hint = "roots"
         elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:

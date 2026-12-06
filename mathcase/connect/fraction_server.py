@@ -18,7 +18,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.9.9"
+VERSION = "1.10.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -156,8 +156,13 @@ PipelineCheckpoint = Annotated[
 ]
 
 StructuredKind = Annotated[
-    Literal["evaluate", "identity", "simplify", "roots", "factorization", "linear_system", "inequality"],
-    Field(description="Formal exact kind: evaluate, identity, simplify, roots, factorization, linear_system, or inequality."),
+    Literal[
+        "evaluate", "identity", "simplify", "roots", "factorization", "linear_system", "inequality",
+        "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
+        "primality", "integer_factorization", "base_conversion", "factorial", "choose",
+        "permutations", "sequence_sum", "sequence_term",
+    ],
+    Field(description="Formal exact kind: algebra, number theory, counting, or sequence notation documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,
@@ -329,7 +334,8 @@ def mathcase_check_math(
     ``evaluate`` compares closed rational expressions. ``identity`` and
     ``simplify`` compare polynomial or rational-function forms over rational
     variables. ``roots``, ``factorization``, ``linear_system`` and
-    ``inequality`` use the Rung 2 exact algebra boundary. The result is
+    ``inequality`` use the Rung 2 exact algebra boundary; whole-number and
+    counting kinds use the Rung 3 exact certificate boundary. The result is
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """
