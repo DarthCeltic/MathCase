@@ -149,7 +149,7 @@ or file is claimed for a command marked `NOT RUN`.
 | 29 | `dossier-read-m6` | NOT RUN | No M6 dossier is stored for the case. |
 | 30 | `dossier-revise-formalizer-candidate` | NOT RUN | No content-addressed formalizer artifact exists. |
 | 31 | `formalizer-assess-v3-candidate` | NOT RUN | No formalizer artifact or typed review exists. |
-| 32 | `dossier-store` | PASS, exit 0 | Immutable intake store; `dossier-store/cases/r0b-case-end-to-end/6050f936...json`. |
+| 32 | `dossier-store` | PASS, exit 0 | Immutable intake store; `dossier-store/cases/r0b-case-end-to-end/02b15f1c...json`. |
 | 33 | `dossier-audit` | NOT RUN | A full audit needs all V3–V7 roots and append-only ledgers. |
 | 34 | `dossier-verify` | NOT RUN | Delivery verification needs the completed dossier and every bound evidence root. |
 
