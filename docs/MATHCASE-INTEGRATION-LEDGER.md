@@ -34,7 +34,7 @@ refusals. Windows normal and optimized suites now pass 348/348.
 
 ## Milestone 123 — public worker, route and security checkpoint
 
-Source `fb17c77e` is public at [MathCase main](https://github.com/DarthCeltic/MathCase/commit/fb17c77e4d6859738ae56be0ca71b5a1046ec857), with Ubuntu, Windows, scoreboard, registry, citation and explanation jobs green in CI run [47530362766](https://github.com/DarthCeltic/MathCase/actions/runs/47530362766). The source includes the provider-free ten-form arithmetic expansion, `SECURITY.md`, Dependabot configuration, and the Render blueprint guard. The Pages worker and support/security surface are public at [`2b64e3c`](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/2b64e3c368e8760ca64e97619722bade4b501742); the raw-source typed-board qualification matched 30/30 statuses, 30/30 visible answers and 20/20 changed-input controls, and the Pages deployment workflow passed.
+Source `a3ce9065` is public at [MathCase main](https://github.com/DarthCeltic/MathCase/commit/a3ce906563add387fe215ae4c71502528dba6a17), with Ubuntu, Windows, scoreboard, registry, citation and explanation jobs green in CI run [47592495047](https://github.com/DarthCeltic/MathCase/actions/runs/47592495047). The source includes the provider-free typed front door, symbolic-calculus and exact arithmetic routes, `SECURITY.md`, Dependabot configuration, and the Render blueprint guard. The Pages worker and support/security surface are public at [`e496121b`](https://github.com/DarthCeltic/DarthCeltic.github.io/commit/e496121be7a89bff131f2bdf3c3dc9c3327f1056); the Pages deployment workflow passed after the browser engine and coverage pins were aligned to this source.
 
 The current source inventory is 82 registry rows (25 runnable, 57 documented,
 0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
@@ -85,7 +85,7 @@ that Render was rebuilt from the current source commit.
 
 ## Milestone 119 — current suite-count reconciliation
 
-The current public source at `fb17c77e` was rerun from a clean worktree with
+The current public source at `a3ce9065` was rerun from a clean worktree with
 the same commands used by CI:
 
 ```powershell
