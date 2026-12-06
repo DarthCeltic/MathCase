@@ -363,6 +363,9 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     }:
         from mathcase.connect import number_theory
         return number_theory.check_number_theory(kind, problem, answer)
+    if kind in {"recurrence_term", "recurrence_sum"}:
+        from mathcase.connect import sequences_series
+        return sequences_series.check_sequences(kind, problem, answer)
     if kind in {"derivative", "antiderivative", "definite_integral", "limit", "tangent_line"}:
         from mathcase.connect import calculus_structured
         return calculus_structured.check_calculus(kind, problem, answer)
