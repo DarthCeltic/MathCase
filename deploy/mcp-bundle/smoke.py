@@ -22,6 +22,16 @@ COMPATIBILITY_TOOLS = {"mathcase_" + name for name in (
     "find_fraction_case", "get_fraction_evidence", "find_midpoint_case", "get_midpoint_evidence",
     "check_midpoint", "check_arithmetic", "verify_arithmetic_receipt", "verify_case",
 )}
+CATALOG_CASES = {
+    "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic",
+    "linear-integer-implication", "kit-order", "finite-binomial-probability",
+    "polynomial-derivative", "orbital-escape-speed-squared",
+    "integer-primality-factorization", "quadratic-rational-roots",
+    "bounded-concrete-math", "odd-sum-parity", "diagonal-quadratic-modular-descent",
+    "ising-fixed-eight-by-eight-cut-counts", "r0b-nat-add-assoc-v1",
+    "ramsey-r66-paley101-v1", "prime-sqrt2-source-replay-v1",
+    "ising-fixed-density-log-concavity-v1",
+}
 
 
 def match(label, actual, expected):
@@ -41,9 +51,7 @@ async def exercise_catalog(tool, candidate):
     linear_id = "linear-integer-implication"
     kit_id = "kit-order"
     supported = (await tool("find_case"))["data"]["matches"]
-    expected_cases = {
-        "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic", linear_id, kit_id,
-    }
+    expected_cases = set(CATALOG_CASES)
     if candidate:
         candidate_checks = [
             ("rational-arithmetic", {"claim": "0.1 + 0.2 = 0.3"}, "ARITHMETIC_TRUE"),
@@ -265,7 +273,10 @@ async def exercise(bundle, install, candidate):
     command = [value.replace("${__dirname}", str(install)) for value in (config["command"], *config["args"])]
     process = await asyncio.create_subprocess_exec(
         *command, cwd=install.parent, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-        limit=1_048_576 if candidate else 65_536,
+        # The current compact profile returns the full 18-entry catalog from
+        # find_case({}); keep enough room for that JSON-RPC response even in
+        # the ordinary (non-candidate) smoke path.
+        limit=1_048_576,
     )
     try:
         tools, aliases, case_replays, solver_result, descriptions = await asyncio.wait_for(
