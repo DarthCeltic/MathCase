@@ -3,7 +3,7 @@
   "questions": [
     {"question":"Is 91 prime?","answer_sentence":"False — 91 is not prime","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is the derivative of x^3?","answer_sentence":"Derivative of x^3 = 3x^2","status":"NATIVE_CHECKED","verdict":"SYMBOLIC_DERIVATIVE_VERIFIED"},
-    {"question":"Is 0.1 + 0.2 equal to 0.3?","answer_sentence":"True — 0.1 + 0.2 = 3/10","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"Is 0.1 + 0.2 equal to 0.3?","answer_sentence":"True — 0.1 + 0.2 = 0.3","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"Is the sum of two odd numbers always even?","answer_sentence":"True — the sum of two odd numbers is always even (1 + 1 = 2)","status":"NATIVE_CHECKED","verdict":"PARITY_VERIFIED"},
     {"question":"How many ways can I choose 3 people from 10?","answer_sentence":"Choices: 120","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"Solve x^2 - 5x + 6 = 0","answer_sentence":"Roots: 2 and 3","status":"NATIVE_CHECKED","verdict":"EXACT_RATIONAL_SOLUTIONS"},
