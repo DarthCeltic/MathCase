@@ -408,6 +408,16 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "choose"
         elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered):
             structured_kind_hint = "sequence_sum"
+        elif re.search(r"\b(?:derivative|differentiate|d/dx)\b", lowered):
+            structured_kind_hint = "derivative"
+        elif re.search(r"\b(?:antiderivative|indefinite integral|integrate)\b", lowered):
+            structured_kind_hint = "antiderivative"
+        elif re.search(r"\b(?:definite integral|integral from)\b", lowered):
+            structured_kind_hint = "definite_integral"
+        elif re.search(r"\b(?:limit|tends to|approaches)\b", lowered):
+            structured_kind_hint = "limit"
+        elif re.search(r"\b(?:tangent line|tangent)\b", lowered):
+            structured_kind_hint = "tangent_line"
         elif re.search(r"\b(?:solve|root|roots)\b", lowered) and re.search(r"\bx\s*\^|quadratic", lowered):
             structured_kind_hint = "roots"
         elif re.search(r"\b(?:system|simultaneous)\b", lowered) or lowered.count("=") > 1:
@@ -423,7 +433,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     questions = list(formalization.get("questions", []))
     if structured_kind_hint:
         questions.append(
-            f"For an exact formal check, use kind='{structured_kind_hint}' with problem and answer; English meaning is not inferred."
+            f"Use formal kind='{structured_kind_hint}' with problem and answer; English meaning is not inferred."
         )
     return {
         **formalization,
