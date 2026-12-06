@@ -363,8 +363,11 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     }:
         from mathcase.connect import number_theory
         return number_theory.check_number_theory(kind, problem, answer)
+    if kind in {"derivative", "antiderivative", "definite_integral", "limit", "tangent_line"}:
+        from mathcase.connect import calculus_structured
+        return calculus_structured.check_calculus(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
-        raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use kind evaluate, identity, or simplify.")
+        raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, whole-number or calculus kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):
         raise _refusal("STRUCTURED_INPUT_INVALID", "problem and answer must be formal-expression strings.")
     left = _parse(problem)

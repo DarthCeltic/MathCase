@@ -13,6 +13,7 @@ from mathcase.connect import (
     claim_labels,
     algebra,
     calculus,
+    calculus_structured,
     decimal_arithmetic,
     decimal_arithmetic_v2,
     concrete_math,
@@ -782,6 +783,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(algebra.replay(packet))
     if schema == number_theory.SCHEMA:
         return labeled(number_theory.replay(packet))
+    if schema == calculus_structured.SCHEMA:
+        return labeled(calculus_structured.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:
