@@ -334,7 +334,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "kind=tan, problem='{\"angle\":\"60\",\"unit\":\"degrees\"}', answer='sqrt(3)'",
         ],
         "checked_by": "mathcase-trigonometry-v1 exact standard-angle table and receipt replay",
-        "boundary": "standard angles from 0 through 330 degrees or exact pi multiples; undefined tangent and non-standard/decimal angles decline",
+        "boundary": "listed standard angles from 0 through 330 degrees (integer degree inputs reduce modulo 360) or the matching exact pi multiples; undefined tangent and non-standard/decimal angles decline",
     },
     {
         "kind": "number properties",

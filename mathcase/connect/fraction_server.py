@@ -170,7 +170,7 @@ StructuredKind = Annotated[
         "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
         "power", "root", "log", "power_identity", "sin", "cos", "tan",
     ],
-    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots or logarithms documented in the coverage map."),
+    Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms or trigonometry documented in the coverage map."),
 ]
 StructuredExpression = Annotated[
     str,
