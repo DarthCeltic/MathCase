@@ -1215,6 +1215,42 @@ def _decimal_display(value: Any) -> str:
     return rendered or "0"
 
 
+def _concrete_decimal_literal(value: str) -> str | None:
+    """Convert a terminating rational spelling to an exact decimal literal."""
+    compact = value.replace(" ", "")
+    if "/" not in compact:
+        return compact
+    try:
+        numerator_text, denominator_text = compact.split("/", 1)
+        numerator, denominator = int(numerator_text), int(denominator_text)
+        if denominator == 0:
+            return None
+        denominator = abs(denominator)
+        sign = -1 if numerator * (1 if int(denominator_text) > 0 else -1) < 0 else 1
+        numerator = abs(numerator)
+        twos = fives = 0
+        scaled_denominator = denominator
+        while scaled_denominator % 2 == 0:
+            scaled_denominator //= 2
+            twos += 1
+        while scaled_denominator % 5 == 0:
+            scaled_denominator //= 5
+            fives += 1
+        if scaled_denominator != 1:
+            return None
+        places = max(twos, fives)
+        scaled = Fraction(numerator, denominator) * (10 ** places)
+        if scaled.denominator != 1:
+            return None
+        digits = str(abs(scaled.numerator)).rjust(places + 1, "0")
+        if places:
+            digits = digits[:-places] + "." + digits[-places:]
+            digits = digits.rstrip("0").rstrip(".")
+        return ("-" if sign < 0 else "") + (digits or "0")
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
 def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\s+", " ", expression.strip())
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
@@ -1902,7 +1938,18 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     )
     if match:
         width, height = match.group("width"), match.group("height")
-        inputs = {"operation": "rectangle_area", "arguments": {"width": width, "height": height}, "expected": None}
+        width_decimal = _concrete_decimal_literal(width)
+        height_decimal = _concrete_decimal_literal(height)
+        if width_decimal is None or height_decimal is None:
+            return _review_formalization(
+                "I recognized a rectangle, but its dimensions are not terminating exact decimals in the current checker.",
+                [
+                    "Can you write each side as a terminating decimal?",
+                    "For a working example, try 'What is the area of a rectangle with length 6 and width 4?'?",
+                ],
+                plain_answer="This rectangle dimension spelling is not checked yet.",
+            )
+        inputs = {"operation": "rectangle_area", "arguments": {"width": width_decimal, "height": height_decimal}, "expected": None}
         return _native_formalization(
             claim,
             case_id=concrete_math.CASE_ID,
@@ -1922,7 +1969,18 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     )
     if match:
         width, height = match.group("width"), match.group("height")
-        inputs = {"operation": "rectangle_perimeter", "arguments": {"width": width, "height": height}, "expected": None}
+        width_decimal = _concrete_decimal_literal(width)
+        height_decimal = _concrete_decimal_literal(height)
+        if width_decimal is None or height_decimal is None:
+            return _review_formalization(
+                "I recognized a rectangle, but its dimensions are not terminating exact decimals in the current checker.",
+                [
+                    "Can you write each side as a terminating decimal?",
+                    "For a working example, try 'A rectangle is 5 by 3. What is its perimeter?'?",
+                ],
+                plain_answer="This rectangle dimension spelling is not checked yet.",
+            )
+        inputs = {"operation": "rectangle_perimeter", "arguments": {"width": width_decimal, "height": height_decimal}, "expected": None}
         return _native_formalization(
             claim,
             case_id=concrete_math.CASE_ID,
@@ -1969,11 +2027,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     match = _UNIT_RATE_QUESTION.fullmatch(claim_for_math)
     if match:
         amount, unit, count, period = match.group("amount", "unit", "count", "period")
-        inputs = {
-            "operation": "unit_rate",
-            "arguments": {"amount": amount, "count": count, "unit": unit, "period": period},
-            "expected": None,
-        }
+        inputs = {"operation": "unit_rate", "arguments": {"amount": amount, "count": count}, "expected": None}
         return _native_formalization(
             claim,
             case_id=concrete_math.CASE_ID,

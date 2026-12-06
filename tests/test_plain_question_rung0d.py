@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from mathcase.connect import concrete_math, pipeline, projection
+from mathcase.connect import catalog, concrete_math, pipeline, projection
 
 
 class PlainQuestionRung0dTests(unittest.TestCase):
@@ -56,8 +56,8 @@ class PlainQuestionRung0dTests(unittest.TestCase):
                 receipt = formalization["native_receipt"]
                 self.assertEqual(formalization["plain_answer"], expected)
                 self.assertEqual(receipt["schema"], concrete_math.SCHEMA_V2)
-                self.assertEqual(set(receipt["arguments"]), {"amount", "count", "unit", "period"})
-                self.assertEqual(concrete_math.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(set(receipt["arguments"]), {"amount", "count"})
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
 
         historical = concrete_math.check(
             {"operation": "unit_rate", "arguments": {"amount": "120", "count": "3"}, "expected": None}
@@ -76,12 +76,12 @@ class PlainQuestionRung0dTests(unittest.TestCase):
     def test_changed_geometry_and_rate_receipts_are_refused(self):
         for inputs, field, changed in (
             (
-                {"operation": "rectangle_area", "arguments": {"width": "3/2", "height": "1/4"}, "expected": None},
+                {"operation": "rectangle_area", "arguments": {"width": "1.5", "height": "0.25"}, "expected": None},
                 "width",
-                "5/2",
+                "2.5",
             ),
             (
-                {"operation": "unit_rate", "arguments": {"amount": "60", "count": "2", "unit": "kilometers", "period": "hours"}, "expected": None},
+                {"operation": "unit_rate", "arguments": {"amount": "60", "count": "2"}, "expected": None},
                 "amount",
                 "61",
             ),
@@ -90,7 +90,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
             altered = copy.deepcopy(receipt)
             altered["arguments"][field] = changed
             with self.subTest(operation=inputs["operation"]), self.assertRaises(projection.ConnectRefusal) as refused:
-                concrete_math.replay(altered)
+                catalog.replay(altered)
             self.assertEqual(refused.exception.code, "REPLAY_MISMATCH")
 
 

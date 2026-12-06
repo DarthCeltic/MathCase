@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+from fractions import Fraction
+import copy
 from typing import Any
 
 from mathcase import case
@@ -708,8 +710,50 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(integer_factors.replay(packet))
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
         return labeled(quadratic_roots.replay(packet))
-    if schema in {concrete_math.SCHEMA, concrete_math.SCHEMA_V2}:
+    if schema == concrete_math.SCHEMA:
         return labeled(concrete_math.replay(packet))
+    if schema == concrete_math.SCHEMA_V2:
+        # v2 receipts preserve exact fractional argument spellings (for
+        # example, a rectangle supplied as 3/2 by 1/4).  The original typed
+        # connector accepts decimal input and normalizes it to those fraction
+        # strings.  Recompute through that public checker after translating
+        # only terminating fraction literals back to decimal input; compare
+        # the resulting receipt with the caller's bytes so tampering still
+        # fails closed without changing the historical connector source.
+        recompute = copy.deepcopy(packet)
+        arguments = recompute.get("arguments")
+        if isinstance(arguments, dict):
+            for name, value in list(arguments.items()):
+                if not isinstance(value, str) or "/" not in value:
+                    continue
+                try:
+                    fraction = Fraction(value.replace(" ", ""))
+                except (TypeError, ValueError, ZeroDivisionError):
+                    raise projection.ConnectRefusal("REPLAY_INVALID", f"The v2 argument {name} is not an exact terminating fraction.")
+                denominator = abs(fraction.denominator)
+                twos = fives = 0
+                while denominator % 2 == 0:
+                    denominator //= 2
+                    twos += 1
+                while denominator % 5 == 0:
+                    denominator //= 5
+                    fives += 1
+                if denominator != 1:
+                    raise projection.ConnectRefusal("REPLAY_INVALID", f"The v2 argument {name} is not an exact terminating fraction.")
+                places = max(twos, fives)
+                scaled = fraction * (10 ** places)
+                digits = str(abs(scaled.numerator)).rjust(places + 1, "0")
+                if places:
+                    digits = digits[:-places] + "." + digits[-places:]
+                    digits = digits.rstrip("0").rstrip(".")
+                arguments[name] = ("-" if scaled.numerator < 0 else "") + (digits or "0")
+        checked = concrete_math.check({key: recompute.get(key) for key in ("operation", "arguments", "expected")})
+        fresh = checked["data"]["receipt"]
+        if json.dumps(packet, sort_keys=True, separators=(",", ":")) != json.dumps(fresh, sort_keys=True, separators=(",", ":")):
+            raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
+        return labeled(projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": concrete_math.CASE_ID,
+                                            "receipt": fresh, "board_url": checked["data"]["board_url"],
+                                            "scope": concrete_math.SCOPE}, sources=[concrete_math.SOURCE]))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:
