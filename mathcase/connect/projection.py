@@ -70,6 +70,26 @@ def pipeline_explanation(result: dict[str, Any]) -> dict[str, Any]:
             }
         )
 
+    # A plain native question has already run its exact local checker during
+    # intake, even though it has no typed_checks/bounded_check projection.
+    # Surface that receipt so the response cannot carry a checked verdict next
+    # to NO_CHECKED_EVIDENCE. Prefer the more specific bounded/typed receipt
+    # above when both projections exist.
+    if not evidence:
+        pipeline = result.get("pipeline", {})
+        formalization = pipeline.get("formalization", {}) if isinstance(pipeline, dict) else {}
+        native_receipt = formalization.get("native_receipt") if isinstance(formalization, dict) else None
+        if isinstance(native_receipt, dict) and native_receipt.get("receipt_sha256"):
+            evidence.append(
+                {
+                    "case_id": formalization.get("native_case_id", "typed-checker"),
+                    "verdict": formalization.get("native_verdict", native_receipt.get("verdict")),
+                    "receipt_field": "data.pipeline.formalization.native_receipt",
+                    "receipt_schema": native_receipt.get("schema"),
+                    "receipt_sha256": native_receipt["receipt_sha256"],
+                }
+            )
+
     if evidence:
         return {
             "status": "CHECKED_EVIDENCE_AVAILABLE",
