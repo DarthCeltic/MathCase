@@ -9,9 +9,9 @@ class HostedToolsetDocsTests(unittest.TestCase):
     def test_current_docs_describe_the_released_extended_boundary(self):
         hosted = (ROOT / "docs" / "hosted-mcp.md").read_text(encoding="utf-8")
         bundle = (ROOT / "docs" / "mathcase-mcp-fractions.md").read_text(encoding="utf-8")
-        self.assertIn("`extended` profile exposes ten hosted MCP tools", hosted)
+        self.assertIn("`extended` profile exposes eleven hosted MCP tools", hosted)
         self.assertIn("guided-session tools remain source-stdio only", hosted)
-        self.assertIn("ten-tool `extended` surface", bundle)
+        self.assertIn("eleven-tool `extended` surface", bundle)
         self.assertNotIn("exposes twelve hosted MCP tools", hosted)
         self.assertNotIn("hosted service](hosted-mcp.md) currently exposes its twelve-tool", bundle)
 

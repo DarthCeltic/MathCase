@@ -34,6 +34,7 @@ from mathcase.connect import (
     registered_replay,
     registry,
     research_evidence,
+    structured_math,
 )
 
 
@@ -773,6 +774,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": concrete_math.CASE_ID,
                                             "receipt": fresh, "board_url": checked["data"]["board_url"],
                                             "scope": concrete_math.SCOPE}, sources=[concrete_math.SOURCE]))
+    if schema == structured_math.SCHEMA:
+        return labeled(structured_math.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

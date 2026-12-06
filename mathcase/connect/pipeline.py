@@ -384,6 +384,19 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ]
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
+    structured_kind_hint = None
+    if formalization.get("kind") == "review":
+        if re.search(r"\b(?:simplify|reduce|canonical)\b", lowered):
+            structured_kind_hint = "simplify"
+        elif re.search(r"\b[a-z]\b|[a-z]\s*\^|[a-z]\s*[+*/-]", lowered) and re.search(r"=|equals?", lowered):
+            structured_kind_hint = "identity"
+        else:
+            structured_kind_hint = "evaluate"
+    questions = list(formalization.get("questions", []))
+    if structured_kind_hint:
+        questions.append(
+            f"For an exact formal check, use kind='{structured_kind_hint}' with problem and answer; English meaning is not inferred."
+        )
     return {
         **formalization,
         "proposed_meaning": interpretation,
@@ -398,6 +411,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         "problem_category": category,
         "problem_subcategory": subcategory,
         "breakdown": breakdown,
+        "structured_kind_hint": structured_kind_hint,
+        "questions": questions,
         "ai_guidance": {
             "role": "MathCase helper",
             "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],

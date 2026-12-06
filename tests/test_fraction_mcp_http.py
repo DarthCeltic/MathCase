@@ -30,6 +30,7 @@ PUBLIC_TOOLS = {
     "mathcase_get_guided_prompt",
     "mathcase_pipeline_status",
     "mathcase_plain_question",
+    "mathcase_check_math",
 }
 PIPELINE_ACTION_TOOLS = {"mathcase_start_pipeline", "mathcase_continue_pipeline", "mathcase_guided_step"}
 INPUT = {"n": "157", "denominators": ["6575160", "40", "2094"]}
@@ -142,6 +143,20 @@ class FractionHTTPTests(unittest.TestCase):
                 self.assertFalse(result.is_error)
                 self.assertEqual(result.structured_content, fractions.check_fraction(**INPUT))
                 self.assertEqual(result.structured_content["data"]["verdict"], "IDENTITY_VERIFIED")
+
+                structured = await client.call_tool(
+                    "mathcase_check_math",
+                    {"kind": "evaluate", "problem": "1/2 + 1/3", "answer": "5/6"},
+                )
+                self.assertFalse(structured.is_error)
+                self.assertEqual(structured.structured_content["data"]["verdict"], "STRUCTURED_TRUE")
+                if "mathcase_replay" in self.expected_tools:
+                    structured_receipt = structured.structured_content["data"]["receipt"]
+                    replayed_structured = await client.call_tool(
+                        "mathcase_replay", {"packet": structured_receipt},
+                    )
+                    self.assertFalse(replayed_structured.is_error)
+                    self.assertEqual(replayed_structured.structured_content["data"]["verdict"], "RECEIPT_VERIFIED")
 
                 wrong = await client.call_tool(
                     "mathcase_check_fraction", {"n": "157", "denominators": ["40", "2094", "6575161"]},
@@ -385,6 +400,7 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_find_case", "mathcase_get_evidence", "mathcase_check_case", "mathcase_replay",
         "mathcase_check_fraction", "mathcase_start_pipeline", "mathcase_continue_pipeline",
         "mathcase_pipeline_status", "mathcase_get_coverage", "mathcase_plain_question",
+        "mathcase_check_math",
     }
 
     def test_catalog_exact_decimal_question_over_streamable_http(self):

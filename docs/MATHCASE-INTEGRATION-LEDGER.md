@@ -1,5 +1,16 @@
 # MathCase integration ledger
 
+## Local Rung 1 — structured exact-math door
+
+The local Rung 1 source branch adds `mathcase_check_math` to every profile that
+offers `mathcase_plain_question`. It accepts only documented formal notation
+and supports exact closed evaluation plus polynomial and rational-function
+identity/simplification checks over bounded rational variables. Every result
+has a `mathcase-structured-math-v1` receipt; `mathcase_replay` recomputes it
+through the catalog. Plain-language declines name the matching structured kind
+without silently interpreting English. This is source-only at version 1.9.8:
+no host deployment, site pin move, merge or registry publication is claimed.
+
 ## Local checkpoint — receipt-linked guided sessions
 
 The local source branch `codex/stage4-symbolic-calculus-20261205` at
