@@ -191,6 +191,29 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search",
     },
     {
+        "kind": "descriptive statistics",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=mean, problem='[1,2,4]', answer='7/3'",
+            "kind=median, problem='[1,2,4,8]', answer='3'",
+            "kind=mode, problem='[1,2,2,3]', answer='[2]'",
+            "kind=range, problem='[-2,1,5]', answer='7'",
+            "kind=variance, problem='[1,2,3]', answer='2/3'",
+        ],
+        "checked_by": "mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance",
+        "boundary": "finite lists of at most 200 exact integer, decimal or fraction values; no sample/population inference beyond the stated list",
+    },
+    {
+        "kind": "binomial probability",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=binomial_probability, problem='{\"n\":3,\"k\":2,\"p\":\"1/2\"}', answer='3/8'",
+            "kind=binomial_probability, problem='{\"n\":5,\"k\":1,\"p\":\"1/3\"}', answer='80/243'",
+        ],
+        "checked_by": "mathcase_check_math exact binomial coefficient and rational probability multiplication",
+        "boundary": "independent Bernoulli trials with 0 <= n <= 100, 0 <= k <= n and exact 0 <= p <= 1; no empirical frequency claim",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
