@@ -35,7 +35,8 @@ def _cell(value: object) -> str:
 
 def _display_state(value: object) -> str:
     return {
-        "checked_structured_not_plain": "typed input",
+        "answers": "ask in plain words",
+        "checked_structured_not_plain": "ask in a set form",
         "recognised_not_yet_checkable": "needs more input",
         "not_yet": "not yet",
     }.get(str(value), str(value))
@@ -71,16 +72,16 @@ def _entry_by_kind(entries: list[dict]) -> dict[str, dict]:
 def _tail() -> list[str]:
     return [
         "",
-        "If a question does not fit one of these bounded forms, MathCase declines "
-        "with the nearest kind, the missing input or assumption, and an example "
-        "that can be checked. Open research questions are evidence-up-to-a-bound "
-        "and belong in Explore, not a proof claim.",
+        "If a question does not fit one of these forms, MathCase says so, names "
+        "the nearest kind and what is missing, and gives an example it can check. "
+        "It does not answer open research questions.",
     ]
 
 
 def render() -> str:
     """Return the generated six-row README block."""
-    entries = _entry_by_kind(_entries())
+    all_entries = _entries()
+    entries = _entry_by_kind(all_entries)
     missing = [kind for kind in README_KINDS if kind not in entries]
     if missing:
         raise RuntimeError(f"README summary kinds missing from coverage map: {missing}")
@@ -89,16 +90,13 @@ def render() -> str:
         START,
         "## The structured door",
         "",
-        "`mathcase_check_math` accepts the six representative kinds below. The "
-        "complete inventory, including every checked and not-yet-checkable kind, "
-        "is in [the structured-door reference](docs/structured-door.md). Examples "
-        "are formal inputs, not English interpretation.",
+        f"{len(selected)} of the {len(all_entries)} kinds, as examples. \"Ask in plain "
+        "words\" rows go through `mathcase_plain_question`. \"Ask in a set form\" "
+        "rows go through `mathcase_check_math` with a `kind`, a `problem` and an "
+        "`answer`. Every kind is in [the full list](docs/structured-door.md).",
         "",
         *_table(selected),
         "",
-        "A kind marked as recognised but not yet checkable is explained so a caller "
-        "knows what to supply; it does not produce a checked result until its listed "
-        "checker is available.",
         *_tail(),
         END,
     ]
@@ -111,10 +109,10 @@ def render_docs() -> str:
         START,
         "## The structured door: complete inventory",
         "",
-        "This table is generated from `mathcase.connect.coverage.get_map()`. "
-        "It is the complete machine-readable structured-door inventory; a state "
-        "of `answers` means the listed checked examples are answered, while "
-        "`recognised_not_yet_checkable` and `not_yet` are honest boundaries.",
+        "This table is generated from the coverage map "
+        "(`mathcase.connect.coverage.get_map()`), one row per kind. \"Needs more "
+        "input\" means MathCase recognises the question but needs it in a set form "
+        "or with more detail. \"Not yet\" means it declines.",
         "",
         *_table(_entries()),
         *_tail(),

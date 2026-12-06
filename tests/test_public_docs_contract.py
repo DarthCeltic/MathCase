@@ -30,10 +30,8 @@ class PublicDocsContractTests(unittest.TestCase):
         self.assertIn(f"| Hosted preview | {hosted_tools} |", readme)
         self.assertIn(f"exposes {hosted_tools} hosted MCP tools", hosted)
         self.assertIn(f"--expect-version {fraction_server.VERSION}", hosted)
-        self.assertIn("host reports its version", readme)
         bundle_tool_count = len(manifest["tools"])
         self.assertIn(f"| Downloadable MCP bundle | {bundle_tool_count} |", readme)
-        self.assertIn("manifest is the source of its version", readme)
         self.assertNotIn("Hosted preview | 8 |", readme)
         self.assertNotIn("Download 1.4.0", readme)
 
@@ -60,6 +58,11 @@ class PublicDocsContractTests(unittest.TestCase):
                 self.assertIn(f"| {entry['kind']} |", readme)
             else:
                 self.assertNotIn(f"| {entry['kind']} |", readme)
+        self.assertIn(f"{len(summary_kinds)} of the {len(entries)} kinds, as examples.", readme)
+        self.assertNotIn("| answers |", readme)
+        self.assertNotIn("| typed input |", readme)
+        self.assertNotIn("| answers |", complete)
+        self.assertNotIn("| typed input |", complete)
 
 
 if __name__ == "__main__":

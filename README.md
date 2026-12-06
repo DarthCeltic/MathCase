@@ -2,8 +2,7 @@
 
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
-MathCase turns a plain-language math question into a bounded, checkable case.
-An exact checker decides, and the result keeps its scope, receipt and replay boundary.
+MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every answer comes with a receipt anyone can check again.
 
 **[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude](docs/hosted-mcp.md#claude-code) · [Connect ChatGPT](docs/hosted-mcp.md#chatgpt) · [Connect Gemini](docs/hosted-mcp.md#gemini-web-app-in-chrome)
 
@@ -19,7 +18,7 @@ The same checker, receipt and replay boundary is available from Claude, ChatGPT 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then use the bundle. The manifest is the source of its version and tool list: [`deploy/mcp-bundle/manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Downloadable MCP bundle | 11 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then download the bundle from the [latest release](https://github.com/DarthCeltic/MathCase/releases/latest). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
@@ -33,20 +32,19 @@ Ask “If two integer orders are between 0 and 10 units and the first is no larg
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-`mathcase_check_math` accepts the six representative kinds below. The complete inventory, including every checked and not-yet-checkable kind, is in [the structured-door reference](docs/structured-door.md). Examples are formal inputs, not English interpretation.
+6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
 
 | Kind | State | Example | Checked by |
 | --- | --- | --- | --- |
-| exact arithmetic | answers | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
-| polynomial roots | typed input | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
-| symbolic polynomial calculus | answers | What is the derivative of x^3? | bounded polynomial coefficient differentiation receipt |
-| rational matrix sums and products | typed input | kind=matrix_sum, problem='{"A": [[1,2]], "B": [[3,4]]}', answer='[[4,6]]'<br>kind=matrix_product, problem='{"A": [[1,2]], "B": [[3],[4]]}', answer='[[11]]' | mathcase_check_math exact row/column arithmetic over Fraction |
-| descriptive statistics | typed input | kind=mean, problem='[1,2,4]', answer='7/3'<br>kind=median, problem='[1,2,4,8]', answer='3'<br>kind=mode, problem='[1,2,2,3]', answer='[2]'<br>kind=range, problem='[-2,1,5]', answer='7'<br>kind=variance, problem='[1,2,3]', answer='2/3' | mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance |
-| geometry basics | answers | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |
+| exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
+| polynomial roots | ask in a set form | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
+| symbolic polynomial calculus | ask in plain words | What is the derivative of x^3? | bounded polynomial coefficient differentiation receipt |
+| rational matrix sums and products | ask in a set form | kind=matrix_sum, problem='{"A": [[1,2]], "B": [[3,4]]}', answer='[[4,6]]'<br>kind=matrix_product, problem='{"A": [[1,2]], "B": [[3],[4]]}', answer='[[11]]' | mathcase_check_math exact row/column arithmetic over Fraction |
+| descriptive statistics | ask in a set form | kind=mean, problem='[1,2,4]', answer='7/3'<br>kind=median, problem='[1,2,4,8]', answer='3'<br>kind=mode, problem='[1,2,2,3]', answer='[2]'<br>kind=range, problem='[-2,1,5]', answer='7'<br>kind=variance, problem='[1,2,3]', answer='2/3' | mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance |
+| geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |
 
-A kind marked as recognised but not yet checkable is explained so a caller knows what to supply; it does not produce a checked result until its listed checker is available.
 
-If a question does not fit one of these bounded forms, MathCase declines with the nearest kind, the missing input or assumption, and an example that can be checked. Open research questions are evidence-up-to-a-bound and belong in Explore, not a proof claim.
+If a question does not fit one of these forms, MathCase says so, names the nearest kind and what is missing, and gives an example it can check. It does not answer open research questions.
 <!-- GENERATED-STRUCTURED-DOOR:END -->
 
 To replay someone else’s saved fraction or midpoint case, pass the same [versioned case file](docs/exact-case.md) to Python or to the MCP tool `mathcase_replay`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
