@@ -133,6 +133,8 @@ class HostedVerifierProfiles(unittest.TestCase):
         self.assertEqual(verifier.CURRENT_RELEASE, VERSION)
         self.assertIn("get_coverage", verifier.CATALOG_SURFACE)
         self.assertIn("plain_question", verifier.CATALOG_SURFACE)
+        self.assertIn("check_fraction", verifier.CATALOG_SURFACE)
+        self.assertIn("check_math", verifier.CATALOG_SURFACE)
 
 
 if __name__ == "__main__":
