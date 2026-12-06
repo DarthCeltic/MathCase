@@ -32,7 +32,7 @@ Ask “If two integer orders are between 0 and 10 units and the first is no larg
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+6 of the 52 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |

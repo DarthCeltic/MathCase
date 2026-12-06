@@ -264,7 +264,7 @@ class ConcreteMathTests(unittest.TestCase):
         negative_radius = pipeline.start_pipeline("What is the area of a circle with radius -2?")["data"]["pipeline"]["formalization"]
         self.assertEqual(negative_radius["plain_answer"], "A circle radius cannot be negative.")
         convention = pipeline.start_pipeline("0^0 = 1")["data"]["pipeline"]["formalization"]
-        self.assertIn("by convention", convention["plain_answer"])
+        self.assertEqual(convention["plain_answer"], "True — 0^0 = 1 by convention")
 
     def test_terminating_unit_conversion_is_exact_not_rounded(self):
         formalization = pipeline.start_pipeline("Convert 5 feet to meters")["data"]["pipeline"]["formalization"]
