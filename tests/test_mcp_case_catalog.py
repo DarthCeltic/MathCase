@@ -574,7 +574,7 @@ class NativeCompatibilityTests(unittest.TestCase):
             source = await read_schemas("mcp_server")
             required = {
                 "mathcase_check_case", "mathcase_replay", "mathcase_get_coverage",
-                "mathcase_plain_question",
+                "mathcase_plain_question", "mathcase_check_math",
             }
             self.assertTrue(required <= set(compact))
             self.assertTrue(set(compact) <= set(source))
@@ -599,6 +599,7 @@ class NativeCompatibilityTests(unittest.TestCase):
                 self.assertTrue({
                     "mathcase_check_fraction", "mathcase_check_case", "mathcase_replay",
                     "mathcase_get_coverage", "mathcase_plain_question",
+                    "mathcase_check_math",
                 } <= names)
                 self.assertIn("mathcase_check_fraction", names)
                 self.assertNotIn("mathcase_check_midpoint", names)

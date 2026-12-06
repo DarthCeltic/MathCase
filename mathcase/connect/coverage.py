@@ -26,6 +26,17 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "finite exact integers and decimals; unsupported notation declines",
     },
     {
+        "kind": "formal rational expressions",
+        "state": "recognised_not_yet_checkable",
+        "examples": [
+            "kind=evaluate, problem='1/2 + 1/3', answer='5/6'",
+            "kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'",
+            "kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1'",
+        ],
+        "checked_by": "mathcase_check_math exact rational parser, canonical polynomial comparison and bounded rational witnesses",
+        "boundary": "formal notation only; evaluate is closed, identity/simplify support up to six variables, degree 12 and bounded witness values",
+    },
+    {
         "kind": "number properties",
         "state": "answers",
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],

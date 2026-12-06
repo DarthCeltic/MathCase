@@ -11,14 +11,14 @@ from mcp.types import Icon, ToolAnnotations
 from pydantic import Field, SkipValidation, WithJsonSchema
 
 from mathcase import case
-from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P
+from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P, structured_math
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
 
 
-VERSION = "1.9.7"
+VERSION = "1.9.8"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
@@ -61,6 +61,7 @@ TOOL_TITLES = {
     "mathcase_replay": "Replay a MathCase receipt",
     "mathcase_get_coverage": "View the math coverage map",
     "mathcase_plain_question": "Answer a plain math question",
+    "mathcase_check_math": "Check a math result",
     "mathcase_get_guided_prompt": "Read the guided problem-solving prompt",
     "mathcase_start_pipeline": "Start a MathCase session",
     "mathcase_continue_pipeline": "Continue a MathCase session",
@@ -152,6 +153,15 @@ PipelineCheckpoint = Annotated[
     dict[str, Any] | None,
     Field(description="Complete data.checkpoint object from the previous pipeline response. "
                       "Supply it unchanged to resume on a different client or after a restart."),
+]
+
+StructuredKind = Annotated[
+    Literal["evaluate", "identity", "simplify"],
+    Field(description="Formal check kind: evaluate a closed expression, compare an identity, or compare a simplification."),
+]
+StructuredExpression = Annotated[
+    str,
+    Field(description="Formal exact expression using integers, fractions, variables, parentheses and + - * / ^; no English."),
 ]
 
 
@@ -300,6 +310,7 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
             "status": state.get("status"),
             "questions": formalization.get("questions", []),
             "category": formalization.get("problem_category"),
+            "structured_kind_hint": formalization.get("structured_kind_hint"),
             "receipt": receipt,
             "receipt_sha256": receipt.get("receipt_sha256") if receipt else None,
             "pipeline_id": state.get("pipeline_id"),
@@ -307,6 +318,20 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
         sources=["mathcase/connect/pipeline.py", "mathcase/connect/fraction_server.py"],
         untrusted=["question", "answer_sentence", "how_worked", "not_checked"],
     )
+
+
+@_guard
+def mathcase_check_math(
+    kind: StructuredKind, problem: StructuredExpression, answer: StructuredExpression,
+) -> Result[Payload]:
+    """Check a formal exact expression without interpreting English.
+
+    ``evaluate`` compares closed rational expressions. ``identity`` and
+    ``simplify`` compare polynomial or rational-function forms over rational
+    variables. The result is bounded by the expression, token, variable,
+    degree and witness limits returned in the receipt.
+    """
+    return structured_math.check_math(kind, problem, answer)
 
 
 @_guard
@@ -444,7 +469,7 @@ def mathcase_get_coverage() -> Result[Payload]:
 
 CATALOG_TOOLS = (
     mathcase_find_case, mathcase_get_evidence, mathcase_check_case, mathcase_replay,
-    mathcase_get_coverage, mathcase_plain_question, mathcase_get_guided_prompt,
+    mathcase_get_coverage, mathcase_plain_question, mathcase_check_math, mathcase_get_guided_prompt,
 )
 
 
@@ -478,7 +503,7 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
         # extended toolset until the receipt-linking acceptance tests pass.
         read_only.extend(tool for tool in CATALOG_TOOLS if tool is not mathcase_get_guided_prompt)
     else:
-        read_only.extend([mathcase_get_guided_prompt, mathcase_plain_question])
+        read_only.extend([mathcase_get_guided_prompt, mathcase_plain_question, mathcase_check_math])
     if include_local:
         read_only.extend([
             mathcase_find_midpoint_case, mathcase_get_midpoint_evidence, mathcase_check_midpoint,

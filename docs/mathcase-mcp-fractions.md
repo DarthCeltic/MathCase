@@ -80,7 +80,7 @@ The bundle also includes `mathcase_start_pipeline`,
 `mathcase_continue_pipeline`, and `mathcase_pipeline_status`. Those tools do
 not call a model. They return a deterministic arithmetic candidate or a
 `NEEDS_FORMALIZATION_REVIEW` teaching stage, then let a user attach a result,
-report a debugging issue, request an explanation, or revise the claim. The [hosted service](hosted-mcp.md) currently exposes its ten-tool `extended` surface over HTTPS; guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released. The eight-tool bundle described above is historical.
+report a debugging issue, request an explanation, or revise the claim. The [hosted service](hosted-mcp.md) currently exposes its eleven-tool `extended` surface over HTTPS; guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released. The eight-tool bundle described above is historical.
 
 The receipt describes one equality. The checker compares `4*x*y*z` with `n*(x*y + x*z + y*z)`. The receipt fingerprint covers the compact UTF-8 JSON object with fields `schema`, `n`, `denominators`, and `verdict` in that order. The board repeats both checks locally. The fingerprint identifies the receipt contents. The share link carries the receipt in the URL fragment, which the browser keeps out of the HTTP request. Anyone who receives the link can read those inputs.
 
