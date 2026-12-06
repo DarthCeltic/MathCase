@@ -93,7 +93,7 @@ class StructuredMathTests(unittest.TestCase):
     def test_plain_decline_names_a_structured_kind(self):
         data = fraction_server.mathcase_plain_question("What is the area of a rectangle?")["data"]
         self.assertEqual(data["structured_kind_hint"], "evaluate")
-        self.assertTrue(any("kind='evaluate'" in question for question in data["questions"]))
+        self.assertTrue(any("structured form for exact expression evaluation" in question for question in data["questions"]))
 
     def test_plain_algebra_declines_name_the_rung_two_kind(self):
         cases = [
@@ -106,7 +106,13 @@ class StructuredMathTests(unittest.TestCase):
             with self.subTest(question=question):
                 data = fraction_server.mathcase_plain_question(question)["data"]
                 self.assertEqual(data["structured_kind_hint"], kind)
-                self.assertTrue(any(f"kind='{kind}'" in text for text in data["questions"]))
+                expected_labels = {
+                    "roots": "polynomial roots",
+                    "factorization": "factorization",
+                    "linear_system": "linear equations",
+                    "inequality": "inequality",
+                }
+                self.assertTrue(any(f"structured form for {expected_labels[kind]}" in text for text in data["questions"]))
 
     def test_wire_tool_has_formal_contract(self):
         result = fraction_server.mathcase_check_math("evaluate", "2 + 2", "4")

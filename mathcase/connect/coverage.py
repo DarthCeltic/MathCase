@@ -33,8 +33,8 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'",
             "kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1'",
         ],
-        "checked_by": "mathcase_check_math exact rational parser, canonical polynomial comparison and bounded rational witnesses",
-        "boundary": "formal notation only; evaluate is closed, identity/simplify support up to six variables, degree 12 and bounded witness values",
+        "checked_by": "mathcase_check_math exact rational parser, standard polynomial comparison and bounded rational examples",
+        "boundary": "formal notation only; evaluate is closed, identity/simplify support up to six variables, degree 12 and bounded example values",
     },
     {
         "kind": "polynomial roots",
@@ -47,7 +47,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "kind": "factorization",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=factorization, problem='x^2 - 5*x + 6', answer='(x - 2)*(x - 3)'"],
-        "checked_by": "mathcase_check_math exact expansion and canonical comparison",
+        "checked_by": "mathcase_check_math exact expansion and standard-form comparison",
         "boundary": "the factors are expanded and checked; irreducibility is not inferred",
     },
     {
@@ -61,7 +61,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "kind": "linear inequalities",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=inequality, problem='2*x+3 < 11', answer='x < 4'"],
-        "checked_by": "mathcase_check_math exact coefficient sign and boundary comparison",
+        "checked_by": "mathcase_check_math exact coefficient sign and limit comparison",
         "boundary": "one-variable linear inequalities over rationals; constant or nonlinear forms decline",
     },
     {
@@ -69,7 +69,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=gcd, problem='84,30', answer='6'", "kind=lcm, problem='4,6', answer='12'"],
         "checked_by": "mathcase_check_math exact Euclidean algorithm and Bezout certificate",
-        "boundary": "formal integer pairs with absolute values at most 10^12; English is not inferred",
+        "boundary": "formal integer pairs with absolute values at most 10^12; plain English is not interpreted automatically",
     },
     {
         "kind": "modular arithmetic",
@@ -83,7 +83,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8'"],
         "checked_by": "mathcase_check_math exact two-row Chinese remainder calculation",
-        "boundary": "exactly two positive-modulus congruences; no floating point or search bound",
+        "boundary": "exactly two positive-modulus congruences; no floating point or open-ended search",
     },
     {
         "kind": "divisibility",
@@ -111,7 +111,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=base_conversion, problem='value=255; from=10; to=16', answer='FF'"],
         "checked_by": "mathcase_check_math exact repeated division in bases 2 through 36",
-        "boundary": "one signed integer and explicit source/target bases; no locale prefixes",
+        "boundary": "one signed integer and explicit source/target bases; no locale-specific prefixes",
     },
     {
         "kind": "factorials",
@@ -294,14 +294,14 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "kind=unit_conversion, problem='{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}', answer='301752/15625'",
             "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/250'",
         ],
-        "checked_by": "mathcase_check_math pinned exact unit table and Fraction conversion",
+        "checked_by": "mathcase_check_math recorded exact unit table and Fraction conversion",
         "boundary": "length, time and mass aliases in one dimension only; unsupported units and cross-dimension conversions decline",
     },
     {
         "kind": "exact powers",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=power, problem='{\"base\":\"2\",\"exponent\":10}', answer='1024'"],
-        "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
+        "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt recheck",
         "boundary": "integer exponents and bounded exact rational bases; zero to a negative power and oversized values decline",
     },
     {
@@ -321,7 +321,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "kind": "exact roots",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=root, problem='{\"radicand\":\"144\",\"index\":2}', answer='12'", "kind=root, problem='{\"radicand\":\"2\",\"index\":2}', answer='sqrt(2)'"],
-        "checked_by": "mathcase-exponents-roots-v1 exact perfect-rational-root and symbolic square-root replay",
+        "checked_by": "mathcase-exponents-roots-v1 exact perfect-rational-root and symbolic square-root recheck",
         "boundary": "perfect rational roots for indices 2 through 12, plus exact symbolic square roots; irrational higher roots decline",
     },
     {
@@ -346,7 +346,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "kind=cos, problem='{\"angle\":\"pi/4\",\"unit\":\"radians\"}', answer='sqrt(2)/2'",
             "kind=tan, problem='{\"angle\":\"60\",\"unit\":\"degrees\"}', answer='sqrt(3)'",
         ],
-        "checked_by": "mathcase-trigonometry-v1 exact standard-angle table and receipt replay",
+        "checked_by": "mathcase-trigonometry-v1 exact standard-angle table and receipt recheck",
         "boundary": "listed standard angles from 0 through 330 degrees (integer degree inputs reduce modulo 360) or the matching exact pi multiples; undefined tangent and non-standard/decimal angles decline",
     },
     {
@@ -358,7 +358,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/10\",\"imag\":\"7/10\"}'",
             "kind=complex_modulus_squared, problem='{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}', answer='25'",
         ],
-        "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt replay",
+        "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt recheck",
         "boundary": "rectangular exact rational components only; nonzero divisors are required, while floats, polar/transcendental forms, oversized values and zero division decline",
     },
     {
@@ -453,7 +453,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "kind": "guided proof and revision",
         "state": "recognised_not_yet_checkable",
         "examples": ["Odd numbers build squares (TS01)", "n^2+n+41 counterexample (TS12)", "gcd certificate (TS14)"],
-        "checked_by": "ordered provider-free session records linked to replayed checker receipts",
+        "checked_by": "ordered session records linked to receipts rechecked by registered tools",
         "boundary": "the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14",
     },
 )
@@ -489,7 +489,7 @@ def get_map() -> dict[str, Any]:
                 "recognised_not_yet_checkable": "The wording is recognised, but a typed assumption or checker input is still needed.",
                 "not_yet": "No safe current route; use the named next step or Explore evidence.",
             },
-            "policy": "A kind is covered only when this row, its checker boundary, and tests ship together.",
+            "policy": "A kind is covered only when this row, its checker limit, and its tests ship together.",
         },
         sources=[SOURCE],
     )
