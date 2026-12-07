@@ -1,5 +1,28 @@
 # One case through MathCase
 
+## Two-engine CI walk
+
+Every pull request runs `scripts/check_registry_two_engines.py`,
+`scripts/build_go_command_list.py --check` and
+`scripts/end_to_end_walk.py`. The first command rebuilds the committed
+`CASE_REGISTRY.json` with the Python generator, compares its bytes, validates
+the same summary with the Go workbench and checks that the Python connector
+reports the same `source_revision`. The second command checks the 34 command
+names printed by `go run ./cmd/mathcase`. The walk builds Go, validates the
+registry and package index, creates and validates a catalog snapshot, stores a
+dossier, then finds and reads the same R0b record through the Python connector.
+Go tests and `go vet ./...` run in the same Linux job. A fresh cross-engine
+receipt is not claimed: the existing Go M4 replay requires a dossier-bound
+Lean execution receipt, while the connector's R0b receipt is a Python/Lean
+revision receipt. The walk reports that boundary instead of inventing an
+adapter.
+
+The registry's `source_revision` is
+`f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76`. It pins the source tree used for
+generated registry and visitor links; it is not a claim that this local
+workbench commit is the current public release. The parity check keeps that
+distinction explicit.
+
 This is a measured walk of the recorded R0b case, `r0b-nat-add-assoc-v1`:
 
 > For all natural numbers `n`, `m`, and `k`, `(n + m) + k = n + (m + k)`.

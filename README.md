@@ -29,6 +29,22 @@ Open each returned board link to inspect its receipt and let someone else replay
 
 Ask whether `x ≤ y` implies `2x ≤ 2y` for integers from 0 to 10. MathCase checks it with Z3, then tests a changed claim and saves a pipeline checkpoint. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
 
+## Two engines, one record
+
+The Python checker is the first path to read: it routes a question, runs the
+bounded checker and returns a replayable receipt. The local Go workbench builds
+and audits the evidence that the checker serves.
+
+```text
+question -> checker -> receipt
+claim -> workbench -> evidence -> registry -> checker
+```
+
+The two paths meet at the generated case registry. A registry check and an
+end-to-end walk compare the same record before a release; neither path turns
+bounded evidence into an unrestricted theorem. See [the architecture facts](ARCHITECTURE.md)
+and [the two-engine walk](docs/END-TO-END.md#two-engine-ci-walk).
+
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 

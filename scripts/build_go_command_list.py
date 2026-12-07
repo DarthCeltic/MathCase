@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Generate the public Go command list from `go run ./cmd/mathcase` output."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "docs" / "GO-COMMANDS.md"
+USAGE = re.compile(r"usage: mathcase <([^>]+)> \[options\]")
+
+
+def command_output(go: str = "go") -> list[str]:
+    result = subprocess.run(
+        [go, "run", "./cmd/mathcase"], cwd=ROOT, text=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+    )
+    match = USAGE.search(result.stdout or "")
+    if not match:
+        raise SystemExit("MATHCASE_USAGE_NOT_FOUND")
+    # `go run` reports the child exit status as 1 after printing
+    # `exit status 2`; a built binary returns 2 directly.  Both are the
+    # same intentional help-path result.
+    if result.returncode not in {1, 2}:
+        raise SystemExit(f"MATHCASE_USAGE_EXIT_{result.returncode}")
+    commands = match.group(1).split("|")
+    if len(commands) != 34 or len(set(commands)) != len(commands):
+        raise SystemExit(f"MATHCASE_COMMAND_COUNT_{len(commands)}")
+    return commands
+
+
+def requirement(command: str) -> str:
+    if command in {"solve-provider"}:
+        return "provider credentials and an explicit operator dispatch"
+    if command in {
+        "m4-replay", "formalizer-run", "formalizer-assess-v3-candidate",
+        "dossier-revise-m4", "dossier-attach-queue-m4", "dossier-attach-m6",
+        "dossier-read-m6", "dossier-revise-formalizer-candidate",
+    }:
+        return "pinned Lean/Docker evidence and an existing dossier"
+    return "none beyond the source checkout and declared local inputs"
+
+
+def render(commands: list[str]) -> str:
+    lines = [
+        "# Go workbench commands",
+        "",
+        "This list is generated from the command names printed by `go run ./cmd/mathcase`; it is not a second hand-written registry.",
+        "The workbench is command-line only. A command marked with provider or Lean requirements does not run those services implicitly.",
+        "",
+        "| Command | What it is for | Requirements |",
+        "| --- | --- | --- |",
+    ]
+    for command in commands:
+        lines.append(f"| `{command}` | Run the `{command}` workbench operation. | {requirement(command)}. |")
+    lines += ["", f"Generated command count: **{len(commands)}**.", ""]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--go", default="go")
+    args = parser.parse_args()
+    expected = render(command_output(args.go))
+    if args.check:
+        actual = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
+        if actual != expected:
+            print("FAIL_GO_COMMAND_LIST")
+            return 1
+        print("PASS_GO_COMMAND_LIST 34")
+        return 0
+    args.output.write_text(expected, encoding="utf-8", newline="\n")
+    print(f"WROTE_GO_COMMAND_LIST {args.output} 34")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
