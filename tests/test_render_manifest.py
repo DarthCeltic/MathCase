@@ -15,7 +15,7 @@ class RenderManifestTests(unittest.TestCase):
             "runtime": r"runtime:\s*docker",
             "plan": r"plan:\s*starter",
             "branch": r"branch:\s*main",
-            "auto_deploy": r"autoDeployTrigger:\s*[\"']checksPass[\"']",
+            "auto_deploy": r"autoDeployTrigger:\s*[\"']commit[\"']",
             "context": r"dockerContext:\s*\.",
             "dockerfile": r"dockerfilePath:\s*\./deploy/mcp-http/Dockerfile",
             "command": r"dockerCommand:\s*/app/start-render\.sh",
@@ -40,6 +40,12 @@ class RenderManifestTests(unittest.TestCase):
     def test_host_verification_workflow_waits_for_render_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_run:", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("vars.MATHCASE_HOST_AUTODEPLOY", workflow)
+        self.assertIn('== \'on\'', workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
+        self.assertIn("github.event_name == 'workflow_run'", workflow)
+        self.assertIn("github.sha", workflow)
         self.assertIn("workflows: [Public tests]", workflow)
         self.assertIn("github.event.workflow_run.head_sha", workflow)
         self.assertIn("https://mathcase-mcp.onrender.com/healthz", workflow)
