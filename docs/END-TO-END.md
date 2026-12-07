@@ -12,7 +12,7 @@ Lean propositions.
 
 ## What a person can do today
 
-The same record has two paths. The local workbench can pin the wording
+The same record has two paths. The local workbench can record the wording
 in an M0 catalog snapshot and store an intake dossier. The MCP can find the
 record, read its saved evidence, and (when the pinned Lean executable is
 available) compile a source revision and replay the resulting receipt. The
@@ -109,9 +109,9 @@ remains byte-for-byte unchanged.
 
 ## The 34 Go commands
 
-The command inventory below is the complete `cmd/mathcase` surface on this
-commit. `PASS` means the exact command was run in the pinned Docker image and
-the output/file above is real. `NOT RUN` is a boundary: the command
+The command inventory below is the complete `cmd/mathcase` tool list on this
+commit. `PASS` means the exact command was run in the recorded Docker image and
+the output/file above is real. `NOT RUN` marks a limit: the command
 needs a different evidence object, a private review store, an external
 provider, or a Lean/Pantograph image that is not part of this case. No output
 or file is claimed for a command marked `NOT RUN`.
@@ -173,7 +173,7 @@ files. A missing input is not presented as a successful mathematical run.
 | Registry and package integrity | No | Go `registry-validate` and `package-index`; these are repository operations, not hosted claims. |
 | Gates, dossier and signing | No | Go `gate-assess`, `dossier-store`, `dossier-audit`, and `dossier-verify`; no hosted signing or provider path. |
 
-## Boundary
+## What this walk does not cover
 
 The walk joins the two existing systems without pretending they are one
 runtime. The Go side pins and stores an M0 case; the Python side finds the
@@ -181,4 +181,4 @@ record, verifies the saved trace, and can compile/replay a fresh revision when
 the pinned Lean executable is present. Provider calls, paid calls, a general
 Lean worker, retrieval, taste ratings, falsification, and completed dossier
 gates remain unexposed. That is the wiring list for a future integration
-slice, not an assertion that those parts already run through the MCP.
+part, not an assertion that those parts already run through the MCP.

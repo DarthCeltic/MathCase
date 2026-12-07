@@ -3,7 +3,7 @@
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door: complete inventory
 
-This table is generated from the coverage map (`mathcase.connect.coverage.get_map()`), one row per kind. "Needs more input" means MathCase recognises the question but needs it in a set form or with more detail. "Not yet" means it declines.
+This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |

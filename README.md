@@ -9,11 +9,11 @@ MathCase checks math for an AI. Ask a question in plain words, or have your AI s
 Paste `What is 2 + 2 = 5?` to see MathCase catch the false claim and show the
 computed value. Every checked result has a receipt that can be replayed.
 
-[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data boundary](docs/hosted-mcp.md#free-hosting-choices-and-the-data-boundary)
+[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
 ## Try MathCase in your AI client
 
-The same checker, receipt and replay boundary is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
+The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
@@ -27,7 +27,7 @@ In a new connected chat, ask the following question.
 
 Open each returned board link to inspect its receipt and let someone else replay the comparison.
 
-Ask “If two integer orders are between 0 and 10 units and the first is no larger than the second, could twice the first exceed twice the second?” MathCase can run the translated implication in Z3 and check a changed version that has a counterexample. Save a pipeline checkpoint to carry work into another chat. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
+Ask whether `x ≤ y` implies `2x ≤ 2y` for integers from 0 to 10. MathCase checks it with Z3, then tests a changed claim and saves a pipeline checkpoint. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
 
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
@@ -63,7 +63,7 @@ For a separate formal check, see the [saved Anthropic proof comparison](reproduc
 
 | Question | What you can inspect |
 | --- | --- |
-| When do four-cycle counts force a dip? | The four-vertex slice in triangle-free cubic graphs, a 64-vertex sharpness witness, and the published counting antecedents. [Note and checker](reproduction/ising-first-cycle-cubic-archive-v1/FOUR-CYCLE-CUTOFF.md) |
+| When do four-cycle counts force a dip? | The four-vertex part in triangle-free cubic graphs, a 64-vertex sharpness witness, and the published counting antecedents. [Note and checker](reproduction/ising-first-cycle-cubic-archive-v1/FOUR-CYCLE-CUTOFF.md) |
 | What happens on an 8×8 Ising grid at half filling? | At boundary lengths 116, 118 and 120, a separate row transfer counts 37,504, 2,048 and 1,920 arrangements. [One-command recount and altered-count check](docs/ising-8x8-replay.md) · [Flagship receipt](reproduction/ising-fixed-density-log-concavity-v1/receipt.json) · [Outside replay of the flagship Python checker](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |
 
@@ -74,10 +74,10 @@ The live connector source/citation inventory is also checked offline by
 committed [`reproduction/CITATION_AUDIT.json`](reproduction/CITATION_AUDIT.json).
 Its `located` status means that a URL or tracked source path was declared; it
 does not claim that an external page was fetched or that the cited passage was
-semantically reviewed. `reviewed_supporting` is reserved for a separate pinned
+semantically reviewed. `reviewed_supporting` is reserved for a separate recorded
 source-review record, and missing locators are `not_found`.
 
-The live connector explanation boundary is checked separately by
+The live connector explanation check is checked separately by
 [`scripts/check_explanations.py`](scripts/check_explanations.py) against
 [`reproduction/EXPLANATION_AUDIT.json`](reproduction/EXPLANATION_AUDIT.json).
 It requires every live example to expose a non-empty scope, claim/check
@@ -88,10 +88,10 @@ remain outside its live-connector scope.
 
 ## Work on your own claim
 
-Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The pinned checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
+Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save the whole claim** and **Load checker receipt**. The recorded checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
 
 [Collaborate or report a replay](CONTRIBUTING.md) · [Case catalog](research/public-question-catalog-v1/README.md) · [What ships](PUBLIC_SNAPSHOT_SCOPE.md) · [Cite MathCase](CITATION.cff) · [License](LICENSE) · [Third-party credits](NOTICE)
 
 ## Portable package index
 
-The repository currently exposes 60 `mathcase-package-v1` manifests through the committed [portable package index](reproduction/PACKAGE_INDEX.json). From a clean checkout, run `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json` to verify that the checked-in index is exactly reproducible, or omit `--check` to inspect a freshly generated copy. This discovery step rehashes every bound file without executing a checker. Run `go run ./cmd/mathcase verify PACKAGE` for hash-only verification, or add `--run-checker` to opt into the package's recorded checker. A package pass confirms the saved bytes and declared scope; it does not silently turn a saved receipt into a new proof. See [the package format](docs/PACKAGE_FORMAT.md), [the registry view](docs/CASE_REGISTRY.md) and [the integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md).
+The repository currently exposes 60 `mathcase-package-v1` manifests through the committed [portable package index](reproduction/PACKAGE_INDEX.json). From a clean checkout, run `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json` to verify that the checked-in index can be rebuilt exactly, or omit `--check` to inspect a freshly generated copy. This discovery step rehashes every bound file without executing a checker. Run `go run ./cmd/mathcase verify PACKAGE` for hash-only verification, or add `--run-checker` to opt into the package's recorded checker. A package pass confirms the saved bytes and declared scope; it does not silently turn a saved receipt into a new proof. See [the package format](docs/PACKAGE_FORMAT.md), [the registry view](docs/CASE_REGISTRY.md) and [the integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md).

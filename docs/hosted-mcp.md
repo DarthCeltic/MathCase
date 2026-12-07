@@ -60,7 +60,7 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 
 The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
 
-### Free hosting choices and the data boundary
+### Free hosting and privacy limits
 
 The static visitor can stay on GitHub Pages at no hosting cost for a public
 repository. GitHub documents a 1 GB published-site limit, a soft 100 GB/month
@@ -79,7 +79,7 @@ provisioned worker. Cloudflare Workers Paid starts at $5/month when the free
 CPU/request envelope is not enough, with a spend limit available. A durable
 cross-device case store is not claimed by any free option here.
 
-The public connector remains provider-free. A user may opt in to a paid or
+The public connector does not call an AI provider. A user may opt in to a paid or
 OAuth-backed route only through a `mathcase-provider-consent-v1` record that
 names the provider, purpose, fields, scopes, network permission and hard cost
 ceiling. MathCase stores no token, key, prompt or provider response in that
@@ -112,7 +112,16 @@ Official limits and pricing: [GitHub Pages limits](https://docs.github.com/en/pa
 
 ## What the service checks
 
-The source `extended` profile exposes 11 hosted MCP tools and 18 entries in its checker catalog. A deployed service reports its version during `initialize`; use the verifier command below to compare that report with this checkout. The guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released; the compatibility `legacy-extended` profile retains its historical surface. The downloadable bundle has its own versioned surface. Call `mathcase_find_case` with `{}` to list cases. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence. Call `mathcase_get_evidence` with a `case_id` for its scope and example. Pass the ID and example as `inputs` to `mathcase_check_case`. Give the returned receipt or an exact-case packet to `mathcase_replay` to check it again. For formal notation, use `mathcase_check_math` with the exact algebra kinds, whole-number kinds, sequence kinds (`sequence_sum`, `sequence_term`, `recurrence_term`, `recurrence_sum`), calculus kinds (`derivative`, `antiderivative`, `definite_integral`, `limit`, `tangent_line`), matrix kinds (`matrix_sum`, `matrix_product`, `determinant`, `matrix_inverse`, `linear_solve`, `matrix_rank`, `eigenpair`), exact statistics/probability kinds (`mean`, `median`, `mode`, `range`, `variance`, `binomial_probability`), geometry/units kinds (`circle_area`, `circle_circumference`, `rectangle_area`, `rectangle_perimeter`, `triangle_area`, `cube_volume`, `pythagoras`, `distance`, `slope`, `midpoint`, `line_through_points`, `unit_conversion`), ratio/rate kinds (`ratio_simplify`, `ratio_equal`, `proportion`, `unit_rate`, `percent_change`, `simple_interest`), `linear_systems`, exact powers/roots/logs (`power`, `root`, `log`, `power_identity`), exact trigonometry kinds (`sin`, `cos`, `tan`), and exact rectangular complex kinds (`complex_add`, `complex_subtract`, `complex_multiply`, `complex_divide`, `complex_conjugate`, `complex_modulus_squared`), with exact `problem` and `answer` expressions; it does not interpret English. The other tools open the interactive fraction card or work with a pipeline.
+The source `extended` profile exposes 11 hosted MCP tools and 18 entries in its checker catalog. A deployed service reports its version during `initialize`; use the verifier command below to compare that report with this checkout. The downloadable bundle has its own versioned surface.
+
+Use the catalog and replay path like this:
+
+1. Call `mathcase_find_case` with `{}` to list cases. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence.
+2. Call `mathcase_get_evidence` with a `case_id` for its scope and example.
+3. Pass the ID and example as `inputs` to `mathcase_check_case`, then give the returned receipt or an exact-case packet to `mathcase_replay` to check it again.
+4. For formal notation, use `mathcase_check_math` with an exact `kind`, `problem` and `answer`. It supports the algebra, whole-number, sequence, calculus, matrix, statistics, probability, geometry, unit, ratio, rate, linear-system, power, root, logarithm, trigonometry and rectangular-complex kinds listed in [the structured door](structured-door.md); it does not interpret English.
+
+The guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released. The compatibility `legacy-extended` profile retains its historical surface. The other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
 | --- | --- |
@@ -131,9 +140,9 @@ The source `extended` profile exposes 11 hosted MCP tools and 18 entries in its 
 | `ising-fixed-eight-by-eight-cut-counts` | What are the exact cut counts at 116, 118 and 120 for the half-filled 8×8 square torus? The server recomputes the fixed histogram using cyclic row transfer. |
 | `bounded-concrete-math` | Does a supplied small, fully specified arithmetic task have this exact result? Supported operations include means, interpolation estimates, one bisection step, Lorentz factors, Bayes updates, fair-coin entropy, polynomial checks and several elementary model calculations. |
 | `structured-math` | Does a formal exact expression evaluate to the supplied value, or do two rational polynomial/function expressions agree? The formal checker is bounded by the receipt's expression, variable, degree and witness limits. |
-| `r0b-nat-add-assoc-v1` | Does the pinned Lean record prove associativity of natural-number addition? |
+| `r0b-nat-add-assoc-v1` | Does the recorded Lean file prove associativity of natural-number addition? |
 | `ramsey-r66-paley101-v1` | Does the saved finite Paley construction provide the stated R(6,6) lower-bound evidence? |
-| `prime-sqrt2-source-replay-v1` | Do the pinned source records support the stated square-root-of-two result? |
+| `prime-sqrt2-source-replay-v1` | Do the recorded source files support the stated square-root-of-two result? |
 | `ising-fixed-density-log-concavity-v1` | Does the saved finite fixed-density Ising computation support its stated profile result? |
 
 The source connector has a separate tool surface. For saved research cases, browse the package registry. [Source connector setup](mathcase-mcp-fractions.md#connect-your-client) · [Research package registry](../reproduction/CASE_REGISTRY.json)
@@ -160,7 +169,7 @@ For a separate number theory check, ask `mathcase_start_pipeline` whether `5y^2 
 
 From an empty catalog, ask `mathcase_find_case` for the half-filled 8×8 Ising torus or use the exact case ID `ising-fixed-eight-by-eight-cut-counts`. The service recomputes the fixed finite histogram and returns a replayable receipt. This checks only the stated 8×8 instance and cuts; it does not establish a thermodynamic-limit or general log-concavity theorem.
 
-For `Is √2 rational?`, the service can point to `prime-sqrt2-source-replay-v1`. This is a pinned saved-native artifact with package replay, not a fresh Lean compile on the hosted service. The Ramsey `ramsey-r66-paley101-v1` row is likewise saved evidence for a finite Paley graph check, not a proof of the exact value of R(6,6). Its registry source and public MathCase package snapshot are separate references: [source record](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/558625c51c3a083826681222728ae0b296906da7/evidence/finite-graphs/ramsey-r66-paley101/README.md) · [MathCase replay package](https://github.com/DarthCeltic/MathCase/blob/9d44cbe937d0c55149c80e004c72b0caa9dc46f8/reproduction/ramsey-r66-paley101-v1/README.md).
+For `Is √2 rational?`, the service can point to `prime-sqrt2-source-replay-v1`. This is a saved Lean result. The service replays the saved files; it does not compile Lean again. The Ramsey `ramsey-r66-paley101-v1` row is likewise saved evidence for a finite Paley graph check, not a proof of the exact value of R(6,6). Its registry source and public MathCase package snapshot are separate references: [source record](https://github.com/DarthCeltic/DarthCeltic.github.io/blob/558625c51c3a083826681222728ae0b296906da7/evidence/finite-graphs/ramsey-r66-paley101/README.md) · [MathCase replay package](https://github.com/DarthCeltic/MathCase/blob/9d44cbe937d0c55149c80e004c72b0caa9dc46f8/reproduction/ramsey-r66-paley101-v1/README.md).
 
 ## Explain a checked result
 
@@ -196,7 +205,7 @@ MATHCASE_PIPELINE_TENANT_TOKENS='{"alpha":"replace-with-a-random-secret"}'
 Pass the matching `Authorization: Bearer ...` header on `/mcp`. The app rejects
 missing or invalid credentials before the MCP request is parsed and stores each
 tenant under a hashed directory below `MATHCASE_PIPELINE_STORE/tenants/`.
-This is an operator-owned boundary, not MathCase account authentication or a
+This is an operator-owned setting, not MathCase account authentication or a
 credential-free hosted feature. Keep the public Render service in its current
 stateless mode; do not put bearer tokens in a client prompt, repository, or
 public deployment log.
