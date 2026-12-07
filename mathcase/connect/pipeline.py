@@ -218,6 +218,8 @@ def _named_open_problem(claim: str) -> str | None:
     lowered = claim.casefold()
     if "collatz" in lowered:
         numbers = _collatz_numbers(claim)
+        if _collatz_range_mentioned(claim):
+            return None
         # A range or any other explicit non-target start is a finite case,
         # even when the surrounding sentence says "prove" or "conjecture".
         if _collatz_range_bounds(claim) or any(number != 1 for number in numbers):
@@ -267,7 +269,12 @@ def _collatz_numbers(claim: str) -> list[int]:
     powers: list[int] = []
 
     def replace_power(match: re.Match[str]) -> str:
-        powers.append(int(match.group("base")) ** int(match.group("exponent")))
+        try:
+            parsed = _collatz_number_expression(f"{match.group('base')}^{match.group('exponent')}")
+        except (TypeError, ValueError):
+            parsed = None
+        if parsed is not None:
+            powers.append(parsed[0])
         return " " * len(match.group(0))
 
     masked = re.sub(
@@ -279,29 +286,70 @@ def _collatz_numbers(claim: str) -> list[int]:
 
 
 def _collatz_number_expression(raw: str) -> tuple[int, str]:
-    """Parse a decimal or caret/double-star power and retain a safe display form."""
+    """Parse a bounded integer spelling without allowing giant powers to allocate."""
     display = re.sub(r"\s+", "", raw)
-    power = re.fullmatch(r"(\d+)(\^|\*\*)(\d+)", display)
+    if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+", display):
+        return int(display.replace(",", "")), display
+    word = re.fullmatch(r"(-?\d+(?:\.\d+)?)\s*(million|billion)", raw.casefold())
+    if word:
+        multiplier = 1_000_000 if word.group(2) == "million" else 1_000_000_000
+        value = Fraction(word.group(1)) * multiplier
+        if value.denominator != 1:
+            raise ValueError("Collatz bound must be an integer")
+        return int(value), f"{word.group(1)} {word.group(2)}"
+    scientific = re.fullmatch(r"(-?\d+)[eE](\d+)", display)
+    if scientific:
+        exponent = int(scientific.group(2))
+        if exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(scientific.group(1)) * (10 ** exponent), display
+    superscript = re.fullmatch(r"(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", display)
+    if superscript:
+        exponent = int(superscript.group(2).translate(str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")))
+        if exponent > 1000 or len(superscript.group(1)) * exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(superscript.group(1)) ** exponent, display
+    power = re.fullmatch(r"(-?\d+)(\^|\*\*)(\d+)", display)
     if power:
-        return int(power.group(1)) ** int(power.group(3)), display
+        exponent = int(power.group(3))
+        if exponent > 1000 or len(power.group(1).lstrip("-")) * exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(power.group(1)) ** exponent, display
     return int(display), display
+
+
+_COLLATZ_BOUND_TOKEN = r"-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?(?:\s+(?:million|billion))?"
+
+
+def _collatz_range_mentioned(claim: str) -> bool:
+    return re.search(r"\b(?:from|between|up\s+to|below|less\s+than)\b", claim.casefold()) is not None
 
 
 def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     """Return ordered numeric bounds and their user-facing exact spellings."""
     lowered = claim.casefold()
-    token = r"\d+(?:(?:\^|\*\*)\d+)?"
-    match = re.search(rf"\b(?:from|between)\s+({token})\s+(?:to|and)\s+({token})\b", lowered)
+    token = _COLLATZ_BOUND_TOKEN
+    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and)\s+({token})(?!\w)", lowered)
     if match:
-        first, first_text = _collatz_number_expression(match.group(1))
-        second, second_text = _collatz_number_expression(match.group(2))
+        try:
+            first, first_text = _collatz_number_expression(match.group(1))
+            second, second_text = _collatz_number_expression(match.group(2))
+        except (TypeError, ValueError):
+            return None
         if first <= second:
             return first, second, first_text, second_text
         return second, first, second_text, first_text
-    match = re.search(rf"\b(up\s+to|below|less\s+than)\s+({token})\b", lowered)
+    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", lowered)
     if match:
         operator, raw = match.group(1), match.group(2)
-        bound, bound_text = _collatz_number_expression(raw)
+        # A second caret means a chained power, not a single safe bound.
+        remainder = lowered[match.end():]
+        if re.match(r"\s*(?:\^|\*\*)", remainder):
+            return None
+        try:
+            bound, bound_text = _collatz_number_expression(raw)
+        except (TypeError, ValueError):
+            return None
         if operator == "up to":
             return 1, bound, "1", bound_text
         return 1, bound - 1, "1", f"{bound_text} − 1"
@@ -319,7 +367,7 @@ def _is_concrete_collatz_instance(claim: str) -> bool:
     lowered = claim.casefold()
     if "collatz" not in lowered or _named_open_problem(claim):
         return False
-    if _collatz_range_bounds(claim):
+    if _collatz_range_mentioned(claim):
         return False
     numbers = _collatz_numbers(claim)
     return any(number != 1 for number in numbers)
@@ -569,6 +617,22 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
             ),
         }
+    if "collatz" in lowered and _collatz_range_mentioned(claim) and not collatz_range and formalization.get("kind") == "review":
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                "I could not safely read that finite Collatz bound. Give a positive whole-number bound, "
+                "such as 1 to 1000, and I can route it to the bounded evidence path."
+            ),
+            "questions": [
+                "What positive whole-number upper bound should I use?",
+                "Would you like to name one specific starting value instead?",
+            ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "The bound was too large, chained, or used notation this finite route cannot read safely.",
+        }
+        return formalization
     if collatz_range and formalization.get("kind") == "review":
         low, high, low_text, high_text = _collatz_range_details(claim) or (*collatz_range, str(collatz_range[0]), str(collatz_range[1]))
         if high < 1:

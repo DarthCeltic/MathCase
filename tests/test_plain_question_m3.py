@@ -97,6 +97,27 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertIn("no positive Collatz starting values below 1", empty["plain_answer"])
         self.assertNotIn("finite Collatz range (1 to 0)", empty["plain_answer"])
 
+    def test_collatz_range_parser_handles_spaced_grouped_word_and_safe_bounds(self):
+        cases = {
+            "Has the Collatz conjecture been checked up to 2 ^ 71?": "finite Collatz range (1 to 2^71)",
+            "Has the Collatz conjecture been checked up to 1,000?": "finite Collatz range (1 to 1,000)",
+            "Has the Collatz conjecture been checked up to 10 million?": "finite Collatz range (1 to 10 million)",
+            "Has the Collatz conjecture been checked up to 1e6?": "finite Collatz range (1 to 1e6)",
+            "Has the Collatz conjecture been checked up to 2⁶⁸?": "finite Collatz range (1 to 2⁶⁸)",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                self.assertIn(expected, _formalization(question)["plain_answer"])
+        for question in (
+            "Is the Collatz conjecture true for numbers below 9^99999999?",
+            "Is the Collatz conjecture true for numbers below 7^400000000?",
+            "Has the Collatz conjecture been checked up to 2^3^2?",
+        ):
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn("could not safely read", formalization["plain_answer"])
+                self.assertNotIn("conjecture remains open", formalization["plain_answer"])
+
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
         self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")
