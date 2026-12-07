@@ -37,6 +37,7 @@ class PlainPowerTests(unittest.TestCase):
             "What is (-3) squared?": "(-3) squared = 9",
             "Is 12 squared equal to 144?": "True — 12 squared = 144",
             "Is 12 squared equal to 140?": "False — 12 squared = 144, not 140",
+            "Is 7 squared 48?": "False — 7^2 = 49, not 48",
             "What is 2 to the power of -1?": "2 to the power of -1 = 1/2",
             "What's 9 cubed?": "9 cubed = 729",
             "whats 2 squared?": "2 squared = 4",
@@ -151,7 +152,6 @@ class PlainPowerTests(unittest.TestCase):
 
     def test_malformed_power_wordings_name_the_next_step(self):
         cases = {
-            "Is 7 squared 48?": 'Ask it as "Is 7 squared equal to 48?"',
             "What is twelve squared?": 'Write the number in digits, like "What is 12 squared?"',
             "What is 2 to the power of 10 minus 24?": "mixed expression",
         }
