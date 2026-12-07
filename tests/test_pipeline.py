@@ -225,10 +225,28 @@ class PipelineTests(unittest.TestCase):
 
     def test_recognised_power_decline_keeps_kind_and_no_structured_question(self):
         formalization = pipeline.start_pipeline("What is 0 to the power of -2?")["data"]["pipeline"]["formalization"]
-        self.assertEqual(formalization["problem_category"], "recognised mathematics")
+        self.assertEqual(formalization["problem_category"], "powers")
         self.assertEqual(formalization["structured_kind_hint"], "power")
         self.assertIn("divides by zero", formalization["teaching"])
         self.assertFalse(any("structured form for powers" in q for q in formalization["questions"]))
+
+    def test_unmatched_sentences_have_no_structured_kind_hint(self):
+        for question in ("hello", "asdf qwer", "What is the meaning of life?", "I need 3 kits of 12 pens for my class, how many pens?"):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "unmatched question")
+                self.assertIsNone(formalization["structured_kind_hint"])
+
+    def test_recognised_declines_use_their_kind_label(self):
+        for question, label in (
+            ("What is -3 squared?", "powers"),
+            ("What is sin(60 degrees)?", "trigonometry"),
+            ("Is the square root of 2 rational?", "whole-number square roots"),
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], label)
+                self.assertIsNotNone(formalization["structured_kind_hint"])
 
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]

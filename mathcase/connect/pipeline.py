@@ -446,7 +446,9 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
-        elif re.search(r"\b(?:power|powers|exponent|exponents|raised to)\b", lowered):
+        elif re.search(r"\b(?:sin|cos|tan|sec|csc|cot)\s*\(", lowered):
+            structured_kind_hint = "trigonometry"
+        elif re.search(r"\b(?:power|powers|exponent|exponents|raised to|squared|cubed|square of|cube of)\b", lowered):
             structured_kind_hint = "power"
         elif re.search(r"\b(?:log|logarithm|logarithms)\b", lowered):
             structured_kind_hint = "log"
@@ -462,8 +464,9 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "simplify"
         elif re.search(r"\b[a-z]\b|[a-z]\s*\^|[a-z]\s*[+*/-]", lowered) and re.search(r"=|equals?", lowered):
             structured_kind_hint = "identity"
-        else:
-            structured_kind_hint = "evaluate"
+        # A generic question is not evidence that a mathematical kind was
+        # recognized.  Leave the hint empty so the board can distinguish an
+        # unmatched sentence from a known kind that needs more input.
     questions = list(formalization.get("questions", []))
     if structured_kind_hint:
         structured_labels = {
@@ -490,6 +493,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "unit_conversion": "unit conversion",
             "pythagoras": "right-triangle calculation",
             "ratio_simplify": "ratio or rate",
+            "trigonometry": "trigonometry",
             "power": "powers",
             "log": "logarithms",
             "root": "whole-number square roots",
@@ -510,7 +514,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 f"Use a structured form for {label}, with a problem and an answer; I do not interpret the plain sentence automatically."
             )
         if category == "unmatched question":
-            category, subcategory = "recognised mathematics", label
+            category, subcategory = label, label
     return {
         **formalization,
         "proposed_meaning": interpretation,
