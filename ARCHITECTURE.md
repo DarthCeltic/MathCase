@@ -20,7 +20,7 @@ The Python path starts at `mathcase/connect/pipeline.py:start_pipeline` for a
 plain question, uses `mathcase/connect/catalog.py` to find a case, calls the
 registered checker, returns a receipt and uses
 `mathcase/connect/registered_replay.py` to replay it. `scripts/mathcase_case_cli.py`
-exposes the same source path as a local command. The MCP server exposes that
+uses the same catalog from a local command. The MCP server exposes that
 path without calling a provider or running Lean for an individual plain
 question.
 
