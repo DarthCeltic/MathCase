@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection
+from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection, structured_math
 
 
 class PipelineTests(unittest.TestCase):
@@ -248,7 +248,30 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertEqual(formalization["problem_category"], label)
-                self.assertIsNotNone(formalization["structured_kind_hint"])
+                if label in {"exact rational arithmetic", "pack and kit order"}:
+                    self.assertIsNone(formalization["structured_kind_hint"])
+                else:
+                    self.assertIsNotNone(formalization["structured_kind_hint"])
+
+    def test_every_plain_decline_hint_is_a_supported_structured_kind(self):
+        from scripts.plain_question_scoreboard import QUESTIONS
+
+        questions = [item.question for item in QUESTIONS] + [
+            "What is sin(60 degrees)?",
+            "What is cos(0)?",
+            "What is tan(1)?",
+            "Is 0.999... equal to 1?",
+            "I need 37 kits and packs come in 6, how many packs?",
+        ]
+        hints = set()
+        for question in questions:
+            hints.add(pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"].get("structured_kind_hint"))
+        for hint in sorted(value for value in hints if value):
+            with self.subTest(hint=hint):
+                try:
+                    structured_math.check_math(hint, "1", "1")
+                except projection.ConnectRefusal as refused:
+                    self.assertNotEqual(refused.code, "STRUCTURED_KIND_UNSUPPORTED")
 
     def test_no_contract_decline_is_unmatched_when_it_names_a_checker(self):
         from scripts.plain_question_scoreboard import QUESTIONS

@@ -164,7 +164,8 @@
       "reason": "I found the kit-order checker, but a guaranteed pack count needs the kits already on hand and the exact fixed loss per pack.",
       "questions": [
         "How many usable kits do you already have, and how many kits are unusable in each pack?",
-        "Should the loss be a fixed per-pack count rather than a historical average?"
+        "Should the loss be a fixed per-pack count rather than a historical average?",
+        "Use the kit-order checker with target kits, on-hand kits, kits per pack, unusable kits per pack, and a fixed-per-pack loss assumption."
       ],
       "model_calls": 0
     },
@@ -384,7 +385,8 @@
       "case_id": null,
       "reason": "The exact-rational check declined this notation; I left the original wording unchanged.",
       "questions": [
-        "Rewrite the equality with supported finite rational notation."
+        "Rewrite the equality with supported finite rational notation.",
+        "Use an exact rational expression without recurring-decimal notation, or clarify the intended fraction."
       ],
       "model_calls": 0
     },
