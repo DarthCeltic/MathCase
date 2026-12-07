@@ -34,4 +34,3 @@ class DocumentationIndexTests(unittest.TestCase):
             )
             old_bytes = result.stdout.encode("utf-8")
             self.assertEqual(hashlib.sha256(old_bytes).digest(), hashlib.sha256(current.read_bytes()).digest(), name)
-

@@ -27,4 +27,3 @@ The dated scoreboards remain at their original paths when tests or public
 pages refer to them. The unreferenced arithmetic v2 pair was moved without
 content changes to [JSON](history/scoreboard-20261204-v2-arithmetic-historical.json)
 and [Markdown](history/scoreboard-20261204-v2-arithmetic-historical.md).
-
