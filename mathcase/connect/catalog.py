@@ -131,10 +131,10 @@ def _short_query_preference(query: str) -> str | None:
         return ratios_rates.CASE_ID
     if words & {"probability", "probabilities"}:
         return probability.CASE_ID
+    if words & {"power", "powers", "exponent", "exponents", "squared", "cubed"}:
+        return exponents_roots.CASE_ID
     if words & {"root", "roots"}:
         return quadratic_roots.CASE_ID
-    if words & {"power", "powers", "squared", "cubed", "exponent", "exponents"}:
-        return exponents_roots.CASE_ID
     if words & {"fraction", "fractions"}:
         return ARITHMETIC
     return None
@@ -400,6 +400,8 @@ def find_case(question: str = "") -> dict:
                     continue
                 if module.find_case(query)["data"]["matches"]:
                     candidates.append(module.CASE_ID)
+            if re.search(r"\b(?:squared|cubed|power|powers|exponent|exponents|raised\s+to)\b", query):
+                candidates.append(exponents_roots.CASE_ID)
             arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
             if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
                 candidates.append(ARITHMETIC)

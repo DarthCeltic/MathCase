@@ -231,7 +231,14 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(any("structured form for powers" in q for q in formalization["questions"]))
 
     def test_unmatched_sentences_have_no_structured_kind_hint(self):
-        for question in ("hello", "asdf qwer", "What is the meaning of life?", "I need 3 kits of 12 pens for my class, how many pens?"):
+        for question in (
+            "hello",
+            "asdf qwer",
+            "What is the meaning of life?",
+            "I need 3 kits of 12 pens for my class, how many pens?",
+            "I counted 1 2 3 ... sheep",
+            "The pattern keeps repeating, is 2+2=4?",
+        ):
             with self.subTest(question=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertEqual(formalization["problem_category"], "unmatched question")

@@ -76,18 +76,20 @@ The [MathCase main branch](https://github.com/DarthCeltic/MathCase/tree/main) ca
 The current source inventory is 82 registry rows (25 runnable, 57 documented,
 0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
 portable package-v1 manifests (59 top-level rows plus one nested companion).
-The Render deployment remains an owner action; until it is confirmed live, no
-current host parity, 1.9.7 bundle publication, or daily host parity job is
-claimed.
+The deployed Render service is version 1.20.0 with eleven MCP tools and
+eighteen catalog entries. Registry publication and the daily parity job remain
+owner-reviewed follow-ups; the archived fourteen-entry verifier label below is
+not a current-service count.
 
-## Current host release boundary — source 1.9.7, not deployed
+## Current host release boundary — source 1.20.0, deployed
 
 The main-built source now advertises eighteen catalog case IDs. The hosted
 verifier computes its status suffix from the IDs returned by discovery, so a
 current deployment is expected to report `PASS_PUBLIC_HTTPS_CATALOG_18`.
 `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` belongs only to the archived 1.9.1
 receipt below. The source includes `render.yaml` for the owner’s deployment
-review; no Render deployment or registry publication is claimed here.
+review; registry publication remains a separate owner action and is not claimed
+by this source preparation PR.
 
 ## Milestone 122 — historical breadth-packet integration
 

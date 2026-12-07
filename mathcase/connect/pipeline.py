@@ -447,7 +447,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
-        elif re.search(r"(?:\d+(?:\.\d+)?\s*(?:\.\.\.|…)|\brepeating\b|\brecurring\b)", lowered):
+        elif re.search(
+            r"(?:\d*\.\d+\s*(?:\.\.\.|…)|(?:(?:repeating|recurring)(?:\s+\w+){0,3}\s+decimal)|(?:decimal(?:\s+\w+){0,3}\s+(?:repeating|recurring)))",
+            lowered,
+        ):
             # This is a recognised plain-language family, but there is no
             # structured-math kind for the notation yet.  Keep the label so
             # the caller gets a useful next step without promising a door
