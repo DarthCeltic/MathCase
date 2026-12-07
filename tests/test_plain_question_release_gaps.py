@@ -231,6 +231,12 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
         self.assertIn("pi - 4", result["why"])
         self.assertNotIn("-4 + pi", result["why"])
 
+    def test_calculus_division_refusal_preserves_typed_denominator(self):
+        result = fraction_server.mathcase_check_math("derivative", "1 + 0*(1/(e - e))", "0")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED")
+        self.assertIn("e - e", result["why"])
+        self.assertNotIn("-1 * e + e", result["why"])
+
 
 if __name__ == "__main__":
     unittest.main()
