@@ -38,6 +38,7 @@ class PlainQuestionM3Tests(unittest.TestCase):
     def test_universal_named_questions_are_open_and_specific_instances_are_not(self):
         open_questions = (
             "Is P equal to NP?",
+            "Is P not equal to NP?",
             "Does every positive integer reach 1 under the Collatz map?",
             "Can every even integer above 2 be written as the sum of two primes?",
         )
@@ -57,6 +58,18 @@ class PlainQuestionM3Tests(unittest.TestCase):
         formalization = _formalization("What happens to 7 under the Collatz map?")
         self.assertIsNone(formalization.get("structured_kind_hint"))
         self.assertNotEqual(formalization.get("structured_kind_hint"), "sequence_sum")
+        self.assertTrue(any("collatz" in row["case_id"] for row in formalization["case_suggestions"]))
+
+    def test_fractional_root_display_parenthesizes_the_radicand(self):
+        formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
+        self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")
+
+    def test_log_and_collatz_instances_get_the_right_kind(self):
+        collatz = _formalization("Does 97 reach 1 in the Collatz sequence?")
+        self.assertIsNone(collatz.get("structured_kind_hint"))
+        self.assertTrue(any("collatz" in row["case_id"] for row in collatz["case_suggestions"]))
+        logarithm = _formalization("What is log base 10 of 1000?")
+        self.assertEqual(logarithm.get("structured_kind_hint"), "log")
 
     def test_discovery_prefers_log_ratio_and_named_collatz_records(self):
         logs = catalog.find_case("What is log2(8)?")["data"]["matches"]

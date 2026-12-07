@@ -184,7 +184,7 @@ _RIEMANN_OPEN_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
-    r"^\s*(?:does|is)\s+p\s+(?:equal\s+to|equal)\s+np\s*[?!.]?\s*$",
+    r"^\s*(?:does|is)\s+p\s+(?:not\s+)?equal(?:s)?(?:\s+to)?\s+np\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _INFINITELY_MANY_PRIMES_QUESTION = re.compile(
@@ -245,7 +245,7 @@ def _named_open_problem(claim: str) -> str | None:
         return "twin-prime conjecture"
     if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
         return "Riemann hypothesis"
-    if re.search(r"\bp\s*(?:=|equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
+    if re.search(r"\bp\s*(?:=|(?:not\s+)?equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
         return "P versus NP"
     return None
 
@@ -408,6 +408,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
         category, subcategory = "everyday exact mathematics", formalization.get("domain", "typed finite operation")
+    elif "collatz" in lowered and re.search(r"\b\d+\b", lowered):
+        category, subcategory = "number theory", "Collatz instance"
     elif re.search(r"\b(?:integral|module) lattices?\b|\blattice[- ]based\b", lowered):
         category, subcategory = "lattice mathematics", "lattice family, parameters, and hypotheses"
     elif "riemann zeta" in lowered or "riemann hypothesis" in lowered:
@@ -466,6 +468,30 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ]
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
+    collatz_instance = "collatz" in lowered and bool(re.search(r"\b\d+\b", lowered))
+    if collatz_instance and formalization.get("kind") == "review":
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                "This is a concrete Collatz instance. The plain front door does not run this instance as a checked receipt yet; "
+                "the saved Collatz records are bounded evidence, not a proof."
+            ),
+            "questions": [
+                "Would you like to open the saved Collatz finite-evidence record?",
+                "Or should I check a supported bounded instance with a replayable receipt?",
+            ],
+            "case_suggestions": [{
+                "case_id": "collatz-23-14-monotone-envelope-v1",
+                "title": "saved Collatz finite-evidence record",
+                "availability": "package-replay",
+                "tool": "mathcase_get_evidence",
+                "reason": "The saved record is bounded evidence for listed Collatz families; it does not check this specific plain sentence.",
+            }],
+            "case_suggestion_status": "MATCHED",
+            "case_suggestion_explanation": (
+                "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
+            ),
+        }
     structured_kind_hint = None
     recognized_label = None
     if formalization.get("kind") == "review" and not named_open_problem and not _LARGEST_PRIME_QUESTION.fullmatch(claim):
@@ -483,13 +509,15 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "primality"
         elif re.search(r"\b(?:factor|factorise|factorize)\b", lowered):
             structured_kind_hint = "factorization"
+        elif re.search(r"\b(?:log|logarithm|logarithms)\b", lowered):
+            structured_kind_hint = "log"
         elif re.search(r"\b(?:base|binary|hexadecimal|hex)\b", lowered):
             structured_kind_hint = "base_conversion"
         elif re.search(r"\b(?:factorial)\b", lowered):
             structured_kind_hint = "factorial"
         elif re.search(r"\b(?:choose|combination|permutation|arrangements)\b", lowered):
             structured_kind_hint = "choose"
-        elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered):
+        elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered) and not collatz_instance:
             structured_kind_hint = "sequence_sum"
         elif re.search(r"\b(?:derivative|differentiate|d/dx)\b", lowered):
             structured_kind_hint = "derivative"
@@ -1972,6 +2000,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
                 separators=(",", ":"),
             )
             base_label = str(radicand.numerator) if radicand.denominator == 1 else f"{radicand.numerator}/{radicand.denominator}"
+            display_label = f"√{base_label}" if radicand.denominator == 1 else f"√({base_label})"
             return _native_formalization(
                 claim,
                 case_id=exponents_roots.CASE_ID,
@@ -1979,7 +2008,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
                     "kind": "root",
                     "problem": problem,
                     "answer": expected_text.replace(" ", ""),
-                    "display_label": f"√{base_label}",
+                    "display_label": display_label,
                     "display_mode": "claim",
                     "display_claimed": expected_text.replace(" ", ""),
                 },
