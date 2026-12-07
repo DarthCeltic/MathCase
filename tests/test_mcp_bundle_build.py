@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,17 +17,24 @@ class McpBundleBuildTests(unittest.TestCase):
     def test_bundle_build_checks_pins_and_writes_release_metadata(self):
         with tempfile.TemporaryDirectory(prefix="mathcase-bundle-test-") as directory:
             output = Path(directory) / "release"
+            env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_CONFIG_")}
             result = subprocess.run(
                 [sys.executable, "-I", "-B", str(BUILD), str(output)],
                 cwd=ROOT,
                 check=False,
                 capture_output=True,
                 text=True,
+                env=env,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
             self.assertEqual(payload["tag"], "mathcase-fractions-v1.20.0")
-            self.assertEqual(payload["revision"], subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
+            self.assertEqual(
+                payload["revision"],
+                subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, env=env,
+                ).strip(),
+            )
             self.assertRegex(payload["bundle_sha256"], r"^[0-9a-f]{64}$")
             self.assertTrue((output / "mathcase-fractions.mcpb").is_file())
             self.assertTrue((output / "server.json").is_file())
