@@ -1,5 +1,9 @@
 # MathCase public wiki
 
+The [documentation index](README.md) separates current reference material
+from frozen dated records. The unreferenced arithmetic v2 scoreboard pair is
+preserved byte-for-byte under [`docs/history/`](history/).
+
 _Updated 5 December 2026. Public status follows the [MathCase source main
 branch](https://github.com/DarthCeltic/MathCase/tree/main); the hosted
 connection guide describes the deployed service, and package checkers remain

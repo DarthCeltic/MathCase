@@ -1,5 +1,12 @@
 # MathCase integration ledger
 
+## Documentation index
+
+The short documentation path is [docs/README.md](README.md). It separates
+current reference material from frozen dated records; the unreferenced
+arithmetic v2 scoreboard pair is preserved byte-for-byte under
+[`docs/history/`](history/).
+
 ## Release milestone — exact whole-number and counting door
 
 The source profile extends `mathcase_check_math` with the
