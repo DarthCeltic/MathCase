@@ -149,7 +149,12 @@ def _site_rows(origin: str, source_root: Path | None, rows: list[dict[str, Any]]
         raise RuntimeError("Playwright is required for the board half of this check") from exc
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="chrome")
+        try:
+            browser = playwright.chromium.launch(channel="chrome")
+        except Exception:
+            # Public runners do not all ship Google Chrome. Playwright's
+            # pinned Chromium is the same browser engine for this check.
+            browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": 1366, "height": 900})
         page = context.new_page()
         console_errors: list[str] = []
