@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "GO-COMMANDS.md"
 USAGE = re.compile(r"usage: mathcase <([^>]+)> \[options\]")
 PURPOSE = re.compile(r"^purpose ([a-z0-9-]+): (.+)$", re.MULTILINE)
+REQUIREMENT = re.compile(r"^requirement ([a-z0-9-]+): (.+)$", re.MULTILINE)
 
 
 def command_output(go: str = "go") -> tuple[list[str], dict[str, str]]:
@@ -33,26 +34,19 @@ def command_output(go: str = "go") -> tuple[list[str], dict[str, str]]:
     if len(commands) != 34 or len(set(commands)) != len(commands):
         raise SystemExit(f"MATHCASE_COMMAND_COUNT_{len(commands)}")
     purposes = dict(PURPOSE.findall(result.stdout or ""))
+    requirements = dict(REQUIREMENT.findall(result.stdout or ""))
     if set(purposes) != set(commands) or len(purposes) != len(commands):
         raise SystemExit(f"MATHCASE_PURPOSE_COUNT_{len(purposes)}")
+    if set(requirements) != set(commands) or len(requirements) != len(commands):
+        raise SystemExit(f"MATHCASE_REQUIREMENT_COUNT_{len(requirements)}")
     if any(not value.strip() for value in purposes.values()):
         raise SystemExit("MATHCASE_EMPTY_PURPOSE")
-    return commands, purposes
+    if any(not value.strip() for value in requirements.values()):
+        raise SystemExit("MATHCASE_EMPTY_REQUIREMENT")
+    return commands, purposes, requirements
 
 
-def requirement(command: str) -> str:
-    if command in {"solve-provider"}:
-        return "provider credentials and an explicit operator dispatch"
-    if command in {
-        "m4-replay", "formalizer-run", "formalizer-assess-v3-candidate",
-        "dossier-revise-m4", "dossier-attach-queue-m4", "dossier-attach-m6",
-        "dossier-read-m6", "dossier-revise-formalizer-candidate",
-    }:
-        return "pinned Lean/Docker evidence and an existing dossier"
-    return "none beyond the source checkout and declared local inputs"
-
-
-def render(commands: list[str], purposes: dict[str, str]) -> str:
+def render(commands: list[str], purposes: dict[str, str], requirements: dict[str, str]) -> str:
     lines = [
         "# Go workbench commands",
         "",
@@ -63,7 +57,7 @@ def render(commands: list[str], purposes: dict[str, str]) -> str:
         "| --- | --- | --- |",
     ]
     for command in commands:
-        lines.append(f"| `{command}` | {purposes[command]} | {requirement(command)}. |")
+        lines.append(f"| `{command}` | {purposes[command]} | {requirements[command]}. |")
     lines += ["", f"Generated command count: **{len(commands)}**.", ""]
     return "\n".join(lines)
 
@@ -74,8 +68,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--go", default="go")
     args = parser.parse_args()
-    commands, purposes = command_output(args.go)
-    expected = render(commands, purposes)
+    commands, purposes, requirements = command_output(args.go)
+    expected = render(commands, purposes, requirements)
     if args.check:
         actual = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
         if actual != expected:
