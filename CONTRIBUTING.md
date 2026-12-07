@@ -67,7 +67,7 @@ The [citation record](CITATION.cff) credits Ryan J. Gurganious. The
 
 ## Run the complete release gate
 
-From a clean checkout, run `python -I -B scripts/check_all.py`. It runs both
+From a clean checkout, run `uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_all.py`. It runs both
 Python modes, Go tests and vet, the generated registry and package checks, the
 two-engine connector walk, and the UTF-8, mojibake, line-ending and shallow
 clone guards. Add `--site-root PATH` to include the companion Pages checkout.
