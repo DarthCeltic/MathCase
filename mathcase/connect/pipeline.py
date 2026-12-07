@@ -217,9 +217,21 @@ def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
     # A numeral makes this a concrete instance, even when the surrounding
-    # wording mentions a named conjecture.  Route it to the relevant checker
-    # or a bounded clarification rather than calling the conjecture open.
-    if re.search(r"\b\d+\b", lowered):
+    # wording mentions a named conjecture.  The canonical statements below
+    # contain their mathematical constants (Collatz's 1 and Goldbach's 2),
+    # so preserve those exact open-problem forms and treat other numerals as
+    # a specific case.
+    canonical_open = any(
+        pattern.fullmatch(claim.strip())
+        for pattern in (
+            _COLLATZ_OPEN_QUESTION,
+            _GOLDBACH_QUESTION,
+            _TWIN_PRIMES_OPEN_QUESTION,
+            _RIEMANN_OPEN_QUESTION,
+            _P_EQUALS_NP_OPEN_QUESTION,
+        )
+    )
+    if re.search(r"\b\d+\b", lowered) and not canonical_open:
         return None
     whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
     if re.search(r"\bcollatz\b", lowered) and whole_statement:
