@@ -2,7 +2,7 @@
 
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
-MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every answer comes with a receipt anyone can check again.
+MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every checked answer comes with a receipt anyone can check again.
 
 **[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title)
 
@@ -18,8 +18,8 @@ The same checker, receipt and second-check path is available from Claude, ChatGP
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11+, then download the bundle from the [latest release](https://github.com/DarthCeltic/MathCase/releases/latest). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
-| Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
+| Downloadable MCP bundle | 11 | The published 1.4.0 bundle is historical. Build the checked-in 1.20.0 manifest from this checkout, or use the [published releases](https://github.com/DarthCeltic/MathCase/releases) when the owner publishes that build. Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Source checkout | 19 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
 
@@ -48,7 +48,9 @@ and [the two-engine walk](docs/END-TO-END.md#two-engine-ci-walk).
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-6 of the 52 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; checked in set form: 39; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |

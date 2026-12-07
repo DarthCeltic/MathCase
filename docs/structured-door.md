@@ -5,6 +5,8 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; checked in set form: 39; recognised, not yet checkable: 2; not yet: 1.
+
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
 | exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
@@ -12,7 +14,7 @@ This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), 
 | polynomial roots | ask in a set form | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
 | factorization | ask in a set form | kind=factorization, problem='x^2 - 5*x + 6', answer='(x - 2)*(x - 3)' | mathcase_check_math exact expansion and standard-form comparison |
 | linear systems | ask in a set form | kind=linear_system, problem='x+y=5; x-y=1', answer='x=3; y=2' | mathcase_check_math exact determinant and substitution |
-| linear inequalities | ask in a set form | kind=inequality, problem='2*x+3 < 11', answer='x < 4' | mathcase_check_math exact coefficient sign and limit comparison |
+| linear inequalities | ask in a set form | kind=inequality, problem='2*x+3 < 11', answer='x < 4'<br>case=linear-integer-implication, inputs='{"kind":"universally_quantified_affine_integer_inequality","variables":[{"name":"x","type":"Int","lower":0,"upper":4},{"name":"y","type":"Int","lower":0,"upper":2}],"premises":[{"type":"affine_integer_inequality","coefficients":{"x":1},"relation":"<","constant":5},{"type":"affine_integer_inequality","coefficients":{"y":1},"relation":"<","constant":3}],"conclusion":{"type":"affine_integer_inequality","coefficients":{"x":1,"y":1},"relation":"<","constant":8}}' | mathcase_check_math exact coefficient sign and limit comparison; linear SMT checker for explicit integer bounds |
 | gcd and lcm certificates | ask in a set form | kind=gcd, problem='84,30', answer='6'<br>kind=lcm, problem='4,6', answer='12' | mathcase_check_math exact Euclidean algorithm and Bezout certificate |
 | modular arithmetic | ask in a set form | kind=modular, problem='14 mod 5', answer='4'<br>kind=modular_inverse, problem='3 mod 7', answer='5' | mathcase_check_math exact remainder, extended Euclidean inverse and CRT |
 | simultaneous congruences | ask in a set form | kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8' | mathcase_check_math exact two-row Chinese remainder calculation |
@@ -56,7 +58,6 @@ This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), 
 | triangle midpoint | needs more input | Check a right-triangle midpoint | typed coordinate midpoint checker is available through MCP |
 | probability | ask in plain words | What is the probability of exactly two heads in three coin flips? | finite binomial probability receipt |
 | symbolic polynomial calculus | ask in plain words | What is the derivative of x^3? | bounded polynomial coefficient differentiation receipt |
-| linear inequalities | needs more input | If x < 5 and y < 3, is x + y < 8 for integers? | linear SMT checker is available for typed bounds |
 | research and open problems | not yet | Is every even number greater than 2 the sum of two primes?<br>Is there a largest prime number? | Explore links and bounded saved evidence, never an unrestricted proof |
 | guided proof and revision | needs more input | Odd numbers build squares (TS01)<br>n^2+n+41 counterexample (TS12)<br>gcd certificate (TS14) | ordered session records linked to receipts rechecked by registered tools |
 
