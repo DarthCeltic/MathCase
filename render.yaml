@@ -2,15 +2,21 @@ services:
   - type: web
     name: mathcase-mcp
     runtime: docker
-    plan: free
+    plan: starter
     branch: main
-    autoDeployTrigger: "off"
+    autoDeployTrigger: "checksPass"
     dockerContext: .
     dockerfilePath: ./deploy/mcp-http/Dockerfile
     dockerCommand: /app/start-render.sh
     healthCheckPath: /healthz
+    disk:
+      name: mathcase-pipeline
+      mountPath: /var/lib/mathcase
+      sizeGB: 1
     envVars:
       - key: MATHCASE_MCP_TOOLSET
         value: extended
+      - key: MATHCASE_PIPELINE_STORE
+        value: /var/lib/mathcase/pipeline
       - key: MATHCASE_DEBUG_TOKEN
         generateValue: true

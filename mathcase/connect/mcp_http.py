@@ -155,7 +155,10 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:
-        return JSONResponse({"status": "ok"})
+        commit = os.environ.get("RENDER_GIT_COMMIT", "").strip()
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
+            commit = ""
+        return JSONResponse({"status": "ok", "version": fraction_server.VERSION, "commit": commit})
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])
     async def root(_request: Request) -> HTMLResponse:
