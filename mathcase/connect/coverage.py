@@ -59,10 +59,13 @@ _ROWS: tuple[dict[str, Any], ...] = (
     },
     {
         "kind": "linear inequalities",
-        "state": "recognised_not_yet_checkable",
-        "examples": ["kind=inequality, problem='2*x+3 < 11', answer='x < 4'"],
-        "checked_by": "mathcase_check_math exact coefficient sign and limit comparison",
-        "boundary": "one-variable linear inequalities over rationals; constant or nonlinear forms decline",
+        "state": "checked_structured_not_plain",
+        "examples": [
+            "kind=inequality, problem='2*x+3 < 11', answer='x < 4'",
+            "case=linear-integer-implication, inputs='{\"kind\":\"universally_quantified_affine_integer_inequality\",\"variables\":[{\"name\":\"x\",\"type\":\"Int\",\"lower\":0,\"upper\":4},{\"name\":\"y\",\"type\":\"Int\",\"lower\":0,\"upper\":2}],\"premises\":[{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1},\"relation\":\"<\",\"constant\":5},{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"y\":1},\"relation\":\"<\",\"constant\":3}],\"conclusion\":{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1,\"y\":1},\"relation\":\"<\",\"constant\":8}}'",
+        ],
+        "checked_by": "mathcase_check_math exact coefficient sign and limit comparison; linear SMT checker for explicit integer bounds",
+        "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline",
     },
     {
         "kind": "gcd and lcm certificates",
@@ -436,13 +439,6 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "finite integer-coefficient polynomials; no arbitrary expressions",
     },
     {
-        "kind": "linear inequalities",
-        "state": "recognised_not_yet_checkable",
-        "examples": ["If x < 5 and y < 3, is x + y < 8 for integers?"],
-        "checked_by": "linear SMT checker is available for typed bounds",
-        "boundary": "plain-language route asks for explicit domain/bounds before checking",
-    },
-    {
         "kind": "research and open problems",
         "state": "not_yet",
         "examples": ["Is every even number greater than 2 the sum of two primes?", "Is there a largest prime number?"],
@@ -466,23 +462,28 @@ def get_map() -> dict[str, Any]:
     # retain the older typed-boundary wording, and guided proof is a session
     # protocol rather than a mathcase_check_math result.
     not_math_dispatch_rows = {"triangle midpoint", "guided proof and revision"}
+    entries = [
+        dict(
+            row,
+            state=(
+                "checked_structured_not_plain"
+                if row["state"] == "recognised_not_yet_checkable"
+                and row["kind"] not in not_math_dispatch_rows
+                else row["state"]
+            ),
+            examples=list(row["examples"]),
+        )
+        for row in _ROWS
+    ]
+    state_counts = {
+        state: sum(entry["state"] == state for entry in entries)
+        for state in ("answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet")
+    }
     return projection.envelope(
         {
             "schema": SCHEMA,
-            "entries": [
-                dict(
-                    row,
-                    state=(
-                        "checked_structured_not_plain"
-                        if row["state"] == "recognised_not_yet_checkable"
-                        and row["kind"] not in not_math_dispatch_rows
-                        and not (row["kind"] == "linear inequalities" and row["checked_by"].startswith("linear SMT checker"))
-                        else row["state"]
-                    ),
-                    examples=list(row["examples"]),
-                )
-                for row in _ROWS
-            ],
+            "entries": entries,
+            "state_counts": state_counts,
             "states": {
                 "answers": "The engine can produce an exact result and replayable receipt.",
                 "checked_structured_not_plain": "The structured checker can verify a typed claim; plain-English input is not answered yet.",

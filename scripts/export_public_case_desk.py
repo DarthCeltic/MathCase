@@ -88,7 +88,10 @@ def export(output: Path, *, default_workbench: bool = False) -> dict:
     source_manifest = public.manifest(ROOT)
     source_manifest_raw = (ROOT / public.MANIFEST).read_bytes()
     try:
-        source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        source_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+            encoding="utf-8", errors="strict"
+        ).strip()
     except (OSError, subprocess.CalledProcessError):
         source_commit = None
     # Snapshot only the positive file inventory. Owner-local state cannot enter

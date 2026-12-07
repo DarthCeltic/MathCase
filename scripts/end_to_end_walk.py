@@ -40,6 +40,7 @@ def _run(label: str, command: Sequence[str], *, cwd: Path, work: Path,
     try:
         result = subprocess.run(
             list(command), cwd=cwd, env=env, text=True,
+            encoding="utf-8", errors="strict",
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             timeout=timeout, check=False,
         )

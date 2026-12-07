@@ -5,7 +5,7 @@ import subprocess
 import sys
 import unittest
 
-from mathcase.connect import fraction_server
+from mathcase.connect import coverage, fraction_server
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +64,22 @@ class PublicDocsContractTests(unittest.TestCase):
         self.assertNotIn("| typed input |", readme)
         self.assertNotIn("| answers |", complete)
         self.assertNotIn("| typed input |", complete)
+
+    def test_public_coverage_state_counts_are_engine_owned(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        complete = (ROOT / "docs" / "structured-door.md").read_text(encoding="utf-8")
+        data = coverage.get_map()["data"]
+        labels = {
+            "answers": "answers in plain words",
+            "checked_structured_not_plain": "checked in set form",
+            "recognised_not_yet_checkable": "recognised, not yet checkable",
+            "not_yet": "not yet",
+        }
+        for state, label in labels.items():
+            line = f"{label}: {data['state_counts'][state]}"
+            self.assertIn(line, readme)
+            self.assertIn(line, complete)
+        self.assertEqual(sum(data["state_counts"].values()), len(data["entries"]))
 
     def test_readme_doc_anchors_have_matching_headings(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
