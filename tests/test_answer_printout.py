@@ -79,6 +79,19 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn("5·x^(5−1) = 5x^4", text)
         self.assertIn("d/dx (2x) = 2.", text)
 
+    def test_structured_derivative_working_preserves_signed_terms(self):
+        cases = (
+            ("x^5-2*x", "5*x^4-2", "d/dx (−2x) = −2."),
+            ("x^5-2*x", "5*x^4+2", "d/dx (−2x) = −2."),
+            ("-x^2", "-2*x", "Power rule: d/dx (−x^2) = −2·x^(2−1) = −2x^1."),
+            ("7-x^3", "-3*x^2", "Power rule: d/dx (−x^3) = −3·x^(3−1) = −3x^2."),
+            ("x^2-x", "2*x-1", "d/dx (−x) = −1."),
+        )
+        for problem, claimed, expected in cases:
+            with self.subTest(problem=problem, claimed=claimed):
+                text = render_printout(fraction_server.mathcase_check_math("derivative", problem, claimed))
+                self.assertIn(expected, text)
+
     def test_structured_primality_printout_uses_claimed_question_and_factors(self):
         result = fraction_server.mathcase_check_math("primality", "91", "prime")
         text = render_printout(result)

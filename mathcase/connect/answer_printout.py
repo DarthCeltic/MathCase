@@ -87,7 +87,10 @@ def _power_rule_working(problem: str, computed: str) -> list[str]:
     """Explain each polynomial power term without relying on a special case."""
     import re
 
-    compact = problem.replace(" ", "").replace("*", "")
+    # The learner-facing formatter uses a real minus sign.  Normalize only
+    # for tokenization, then put the sign back into every displayed term.
+    parse_problem = problem.replace("−", "-").replace("–", "-")
+    compact = parse_problem.replace(" ", "").replace("*", "")
     terms = re.findall(r"[+-]?\d*\.?\d*x(?:\^\d+)?|[+-]?\d+", compact)
     lines: list[str] = []
     for term in terms:
@@ -109,16 +112,17 @@ def _power_rule_working(problem: str, computed: str) -> list[str]:
         if sign:
             coefficient_value *= -1
         coefficient_display = str(coefficient_value)
-        display_term = f"-{unsigned}" if sign else unsigned
+        display_term = f"−{unsigned}" if sign else unsigned
         if power == 1:
-            lines.append(f"d/dx ({display_term}) = {coefficient_display}.")
+            lines.append(f"d/dx ({display_term}) = {coefficient_display.replace('-', '−')}.")
             continue
         next_power = power - 1
         derivative_value = coefficient_value * power
-        derivative = f"{derivative_value}x^{next_power}"
+        derivative = f"{derivative_value}x^{next_power}".replace("-", "−")
         if derivative_value == 1:
             derivative = f"x^{next_power}"
-        lines.append(f"Power rule: d/dx ({display_term}) = {derivative_value}·x^({power}−1) = {derivative}.")
+        derivative_value_display = str(derivative_value).replace("-", "−")
+        lines.append(f"Power rule: d/dx ({display_term}) = {derivative_value_display}·x^({power}−1) = {derivative}.")
     if not lines:
         lines.append(f"The exact derivative is {computed}.")
     return lines
