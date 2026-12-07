@@ -217,6 +217,13 @@ def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
     if "collatz" in lowered:
+        # A statement about the recurrence itself is not the Collatz
+        # conjecture.  Leave it for the neutral clarification path instead
+        # of turning the phrase into an open-problem answer.
+        if re.search(r"\b3\s*n\s*\+\s*1\b", lowered) and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip()):
+            return None
+        if _collatz_unsafe_number_expression(claim):
+            return None
         numbers = _collatz_numbers(claim)
         if _collatz_range_mentioned(claim):
             return None
@@ -290,14 +297,27 @@ def _collatz_number_expression(raw: str) -> tuple[int, str]:
     display = re.sub(r"\s+", "", raw)
     if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+", display):
         return int(display.replace(",", "")), display
-    word = re.fullmatch(r"(-?\d+(?:\.\d+)?)\s*(million|billion)", raw.casefold())
+    word = re.fullmatch(
+        r"(-?\d+(?:\.\d+)?)\s*(hundred|thousand|million|billion|trillion|quadrillion|k|m|b)",
+        raw.casefold(),
+    )
     if word:
-        multiplier = 1_000_000 if word.group(2) == "million" else 1_000_000_000
+        multiplier = {
+            "hundred": 100,
+            "thousand": 1_000,
+            "million": 1_000_000,
+            "billion": 1_000_000_000,
+            "trillion": 1_000_000_000_000,
+            "quadrillion": 1_000_000_000_000_000,
+            "k": 1_000,
+            "m": 1_000_000,
+            "b": 1_000_000_000,
+        }[word.group(2)]
         value = Fraction(word.group(1)) * multiplier
         if value.denominator != 1:
             raise ValueError("Collatz bound must be an integer")
         return int(value), f"{word.group(1)} {word.group(2)}"
-    scientific = re.fullmatch(r"(-?\d+)[eE](\d+)", display)
+    scientific = re.fullmatch(r"(-?\d+)[eE]\+?(\d+)", display)
     if scientific:
         exponent = int(scientific.group(2))
         if exponent > 1000:
@@ -318,11 +338,61 @@ def _collatz_number_expression(raw: str) -> tuple[int, str]:
     return int(display), display
 
 
-_COLLATZ_BOUND_TOKEN = r"-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?(?:\s+(?:million|billion))?"
+_COLLATZ_BOUND_TOKEN = (
+    r"-?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)"
+    r"(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?"
+    r"(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion|k|m|b))?"
+)
+
+
+def _collatz_unsafe_number_expression(claim: str) -> bool:
+    """Return true when a concrete Collatz start is written too unsafely to evaluate."""
+    recurrence_removed = re.sub(r"\b3\s*[nx]\s*\+\s*1\b", " ", claim, flags=re.IGNORECASE)
+    for match in re.finditer(r"(?<![A-Za-z0-9])(?P<raw>-?\d+\s*(?:\^|\*\*)\s*\d+)(?![A-Za-z0-9])", recurrence_removed):
+        try:
+            _collatz_number_expression(match.group("raw"))
+        except (TypeError, ValueError):
+            return True
+    return False
+
+
+def _collatz_ambiguous_wording(claim: str) -> bool:
+    """Return true for Collatz wording that names a relationship, not a range."""
+    lowered = claim.casefold()
+    if re.search(r"\bbetween\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+        return True
+    return bool(
+        re.search(r"\b3\s*n\s*\+\s*1\b", lowered)
+        and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip())
+    )
 
 
 def _collatz_range_mentioned(claim: str) -> bool:
-    return re.search(r"\b(?:from|between|up\s+to|below|less\s+than)\b", claim.casefold()) is not None
+    lowered = claim.casefold()
+    if re.search(r"\b(?:up\s+to|below|less\s+than)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
+        return True
+    if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
+        return True
+    if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        return bool(re.search(r"\b(?:every|all|each)\b", lowered))
+    return False
+
+
+def _collatz_bound_remainder_is_unsafe(text: str, end: int) -> bool:
+    """Reject a partial bound instead of printing a range the user did not write."""
+    remainder = text[end:]
+    return bool(
+        re.match(
+            r"\s*(?:\d|[.,]\s*\d|\^|\*|×|x\b|·|/|\+|-|−|e\+?\d|[⁰¹²³⁴⁵⁶⁷⁸⁹])",
+            remainder,
+            re.IGNORECASE,
+        )
+        or re.match(
+            r"\s+(?:hundred|thousand|million|billion|trillion|quadrillion|k|m|b|dozen)\b",
+            remainder,
+            re.IGNORECASE,
+        )
+    )
 
 
 def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
@@ -331,6 +401,8 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     token = _COLLATZ_BOUND_TOKEN
     match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and)\s+({token})(?!\w)", lowered)
     if match:
+        if _collatz_bound_remainder_is_unsafe(lowered, match.end(1)) or _collatz_bound_remainder_is_unsafe(lowered, match.end(2)):
+            return None
         try:
             first, first_text = _collatz_number_expression(match.group(1))
             second, second_text = _collatz_number_expression(match.group(2))
@@ -342,9 +414,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", lowered)
     if match:
         operator, raw = match.group(1), match.group(2)
-        # A second caret means a chained power, not a single safe bound.
-        remainder = lowered[match.end():]
-        if re.match(r"\s*(?:\^|\*\*)", remainder):
+        if _collatz_bound_remainder_is_unsafe(lowered, match.end(2)):
             return None
         try:
             bound, bound_text = _collatz_number_expression(raw)
@@ -367,8 +437,10 @@ def _is_concrete_collatz_instance(claim: str) -> bool:
     lowered = claim.casefold()
     if "collatz" not in lowered or _named_open_problem(claim):
         return False
-    if _collatz_range_mentioned(claim):
+    if _collatz_range_mentioned(claim) or _collatz_ambiguous_wording(claim):
         return False
+    if _collatz_unsafe_number_expression(claim):
+        return True
     numbers = _collatz_numbers(claim)
     return any(number != 1 for number in numbers)
 
@@ -594,17 +666,50 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ]
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
+    collatz_ambiguous = _collatz_ambiguous_wording(claim)
     collatz_instance = _is_concrete_collatz_instance(claim)
-    if collatz_instance and formalization.get("kind") == "review":
+    if collatz_ambiguous and formalization.get("kind") == "review":
         formalization = {
             **formalization,
             "plain_answer": (
-                "This is a concrete Collatz instance. The plain front door does not run this instance as a checked receipt yet; "
-                "the saved Collatz records are bounded evidence, not a proof."
+                "I could not identify a single Collatz claim to check from that wording. "
+                "Please name one starting value or ask about every number in an explicit finite range."
             ),
             "questions": [
-                "Would you like to open the saved Collatz finite-evidence record?",
+                "Which single starting value should I use?",
+                "Or should I check every number from 1 to 1000 as bounded evidence?",
             ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "The wording describes a relationship or recurrence, not one supported Collatz target.",
+        }
+    elif collatz_instance and formalization.get("kind") == "review":
+        unsafe = _collatz_unsafe_number_expression(claim)
+        if unsafe:
+            plain_answer = (
+                "I could not safely read that starting value. It is one concrete Collatz input, "
+                "not the conjecture; please use a smaller whole number or a saved bounded record."
+            )
+            questions = [
+                "Would you like to name a smaller whole-number starting value?",
+                "Or should I open a saved bounded Collatz evidence record?",
+            ]
+            explanation = "The concrete starting value is too large for this exact front door to read safely."
+        else:
+            plain_answer = (
+                "This is a concrete Collatz instance. The plain front door does not run this instance as a checked receipt yet; "
+                "the saved Collatz records are bounded evidence, not a proof."
+            )
+            questions = [
+                "Would you like to open the saved Collatz finite-evidence record?",
+            ]
+            explanation = (
+                "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
+            )
+        formalization = {
+            **formalization,
+            "plain_answer": plain_answer,
+            "questions": questions,
             "case_suggestions": [{
                 "case_id": "collatz-23-14-monotone-envelope-v1",
                 "title": "saved Collatz finite-evidence record",
@@ -613,9 +718,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 "reason": "The saved record is bounded evidence for listed Collatz families; it does not check this specific plain sentence.",
             }],
             "case_suggestion_status": "MATCHED",
-            "case_suggestion_explanation": (
-                "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
-            ),
+            "case_suggestion_explanation": explanation,
         }
     if "collatz" in lowered and _collatz_range_mentioned(claim) and not collatz_range and formalization.get("kind") == "review":
         formalization = {

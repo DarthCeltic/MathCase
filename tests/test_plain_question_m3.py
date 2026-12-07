@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+import time
 
 from mathcase.connect import catalog, pipeline
 
@@ -117,6 +118,30 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 formalization = _formalization(question)
                 self.assertIn("could not safely read", formalization["plain_answer"])
                 self.assertNotIn("conjecture remains open", formalization["plain_answer"])
+
+    def test_collatz_boundaries_are_token_aware_and_fast(self):
+        cases = (
+            ("Does the Collatz sequence starting from 27 reach 1?", "concrete Collatz instance"),
+            ("Starting from 27, does the Collatz sequence reach 1?", "concrete Collatz instance"),
+            ("Is the Collatz conjecture true? I read about it from a book.", "Collatz conjecture remains open"),
+            ("Does every positive integer reach 1 under the Collatz map, starting from any number?", "Collatz conjecture remains open"),
+            ("Has the Collatz conjecture been proved for numbers below infinity?", "Collatz conjecture remains open"),
+            ("Is 3n+1 from Collatz always even for odd n?", "I could not identify a single Collatz claim"),
+            ("Does every number up to 1.5 million reach 1 in the Collatz sequence?", "finite Collatz range (1 to 1.5 million)"),
+            ("Does every number up to 10 thousand reach 1 in the Collatz sequence?", "finite Collatz range (1 to 10 thousand)"),
+            ("Does every number up to 3 trillion reach 1 in the Collatz sequence?", "finite Collatz range (1 to 3 trillion)"),
+            ("Does every number up to 12,34 reach 1 in the Collatz sequence?", "I could not safely read that finite Collatz bound"),
+            ("Does every number up to 5 × 10^18 reach 1 in the Collatz sequence?", "I could not safely read that finite Collatz bound"),
+            ("Does every number up to 2^68 - 1 reach 1 in the Collatz sequence?", "I could not safely read that finite Collatz bound"),
+            ("Does 7^400000000 reach 1 in the Collatz sequence?", "I could not safely read that starting value"),
+        )
+        for question, expected in cases:
+            with self.subTest(question=question):
+                started = time.perf_counter()
+                answer = _formalization(question)["plain_answer"]
+                elapsed = time.perf_counter() - started
+                self.assertLess(elapsed, 1.0)
+                self.assertIn(expected, answer)
 
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
