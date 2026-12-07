@@ -11,6 +11,8 @@ HISTORICAL_HASHES = {
     "docs/scoreboard-20261204-v1-historical.md": "1678b67bb35c04ca13f5ef4a67a290b0be94f4a8f33a792d94f0640a9c00b2da",
     "docs/scoreboard-20261204.json": "a4e2887a591e0bd46d9b04e0e912e6eededf5009ae0a76088cc9e18e65ecb414",
     "docs/scoreboard-20261204.md": "4d13a40b05a76fc248140263ae2a27ad4b9450cbc760956323f05632aa7d3a08",
+    "docs/scoreboard-20261206-v1-historical.json": "c6ee7a0595c717d302c947e45ae7c02d5721e06f8d660848b874b509320a6b13",
+    "docs/scoreboard-20261206-v1-historical.md": "6f3286fe8b6aae5ca6a08fdea966f34d29c6b9cd0dae34b6c8a8cf928b9eb4b3",
 }
 
 

@@ -124,8 +124,7 @@
       "reason": "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
       "questions": [
         "What upper bound N should a finite Goldbach search test?",
-        "Would you like to open Explore and save the bounded run as evidence up to N?",
-        "Use a structured form for exact expression evaluation, with a problem and an answer; I do not interpret the plain sentence automatically."
+        "Would you like to open Explore and save the bounded run as evidence up to N?"
       ],
       "model_calls": 0
     },
@@ -166,7 +165,7 @@
       "questions": [
         "How many usable kits do you already have, and how many kits are unusable in each pack?",
         "Should the loss be a fixed per-pack count rather than a historical average?",
-        "Use a structured form for exact expression evaluation, with a problem and an answer; I do not interpret the plain sentence automatically."
+        "Use the kit-order checker with target kits, on-hand kits, kits per pack, unusable kits per pack, and a fixed-per-pack loss assumption."
       ],
       "model_calls": 0
     },
@@ -387,7 +386,7 @@
       "reason": "The exact-rational check declined this notation; I left the original wording unchanged.",
       "questions": [
         "Rewrite the equality with supported finite rational notation.",
-        "Use a structured form for exact expression evaluation, with a problem and an answer; I do not interpret the plain sentence automatically."
+        "Use an exact rational expression without recurring-decimal notation, or clarify the intended fraction."
       ],
       "model_calls": 0
     },
@@ -429,8 +428,7 @@
       "reason": "This asks whether the primes have an endpoint. MathCase does not check that unbounded claim here; Explore keeps the statement and its evidence limit visible.",
       "questions": [
         "Would you like to open Explore for the saved prime evidence and source limit?",
-        "Or should I check a specific integer for primality?",
-        "Use a structured form for prime-number check, with a problem and an answer; I do not interpret the plain sentence automatically."
+        "Or should I check a specific integer for primality?"
       ],
       "model_calls": 0
     },

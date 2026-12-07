@@ -403,6 +403,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     structured_kind_hint = None
+    recognized_label = None
     if formalization.get("kind") == "review":
         if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
             structured_kind_hint = "gcd"
@@ -446,7 +447,23 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
-        elif re.search(r"\b(?:power|powers|exponent|exponents|raised to)\b", lowered):
+        elif re.search(
+            r"(?:\d*\.\d+\s*(?:\.\.\.|…)|(?:(?:repeating|recurring)(?:\s+\w+){0,3}\s+decimal)|(?:decimal(?:\s+\w+){0,3}\s+(?:repeating|recurring)))",
+            lowered,
+        ):
+            # This is a recognised plain-language family, but there is no
+            # structured-math kind for the notation yet.  Keep the label so
+            # the caller gets a useful next step without promising a door
+            # that check_math cannot open.
+            recognized_label = "exact rational arithmetic"
+        elif re.search(r"\b(?:kit|kits)\b", lowered) and re.search(r"\b(?:pack|packs)\b", lowered):
+            recognized_label = "pack and kit order"
+        elif re.search(r"\b(?:sin|cos|tan|sec|csc|cot)\s*\(", lowered):
+            structured_kind_hint = next(
+                (name for name in ("sin", "cos", "tan") if re.search(rf"\b{name}\s*\(", lowered)),
+                None,
+            )
+        elif re.search(r"\b(?:power|powers|exponent|exponents|raised to|squared|cubed|square of|cube of)\b", lowered):
             structured_kind_hint = "power"
         elif re.search(r"\b(?:log|logarithm|logarithms)\b", lowered):
             structured_kind_hint = "log"
@@ -462,10 +479,11 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "simplify"
         elif re.search(r"\b[a-z]\b|[a-z]\s*\^|[a-z]\s*[+*/-]", lowered) and re.search(r"=|equals?", lowered):
             structured_kind_hint = "identity"
-        else:
-            structured_kind_hint = "evaluate"
+        # A generic question is not evidence that a mathematical kind was
+        # recognized.  Leave the hint empty so the board can distinguish an
+        # unmatched sentence from a known kind that needs more input.
     questions = list(formalization.get("questions", []))
-    if structured_kind_hint:
+    if structured_kind_hint or recognized_label:
         structured_labels = {
             "gcd": "greatest-common-divisor",
             "lcm": "least-common-multiple",
@@ -490,6 +508,12 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "unit_conversion": "unit conversion",
             "pythagoras": "right-triangle calculation",
             "ratio_simplify": "ratio or rate",
+            "rational_arithmetic": "exact rational arithmetic",
+            "kit_order": "pack and kit order",
+            "trigonometry": "trigonometry",
+            "sin": "trigonometry",
+            "cos": "trigonometry",
+            "tan": "trigonometry",
             "power": "powers",
             "log": "logarithms",
             "root": "whole-number square roots",
@@ -500,10 +524,26 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "identity": "symbolic identity",
             "evaluate": "exact expression evaluation",
         }
-        label = structured_labels.get(structured_kind_hint, "the requested mathematical kind")
-        questions.append(
-            f"Use a structured form for {label}, with a problem and an answer; I do not interpret the plain sentence automatically."
+        label = recognized_label or structured_labels.get(structured_kind_hint, "the requested mathematical kind")
+        open_statement = bool(
+            re.search(r"\b(?:prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", lowered)
+            or "largest prime" in lowered
         )
+        if not open_statement and structured_kind_hint != "power":
+            if structured_kind_hint:
+                questions.append(
+                    f"Use a structured form for {label}, with a problem and an answer; I do not interpret the plain sentence automatically."
+                )
+            elif label == "pack and kit order":
+                questions.append(
+                    "Use the kit-order checker with target kits, on-hand kits, kits per pack, unusable kits per pack, and a fixed-per-pack loss assumption."
+                )
+            elif label == "exact rational arithmetic":
+                questions.append(
+                    "Use an exact rational expression without recurring-decimal notation, or clarify the intended fraction."
+                )
+        if category == "unmatched question":
+            category, subcategory = label, label
     return {
         **formalization,
         "proposed_meaning": interpretation,

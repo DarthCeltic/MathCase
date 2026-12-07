@@ -92,8 +92,9 @@ class StructuredMathTests(unittest.TestCase):
 
     def test_plain_decline_names_a_structured_kind(self):
         data = fraction_server.mathcase_plain_question("What is the area of a rectangle?")["data"]
-        self.assertEqual(data["structured_kind_hint"], "evaluate")
-        self.assertTrue(any("structured form for exact expression evaluation" in question for question in data["questions"]))
+        self.assertIsNone(data["structured_kind_hint"])
+        self.assertEqual(data["category"], "geometry")
+        self.assertTrue(any("Which shape and dimensions" in question for question in data["questions"]))
 
     def test_plain_algebra_declines_name_the_rung_two_kind(self):
         cases = [
