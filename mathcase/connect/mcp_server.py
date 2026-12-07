@@ -27,6 +27,7 @@ from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.fraction_server import (
     CATALOG_TOOLS, VERSION, WEBSITE, CatalogServer, TOOL_TITLES, register_tool, server_icon,
 )
+from mathcase.connect.answer_printout import ANSWER_TOOL_NAMES, attach_answer_board_url
 from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
 from mathcase.connect import fractions, midpoint, pipeline, lean_revision
 from mathcase.connect import projection as P
@@ -95,7 +96,7 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
 @_guard
 def mathcase_check_fraction(n: public.TargetDenominator, denominators: public.UnitDenominators) -> dict[str, Any]:
     """Check whether 4/n equals three supplied positive unit fractions exactly."""
-    return fractions.check_fraction(n, denominators)
+    return attach_answer_board_url(fractions.check_fraction(n, denominators))
 
 
 mcp = CatalogServer(
@@ -105,10 +106,16 @@ mcp = CatalogServer(
     icons=[server_icon()],
     instructions=INSTRUCTIONS,
     version=VERSION,
-    extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
+    extensions=[build_fraction_app(
+        mathcase_check_fraction,
+        annotations=READ_ONLY,
+        answer_tools=(public.mathcase_plain_question, public.mathcase_check_math, public.mathcase_check_case),
+    )],
 )
 
 for catalog_tool in CATALOG_TOOLS:
+    if catalog_tool.__name__ in ANSWER_TOOL_NAMES:
+        continue
     register_tool(mcp, catalog_tool, READ_ONLY)
 
 register_tool(mcp, mathcase_check_arithmetic, READ_ONLY)

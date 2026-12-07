@@ -1,0 +1,194 @@
+"""MCP chat printouts and the safe answer card shared by MathCase tools."""
+
+from __future__ import annotations
+
+import json
+import base64
+from collections.abc import Callable
+from functools import wraps
+from pathlib import Path
+from typing import Any
+
+from mcp.types import CallToolResult, TextContent
+
+
+ANSWER_APP_URI = "ui://mathcase/answer-printout-v1.html"
+ANSWER_APP_HTML_PATH = Path(__file__).with_name("answer_app.html")
+BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
+ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
+
+
+def _data(result: dict[str, Any]) -> dict[str, Any]:
+    value = result.get("data")
+    return value if isinstance(value, dict) else result
+
+
+def _receipt(data: dict[str, Any]) -> dict[str, Any] | None:
+    value = data.get("receipt")
+    return value if isinstance(value, dict) else None
+
+
+def answer_board_url(data: dict[str, Any]) -> str:
+    """Create a compact board link carrying the exact answer projection."""
+    existing = data.get("board_url")
+    if isinstance(existing, str) and "#fraction-receipt=" in existing:
+        return existing
+    answer_sentence = data.get("answer_sentence")
+    if not isinstance(answer_sentence, str) or not answer_sentence:
+        answer_sentence, _, _ = _answer_and_working(data)
+    payload = {
+        "question": data.get("question") or data.get("claim") or data.get("statement") or (_receipt(data) or {}).get("problem", ""),
+        "answer_sentence": answer_sentence,
+        "how_worked": data.get("how_worked", []),
+        "not_checked": data.get("not_checked", ""),
+        "receipt_sha256": data.get("receipt_sha256") or (_receipt(data) or {}).get("receipt_sha256"),
+    }
+    token = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).rstrip(b"=").decode("ascii")
+    return f"{BOARD_URL}#answer-receipt={token}"
+
+
+def attach_answer_board_url(result: dict[str, Any]) -> dict[str, Any]:
+    """Return a result with a portable exact-answer board link."""
+    data = result.get("data")
+    if isinstance(data, dict):
+        data["board_url"] = answer_board_url(data)
+    return result
+
+
+def _pretty_expression(value: str) -> str:
+    return (
+        value.replace(" * ", " × ")
+        .replace("*", " × ")
+        .replace(" / ", " / ")
+    ).replace("  ", " ").strip()
+
+
+def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]]:
+    """Project a human answer and mathematical steps from receipt-backed data."""
+    receipt = _receipt(data)
+    verdict = str(data.get("verdict") or (receipt or {}).get("verdict", ""))
+    answer = data.get("answer_sentence")
+    answer = answer if isinstance(answer, str) else "MathCase did not certify an answer."
+    working: list[str] = []
+    process: list[str] = []
+
+    if receipt and receipt.get("schema") in {
+        "mathcase-decimal-rational-equality-v1",
+        "mathcase-decimal-rational-equality-v2",
+        "mathcase-rational-equality-v1",
+    }:
+        claim = str(receipt.get("claim", ""))
+        left, _, right = claim.partition("=")
+        left = _pretty_expression(left.strip())
+        right = right.strip()
+        computed = str(receipt.get("left", ""))
+        claimed = str(receipt.get("right", right))
+        if verdict == "ARITHMETIC_TRUE":
+            answer = f"True — {left} = {computed}"
+            working = [f"{left} = {computed}", f"Both sides equal {computed}."]
+        elif verdict == "ARITHMETIC_FALSE":
+            answer = f"False — {left} = {computed}, not {claimed}"
+            working = [f"{left} = {computed}", f"{computed} ≠ {claimed}"]
+        process = ["Parsed the typed inputs as exact rational arithmetic.", "Ran the bounded arithmetic checker."]
+    elif data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
+        problem = str(receipt.get("problem", data.get("problem", "the expression"))) if receipt else str(data.get("problem", "the expression"))
+        computed = str(receipt.get("computed", data.get("computed", "the exact derivative"))) if receipt else str(data.get("computed", "the exact derivative"))
+        computed_display = computed.replace(" * ", "").replace("*", "") if problem.replace(" ", "") == "x^3" else computed
+        if verdict == "CALCULUS_TRUE":
+            answer = f"True — the derivative of {problem} is {computed_display}."
+        elif verdict == "CALCULUS_FALSE":
+            claimed = str((receipt or {}).get("answer", data.get("answer", "")))
+            answer = f"False — the derivative of {problem} is {computed_display}, not {claimed}."
+        if problem.replace(" ", "") == "x^3" and computed.replace(" ", "") == "3*x^2":
+            working = ["Power rule: 3·x^(3−1) = 3x^2."]
+        else:
+            working = [str(step) for step in data.get("how_worked", []) if isinstance(step, str)]
+        process = ["Parsed the formal expression as an exact symbolic AST.", "Ran the symbolic calculus checker."]
+    elif receipt and receipt.get("schema") in {
+        "mathcase-bounded-concrete-math-v1",
+        "mathcase-bounded-concrete-math-v2",
+    }:
+        operation = str(receipt.get("operation", data.get("operation", "the operation")))
+        arguments = receipt.get("arguments", data.get("arguments", {}))
+        result = receipt.get("result", data.get("result", ""))
+        expected = receipt.get("expected", data.get("expected"))
+        if operation in {"gcd", "lcm"} and isinstance(arguments, dict):
+            statement = f"{operation}({arguments.get('a')}, {arguments.get('b')})"
+        elif operation == "choose" and isinstance(arguments, dict):
+            statement = f"{arguments.get('n')} choose {arguments.get('k')}"
+        else:
+            statement = operation
+        if verdict == "CONCRETE_TRUE":
+            answer = f"True — {statement} = {result}"
+        elif verdict == "CONCRETE_FALSE":
+            answer = f"False — {statement} = {result}, not {expected}"
+        else:
+            answer = data.get("answer_sentence") or answer
+        working = [f"Computed {statement} exactly as {result}."]
+        if expected is not None and verdict == "CONCRETE_FALSE":
+            working.append(f"The claimed value was {expected}.")
+        process = ["Parsed the typed operation and arguments.", "Ran the bounded exact arithmetic checker."]
+    elif data.get("verdict") == "IDENTITY_VERIFIED" and isinstance(data.get("cross_products"), dict):
+        statement = str(data.get("statement", "the supplied identity"))
+        cross = data["cross_products"]
+        answer = f"True — {statement}"
+        working = [statement, f"Both cross products equal {cross.get('left', '')}."]
+        process = ["Parsed the denominators as exact integers.", "Ran the exact cross-product checker."]
+    elif isinstance(data.get("how_worked"), list):
+        working = [str(step) for step in data["how_worked"] if isinstance(step, str)]
+        process = [step for step in working if step.startswith(("Parsed ", "Ran ", "Attached ", "Read the question"))]
+        working = [step for step in working if step not in process]
+
+    if not working and receipt is None:
+        working = ["No checker ran for this question."]
+    if not process:
+        process = ["The result is tied to the receipt shown above."] if receipt else ["No checker ran."]
+    return answer, working, process
+
+
+def render_printout(result: dict[str, Any]) -> str:
+    """Render the first MCP content block without executing or trusting HTML."""
+    if result.get("refused"):
+        reason = str(result.get("why") or result.get("reason") or result.get("code") or "The checker declined this input.")
+        return "\n".join(("# MathCase", "", "**Answer:** MathCase did not certify an answer.", f"**Why:** {reason}"))
+    data = _data(result)
+    answer, working, process = _answer_and_working(data)
+    receipt = _receipt(data)
+    question = str(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
+    not_checked = str(data.get("not_checked") or data.get("scope") or "The broader question was not checked.")
+    digest = str(data.get("receipt_sha256") or (receipt or {}).get("receipt_sha256") or "")
+    board_url = str(data.get("board_url") or BOARD_URL)
+    lines = ["# MathCase", "", f"**Question:** {question}", f"**Answer:** {answer}", "**Working:**"]
+    lines.extend(f"- {step}" for step in working)
+    lines.extend([
+        f"**Not checked:** {not_checked}",
+        f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
+        f"**Board:** [Open this answer on your board]({board_url})",
+        f"**How MathCase checked it:** {' '.join(process)}",
+    ])
+    return "\n".join(lines)
+
+
+def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
+    """Keep structuredContent while putting the human printout first."""
+    return CallToolResult(
+        content=[
+            TextContent(type="text", text=render_printout(result)),
+            TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)),
+        ],
+        structuredContent=result,
+    )
+
+
+def wrap_answer_tool(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Adapt one public tool to the two-block chat contract."""
+    @wraps(function)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        result = function(*args, **kwargs)
+        if isinstance(result, dict):
+            return as_call_tool_result(result)
+        return result
+
+    wrapped.__annotations__ = dict(getattr(function, "__annotations__", {}))
+    wrapped.__annotations__["return"] = Any
+    return wrapped

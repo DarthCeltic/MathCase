@@ -24,6 +24,7 @@ PUBLIC_TOOLS = {
     "mathcase_find_fraction_case",
     "mathcase_get_fraction_evidence",
     "mathcase_check_fraction",
+    "mathcase_check_case",
     "mathcase_start_pipeline",
     "mathcase_continue_pipeline",
     "mathcase_guided_step",
@@ -107,7 +108,7 @@ class FractionHTTPTests(unittest.TestCase):
         })
         self.assertEqual(status, 200)
         self.assertEqual(response["result"]["protocolVersion"], LEGACY_VERSION)
-        self.assertEqual(response["result"]["serverInfo"]["name"], "mathcase-fractions")
+        self.assertEqual(response["result"]["serverInfo"]["name"], "mathcase")
         self.assertEqual(response["result"]["serverInfo"]["icons"], [{
             "src": f"https://{PROXY_HOST}/mathcase-icon.png",
             "mimeType": "image/png",

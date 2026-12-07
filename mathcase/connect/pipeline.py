@@ -164,7 +164,7 @@ _FRACTION_OF_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _GOLDBACH_QUESTION = re.compile(
-    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes|can\s+every\s+even\s+integer\s+above\s+2\s+be\s+written\s+as\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
+    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+(?:the\s+sum\s+of|a\s+sum\s+of)\s+two\s+primes|can\s+every\s+even\s+integer\s+above\s+2\s+be\s+written\s+as\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _LARGEST_PRIME_QUESTION = re.compile(

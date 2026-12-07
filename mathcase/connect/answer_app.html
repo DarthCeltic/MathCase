@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MathCase answer</title>
+  <style>
+    :root { color-scheme: light dark; --chalk:#f5f0df; --ink:#182118; --board:#173e34; --accent:#e7b84b; }
+    body { margin:0; padding:16px; background:var(--board); color:var(--chalk); font:16px/1.45 Georgia,serif; }
+    main { max-width:680px; margin:auto; }
+    h1 { color:var(--accent); font-size:1.2rem; }
+    .line { margin:.55rem 0; }
+    .band { padding:.7rem; margin:.8rem 0; border:1px solid #ffffff33; background:#0002; }
+    pre { white-space:pre-wrap; font:inherit; }
+    button { border:1px solid var(--accent); background:transparent; color:inherit; padding:.45rem .7rem; cursor:pointer; }
+    a { color:var(--accent); }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  </style>
+</head>
+<body>
+<main id="app" aria-live="polite"><h1>MathCase answer</h1><p>Waiting for the checked result.</p></main>
+<script>
+(() => {
+  const app = document.getElementById("app");
+  const text = (tag, value, cls) => { const node = document.createElement(tag); if (cls) node.className = cls; node.textContent = value ?? ""; return node; };
+  const notifySize = () => window.parent.postMessage({ type: "ui/notifications/size-changed", payload: { height: document.documentElement.scrollHeight } }, "*");
+  const show = (result) => {
+    const data = result && (result.data || result);
+    app.replaceChildren();
+    if (!data || result.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
+    if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
+    const heading = text("h1", "MathCase answer");
+    const answer = text("p", data.answer_sentence || "MathCase did not certify an answer.", "line");
+    app.append(heading, answer);
+    const working = text("pre", Array.isArray(data.how_worked) ? data.how_worked.join("\n") : "", "band");
+    app.append(working);
+    const notChecked = text("p", data.not_checked || data.scope || "The broader question was not checked.", "band");
+    app.append(notChecked);
+    const digest = String(data.receipt_sha256 || data.receipt?.receipt_sha256 || "");
+    const receipt = text("p", digest ? `Receipt: ${digest.slice(0, 12)}` : "Receipt: none");
+    app.append(receipt);
+    if (digest) { const copy = text("button", "Copy receipt hash"); copy.type = "button"; copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(digest); copy.textContent = "Copied"; } catch { copy.textContent = "Copy it from the receipt"; } }); app.append(copy); }
+    const url = typeof data.board_url === "string" ? data.board_url : "";
+    if (url) { const open = text("a", "Open on your board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", () => window.parent.postMessage({ type: "ui/open-link", payload: { url } }, "*")); app.append(text("p", ""), open); }
+    notifySize();
+  };
+  window.addEventListener("message", event => { const message = event.data; if (message?.type === "ui/notifications/tool-result") show(message.payload?.structuredContent || message.payload); });
+  window.addEventListener("ui-theme-change", event => { if (event.detail?.theme === "light") document.documentElement.style.colorScheme = "light"; });
+})();
+</script>
+</body>
+</html>
