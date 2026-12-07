@@ -12,6 +12,10 @@ SPEC.loader.exec_module(parity)
 
 
 class ThreeWayParityTests(unittest.TestCase):
+    def test_unmatched_board_controls_are_explicit(self):
+        self.assertEqual(len(parity.UNMATCHED_BOARD_QUESTIONS), 4)
+        self.assertIn("hello", parity.UNMATCHED_BOARD_QUESTIONS)
+
     def test_contract_is_nonempty_and_has_stable_answer_fields(self):
         rows = parity._load_contract(ROOT / "config" / "plain_question_contract.json")
         self.assertGreaterEqual(len(rows), 30)
