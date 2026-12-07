@@ -112,7 +112,8 @@ def _path_order(path: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
 def _git_revision() -> str:
     try:
         return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+            encoding="utf-8", errors="strict", stderr=subprocess.DEVNULL
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         return "working-tree"
