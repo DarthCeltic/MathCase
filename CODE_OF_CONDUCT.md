@@ -49,7 +49,7 @@ review reports fairly and keep the reporter's identity private when possible.
 ## Attribution
 
 This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 2.1. The full text and FAQ are available at the links below.
+version 1.4. The full text and FAQ are available at the links below.
 
-[homepage]: https://www.contributor-covenant.org/version/2/1/code-of-conduct/
-[version]: https://www.contributor-covenant.org/version/2/1/code-of-conduct/
+[homepage]: https://www.contributor-covenant.org/version/1/4/code-of-conduct/
+[version]: https://www.contributor-covenant.org/version/1/4/code-of-conduct/
