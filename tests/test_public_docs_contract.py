@@ -80,6 +80,23 @@ class PublicDocsContractTests(unittest.TestCase):
         self.assertIn("../../docs/hosted-mcp.md#reproduce-the-archived-191-service-check", deploy_readme)
         self.assertNotIn("#reproduce-the-archived-1-9-1-service-check", deploy_readme)
 
+    def test_architecture_is_factual_and_under_five_hundred_words(self):
+        architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(re.findall(r"\b[\w’'-]+\b", architecture)), 500)
+        for required in (
+            "mathcase/connect/",
+            "cmd/mathcase/",
+            "pipeline.py:start_pipeline",
+            "catalog.py",
+            "registered_replay.py",
+            "reproduction/CASE_REGISTRY.json",
+            "reproduction/PACKAGE_INDEX.json",
+            "question -> checker -> receipt",
+            "claim -> workbench -> evidence -> registry -> checker",
+            "Do not hand-edit generated files",
+        ):
+            self.assertIn(required, architecture)
+
 
 if __name__ == "__main__":
     unittest.main()
