@@ -63,7 +63,7 @@ retained as deliberate declines until their assumptions and checkers are ready.
 These rows are deliberately not guessed. Each one names the missing piece that
 would make a future route honest:
 
-| Prompt shape | Why MathCase declines now | What would unlock a checked result |
+| Prompt shape | Why MathCase declines now | What would let MathCase check it |
 | --- | --- | --- |
 | Sum of two odd numbers | This is a universal symbolic theorem, not a finite numeric calculation. | A theorem-capable parity checker or a pinned Lean target with the odd-integer assumptions visible. |
 | `x < 5`, `y < 3` implies `x + y < 8` | The current affine-integer checker requires typed finite bounds; the sentence asks about all integers. | Explicit bounds, or a separate all-integers proof route. |

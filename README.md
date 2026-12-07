@@ -9,7 +9,7 @@ MathCase checks math for an AI. Ask a question in plain words, or have your AI s
 Paste `What is 2 + 2 = 5?` to see MathCase catch the false claim and show the
 computed value. Every checked result has a receipt that can be replayed.
 
-[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-choices-and-the-data-and-privacy-limits)
+[Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261204.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
 ## Try MathCase in your AI client
 
@@ -27,7 +27,7 @@ In a new connected chat, ask the following question.
 
 Open each returned board link to inspect its receipt and let someone else replay the comparison.
 
-Ask “If two integer orders are between 0 and 10 units and the first is no larger than the second, could twice the first exceed twice the second?” MathCase can run the translated implication in Z3 and check a changed version that has a counterexample. Save a pipeline checkpoint to carry work into another chat. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
+Ask whether `x ≤ y` implies `2x ≤ 2y` for integers from 0 to 10. MathCase checks it with Z3, then tests a changed claim and saves a pipeline checkpoint. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
 
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door

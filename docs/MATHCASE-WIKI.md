@@ -56,7 +56,7 @@ The visitor stays free by default. GitHub Pages is suitable for the static reade
 Render Free remains a sleeping preview for the MCP endpoint, and Cloudflare Pages
 is a possible static/very-light-function alternative; none of these is claimed to
 provide durable account storage or long-running Lean/Z3 execution. See the
-[hosting and data boundary](hosted-mcp.md#free-hosting-choices-and-the-data-boundary)
+[hosting and data boundary](hosted-mcp.md#free-hosting-and-privacy-limits)
 before enabling an operator deployment. Paid or OAuth-backed calls require an
 explicit consent record; the default public path makes no provider call and uses
 no paid credit.
