@@ -223,6 +223,63 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
             self.assertIn("polynomials in x only", formalization["teaching"])
 
+    def test_named_open_problems_are_explicit_explore_routes_without_structured_followups(self):
+        questions = (
+            "Prove Collatz",
+            "Does the Collatz sequence always reach 1?",
+            "Is the Collatz conjecture true?",
+            "Is every even number greater than 2 the sum of two primes?",
+            "Prove Goldbach",
+            "Are there infinitely many twin primes?",
+            "Is the Riemann hypothesis true?",
+            "Does P equal NP?",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "open problem")
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+                self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
+                self.assertIn("bounded", formalization["teaching"])
+                self.assertFalse(any("structured form" in item for item in formalization["questions"]))
+
+        for question in (
+            "Is 37 a Collatz number that reaches 1?",
+            "Is 73 the sum of two primes?",
+        ):
+            with self.subTest(not_open=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+
+    def test_named_problem_spellings_share_open_routes_and_settled_prime_rows_do_not(self):
+        open_questions = (
+            "Prove the Collatz conjecture",
+            "Is Goldbach's conjecture true?",
+            "Is P = NP?",
+            "Prove the Riemann hypothesis",
+            "Is the twin prime conjecture proven?",
+        )
+        for question in open_questions:
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "open problem")
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+                self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
+        for question in ("Are there infinitely many primes?", "Is there a largest prime number?"):
+            with self.subTest(settled=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+                self.assertIn("prime", formalization.get("plain_answer", "").lower())
+        bounded_questions = (
+            "Does 37 reach 1 under the Collatz map?",
+            "Is 59 a twin prime?",
+            "Is 73 a Collatz number that reaches 1?",
+            "Is 89 the sum of two primes?",
+        )
+        for question in bounded_questions:
+            with self.subTest(bounded=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
     def test_recognised_power_decline_keeps_kind_and_no_structured_question(self):
         formalization = pipeline.start_pipeline("What is 0 to the power of -2?")["data"]["pipeline"]["formalization"]
         self.assertEqual(formalization["problem_category"], "powers")
@@ -289,7 +346,7 @@ class PipelineTests(unittest.TestCase):
                 teaching = " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])]).casefold()
                 names_checker = any(token in teaching for token in ("checker", "check", "exact-rational", "polynomial", "prime-number"))
                 if names_checker:
-                    self.assertNotEqual(formalization["problem_category"], "unmatched question")
+                        self.assertNotEqual(formalization["problem_category"], "unmatched question")
 
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]

@@ -164,11 +164,31 @@ _FRACTION_OF_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _GOLDBACH_QUESTION = re.compile(
-    r"^\s*is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes\s*[?!.]?\s*$",
+    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _LARGEST_PRIME_QUESTION = re.compile(
     r"^\s*is\s+there\s+a\s+largest\s+prime(?:\s+number)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_COLLATZ_OPEN_QUESTION = re.compile(
+    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|is\s+the\s+collatz\s+conjecture\s+true)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_TWIN_PRIMES_OPEN_QUESTION = re.compile(
+    r"^\s*are\s+there\s+infinitely\s+many\s+twin\s+primes\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_RIEMANN_OPEN_QUESTION = re.compile(
+    r"^\s*is\s+the\s+riemann\s+hypothesis\s+true\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_P_EQUALS_NP_OPEN_QUESTION = re.compile(
+    r"^\s*does\s+p\s+equal\s+np\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_INFINITELY_MANY_PRIMES_QUESTION = re.compile(
+    r"^\s*are\s+there\s+infinitely\s+many\s+primes\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _MIDPOINT_QUESTION = re.compile(
@@ -191,6 +211,42 @@ _CIRCLE_AREA_QUESTIONS = (
     re.compile(r"^\s*a\s+circle\s+has\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?its\s+area\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*circle\s+area\s+(?:for|with)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
+
+
+def _named_open_problem(claim: str) -> str | None:
+    """Return a stable name when a whole named conjecture is being asked about."""
+    lowered = claim.casefold()
+    # A numeral makes this a concrete instance, even when the surrounding
+    # wording mentions a named conjecture.  The canonical statements below
+    # contain their mathematical constants (Collatz's 1 and Goldbach's 2),
+    # so preserve those exact open-problem forms and treat other numerals as
+    # a specific case.
+    canonical_open = any(
+        pattern.fullmatch(claim.strip())
+        for pattern in (
+            _COLLATZ_OPEN_QUESTION,
+            _GOLDBACH_QUESTION,
+            _TWIN_PRIMES_OPEN_QUESTION,
+            _RIEMANN_OPEN_QUESTION,
+            _P_EQUALS_NP_OPEN_QUESTION,
+        )
+    )
+    if re.search(r"\b\d+\b", lowered) and not canonical_open:
+        return None
+    whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
+    if re.search(r"\bcollatz\b", lowered) and whole_statement:
+        return "Collatz conjecture"
+    if (re.search(r"\bgoldbach\b", lowered) or re.search(r"even\s+number\s+greater\s+than\s+2.*sum\s+of\s+two\s+primes", lowered)) and whole_statement:
+        return "Goldbach conjecture"
+    if re.search(r"\btwin\s+primes?\b", lowered) and whole_statement:
+        return "twin-prime conjecture"
+    if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
+        return "Riemann hypothesis"
+    if re.search(r"\bp\s*(?:=|equals?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
+        return "P versus NP"
+    return None
+
+
 _NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
     r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+a\s+circle\s+(?:with|of)\s+radius\s+(?P<radius>-[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -340,7 +396,12 @@ def _load_persisted(pipeline_id: str) -> dict[str, Any] | None:
 def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     """Attach a small, model-neutral teaching and routing plan."""
     lowered = claim.casefold()
-    if formalization.get("kind") == "arithmetic":
+    named_open_problem = _named_open_problem(claim)
+    if named_open_problem:
+        category, subcategory = "open problem", named_open_problem
+    elif _LARGEST_PRIME_QUESTION.fullmatch(claim) or _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim):
+        category, subcategory = "number theory", "settled theorem"
+    elif formalization.get("kind") == "arithmetic":
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
         category, subcategory = "everyday exact mathematics", formalization.get("domain", "typed finite operation")
@@ -404,7 +465,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     structured_kind_hint = None
     recognized_label = None
-    if formalization.get("kind") == "review":
+    if formalization.get("kind") == "review" and not named_open_problem:
         if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
             structured_kind_hint = "gcd"
         elif re.search(r"\b(?:lcm|least common multiple)\b", lowered):
@@ -2037,6 +2098,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"
         return result
+    if _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim_for_math):
+        return _review_formalization(
+            "There are infinitely many primes; this is a settled theorem, not an open problem.",
+            ["Ask about a specific integer if you want a bounded primality check."],
+            plain_answer="There are infinitely many primes.",
+        )
     if _LARGEST_PRIME_QUESTION.fullmatch(claim_for_math):
         result = _review_formalization(
             "This asks whether the primes have an endpoint. MathCase does not check that unbounded claim here; Explore keeps the statement and its evidence limit visible.",
@@ -2048,6 +2115,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         )
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore the saved number-theory evidence"
+        return result
+    named_open_problem = _named_open_problem(claim_for_math)
+    if named_open_problem:
+        result = _review_formalization(
+            "This is an open problem. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
+            [
+                "Would you like to open Explore and save a bounded run as evidence up to N?",
+                "What finite bound N or specific instance should be checked?",
+            ],
+            plain_answer=f"{named_open_problem} remains open; Explore can record bounded evidence up to N, not a proof.",
+        )
+        result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
+        result["explore_label"] = "Explore bounded evidence for open questions"
+        result["open_problem_name"] = named_open_problem
         return result
     if _MIDPOINT_QUESTION.fullmatch(claim_for_math):
         return _review_with_route(
