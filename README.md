@@ -32,7 +32,9 @@ Ask whether `x ≤ y` implies `2x ≤ 2y` for integers from 0 to 10. MathCase ch
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-6 of the 52 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+6 of the 51 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; checked in set form: 39; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
