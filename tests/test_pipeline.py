@@ -223,6 +223,35 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
             self.assertIn("polynomials in x only", formalization["teaching"])
 
+    def test_named_open_problems_are_explicit_explore_routes_without_structured_followups(self):
+        questions = (
+            "Prove Collatz",
+            "Does the Collatz sequence always reach 1?",
+            "Is the Collatz conjecture true?",
+            "Is every even number greater than 2 the sum of two primes?",
+            "Prove Goldbach",
+            "Are there infinitely many twin primes?",
+            "Is the Riemann hypothesis true?",
+            "Does P equal NP?",
+            "Is there a largest prime number?",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "open problem")
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+                self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
+                self.assertIn("bounded", formalization["teaching"])
+                self.assertFalse(any("structured form" in item for item in formalization["questions"]))
+
+        for question in (
+            "Is 27 a Collatz number that reaches 1?",
+            "Is 28 the sum of two primes?",
+        ):
+            with self.subTest(not_open=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
