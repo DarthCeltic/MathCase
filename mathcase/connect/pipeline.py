@@ -217,11 +217,14 @@ def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
     if "collatz" in lowered:
-        numbers = [int(token) for token in re.findall(r"\b\d+\b", lowered)]
-        universal = bool(re.search(r"\b(?:every|all|any|each|always|conjecture|prove|proven)\b", lowered))
-        # The target 1 is part of the conjecture's wording, not a starting
-        # value. A concrete instance needs another explicit starting number.
-        if universal or not any(number != 1 for number in numbers):
+        numbers = _collatz_numbers(claim)
+        # A range or any other explicit non-target start is a finite case,
+        # even when the surrounding sentence says "prove" or "conjecture".
+        if _collatz_range_bounds(claim) or any(number != 1 for number in numbers):
+            return None
+        # The target 1 and the constants in 3n+1 are wording, not a starting
+        # value. With no other number this is the named open problem.
+        if not numbers or all(number == 1 for number in numbers):
             return "Collatz conjecture"
         return None
     # A numeral makes this a concrete instance, even when the surrounding
@@ -258,14 +261,33 @@ def _named_open_problem(claim: str) -> str | None:
     return None
 
 
+def _collatz_numbers(claim: str) -> list[int]:
+    """Return explicit Collatz numerals, excluding the 3n+1 recurrence."""
+    recurrence_removed = re.sub(r"\b3\s*[nx]\s*\+\s*1\b", " ", claim, flags=re.IGNORECASE)
+    return [int(token) for token in re.findall(r"\b\d+\b", recurrence_removed)]
+
+
+def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
+    """Return a finite range named in a Collatz question, if one is present."""
+    lowered = claim.casefold()
+    match = re.search(r"\b(?:from|between)\s+(\d+)\s+(?:to|and)\s+(\d+)\b", lowered)
+    if match:
+        return int(match.group(1)), int(match.group(2))
+    match = re.search(r"\b(?:up\s+to|below|less\s+than)\s+(\d+)\b", lowered)
+    if match:
+        bound = int(match.group(1))
+        return 1, bound if "up to" in match.group(0) else bound - 1
+    return None
+
+
 def _is_concrete_collatz_instance(claim: str) -> bool:
     """Return true only for a specific non-target Collatz starting value."""
     lowered = claim.casefold()
     if "collatz" not in lowered or _named_open_problem(claim):
         return False
-    if re.search(r"\b(?:every|all|any|each|always|conjecture|prove|proven)\b", lowered):
+    if _collatz_range_bounds(claim):
         return False
-    numbers = [int(token) for token in re.findall(r"\b\d+\b", lowered)]
+    numbers = _collatz_numbers(claim)
     return any(number != 1 for number in numbers)
 
 
@@ -419,6 +441,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     """Attach a small, model-neutral teaching and routing plan."""
     lowered = claim.casefold()
     named_open_problem = _named_open_problem(claim)
+    collatz_range = _collatz_range_bounds(claim)
     if named_open_problem:
         category, subcategory = "open problem", named_open_problem
     elif _LARGEST_PRIME_QUESTION.fullmatch(claim) or _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim):
@@ -427,6 +450,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
         category, subcategory = "everyday exact mathematics", formalization.get("domain", "typed finite operation")
+    elif collatz_range:
+        category, subcategory = "number theory", "Collatz finite range"
     elif "collatz" in lowered and re.search(r"\b\d+\b", lowered):
         category, subcategory = "number theory", "Collatz instance"
     elif re.search(r"\b(?:integral|module) lattices?\b|\blattice[- ]based\b", lowered):
@@ -509,6 +534,22 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "case_suggestion_explanation": (
                 "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
             ),
+        }
+    if collatz_range and formalization.get("kind") == "review":
+        low, high = collatz_range
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                f"This is a finite Collatz range ({low} to {high}), not the conjecture; "
+                "the plain front door does not run it as a checked receipt yet."
+            ),
+            "questions": [
+                "Would you like to open Explore and save bounded Collatz evidence for this range?",
+                "Or should I check one specific starting value?",
+            ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "No live plain-language checker is registered for an arbitrary Collatz range.",
         }
     structured_kind_hint = None
     recognized_label = None

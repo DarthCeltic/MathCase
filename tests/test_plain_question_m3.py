@@ -66,6 +66,22 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertIn("concrete Collatz instance", formalization["plain_answer"])
         self.assertEqual(formalization["case_suggestions"][0]["availability"], "explain-only")
 
+    def test_collatz_prose_and_finite_ranges_do_not_become_open_problem_claims(self):
+        concrete = (
+            "Prove that 27 reaches 1 under the Collatz map.",
+            "Is the Collatz conjecture true for 27?",
+        )
+        for question in concrete:
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn("concrete Collatz instance", formalization["plain_answer"])
+                self.assertNotIn("conjecture remains open", formalization["plain_answer"])
+                self.assertEqual(formalization["case_suggestions"][0]["availability"], "explain-only")
+        finite = _formalization("Does every number from 1 to 1000 reach 1 under the Collatz map?")
+        self.assertIn("finite Collatz range (1 to 1000)", finite["plain_answer"])
+        self.assertNotIn("conjecture remains open", finite["plain_answer"])
+        self.assertEqual(finite["case_suggestions"], [])
+
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
         self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")
