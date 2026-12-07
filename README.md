@@ -2,9 +2,9 @@
 
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
-MathCase checks math your AI gives it and hands back a receipt anyone can re-check.
-The AI does not grade its own work: a changed receipt is refused, and when MathCase
-cannot check something it says so instead of guessing.
+MathCase checks math your AI gives it. Every checked answer comes with a receipt
+anyone can re-check, and a changed receipt is refused. The AI does not grade its
+own work, and when MathCase cannot check something it says so instead of guessing.
 
 Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
 or [connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title);
