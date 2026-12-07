@@ -7,6 +7,7 @@ import base64
 from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
+import re
 from typing import Any
 
 from mcp.types import CallToolResult, TextContent
@@ -16,6 +17,23 @@ ANSWER_APP_URI = "ui://mathcase/answer-printout-v1.html"
 ANSWER_APP_HTML_PATH = Path(__file__).with_name("answer_app.html")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
+
+
+def _smallest_factorization(n: int) -> str:
+    """Return a compact exact factorization for a bounded positive integer."""
+    if n < 2:
+        return str(n)
+    factors: list[str] = []
+    remainder = n
+    divisor = 2
+    while divisor * divisor <= remainder:
+        while remainder % divisor == 0:
+            factors.append(str(divisor))
+            remainder //= divisor
+        divisor += 1 if divisor == 2 else 2
+    if remainder > 1:
+        factors.append(str(remainder))
+    return " × ".join(factors)
 
 
 def _data(result: dict[str, Any]) -> dict[str, Any]:
@@ -89,15 +107,16 @@ def _power_rule_working(problem: str, computed: str) -> list[str]:
         if sign:
             coefficient_value *= -1
         coefficient_display = str(coefficient_value)
+        display_term = f"-{unsigned}" if sign else unsigned
         if power == 1:
-            lines.append(f"d/dx ({term}) = {coefficient_display}.")
+            lines.append(f"d/dx ({display_term}) = {coefficient_display}.")
             continue
         next_power = power - 1
         derivative_value = coefficient_value * power
         derivative = f"{derivative_value}x^{next_power}"
         if derivative_value == 1:
             derivative = f"x^{next_power}"
-        lines.append(f"Power rule: d/dx ({term}) = {derivative_value}·x^({power}−1) = {derivative}.")
+        lines.append(f"Power rule: d/dx ({display_term}) = {derivative_value}·x^({power}−1) = {derivative}.")
     if not lines:
         lines.append(f"The exact derivative is {computed}.")
     return lines
@@ -146,11 +165,25 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         computed_display = computed.replace(" * ", "").replace("*", "")
         claimed = str((receipt or {}).get("answer", data.get("answer", "")))
         if verdict == "CALCULUS_TRUE":
-            answer = f"Derivative of {problem} (claimed answer {claimed})"
+            answer = f"True — the derivative of {problem} is {computed_display}."
         elif verdict == "CALCULUS_FALSE":
             answer = f"False — the derivative of {problem} is {computed_display}, not {claimed}."
         working = _power_rule_working(problem, computed)
         process = ["Read the expression as typed.", "Applied the power rule term by term.", "Ran the exact symbolic derivative checker."]
+    elif data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality":
+        receipt_result = (receipt or {}).get("result", {})
+        problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
+        claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
+        result_kind = str(receipt_result.get("expected", "prime")) if isinstance(receipt_result, dict) else "prime"
+        factors = str(receipt_result.get("factors", "")) if isinstance(receipt_result, dict) else ""
+        factor_display = re.sub(r"\s*\*\s*", " × ", factors)
+        answer = data.get("answer_sentence") if isinstance(data.get("answer_sentence"), str) else answer
+        if verdict == "NUMBER_TRUE":
+            answer = f"True — {problem} is {result_kind}."
+        elif verdict == "NUMBER_FALSE":
+            answer = f"False — {problem} is {result_kind}, not {claimed}."
+        working = [f"Is {problem} prime? (claimed answer: {claimed})", f"{problem} = {factor_display}." if factors else f"{problem} has no factor up to its square root."]
+        process = ["Factored the integer by exact trial division.", "Ran the bounded primality checker."]
     elif receipt and receipt.get("schema") in {
         "mathcase-bounded-concrete-math-v1",
         "mathcase-bounded-concrete-math-v2",
@@ -171,7 +204,17 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = f"False — {statement} = {result}, not {expected}"
         else:
             answer = data.get("answer_sentence") or answer
-        working = [f"Computed {statement} exactly as {result}."]
+        if operation == "choose" and verdict == "CONCRETE_COMPUTED":
+            answer = f"{statement} = {result}."
+            working = [f"{statement} = {result}."]
+            process = ["Parsed the counting inputs exactly.", "Ran the bounded exact arithmetic checker."]
+        elif operation == "is_prime" and result is False and isinstance(arguments, dict) and isinstance(arguments.get("n"), int):
+            n = int(arguments["n"])
+            answer = f"False — {n} is not prime"
+            working = [f"{n} = {_smallest_factorization(n)}, so {n} is not prime."]
+            process = ["Parsed the integer input exactly.", "Ran the bounded primality checker."]
+        else:
+            working = [f"Computed {statement} exactly as {result}."]
         if expected is not None and verdict == "CONCRETE_FALSE":
             working.append(f"The claimed value was {expected}.")
         process = ["Parsed the typed operation and arguments.", "Ran the bounded exact arithmetic checker."]
@@ -191,11 +234,29 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         process = [step for step in working if step.startswith(("Parsed ", "Ran ", "Attached ", "Read the question"))]
         working = [step for step in working if step not in process]
 
+    question_text = str(data.get("question", "")).lower()
+    if not receipt and ("goldbach" in question_text or ("every even" in question_text and "prime" in question_text)):
+        working = ["No checker ran: this is an open problem."]
+        process = ["Read the question as Goldbach's conjecture."]
+
     if not working and receipt is None:
         working = ["No checker ran for this question."]
     if not process:
         process = ["The result is tied to the receipt shown above."] if receipt else ["No checker ran."]
     return answer, working, process
+
+
+def _question_for_printout(data: dict[str, Any]) -> str:
+    receipt = _receipt(data)
+    if data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
+        problem = str((receipt or {}).get("problem", data.get("problem", "the expression")))
+        claimed = str((receipt or {}).get("answer", data.get("answer", "the claimed derivative")))
+        return f"Derivative of {problem} (claimed answer: {claimed})"
+    if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality":
+        problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
+        claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
+        return f"Is {problem} prime? (claimed answer: {claimed})"
+    return str(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
 
 
 def render_printout(result: dict[str, Any]) -> str:
@@ -206,8 +267,12 @@ def render_printout(result: dict[str, Any]) -> str:
     data = _data(result)
     answer, working, process = _answer_and_working(data)
     receipt = _receipt(data)
-    question = str(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
+    question = _question_for_printout(data)
     not_checked = str(data.get("not_checked") or data.get("scope") or "The broader question was not checked.")
+    if receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
+        not_checked = "Checked with exact symbolic algebra."
+    if not receipt and ("goldbach" in question.lower() or ("every even" in question.lower() and "prime" in question.lower())):
+        not_checked = "Goldbach's conjecture is open; no finite search proves it."
     digest = str(data.get("receipt_sha256") or (receipt or {}).get("receipt_sha256") or "")
     board_url = str(data.get("board_url") or BOARD_URL)
     lines = ["# MathCase", "", f"**Question:** {question}", f"**Answer:** {answer}", "**Working:**"]
@@ -223,12 +288,22 @@ def render_printout(result: dict[str, Any]) -> str:
 
 def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
     """Keep structuredContent while putting the human printout first."""
+    structured = result
+    data = result.get("data")
+    if isinstance(data, dict):
+        answer, working, process = _answer_and_working(data)
+        projected_data = dict(data)
+        projected_data["answer_sentence"] = answer
+        projected_data["working"] = working
+        projected_data["process"] = process
+        structured = dict(result)
+        structured["data"] = projected_data
     return CallToolResult(
         content=[
             TextContent(type="text", text=render_printout(result)),
             TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)),
         ],
-        structuredContent=result,
+        structuredContent=structured,
     )
 
 

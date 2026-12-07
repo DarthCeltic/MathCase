@@ -6,7 +6,8 @@
   <title>MathCase answer</title>
   <style>
     :root { color-scheme: light dark; --chalk:#f5f0df; --ink:#182118; --board:#173e34; --accent:#e7b84b; }
-    body { margin:0; padding:16px; background:var(--board); color:var(--chalk); font:16px/1.45 Georgia,serif; }
+    body { margin:0; padding:16px; background:var(--board); color:var(--chalk); font:16px/1.45 Georgia,serif; transition:background .15s ease,color .15s ease; }
+    body[data-theme="whiteboard"] { --chalk:#182118; --board:#f5f0df; --accent:#8b5d00; color-scheme:light; }
     main { max-width:680px; margin:auto; }
     h1 { color:var(--accent); font-size:1.2rem; }
     .line { margin:.55rem 0; }
@@ -49,11 +50,17 @@
     if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
     const heading = text("h1", "MathCase answer");
     const answer = text("p", data.answer_sentence || "MathCase did not certify an answer.", "line");
-    const working = text("pre", Array.isArray(data.how_worked) ? data.how_worked.join("\n") : "", "band");
+    const workingLines = Array.isArray(data.working) ? data.working : (Array.isArray(data.how_worked) ? data.how_worked : []);
+    const working = text("pre", workingLines.join("\n"), "band");
     const toggle = text("button", "Whiteboard");
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "true");
-    toggle.addEventListener("click", () => { working.hidden = !working.hidden; toggle.setAttribute("aria-expanded", String(!working.hidden)); });
+    toggle.addEventListener("click", () => {
+      const whiteboard = document.body.dataset.theme !== "whiteboard";
+      document.body.dataset.theme = whiteboard ? "whiteboard" : "chalkboard";
+      toggle.textContent = whiteboard ? "Chalkboard" : "Whiteboard";
+      toggle.setAttribute("aria-label", whiteboard ? "Switch to chalkboard theme" : "Switch to whiteboard theme");
+    });
     app.append(heading, answer, toggle, working);
     const notChecked = text("p", data.not_checked || data.scope || "The broader question was not checked.", "band");
     app.append(notChecked);

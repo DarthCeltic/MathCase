@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from mathcase.connect import fraction_server
-from mathcase.connect.answer_printout import attach_answer_board_url, render_printout
+from mathcase.connect.answer_printout import as_call_tool_result, attach_answer_board_url, render_printout
 
 
 class AnswerPrintoutTests(unittest.TestCase):
@@ -26,7 +26,8 @@ class AnswerPrintoutTests(unittest.TestCase):
     def test_derivative_printout_uses_power_rule_sentence(self):
         result = fraction_server.mathcase_check_math("derivative", "x^3", "3*x^2")
         text = render_printout(result)
-        self.assertIn("Derivative of x^3 (claimed answer 3*x^2)", text)
+        self.assertIn("Derivative of x^3 (claimed answer: 3*x^2)", text)
+        self.assertIn("True — the derivative of x^3 is 3x^2.", text)
         self.assertIn("3·x^(3−1) = 3x^2", text)
 
     def test_false_derivative_printout_is_a_refusal_of_the_claim(self):
@@ -74,8 +75,34 @@ class AnswerPrintoutTests(unittest.TestCase):
                 self.assertIn(expected, text)
                 self.assertIn("Power rule:", text)
         text = render_printout(fraction_server.mathcase_check_math("derivative", "x^5+2*x", "5*x^4+2"))
-        self.assertIn("Derivative of x^5+2*x (claimed answer 5*x^4+2)", text)
+        self.assertIn("Derivative of x^5+2*x (claimed answer: 5*x^4+2)", text)
         self.assertIn("5·x^(5−1) = 5x^4", text)
+        self.assertIn("d/dx (2x) = 2.", text)
+
+    def test_structured_primality_printout_uses_claimed_question_and_factors(self):
+        result = fraction_server.mathcase_check_math("primality", "91", "prime")
+        text = render_printout(result)
+        self.assertIn("Is 91 prime? (claimed answer: prime)", text)
+        self.assertIn("91 = 7 × 13.", text)
+        self.assertIn("Factored the integer by exact trial division.", text)
+
+    def test_plain_primality_and_choose_printouts_are_plain(self):
+        prime = render_printout(fraction_server.mathcase_plain_question("Is 91 prime?"))
+        self.assertIn("91 = 7 × 13, so 91 is not prime.", prime)
+        choose = render_printout(fraction_server.mathcase_plain_question("What is 12 choose 5?"))
+        self.assertIn("12 choose 5 = 792.", choose)
+
+    def test_plain_goldbach_is_explicit_open_problem(self):
+        text = render_printout(fraction_server.mathcase_plain_question("Can every even number greater than 2 be written as the sum of two primes?"))
+        self.assertIn("No checker ran: this is an open problem.", text)
+        self.assertIn("Goldbach's conjecture is open; no finite search proves it.", text)
+
+    def test_structured_content_contains_printout_working(self):
+        result = fraction_server.mathcase_plain_question("Is 7 times 8 equal to 54?")
+        card = as_call_tool_result(result)
+        data = card.structured_content["data"]
+        self.assertEqual(data["working"], ["7 × 8 = 56", "56 ≠ 54"])
+        self.assertNotEqual(data["working"], data["how_worked"])
 
     def test_answer_app_uses_real_mcp_apps_json_rpc_messages(self):
         from pathlib import Path
@@ -86,6 +113,10 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn('post({ method: "ui/notifications/initialized" })', html)
         self.assertIn('request("ui/open-link"', html)
         self.assertIn("Whiteboard", html)
+        self.assertIn('data.working', html)
+        self.assertIn('data-theme="whiteboard"', html)
+        self.assertIn('toggle.textContent = whiteboard ? "Chalkboard" : "Whiteboard"', html)
+        self.assertNotIn('working.hidden = !working.hidden', html)
 
     def test_answer_tool_titles_use_directory_titles(self):
         from mathcase.connect import fraction_server
