@@ -82,6 +82,21 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertNotIn("conjecture remains open", finite["plain_answer"])
         self.assertEqual(finite["case_suggestions"], [])
 
+    def test_collatz_power_and_reversed_or_empty_ranges_keep_truthful_bounds(self):
+        cases = {
+            "Is the Collatz conjecture true for numbers below 2^68?": "finite Collatz range (1 to 2^68 − 1)",
+            "Has the Collatz conjecture been checked up to 2^71?": "finite Collatz range (1 to 2^71)",
+            "Does Collatz hold from 1000 to 1?": "finite Collatz range (1 to 1000)",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn(expected, formalization["plain_answer"])
+                self.assertNotIn("conjecture remains open", formalization["plain_answer"])
+        empty = _formalization("Is Collatz true for every number less than 1?")
+        self.assertIn("no positive Collatz starting values below 1", empty["plain_answer"])
+        self.assertNotIn("finite Collatz range (1 to 0)", empty["plain_answer"])
+
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
         self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")

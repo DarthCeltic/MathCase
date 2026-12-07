@@ -264,20 +264,54 @@ def _named_open_problem(claim: str) -> str | None:
 def _collatz_numbers(claim: str) -> list[int]:
     """Return explicit Collatz numerals, excluding the 3n+1 recurrence."""
     recurrence_removed = re.sub(r"\b3\s*[nx]\s*\+\s*1\b", " ", claim, flags=re.IGNORECASE)
-    return [int(token) for token in re.findall(r"\b\d+\b", recurrence_removed)]
+    powers: list[int] = []
+
+    def replace_power(match: re.Match[str]) -> str:
+        powers.append(int(match.group("base")) ** int(match.group("exponent")))
+        return " " * len(match.group(0))
+
+    masked = re.sub(
+        r"(?P<base>\d+)\s*(?:\^|\*\*)\s*(?P<exponent>\d+)",
+        replace_power,
+        recurrence_removed,
+    )
+    return powers + [int(token) for token in re.findall(r"\b\d+\b", masked)]
+
+
+def _collatz_number_expression(raw: str) -> tuple[int, str]:
+    """Parse a decimal or caret/double-star power and retain a safe display form."""
+    display = re.sub(r"\s+", "", raw)
+    power = re.fullmatch(r"(\d+)(\^|\*\*)(\d+)", display)
+    if power:
+        return int(power.group(1)) ** int(power.group(3)), display
+    return int(display), display
+
+
+def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
+    """Return ordered numeric bounds and their user-facing exact spellings."""
+    lowered = claim.casefold()
+    token = r"\d+(?:(?:\^|\*\*)\d+)?"
+    match = re.search(rf"\b(?:from|between)\s+({token})\s+(?:to|and)\s+({token})\b", lowered)
+    if match:
+        first, first_text = _collatz_number_expression(match.group(1))
+        second, second_text = _collatz_number_expression(match.group(2))
+        if first <= second:
+            return first, second, first_text, second_text
+        return second, first, second_text, first_text
+    match = re.search(rf"\b(up\s+to|below|less\s+than)\s+({token})\b", lowered)
+    if match:
+        operator, raw = match.group(1), match.group(2)
+        bound, bound_text = _collatz_number_expression(raw)
+        if operator == "up to":
+            return 1, bound, "1", bound_text
+        return 1, bound - 1, "1", f"{bound_text} − 1"
+    return None
 
 
 def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
     """Return a finite range named in a Collatz question, if one is present."""
-    lowered = claim.casefold()
-    match = re.search(r"\b(?:from|between)\s+(\d+)\s+(?:to|and)\s+(\d+)\b", lowered)
-    if match:
-        return int(match.group(1)), int(match.group(2))
-    match = re.search(r"\b(?:up\s+to|below|less\s+than)\s+(\d+)\b", lowered)
-    if match:
-        bound = int(match.group(1))
-        return 1, bound if "up to" in match.group(0) else bound - 1
-    return None
+    details = _collatz_range_details(claim)
+    return details[:2] if details else None
 
 
 def _is_concrete_collatz_instance(claim: str) -> bool:
@@ -536,11 +570,21 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             ),
         }
     if collatz_range and formalization.get("kind") == "review":
-        low, high = collatz_range
+        low, high, low_text, high_text = _collatz_range_details(claim) or (*collatz_range, str(collatz_range[0]), str(collatz_range[1]))
+        if high < 1:
+            formalization = {
+                **formalization,
+                "plain_answer": "There are no positive Collatz starting values below 1; the range is empty.",
+                "questions": ["Would you like to name a positive starting value to check?"],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "A finite Collatz range needs at least one positive starting value.",
+            }
+            return formalization
         formalization = {
             **formalization,
             "plain_answer": (
-                f"This is a finite Collatz range ({low} to {high}), not the conjecture; "
+                f"This is a finite Collatz range ({low_text} to {high_text}), not the conjecture; "
                 "the plain front door does not run it as a checked receipt yet."
             ),
             "questions": [
