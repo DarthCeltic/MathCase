@@ -446,6 +446,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
+        elif "0.999" in lowered or "recurring decimal" in lowered:
+            structured_kind_hint = "rational_arithmetic"
+        elif re.search(r"\b(?:kit|kits)\b", lowered) and re.search(r"\b(?:pack|packs)\b", lowered):
+            structured_kind_hint = "kit_order"
         elif re.search(r"\b(?:sin|cos|tan|sec|csc|cot)\s*\(", lowered):
             structured_kind_hint = "trigonometry"
         elif re.search(r"\b(?:power|powers|exponent|exponents|raised to|squared|cubed|square of|cube of)\b", lowered):
@@ -493,6 +497,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "unit_conversion": "unit conversion",
             "pythagoras": "right-triangle calculation",
             "ratio_simplify": "ratio or rate",
+            "rational_arithmetic": "exact rational arithmetic",
+            "kit_order": "pack and kit order",
             "trigonometry": "trigonometry",
             "power": "powers",
             "log": "logarithms",

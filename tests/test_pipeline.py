@@ -242,11 +242,24 @@ class PipelineTests(unittest.TestCase):
             ("What is -3 squared?", "powers"),
             ("What is sin(60 degrees)?", "trigonometry"),
             ("Is the square root of 2 rational?", "whole-number square roots"),
+            ("Is 0.999... equal to 1?", "exact rational arithmetic"),
+            ("I need 37 kits and packs come in 6, how many packs?", "pack and kit order"),
         ):
             with self.subTest(question=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertEqual(formalization["problem_category"], label)
                 self.assertIsNotNone(formalization["structured_kind_hint"])
+
+    def test_no_contract_decline_is_unmatched_when_it_names_a_checker(self):
+        from scripts.plain_question_scoreboard import QUESTIONS
+
+        for question in QUESTIONS:
+            with self.subTest(question=question.question):
+                formalization = pipeline.start_pipeline(question.question)["data"]["pipeline"]["formalization"]
+                teaching = " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])]).casefold()
+                names_checker = any(token in teaching for token in ("checker", "check", "exact-rational", "polynomial", "prime-number"))
+                if names_checker:
+                    self.assertNotEqual(formalization["problem_category"], "unmatched question")
 
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
