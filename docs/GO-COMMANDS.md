@@ -27,7 +27,7 @@ The workbench is command-line only. A command marked with provider or Lean requi
 | `attackability-forecast-validate` | Validate an attackability forecast against pinned M0 problem and statement digests. | M0 problem/catalog/statement digests and forecast store root. |
 | `pose-local` | Build mutation proposals from trusted signed-parent dossier references. | signed-parent request, dossier root, trusted signers, evidence/artifact/receipt roots and ledgers. |
 | `falsify-local` | Check a provenance-bound M2 proposal for counterexamples with bounded evidence. | proposal, Lean project, Docker/Pantograph/Lean images and snapshot; optional Z3 and signed-parent roots. |
-| `gate-assess` | Assess V3â€“V7 evidence for an existing dossier. | dossier, validated catalog snapshot, V3â€“V7 evidence root, Lean source, reviewer trust and output. |
+| `gate-assess` | Assess V3–V7 evidence for an existing dossier. | dossier, validated catalog snapshot, V3–V7 evidence root, Lean source, reviewer trust and output. |
 | `m4-replay` | Replay a dossier-bound M4 Lean proof in an isolated pinned environment. | dossier/proof, Docker, pinned Lean snapshot/toolchain and optional project root. |
 | `formalizer-run` | Run a provider formalizer under explicit API, artifact, timeout and spend controls. | provider credentials/base URL, route authorization, explicit --dispatch, artifact root, ledgers and budget. |
 | `dossier-revise-m4` | Write a dossier revision linking a validated M0 snapshot and Lean receipt. | existing dossier, validated catalog snapshot, execution-bound Lean receipt and output. |

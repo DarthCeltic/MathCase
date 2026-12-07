@@ -41,7 +41,8 @@ def main() -> int:
         if args.mathcase:
             result = subprocess.run([
                 args.mathcase, "registry-validate", "--registry", str(REGISTRY),
-            ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True)
+            ], cwd=ROOT, text=True, encoding="utf-8", errors="strict",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True)
             go_summary = json.loads(result.stdout)
             for key in ("schema", "source_revision", "summary"):
                 if go_summary.get(key) != registry.get(key):

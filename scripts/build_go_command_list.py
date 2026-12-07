@@ -20,6 +20,7 @@ REQUIREMENT = re.compile(r"^requirement ([a-z0-9-]+): (.+)$", re.MULTILINE)
 def command_output(go: str = "go") -> tuple[list[str], dict[str, str]]:
     result = subprocess.run(
         [go, "run", "./cmd/mathcase"], cwd=ROOT, text=True,
+        encoding="utf-8", errors="strict",
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )
     match = USAGE.search(result.stdout or "")

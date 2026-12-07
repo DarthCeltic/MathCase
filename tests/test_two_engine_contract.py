@@ -40,6 +40,15 @@ class TwoEngineContractTests(unittest.TestCase):
         for path in named_paths:
             self.assertTrue((ROOT / path).exists(), path)
 
+    def test_generated_go_command_docs_are_strict_utf8(self) -> None:
+        docs = ROOT / "docs" / "GO-COMMANDS.md"
+        text = docs.read_bytes().decode("utf-8", errors="strict")
+        self.assertIn("V3–V7", text)
+        self.assertNotIn("â€", text)
+        generator = (ROOT / "scripts" / "build_go_command_list.py").read_text(encoding="utf-8")
+        self.assertIn('encoding="utf-8"', generator)
+        self.assertIn('errors="strict"', generator)
+
 
 if __name__ == "__main__":
     unittest.main()
