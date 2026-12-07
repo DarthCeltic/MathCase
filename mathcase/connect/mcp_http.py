@@ -12,7 +12,7 @@ from threading import Lock
 from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mathcase.connect import fraction_server, pipeline
@@ -156,6 +156,18 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     @mcp.custom_route("/healthz", methods=["GET"])
     async def health(_request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok"})
+
+    @mcp.custom_route("/", methods=["GET", "HEAD"])
+    async def root(_request: Request) -> HTMLResponse:
+        return HTMLResponse(
+            "<!doctype html>"
+            "<html lang='en'><head><meta charset='utf-8'><title>MathCase</title>"
+            "<link rel='icon' href='/favicon.ico'>"
+            "<link rel='icon' type='image/png' sizes='256x256' href='/mathcase-icon.png'>"
+            "<link rel='apple-touch-icon' href='/mathcase-icon.png'></head>"
+            "<body><p>This is the MathCase MCP endpoint at <a href='/mcp'>/mcp</a>.</p>"
+            "<p><a href='https://darthceltic.github.io/mathcase/'>Visit MathCase</a></p></body></html>"
+        )
 
     @mcp.custom_route(fraction_server.ICON_ROUTE, methods=["GET", "HEAD"])
     async def connector_icon(_request: Request) -> FileResponse:
