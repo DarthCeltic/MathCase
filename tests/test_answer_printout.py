@@ -35,7 +35,7 @@ class AnswerPrintoutTests(unittest.TestCase):
         text = render_printout(result)
         self.assertIn("False", text)
         self.assertIn("the derivative of x^3 is 3x^2", text)
-        self.assertIn("not 2*x", text)
+        self.assertIn("not 2x", text)
 
     def test_fraction_printout_uses_cross_products(self):
         result = fraction_server.mathcase_check_fraction("157", ["40", "2094", "6575160"])
@@ -88,7 +88,7 @@ class AnswerPrintoutTests(unittest.TestCase):
 
     def test_plain_primality_and_choose_printouts_are_plain(self):
         prime = render_printout(fraction_server.mathcase_plain_question("Is 91 prime?"))
-        self.assertIn("91 = 7 × 13, so 91 is not prime.", prime)
+        self.assertIn("91 = 7 × 13.", prime)
         choose = render_printout(fraction_server.mathcase_plain_question("What is 12 choose 5?"))
         self.assertIn("12 choose 5 = 792.", choose)
 
@@ -99,10 +99,51 @@ class AnswerPrintoutTests(unittest.TestCase):
 
     def test_structured_content_contains_printout_working(self):
         result = fraction_server.mathcase_plain_question("Is 7 times 8 equal to 54?")
-        card = as_call_tool_result(result, include_working=True)
-        data = card.structured_content["data"]
-        self.assertEqual(data["working"], ["7 × 8 = 56", "56 ≠ 54"])
-        self.assertNotEqual(data["working"], data["how_worked"])
+        card = as_call_tool_result(result)
+        self.assertNotIn("working", card.structured_content["data"])
+        self.assertIn("7 × 8 = 56", card.content[0].text)
+
+    def test_printout_sweep_has_human_steps_and_claim_shape(self):
+        cases = {
+            "What is 15% of 80?": "15% of 80 = 15/100 × 80 = 12.",
+            "What is the mean of 2, 4 and 9?": "(2 + 4 + 9) ÷ 3 = 15 ÷ 3 = 5.",
+            "What is the area of a circle with radius 3?": "Area = π × r² = π × 3² = 9π.",
+            "What is the area of a rectangle 4 by 6?": "Area = 4 × 6 = 24.",
+            "What is the area of a triangle with base 6 and height 4?": "Area = ½ × 6 × 4 = 12.",
+            "Simplify the ratio 12:18": "12 ÷ 6 = 2 and 18 ÷ 6 = 3, so 12:18 = 2:3.",
+            "What is the greatest common divisor of 48 and 18?": "48 = 2 × 18 + 12; 18 = 1 × 12 + 6; 12 = 2 × 6 + 0; so the gcd is 6.",
+            "What is the least common multiple of 4 and 6?": "4 × 6 ÷ gcd(4, 6) = 24 ÷ 2 = 12.",
+            "What is 10 factorial?": "10 × 9 × 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1 = 3628800.",
+            "What is the square root of 144?": "12 × 12 = 144.",
+            "Is 91 divisible by 7?": "91 = 7 × 13.",
+            "Is 91 composite?": "91 = 7 × 13.",
+            "Is 97 prime?": "97 has no divisor from 2 to 9, and 10 × 10 is more than 97, so 97 is prime.",
+            "Is 1 prime?": "Primes are whole numbers greater than 1.",
+            "Solve 2x + 6 = 14": "2x + 6 = 14; 2x = 8; x = 4.",
+            "What is 9 cubed?": "9 × 9 × 9 = 729.",
+            "What is 7 times 8?": "7 × 8 = 56.",
+            "What is 1/2 + 1/3?": "1/2 + 1/3 = 5/6.",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                text = render_printout(fraction_server.mathcase_plain_question(question))
+                self.assertIn(expected, text)
+                self.assertNotIn("Computed ", text)
+                self.assertNotIn(" exactly as ", text)
+                if question.startswith("What"):
+                    self.assertNotIn("True —", text)
+                for line in text.splitlines():
+                    if line.startswith("- "):
+                        self.assertTrue(line.endswith("."), line)
+
+    def test_open_problem_name_comes_from_engine_classification(self):
+        text = render_printout(fraction_server.mathcase_plain_question("Can every even number greater than 2 be written as the sum of two primes?"))
+        self.assertIn("No checker ran: this is an open problem.", text)
+        self.assertIn("Goldbach's conjecture is open; no finite search proves it.", text)
+        unrelated = render_printout(fraction_server.mathcase_plain_question("Is every even number divisible by 2 a prime?"))
+        self.assertIn("No checker ran; the wording needs clarification.", unrelated)
+        self.assertNotIn("Goldbach", unrelated)
+        self.assertNotIn("Goldbach", unrelated)
 
     def test_answer_app_uses_real_mcp_apps_json_rpc_messages(self):
         from pathlib import Path

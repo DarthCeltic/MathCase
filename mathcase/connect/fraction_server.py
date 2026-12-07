@@ -332,6 +332,7 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
             "questions": formalization.get("questions", []),
             "category": formalization.get("problem_category"),
             "structured_kind_hint": formalization.get("structured_kind_hint"),
+            "open_problem_name": formalization.get("open_problem_name"),
             "receipt": receipt,
             "receipt_sha256": receipt.get("receipt_sha256") if receipt else None,
             "pipeline_id": state.get("pipeline_id"),
