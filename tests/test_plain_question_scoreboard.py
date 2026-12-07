@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORICAL_HASHES = {
     "docs/scoreboard-20261204-v1-historical.json": "635bcacd73258ae1fd2011f7a151cdc8c4145e4f0c2eee672b5ba6dd6307e57e",
     "docs/scoreboard-20261204-v1-historical.md": "1678b67bb35c04ca13f5ef4a67a290b0be94f4a8f33a792d94f0640a9c00b2da",
+    "docs/scoreboard-20261204.json": "a4e2887a591e0bd46d9b04e0e912e6eededf5009ae0a76088cc9e18e65ecb414",
+    "docs/scoreboard-20261204.md": "4d13a40b05a76fc248140263ae2a27ad4b9450cbc760956323f05632aa7d3a08",
 }
 
 

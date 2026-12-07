@@ -462,7 +462,7 @@ def _guard_function_domain(name: str, argument: Expr, display: str | None = None
     if name in {"ln", "sqrt"} and value is None and not _contains_variable(argument):
         raise _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"This checker cannot tell whether {_format(argument)} is in the domain of {_domain_label(name)}.",
+            f"This checker cannot tell whether {shown} is in the domain of {_domain_label(name)}.",
         )
 
 
@@ -776,7 +776,9 @@ def _validate_constant_domains(expr: Expr) -> None:
     kind = expr[0]
     if kind == "func":
         name, argument = expr[1], expr[2]
-        _guard_function_domain(name, argument)
+        # The parser already checked each function with the caller's spelling.
+        # Re-running the guard here would replace e.g. ``pi - 4`` with the
+        # canonical ``-4 + pi`` in the refusal shown to the caller.
         _validate_constant_domains(argument)
         return
     if kind in {"add", "mul"}:

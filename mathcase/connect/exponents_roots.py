@@ -257,6 +257,12 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
     else:
         sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
     core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": MAX_ABS}}
+    if kind == "power" and _fraction(raw.get("base"), "base") == 0 and _integer(raw.get("exponent"), "exponent") == 0:
+        # The plain-language 0^0 route is an explicit product convention.  It
+        # is receipt-bound so removing or changing this field invalidates the
+        # replay; caret arithmetic receipts use their historical schema and
+        # remain byte-for-byte unchanged.
+        core["convention"] = "0^0 = 1"
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}
     return projection.envelope({"case_id": CASE_ID, "kind": kind, "verdict": verdict, "answer_sentence": sentence, "how_worked": worked, "not_checked": "Only this typed exact power, root or integral logarithm was checked; no approximation or broader identity was inferred.", "scope": SCOPE, "limits": core["limits"], "receipt": receipt, "board_url": BOARD_URL}, sources=[SOURCE], untrusted=["problem", "answer", "answer_sentence", "how_worked", "not_checked"])

@@ -1474,12 +1474,14 @@ def _plain_answer_for_native(
     if case_id == exponents_roots.CASE_ID:
         label = str(inputs.get("display_label", "the supplied power"))
         computed = str(receipt.get("computed", ""))
+        convention = receipt.get("convention")
+        suffix = " by convention" if convention else ""
         if inputs.get("display_mode") == "claim":
             claimed = str(inputs.get("display_claimed", receipt.get("answer", "")))
             if verdict == "EXPONENT_TRUE":
-                return f"True — {label} = {computed}"
-            return f"False — {label} = {computed}, not {claimed}"
-        return f"{label} = {computed}"
+                return f"True — {label} = {computed}{suffix}"
+            return f"False — {label} = {computed}{suffix}, not {claimed}"
+        return f"{label} = {computed}{suffix}"
     if case_id == calculus.CASE_ID:
         if "computed_coefficients" in receipt:
             return f"Derivative of {_display_expression(_value_question_expression(claim).replace('the derivative of ', ''))} = {receipt.get('computed_polynomial')}"
@@ -1786,21 +1788,21 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
             if re.search(r"\b(?:squared|cubed)\b.*\b(?:squared|cubed)\b", expression, re.IGNORECASE):
                 return _power_review(
                     "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
-                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'"],
                 )
             if re.search(r"\b(?:squared|cubed)\b", expression, re.IGNORECASE) and re.search(r"(?:[+*/-]\s*[0-9]|\b(?:plus|minus|times|divided\s+by)\b)", expression, re.IGNORECASE):
                 return _power_review(
                     "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
-                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'"],
                 )
             if re.search(r"\bto\s+the\s+(?:power|[0-9]+(?:st|nd|rd|th))\b", expression, re.IGNORECASE) and re.search(r"\b(?:plus|minus|times|divided\s+by)\s+[+-]?\d", expression, re.IGNORECASE):
                 return _power_review(
                     "I can check one exact power at a time; this mixed expression needs explicit parentheses.",
-                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'?"],
+                    ["Which single power should I check?", "For a working example, try 'What is 12 squared?'"],
                 )
             return _power_review(
                 "I can only check a power whose base is a number written in digits, like 12, 1.5 or (2/3).",
-                ["Which numeric base and whole-number exponent should I use?", "For a working example, try 'What is 12 squared?'?"],
+                ["Which numeric base and whole-number exponent should I use?", "For a working example, try 'What is 12 squared?'"],
             )
         return None
 
@@ -1818,7 +1820,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
     except (ValueError, ZeroDivisionError):
         return _power_review(
             "I could not read the base as one exact number, so I did not run a checker.",
-            ["Which numeric base should I use?", "For a working example, try 'What is 12 squared?'?"],
+            ["Which numeric base should I use?", "For a working example, try 'What is 12 squared?'"],
         )
     exponent_text = parts["exponent"]
     try:
@@ -1828,35 +1830,30 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
     if exponent_fraction is None or exponent_fraction.denominator != 1:
         return _power_review(
             "This power uses a non-whole-number exponent; the plain checker handles whole-number exponents only.",
-            ["Can you give a whole-number exponent?", "For a working example, try 'What is 2 to the power of 10?'?"],
+            ["Can you give a whole-number exponent?", "For a working example, try 'What is 2 to the power of 10?'"],
         )
     exponent = exponent_fraction.numerator
-    if base == 0 and exponent == 0:
-        return _power_review(
-            "0 to the power of 0 is convention-dependent, so I did not run a checker.",
-            ["Which convention should I use for 0^0?", "For a working example, try 'What is 2 to the power of 10?'?"],
-        )
     if base == 0 and exponent < 0:
         return _power_review(
             "Zero to a negative power divides by zero, so it is undefined.",
-            ["Use a nonzero base for a negative exponent.", "For a working example, try 'What is 2 to the power of -1?'?"],
+            ["Use a nonzero base for a negative exponent.", "For a working example, try 'What is 2 to the power of -1?'"],
         )
     if abs(exponent) > exponents_roots.MAX_EXPONENT:
         return _power_review(
             "That exponent is outside the exact checker size limit, so I did not run a checker.",
-            ["Use an exponent from -1000 through 1000.", "For a working example, try 'What is 2 to the power of 10?'?"],
+            ["Use an exponent from -1000 through 1000.", "For a working example, try 'What is 2 to the power of 10?'"],
         )
     try:
         computed = base**exponent
     except (OverflowError, ZeroDivisionError):
         return _power_review(
             "That exact power is outside the checker size limit, so I did not run a checker.",
-            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'?"],
+            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'"],
         )
     if abs(computed.numerator) > exponents_roots.MAX_ABS or computed.denominator > exponents_roots.MAX_ABS:
         return _power_review(
             "That exact power is outside the checker size limit, so I did not run a checker.",
-            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'?"],
+            ["Use a smaller base or exponent.", "For a working example, try 'What is 2 to the power of 10?'"],
         )
     computed_text = _fraction_display({"numerator": str(computed.numerator), "denominator": str(computed.denominator)})
     answer_text = computed_text
@@ -1865,14 +1862,14 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
         if not expected_text:
             return _power_review(
                 "I could not read the claimed value, so I did not run a checker.",
-                ["What exact value should I compare with the power?", "For a working example, try 'Is 12 squared equal to 144?'?"],
+                ["What exact value should I compare with the power?", "For a working example, try 'Is 12 squared equal to 144?'"],
             )
         try:
             claimed = Fraction(re.sub(r"\s+", "", expected_text))
         except (ValueError, ZeroDivisionError):
             return _power_review(
                 "I could not read the claimed value as one exact number, so I did not run a checker.",
-                ["What exact numeric value should I compare?", "For a working example, try 'Is 12 squared equal to 144?'?"],
+                ["What exact numeric value should I compare?", "For a working example, try 'Is 12 squared equal to 144?'"],
             )
         display_claimed = expected_text.replace(" ", "")
         answer_text = _fraction_display({"numerator": str(claimed.numerator), "denominator": str(claimed.denominator)})
@@ -2039,7 +2036,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             "I cannot check trigonometric or other non-polynomial values here, so I did not run a checker.",
             [
                 "Can you rewrite this as a finite polynomial in x?",
-                "Or would you like a supported exact example such as 'What is the area of a circle with radius 3?'?",
+                "Or would you like a supported exact example such as 'What is the area of a circle with radius 3?'",
             ],
             plain_answer="This trigonometric or non-polynomial expression is not checked yet.",
         )
@@ -2048,7 +2045,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             "I can differentiate polynomials in x only; this expression needs a wider symbolic-calculus check.",
             [
                 "Can you rewrite the expression as a finite polynomial in x?",
-                "Or would you like a supported example such as 'What is the derivative of x^3?'?",
+                "Or would you like a supported example such as 'What is the derivative of x^3?'",
             ],
             plain_answer="I can differentiate polynomials in x only.",
         )
@@ -2349,7 +2346,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "I recognized a rectangle, but its dimensions are not terminating exact decimals in the current checker.",
                 [
                     "Can you write each side as a terminating decimal?",
-                    "For a working example, try 'What is the area of a rectangle with length 6 and width 4?'?",
+                    "For a working example, try 'What is the area of a rectangle with length 6 and width 4?'",
                 ],
                 plain_answer="This rectangle dimension spelling is not checked yet.",
             )
@@ -2380,7 +2377,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "I recognized a rectangle, but its dimensions are not terminating exact decimals in the current checker.",
                 [
                     "Can you write each side as a terminating decimal?",
-                    "For a working example, try 'A rectangle is 5 by 3. What is its perimeter?'?",
+                    "For a working example, try 'A rectangle is 5 by 3. What is its perimeter?'",
                 ],
                 plain_answer="This rectangle dimension spelling is not checked yet.",
             )
@@ -2626,7 +2623,7 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             "I recognize a calculus expression, but this plain route checks finite polynomial derivatives only.",
             [
                 "Can you rewrite it as a finite polynomial in x?",
-                "For a working example, try 'What is the derivative of x^3?'?",
+                "For a working example, try 'What is the derivative of x^3?'",
             ],
             plain_answer="I can differentiate polynomials in x only; this expression is not checked yet.",
         )
@@ -2635,7 +2632,7 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             "I recognize a geometry question, but this wording does not give a supported shape and all its dimensions.",
             [
                 "Which shape and dimensions should I use?",
-                "For a working example, try 'What is the area of a circle with radius 3?'?",
+                "For a working example, try 'What is the area of a circle with radius 3?'",
             ],
             plain_answer="Geometry is recognised, but this shape or dimension set is not checked yet.",
         )
@@ -2644,7 +2641,7 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             "I recognize a probability question, but I need a finite experiment and its assumptions.",
             [
                 "What finite outcomes and probabilities should I use?",
-                "For a working example, try 'What is the probability of exactly two heads in three fair coin flips?'?",
+                "For a working example, try 'What is the probability of exactly two heads in three fair coin flips?'",
             ],
             plain_answer="Probability is recognised, but this experiment is not specified for a checker.",
         )

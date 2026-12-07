@@ -80,14 +80,15 @@ to a false receipt.
 
 ## Stable release artifact
 
-The checked-in [JSON report](scoreboard-20261204.json) and
-[Markdown report](scoreboard-20261204.md) omit machine-dependent wall time.
+The checked-in [JSON report](scoreboard-20261206.json) and
+[Markdown report](scoreboard-20261206.md) omit machine-dependent wall time.
+The 2026-12-04 report is kept unchanged as an earlier record; only decline wording differs.
 They are generated with:
 
 ```sh
 python -I -B scripts/plain_question_scoreboard.py --stable \
-  --json docs/scoreboard-20261204.json \
-  --markdown docs/scoreboard-20261204.md
+  --json docs/scoreboard-20261206.json \
+  --markdown docs/scoreboard-20261206.md
 ```
 
 The public-tests workflow rebuilds both files and compares their bytes on

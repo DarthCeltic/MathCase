@@ -87,8 +87,8 @@ jobs:
           python -I -B scripts/plain_question_scoreboard.py --stable \
             --json scoreboard.generated.json \
             --markdown scoreboard.generated.md
-          cmp --silent docs/scoreboard-20261204.json scoreboard.generated.json
-          cmp --silent docs/scoreboard-20261204.md scoreboard.generated.md
+          cmp --silent docs/scoreboard-20261206.json scoreboard.generated.json
+          cmp --silent docs/scoreboard-20261206.md scoreboard.generated.md
 
   container:
     name: Build and probe the MCP image

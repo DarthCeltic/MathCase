@@ -53,7 +53,6 @@ class PlainPowerTests(unittest.TestCase):
     def test_ambiguous_and_out_of_scope_power_words_decline(self):
         cases = {
             "What is -3 squared?": "ambiguous",
-            "What is 0 to the power of 0?": "convention-dependent",
             "What is 0 to the power of -1?": "divides by zero",
             "What is 2 to the power of 1/2?": "whole-number exponents only",
             "What is 12 squared plus 5?": "mixed expression",
@@ -99,6 +98,28 @@ class PlainPowerTests(unittest.TestCase):
         self.assertEqual(result["status"], "NATIVE_CHECKED")
         self.assertEqual(result["receipt"]["verdict"], "EXPONENT_TRUE")
         self.assertEqual(catalog.replay(result["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_word_zero_power_uses_receipt_bound_convention(self):
+        for question, expected in {
+            "What is 0 to the power of 0?": "0 to the power of 0 = 1 by convention",
+            "Is 0 to the power of 0 equal to 1?": "True — 0 to the power of 0 = 1 by convention",
+            "Is 0 to the power of 0 equal to 0?": "False — 0 to the power of 0 = 1 by convention, not 0",
+            "What is (0/5) to the power of 0?": "(0/5) to the power of 0 = 1 by convention",
+        }.items():
+            with self.subTest(question=question):
+                formalization = self._formalization(question)
+                receipt = formalization["native_receipt"]
+                self.assertEqual(formalization["plain_answer"], expected)
+                self.assertEqual(receipt["convention"], "0^0 = 1")
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                forged = copy.deepcopy(receipt)
+                forged.pop("convention")
+                with self.assertRaises(projection.ConnectRefusal):
+                    catalog.replay(forged)
+                changed = copy.deepcopy(receipt)
+                changed["convention"] = "0^0 = 0"
+                with self.assertRaises(projection.ConnectRefusal):
+                    catalog.replay(changed)
 
     def test_power_rows_are_in_the_separate_scoreboard_source(self):
         report = run_power_scoreboard()
