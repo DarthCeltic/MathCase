@@ -125,7 +125,7 @@ class RegisteredReplayTests(unittest.TestCase):
             "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
         ):
             expected = subprocess.check_output(
-                ["git", "show", f"{revision}:{relative}"],
+                ["git", "cat-file", "blob", f"{revision}:{relative}"],
                 cwd=registered_replay.ROOT,
                 env=git_env,
             )
@@ -225,7 +225,7 @@ class RegisteredReplayTests(unittest.TestCase):
             "reproduction/kissing-5d-d5-local-max-v1/result.json",
         ):
             expected = subprocess.check_output(
-                ["git", "show", f"{revision}:{relative}"],
+                ["git", "cat-file", "blob", f"{revision}:{relative}"],
                 cwd=registered_replay.ROOT,
                 env=git_env,
             )
