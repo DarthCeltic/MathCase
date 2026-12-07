@@ -109,6 +109,30 @@ class OverviewTests(unittest.TestCase):
         ambiguous = catalog.find_case("Can you solve this?")["data"]
         self.assertEqual(ambiguous["question_routing"]["reason_code"], "NO_SUPPORTED_CHECKER_MATCH")
 
+    def test_short_case_search_uses_kind_and_simple_stemming(self):
+        expected = {
+            "prime": "integer-primality-factorization",
+            "primality": "integer-primality-factorization",
+            "factor": "integer-primality-factorization",
+            "factorization": "integer-primality-factorization",
+            "gcd": "bounded-concrete-math",
+            "lcm": "bounded-concrete-math",
+            "integral": "structured-calculus",
+            "matrix": "structured-matrices",
+            "fraction": "rational-arithmetic",
+            "ratio": "structured-ratios-rates",
+            "derivative": "polynomial-derivative",
+            "probability": "finite-binomial-probability",
+            "midpoint": "right-triangle-midpoint",
+        }
+        for query, case_id in expected.items():
+            with self.subTest(query=query):
+                self.assertEqual(catalog.find_case(query)["data"]["matches"][0]["case_id"], case_id)
+        self.assertEqual(
+            catalog.find_case("Is 97 prime?")["data"]["matches"][0]["case_id"],
+            "integer-primality-factorization",
+        )
+
     def test_plain_integer_question_points_to_pipeline_precheck(self):
         result = catalog.find_case("What is 2 + 2?")["data"]["matches"]
         path = next(row for row in result if row["case_id"] == "plain-text-pipeline")

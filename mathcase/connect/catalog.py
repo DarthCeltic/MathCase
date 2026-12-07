@@ -78,6 +78,54 @@ _LEGACY_TITLES = {key: TITLES[key] for key in (
 )}
 _SAVED_EVIDENCE_IDS = {recorded_lean.CASE_ID, *research_evidence.ALLOWED_IDS}
 _FINITE_NATIVE_IDS = {integer_parity.CASE_ID, modular_descent.CASE_ID, ising_recount.CASE_ID}
+_STRUCTURED_DISCOVERY = {
+    calculus_structured.CASE_ID: {
+        "title": "Check exact polynomial calculus",
+        "scope": calculus_structured.SCOPE,
+    },
+    matrices.CASE_ID: {
+        "title": "Check exact rational matrices",
+        "scope": matrices.SCOPE,
+    },
+    ratios_rates.CASE_ID: {
+        "title": "Check exact ratios and rates",
+        "scope": ratios_rates.SCOPE,
+    },
+}
+
+
+def _structured_discovery_case(case_id: str) -> dict[str, Any]:
+    """Project one formal checker as a searchable case without running it."""
+    details = _STRUCTURED_DISCOVERY[case_id]
+    return {
+        "case_id": case_id,
+        "title": details["title"],
+        "tool": "mathcase_check_math",
+        "availability": "live",
+        "scope": details["scope"],
+        "reason": "Send a kind, problem and answer in a structured form; plain English is not interpreted automatically.",
+    }
+
+
+def _short_query_preference(query: str) -> str | None:
+    """Return a preferred first route for a one-to-three-word search."""
+    if any(mark in query for mark in ("?", "=", "(", ")", ":", ";")):
+        return None
+    tokens = re.findall(r"[a-z0-9]+", query.casefold())
+    if not tokens or len(tokens) > 3:
+        return None
+    words = set(tokens)
+    if words & {"prime", "primes", "primality", "factor", "factors", "factorization", "factorisation"}:
+        return integer_factors.CASE_ID
+    if words & {"integral", "integrals", "antiderivative", "derivative", "calculus"}:
+        return calculus_structured.CASE_ID if words & {"integral", "integrals", "antiderivative"} else calculus.CASE_ID
+    if words & {"matrix", "matrices", "determinant", "eigenvalue", "eigenvector"}:
+        return matrices.CASE_ID
+    if words & {"ratio", "ratios", "rate", "rates", "proportion", "proportions"}:
+        return ratios_rates.CASE_ID
+    if words & {"fraction", "fractions"}:
+        return ARITHMETIC
+    return None
 
 
 def _catalog_match(case_id: str, **details: Any) -> dict[str, Any]:
@@ -351,6 +399,9 @@ def find_case(question: str = "") -> dict:
                 candidates.append(LINEAR)
             if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
                 candidates.append(kit_order.CASE_ID)
+        preferred_short_case = _short_query_preference(query)
+        if preferred_short_case and preferred_short_case not in candidates:
+            candidates.insert(0, preferred_short_case)
         if _closed_numeric_equality(query):
             registry_matches = []
         elif _sqrt2_rationality_intent(query):
@@ -364,11 +415,11 @@ def find_case(question: str = "") -> dict:
         plain_integer_question = False
     candidates = list(dict.fromkeys(candidates))
     matches = [
-        _catalog_match(
+        (_structured_discovery_case(key) if key in _STRUCTURED_DISCOVERY else _catalog_match(
             key,
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
             **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
-        )
+        ))
         for key in candidates
     ]
     if parity_claim is not None:
