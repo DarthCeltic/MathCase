@@ -1,6 +1,5 @@
 import hashlib
 import re
-import subprocess
 import unittest
 from pathlib import Path
 
@@ -18,37 +17,16 @@ class DocumentationIndexTests(unittest.TestCase):
         self.assertEqual(sum(1 for line in start.splitlines() if re.match(r"^\d+\. ", line)), 6)
 
     def test_moved_historical_pair_is_byte_exact(self):
-        for name in (
-            "scoreboard-20261204-v2-arithmetic-historical.json",
-            "scoreboard-20261204-v2-arithmetic-historical.md",
-        ):
-            old = f"docs/{name}"
+        # SHA-256 of each file at docs/<name> on main 8ca38810, before the move.
+        # Pinned here because a shallow CI checkout has no history to read.
+        expected = {
+            "scoreboard-20261204-v2-arithmetic-historical.json":
+                "3fc710e9014aa552ebf3643b0d301ad9dc476ecfee3ad857b74be748b74be59f",
+            "scoreboard-20261204-v2-arithmetic-historical.md":
+                "d1fd8ce6e9f6a056bba988160eee925f56c3679d3aa5f26c63b73d3f4ccb382e",
+        }
+        for name, digest in expected.items():
             current = ROOT / "docs" / "history" / name
             self.assertTrue(current.is_file(), name)
-            revisions = subprocess.run(
-                ["git", "rev-list", "--all", "--", old],
-                cwd=ROOT,
-                check=True,
-                capture_output=True,
-                encoding="utf-8",
-            ).stdout.splitlines()
-            revision = next(
-                revision
-                for revision in revisions
-                if subprocess.run(
-                    ["git", "cat-file", "-e", f"{revision}:{old}"],
-                    cwd=ROOT,
-                    check=False,
-                    capture_output=True,
-                    encoding="utf-8",
-                ).returncode == 0
-            )
-            result = subprocess.run(
-                ["git", "show", f"{revision}:{old}"],
-                cwd=ROOT,
-                check=True,
-                capture_output=True,
-                encoding="utf-8",
-            )
-            old_bytes = result.stdout.encode("utf-8")
-            self.assertEqual(hashlib.sha256(old_bytes).digest(), hashlib.sha256(current.read_bytes()).digest(), name)
+            self.assertFalse((ROOT / "docs" / name).exists(), name)
+            self.assertEqual(hashlib.sha256(current.read_bytes()).hexdigest(), digest, name)
