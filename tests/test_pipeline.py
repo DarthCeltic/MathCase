@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection
+from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection, structured_math
 
 
 class PipelineTests(unittest.TestCase):
@@ -244,8 +244,8 @@ class PipelineTests(unittest.TestCase):
                 self.assertFalse(any("structured form" in item for item in formalization["questions"]))
 
         for question in (
-            "Is 27 a Collatz number that reaches 1?",
-            "Is 28 the sum of two primes?",
+            "Is 37 a Collatz number that reaches 1?",
+            "Is 73 the sum of two primes?",
         ):
             with self.subTest(not_open=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
@@ -271,15 +271,82 @@ class PipelineTests(unittest.TestCase):
                 self.assertNotEqual(formalization["problem_category"], "open problem")
                 self.assertIn("prime", formalization.get("plain_answer", "").lower())
         bounded_questions = (
-            "Does 6 reach 1 under the Collatz map?",
-            "Is 101 a twin prime?",
-            "Is 27 a Collatz number that reaches 1?",
-            "Is 28 the sum of two primes?",
+            "Does 37 reach 1 under the Collatz map?",
+            "Is 59 a twin prime?",
+            "Is 73 a Collatz number that reaches 1?",
+            "Is 89 the sum of two primes?",
         )
         for question in bounded_questions:
             with self.subTest(bounded=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertNotEqual(formalization["problem_category"], "open problem")
+    def test_recognised_power_decline_keeps_kind_and_no_structured_question(self):
+        formalization = pipeline.start_pipeline("What is 0 to the power of -2?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(formalization["problem_category"], "powers")
+        self.assertEqual(formalization["structured_kind_hint"], "power")
+        self.assertIn("divides by zero", formalization["teaching"])
+        self.assertFalse(any("structured form for powers" in q for q in formalization["questions"]))
+
+    def test_unmatched_sentences_have_no_structured_kind_hint(self):
+        for question in (
+            "hello",
+            "asdf qwer",
+            "What is the meaning of life?",
+            "I need 3 kits of 12 pens for my class, how many pens?",
+            "I counted 1 2 3 ... sheep",
+            "The pattern keeps repeating, is 2+2=4?",
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "unmatched question")
+                self.assertIsNone(formalization["structured_kind_hint"])
+
+    def test_recognised_declines_use_their_kind_label(self):
+        for question, label in (
+            ("What is -3 squared?", "powers"),
+            ("What is sin(60 degrees)?", "trigonometry"),
+            ("Is the square root of 2 rational?", "whole-number square roots"),
+            ("Is 0.999... equal to 1?", "exact rational arithmetic"),
+            ("I need 37 kits and packs come in 6, how many packs?", "pack and kit order"),
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], label)
+                if label in {"exact rational arithmetic", "pack and kit order"}:
+                    self.assertIsNone(formalization["structured_kind_hint"])
+                else:
+                    self.assertIsNotNone(formalization["structured_kind_hint"])
+
+    def test_every_plain_decline_hint_is_a_supported_structured_kind(self):
+        from scripts.plain_question_scoreboard import QUESTIONS
+
+        questions = [item.question for item in QUESTIONS] + [
+            "What is sin(60 degrees)?",
+            "What is cos(0)?",
+            "What is tan(1)?",
+            "Is 0.999... equal to 1?",
+            "I need 37 kits and packs come in 6, how many packs?",
+        ]
+        hints = set()
+        for question in questions:
+            hints.add(pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"].get("structured_kind_hint"))
+        for hint in sorted(value for value in hints if value):
+            with self.subTest(hint=hint):
+                try:
+                    structured_math.check_math(hint, "1", "1")
+                except projection.ConnectRefusal as refused:
+                    self.assertNotEqual(refused.code, "STRUCTURED_KIND_UNSUPPORTED")
+
+    def test_no_contract_decline_is_unmatched_when_it_names_a_checker(self):
+        from scripts.plain_question_scoreboard import QUESTIONS
+
+        for question in QUESTIONS:
+            with self.subTest(question=question.question):
+                formalization = pipeline.start_pipeline(question.question)["data"]["pipeline"]["formalization"]
+                teaching = " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])]).casefold()
+                names_checker = any(token in teaching for token in ("checker", "check", "exact-rational", "polynomial", "prime-number"))
+                if names_checker:
+                        self.assertNotEqual(formalization["problem_category"], "unmatched question")
 
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]

@@ -152,6 +152,13 @@ class OverviewTests(unittest.TestCase):
                     "structured-exponents-roots-logs",
                 )
 
+    def test_discovery_routes_ratio_shape_and_integral_log_questions(self):
+        ratio = catalog.find_case("ratio 4:6")["data"]["matches"]
+        self.assertEqual(ratio[0]["case_id"], "structured-ratios-rates")
+        self.assertNotIn("collatz-parity-bridge-v2", {row["case_id"] for row in ratio})
+        logarithm = catalog.find_case("What is log base 2 of 8?")["data"]["matches"]
+        self.assertEqual(logarithm[0]["case_id"], "structured-exponents-roots-logs")
+
     def test_plain_integer_question_points_to_pipeline_precheck(self):
         result = catalog.find_case("What is 2 + 2?")["data"]["matches"]
         path = next(row for row in result if row["case_id"] == "plain-text-pipeline")
