@@ -29,4 +29,3 @@ file and manifest; the frozen v2–v9 files remain available for exact replay.
 scoreboard, the parity walk, and the public case-desk launchers are current
 release tooling. Run their `--check` or documented test command before a
 release; do not infer a research claim from a tool name alone.
-
