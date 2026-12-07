@@ -65,6 +65,29 @@ def _entries() -> list[dict]:
     return coverage.get_map()["data"]["entries"]
 
 
+def _state_counts() -> dict[str, int]:
+    """Return the engine-owned counts used by both visitor-facing inventories."""
+    data = coverage.get_map()["data"]
+    counts = data.get("state_counts")
+    if not isinstance(counts, dict):
+        raise RuntimeError("coverage map is missing engine-owned state_counts")
+    expected = {"answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet"}
+    if set(counts) != expected or sum(counts.values()) != len(data["entries"]):
+        raise RuntimeError("coverage map state_counts do not cover every entry")
+    return {str(key): int(value) for key, value in counts.items()}
+
+
+def _state_summary() -> str:
+    counts = _state_counts()
+    return (
+        "Coverage states (from `mathcase_get_coverage`): "
+        f"answers in plain words: {counts['answers']}; "
+        f"checked in set form: {counts['checked_structured_not_plain']}; "
+        f"recognised, not yet checkable: {counts['recognised_not_yet_checkable']}; "
+        f"not yet: {counts['not_yet']}."
+    )
+
+
 def _entry_by_kind(entries: list[dict]) -> dict[str, dict]:
     return {str(entry["kind"]): entry for entry in entries}
 
@@ -95,6 +118,8 @@ def render() -> str:
         "rows go through `mathcase_check_math` with a `kind`, a `problem` and an "
         "`answer`. Every kind is in [the full list](docs/structured-door.md).",
         "",
+        _state_summary(),
+        "",
         *_table(selected),
         "",
         *_tail(),
@@ -113,6 +138,8 @@ def render_docs() -> str:
         "(`mathcase.connect.coverage.get_map()`), with one row for each kind. "
         "\"Needs more input\" means MathCase recognises the question but needs "
         "a set form or more detail. \"Not yet\" means it declines.",
+        "",
+        _state_summary(),
         "",
         *_table(_entries()),
         *_tail(),

@@ -339,6 +339,26 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(dict(headers)["allow"], "POST")
         self.assertEqual(self.request("GET", headers={"Origin": "https://unlisted.example"})[0], 403)
 
+    def test_connector_root_is_a_static_favicon_discovery_page(self):
+        status, headers, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertTrue(dict(headers)["content-type"].startswith("text/html"))
+        page = body.decode("utf-8")
+        for fragment in (
+            "<title>MathCase</title>",
+            "This is the MathCase MCP endpoint at",
+            "href='/mcp'",
+            "href='/favicon.ico'",
+            "href='/mathcase-icon.png'",
+            "href='https://darthceltic.github.io/mathcase/'",
+        ):
+            self.assertIn(fragment, page)
+        self.assertNotIn("<script", page.casefold())
+        status, headers, body = self.request("HEAD", "/")
+        self.assertEqual(status, 200)
+        self.assertTrue(dict(headers)["content-type"].startswith("text/html"))
+        self.assertEqual(body, b"")
+
 
 class ExtendedHTTPTests(FractionHTTPTests):
     toolset = "legacy-extended"

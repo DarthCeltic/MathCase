@@ -22,9 +22,16 @@ import time
 from threading import Thread
 from typing import Any, Iterator
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+UNMATCHED_BOARD_QUESTIONS = (
+    "hello",
+    "asdf qwer",
+    "What is the meaning of life?",
+    "I need 3 kits of 12 pens for my class, how many pens?",
+)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if hasattr(sys.stdout, "reconfigure"):
@@ -119,8 +126,15 @@ class _SiteHandler(http.server.SimpleHTTPRequestHandler):
     source_root: Path | None = None
 
     def translate_path(self, path: str) -> str:
+        path = urlsplit(path).path
         if path.startswith("/browser-source/") and self.source_root is not None:
-            return str(self.source_root / Path(path.removeprefix("/browser-source/")))
+            source_root = self.source_root.resolve()
+            candidate = (source_root / Path(path.removeprefix("/browser-source/"))).resolve()
+            try:
+                candidate.relative_to(source_root)
+            except ValueError:
+                return str(source_root / "__mathcase_path_outside_source_root__")
+            return str(candidate)
         return super().translate_path(path)
 
     def log_message(self, *_args: object) -> None:
@@ -149,7 +163,12 @@ def _site_rows(origin: str, source_root: Path | None, rows: list[dict[str, Any]]
         raise RuntimeError("Playwright is required for the board half of this check") from exc
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="chrome")
+        try:
+            browser = playwright.chromium.launch(channel="chrome")
+        except Exception:
+            # Public runners do not all ship Google Chrome. Playwright's
+            # pinned Chromium is the same browser engine for this check.
+            browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": 1366, "height": 900})
         page = context.new_page()
         console_errors: list[str] = []
@@ -183,6 +202,17 @@ def _site_rows(origin: str, source_root: Path | None, rows: list[dict[str, Any]]
                 "receipt_sha256": state.get("receiptSha256") or (native.get("receipt_sha256") if isinstance(native, dict) else None),
                 "status": state.get("status") if isinstance(state, dict) else None,
             })
+        for question in UNMATCHED_BOARD_QUESTIONS:
+            page.locator("#pipeline-claim").fill(question)
+            page.locator("#pipeline-run").click()
+            page.wait_for_function(
+                "(question) => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.claim === question && window.__MATHCASE_LAST_PIPELINE.status !== 'LOADING'",
+                arg=question,
+                timeout=180_000,
+            )
+            heading = page.locator("#pipeline-result h3").inner_text().strip()
+            if heading != "I can't check this one yet":
+                raise RuntimeError(f"unmatched board question was not declined with the expected heading: {question!r}: {heading!r}")
         context.close()
         browser.close()
         return observed, console_errors
@@ -233,7 +263,7 @@ def main() -> int:
     differences = [row for row in table if not row["same_on_source_board_host"]]
 
     replay_rows: list[dict[str, Any]] = []
-    for request_id, receipt in enumerate(receipts[:3], start=10_001):
+    for request_id, receipt in enumerate(receipts[:5], start=10_001):
         host = _structured(_json_rpc(args.host_url, "mathcase_replay", {"packet": receipt}, request_id)).get("data", {})
         replay_rows.append({
             "receipt_sha256": receipt["receipt_sha256"],
