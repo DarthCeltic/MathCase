@@ -31,7 +31,7 @@ def _receipt(data: dict[str, Any]) -> dict[str, Any] | None:
 def answer_board_url(data: dict[str, Any]) -> str:
     """Create a compact board link carrying the exact answer projection."""
     existing = data.get("board_url")
-    if isinstance(existing, str) and "#fraction-receipt=" in existing:
+    if isinstance(existing, str) and existing:
         return existing
     answer_sentence = data.get("answer_sentence")
     if not isinstance(answer_sentence, str) or not answer_sentence:

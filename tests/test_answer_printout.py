@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from mathcase.connect import fraction_server
-from mathcase.connect.answer_printout import render_printout
+from mathcase.connect.answer_printout import attach_answer_board_url, render_printout
 
 
 class AnswerPrintoutTests(unittest.TestCase):
@@ -56,6 +56,10 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn("# MathCase", text)
         self.assertIn("Receipt", text)
         self.assertIn("Open this answer on your board", text)
+
+    def test_existing_case_board_path_is_preserved(self):
+        result = {"data": {"board_url": "https://darthceltic.github.io/mathcase/visitor/kit-order.html"}}
+        self.assertEqual(attach_answer_board_url(result)["data"]["board_url"], result["data"]["board_url"])
 
 
 if __name__ == "__main__":
