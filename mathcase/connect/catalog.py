@@ -115,14 +115,20 @@ def _short_query_preference(query: str) -> str | None:
     if not tokens or len(tokens) > 3:
         return None
     words = set(tokens)
+    if "egyptian" in words and words & {"fraction", "fractions"}:
+        return fractions.CASE_ID
     if words & {"prime", "primes", "primality", "factor", "factors", "factorization", "factorisation"}:
         return integer_factors.CASE_ID
-    if words & {"integral", "integrals", "antiderivative", "derivative", "calculus"}:
-        return calculus_structured.CASE_ID if words & {"integral", "integrals", "antiderivative"} else calculus.CASE_ID
-    if words & {"matrix", "matrices", "determinant", "eigenvalue", "eigenvector"}:
+    if words & {"integral", "integrals", "antiderivative", "derivative", "derivatives", "calculus", "limit", "limits"}:
+        return calculus_structured.CASE_ID if words & {"integral", "integrals", "antiderivative", "limit", "limits"} else calculus.CASE_ID
+    if words & {"matrix", "matrices", "determinant", "determinants", "eigenvalue", "eigenvalues", "eigenvector", "eigenvectors"}:
         return matrices.CASE_ID
     if words & {"ratio", "ratios", "rate", "rates", "proportion", "proportions"}:
         return ratios_rates.CASE_ID
+    if words & {"probability", "probabilities"}:
+        return probability.CASE_ID
+    if words & {"root", "roots"}:
+        return quadratic_roots.CASE_ID
     if words & {"fraction", "fractions"}:
         return ARITHMETIC
     return None
