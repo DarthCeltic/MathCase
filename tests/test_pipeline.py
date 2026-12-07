@@ -233,7 +233,6 @@ class PipelineTests(unittest.TestCase):
             "Are there infinitely many twin primes?",
             "Is the Riemann hypothesis true?",
             "Does P equal NP?",
-            "Is there a largest prime number?",
         )
         for question in questions:
             with self.subTest(question=question):
@@ -249,6 +248,36 @@ class PipelineTests(unittest.TestCase):
             "Is 28 the sum of two primes?",
         ):
             with self.subTest(not_open=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+
+    def test_named_problem_spellings_share_open_routes_and_settled_prime_rows_do_not(self):
+        open_questions = (
+            "Prove the Collatz conjecture",
+            "Is Goldbach's conjecture true?",
+            "Is P = NP?",
+            "Prove the Riemann hypothesis",
+            "Is the twin prime conjecture proven?",
+        )
+        for question in open_questions:
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["problem_category"], "open problem")
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+                self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
+        for question in ("Are there infinitely many primes?", "Is there a largest prime number?"):
+            with self.subTest(settled=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+                self.assertIn("prime", formalization.get("plain_answer", "").lower())
+        bounded_questions = (
+            "Does 6 reach 1 under the Collatz map?",
+            "Is 101 a twin prime?",
+            "Is 27 a Collatz number that reaches 1?",
+            "Is 28 the sum of two primes?",
+        )
+        for question in bounded_questions:
+            with self.subTest(bounded=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertNotEqual(formalization["problem_category"], "open problem")
 

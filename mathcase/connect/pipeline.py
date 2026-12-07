@@ -187,6 +187,10 @@ _P_EQUALS_NP_OPEN_QUESTION = re.compile(
     r"^\s*does\s+p\s+equal\s+np\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
+_INFINITELY_MANY_PRIMES_QUESTION = re.compile(
+    r"^\s*are\s+there\s+infinitely\s+many\s+primes\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _MIDPOINT_QUESTION = re.compile(
     r"^\s*(?:check|find|show|what\s+is)\s+(?:a\s+)?(?:right[- ]triangle|triangle)\s+midpoint(?:\s+construction)?\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -210,17 +214,21 @@ _CIRCLE_AREA_QUESTIONS = (
 
 
 def _named_open_problem(claim: str) -> str | None:
-    """Return a stable name only for the explicit, bounded list of open questions."""
-    for name, pattern in (
-        ("Collatz conjecture", _COLLATZ_OPEN_QUESTION),
-        ("Goldbach conjecture", _GOLDBACH_QUESTION),
-        ("twin-prime conjecture", _TWIN_PRIMES_OPEN_QUESTION),
-        ("Riemann hypothesis", _RIEMANN_OPEN_QUESTION),
-        ("P versus NP", _P_EQUALS_NP_OPEN_QUESTION),
-        ("largest-prime question", _LARGEST_PRIME_QUESTION),
-    ):
-        if pattern.fullmatch(claim):
-            return name
+    """Return a stable name when a whole named conjecture is being asked about."""
+    lowered = claim.casefold()
+    if re.search(r"\b(?:27|28|6|101)\b", lowered) and re.search(r"\b(?:collatz|twin\s+prime|goldbach)\b", lowered):
+        return None
+    whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
+    if re.search(r"\bcollatz\b", lowered) and whole_statement:
+        return "Collatz conjecture"
+    if (re.search(r"\bgoldbach\b", lowered) or re.search(r"even\s+number\s+greater\s+than\s+2.*sum\s+of\s+two\s+primes", lowered)) and whole_statement:
+        return "Goldbach conjecture"
+    if re.search(r"\btwin\s+primes?\b", lowered) and whole_statement:
+        return "twin-prime conjecture"
+    if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
+        return "Riemann hypothesis"
+    if re.search(r"\bp\s*(?:=|equals?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
+        return "P versus NP"
     return None
 
 
@@ -376,6 +384,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     named_open_problem = _named_open_problem(claim)
     if named_open_problem:
         category, subcategory = "open problem", named_open_problem
+    elif _LARGEST_PRIME_QUESTION.fullmatch(claim) or _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim):
+        category, subcategory = "number theory", "settled theorem"
     elif formalization.get("kind") == "arithmetic":
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
@@ -2033,6 +2043,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"
         return result
+    if _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim_for_math):
+        return _review_formalization(
+            "There are infinitely many primes; this is a settled theorem, not an open problem.",
+            ["Ask about a specific integer if you want a bounded primality check."],
+            plain_answer="There are infinitely many primes.",
+        )
     if _LARGEST_PRIME_QUESTION.fullmatch(claim_for_math):
         result = _review_formalization(
             "This asks whether the primes have an endpoint. MathCase does not check that unbounded claim here; Explore keeps the statement and its evidence limit visible.",
