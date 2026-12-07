@@ -225,6 +225,18 @@ class PlainQuestionReleaseGapTests(unittest.TestCase):
         answer = self._formalization("What is 0^0?")["plain_answer"]
         self.assertEqual(answer, "0^0 = 1 by convention")
 
+    def test_calculus_domain_refusal_preserves_typed_input(self):
+        result = fraction_server.mathcase_check_math("derivative", "1 + 0*ln(pi - 4)", "0")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED")
+        self.assertIn("pi - 4", result["why"])
+        self.assertNotIn("-4 + pi", result["why"])
+
+    def test_calculus_division_refusal_preserves_typed_denominator(self):
+        result = fraction_server.mathcase_check_math("derivative", "1 + 0*(1/(e - e))", "0")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED")
+        self.assertIn("e - e", result["why"])
+        self.assertNotIn("-1 * e + e", result["why"])
+
 
 if __name__ == "__main__":
     unittest.main()

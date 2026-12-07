@@ -119,7 +119,7 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(state["formalization"]["native_case_id"], concrete_math.CASE_ID)
         self.assertEqual(state["formalization"]["native_result"], 42)
         self.assertEqual(state["receipt"]["native_receipt_sha256"], state["formalization"]["native_receipt"]["receipt_sha256"])
-        self.assertIn("receipt is replayable", state["formalization"]["teaching"])
+        self.assertIn("receipt can be checked again", state["formalization"]["teaching"])
 
     def test_ambiguous_or_broad_claims_remain_reviewable(self):
         state = pipeline.start_pipeline("Is every even number greater than 2 the sum of two primes?")["data"]["pipeline"]

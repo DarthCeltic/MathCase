@@ -85,8 +85,8 @@ SERVER_INSTRUCTIONS = (
     "MathCase exposes bounded mathematical checks, evidence and receipt replay, "
     "plain-language intake, and reviewable session records. Tool results include "
     "the stated scope, source metadata and a refusal code when an input is not "
-    "supported. The connector makes no provider calls and does not spend paid "
-    "credits. Lean revision checks use an allowlisted Lean 4.33.1 environment "
+    "supported. The connector does not call an AI service and does not spend paid "
+    "credits. It makes no provider calls and does not call an AI service. Lean revision checks use an allowlisted Lean 4.33.1 environment "
     "without fetching dependencies. Session actions create portable records and "
     "do not delete prior receipts."
 )
@@ -289,8 +289,8 @@ def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> 
 def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
     """Answer one plain-language question with the same projection as the board.
 
-    The engine owns the answer sentence, worked-out steps, unchecked boundary,
-    status, and replayable receipt.  This tool never calls a provider or runs
+    The engine owns the answer sentence, worked-out steps, unchecked limit,
+    status, and replayable receipt.  This tool never calls an AI service or runs
     Lean for an individual question.
     """
     try:

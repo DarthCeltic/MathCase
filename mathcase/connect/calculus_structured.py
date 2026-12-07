@@ -141,10 +141,10 @@ def _mul(*items: Expr) -> Expr:
     return factors[0] if len(factors) == 1 else ("mul", tuple(factors))
 
 
-def _div(left: Expr, right: Expr) -> Expr:
+def _div(left: Expr, right: Expr, *, display: str | None = None) -> Expr:
     if _is_zero(right):
         raise _refusal("CALCULUS_DIVISION_BY_ZERO", "Division by zero is undefined in the calculus expression.")
-    _guard_denominator_domain(right)
+    _guard_denominator_domain(right, display=display)
     if _is_zero(left):
         return _c(0)
     if _is_const(right):
@@ -187,6 +187,25 @@ def _func(name: str, arg: Expr) -> Expr:
 
 
 _TOKENS = re.compile(r"\s*(?:(?P<number>(?:\d+(?:\.\d*)?|\.\d+))|(?P<name>[A-Za-z][A-Za-z0-9_]*)|(?P<op>[+\-*/^(),]))")
+
+
+def _display_operand(text: str) -> str:
+    """Keep the user's operand spelling for a domain refusal."""
+    shown = text.strip()
+    if len(shown) >= 2 and shown[0] == "(" and shown[-1] == ")":
+        depth = 0
+        closes_at_end = True
+        for index, char in enumerate(shown):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0 and index != len(shown) - 1:
+                    closes_at_end = False
+                    break
+        if closes_at_end and depth == 0:
+            shown = shown[1:-1].strip()
+    return shown
 
 
 class _Parser:
@@ -241,8 +260,14 @@ class _Parser:
         result = self.unary()
         while self.peek().value in {"*", "/"}:
             operator = self.take().value
+            right_start = self.index
             right = self.unary()
-            result = _mul(result, right) if operator == "*" else _div(result, right)
+            if operator == "*":
+                result = _mul(result, right)
+            else:
+                start = self.tokens[right_start].start
+                end = self.tokens[self.index - 1].end
+                result = _div(result, right, display=_display_operand(self.text[start:end]))
         return result
 
     def unary(self) -> Expr:
@@ -462,12 +487,13 @@ def _guard_function_domain(name: str, argument: Expr, display: str | None = None
     if name in {"ln", "sqrt"} and value is None and not _contains_variable(argument):
         raise _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"This checker cannot tell whether {_format(argument)} is in the domain of {_domain_label(name)}.",
+            f"This checker cannot tell whether {shown} is in the domain of {_domain_label(name)}.",
         )
 
 
-def _guard_denominator_domain(denominator: Expr) -> None:
+def _guard_denominator_domain(denominator: Expr, *, display: str | None = None) -> None:
     """Require a constant denominator to be exactly known and nonzero."""
+    shown = display or _format(denominator)
     constant = _constant_exact(denominator)
     if constant is not None:
         if constant == 0:
@@ -483,7 +509,7 @@ def _guard_denominator_domain(denominator: Expr) -> None:
     if value is None:
         raise _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"This checker cannot tell whether {_format(denominator)} is in the domain of division.",
+            f"This checker cannot tell whether {shown} is in the domain of division.",
         )
 
 
@@ -776,7 +802,9 @@ def _validate_constant_domains(expr: Expr) -> None:
     kind = expr[0]
     if kind == "func":
         name, argument = expr[1], expr[2]
-        _guard_function_domain(name, argument)
+        # The parser already checked each function with the caller's spelling.
+        # Re-running the guard here would replace e.g. ``pi - 4`` with the
+        # canonical ``-4 + pi`` in the refusal shown to the caller.
         _validate_constant_domains(argument)
         return
     if kind in {"add", "mul"}:
