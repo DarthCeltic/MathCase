@@ -376,8 +376,11 @@ def find_case(question: str = "") -> dict:
     if query:
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         ratio_shape = bool(
-            re.search(r"\b(?:ratio|ratios|proportion|proportions)\b", query)
-            and re.search(r"\d\s*:\s*\d", query)
+            (
+                re.search(r"\b(?:ratio|ratios|proportion|proportions)\b", query)
+                and re.search(r"\d\s*:\s*\d", query)
+            )
+            or re.search(r"\breduce\s+\d+\s*:\s*\d+\b", query)
         )
         candidates = []
         saved_matches = []
@@ -408,7 +411,7 @@ def find_case(question: str = "") -> dict:
                 candidates.append(ratios_rates.CASE_ID)
             if re.search(r"\b(?:squared|cubed|power|powers|exponent|exponents|raised\s+to)\b", query):
                 candidates.append(exponents_roots.CASE_ID)
-            if re.search(r"\b(?:log|logarithm|logarithms)\s+(?:base|of)\b", query):
+            if re.search(r"\b(?:log|logarithm|logarithms)\s+(?:base|of)\b", query) or re.search(r"\blog\s*\d+\s*\(", query):
                 candidates.append(exponents_roots.CASE_ID)
             arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
             if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
@@ -436,6 +439,14 @@ def find_case(question: str = "") -> dict:
             registry_matches = []
         elif not broad_theorem:
             registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+            if not registry_matches and "collatz" in query:
+                # Keep a named Collatz record visible for concrete-instance
+                # questions without pretending the instance was checked.
+                registry_matches = [
+                    _registry_discovery_case(row)
+                    for row in registry.entries()
+                    if "collatz" in str(row.get("id", "")).casefold()
+                ][:5]
         plain_integer_question = _plain_integer_question(query)
     else:
         candidates = list(TITLES)

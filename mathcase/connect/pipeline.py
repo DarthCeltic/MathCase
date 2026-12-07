@@ -164,7 +164,7 @@ _FRACTION_OF_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _GOLDBACH_QUESTION = re.compile(
-    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
+    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes|can\s+every\s+even\s+integer\s+above\s+2\s+be\s+written\s+as\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _LARGEST_PRIME_QUESTION = re.compile(
@@ -172,7 +172,7 @@ _LARGEST_PRIME_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _COLLATZ_OPEN_QUESTION = re.compile(
-    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|is\s+the\s+collatz\s+conjecture\s+true)\s*[?!.]?\s*$",
+    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|does\s+every\s+positive\s+integer\s+reach\s+1\s+under\s+the\s+collatz\s+map|is\s+the\s+collatz\s+conjecture\s+true)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _TWIN_PRIMES_OPEN_QUESTION = re.compile(
@@ -184,7 +184,7 @@ _RIEMANN_OPEN_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
-    r"^\s*does\s+p\s+equal\s+np\s*[?!.]?\s*$",
+    r"^\s*(?:does|is)\s+p\s+(?:equal\s+to|equal)\s+np\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _INFINITELY_MANY_PRIMES_QUESTION = re.compile(
@@ -236,13 +236,16 @@ def _named_open_problem(claim: str) -> str | None:
     whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
     if re.search(r"\bcollatz\b", lowered) and whole_statement:
         return "Collatz conjecture"
-    if (re.search(r"\bgoldbach\b", lowered) or re.search(r"even\s+number\s+greater\s+than\s+2.*sum\s+of\s+two\s+primes", lowered)) and whole_statement:
+    if (
+        re.search(r"\bgoldbach\b", lowered)
+        or re.search(r"even\s+(?:number|integer)\s+(?:greater\s+than|above)\s+2.*sum\s+of\s+two\s+primes", lowered)
+    ) and whole_statement:
         return "Goldbach conjecture"
     if re.search(r"\btwin\s+primes?\b", lowered) and whole_statement:
         return "twin-prime conjecture"
     if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
         return "Riemann hypothesis"
-    if re.search(r"\bp\s*(?:=|equals?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
+    if re.search(r"\bp\s*(?:=|equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
         return "P versus NP"
     return None
 
@@ -465,7 +468,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     structured_kind_hint = None
     recognized_label = None
-    if formalization.get("kind") == "review" and not named_open_problem:
+    if formalization.get("kind") == "review" and not named_open_problem and not _LARGEST_PRIME_QUESTION.fullmatch(claim):
         if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
             structured_kind_hint = "gcd"
         elif re.search(r"\b(?:lcm|least common multiple)\b", lowered):
@@ -1827,6 +1830,28 @@ def _power_review(reason: str, questions: list[str]) -> dict[str, Any]:
     return _review_formalization(reason, questions, plain_answer=reason)
 
 
+def _normalize_word_power_expression(expression: str) -> str:
+    """Translate the small word-power grammar to the exact arithmetic grammar."""
+    normalized = expression
+    normalized = re.sub(
+        rf"(?P<base>{_POWER_BASE})\s+squared\b",
+        r"(\g<base>)^2",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    normalized = re.sub(
+        rf"(?P<base>{_POWER_BASE})\s+cubed\b",
+        r"(\g<base>)^3",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    normalized = re.sub(r"\bplus\b", "+", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bminus\b", "-", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\btimes\b", "*", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bdivided\s+by\b", "/", normalized, flags=re.IGNORECASE)
+    return normalized.strip()
+
+
 def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
     """Translate one closed power expression into the existing exact checker."""
     cleaned = claim.strip().rstrip(" ?.! ").strip()
@@ -1856,6 +1881,114 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
         left, right = cleaned.split("=", 1)
         expression, expected_text, claim_mode = left.strip(), right.strip(), True
 
+    # The compact question form "Is 5 squared 24?" is a claim, not a request
+    # for a rewrite.  Normalize it to the same exact arithmetic receipt used
+    # by explicit equality forms.
+    missing_equal = re.fullmatch(
+        rf"(?:is|does)\s+(?P<base>{_POWER_BASE})\s+(?P<word>squared|cubed)\s+(?P<expected>[+-]?\d+(?:\.\d+)?)",
+        cleaned,
+        re.IGNORECASE,
+    )
+    if missing_equal:
+        base, word, expected = missing_equal.group("base"), missing_equal.group("word"), missing_equal.group("expected")
+        exponent = "2" if word.casefold() == "squared" else "3"
+        try:
+            base_value = Fraction(base.replace(" ", "").strip("()"))
+            canonical_base = str(base_value.numerator) if base_value.denominator == 1 else f"{base_value.numerator}/{base_value.denominator}"
+        except (ValueError, ZeroDivisionError):
+            return _power_review(
+                "I could not read the power base as one exact number, so I did not run a checker.",
+                ["Which numeric base should I use?", "For a working example, try 'What is 12 squared?'"],
+            )
+        problem = json.dumps(
+            {"base": canonical_base, "exponent": int(exponent)},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        native_inputs = {
+            "kind": "power",
+            "problem": problem,
+            "answer": expected.replace(" ", ""),
+            "display_label": f"{canonical_base}^{exponent}",
+            "display_mode": "claim",
+            "display_claimed": expected.replace(" ", ""),
+        }
+        return _native_formalization(
+            claim,
+            case_id=exponents_roots.CASE_ID,
+            inputs=native_inputs,
+            meaning=f"Compare the exact power {base}^{exponent} with the claimed value {expected}.",
+            domain="exact rational powers",
+            assumptions=["The power uses the exact numeric base and an integer exponent."],
+            target=f"{canonical_base}^{exponent} = {expected.replace(' ', '')}",
+        )
+
+    # Word powers can participate in a short arithmetic expression.  Evaluate
+    # both sides from the normalized expression so value and yes/no questions
+    # use exactly the same interpretation.
+    if (
+        claim_mode
+        and re.search(r"\b(?:squared|cubed)\b", expression, re.IGNORECASE)
+        and (_power_expression_parts(expression) is None or "^" in (expected_text or ""))
+    ):
+        normalized_expression = _normalize_word_power_expression(expression)
+        normalized_expected = _normalize_word_power_expression(expected_text or "")
+        try:
+            decimal_arithmetic_v2._expression(normalized_expression)
+            decimal_arithmetic_v2._expression(normalized_expected)
+        except projection.ConnectRefusal:
+            pass
+        else:
+            native_claim = f"{normalized_expression} = {normalized_expected}"
+            return _native_formalization(
+                claim,
+                case_id="rational-arithmetic",
+                inputs={"claim": native_claim},
+                meaning="Compare the exact power expression and claimed value.",
+                domain="exact rational arithmetic",
+                assumptions=["Word powers and arithmetic operators are interpreted in the order written."],
+                target=native_claim,
+            )
+
+    # A fractional exponent of one half is the principal square root.  Route
+    # it through the existing exact root checker instead of treating it as an
+    # unsupported integer-power expression.
+    root_power = re.fullmatch(
+        rf"(?P<base>{_POWER_BASE})\s*\^\s*\(?\s*(?P<exponent>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*\)?",
+        expression,
+        re.IGNORECASE,
+    )
+    if claim_mode and root_power and expected_text:
+        try:
+            root_exponent = Fraction(root_power.group("exponent").replace(" ", ""))
+            radicand = Fraction(root_power.group("base").strip().strip("()"))
+            Fraction(expected_text.replace(" ", ""))
+        except (ValueError, ZeroDivisionError):
+            root_exponent = None
+        if root_exponent == Fraction(1, 2):
+            problem = json.dumps(
+                {"index": 2, "radicand": str(radicand.numerator) if radicand.denominator == 1 else f"{radicand.numerator}/{radicand.denominator}"},
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            base_label = str(radicand.numerator) if radicand.denominator == 1 else f"{radicand.numerator}/{radicand.denominator}"
+            return _native_formalization(
+                claim,
+                case_id=exponents_roots.CASE_ID,
+                inputs={
+                    "kind": "root",
+                    "problem": problem,
+                    "answer": expected_text.replace(" ", ""),
+                    "display_label": f"√{base_label}",
+                    "display_mode": "claim",
+                    "display_claimed": expected_text.replace(" ", ""),
+                },
+                meaning=f"Check the principal square root of {base_label}.",
+                domain="exact principal square roots",
+                assumptions=["The exponent 1/2 denotes the nonnegative principal square root."],
+                target=f"principal_sqrt({base_label}) = {expected_text.replace(' ', '')}",
+            )
+
     # Preserve the established arithmetic route for caret notation.  The
     # plain-power addition owns the learner-friendly word forms, while the
     # versioned arithmetic receipt remains the compatibility contract for `^`.
@@ -1864,18 +1997,6 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
 
     # A yes/no claim without an equality word is still recognizable, but it
     # needs one unambiguous rewrite before the checker can run.
-    missing_equal = re.fullmatch(
-        rf"(?:is|does)\s+(?P<base>{_POWER_BASE})\s+(?P<word>squared|cubed)\s+(?P<expected>[+-]?\d+(?:\.\d+)?)",
-        cleaned,
-        re.IGNORECASE,
-    )
-    if missing_equal:
-        base, word, expected = missing_equal.group("base"), missing_equal.group("word"), missing_equal.group("expected")
-        return _power_review(
-            "I need the equality stated explicitly before I run the power checker.",
-            [f'Ask it as "Is {base} {word} equal to {expected}?"'],
-        )
-
     # Number words are not silently converted: make the missing input clear.
     if re.search(r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+(?:squared|cubed)\b", expression, re.IGNORECASE):
         return _power_review(
