@@ -43,8 +43,29 @@
     });
   };
   const notifySize = () => post({ method: "ui/notifications/size-changed", params: { height: document.documentElement.scrollHeight } });
-  const show = (result) => {
-    const data = result && (result.data || result);
+  const parsePrintout = (blocks) => {
+    const block = Array.isArray(blocks) ? blocks.find(item => typeof item?.text === "string") : null;
+    if (!block) return {};
+    const lines = block.text.split("\n");
+    const value = (label) => {
+      const prefix = `**${label}:** `;
+      const line = lines.find(item => item.startsWith(prefix));
+      return line ? line.slice(prefix.length) : "";
+    };
+    const start = lines.indexOf("**Working:**");
+    const end = lines.findIndex((item, index) => index > start && item.startsWith("**Not checked:**"));
+    const working = start >= 0 && end > start ? lines.slice(start + 1, end).filter(item => item.startsWith("- ")).map(item => item.slice(2)) : [];
+    const board = block.text.match(/\]\((https?:\/\/[^)]+)\)/);
+    return {
+      question: value("Question"), answer_sentence: value("Answer"), working,
+      not_checked: value("Not checked"), receipt_sha256: (value("Receipt").match(/`([^`]+)`/) || [])[1] || "",
+      board_url: board ? board[1] : "",
+    };
+  };
+  const show = (result, contentBlocks) => {
+    const raw = result && (result.data || result);
+    const parsed = parsePrintout(contentBlocks);
+    const data = raw && typeof raw === "object" ? { ...raw, ...parsed, working: Array.isArray(raw.working) && raw.working.length ? raw.working : parsed.working } : raw;
     app.replaceChildren();
     if (!data || result?.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
     if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
@@ -85,7 +106,7 @@
     }
     if (!capabilities) return;
     switch (message.method) {
-      case "ui/notifications/tool-result": show(message.params?.structuredContent || message.params); break;
+      case "ui/notifications/tool-result": show(message.params?.structuredContent || message.params, message.params?.content); break;
       case "ui/notifications/host-context-changed":
         if (message.params?.theme === "light") document.documentElement.style.colorScheme = "light";
         break;

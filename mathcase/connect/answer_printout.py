@@ -286,11 +286,11 @@ def render_printout(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
+def as_call_tool_result(result: dict[str, Any], *, include_working: bool = False) -> CallToolResult:
     """Keep structuredContent while putting the human printout first."""
     structured = result
     data = result.get("data")
-    if isinstance(data, dict):
+    if include_working and isinstance(data, dict):
         answer, working, process = _answer_and_working(data)
         projected_data = dict(data)
         projected_data["answer_sentence"] = answer
@@ -307,13 +307,13 @@ def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
     )
 
 
-def wrap_answer_tool(function: Callable[..., Any]) -> Callable[..., Any]:
+def wrap_answer_tool(function: Callable[..., Any], *, include_working: bool = False) -> Callable[..., Any]:
     """Adapt one public tool to the two-block chat contract."""
     @wraps(function)
     def wrapped(*args: Any, **kwargs: Any) -> Any:
         result = function(*args, **kwargs)
         if isinstance(result, dict):
-            return as_call_tool_result(result)
+            return as_call_tool_result(result, include_working=include_working)
         return result
 
     wrapped.__annotations__ = dict(getattr(function, "__annotations__", {}))

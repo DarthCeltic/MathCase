@@ -99,7 +99,7 @@ class AnswerPrintoutTests(unittest.TestCase):
 
     def test_structured_content_contains_printout_working(self):
         result = fraction_server.mathcase_plain_question("Is 7 times 8 equal to 54?")
-        card = as_call_tool_result(result)
+        card = as_call_tool_result(result, include_working=True)
         data = card.structured_content["data"]
         self.assertEqual(data["working"], ["7 × 8 = 56", "56 ≠ 54"])
         self.assertNotEqual(data["working"], data["how_worked"])
