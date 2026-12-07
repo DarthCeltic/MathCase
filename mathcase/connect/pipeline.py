@@ -501,9 +501,16 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "evaluate": "exact expression evaluation",
         }
         label = structured_labels.get(structured_kind_hint, "the requested mathematical kind")
-        questions.append(
-            f"Use a structured form for {label}, with a problem and an answer; I do not interpret the plain sentence automatically."
+        open_statement = bool(
+            re.search(r"\b(?:prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", lowered)
+            or "largest prime" in lowered
         )
+        if not open_statement and structured_kind_hint != "power":
+            questions.append(
+                f"Use a structured form for {label}, with a problem and an answer; I do not interpret the plain sentence automatically."
+            )
+        if category == "unmatched question":
+            category, subcategory = "recognised mathematics", label
     return {
         **formalization,
         "proposed_meaning": interpretation,

@@ -223,6 +223,13 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
             self.assertIn("polynomials in x only", formalization["teaching"])
 
+    def test_recognised_power_decline_keeps_kind_and_no_structured_question(self):
+        formalization = pipeline.start_pipeline("What is 0 to the power of -2?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(formalization["problem_category"], "recognised mathematics")
+        self.assertEqual(formalization["structured_kind_hint"], "power")
+        self.assertIn("divides by zero", formalization["teaching"])
+        self.assertFalse(any("structured form for powers" in q for q in formalization["questions"]))
+
     def test_general_sentence_stays_reviewable(self):
         state = pipeline.start_pipeline("Every prime divides a square")["data"]["pipeline"]
         self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")

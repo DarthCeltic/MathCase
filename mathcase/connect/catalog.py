@@ -91,6 +91,10 @@ _STRUCTURED_DISCOVERY = {
         "title": "Check exact ratios and rates",
         "scope": ratios_rates.SCOPE,
     },
+    exponents_roots.CASE_ID: {
+        "title": "Check exact powers, roots and logarithms",
+        "scope": exponents_roots.SCOPE,
+    },
 }
 
 
@@ -129,6 +133,8 @@ def _short_query_preference(query: str) -> str | None:
         return probability.CASE_ID
     if words & {"root", "roots"}:
         return quadratic_roots.CASE_ID
+    if words & {"power", "powers", "squared", "cubed", "exponent", "exponents"}:
+        return exponents_roots.CASE_ID
     if words & {"fraction", "fractions"}:
         return ARITHMETIC
     return None

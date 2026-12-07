@@ -315,7 +315,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
             "What is (2/3) squared?",
         ],
         "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
-        "boundary": "numeric rational bases and whole-number exponents within the exact size limit; ambiguous signs, variables, zero to a negative power and 0^0 decline",
+        "boundary": "numeric rational bases and whole-number exponents within the exact size limit; ambiguous signs, variables and zero to a negative power decline; 0^0 is checked by convention",
     },
     {
         "kind": "exact roots",

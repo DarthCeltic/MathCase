@@ -44,6 +44,13 @@ def rehash(receipt):
 
 
 class OverviewTests(unittest.TestCase):
+    def test_short_power_search_reaches_the_typed_power_case(self):
+        for question in ("squared", "powers"):
+            with self.subTest(question=question):
+                matches = catalog.find_case(question)["data"]["matches"]
+                self.assertEqual(matches[0]["case_id"], "structured-exponents-roots-logs")
+                self.assertEqual(matches[0]["tool"], "mathcase_check_math")
+
     def test_decimal_equalities_are_exact_and_replayable(self):
         for claim, verdict, left, right in (
             ("0.1 + 0.2 = 0.3", "ARITHMETIC_TRUE", "3/10", "3/10"),
