@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -27,6 +28,17 @@ class TwoEngineContractTests(unittest.TestCase):
         self.assertIn("catalog.find_case", script)
         self.assertIn("mathcase_check_lean_revision", script)
         self.assertIn("provider_calls=0", script)
+
+    def test_architecture_paths_exist(self) -> None:
+        architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        named_paths = []
+        for token in re.findall(r"`([^`]+)`", architecture):
+            path = token.split(":", 1)[0]
+            if "/" in path and not path.startswith("http"):
+                named_paths.append(path.rstrip("/"))
+        self.assertTrue(named_paths)
+        for path in named_paths:
+            self.assertTrue((ROOT / path).exists(), path)
 
 
 if __name__ == "__main__":

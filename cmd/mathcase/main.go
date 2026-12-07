@@ -26,6 +26,67 @@ import (
 
 const maxProblemFileBytes = 1 << 20
 
+type commandSpec struct {
+	Name    string
+	Purpose string
+}
+
+// commandSpecs is the single source for the CLI usage names and their
+// one-line reader-facing purposes. The generated docs consume this table from
+// the help output so the command inventory and its explanations cannot drift.
+var commandSpecs = []commandSpec{
+	{"verify", "Verify a package's bound files and optional checker."},
+	{"package-index", "List portable package manifests and integrity boundaries."},
+	{"catalog-build", "Build a catalog snapshot from a strict draft."},
+	{"catalog-validate", "Validate a catalog snapshot's hashes and rights metadata."},
+	{"registry-validate", "Validate the generated reproduction case registry."},
+	{"case-init", "Create an immutable case intake record."},
+	{"telescope-rank", "Rank saved evidence candidates for a telescope view."},
+	{"taste-validate", "Validate the taste-style reference configuration."},
+	{"taste-split", "Split a taste proposal into reviewable variants."},
+	{"taste-labels-build", "Build labels for taste review records."},
+	{"taste-labels-validate", "Validate generated taste labels."},
+	{"retrieve-local", "Retrieve local evidence without a provider."},
+	{"retrieve-evaluate", "Evaluate retrieved evidence against a claim."},
+	{"score-proof", "Score proof metrics from a structured request."},
+	{"proof-dependencies", "List proof dependencies for a dossier."},
+	{"solve-local", "Run a local solver attempt without a provider."},
+	{"solve-local-validate", "Validate a local solver result."},
+	{"solve-provider", "Run an explicitly authorized provider-backed solver."},
+	{"classroom-serve", "Serve a local classroom or review session."},
+	{"attackability-forecast-validate", "Validate an attackability forecast."},
+	{"pose-local", "Pose a local claim and its assumptions."},
+	{"falsify-local", "Search local evidence for a counterexample."},
+	{"gate-assess", "Assess a claim against configured gates."},
+	{"m4-replay", "Replay a dossier-bound M4 Lean proof."},
+	{"formalizer-run", "Run the local formalizer on a dossier."},
+	{"dossier-revise-m4", "Revise a dossier with M4 evidence."},
+	{"dossier-attach-queue-m4", "Attach queued M4 evidence to a dossier."},
+	{"dossier-attach-m6", "Attach M6 evidence to a dossier."},
+	{"dossier-read-m6", "Read M6 dossier evidence."},
+	{"dossier-revise-formalizer-candidate", "Revise a dossier with a formalizer candidate."},
+	{"formalizer-assess-v3-candidate", "Assess a V3 formalizer candidate."},
+	{"dossier-store", "Store a dossier immutably."},
+	{"dossier-audit", "Audit stored dossier bindings."},
+	{"dossier-verify", "Verify dossier evidence and hashes."},
+}
+
+func usageText() string {
+	names := make([]string, 0, len(commandSpecs))
+	for _, spec := range commandSpecs {
+		names = append(names, spec.Name)
+	}
+	return "usage: mathcase <" + strings.Join(names, "|") + "> [options]"
+}
+
+func printUsage(stderr io.Writer) {
+	fmt.Fprintln(stderr, usageText())
+	fmt.Fprintln(stderr, "command purposes:")
+	for _, spec := range commandSpecs {
+		fmt.Fprintf(stderr, "purpose %s: %s\n", spec.Name, spec.Purpose)
+	}
+}
+
 type solveOutput struct {
 	RunID                  string                 `json:"run_id"`
 	ProblemID              string                 `json:"problem_id"`
@@ -74,7 +135,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: mathcase <verify|package-index|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
+		printUsage(stderr)
 		return 2
 	}
 	switch args[0] {
@@ -147,7 +208,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "dossier-verify":
 		return runDossierVerify(args[1:], stdout, stderr)
 	default:
-		fmt.Fprintln(stderr, "usage: mathcase <verify|package-index|catalog-build|catalog-validate|registry-validate|case-init|telescope-rank|taste-validate|taste-split|taste-labels-build|taste-labels-validate|retrieve-local|retrieve-evaluate|score-proof|proof-dependencies|solve-local|solve-local-validate|solve-provider|classroom-serve|attackability-forecast-validate|pose-local|falsify-local|gate-assess|m4-replay|formalizer-run|dossier-revise-m4|dossier-attach-queue-m4|dossier-attach-m6|dossier-read-m6|dossier-revise-formalizer-candidate|formalizer-assess-v3-candidate|dossier-store|dossier-audit|dossier-verify> [options]")
+		printUsage(stderr)
 		return 2
 	}
 }

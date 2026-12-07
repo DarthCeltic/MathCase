@@ -23,11 +23,12 @@ registered checker, returns a receipt and uses
 that path without calling a provider or running Lean for an individual plain
 question.
 
-The Go path is explicit local work. `cmd/mathcase/catalog_build.go` builds a
-catalog snapshot, `case_init.go` records an intake dossier,
-`dossier_store.go` stores it immutably, `reproduction_registry.go` validates
-`reproduction/CASE_REGISTRY.json`, and `package_index.go` rebuilds the
-portable package index. The Go tests live beside the packages under `internal/`.
+The Go path is explicit local work. `cmd/mathcase/main.go` dispatches the
+catalog build and validation handlers, `cmd/mathcase/case_init.go` records an
+intake dossier, `cmd/mathcase/dossier_store.go` stores it immutably,
+`cmd/mathcase/reproduction_registry.go` validates `reproduction/CASE_REGISTRY.json`,
+and `cmd/mathcase/package_index.go` rebuilds the portable package index. The Go
+tests live beside the packages under `internal/`.
 
 ## Boundaries
 

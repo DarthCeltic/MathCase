@@ -13,9 +13,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "GO-COMMANDS.md"
 USAGE = re.compile(r"usage: mathcase <([^>]+)> \[options\]")
+PURPOSE = re.compile(r"^purpose ([a-z0-9-]+): (.+)$", re.MULTILINE)
 
 
-def command_output(go: str = "go") -> list[str]:
+def command_output(go: str = "go") -> tuple[list[str], dict[str, str]]:
     result = subprocess.run(
         [go, "run", "./cmd/mathcase"], cwd=ROOT, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
@@ -31,7 +32,12 @@ def command_output(go: str = "go") -> list[str]:
     commands = match.group(1).split("|")
     if len(commands) != 34 or len(set(commands)) != len(commands):
         raise SystemExit(f"MATHCASE_COMMAND_COUNT_{len(commands)}")
-    return commands
+    purposes = dict(PURPOSE.findall(result.stdout or ""))
+    if set(purposes) != set(commands) or len(purposes) != len(commands):
+        raise SystemExit(f"MATHCASE_PURPOSE_COUNT_{len(purposes)}")
+    if any(not value.strip() for value in purposes.values()):
+        raise SystemExit("MATHCASE_EMPTY_PURPOSE")
+    return commands, purposes
 
 
 def requirement(command: str) -> str:
@@ -46,7 +52,7 @@ def requirement(command: str) -> str:
     return "none beyond the source checkout and declared local inputs"
 
 
-def render(commands: list[str]) -> str:
+def render(commands: list[str], purposes: dict[str, str]) -> str:
     lines = [
         "# Go workbench commands",
         "",
@@ -57,7 +63,7 @@ def render(commands: list[str]) -> str:
         "| --- | --- | --- |",
     ]
     for command in commands:
-        lines.append(f"| `{command}` | Run the `{command}` workbench operation. | {requirement(command)}. |")
+        lines.append(f"| `{command}` | {purposes[command]} | {requirement(command)}. |")
     lines += ["", f"Generated command count: **{len(commands)}**.", ""]
     return "\n".join(lines)
 
@@ -68,7 +74,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--go", default="go")
     args = parser.parse_args()
-    expected = render(command_output(args.go))
+    commands, purposes = command_output(args.go)
+    expected = render(commands, purposes)
     if args.check:
         actual = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
         if actual != expected:
