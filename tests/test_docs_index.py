@@ -25,8 +25,26 @@ class DocumentationIndexTests(unittest.TestCase):
             old = f"docs/{name}"
             current = ROOT / "docs" / "history" / name
             self.assertTrue(current.is_file(), name)
+            revisions = subprocess.run(
+                ["git", "rev-list", "--all", "--", old],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                encoding="utf-8",
+            ).stdout.splitlines()
+            revision = next(
+                revision
+                for revision in revisions
+                if subprocess.run(
+                    ["git", "cat-file", "-e", f"{revision}:{old}"],
+                    cwd=ROOT,
+                    check=False,
+                    capture_output=True,
+                    encoding="utf-8",
+                ).returncode == 0
+            )
             result = subprocess.run(
-                ["git", "show", f"HEAD^:{old}"],
+                ["git", "show", f"{revision}:{old}"],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,
