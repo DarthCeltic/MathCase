@@ -41,10 +41,12 @@ def build_fraction_app(
             prefers_border=False,
         )
         for tool in answer_tools:
+            # Import lazily to avoid the fraction_server -> fraction_app cycle.
+            from mathcase.connect.fraction_server import TOOL_TITLES
             app.tool(
                 resource_uri=ANSWER_APP_URI,
                 name=tool.__name__,
-                title=tool.__name__.replace("mathcase_", "").replace("_", " ").title(),
+                title=TOOL_TITLES[tool.__name__],
                 annotations=annotations,
             )(wrap_answer_tool(tool))
     return app

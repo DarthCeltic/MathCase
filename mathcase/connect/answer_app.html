@@ -21,19 +21,40 @@
 <main id="app" aria-live="polite"><h1>MathCase answer</h1><p>Waiting for the checked result.</p></main>
 <script>
 (() => {
+  "use strict";
   const app = document.getElementById("app");
+  const host = window.parent;
+  const PROTOCOL = "2026-01-26";
   const text = (tag, value, cls) => { const node = document.createElement(tag); if (cls) node.className = cls; node.textContent = value ?? ""; return node; };
-  const notifySize = () => window.parent.postMessage({ type: "ui/notifications/size-changed", payload: { height: document.documentElement.scrollHeight } }, "*");
+  let hostOrigin = "*";
+  let capabilities = null;
+  let nextId = 1;
+  const pending = new Map();
+  let resizeObserver;
+
+  const post = (message) => host.postMessage({ jsonrpc: "2.0", ...message }, hostOrigin);
+  const request = (method, params) => {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => { pending.delete(id); reject(new Error("The host did not respond.")); }, 10000);
+      pending.set(id, { resolve, reject, timeout });
+      post({ id, method, params });
+    });
+  };
+  const notifySize = () => post({ method: "ui/notifications/size-changed", params: { height: document.documentElement.scrollHeight } });
   const show = (result) => {
     const data = result && (result.data || result);
     app.replaceChildren();
-    if (!data || result.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
+    if (!data || result?.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
     if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
     const heading = text("h1", "MathCase answer");
     const answer = text("p", data.answer_sentence || "MathCase did not certify an answer.", "line");
-    app.append(heading, answer);
     const working = text("pre", Array.isArray(data.how_worked) ? data.how_worked.join("\n") : "", "band");
-    app.append(working);
+    const toggle = text("button", "Whiteboard");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.addEventListener("click", () => { working.hidden = !working.hidden; toggle.setAttribute("aria-expanded", String(!working.hidden)); });
+    app.append(heading, answer, toggle, working);
     const notChecked = text("p", data.not_checked || data.scope || "The broader question was not checked.", "band");
     app.append(notChecked);
     const digest = String(data.receipt_sha256 || data.receipt?.receipt_sha256 || "");
@@ -41,11 +62,47 @@
     app.append(receipt);
     if (digest) { const copy = text("button", "Copy receipt hash"); copy.type = "button"; copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(digest); copy.textContent = "Copied"; } catch { copy.textContent = "Copy it from the receipt"; } }); app.append(copy); }
     const url = typeof data.board_url === "string" ? data.board_url : "";
-    if (url) { const open = text("a", "Open on your board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", () => window.parent.postMessage({ type: "ui/open-link", payload: { url } }, "*")); app.append(text("p", ""), open); }
+    if (url) { const open = text("a", "Open the MathCase board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Board opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
     notifySize();
   };
-  window.addEventListener("message", event => { const message = event.data; if (message?.type === "ui/notifications/tool-result") show(message.payload?.structuredContent || message.payload); });
-  window.addEventListener("ui-theme-change", event => { if (event.detail?.theme === "light") document.documentElement.style.colorScheme = "light"; });
+
+  window.addEventListener("message", event => {
+    const message = event.data;
+    if (event.source !== host || message?.jsonrpc !== "2.0" || (hostOrigin !== "*" && event.origin !== hostOrigin)) return;
+    const reply = pending.get(message.id);
+    if (reply && !message.method) {
+      if (!capabilities && event.origin !== "null") hostOrigin = event.origin;
+      clearTimeout(reply.timeout); pending.delete(message.id);
+      if (message.error) reply.reject(new Error("The host rejected the request.")); else reply.resolve(message.result);
+      return;
+    }
+    if (!capabilities) return;
+    switch (message.method) {
+      case "ui/notifications/tool-result": show(message.params?.structuredContent || message.params); break;
+      case "ui/notifications/host-context-changed":
+        if (message.params?.theme === "light") document.documentElement.style.colorScheme = "light";
+        break;
+      case "ping":
+      case "ui/resource-teardown":
+        if (message.method === "ui/resource-teardown") resizeObserver?.disconnect();
+        post({ id: message.id, result: {} });
+        break;
+    }
+  });
+
+  async function connect() {
+    if (host === window) { app.append(text("p", "Open this card from an MCP Apps client.")); return; }
+    try {
+      const result = await request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "MathCase answer", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] } });
+      if (result?.protocolVersion !== PROTOCOL || !result.hostCapabilities) throw new Error("The host does not support this version of MCP Apps.");
+      capabilities = result.hostCapabilities;
+      if (result.hostContext?.theme === "light") document.documentElement.style.colorScheme = "light";
+      post({ method: "ui/notifications/initialized" });
+      resizeObserver = new ResizeObserver(() => notifySize());
+      resizeObserver.observe(document.getElementById("app"));
+    } catch { app.append(text("p", "The inline answer card is unavailable in this host.")); }
+  }
+  connect();
 })();
 </script>
 </body>

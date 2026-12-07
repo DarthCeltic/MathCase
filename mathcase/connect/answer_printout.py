@@ -63,6 +63,46 @@ def _pretty_expression(value: str) -> str:
     ).replace("  ", " ").strip()
 
 
+def _power_rule_working(problem: str, computed: str) -> list[str]:
+    """Explain each polynomial power term without relying on a special case."""
+    import re
+
+    compact = problem.replace(" ", "").replace("*", "")
+    terms = re.findall(r"[+-]?\d*\.?\d*x(?:\^\d+)?|[+-]?\d+", compact)
+    lines: list[str] = []
+    for term in terms:
+        if "x" not in term:
+            lines.append(f"d/dx ({term}) = 0.")
+            continue
+        sign = "-" if term.startswith("-") else ""
+        unsigned = term.lstrip("+-")
+        if "x^" in unsigned:
+            coefficient, _, exponent = unsigned.partition("x^")
+        else:
+            coefficient, exponent = unsigned[:-1], "1"
+        coefficient = coefficient or "1"
+        power = int(exponent or "1")
+        if power == 0:
+            lines.append(f"d/dx ({term}) = 0.")
+            continue
+        coefficient_value = int(coefficient) if coefficient.isdigit() else 1
+        if sign:
+            coefficient_value *= -1
+        coefficient_display = str(coefficient_value)
+        if power == 1:
+            lines.append(f"d/dx ({term}) = {coefficient_display}.")
+            continue
+        next_power = power - 1
+        derivative_value = coefficient_value * power
+        derivative = f"{derivative_value}x^{next_power}"
+        if derivative_value == 1:
+            derivative = f"x^{next_power}"
+        lines.append(f"Power rule: d/dx ({term}) = {derivative_value}·x^({power}−1) = {derivative}.")
+    if not lines:
+        lines.append(f"The exact derivative is {computed}.")
+    return lines
+
+
 def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]]:
     """Project a human answer and mathematical steps from receipt-backed data."""
     receipt = _receipt(data)
@@ -90,20 +130,27 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = f"False — {left} = {computed}, not {claimed}"
             working = [f"{left} = {computed}", f"{computed} ≠ {claimed}"]
         process = ["Parsed the typed inputs as exact rational arithmetic.", "Ran the bounded arithmetic checker."]
+    elif receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
+        question = str(data.get("question", ""))
+        problem = question
+        marker = "derivative of "
+        if marker in question.lower():
+            problem = question[question.lower().index(marker) + len(marker):].rstrip(" ?")
+        computed = str(receipt.get("computed_polynomial", data.get("computed", "the exact derivative")))
+        answer = f"The derivative of {problem} is {computed}."
+        working = _power_rule_working(problem, computed)
+        process = ["Read the expression as typed.", "Applied the power rule term by term.", "Ran the exact symbolic derivative checker."]
     elif data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
         problem = str(receipt.get("problem", data.get("problem", "the expression"))) if receipt else str(data.get("problem", "the expression"))
         computed = str(receipt.get("computed", data.get("computed", "the exact derivative"))) if receipt else str(data.get("computed", "the exact derivative"))
-        computed_display = computed.replace(" * ", "").replace("*", "") if problem.replace(" ", "") == "x^3" else computed
+        computed_display = computed.replace(" * ", "").replace("*", "")
+        claimed = str((receipt or {}).get("answer", data.get("answer", "")))
         if verdict == "CALCULUS_TRUE":
-            answer = f"True — the derivative of {problem} is {computed_display}."
+            answer = f"Derivative of {problem} (claimed answer {claimed})"
         elif verdict == "CALCULUS_FALSE":
-            claimed = str((receipt or {}).get("answer", data.get("answer", "")))
             answer = f"False — the derivative of {problem} is {computed_display}, not {claimed}."
-        if problem.replace(" ", "") == "x^3" and computed.replace(" ", "") == "3*x^2":
-            working = ["Power rule: 3·x^(3−1) = 3x^2."]
-        else:
-            working = [str(step) for step in data.get("how_worked", []) if isinstance(step, str)]
-        process = ["Parsed the formal expression as an exact symbolic AST.", "Ran the symbolic calculus checker."]
+        working = _power_rule_working(problem, computed)
+        process = ["Read the expression as typed.", "Applied the power rule term by term.", "Ran the exact symbolic derivative checker."]
     elif receipt and receipt.get("schema") in {
         "mathcase-bounded-concrete-math-v1",
         "mathcase-bounded-concrete-math-v2",
@@ -128,11 +175,16 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         if expected is not None and verdict == "CONCRETE_FALSE":
             working.append(f"The claimed value was {expected}.")
         process = ["Parsed the typed operation and arguments.", "Ran the bounded exact arithmetic checker."]
-    elif data.get("verdict") == "IDENTITY_VERIFIED" and isinstance(data.get("cross_products"), dict):
+    elif data.get("verdict") in {"IDENTITY_VERIFIED", "IDENTITY_FALSE"} and isinstance(data.get("cross_products"), dict):
         statement = str(data.get("statement", "the supplied identity"))
         cross = data["cross_products"]
-        answer = f"True — {statement}"
-        working = [statement, f"Both cross products equal {cross.get('left', '')}."]
+        left, _, right = statement.partition("=")
+        if verdict == "IDENTITY_FALSE":
+            answer = f"False — {left.strip()} ≠ {right.strip()}"
+            working = [f"{left.strip()} ≠ {right.strip()}", f"Cross products differ: {cross.get('left', '')} ≠ {cross.get('right', '')}."]
+        else:
+            answer = f"True — {statement}"
+            working = [statement, f"Both cross products equal {cross.get('left', '')}."]
         process = ["Parsed the denominators as exact integers.", "Ran the exact cross-product checker."]
     elif isinstance(data.get("how_worked"), list):
         working = [str(step) for step in data["how_worked"] if isinstance(step, str)]
@@ -163,7 +215,7 @@ def render_printout(result: dict[str, Any]) -> str:
     lines.extend([
         f"**Not checked:** {not_checked}",
         f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
-        f"**Board:** [Open this answer on your board]({board_url})",
+        f"**Board:** [Open the MathCase board]({board_url})",
         f"**How MathCase checked it:** {' '.join(process)}",
     ])
     return "\n".join(lines)
