@@ -1,4 +1,6 @@
 import copy
+import json
+import re
 import unittest
 
 from mathcase.connect import catalog, coverage, fraction_server, pipeline, projection
@@ -57,6 +59,14 @@ class CoverageMapTests(unittest.TestCase):
         linear = [row for row in rows if row["kind"] == "linear inequalities"]
         self.assertEqual(len(linear), 1)
         self.assertEqual(linear[0]["state"], "checked_structured_not_plain")
+
+    def test_linear_inequality_set_form_runs_through_registered_checker(self):
+        row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "linear inequalities")
+        example = next(example for example in row["examples"] if example.startswith("case=linear-integer-implication"))
+        payload = json.loads(re.search(r"inputs='(.+)'$", example).group(1))
+        result = fraction_server.mathcase_check_case("linear-integer-implication", payload)
+        self.assertEqual(result["data"]["verdict"], "TRUE")
+        self.assertEqual(catalog.replay(result["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_map_is_copy_safe_and_keeps_open_claims_bounded(self):
         first = coverage.get_map()["data"]

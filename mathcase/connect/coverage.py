@@ -62,7 +62,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "checked_structured_not_plain",
         "examples": [
             "kind=inequality, problem='2*x+3 < 11', answer='x < 4'",
-            "If x < 5 and y < 3, is x + y < 8 for integers?",
+            "case=linear-integer-implication, inputs='{\"kind\":\"universally_quantified_affine_integer_inequality\",\"variables\":[{\"name\":\"x\",\"type\":\"Int\",\"lower\":0,\"upper\":4},{\"name\":\"y\",\"type\":\"Int\",\"lower\":0,\"upper\":2}],\"premises\":[{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1},\"relation\":\"<\",\"constant\":5},{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"y\":1},\"relation\":\"<\",\"constant\":3}],\"conclusion\":{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1,\"y\":1},\"relation\":\"<\",\"constant\":8}}'",
         ],
         "checked_by": "mathcase_check_math exact coefficient sign and limit comparison; linear SMT checker for explicit integer bounds",
         "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline",
