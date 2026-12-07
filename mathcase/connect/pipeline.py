@@ -216,6 +216,14 @@ _CIRCLE_AREA_QUESTIONS = (
 def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
+    if "collatz" in lowered:
+        numbers = [int(token) for token in re.findall(r"\b\d+\b", lowered)]
+        universal = bool(re.search(r"\b(?:every|all|any|each|always|conjecture|prove|proven)\b", lowered))
+        # The target 1 is part of the conjecture's wording, not a starting
+        # value. A concrete instance needs another explicit starting number.
+        if universal or not any(number != 1 for number in numbers):
+            return "Collatz conjecture"
+        return None
     # A numeral makes this a concrete instance, even when the surrounding
     # wording mentions a named conjecture.  The canonical statements below
     # contain their mathematical constants (Collatz's 1 and Goldbach's 2),
@@ -248,6 +256,17 @@ def _named_open_problem(claim: str) -> str | None:
     if re.search(r"\bp\s*(?:=|(?:not\s+)?equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
         return "P versus NP"
     return None
+
+
+def _is_concrete_collatz_instance(claim: str) -> bool:
+    """Return true only for a specific non-target Collatz starting value."""
+    lowered = claim.casefold()
+    if "collatz" not in lowered or _named_open_problem(claim):
+        return False
+    if re.search(r"\b(?:every|all|any|each|always|conjecture|prove|proven)\b", lowered):
+        return False
+    numbers = [int(token) for token in re.findall(r"\b\d+\b", lowered)]
+    return any(number != 1 for number in numbers)
 
 
 _NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
@@ -468,7 +487,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ]
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
-    collatz_instance = "collatz" in lowered and bool(re.search(r"\b\d+\b", lowered))
+    collatz_instance = _is_concrete_collatz_instance(claim)
     if collatz_instance and formalization.get("kind") == "review":
         formalization = {
             **formalization,
@@ -478,12 +497,11 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             ),
             "questions": [
                 "Would you like to open the saved Collatz finite-evidence record?",
-                "Or should I check a supported bounded instance with a replayable receipt?",
             ],
             "case_suggestions": [{
                 "case_id": "collatz-23-14-monotone-envelope-v1",
                 "title": "saved Collatz finite-evidence record",
-                "availability": "package-replay",
+                "availability": "explain-only",
                 "tool": "mathcase_get_evidence",
                 "reason": "The saved record is bounded evidence for listed Collatz families; it does not check this specific plain sentence.",
             }],
@@ -2274,7 +2292,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "Would you like to open Explore and save a bounded run as evidence up to N?",
                 "What finite bound N or specific instance should be checked?",
             ],
-            plain_answer=f"{named_open_problem} remains open; Explore can record bounded evidence up to N, not a proof.",
+            plain_answer=f"{named_open_problem} remains open; Explore keeps saved finite evidence with its explicit bound, not a proof.",
         )
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"

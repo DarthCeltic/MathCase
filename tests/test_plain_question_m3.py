@@ -40,6 +40,8 @@ class PlainQuestionM3Tests(unittest.TestCase):
             "Is P equal to NP?",
             "Is P not equal to NP?",
             "Does every positive integer reach 1 under the Collatz map?",
+            "Does every positive integer eventually reach 1 under the Collatz map?",
+            "Is the Collatz conjecture true for all n greater than 1?",
             "Can every even integer above 2 be written as the sum of two primes?",
         )
         for question in open_questions:
@@ -49,6 +51,8 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertTrue("Explore" in formalization.get("plain_answer", "") or "explore_url" in formalization)
                 self.assertIsNone(formalization.get("structured_kind_hint"))
                 self.assertIn("explore_url", formalization)
+                if "collatz" in question.casefold():
+                    self.assertIn("Collatz conjecture remains open", formalization["plain_answer"])
 
         largest = _formalization("Is there a largest prime?")
         self.assertIsNone(largest.get("structured_kind_hint"))
@@ -59,6 +63,8 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertIsNone(formalization.get("structured_kind_hint"))
         self.assertNotEqual(formalization.get("structured_kind_hint"), "sequence_sum")
         self.assertTrue(any("collatz" in row["case_id"] for row in formalization["case_suggestions"]))
+        self.assertIn("concrete Collatz instance", formalization["plain_answer"])
+        self.assertEqual(formalization["case_suggestions"][0]["availability"], "explain-only")
 
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
@@ -68,6 +74,8 @@ class PlainQuestionM3Tests(unittest.TestCase):
         collatz = _formalization("Does 97 reach 1 in the Collatz sequence?")
         self.assertIsNone(collatz.get("structured_kind_hint"))
         self.assertTrue(any("collatz" in row["case_id"] for row in collatz["case_suggestions"]))
+        self.assertIn("concrete Collatz instance", collatz["plain_answer"])
+        self.assertEqual(collatz["case_suggestions"][0]["availability"], "explain-only")
         logarithm = _formalization("What is log base 10 of 1000?")
         self.assertEqual(logarithm.get("structured_kind_hint"), "log")
 
