@@ -37,12 +37,16 @@ class RepositoryMapTests(unittest.TestCase):
 
     def test_top_level_tree_is_explicitly_allowed(self) -> None:
         root = Path(__file__).resolve().parents[1]
+        env = {key: value for key, value in __import__("os").environ.items()}
+        for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY"):
+            env.pop(key, None)
         result = subprocess.run(
             ["git", "-C", str(root), "ls-tree", "--name-only", "HEAD"],
             check=True,
             capture_output=True,
             text=True,
             encoding="utf-8",
+            env=env,
         )
         entries = {line for line in result.stdout.splitlines() if line}
         self.assertEqual(self.ALLOWED_TOP_LEVEL, entries)
