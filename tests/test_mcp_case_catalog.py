@@ -131,6 +131,9 @@ class OverviewTests(unittest.TestCase):
             "probabilities": "finite-binomial-probability",
             "roots": "quadratic-rational-roots",
             "limits": "structured-calculus",
+            "squared": "structured-exponents-roots-logs",
+            "powers": "structured-exponents-roots-logs",
+            "exponents": "structured-exponents-roots-logs",
             "derivative": "polynomial-derivative",
             "probability": "finite-binomial-probability",
             "midpoint": "right-triangle-midpoint",
@@ -142,6 +145,12 @@ class OverviewTests(unittest.TestCase):
             catalog.find_case("Is 97 prime?")["data"]["matches"][0]["case_id"],
             "integer-primality-factorization",
         )
+        for query in ("What is 12 squared?", "Is 2 to the power of 10 equal to 1024?"):
+            with self.subTest(query=query):
+                self.assertEqual(
+                    catalog.find_case(query)["data"]["matches"][0]["case_id"],
+                    "structured-exponents-roots-logs",
+                )
 
     def test_plain_integer_question_points_to_pipeline_precheck(self):
         result = catalog.find_case("What is 2 + 2?")["data"]["matches"]

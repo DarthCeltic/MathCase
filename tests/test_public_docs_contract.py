@@ -75,6 +75,11 @@ class PublicDocsContractTests(unittest.TestCase):
             }
             self.assertIn(anchor.casefold(), headings, f"{target}#{anchor} has no heading")
 
+    def test_archived_host_verifier_link_uses_rendered_heading_slug(self):
+        deploy_readme = (ROOT / "deploy" / "mcp-http" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("../../docs/hosted-mcp.md#reproduce-the-archived-191-service-check", deploy_readme)
+        self.assertNotIn("#reproduce-the-archived-1-9-1-service-check", deploy_readme)
+
 
 if __name__ == "__main__":
     unittest.main()
