@@ -26,9 +26,10 @@ SOURCE = "mathcase/connect/number_theory.py"
 SCOPE = (
     "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, "
     "divisibility, bounded primality/factorization, base conversion, factorials, "
-    "counting, bounded arithmetic/geometric sequences, and the number of primes up to x "
-    "(exact up to 10^7, a guaranteed range above that)."
+    "counting, and bounded arithmetic/geometric sequences."
 )
+# SCOPE is part of every receipt's hashed core, so its words never change: a
+# receipt saved before a new kind existed must still replay byte for byte.
 KINDS = {
     "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
     "primality", "integer_factorization", "base_conversion", "factorial",

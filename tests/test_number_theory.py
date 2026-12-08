@@ -311,6 +311,18 @@ class PrimeCountTests(unittest.TestCase):
             self.assertEqual((evidence["exact"], evidence["count"]), (True, expected))
             self.assertNotIn("ledger", evidence)
 
+    def test_receipts_saved_before_the_prime_count_kind_still_replay_byte_for_byte(self):
+        pinned = (
+            ("primality", "97", "prime", "ad8fa9d04420efacd9d506eb1bb5b9ff023e531ce6e5e3e45a9f0665160306b8"),
+            ("primality", "97", "composite", "35287a7c6a95e1310d7c15b0fcd7aded397a2af69936da059081b64a5d477dd3"),
+            ("gcd", "12,18", "6", "869c0dfd3e67dba8ab0ea37f193f7bb4caecce3bc64fb11e2ecf9fb3f5aea1b0"),
+            ("factorial", "10", "3628800", "60cb5d4be1f50ce85954e78b4a6134239005c7ec4c1418294ce3924287a78152"),
+            ("integer_factorization", "360", "2^3 * 3^2 * 5", "d957948eb0ca318d35be60614292e8b6846e1df42addc27cf802c01a1d462ce7"),
+        )
+        for kind, problem, answer, digest in pinned:
+            with self.subTest(kind=kind, problem=problem):
+                self.assertEqual(_call(kind, problem, answer)["receipt"]["receipt_sha256"], digest)
+
     def test_the_range_is_not_offered_at_or_below_2657(self):
         for x in (2, 1000, 2656, 2657):
             with self.subTest(x=x):
