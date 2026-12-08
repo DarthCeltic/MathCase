@@ -375,6 +375,8 @@ def _collatz_ambiguous_wording(claim: str) -> bool:
     lowered = claim.casefold()
     if not _collatz_marker_present(lowered):
         return False
+    if re.search(r"\bhailstone\s+sequence\s+for\b", lowered):
+        return True
     if _collatz_range_mentioned(claim):
         return False
     if _named_open_problem(claim):
@@ -409,6 +411,17 @@ def _collatz_range_mentioned(claim: str) -> bool:
     if re.search(r"\b(?:from|for|at)\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
         return True
     if re.search(r"\bn\s*=\s*" + _COLLATZ_BOUND_TOKEN + r"\s+through\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        return True
+    # Match a numeric prefix followed directly by an unexpected unit/word so
+    # it reaches the safe unreadable-bound response instead of being treated
+    # as a smaller bare number (for example, 50 in ``50kg``).
+    if re.search(
+        rf"\bbetween\s+{_COLLATZ_BOUND_CORE_TOKEN}(?!\s*(?:k|m|b)(?!\w))[A-Za-z]",
+        lowered,
+    ) or re.search(
+        rf"\band\s+{_COLLATZ_BOUND_CORE_TOKEN}(?!\s*(?:k|m|b)(?!\w))[A-Za-z]",
+        lowered,
+    ):
         return True
     if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+(?:x|n)\b", lowered):
         return True
@@ -491,8 +504,27 @@ def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
 def _collatz_single_sequence_start_mentioned(claim: str) -> bool:
     token = _COLLATZ_BOUND_TOKEN
     lowered = claim.casefold()
+    if re.search(rf"\bstarting\s+(?:from|at|with)\s+{token}\s*,", lowered, re.IGNORECASE):
+        return True
+    # Keep the concrete trajectory recognition narrow: an explicit Collatz
+    # noun plus a named start is a single instance, while generic/hailstone
+    # wording still declines for clarification.
     return bool(
-        re.search(rf"\bsequence\s+(?:of|starting\s+(?:from|at))\s+{token}\b", lowered, re.IGNORECASE)
+        re.search(
+            rf"\bcollatz\s+(?:sequence|trajectory|orbit|path)\s+(?:of|for)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
+        or re.search(
+            rf"\b(?:trajectory|orbit|path)\s+(?:of|for)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
+        or re.search(
+            rf"\b(?:collatz\s+)?(?:sequence|trajectory|orbit|path)\s+starting\s+(?:from|at)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
     )
 
 

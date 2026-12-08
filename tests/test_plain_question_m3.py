@@ -286,9 +286,26 @@ class PlainQuestionM3Tests(unittest.TestCase):
         for question, expected in (
             ("Does every term of the Collatz sequence starting at 7 lie between 1 and 52?", "concrete Collatz instance"),
             ("Do all the numbers in the Collatz sequence of 27 stay between 1 and 9232?", "concrete Collatz instance"),
+            ("Does every value in the Collatz trajectory of 27 stay between 1 and 9232?", "concrete Collatz instance"),
+            ("Starting from 7, does every Collatz term lie between 1 and 52?", "concrete Collatz instance"),
         ):
             with self.subTest(question=question):
                 self.assertIn(expected, _formalization(question)["plain_answer"])
+        for question in (
+            "Does every number between 1 and 50kg reach 1 under the Collatz map?",
+            "Does every number between 10km and 20 reach 1 under Collatz?",
+        ):
+            with self.subTest(question=question):
+                answer = _formalization(question)["plain_answer"]
+                self.assertIn("could not safely read", answer)
+                self.assertNotIn("concrete Collatz instance", answer)
+                self.assertNotIn("conjecture remains open", answer)
+        for question in (
+            "Does every hailstone sequence for 7 stay between 1 and 52?",
+            "Which numbers lie between 10 and 20 in the Collatz sequence starting at 7?",
+        ):
+            with self.subTest(question=question):
+                self.assertIn("could not identify a single Collatz claim", _formalization(question)["plain_answer"])
 
     def test_collatz_boundaries_are_token_aware_and_fast(self):
         cases = (
