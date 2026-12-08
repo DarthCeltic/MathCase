@@ -1252,7 +1252,10 @@ def _case_suggestion_explanation(suggestions: list[dict[str, Any]]) -> tuple[str
 def _validate_text(value: Any, *, name: str, limit: int) -> str:
     if not isinstance(value, str):
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must be text.")
-    normalized = value.strip()
+    # Browser textareas and MCP clients may send any of LF, CRLF or CR.  Make
+    # those line breaks ordinary spaces before parsing, while still rejecting
+    # every other control character.
+    normalized = re.sub(r"\r\n?|\n", " ", value).strip()
     if not normalized:
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must not be empty.")
     if len(normalized) > limit:
@@ -1644,7 +1647,9 @@ def _plain_answer_for_native(
         left, right = receipt.get("left", ""), receipt.get("right", "")
         is_value_question = bool(re.match(rf"^\s*{_VALUE_LEADIN}\b", claim, re.IGNORECASE))
         is_bare_expression = bool(
-            re.fullmatch(r"\s*[+-]?[0-9][0-9.,()*/^ x×+-]*\s*[?!.]?\s*", claim, re.IGNORECASE)
+            re.fullmatch(r"\s*[+\-0-9A-Za-z.,()*/^×x\s]+\s*[?!.]?\s*", claim, re.IGNORECASE)
+            and re.search(r"\d", claim)
+            and not re.match(r"^\s*(?:is|are|does|do|can|will|should)\b", claim, re.IGNORECASE)
             and not re.search(r"=|\bequals?\b|\bis\s+equal\s+to\b", claim, re.IGNORECASE)
         )
         claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))

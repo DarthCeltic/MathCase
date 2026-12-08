@@ -188,6 +188,32 @@ class PipelineTests(unittest.TestCase):
         percent_off = pipeline.start_pipeline("What is 25% off $80?")["data"]["pipeline"]["formalization"]
         self.assertEqual(percent_off["deterministic_verdict"], "NOT_INTERPRETED")
 
+    def test_bare_expression_questions_are_value_first_and_never_print_unit_fractions(self):
+        cases = {
+            "(4+6)*3": "(4 + 6) × 3 = 30",
+            "7k - 2k": "7000 - 2000 = 5000",
+            "2.5k": "2500 = 2500",
+            "6 million / 3 thousand": "6000000 / 3000 = 2000",
+            "-3k + 1000": "-3000 + 1000 = -2000",
+            "0.002k": "2 = 2",
+            "10 thousand / 4": "10000 / 4 = 2500",
+            "3M": "3000000 = 3000000",
+            "what is 2 million": "2000000 = 2000000",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+                self.assertNotIn("True —", formalization["plain_answer"])
+                self.assertNotIn("/1", formalization["plain_answer"])
+
+    def test_front_door_normalizes_all_line_break_spellings(self):
+        for newline in ("\n", "\r", "\r\n"):
+            with self.subTest(newline=repr(newline)):
+                state = pipeline.start_pipeline(f"What is{newline}17 * 23?")["data"]["pipeline"]
+                self.assertEqual(state["claim"], "What is 17 * 23?")
+                self.assertEqual(state["formalization"]["plain_answer"], "17 × 23 = 391")
+
     def test_magnitude_expansion_is_limited_to_arithmetic_routes(self):
         answered = {
             "What is 5k + 3k?": "5000 + 3000 = 8000",
