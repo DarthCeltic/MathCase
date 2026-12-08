@@ -30,7 +30,7 @@ RUN lean --version | grep -F "Lean (version 4.33.1," \
     && lean --stdin </dev/null >/dev/null
 
 COPY requirements-mcp.txt ./
-RUN python -m pip install --no-cache-dir -r requirements-mcp.txt
+RUN python -m pip install --no-cache-dir --require-hashes -r requirements-mcp.txt
 
 COPY LICENSE NOTICE SOURCE_NOTICE.md CITATION.cff ./
 COPY assets/mathcase-branding-kit/favicon.ico assets/mathcase-branding-kit/mathcase-icon-64.png assets/mathcase-branding-kit/mathcase-icon-256.png assets/mathcase-branding-kit/
