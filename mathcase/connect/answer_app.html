@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MathCase answer</title>
+  <style>
+    :root { color-scheme: light dark; --chalk:#f5f0df; --ink:#182118; --board:#173e34; --accent:#e7b84b; }
+    body { margin:0; padding:16px; background:var(--board); color:var(--chalk); font:16px/1.45 Georgia,serif; transition:background .15s ease,color .15s ease; }
+    body[data-theme="whiteboard"] { --chalk:#182118; --board:#f5f0df; --accent:#8b5d00; color-scheme:light; }
+    main { max-width:680px; margin:auto; }
+    h1 { color:var(--accent); font-size:1.2rem; }
+    .line { margin:.55rem 0; }
+    .band { padding:.7rem; margin:.8rem 0; border:1px solid #ffffff33; background:#0002; }
+    pre { white-space:pre-wrap; font:inherit; }
+    button { border:1px solid var(--accent); background:transparent; color:inherit; padding:.45rem .7rem; cursor:pointer; }
+    a { color:var(--accent); }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  </style>
+</head>
+<body>
+<main id="app" aria-live="polite"><h1>MathCase answer</h1><p>Waiting for the checked result.</p></main>
+<script>
+(() => {
+  "use strict";
+  const app = document.getElementById("app");
+  const host = window.parent;
+  const PROTOCOL = "2026-01-26";
+  const text = (tag, value, cls) => { const node = document.createElement(tag); if (cls) node.className = cls; node.textContent = value ?? ""; return node; };
+  let hostOrigin = "*";
+  let capabilities = null;
+  let nextId = 1;
+  const pending = new Map();
+  let resizeObserver;
+
+  const post = (message) => host.postMessage({ jsonrpc: "2.0", ...message }, hostOrigin);
+  const request = (method, params) => {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => { pending.delete(id); reject(new Error("The host did not respond.")); }, 10000);
+      pending.set(id, { resolve, reject, timeout });
+      post({ id, method, params });
+    });
+  };
+  const notifySize = () => post({ method: "ui/notifications/size-changed", params: { height: document.documentElement.scrollHeight } });
+  const parsePrintout = (blocks) => {
+    const block = Array.isArray(blocks) ? blocks.find(item => typeof item?.text === "string") : null;
+    if (!block) return {};
+    const lines = block.text.split("\n");
+    const value = (label) => {
+      const prefix = `**${label}:** `;
+      const line = lines.find(item => item.startsWith(prefix));
+      return line ? line.slice(prefix.length) : "";
+    };
+    const start = lines.indexOf("**Working:**");
+    const end = lines.findIndex((item, index) => index > start && item.startsWith("**Not checked:**"));
+    const working = start >= 0 && end > start ? lines.slice(start + 1, end).filter(item => item.startsWith("- ")).map(item => item.slice(2)) : [];
+    const board = block.text.match(/\]\((https?:\/\/[^)]+)\)/);
+    return {
+      question: value("Question"), answer_sentence: value("Answer"), working,
+      not_checked: value("Not checked"), receipt_sha256: (value("Receipt").match(/`([^`]+)`/) || [])[1] || "",
+      board_url: board ? board[1] : "",
+    };
+  };
+  const show = (result, contentBlocks) => {
+    const raw = result && (result.data || result);
+    const parsed = parsePrintout(contentBlocks);
+    const data = raw && typeof raw === "object" ? { ...raw, ...parsed, working: Array.isArray(raw.working) && raw.working.length ? raw.working : parsed.working } : raw;
+    app.replaceChildren();
+    if (!data || result?.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
+    if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
+    const heading = text("h1", "MathCase answer");
+    const answer = text("p", data.answer_sentence || "MathCase did not certify an answer.", "line");
+    const workingLines = Array.isArray(data.working) ? data.working : (Array.isArray(data.how_worked) ? data.how_worked : []);
+    const working = text("pre", workingLines.join("\n"), "band");
+    const toggle = text("button", "Whiteboard");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.addEventListener("click", () => {
+      const whiteboard = document.body.dataset.theme !== "whiteboard";
+      document.body.dataset.theme = whiteboard ? "whiteboard" : "chalkboard";
+      toggle.textContent = whiteboard ? "Chalkboard" : "Whiteboard";
+      toggle.setAttribute("aria-label", whiteboard ? "Switch to chalkboard theme" : "Switch to whiteboard theme");
+    });
+    app.append(heading, answer, toggle, working);
+    const notChecked = text("p", data.not_checked || data.scope || "The broader question was not checked.", "band");
+    app.append(notChecked);
+    const digest = String(data.receipt_sha256 || data.receipt?.receipt_sha256 || "");
+    const receipt = text("p", digest ? `Receipt: ${digest.slice(0, 12)}` : "Receipt: none");
+    app.append(receipt);
+    if (digest) { const copy = text("button", "Copy receipt hash"); copy.type = "button"; copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(digest); copy.textContent = "Copied"; } catch { copy.textContent = "Copy it from the receipt"; } }); app.append(copy); }
+    const url = typeof data.board_url === "string" ? data.board_url : "";
+    if (url) { const open = text("a", "Open the MathCase board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Board opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
+    notifySize();
+  };
+
+  window.addEventListener("message", event => {
+    const message = event.data;
+    if (event.source !== host || message?.jsonrpc !== "2.0" || (hostOrigin !== "*" && event.origin !== hostOrigin)) return;
+    const reply = pending.get(message.id);
+    if (reply && !message.method) {
+      if (!capabilities && event.origin !== "null") hostOrigin = event.origin;
+      clearTimeout(reply.timeout); pending.delete(message.id);
+      if (message.error) reply.reject(new Error("The host rejected the request.")); else reply.resolve(message.result);
+      return;
+    }
+    if (!capabilities) return;
+    switch (message.method) {
+      case "ui/notifications/tool-result": show(message.params?.structuredContent || message.params, message.params?.content); break;
+      case "ui/notifications/host-context-changed":
+        if (message.params?.theme === "light") document.documentElement.style.colorScheme = "light";
+        break;
+      case "ping":
+      case "ui/resource-teardown":
+        if (message.method === "ui/resource-teardown") resizeObserver?.disconnect();
+        post({ id: message.id, result: {} });
+        break;
+    }
+  });
+
+  async function connect() {
+    if (host === window) { app.append(text("p", "Open this card from an MCP Apps client.")); return; }
+    try {
+      const result = await request("ui/initialize", { protocolVersion: PROTOCOL, appInfo: { name: "MathCase answer", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] } });
+      if (result?.protocolVersion !== PROTOCOL || !result.hostCapabilities) throw new Error("The host does not support this version of MCP Apps.");
+      capabilities = result.hostCapabilities;
+      if (result.hostContext?.theme === "light") document.documentElement.style.colorScheme = "light";
+      post({ method: "ui/notifications/initialized" });
+      resizeObserver = new ResizeObserver(() => notifySize());
+      resizeObserver.observe(document.getElementById("app"));
+    } catch { app.append(text("p", "The inline answer card is unavailable in this host.")); }
+  }
+  connect();
+})();
+</script>
+</body>
+</html>

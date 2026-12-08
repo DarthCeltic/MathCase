@@ -13,6 +13,7 @@ from pydantic import Field, SkipValidation, WithJsonSchema
 from mathcase import case
 from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P, structured_math
 from mathcase.connect.fraction_app import build_fraction_app
+from mathcase.connect.answer_printout import ANSWER_TOOL_NAMES, attach_answer_board_url, wrap_answer_tool
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
@@ -88,7 +89,8 @@ SERVER_INSTRUCTIONS = (
     "supported. The connector does not call an AI service and does not spend paid "
     "credits. It makes no provider calls and does not call an AI service. Lean revision checks use an allowlisted Lean 4.33.1 environment "
     "without fetching dependencies. Session actions create portable records and "
-    "do not delete prior receipts."
+    "do not delete prior receipts. Show the first Markdown printout block from a tool result "
+    "to the person as given; you may add context, but do not change its verdict or working."
 )
 
 
@@ -98,7 +100,11 @@ def register_tool(server: MCPServer, function: Callable[..., Any], annotations: 
         title = TOOL_TITLES[function.__name__]
     except KeyError as exc:
         raise RuntimeError(f"Missing human-readable title for {function.__name__}") from exc
-    return server.tool(title=title, annotations=annotations)(function)
+    registered = wrap_answer_tool(function) if function.__name__ in ANSWER_TOOL_NAMES else function
+    options = {"title": title, "annotations": annotations}
+    if function.__name__ in ANSWER_TOOL_NAMES:
+        options["structured_output"] = False
+    return server.tool(**options)(registered)
 
 # The pinned MCP SDK pre-parses JSON-looking strings whenever an argument's
 # annotation is not literally ``str``.  Keep the annotation's runtime shape
@@ -272,7 +278,7 @@ def mathcase_check_fraction(n: TargetDenominator, denominators: UnitDenominators
     """Test a supplied equality 4/n = 1/x + 1/y + 1/z using exact integer cross-products.
     Example: n="157", denominators=["40","2094","6575160"]. Supply positive decimal strings,
     n >= 2, and three distinct denominators. Return the verdict and the board_url unchanged."""
-    return fractions.check_fraction(n, denominators)
+    return attach_answer_board_url(fractions.check_fraction(n, denominators))
 
 
 @_guard
@@ -315,7 +321,7 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
             if receipt is not None
             else "No checker ran; the wording needs one clarification before a safe result."
         )
-    return P.envelope(
+    return attach_answer_board_url(P.envelope(
         {
             "schema": "mathcase-plain-question-v1",
             "question": state.get("claim", claim),
@@ -326,13 +332,14 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
             "questions": formalization.get("questions", []),
             "category": formalization.get("problem_category"),
             "structured_kind_hint": formalization.get("structured_kind_hint"),
+            "open_problem_name": formalization.get("open_problem_name"),
             "receipt": receipt,
             "receipt_sha256": receipt.get("receipt_sha256") if receipt else None,
             "pipeline_id": state.get("pipeline_id"),
         },
         sources=["mathcase/connect/pipeline.py", "mathcase/connect/fraction_server.py"],
         untrusted=["question", "answer_sentence", "how_worked", "not_checked"],
-    )
+    ))
 
 
 @_guard
@@ -352,7 +359,7 @@ def mathcase_check_math(
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """
-    return structured_math.check_math(kind, problem, answer)
+    return attach_answer_board_url(structured_math.check_math(kind, problem, answer))
 
 
 @_guard
@@ -473,7 +480,7 @@ def mathcase_get_evidence(case_id: CaseId) -> Result[Payload]:
 @_guard
 def mathcase_check_case(case_id: CaseId, inputs: CaseInputs) -> Result[Payload]:
     """Run one registered checker against a JSON input object and return its receipt or refusal."""
-    return catalog.check_case(case_id, inputs)
+    return attach_answer_board_url(catalog.check_case(case_id, inputs))
 
 
 @_guard
@@ -507,14 +514,18 @@ class CatalogServer(MCPServer):
         return [tool for tool in await super().list_tools() if tool.name not in self.compatibility_names]
 
 
-def create_server(*, include_local: bool = False, name: str = "mathcase-fractions", version: str = VERSION,
+def create_server(*, include_local: bool = False, name: str = "mathcase", version: str = VERSION,
                   public_origin: str = "", compact: bool = False) -> MCPServer:
     """Serve the legacy HTTP surface or the expanded local checks."""
     server_type = CatalogServer if compact else MCPServer
     server = server_type(
         name=name, title="MathCase", version=version, website_url=WEBSITE, icons=[server_icon(public_origin)],
         instructions=SERVER_INSTRUCTIONS,
-        extensions=[build_fraction_app(mathcase_check_fraction, annotations=READ_ONLY)],
+        extensions=[build_fraction_app(
+            mathcase_check_fraction,
+            annotations=READ_ONLY,
+            answer_tools=(mathcase_plain_question, mathcase_check_math, mathcase_check_case),
+        )],
     )
     read_only = [mathcase_find_fraction_case, mathcase_get_fraction_evidence, mathcase_pipeline_status]
     if compact:
@@ -531,6 +542,8 @@ def create_server(*, include_local: bool = False, name: str = "mathcase-fraction
             mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case,
         ])
     for tool in read_only:
+        if tool.__name__ in ANSWER_TOOL_NAMES:
+            continue
         register_tool(server, tool, READ_ONLY)
     for tool in (mathcase_start_pipeline, mathcase_continue_pipeline):
         register_tool(server, tool, PIPELINE_ACTION)

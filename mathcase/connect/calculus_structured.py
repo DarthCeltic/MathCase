@@ -941,7 +941,17 @@ def _false_witness(
     return None
 
 
-def _result(kind: str, problem: str, answer: str, verdict: str, computed: str, worked: list[str], details: dict[str, Any]) -> dict[str, Any]:
+def _result(
+    kind: str,
+    problem: str,
+    answer: str,
+    verdict: str,
+    computed: str,
+    worked: list[str],
+    details: dict[str, Any],
+    *,
+    parsed_problem: Expr | None = None,
+) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
         "case_id": CASE_ID,
@@ -956,13 +966,19 @@ def _result(kind: str, problem: str, answer: str, verdict: str, computed: str, w
     }
     receipt = {**core, "receipt_sha256": hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()}
     sentence = f"True — {computed}" if verdict == "CALCULUS_TRUE" else f"False — exact result is {computed}, not {answer}"
-    return projection.envelope({
+    payload = {
         "case_id": CASE_ID, "kind": kind, "verdict": verdict, "answer_sentence": sentence,
         "how_worked": worked,
         "not_checked": "Only this exact formal calculus statement was checked; no numerical approximation or broader theorem was inferred.",
         "scope": SCOPE, "limits": core["limits"], "receipt": receipt,
         "board_url": "https://darthceltic.github.io/mathcase/visitor/",
-    }, sources=[SOURCE], untrusted=["problem", "answer", "answer_sentence", "how_worked", "not_checked"])
+    }
+    # The printout layer may explain a result, but it must use the parser's
+    # AST rather than interpreting the caller's text a second time.  Keep
+    # this outside the receipt so historical receipt bytes remain unchanged.
+    if parsed_problem is not None:
+        payload["parsed_problem"] = _json_expr(parsed_problem)
+    return projection.envelope(payload, sources=[SOURCE], untrusted=["problem", "answer", "answer_sentence", "how_worked", "not_checked"])
 
 
 def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
@@ -976,7 +992,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         _validate_constant_domains(right)
         computed = _derivative(left)
         if _expression_equal(computed, right):
-            return _result(kind, problem, answer, "CALCULUS_TRUE", _format(computed), ["Parsed the expression as an exact symbolic AST.", "Applied sum, product, quotient, chain and supported function rules.", f"Canonical derivative: {_format(computed)}."], {"derivative": _json_expr(computed)})
+            return _result(kind, problem, answer, "CALCULUS_TRUE", _format(computed), ["Parsed the expression as an exact symbolic AST.", "Applied sum, product, quotient, chain and supported function rules.", f"Canonical derivative: {_format(computed)}."], {"derivative": _json_expr(computed)}, parsed_problem=left)
         witness = None
         for point in (Fraction(0), Fraction(1), Fraction(-1), Fraction(2), Fraction(-2)):
             if not _domain_valid_at(left, point) or not _domain_valid_at(right, point):
@@ -989,7 +1005,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
             witness = _false_witness(computed, right, (left, right))
         if witness is None:
             raise _refusal("CALCULUS_NOT_PROVABLY_EQUAL", "This checker could not show the claimed derivative equal to, or different from, the exact derivative.")
-        return _result(kind, problem, answer, "CALCULUS_FALSE", _format(computed), ["Differentiated the exact expression.", f"At x={witness[0]}, the computed derivative is {witness[1]}, so the claim differs."], {"derivative": _json_expr(computed), "witness": {"x": witness[0], "computed": _fraction_text(witness[1])}})
+        return _result(kind, problem, answer, "CALCULUS_FALSE", _format(computed), ["Differentiated the exact expression.", f"At x={witness[0]}, the computed derivative is {witness[1]}, so the claim differs."], {"derivative": _json_expr(computed), "witness": {"x": witness[0], "computed": _fraction_text(witness[1])}}, parsed_problem=left)
     if kind == "antiderivative":
         integrand, claimed = _parse(problem), _parse(answer)
         _validate_constant_domains(integrand)

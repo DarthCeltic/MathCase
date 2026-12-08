@@ -45,9 +45,8 @@ jobs:
           cache: false
       - uses: ./.github/actions/setup-lean
       - run: python -m pip install --disable-pip-version-check -r requirements-mcp.txt
-      - run: python -I -B -m unittest discover -s tests -t . -v
-      - run: python -I -B -O -m unittest discover -s tests -t . -v
-      - run: go test ./...
+      - name: Run the complete release gate
+        run: python -I -B scripts/check_all.py
       - name: Check the committed portable package index
         run: go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json
       - name: Check the committed live citation audit
