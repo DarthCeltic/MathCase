@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import fraction_server, pipeline
+from mathcase.connect import fraction_server, pipeline, research_evidence
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
@@ -158,7 +158,15 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         commit = os.environ.get("RENDER_GIT_COMMIT", "").strip()
         if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
             commit = ""
-        return JSONResponse({"status": "ok", "version": fraction_server.VERSION, "commit": commit})
+        return JSONResponse({
+            "status": "ok",
+            "version": fraction_server.VERSION,
+            "commit": commit,
+            "formal_index": {
+                "status": "not-fetched",
+                "revision": research_evidence.FORMAL_INDEX_REVISION,
+            },
+        })
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])
     async def root(_request: Request) -> HTMLResponse:
