@@ -76,6 +76,20 @@
     {"question":"Did MathCase prove the Riemann hypothesis?","answer_sentence":"The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"Was the Riemann hypothesis proved by Claude?","answer_sentence":"The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"Is the Riemann hypothesis false?","answer_sentence":"The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
-    {"question":"Is RH still open?","answer_sentence":"The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null}
+    {"question":"Is RH still open?","answer_sentence":"The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"How many inches are in a yard?","answer_sentence":"1 yard = 36 inches","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many meters are in 3 kilometers?","answer_sentence":"3 kilometers = 3000 meters","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is 2 miles in feet?","answer_sentence":"2 miles = 10560 feet","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Convert a kilometer to meters","answer_sentence":"1 kilometer = 1000 meters","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many hours are in a week?","answer_sentence":"1 week = 168 hours","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many kilograms are in 3000 grams?","answer_sentence":"3000 grams = 3 kilograms","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many pounds is 32 ounces?","answer_sentence":"32 ounces = 2 pounds","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many centimeters in a foot?","answer_sentence":"1 foot = 30.48 centimeters","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many yards is 1 meter?","answer_sentence":"1 meter = 1250/1143 yards (≈ 1.09361 yards, rounded to 5 decimal places)","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many feet are in an hour?","answer_sentence":"Hours measure time and feet measure length, so they cannot be converted.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"How many cups are in a gallon?","answer_sentence":"These units are not checked by the current exact conversion table.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"How many feet are in a mile?","answer_sentence":"1 mile = 5280 feet","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is 5 miles in kilometers?","answer_sentence":"5 miles = 8.04672 kilometers","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"How many minutes are in 3 hours?","answer_sentence":"3 hours = 180 minutes","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"}
   ]
 }

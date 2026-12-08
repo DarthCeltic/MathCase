@@ -246,7 +246,12 @@ unambiguous everyday forms and runs a native exact connector immediately:
 `How many ways can I choose 3 people from 10?`, `What is 15% of 80?`,
 `Convert 5 miles to kilometers`, and fair-coin questions such as “exactly two
 heads in three flips”. The response carries the typed inputs, computed result,
-receipt digest, and replay boundary. Unknown units, malformed values, symbolic
+receipt digest, and replay boundary. A unit conversion may be asked as
+`Convert 5 miles to kilometers`, `What is 2 miles in feet?` or `How many feet are in
+a mile?`; the exact table covers length, time and mass (yard, centimetre, minute,
+week, gram, pound, ounce and the units already there), each unit carries its
+dimension, and a question across dimensions (`How many feet are in an hour?`)
+is declined with a sentence saying what each unit measures. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence from
