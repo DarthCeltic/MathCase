@@ -300,7 +300,7 @@ class PipelineTests(unittest.TestCase):
     def test_geometry_and_ratio_rate_front_door_routes_with_v2_receipts(self):
         cases = {
             "What is the area of a rectangle with width 5 and height 3?": ("rectangle_area", "Area of rectangle 5 × 3 = 15"),
-            "A rectangle is 5 by 3. What is its perimeter?": ("rectangle_perimeter", "Perimeter of rectangle 5 × 3 = 16"),
+            "A rectangle is 5 by 3. What is its perimeter?": ("rectangle_perimeter", "Perimeter of a 5 by 3 rectangle = 2 × (5 + 3) = 16"),
             "What is the area of a triangle with base 6 and height 4?": ("triangle_area", "Area of triangle with base 6 and height 4 = 12"),
             "What is the ratio of 12 to 18?": ("ratio_simplify", "Ratio 12:18 = 2:3"),
             "Simplify the ratio 12:18": ("ratio_simplify", "Ratio 12:18 = 2:3"),
