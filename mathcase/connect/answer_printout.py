@@ -608,16 +608,19 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
 
 
 def _question_for_printout(data: dict[str, Any]) -> str:
+    def one_line(value: Any) -> str:
+        return " ".join(str(value).split())
+
     receipt = _receipt(data)
     if data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
         problem = str((receipt or {}).get("problem", data.get("problem", "the expression")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "the claimed derivative")))
-        return f"Derivative of {problem} (claimed answer: {_safe_claim_text(claimed)})"
+        return one_line(f"Derivative of {problem} (claimed answer: {_safe_claim_text(claimed)})")
     if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality":
         problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
-        return f"Is {problem} prime? (claimed answer: {claimed})"
-    return str(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
+        return one_line(f"Is {problem} prime? (claimed answer: {claimed})")
+    return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
 
 
 def render_printout(result: dict[str, Any]) -> str:
