@@ -12,7 +12,7 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured
+from mathcase.connect import calculus_structured, number_theory
 
 import pydantic_core
 from mcp.types import CallToolResult, TextContent
@@ -374,9 +374,13 @@ def _fraction_text(value: Any) -> str:
     return str(value)
 
 
-def _integer_factorization_sentence(n: int) -> str:
+def _integer_factorization_sentence(n: int, evidence: Any = None) -> str:
     if n <= 1:
         return "Primes are whole numbers greater than 1."
+    if n > number_theory.MAX_ABS:
+        # Beyond trial division: the working is the Miller certificate in the
+        # receipt, never a divisor search.
+        return number_theory.primality_work(n, evidence) if isinstance(evidence, dict) and "prime" in evidence else "This number was decided by Miller's test; see the receipt."
     factors = _smallest_factorization(n)
     if factors != str(n):
         return f"{n} = {factors}."
@@ -386,7 +390,7 @@ def _integer_factorization_sentence(n: int) -> str:
     return f"{n} has no divisor from 2 to {limit}, and {limit + 1} × {limit + 1} is more than {n}, so {n} is prime."
 
 
-def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any) -> list[str]:
+def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any, evidence: Any = None) -> list[str]:
     args = arguments if isinstance(arguments, dict) else {}
     result_text = _fraction_text(result)
     if operation == "percent":
@@ -436,7 +440,7 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
             return [f"{n} = {divisor} × {n // divisor}."]
         return [f"{n} ÷ {divisor} has remainder {n % divisor}."]
     if operation in {"is_prime", "is_composite"}:
-        return [_integer_factorization_sentence(int(args.get("n")))]
+        return [_integer_factorization_sentence(int(args.get("n")), evidence)]
     return [f"{operation} was evaluated exactly, giving {result_text}."]
 
 
@@ -513,7 +517,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = f"True — {problem} is {result_kind}."
         elif verdict == "NUMBER_FALSE":
             answer = f"False — {problem} is {result_kind}, not {claimed}."
-        working = [_integer_factorization_sentence(int(problem))]
+        working = [_integer_factorization_sentence(int(problem), {"prime": result_kind == "prime", **receipt_result} if isinstance(receipt_result, dict) else None)]
         process = ["Factored the integer by exact trial division.", "Ran the bounded primality checker."]
     elif receipt and receipt.get("schema") == "mathcase-rational-polynomial-roots-v2":
         roots = receipt.get("roots", [])
@@ -582,7 +586,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             working = [_integer_factorization_sentence(n)]
             process = ["Parsed the integer input exactly.", "Ran the bounded primality checker."]
         else:
-            working = _concrete_working(operation, arguments, result, expected)
+            working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
             if what_is and operation in {"gcd", "lcm", "is_prime", "is_composite", "is_divisible"}:
                 answer = str(data.get("answer_sentence") or answer)
         if expected is not None and verdict == "CONCRETE_FALSE":

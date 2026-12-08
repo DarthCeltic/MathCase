@@ -200,5 +200,158 @@ class NumberTheoryTests(unittest.TestCase):
                     catalog.replay(forged)
 
 
+def _lucas_lehmer(exponent: int) -> bool:
+    """An independent exact test for 2^p - 1 (p an odd prime)."""
+    modulus = 2**exponent - 1
+    state = 4
+    for _ in range(exponent - 2):
+        state = (state * state - 2) % modulus
+    return state == 0
+
+
+class MillerPrimalityTests(unittest.TestCase):
+    """Primality above 10^12: Miller's test, exact under GRH for Dirichlet L-functions."""
+
+    PRIMES = {
+        "2^61 - 1": 2**61 - 1,
+        "2^89 - 1": 2**89 - 1,
+        "2^127 - 1": 2**127 - 1,
+        "2^255 - 19": 2**255 - 19,
+        "2^256 - 189": 2**256 - 189,
+        "10^12 + 39": 10**12 + 39,
+    }
+    COMPOSITES = {
+        # (value, a known factor); each witness is re-checked below by direct arithmetic
+        "2^128 + 1": (2**128 + 1, 59649589127497217),
+        "10^12 + 1": (10**12 + 1, 73),
+        "3317044064679887385961981": (3317044064679887385961981, None),
+        "2^257 - 1": (2**257 - 1, 535006138814359),
+    }
+
+    def test_known_primes_are_decided_with_the_bases_range_and_the_reason(self):
+        for label, n in self.PRIMES.items():
+            with self.subTest(label):
+                data = _call("primality", str(n), "prime")
+                self.assertEqual(data["verdict"], "NUMBER_TRUE")
+                result = data["receipt"]["result"]
+                self.assertEqual(result["n"], str(n))
+                self.assertEqual(result["expected"], "prime")
+                self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
+                self.assertIn("generalized Riemann hypothesis for Dirichlet L-functions", data["answer_sentence"])
+                self.assertIn("riemann-source-audit-v1", data["answer_sentence"])
+                self.assertIn("did not replay", data["answer_sentence"])
+                self.assertNotIn("probabl", data["answer_sentence"].lower())
+                self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_independent_checks_agree_on_the_primes_and_composites(self):
+        for exponent in (61, 89, 127):
+            self.assertTrue(_lucas_lehmer(exponent))
+            self.assertEqual(_call("primality", str(2**exponent - 1), "prime")["verdict"], "NUMBER_TRUE")
+        for label in ("2^255 - 19", "2^256 - 189"):
+            n = self.PRIMES[label]
+            for base in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47):
+                self.assertEqual(pow(base, n - 1, n), 1, (label, base))
+        for label, (n, factor) in self.COMPOSITES.items():
+            with self.subTest(label):
+                data = _call("primality", str(n), "composite")
+                self.assertEqual(data["verdict"], "NUMBER_TRUE")
+                witness = data["receipt"]["result"]["witness"]
+                self.assertEqual(data["receipt"]["result"]["hypothesis"], "none")
+                # one modular power re-checks the witness without the library
+                odd, twos = n - 1, 0
+                while odd % 2 == 0:
+                    odd //= 2
+                    twos += 1
+                x = pow(witness, odd, n)
+                self.assertNotIn(1, (x,))
+                seen = [x]
+                for _ in range(twos - 1):
+                    x = x * x % n
+                    seen.append(x)
+                self.assertNotIn(n - 1, seen)
+                self.assertNotEqual(seen[0], 1)
+                self.assertIn(f"base {witness} is a witness", data["answer_sentence"])
+                if factor is not None:
+                    self.assertEqual(n % factor, 0)
+        self.assertEqual(2**128 + 1, 59649589127497217 * 5704689200685129054721)
+        self.assertEqual(10**12 + 1, 73 * 137 * 99990001)
+
+    def test_the_strong_pseudoprime_rows_are_caught_by_the_next_base(self):
+        # 3215031751 = 151 * 751 * 28351 passes bases 2, 3, 5 and 7; base 11 is its witness.
+        n = 3215031751
+        self.assertEqual(n, 151 * 751 * 28351)
+        odd, twos = n - 1, 0
+        while odd % 2 == 0:
+            odd //= 2
+            twos += 1
+        self.assertEqual([base for base in (2, 3, 5, 7, 11) if number_theory._fails_strong_test(n, base, odd, twos)], [11])
+        # Below 10^12 the answer keeps trial division and its factor list.
+        data = _call("primality", str(n), "composite")
+        self.assertEqual(data["receipt"]["result"]["factors"], "151 * 751 * 28351")
+        self.assertNotIn("witness", data["receipt"]["result"])
+        # The 25-digit strong pseudoprime to the first twelve prime bases fails at the thirteenth.
+        big = 3317044064679887385961981
+        self.assertEqual(_call("primality", str(big), "composite")["receipt"]["result"]["witness"], 43)
+
+    def test_base_bound_is_integer_exact_and_never_below_two_ln_squared(self):
+        from decimal import Decimal, getcontext
+
+        getcontext().prec = 60
+        for n in [10**12 + 1, 2**61 - 1, 2**127 - 1, 2**255 - 19, 10**77, 10**300, 10**999 + 7, 2**3321]:
+            exact = 2 * Decimal(n).ln() ** 2
+            bound = number_theory.miller_base_bound(n)
+            self.assertGreaterEqual(bound, int(exact), n)
+            self.assertLess(bound, int(exact) + int(exact) // 20 + 2, n)
+        self.assertEqual(number_theory.miller_base_bound(2**127 - 1), 15499)
+
+    def test_least_prime_witness_stays_under_the_bound_for_every_small_composite(self):
+        # A check of what Bach's theorem predicts, on every odd composite below 60,000.
+        primes = number_theory._primes_through(60_000)
+        prime_set = set(primes)
+        for n in range(9, 60_000, 2):
+            if n in prime_set:
+                continue
+            odd, twos = n - 1, 0
+            while odd % 2 == 0:
+                odd //= 2
+                twos += 1
+            bound = number_theory.miller_base_bound(n)
+            witness = next((p for p in primes if p < n and number_theory._fails_strong_test(n, p, odd, twos)), None)
+            self.assertIsNotNone(witness, n)
+            self.assertLessEqual(witness, max(bound, 2), n)
+
+    def test_size_limits_refuse_instead_of_guessing(self):
+        thousand_digits_composite = 10**999 + 1
+        self.assertEqual(_call("primality", str(thousand_digits_composite), "composite")["verdict"], "NUMBER_TRUE")
+        for text in (str(10**1000), str(10**999 + 7), str(2**1279 - 1)):
+            refusal = fraction_server.mathcase_check_math("primality", text, "prime")
+            self.assertEqual(refusal["code"], "NUMBER_LIMIT_EXCEEDED", text[:20])
+            self.assertNotIn("prime", refusal.get("verdict", ""))
+        for value in ("0", "1", "-7"):
+            self.assertEqual(fraction_server.mathcase_check_math("primality", value, "prime")["code"], "NUMBER_PRIMALITY_DOMAIN")
+        with self.assertRaises(Exception):
+            number_theory.primality_evidence(10**12)
+
+    def test_receipt_replays_and_a_forged_witness_or_bound_is_refused(self):
+        for text, answer in ((str(2**127 - 1), "prime"), (str(2**128 + 1), "composite")):
+            receipt = _call("primality", text, answer)["receipt"]
+            self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+            for key, value in (("witness", 999983), ("base_bound", 15), ("bases_tested", 999999)):
+                if key in receipt["result"]:
+                    forged = {**receipt, "result": {**receipt["result"], key: value}}
+                    with self.assertRaises(Exception):
+                        catalog.replay(forged)
+
+    def test_receipts_at_or_below_ten_to_the_twelve_keep_their_bytes(self):
+        # Hashes taken on main before this change.
+        self.assertEqual(_call("primality", "97", "prime")["receipt"]["receipt_sha256"], "ad8fa9d04420efacd9d506eb1bb5b9ff023e531ce6e5e3e45a9f0665160306b8")
+        self.assertEqual(_call("primality", "97", "composite")["receipt"]["receipt_sha256"], "35287a7c6a95e1310d7c15b0fcd7aded397a2af69936da059081b64a5d477dd3")
+        data = _call("primality", str(10**12 - 11), "prime")
+        self.assertIn("factors", data["receipt"]["result"])
+        self.assertEqual(data["limits"], {"integer_absolute_value": 10**12, "sequence_terms": 10000})
+        self.assertEqual(_call("primality", str(10**12 + 39), "prime")["limits"]["primality_digits"], 1000)
+
+
 if __name__ == "__main__":
     unittest.main()

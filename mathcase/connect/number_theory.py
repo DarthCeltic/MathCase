@@ -9,6 +9,7 @@ sum.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -35,6 +36,30 @@ KINDS = {
 }
 MAX_ABS = 10**12
 MAX_TERMS = 10000
+# Primality above MAX_ABS is decided by Miller's strong-probable-prime test.
+# Bach (1990, Math. Comp. 55, 355-380) showed that, assuming the generalized
+# Riemann hypothesis for Dirichlet L-functions, a composite n always fails the
+# test for some prime base a <= 2 (ln n)^2, so running every prime base up to
+# that bound is an exact decision.  That hypothesis was certified on
+# 2026-11-21 (package riemann-source-audit-v1).  A composite is certified by
+# its witness alone and needs no hypothesis.
+MAX_PRIMALITY_DIGITS = 1000
+# A prime needs every base up to the bound; that is minutes of work for a
+# 1000-digit prime, so primes are certified only up to this many bits.  Above
+# it, a number is answered only if one of the first few prime bases is a
+# witness of compositeness.
+PRIMALITY_CERTIFIED_BITS = 256
+# Above that size only a few prime bases are tried, so the work stays about
+# what certifying a 256-bit prime costs: one modular power costs about
+# bits^2.5, so the base count falls from about 6,300 at 256 bits to 10 at 1000
+# digits.
+_PRIMALITY_WORK_UNITS = 6_300 * 256 * 256 * 16
+_PRIMALITY_MIN_PROBES = 10
+# ln 2 < 0.69314718056, so ln n < bit_length(n) * 0.69314718056 for every n.
+_LN2_UPPER_SCALED = 69314718056
+_LN2_SCALE = 10**11
+PRIMALITY_HYPOTHESIS = "the generalized Riemann hypothesis for Dirichlet L-functions"
+PRIMALITY_SOURCE_PACKAGE = "riemann-source-audit-v1"
 
 
 def _refusal(code: str, message: str) -> projection.ConnectRefusal:
@@ -91,6 +116,157 @@ def _factor(value: int) -> list[tuple[int, int]]:
     if remaining > 1:
         result.append((remaining, 1))
     return result
+
+
+def miller_base_bound(n: int) -> int:
+    """Return an integer B with B >= 2 (ln n)^2, using integer arithmetic only.
+
+    ln n < bit_length(n) * ln 2 < bit_length(n) * 0.69314718056, so the bound
+    is rounded up and never down, and no floating point is involved.
+    """
+    scaled = n.bit_length() * _LN2_UPPER_SCALED
+    return -(-(2 * scaled * scaled) // (_LN2_SCALE * _LN2_SCALE))
+
+
+def _primes_through(limit: int) -> list[int]:
+    if limit < 2:
+        return []
+    sieve = bytearray([1]) * (limit + 1)
+    sieve[0:2] = b"\x00\x00"
+    for candidate in range(2, math.isqrt(limit) + 1):
+        if sieve[candidate]:
+            sieve[candidate * candidate::candidate] = bytearray(len(sieve[candidate * candidate::candidate]))
+    return [index for index, flag in enumerate(sieve) if flag]
+
+
+def _fails_strong_test(n: int, base: int, odd_part: int, twos: int) -> bool:
+    """True when `base` is a witness that odd n is composite (Miller's test)."""
+    x = pow(base, odd_part, n)
+    if x == 1 or x == n - 1:
+        return False
+    for _ in range(twos - 1):
+        x = x * x % n
+        if x == n - 1:
+            return False
+    return True
+
+
+def primality_evidence(n: int) -> dict[str, Any]:
+    """Decide primality of n above MAX_ABS exactly, with a replayable certificate.
+
+    Composite: the smallest prime base that fails Miller's test (a witness; one
+    modular power re-checks it, with no hypothesis).  Prime: every prime base up
+    to miller_base_bound(n) passes; exact because the generalized Riemann
+    hypothesis for Dirichlet L-functions is proved.  Raises a refusal when n has
+    more than MAX_PRIMALITY_DIGITS digits or is too large to certify as prime.
+    """
+    if not isinstance(n, int) or isinstance(n, bool) or n <= MAX_ABS:
+        raise _refusal("NUMBER_PRIMALITY_DOMAIN", f"Miller's test is used only above {MAX_ABS}.")
+    if n >= 10**MAX_PRIMALITY_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Primality is checked for whole numbers of at most {MAX_PRIMALITY_DIGITS} decimal digits.")
+    return dict(_primality_evidence(n))
+
+
+@functools.lru_cache(maxsize=32)
+def _primality_evidence(n: int) -> dict[str, Any]:
+    # Cached: one plain question runs the same exact check more than once
+    # (the answer, its control and a replay), and the sweep is the slow part.
+    odd_part, twos = n - 1, 0
+    while odd_part % 2 == 0:
+        odd_part //= 2
+        twos += 1
+    bits = n.bit_length()
+    certified = bits <= PRIMALITY_CERTIFIED_BITS
+    bound = miller_base_bound(n)
+    if certified:
+        bases = _primes_through(bound)
+    else:
+        probes = max(_PRIMALITY_MIN_PROBES, _PRIMALITY_WORK_UNITS // (bits * bits * math.isqrt(bits)))
+        bases = _primes_through(70_000)[:probes]
+    for tested, base in enumerate(bases, start=1):
+        if _fails_strong_test(n, base, odd_part, twos):
+            return {
+                "prime": False,
+                "method": "miller-strong-probable-prime-test",
+                "hypothesis": "none",
+                "witness": base,
+                "bases_tested": tested,
+            }
+    if not certified:
+        raise _refusal(
+            "NUMBER_LIMIT_EXCEEDED",
+            f"This number has {len(str(n))} digits. MathCase certifies a prime only up to {len(str(2 ** PRIMALITY_CERTIFIED_BITS - 1))} digits "
+            f"({PRIMALITY_CERTIFIED_BITS} bits), and it found no witness of compositeness among the first {len(bases)} prime bases, so it gives no answer.",
+        )
+    return {
+        "prime": True,
+        "method": "miller-strong-probable-prime-test",
+        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions (Bach 1990, Math. Comp. 55, 355-380)",
+        "package": PRIMALITY_SOURCE_PACKAGE,
+        "base_bound": bound,
+        "bases_tested": len(bases),
+        "last_base": bases[-1],
+    }
+
+
+def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None, *, typed: str | None = None) -> str:
+    """One plain sentence that says what was run and what it rests on.
+
+    `typed` is the expression the person wrote (such as 2^127 - 1) when it is
+    not the digits themselves; it is shown beside the exact value.
+    """
+    subject = f"{n} ({typed})" if typed else str(n)
+    word = "prime" if evidence["prime"] else "composite"
+    if evidence["prime"]:
+        joiner = ". "
+        detail = (
+            f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact because "
+            f"{PRIMALITY_HYPOTHESIS} is proved (certified November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}), a proof MathCase did not replay."
+        )
+    else:
+        joiner = "; "
+        detail = f"base {evidence['witness']} is a witness (it fails Miller's test, which needs no hypothesis)."
+    if claimed is None:
+        return f"{subject} is {word}{joiner}{detail}"
+    if claimed == word:
+        return f"True — {subject} is {word}{joiner}{detail}"
+    return f"False — {subject} is {word}, not {claimed}{joiner}{detail}"
+
+
+def primality_work(n: int, evidence: dict[str, Any]) -> str:
+    """The working line for a primality receipt above MAX_ABS."""
+    twos, odd_part = 0, n - 1
+    while odd_part % 2 == 0:
+        odd_part //= 2
+        twos += 1
+    if not evidence["prime"]:
+        return (
+            f"Wrote {n} − 1 = 2^{twos} × d with d odd. Base {evidence['witness']} fails Miller's test: "
+            f"{evidence['witness']}^d mod {n} is not 1 or −1 and squaring it {twos - 1} more times never gives −1."
+        )
+    return (
+        f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
+        f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990), if {PRIMALITY_HYPOTHESIS} holds, "
+        "that is enough to prove n prime, and that hypothesis is proved."
+    )
+
+
+def _primality_limits() -> dict[str, int]:
+    return {
+        "integer_absolute_value": MAX_ABS,
+        "sequence_terms": MAX_TERMS,
+        "primality_digits": MAX_PRIMALITY_DIGITS,
+        "primality_certified_bits": PRIMALITY_CERTIFIED_BITS,
+    }
+
+
+def _primality_integer(text: str) -> int:
+    if not isinstance(text, str) or not re.fullmatch(r"[+-]?\d+", text.strip()):
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use one exact n literal.")
+    value = int(text.strip())
+    if len(str(abs(value))) > MAX_PRIMALITY_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"n must have at most {MAX_PRIMALITY_DIGITS} decimal digits.")
+    return value
 
 
 def _factor_text(factors: list[tuple[int, int]]) -> str:
@@ -225,7 +401,7 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
     return residue, modulus
 
 
-def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str) -> dict[str, Any]:
+def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str, *, limits: dict[str, int] | None = None) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
         "interpretation_version": INTERPRETATION_VERSION,
@@ -236,7 +412,7 @@ def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str
         "verdict": verdict,
         "result": result,
         "scope": SCOPE,
-        "limits": {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
+        "limits": limits or {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
     }
     raw = json.dumps(core, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     receipt = {**core, "receipt_sha256": hashlib.sha256(raw).hexdigest()}
@@ -263,8 +439,8 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "Use one of the documented exact whole-number kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str) or not problem.strip() or not answer.strip():
         raise _refusal("NUMBER_INPUT_INVALID", "problem and answer must be non-empty formal strings.")
-    if len(problem) > 500 or len(answer) > 500:
-        raise _refusal("NUMBER_LIMIT_EXCEEDED", "Formal whole-number fields are limited to 500 characters.")
+    if len(problem) > (MAX_PRIMALITY_DIGITS + 10 if kind == "primality" else 500) or len(answer) > 500:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", "Formal whole-number fields are limited to 500 characters (a primality number, to 1000 digits).")
 
     verdict = "NUMBER_TRUE"
     result: dict[str, Any]
@@ -344,14 +520,22 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             else f"False — {fact} ({equation}), not the claim that {claimed_fact}"
         )
     elif kind == "primality":
-        value = _integer(problem, name="n")
+        value = _primality_integer(problem)
         if value < 2:
             raise _refusal("NUMBER_PRIMALITY_DOMAIN", "Values below 2 are neither prime nor composite; use a whole number greater than 1.")
-        expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
         claimed_text = answer.strip().lower()
         if claimed_text not in {"prime", "composite"}:
             raise _refusal("NUMBER_PRIMALITY_INVALID", "Answer with prime or composite.")
         claimed = claimed_text == "prime"
+        if value > MAX_ABS:
+            evidence = primality_evidence(value)
+            expected = evidence["prime"]
+            verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
+            result = {"n": str(value), "expected": "prime" if expected else "composite", "claimed": claimed_text, **{key: item for key, item in evidence.items() if key != "prime"}}
+            worked = [primality_work(value, evidence)]
+            sentence = primality_sentence(value, evidence, claimed_text)
+            return _result(kind, problem, answer, verdict, result, worked, sentence, limits=_primality_limits())
+        expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
         factors = _factor(value)
         result = {"n": value, "expected": "prime" if expected else "composite", "claimed": claimed_text, "factors": _factor_text(factors)}
