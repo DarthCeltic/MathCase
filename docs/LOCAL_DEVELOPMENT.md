@@ -21,6 +21,7 @@ Use **Load checker receipt** to compare the result with your draft. A replay bin
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the full suite with the pinned MCP dependency. Both commands use local fixtures, loopback transports, and temporary files.
 
 ```sh
+uv pip compile deploy/mcp-bundle/pyproject.toml --universal --generate-hashes --no-annotate --custom-compile-command "uv pip compile deploy/mcp-bundle/pyproject.toml --universal --generate-hashes --no-annotate -o requirements-mcp.txt" -o requirements-mcp.txt
 uv run --no-project --with-requirements requirements-mcp.txt python -I -B -m unittest discover -s tests -t . -v
 uv run --no-project --with-requirements requirements-mcp.txt python -I -B -O -m unittest discover -s tests -t . -v
 ```

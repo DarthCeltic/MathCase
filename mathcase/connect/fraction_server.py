@@ -13,7 +13,9 @@ from pydantic import Field, SkipValidation, WithJsonSchema
 from mathcase import case
 from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P, structured_math
 from mathcase.connect.fraction_app import build_fraction_app
-from mathcase.connect.answer_printout import ANSWER_TOOL_NAMES, attach_answer_board_url, wrap_answer_tool
+from mathcase.connect.answer_printout import (
+    ANSWER_TOOL_NAMES, attach_answer_board_url, compact_tool_result, wrap_answer_tool,
+)
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
 )
@@ -100,7 +102,7 @@ def register_tool(server: MCPServer, function: Callable[..., Any], annotations: 
         title = TOOL_TITLES[function.__name__]
     except KeyError as exc:
         raise RuntimeError(f"Missing human-readable title for {function.__name__}") from exc
-    registered = wrap_answer_tool(function) if function.__name__ in ANSWER_TOOL_NAMES else function
+    registered = wrap_answer_tool(function) if function.__name__ in ANSWER_TOOL_NAMES else compact_tool_result(function)
     options = {"title": title, "annotations": annotations}
     if function.__name__ in ANSWER_TOOL_NAMES:
         options["structured_output"] = False
@@ -133,6 +135,8 @@ SearchQuestion = Annotated[
     str, Field(description="Search words or a question, up to 500 characters. Leave empty to list all cases."),
 ]
 PipelineClaim = Annotated[str, Field(description="Mathematical claim or question in plain text, up to 4,000 characters.")]
+CoverageSection = Annotated[str, Field(description="Leave empty for the coverage map, or registry, replays, session.")]
+CoverageOffset = Annotated[int, Field(description="First row of a registry or replays page.")]
 PipelineTitle = Annotated[str, Field(description="Optional display name for this run, up to 200 characters.")]
 PipelineId = Annotated[
     str, Field(description="ID from data.pipeline.pipeline_id for a run in this server process. "
@@ -467,7 +471,7 @@ def mathcase_verify_case(packet: CasePacketArgument) -> Result[CaseReplay]:
 
 @_guard
 def mathcase_find_case(question: SearchQuestion = "") -> Result[CatalogMatches]:
-    """Search the registered check catalog by question text or search words."""
+    """Search the registered check catalog by question text or search words. Shows at most 25 registry rows; mathcase_get_coverage section=registry pages the rest."""
     return catalog.find_case(question)
 
 
@@ -490,9 +494,15 @@ def mathcase_replay(packet: ReplayPacket) -> Result[Payload]:
 
 
 @_guard
-def mathcase_get_coverage() -> Result[Payload]:
-    """Return the engine-generated map of supported math kinds and boundaries."""
-    return coverage.get_map()
+def mathcase_get_coverage(section: CoverageSection = "", offset: CoverageOffset = 0) -> Result[Payload]:
+    """Return the engine-generated map of supported math kinds and boundaries.
+
+    Optional section: registry or replays (10 rows a page, from offset) or session (role prompts)."""
+    if not section:
+        return coverage.get_map()
+    if section == "session":
+        return pipeline.session_contract()
+    return catalog.inventory_page(section, offset)
 
 
 CATALOG_TOOLS = (

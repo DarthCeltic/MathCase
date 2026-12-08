@@ -5,6 +5,8 @@ on:
     workflows: [Public tests]
     types: [completed]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: read
@@ -49,10 +51,32 @@ jobs:
           echo "Render did not serve $EXPECTED_COMMIT within 20 minutes" >&2
           exit 1
       - name: Install verifier dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-mcp.txt
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
       - name: Verify the deployed host
         run: >-
           python -I -B deploy/mcp-http/verify_hosted.py
           https://mathcase-mcp.onrender.com/mcp
           --expect-version "$(python3 -c 'from mathcase.connect.fraction_server import VERSION; print(VERSION)')"
           --question-contract config/plain_question_contract.json
+
+  scheduled:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Wake the host
+        run: |
+          for attempt in $(seq 1 10); do
+            curl --fail --silent --show-error --max-time 20 https://mathcase-mcp.onrender.com/healthz && exit 0
+            sleep 30
+          done
+          echo "The host did not answer /healthz within 5 minutes" >&2
+          exit 1
+      - name: Verify the live host, including its reply size budgets
+        run: python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp
