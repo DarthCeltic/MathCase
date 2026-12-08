@@ -260,6 +260,36 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertIn("could not safely read", formalization["plain_answer"])
                 self.assertNotIn("conjecture remains open", formalization["plain_answer"])
 
+    def test_collatz_ranges_preserve_spacing_suffixes_and_sequence_value_questions(self):
+        for question, expected in (
+            ("Does every number up   to 300 reach 1 under the Collatz map?", "finite Collatz range (1 to 300)"),
+            ("Does every number up\tto 40 reach 1 in the Collatz sequence?", "finite Collatz range (1 to 40)"),
+            ("Does every number up  to 250 reach 1 in the Collatz sequence?", "finite Collatz range (1 to 250)"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(expected, _formalization(question)["plain_answer"])
+        for question in (
+            "Does every number up to 5kg reach 1 under the Collatz sequence?",
+            "Does every number up to 5km reach 1 under the Collatz sequence?",
+            "Does every number below 30cm reach 1 under the Collatz sequence?",
+            "Has Collatz been checked for all numbers less than 7kB?",
+            "Does every number up to 12th reach 1 under the Collatz sequence?",
+            "Does every number up to 2kk reach 1 under the Collatz sequence?",
+            "Does every number up to 10e reach 1 under the Collatz sequence?",
+            "Does every number up to 4mb reach 1 under the Collatz sequence?",
+            "Does every number up to 20MM reach 1 under the Collatz sequence?",
+            "Does every number up to 3x reach 1 under the Collatz map?",
+        ):
+            with self.subTest(question=question):
+                self.assertIn("could not safely read", _formalization(question)["plain_answer"])
+                self.assertNotIn("conjecture remains open", _formalization(question)["plain_answer"])
+        for question, expected in (
+            ("Does every term of the Collatz sequence starting at 7 lie between 1 and 52?", "concrete Collatz instance"),
+            ("Do all the numbers in the Collatz sequence of 27 stay between 1 and 9232?", "concrete Collatz instance"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(expected, _formalization(question)["plain_answer"])
+
     def test_collatz_boundaries_are_token_aware_and_fast(self):
         cases = (
             ("Does the Collatz sequence starting from 27 reach 1?", "concrete Collatz instance"),

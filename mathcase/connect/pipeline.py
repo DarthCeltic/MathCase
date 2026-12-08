@@ -349,10 +349,13 @@ def _collatz_number_expression(raw: str) -> tuple[int, str]:
     return int(display), display
 
 
-_COLLATZ_BOUND_TOKEN = (
+_COLLATZ_BOUND_CORE_TOKEN = (
     r"-?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)"
     r"(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?"
-    r"(?:(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion))|(?:k|m|b)(?!\w))?"
+)
+_COLLATZ_BOUND_TOKEN = (
+    _COLLATZ_BOUND_CORE_TOKEN
+    + r"(?:(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion))|(?:k|m|b)(?!\w))?"
 )
 
 
@@ -410,7 +413,16 @@ def _collatz_range_mentioned(claim: str) -> bool:
     if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+(?:x|n)\b", lowered):
         return True
     if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        if _collatz_single_sequence_start_mentioned(claim):
+            return False
         return _collatz_between_is_range(lowered)
+    if re.search(
+        r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+"
+        + _COLLATZ_BOUND_CORE_TOKEN
+        + r"(?![kmb]\b)[A-Za-z]",
+        lowered,
+    ):
+        return True
     return False
 
 
@@ -423,6 +435,7 @@ def _collatz_bound_remainder_is_unsafe(text: str, end: int) -> bool:
             remainder,
             re.IGNORECASE,
         )
+        or re.match(r"[A-Za-z]", remainder)
         or re.match(
             r"\s+(?:hundred|thousand|million|billion|trillion|quadrillion|k|m|b|dozen)\b",
             remainder,
@@ -456,7 +469,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
             bound, bound_text = _collatz_number_expression(raw)
         except (TypeError, ValueError):
             return None
-        if operator.casefold() in {"up to", "no greater than", "at most"}:
+        if " ".join(operator.casefold().split()) in {"up to", "no greater than", "at most"}:
             return 1, bound, "1", bound_text
         return 1, bound - 1, "1", str(bound - 1)
     return None
@@ -467,10 +480,20 @@ def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
     lowered = claim.casefold()
     if not _collatz_marker_present(lowered):
         return None
+    if not _collatz_range_mentioned(claim):
+        return None
     if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
         return None
     details = _collatz_range_details(claim)
     return details[:2] if details else None
+
+
+def _collatz_single_sequence_start_mentioned(claim: str) -> bool:
+    token = _COLLATZ_BOUND_TOKEN
+    lowered = claim.casefold()
+    return bool(
+        re.search(rf"\bsequence\s+(?:of|starting\s+(?:from|at))\s+{token}\b", lowered, re.IGNORECASE)
+    )
 
 
 def _collatz_marker_present(lowered: str) -> bool:
