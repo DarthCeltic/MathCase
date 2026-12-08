@@ -2033,7 +2033,9 @@ def _decimal_display(value: Any) -> str:
             with localcontext() as context:
                 context.prec = max(32, len(str(abs(numerator))) + len(str(abs(denominator))) + 8)
                 rendered = format(Decimal(numerator) / Decimal(denominator), "f")
-            return rendered.rstrip("0").rstrip(".") or "0"
+            # Trailing zeros are only padding after a decimal point; a whole
+            # number such as 3000 keeps its own zeros.
+            return (rendered.rstrip("0").rstrip(".") if "." in rendered else rendered) or "0"
         rendered = f"{numerator / denominator:.5f}".rstrip("0").rstrip(".")
     except (TypeError, ValueError, ZeroDivisionError):
         return _fraction_display(value)
