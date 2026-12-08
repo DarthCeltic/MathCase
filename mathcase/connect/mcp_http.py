@@ -132,6 +132,9 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         raise ValueError("MATHCASE_MCP_PUBLIC_HOST must be a hostname with an optional port.")
 
     tenant_tokens = _tenant_tokens()
+    # Read once at start: the image fetches the pinned index at build time, so a
+    # file changing while the service runs is not something /healthz should chase.
+    formal_index = research_evidence.formal_index_status()
 
     # Keep loopback available for local health checks and add only the actual public host.
     loopbacks = ("127.0.0.1", "localhost", "[::1]")
@@ -163,10 +166,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
             "status": "ok",
             "version": fraction_server.VERSION,
             "commit": commit,
-            "formal_index": {
-                "status": "not-fetched",
-                "revision": research_evidence.FORMAL_INDEX_REVISION,
-            },
+            "formal_index": formal_index,
         })
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])

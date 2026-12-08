@@ -131,6 +131,12 @@ jobs:
           done
           docker logs mathcase-mcp-ci
           exit 1
+      - name: Probe the fetched formal index and the service memory
+        run: |
+          health="$(curl --fail --silent http://127.0.0.1:17860/healthz)"
+          echo "$health"
+          echo "$health" | grep -q '"formal_index":{"status":"fetched"'
+          docker stats --no-stream --format 'resident memory with the index: {{.MemUsage}}' mathcase-mcp-ci
       - name: Run the source-tree host verifier and question contract
         run: >-
           python3 -I -B scripts/build_structured_question_contract.py --check &&

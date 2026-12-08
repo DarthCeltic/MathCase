@@ -20,6 +20,42 @@ class ResearchEvidenceAndWorkerTests(unittest.TestCase):
         upstream = [row for row in rows if row["id"].startswith("formal-papers:")]
         self.assertTrue(all(row.get("replayed_by_mathcase") is False for row in upstream))
 
+    def test_formal_index_status_is_fetched_only_when_every_pinned_file_matches(self):
+        payloads = {
+            "SOURCES.json": json.dumps({"counts": {"upstream_works": 3, "note": "text", "flag": True}}).encode(),
+            "a.jsonl": b"first",
+            "b.jsonl": b"second",
+            "c.jsonl": b"third",
+        }
+        expected = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+        with tempfile.TemporaryDirectory() as temp, patch.object(research_evidence, "FORMAL_INDEX_FILES", expected):
+            directory = Path(temp)
+            # Nothing on disk yet: not fetched, and the revision is still reported.
+            self.assertEqual(
+                research_evidence.formal_index_status(directory),
+                {"status": "not-fetched", "revision": research_evidence.FORMAL_INDEX_REVISION},
+            )
+            for name, data in payloads.items():
+                (directory / name).write_bytes(data)
+            self.assertEqual(
+                research_evidence.formal_index_status(directory),
+                {"status": "fetched", "revision": research_evidence.FORMAL_INDEX_REVISION, "counts": {"upstream_works": 3}},
+            )
+            # One flipped byte in any file, or one missing file, is not-fetched.
+            for name in payloads:
+                with self.subTest(flipped=name):
+                    original = (directory / name).read_bytes()
+                    (directory / name).write_bytes(bytes([original[0] ^ 1]) + original[1:])
+                    self.assertEqual(research_evidence.formal_index_status(directory)["status"], "not-fetched")
+                    (directory / name).write_bytes(original)
+                with self.subTest(missing=name):
+                    (directory / name).rename(directory / (name + ".moved"))
+                    self.assertEqual(research_evidence.formal_index_status(directory)["status"], "not-fetched")
+                    (directory / (name + ".moved")).rename(directory / name)
+            self.assertEqual(research_evidence.formal_index_status(directory)["status"], "fetched")
+        # Without an index at the hosted path the service answers as it always has.
+        self.assertEqual(research_evidence.formal_index_status(Path("no-such-formal-index"))["status"], "not-fetched")
+
     def test_formal_index_fetch_refuses_mismatch_without_writing(self):
         with tempfile.TemporaryDirectory() as temp:
             destination = Path(temp) / "index"

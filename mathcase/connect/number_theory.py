@@ -39,26 +39,33 @@ MAX_TERMS = 10000
 # Primality above MAX_ABS is decided by Miller's strong-probable-prime test.
 # Bach (1990, Math. Comp. 55, 355-380) showed that, assuming the generalized
 # Riemann hypothesis for Dirichlet L-functions, a composite n always fails the
-# test for some prime base a <= 2 (ln n)^2, so running every prime base up to
-# that bound is an exact decision.  That hypothesis was certified on
-# 2026-11-21 (package riemann-source-audit-v1).  A composite is certified by
-# its witness alone and needs no hypothesis.
+# test for some base a <= 2 (ln n)^2.  Only prime bases are run.  Every base
+# that passes lies in one proper subgroup H of the units mod n (Miller's
+# argument), and a subgroup is closed under products: if every prime up to the
+# bound were in H, every integer up to the bound would be, against Bach's
+# theorem.  So some prime up to the bound is a witness.  A prime base that
+# divides n is not a unit and is itself a witness.  That hypothesis was
+# certified on 2026-11-21 (package riemann-source-audit-v1).  A composite is
+# certified by its witness alone and needs no hypothesis.
 MAX_PRIMALITY_DIGITS = 1000
-# A prime needs every base up to the bound; that is minutes of work for a
-# 1000-digit prime, so primes are certified only up to this many bits.  Above
-# it, a number is answered only if one of the first few prime bases is a
-# witness of compositeness.
-PRIMALITY_CERTIFIED_BITS = 256
-# Above that size only a few prime bases are tried, so the work stays about
-# what certifying a 256-bit prime costs: one modular power costs about
-# bits^2.5, so the base count falls from about 6,300 at 256 bits to 10 at 1000
-# digits.
-_PRIMALITY_WORK_UNITS = 6_300 * 256 * 256 * 16
+# A prime needs every prime base up to the bound.  Measured on the worst case
+# (the largest prime below 10^D) in a Linux container held to 0.5 CPU: 80
+# digits 1.7-1.8 s, 85 digits 2.0-2.2 s, 88 to 90 digits 2.3-2.7 s, 91 digits
+# 3.0-3.2 s, 100 digits 3.5 s.  Primes are certified up to 85 digits, which
+# keeps the slowest answer under 2.5 s there with room for run-to-run noise.
+PRIMALITY_CERTIFIED_DIGITS = 85
+# Above that size the first prime bases are tried and nothing is certified
+# unless one is a witness.  The count is fixed by the size of n (never by a
+# clock), so the same question always runs the same bases and its receipt
+# replays.  It falls with the cost of one modular power (about bits^2.5): about
+# 5,500 bases just above 85 digits, 12 at 1000 digits (about 1.7 s at 0.5 CPU).
+_PRIMALITY_WORK_UNITS = 7_600_000_000
 _PRIMALITY_MIN_PROBES = 10
 # ln 2 < 0.69314718056, so ln n < bit_length(n) * 0.69314718056 for every n.
 _LN2_UPPER_SCALED = 69314718056
 _LN2_SCALE = 10**11
 PRIMALITY_HYPOTHESIS = "the generalized Riemann hypothesis for Dirichlet L-functions"
+PRIMALITY_STEP = "Bach 1990, a published proof that MathCase has not replayed"
 PRIMALITY_SOURCE_PACKAGE = "riemann-source-audit-v1"
 
 
@@ -151,6 +158,16 @@ def _fails_strong_test(n: int, base: int, odd_part: int, twos: int) -> bool:
     return True
 
 
+def primality_probe_count(n: int) -> int:
+    """How many prime bases are tried for an n too large to certify as prime."""
+    bits = n.bit_length()
+    return max(_PRIMALITY_MIN_PROBES, _PRIMALITY_WORK_UNITS // (bits * bits * math.isqrt(bits)))
+
+
+def primality_decline_sentence(bases: int) -> str:
+    return f"No witness among the first {bases} prime bases. A full proof for a number this size takes longer than this service allows."
+
+
 def primality_evidence(n: int) -> dict[str, Any]:
     """Decide primality of n above MAX_ABS exactly, with a replayable certificate.
 
@@ -175,14 +192,9 @@ def _primality_evidence(n: int) -> dict[str, Any]:
     while odd_part % 2 == 0:
         odd_part //= 2
         twos += 1
-    bits = n.bit_length()
-    certified = bits <= PRIMALITY_CERTIFIED_BITS
+    certified = len(str(n)) <= PRIMALITY_CERTIFIED_DIGITS
     bound = miller_base_bound(n)
-    if certified:
-        bases = _primes_through(bound)
-    else:
-        probes = max(_PRIMALITY_MIN_PROBES, _PRIMALITY_WORK_UNITS // (bits * bits * math.isqrt(bits)))
-        bases = _primes_through(70_000)[:probes]
+    bases = _primes_through(bound) if certified else _primes_through(70_000)[:primality_probe_count(n)]
     for tested, base in enumerate(bases, start=1):
         if _fails_strong_test(n, base, odd_part, twos):
             return {
@@ -193,15 +205,11 @@ def _primality_evidence(n: int) -> dict[str, Any]:
                 "bases_tested": tested,
             }
     if not certified:
-        raise _refusal(
-            "NUMBER_LIMIT_EXCEEDED",
-            f"This number has {len(str(n))} digits. MathCase certifies a prime only up to {len(str(2 ** PRIMALITY_CERTIFIED_BITS - 1))} digits "
-            f"({PRIMALITY_CERTIFIED_BITS} bits), and it found no witness of compositeness among the first {len(bases)} prime bases, so it gives no answer.",
-        )
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", primality_decline_sentence(len(bases)))
     return {
         "prime": True,
         "method": "miller-strong-probable-prime-test",
-        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions (Bach 1990, Math. Comp. 55, 355-380)",
+        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions, proved (Bach 1990, Math. Comp. 55, 355-380, is the published step from it to this test)",
         "package": PRIMALITY_SOURCE_PACKAGE,
         "base_bound": bound,
         "bases_tested": len(bases),
@@ -221,7 +229,8 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
         joiner = ". "
         detail = (
             f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact because "
-            f"{PRIMALITY_HYPOTHESIS} is proved (certified November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}), a proof MathCase did not replay."
+            f"GRH for Dirichlet L-functions is proved (certified November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}). "
+            f"The step from GRH to this test is {PRIMALITY_STEP}."
         )
     else:
         joiner = "; "
@@ -247,7 +256,7 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
     return (
         f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
         f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990), if {PRIMALITY_HYPOTHESIS} holds, "
-        "that is enough to prove n prime, and that hypothesis is proved."
+        f"that is enough to prove n prime. That hypothesis is certified (November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
     )
 
 
@@ -256,7 +265,7 @@ def _primality_limits() -> dict[str, int]:
         "integer_absolute_value": MAX_ABS,
         "sequence_terms": MAX_TERMS,
         "primality_digits": MAX_PRIMALITY_DIGITS,
-        "primality_certified_bits": PRIMALITY_CERTIFIED_BITS,
+        "primality_certified_digits": PRIMALITY_CERTIFIED_DIGITS,
     }
 
 

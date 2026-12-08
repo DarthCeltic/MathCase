@@ -92,6 +92,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
                 result = self._formalization(question)
                 self.assertEqual(result["formalization_status"], "NEEDS_REVIEW")
                 self.assertIn("ambiguous", result["plain_answer"])
+                self.assertEqual(result["problem_category"], "exact rational arithmetic")
                 self.assertTrue(any(grouped in item and "?" in item for item in result["questions"]))
                 self.assertTrue(any(left_to_right in item and "?" in item for item in result["questions"]))
         parenthesized = self._formalization("What is (2/3) / (4/9)?")
@@ -108,6 +109,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
             with self.subTest(question=question):
                 result = self._formalization(question)
                 self.assertEqual(result["formalization_status"], "NEEDS_REVIEW")
+                self.assertEqual(result["problem_category"], "exact rational arithmetic")
                 self.assertIn(first, " ".join(result["questions"]))
                 if second is not None:
                     self.assertIn(second, " ".join(result["questions"]))
@@ -116,12 +118,27 @@ class PlainQuestionRung0dTests(unittest.TestCase):
         kept = self._formalization("What is 3/4 / 2?")
         self.assertIn("3/8", kept["plain_answer"])
 
+    def test_spaced_division_declines_are_recognised_and_keep_their_questions(self):
+        # The board shows its generic "I can't check this one yet" only for an
+        # unmatched question, so a read-but-ambiguous division must not be one.
+        for question in ("What is 1/2 / 1/4?", "What is 6 / 1/2?", "What is 3/4 / 3 / 1/2?"):
+            with self.subTest(question=question):
+                result = self._formalization(question)
+                self.assertEqual(result["problem_category"], "exact rational arithmetic")
+                self.assertEqual(result["problem_subcategory"], "exact rational arithmetic")
+                self.assertIn("ambiguous", result["plain_answer"])
+                self.assertFalse(any("recurring" in item for item in result["questions"]))
+        for question in ("What is the meaning of life?", "What is 1/0?"):
+            with self.subTest(question=question):
+                self.assertEqual(self._formalization(question)["problem_category"], "unmatched question")
+
     def test_mixed_numbers_and_decimal_fraction_division_decline_without_misquoting(self):
         for question in ("What is 1 1/2 / 3/4?", "What is 2 1/2 / 1/2?"):
             with self.subTest(question=question):
                 formalization = self._formalization(question)
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertIn("mixed number", formalization["plain_answer"])
+                self.assertEqual(formalization["problem_category"], "exact rational arithmetic")
                 self.assertFalse(any("=" in item for item in formalization["questions"]))
 
         for question in ("What is 0.5 / 1/4?",):
@@ -129,6 +146,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
                 formalization = self._formalization(question)
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertIn("decimal divided by a fraction", formalization["plain_answer"])
+                self.assertEqual(formalization["problem_category"], "exact rational arithmetic")
                 self.assertFalse(any("Did you mean" in item for item in formalization["questions"]))
 
         for question, expected in (("What is 0.5/1/4?", "1/8"), ("What is 0.5/2/4?", "1/16")):

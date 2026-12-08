@@ -120,9 +120,19 @@ _EXACT_INTEGER_TEXT = (
 )
 _EXACT_UNSIGNED_INTEGER_TEXT = _EXACT_INTEGER_TEXT.replace("[+-]?[0-9]{1,1100}", "[0-9]{1,1100}", 1)
 _PRIME_QUESTION = re.compile(rf"^\s*is\s+(?P<n>{_EXACT_INTEGER_TEXT})\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
-_GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
-_LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_EQUALITY_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+"
+    r"(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s+(?:equal\s+to|equals?|=|is)\s+(?P<expected>-?[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_LCM_EQUALITY_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+"
+    r"(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s+(?:equal\s+to|equals?|=|is)\s+(?P<expected>-?[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -150,18 +160,40 @@ _COMPOSITE_QUESTION = re.compile(rf"^\s*is\s+(?P<n>{_EXACT_UNSIGNED_INTEGER_TEXT
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_UNIT_COUNT = r"(?P<value>[0-9]+(?:\.[0-9]+)?|an?|one)"
+# "How many inches are in a yard?", "How many feet is 2 miles?" ...
+_HOW_MANY_UNITS_QUESTION = re.compile(
+    rf"^\s*how\s+many\s+(?P<to_unit>[A-Za-z]+)\s+(?:are\s+there\s+in|are\s+in|are|in|is|make\s+up)\s+{_UNIT_COUNT}\s+(?P<from_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+# "What is 2 miles in feet?", "What's 3 hours in minutes?"
+_WHAT_IS_UNITS_QUESTION = re.compile(
+    rf"^\s*what(?:\s+is|['\u2019]s)\s+{_UNIT_COUNT}\s+(?P<from_unit>[A-Za-z]+)\s+(?:in|to)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+# "Convert a kilometer to meters"
+_CONVERT_ONE_UNIT_QUESTION = re.compile(
+    r"^\s*convert\s+(?P<value>an?|one)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in|into)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_FACTOR_QUESTION = re.compile(
+    r"^\s*(?:factor(?:ize|ise)?|(?:(?:what\s+(?:is|are)|find|list|give\s+me)\s+)?(?:the\s+)?prime\s+factor(?:s|ization)?\s+of)"
+    r"\s+(?:the\s+number\s+)?(?P<n>[0-9]+)(?:\s+(?:into|as)\s+(?:a\s+product\s+of\s+)?(?:its\s+)?(?:prime\s+)?(?:primes?|factors?))?"
+    r"\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_NO_LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
+_WORD_OPERAND = r"[+-]?(?:[0-9]+\s*/\s*[0-9]+|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
 _WORD_ARITHMETIC_QUESTION = re.compile(
-    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
+    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<a>{_WORD_OPERAND})\s+"
     r"(?P<op>times|plus|minus|divided\s+by)\s+"
-    r"(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    rf"(?P<b>{_WORD_OPERAND})\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _HALF_OF_QUESTION = re.compile(
@@ -693,6 +725,9 @@ _UNIT_SINGULARS = {
     "weeks": "week", "miles": "mile", "kilometers": "kilometer", "kilometres": "kilometre",
     "meters": "meter", "metres": "metre", "pounds": "pound", "boxes": "box",
     "inches": "inch", "feet": "foot", "dollars": "dollar", "seconds": "second",
+    "centimeters": "centimeter", "centimetres": "centimetre", "millimeters": "millimeter",
+    "millimetres": "millimetre", "yards": "yard", "grams": "gram", "kilograms": "kilogram",
+    "ounces": "ounce",
 }
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -714,6 +749,21 @@ _POWER_CARET_QUESTION = re.compile(
     rf"^\s*(?P<base>{_POWER_BASE})\s*\^\s*(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
     re.IGNORECASE,
 )
+_POWER_TERM = r"[0-9]+(?:\.[0-9]+)?\s+(?:squared|cubed)"
+_POWER_SUM_QUESTION = re.compile(
+    rf"^\s*(?P<lead>(?:{_VALUE_LEADIN})\s+)?(?P<a>{_POWER_TERM})\s+(?P<op>plus|minus|times|divided\s+by)\s+(?P<b>{_POWER_TERM})\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_FRACTION_TO_DECIMAL_QUESTION = re.compile(
+    r"^\s*(?:(?:convert|change|write|express|turn)\s+|(?:what\s+is|what['’]?s)\s+)?(?:the\s+fraction\s+)?"
+    r"(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)\s+(?:to|as|into|in)\s+(?:a\s+)?decimal(?:\s+(?:form|number))?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_MIXED_NUMBER_QUESTION = re.compile(
+    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?[0-9.()+*/^\s-]*(?:(?:plus|minus|times|divided\s+by)[0-9.()+*/^\s-]*)*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_MIXED_NUMBER = re.compile(r"(?<![0-9/.])(?P<whole>[0-9]+)\s+(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)(?![0-9/.])")
 _SQUARE_EQUALS_QUESTION = re.compile(
     r"^\s*(?:solve\s+)?x\s*\^\s*2\s*=\s*(?P<expected>[+-]?\s*[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -1008,6 +1058,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         }
     structured_kind_hint = None
     recognized_label = None
+    fraction_division_decline = formalization.get("kind") == "review" and _is_fraction_division_decline(claim)
     if formalization.get("kind") == "review" and not named_open_problem and not _LARGEST_PRIME_QUESTION.fullmatch(claim):
         if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
             structured_kind_hint = "gcd"
@@ -1053,6 +1104,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
+        elif fraction_division_decline:
+            # The wording was read as a fraction division and declined only
+            # because its grouping is ambiguous; it is not an unmatched question.
+            recognized_label = "exact rational arithmetic"
         elif re.search(
             r"(?:\d*\.\d+\s*(?:\.\.\.|…)|(?:(?:repeating|recurring)(?:\s+\w+){0,3}\s+decimal)|(?:decimal(?:\s+\w+){0,3}\s+(?:repeating|recurring)))",
             lowered,
@@ -1144,7 +1199,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 questions.append(
                     "Use the kit-order checker with target kits, on-hand kits, kits per pack, unusable kits per pack, and a fixed-per-pack loss assumption."
                 )
-            elif label == "exact rational arithmetic":
+            elif label == "exact rational arithmetic" and not fraction_division_decline:
                 questions.append(
                     "Use an exact rational expression without recurring-decimal notation, or clarify the intended fraction."
                 )
@@ -1917,18 +1972,54 @@ def _prime_size_review(claim: str) -> dict[str, Any]:
 
 def _prime_certification_review(n: int, word: str) -> dict[str, Any] | None:
     """Decline a number too large to certify as prime that showed no small witness."""
-    if abs(n) <= number_theory.MAX_ABS or abs(n).bit_length() <= number_theory.PRIMALITY_CERTIFIED_BITS:
+    if abs(n) <= number_theory.MAX_ABS or len(str(abs(n))) <= number_theory.PRIMALITY_CERTIFIED_DIGITS:
         return None
-    digits = len(str(abs(n)))
-    certified_digits = len(str(2**number_theory.PRIMALITY_CERTIFIED_BITS - 1))
-    reason = (
-        f"This number has {digits} digits. MathCase proves a number prime only up to {certified_digits} digits, "
-        f"and none of the first few bases showed this one composite, so it gives no answer on whether it is {word}."
-    )
+    sentence = number_theory.primality_decline_sentence(number_theory.primality_probe_count(abs(n)))
     return _review_formalization(
-        reason + " I did not run a checker that could answer.",
-        [f"Use a number of at most {certified_digits} digits, such as 2^127 - 1."],
-        plain_answer=reason,
+        sentence + " I did not run a checker that could answer.",
+        [f"Use a number of at most {number_theory.PRIMALITY_CERTIFIED_DIGITS} digits, such as 2^127 - 1."],
+        plain_answer=sentence,
+    )
+
+
+def _match_unit_conversion(claim: str) -> tuple[str, str, str] | None:
+    """Return (value, from_unit, to_unit) for a unit-conversion question, else None."""
+    for pattern in (_UNIT_QUESTION, _HOW_MANY_UNITS_QUESTION, _WHAT_IS_UNITS_QUESTION, _CONVERT_ONE_UNIT_QUESTION):
+        match = pattern.fullmatch(claim)
+        if match:
+            value = match.group("value")
+            return (
+                "1" if value.casefold() in {"a", "an", "one"} else value,
+                match.group("from_unit").casefold(),
+                match.group("to_unit").casefold(),
+            )
+    return None
+
+
+def _unit_table_review() -> dict[str, Any]:
+    return _review_formalization(
+        "I recognize a unit-conversion request, but those units or words are not in the exact conversion table.",
+        [
+            "Which allowlisted units should I convert?",
+            "For a working example, try 'Convert 10 kilometers to miles'?",
+        ],
+        plain_answer="These units are not checked by the current exact conversion table.",
+    )
+
+
+def _unit_dimension_review(from_unit: str, to_unit: str) -> dict[str, Any] | None:
+    """Decline, with a true sentence, a conversion between different kinds of unit."""
+    source, target = concrete_math.unit_dimension(from_unit), concrete_math.unit_dimension(to_unit)
+    if source is None or target is None or source[0] == target[0]:
+        return None
+    sentence = f"{source[1].capitalize()} measure {source[0]} and {target[1]} measure {target[0]}, so they cannot be converted."
+    return _review_formalization(
+        f"{sentence} I did not run a checker.",
+        [
+            "Which two units of the same kind should I convert?",
+            "For a working example, try 'How many feet are in a mile?'",
+        ],
+        plain_answer=sentence,
     )
 
 
@@ -2168,6 +2259,10 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bplus\b", "+", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
+    # A fraction on either side of a division reads as a division sign, so
+    # "1/2 divided by 1/4" is not mistaken for the chain 1/2/1/4.
+    rendered = re.sub(r"(?P<fraction>\d+\s*/\s*\d+)\s+divided\s+by\s+", r"\g<fraction> ÷ ", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\s+divided\s+by\s+(?=[+-]?\d+\s*/\s*\d)", " ÷ ", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\s*\*\s*", " × ", rendered)
@@ -2193,6 +2288,20 @@ def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
 
+def _unit_name_for(amount: Any, unit: Any) -> Any:
+    """Use the singular unit name when the amount is exactly 1 ("1 foot", not "1 feet")."""
+    if not isinstance(unit, str):
+        return unit
+    try:
+        if isinstance(amount, dict):
+            exactly_one = Fraction(int(amount["numerator"]), int(amount["denominator"])) == 1
+        else:
+            exactly_one = Fraction(str(amount).strip()) == 1
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return unit
+    return _singular_unit(unit) if exactly_one else unit
+
+
 def _spaced_fraction_division_hint(claim: str) -> str | None:
     parts = _spaced_fraction_division_parts(claim)
     if parts is None:
@@ -2214,6 +2323,18 @@ def _spaced_fraction_division_parts(claim: str) -> tuple[str, str] | None:
         if match is not None:
             return match.group("left"), match.group("right")
     return None
+
+
+def _is_fraction_division_decline(claim: str) -> bool:
+    """Whether the wording is one of the fraction divisions declined for an unclear grouping."""
+    return any(
+        review(claim) is not None
+        for review in (
+            _spaced_fraction_division_review,
+            _mixed_number_division_review,
+            _decimal_fraction_division_review,
+        )
+    )
 
 
 def _spaced_fraction_division_review(claim: str) -> dict[str, Any] | None:
@@ -2325,6 +2446,51 @@ def _symbolic_derivative_input(claim: str) -> tuple[list[int], str] | None:
     return calculus.parse_symbolic_expression(match.group(1))
 
 
+def _expand_power_words(claim: str) -> str:
+    """Read "5 squared minus 3 squared" as 5^2 - 3^2 when two plain powers meet one operator.
+
+    One power beside a plain number ("12 squared plus 5") keeps its explicit
+    parentheses request; only a pair of powers is read here.
+    """
+    match = _POWER_SUM_QUESTION.fullmatch(claim)
+    if match is None:
+        return claim
+
+    def term(text: str) -> str:
+        number, word = text.split()
+        return f"{number}^{'2' if word.casefold() == 'squared' else '3'}"
+
+    operator = {"plus": "+", "minus": "-", "times": "*", "divided by": "/"}[re.sub(r"\s+", " ", match.group("op").casefold())]
+    return f"{match.group('lead') or ''}{term(match.group('a'))} {operator} {term(match.group('b'))}"
+
+
+def _expand_mixed_numbers(claim: str) -> str:
+    """Read "1 1/2" as (1 + 1/2) in a bare value question; leave any other wording alone."""
+    if not _MIXED_NUMBER_QUESTION.fullmatch(claim) or not _MIXED_NUMBER.search(claim):
+        return claim
+    # A mixed number divided by something has no unambiguous grouping in this
+    # reading, so only the other three word operators are spelled out.
+    if re.search(r"\bdivided\s+by\b", claim, re.IGNORECASE):
+        return claim
+    expanded = _MIXED_NUMBER.sub(lambda m: f"({m['whole']} + {m['num']}/{m['den']})", claim)
+    for word, symbol in (("plus", "+"), ("minus", "-"), ("times", "*")):
+        expanded = re.sub(rf"\b{word}\b", symbol, expanded, flags=re.IGNORECASE)
+    return expanded
+
+
+def _mixed_display(text: Any) -> str:
+    """Show a rational as a mixed number next to its improper fraction."""
+    try:
+        value = Fraction(str(text))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return str(text)
+    if value.denominator == 1 or abs(value) < 1:
+        return _exact_value_display(text)
+    whole, remainder = divmod(abs(value.numerator), value.denominator)
+    sign = "-" if value < 0 else ""
+    return f"{sign}{whole} {remainder}/{value.denominator} ({value.numerator}/{value.denominator})"
+
+
 def _plain_answer_for_native(
     claim: str, case_id: str, inputs: dict[str, Any], receipt: dict[str, Any]
 ) -> str:
@@ -2380,6 +2546,9 @@ def _plain_answer_for_native(
             return f"{number} = {rendered}"
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
+        to_decimal = _FRACTION_TO_DECIMAL_QUESTION.fullmatch(claim)
+        if to_decimal:
+            return f"{int(to_decimal.group('num'))}/{int(to_decimal.group('den'))} = {_exact_value_display(right, include_fraction=False)}"
         is_value_question = bool(re.match(rf"^\s*{_VALUE_LEADIN}\b", claim, re.IGNORECASE))
         is_bare_expression = bool(
             re.fullmatch(r"\s*[+\-0-9A-Za-z.,()*/^×x\s]+\s*[?!.]?\s*", claim, re.IGNORECASE)
@@ -2389,7 +2558,7 @@ def _plain_answer_for_native(
         )
         claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))
         is_worded_expression = bool(re.fullmatch(
-            r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
+            r"\s*(?:[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
             claim,
             re.IGNORECASE,
         ))
@@ -2397,12 +2566,16 @@ def _plain_answer_for_native(
             expression = _value_question_expression(claim)
             if re.fullmatch(r"0\s*\^\s*0", expression, re.IGNORECASE):
                 return "0^0 = 1 by convention"
+            if _MIXED_NUMBER.search(expression):
+                return f"{_display_expression(expression)} = {_mixed_display(right)}"
             normalized_claim = receipt.get("normalized_claim")
             # Preserve the historical wording for grouped numbers and the
             # learner-friendly word forms.  Magnitude suffixes and bare
             # expressions use the normalized receipt claim so the expanded
             # reading is visible in the answer.
-            preserve_input = is_worded_expression or "," in expression
+            fraction_words = bool(_WORD_ARITHMETIC_QUESTION.fullmatch(expression) and "/" in expression)
+            power_words = bool(_POWER_SUM_QUESTION.fullmatch(expression))
+            preserve_input = is_worded_expression or fraction_words or power_words or "," in expression
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
             if not preserve_input and isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
@@ -2426,6 +2599,10 @@ def _plain_answer_for_native(
             raw_lhs, raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
             lhs = _display_expression(raw_lhs)
             computed_left = _fraction_display(left)
+            if re.fullmatch(r"[+-]?\d*\.\d+", raw_rhs):
+                # A decimal was claimed, so show the true value as a decimal too
+                # (3/8 = 0.375, not 0.38) when it ends; otherwise keep the fraction.
+                computed_left = _exact_value_display(left, include_fraction=False)
             # Keep the claimed value exactly as the receipt recorded it.  In
             # particular, do not insert display spaces into a fractional
             # right-hand side: callers and replay tests use that exact token.
@@ -2467,7 +2644,11 @@ def _plain_answer_for_native(
     if operation == "is_divisible":
         return f"{'True' if result else 'False'} — {arguments.get('a')} is {'not ' if not result else ''}divisible by {arguments.get('b')}"
     if operation in {"gcd", "lcm"}:
-        return f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
+        text = f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
+        expected = inputs.get("expected") if isinstance(inputs, dict) else None
+        if expected is not None:
+            return f"True — {text}" if result == expected else f"False — {text}, not {expected}"
+        return text
     if operation == "factorial":
         n = arguments.get("n")
         expected = inputs.get("expected") if isinstance(inputs, dict) else None
@@ -2528,10 +2709,12 @@ def _plain_answer_for_native(
     if operation == "unit_convert":
         exact = _fraction_display(result)
         rounded = _decimal_display(result)
+        from_unit = _unit_name_for(arguments.get("value"), arguments.get("from_unit"))
+        to_unit = _unit_name_for(result, arguments.get("to_unit"))
         if isinstance(result, dict) and _is_terminating_fraction(result):
-            return f"{arguments.get('value')} {arguments.get('from_unit')} = {rounded} {arguments.get('to_unit')}"
+            return f"{arguments.get('value')} {from_unit} = {rounded} {to_unit}"
         return (
-            f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
+            f"{arguments.get('value')} {from_unit} = {exact} {to_unit} "
             f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
         )
     return str(result)
@@ -3053,6 +3236,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if decimal_fraction_review is not None:
         return decimal_fraction_review
     claim_for_math = _expand_magnitude_literals(claim_for_math)
+    claim_for_math = _expand_mixed_numbers(_expand_power_words(claim_for_math))
     if _has_zero_divisor(claim_for_math):
         return _review_formalization(
             "Division by zero is undefined, so I did not run a checker.",
@@ -3319,9 +3503,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if word_operation or half_of or fraction_of:
         if word_operation:
             left, right = word_operation.group("a"), word_operation.group("b")
-            operation = word_operation.group("op").casefold()
+            operation = re.sub(r"\s+", " ", word_operation.group("op").casefold())
             operator = {"times": "*", "plus": "+", "minus": "-", "divided by": "/"}[operation]
-            if operator == "/" and Fraction(right) == 0:
+            # A fraction operand is one number: keep it whole so
+            # "1/2 divided by 1/4" is (1/2) / (1/4), not 1/2/1/4.
+            left, right = (f"({side})" if "/" in side else side for side in (left, right))
+            try:
+                zero_divisor = operator == "/" and decimal_arithmetic_v2._expression(right) == 0
+            except projection.ConnectRefusal:
+                zero_divisor = True
+            if zero_divisor:
                 return _review_formalization(
                     "I cannot divide by zero, so I did not run a checker.",
                     ["Use a nonzero divisor if you want an exact division checked."],
@@ -3439,6 +3630,39 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             target=f"is_prime({n})",
         )
         return formalized if formalized is not None else _prime_certification_review(n, "prime")
+    match = _FRACTION_TO_DECIMAL_QUESTION.fullmatch(claim_for_math)
+    if match:
+        numerator, denominator = int(match.group("num")), int(match.group("den"))
+        fraction = f"{numerator}/{denominator}"
+        payload = {"numerator": str(numerator), "denominator": str(denominator)}
+        if not _is_terminating_fraction(payload):
+            return _review_formalization(
+                f"{fraction} repeats forever as a decimal, so no finite decimal equals it exactly and I did not run a checker.",
+                [
+                    "How many decimal places should I round to?",
+                    "Or would you like the exact fraction in lowest terms instead?",
+                ],
+                plain_answer=f"{fraction} has no exact finite decimal; it repeats forever.",
+            )
+        decimal = _decimal_display(payload)
+        equality = f"{fraction} = {decimal}"
+        return _native_formalization(
+            claim, case_id="rational-arithmetic", inputs={"claim": equality},
+            meaning=f"Write {fraction} as an exact finite decimal.", domain="exact rational arithmetic",
+            assumptions=["The fraction ends as a decimal, so the decimal is exactly equal to it, not rounded."],
+            target=equality,
+        )
+    for operation, pattern in (("gcd", _GCD_EQUALITY_QUESTION), ("lcm", _LCM_EQUALITY_QUESTION)):
+        match = pattern.fullmatch(claim_for_math)
+        if match:
+            a, b, expected = int(match.group("a")), int(match.group("b")), int(match.group("expected"))
+            return _native_formalization(
+                claim, case_id=concrete_math.CASE_ID,
+                inputs={"operation": operation, "arguments": {"a": a, "b": b}, "expected": expected},
+                meaning=f"Check whether {operation}({a}, {b}) equals {expected}.", domain="integers",
+                assumptions=["The result is the nonnegative " + ("greatest common divisor." if operation == "gcd" else "least common multiple.")],
+                target=f"{operation}({a}, {b}) = {expected}",
+            )
     match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
     if match:
         a, b = int(match.group("a")), int(match.group("b"))
@@ -3503,16 +3727,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The percent and amount are exact decimal quantities, not measurements with uncertainty."],
             target=f"({percent}/100) * {amount}",
         )
-    match = _UNIT_QUESTION.fullmatch(claim_for_math)
-    if match:
-        value, from_unit, to_unit = match.group("value"), match.group("from_unit"), match.group("to_unit")
+    unit_request = _match_unit_conversion(claim_for_math)
+    if unit_request is not None:
+        value, from_unit, to_unit = unit_request
+        mismatch = _unit_dimension_review(from_unit, to_unit)
+        if mismatch is not None:
+            return mismatch
         inputs = {"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None}
-        return _native_formalization(
+        formalized = _native_formalization(
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
             meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
+        return formalized if formalized is not None else _unit_table_review()
     match = _UNIT_EQUALITY_QUESTION.fullmatch(claim_for_math)
     if match:
         value, from_unit, expected, to_unit = (
@@ -3945,6 +4173,16 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer="Probability is recognised, but this experiment is not specified for a checker.",
         )
+    if re.search(r"\b(?:common\s+(?:factor|divisor|multiple)|gcf|gcd|hcf|lcm)\b", lowered):
+        return _review_formalization(
+            "I recognize a common-factor or common-multiple question, but I answer it only in the forms "
+            "'What is the greatest common factor of A and B?' and 'Is the GCF of A and B equal to N?', with whole numbers.",
+            [
+                "Can you put it as 'What is the greatest common factor of A and B?' with two whole numbers?",
+                "For a working example, try 'What is the greatest common factor of 36 and 48?'",
+            ],
+            plain_answer="I check common factors and multiples in the form 'What is the GCF of A and B?', for two whole numbers.",
+        )
     if re.search(r"\b(?:equation|solve|root|factor)\b", lowered):
         return _review_formalization(
             "I recognize an equation or factorisation request, but its notation is outside the exact forms I can check.",
@@ -3954,15 +4192,17 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer="This equation form is not checked yet.",
         )
-    if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
+    if re.search(r"\b(?:decimal|fraction|percent(?:age)?)\b", lowered) and re.search(r"\b(?:convert|change|write|express|turn)\b", lowered):
         return _review_formalization(
-            "I recognize a unit-conversion request, but those units or words are not in the exact conversion table.",
+            "I recognize a request to change a number between fraction, decimal and percent forms, but this form of it is not checked yet.",
             [
-                "Which allowlisted units should I convert?",
-                "For a working example, try 'Convert 10 kilometers to miles'?",
+                "Which exact fraction or decimal should I start from?",
+                "For a working example, try 'Convert 3/8 to a decimal'.",
             ],
-            plain_answer="These units are not checked by the current exact conversion table.",
+            plain_answer="This fraction, decimal or percent conversion is not checked yet.",
         )
+    if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
+        return _unit_table_review()
     return None
 
 
@@ -3972,6 +4212,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         return native
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = _expand_magnitude_literals(claim_for_math)
+    claim_for_math = _expand_mixed_numbers(_expand_power_words(claim_for_math))
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim_for_math, flags=re.IGNORECASE)
     # A few everyday spellings are safe aliases for the tiny arithmetic

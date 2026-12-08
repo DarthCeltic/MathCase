@@ -38,25 +38,44 @@ _V2_OPERATIONS = {
     "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate",
 }
 
-# Factors are exact metres per unit.  Keep aliases explicit so a request with
-# an unknown or ambiguous unit declines instead of silently converting it.
-_UNIT_FACTORS = {
-    "meter": Fraction(1),
-    "meters": Fraction(1),
-    "m": Fraction(1),
-    "kilometer": Fraction(1000),
-    "kilometers": Fraction(1000),
-    "km": Fraction(1000),
-    "mile": Fraction(201168, 125),
-    "miles": Fraction(201168, 125),
-    "mi": Fraction(201168, 125),
-    "foot": Fraction(3048, 10000),
-    "feet": Fraction(3048, 10000),
-    "ft": Fraction(3048, 10000),
-    "inch": Fraction(254, 10000),
-    "inches": Fraction(254, 10000),
-    "in": Fraction(254, 10000),
-}
+# Every unit is an exact multiple of one base unit of its dimension (metre,
+# second or gram), so a conversion is one exact rational product.  Keep the
+# aliases explicit: a request with an unknown or ambiguous unit declines
+# instead of being guessed.  Month, year, ton, gallon, cup, fluid ounce and
+# temperature are left out on purpose (not one fixed factor).
+# alias -> (dimension, exact factor to the base unit, plural display name)
+_UNITS = {}
+
+
+def _register(dimension: str, factor: Fraction, plural: str, *aliases: str) -> None:
+    for alias in aliases:
+        _UNITS[alias] = (dimension, factor, plural)
+
+
+_register("length", Fraction(1), "meters", "meter", "meters", "metre", "metres", "m")
+_register("length", Fraction(1000), "kilometers", "kilometer", "kilometers", "kilometre", "kilometres", "km")
+_register("length", Fraction(1, 100), "centimeters", "centimeter", "centimeters", "centimetre", "centimetres", "cm")
+_register("length", Fraction(1, 1000), "millimeters", "millimeter", "millimeters", "millimetre", "millimetres", "mm")
+_register("length", Fraction(201168, 125), "miles", "mile", "miles", "mi")
+_register("length", Fraction(9144, 10000), "yards", "yard", "yards")
+_register("length", Fraction(3048, 10000), "feet", "foot", "feet", "ft")
+_register("length", Fraction(254, 10000), "inches", "inch", "inches", "in")
+_register("time", Fraction(1), "seconds", "second", "seconds", "sec")
+_register("time", Fraction(60), "minutes", "minute", "minutes", "min")
+_register("time", Fraction(3600), "hours", "hour", "hours", "hr")
+_register("time", Fraction(86400), "days", "day", "days")
+_register("time", Fraction(604800), "weeks", "week", "weeks")
+_register("mass", Fraction(1), "grams", "gram", "grams", "g")
+_register("mass", Fraction(1000), "kilograms", "kilogram", "kilograms", "kg")
+# The international pound is exactly 0.45359237 kg; an ounce is one sixteenth of it.
+_register("mass", Fraction(45359237, 100000), "pounds", "pound", "pounds", "lb", "lbs")
+_register("mass", Fraction(45359237, 1600000), "ounces", "ounce", "ounces", "oz")
+
+
+def unit_dimension(word: str) -> tuple[str, str] | None:
+    """Return (dimension, plural display name) of an allowlisted unit, else None."""
+    entry = _UNITS.get(word.casefold()) if isinstance(word, str) else None
+    return (entry[0], entry[2]) if entry else None
 
 
 def _canonical(value: dict[str, Any]) -> bytes:
@@ -248,13 +267,19 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         value = _decimal(arguments["value"], "value")
         from_unit = arguments["from_unit"]
         to_unit = arguments["to_unit"]
-        if not isinstance(from_unit, str) or from_unit.casefold() not in _UNIT_FACTORS:
+        if not isinstance(from_unit, str) or from_unit.casefold() not in _UNITS:
             raise projection.ConnectRefusal("CONCRETE_UNIT_UNKNOWN", "from_unit is not an allowlisted exact unit.")
-        if not isinstance(to_unit, str) or to_unit.casefold() not in _UNIT_FACTORS:
+        if not isinstance(to_unit, str) or to_unit.casefold() not in _UNITS:
             raise projection.ConnectRefusal("CONCRETE_UNIT_UNKNOWN", "to_unit is not an allowlisted exact unit.")
         from_unit = from_unit.casefold()
         to_unit = to_unit.casefold()
-        result = _fraction_result(value * _UNIT_FACTORS[from_unit] / _UNIT_FACTORS[to_unit])
+        from_dimension, from_factor, _ = _UNITS[from_unit]
+        to_dimension, to_factor, _ = _UNITS[to_unit]
+        if from_dimension != to_dimension:
+            raise projection.ConnectRefusal(
+                "CONCRETE_UNIT_MISMATCH", f"from_unit measures {from_dimension} and to_unit measures {to_dimension}; they cannot be converted."
+            )
+        result = _fraction_result(value * from_factor / to_factor)
         normalized_arguments = {"value": str(value), "from_unit": from_unit, "to_unit": to_unit}
 
     if expected is not None and type(expected) not in (bool, int, str, dict):

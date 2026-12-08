@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import unittest
@@ -237,9 +238,8 @@ class MillerPrimalityTests(unittest.TestCase):
                 self.assertEqual(result["n"], str(n))
                 self.assertEqual(result["expected"], "prime")
                 self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
-                self.assertIn("generalized Riemann hypothesis for Dirichlet L-functions", data["answer_sentence"])
-                self.assertIn("riemann-source-audit-v1", data["answer_sentence"])
-                self.assertIn("did not replay", data["answer_sentence"])
+                self.assertIn("exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1)", data["answer_sentence"])
+                self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
                 self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
                 self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
@@ -320,6 +320,56 @@ class MillerPrimalityTests(unittest.TestCase):
             witness = next((p for p in primes if p < n and number_theory._fails_strong_test(n, p, odd, twos)), None)
             self.assertIsNotNone(witness, n)
             self.assertLessEqual(witness, max(bound, 2), n)
+
+    def test_the_limit_is_measured_in_digits_and_a_prime_past_it_is_declined_in_the_stated_words(self):
+        self.assertEqual(number_theory.PRIMALITY_CERTIFIED_DIGITS, 85)
+        inside, past = 10**84 + 261, 10**85 + 103  # two primes, 85 and 86 digits
+        self.assertEqual((len(str(inside)), len(str(past))), (85, 86))
+        self.assertEqual(_call("primality", str(inside), "prime")["verdict"], "NUMBER_TRUE")
+        refusal = fraction_server.mathcase_check_math("primality", str(past), "prime")
+        self.assertEqual(refusal["code"], "NUMBER_LIMIT_EXCEEDED")
+        probes = number_theory.primality_probe_count(past)
+        sentence = f"No witness among the first {probes} prime bases. A full proof for a number this size takes longer than this service allows."
+        self.assertEqual(number_theory.primality_decline_sentence(probes), sentence)
+        self.assertIn(sentence, json.dumps(refusal, ensure_ascii=False))
+        plain = fraction_server.mathcase_plain_question(f"Is 10^85 + 103 prime?")["data"]
+        self.assertEqual(plain["answer_sentence"], sentence)
+        self.assertNotIn("prime.", plain["answer_sentence"].replace("prime bases.", ""))
+
+    def test_the_probe_count_depends_on_the_size_only_and_stays_inside_the_budget(self):
+        counts = [number_theory.primality_probe_count(10**digits) for digits in (86, 100, 200, 400, 700, 1000)]
+        self.assertEqual(counts, [number_theory.primality_probe_count(10**digits) for digits in (86, 100, 200, 400, 700, 1000)])
+        self.assertEqual(counts, sorted(counts, reverse=True))
+        self.assertGreaterEqual(counts[-1], 10)
+        self.assertLessEqual(counts[0], 6_000)
+        self.assertLessEqual(counts[0], len(number_theory._primes_through(70_000)))
+
+    def test_prime_bases_alone_decide_exactly_what_every_base_decides(self):
+        # The test-only cross-check the specification asks for: on every row of 60 digits or fewer,
+        # the decision from the prime bases agrees with the decision from every base up to the bound.
+        rows = [2**61 - 1, 2**89 - 1, 2**127 - 1, 3317044064679887385961981, 2**128 + 1, 10**12 + 39, 10**12 + 1,
+                10**59 + 1, 10**30 + 57, 2**100 + 277]
+        for n in rows:
+            with self.subTest(n=n):
+                odd, twos = n - 1, 0
+                while odd % 2 == 0:
+                    odd //= 2
+                    twos += 1
+                every_base_prime = not any(number_theory._fails_strong_test(n, a, odd, twos) for a in range(2, min(n, number_theory.miller_base_bound(n) + 1)))
+                self.assertEqual(number_theory.primality_evidence(n)["prime"], every_base_prime)
+
+    def test_a_300_digit_composite_with_a_small_factor_is_answered_with_its_witness(self):
+        n = 2**1000 + 1  # 302 digits, divisible by 257
+        self.assertEqual((len(str(n)), n % 257), (302, 0))
+        data = _call("primality", str(n), "composite")
+        self.assertEqual(data["verdict"], "NUMBER_TRUE")
+        witness = data["receipt"]["result"]["witness"]
+        odd, twos = n - 1, 0
+        while odd % 2 == 0:
+            odd //= 2
+            twos += 1
+        self.assertTrue(number_theory._fails_strong_test(n, witness, odd, twos))
+        self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_size_limits_refuse_instead_of_guessing(self):
         thousand_digits_composite = 10**999 + 1

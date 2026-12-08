@@ -245,17 +245,31 @@ unambiguous everyday forms and runs a native exact connector immediately:
 `Is 97 prime?`, `What is the gcd of 84 and 126?`, `What is 12 factorial?`,
 `How many ways can I choose 3 people from 10?`, `What is 15% of 80?`,
 `Convert 5 miles to kilometers`, and fair-coin questions such as “exactly two
-heads in three flips”. The response carries the typed inputs, computed result,
-receipt digest, and replay boundary. Unknown units, malformed values, symbolic
+heads in three flips”. Homework wording is read too: the greatest common
+factor of two whole numbers, the prime factors of a number, one fraction divided
+by another (`What is 1/2 divided by 1/4?`), a fraction as a decimal (`Convert
+3/8 to a decimal`), a pair of squared or cubed numbers joined by one operator
+(`What is 5 squared minus 3 squared?`), and mixed numbers (`What is 1 1/2 + 2
+3/4?`). A fraction that repeats forever as a decimal, or a common factor of
+three numbers, is declined and the reason says what was not done. A unit
+conversion may be asked as `Convert 5 miles to kilometers`, `What is 2 miles in
+feet?` or `How many feet are in a mile?`; the exact table covers length, time
+and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
+already there), each unit carries its dimension, and a question across
+dimensions (`How many feet are in an hour?`) is declined with a sentence saying
+what each unit measures. The response carries the typed inputs, computed
+result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
 `Is 2^127 - 1 prime?`, for any whole number of up to 1,000 digits: up to 10^12 the
 answer is trial division as before; above it Miller's test decides, and the receipt
 carries its certificate (the first base that fails, which needs no hypothesis, or
 every prime base up to 2 (ln n)^2, which proves the number prime because the
-generalized Riemann hypothesis for Dirichlet L-functions is proved upstream; MathCase
-does not replay that proof). A prime is certified up to 78 digits; a larger number
-is answered only when a small base shows it composite, and otherwise declined. The Riemann hypothesis is not treated as an open
+generalized Riemann hypothesis for Dirichlet L-functions is proved upstream, and the
+step from it to the test is Bach 1990, a published proof that MathCase has not
+replayed). A prime is certified up to 85 digits; a larger number is answered only
+when one of its first prime bases shows it composite, and otherwise it is
+declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence from
 the saved upstream result (Levent Alpöge, working with Claude, released a Lean
 proof, certified by the Lean FRO and Mathlib Initiative) that says MathCase did
@@ -264,7 +278,10 @@ not prove or replay it, and the question is routed to the
 does not replay the proof. The generalized hypothesis is answered for Dirichlet
 L-functions only, the scope the community comparator checks, and the extended
 hypothesis is reported as not covered. Goldbach, twin primes, Collatz and P
-versus NP remain declined as open. The connector
+versus NP remain declined as open. A fraction division whose slash grouping is
+ambiguous (`What is 1/2 / 1/4?`) is declined with both readings offered and its
+`problem_category` is `exact rational arithmetic`: the question was read, so the
+board and the connector do not call it an unmatched question. The connector
 uses no provider or paid credits.
 
 ### Optional provider consent
