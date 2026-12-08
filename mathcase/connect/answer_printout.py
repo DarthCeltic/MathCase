@@ -343,7 +343,16 @@ def _coefficient_expression(coefficients: Any, fallback: str) -> str:
 
 
 def _is_what_is_question(question: str) -> bool:
-    return bool(re.match(r"^\s*(?:what|how\s+much|calculate|compute|find)\b", question, re.IGNORECASE))
+    stripped = question.strip().rstrip(" ?.! ")
+    if re.match(r"^(?:what|how\s+much|calculate|compute|find)\b", stripped, re.IGNORECASE):
+        return True
+    # A bare numeric expression is an implicit “what is?” request.  Keep
+    # yes/no and prose questions out of this path so they retain a verdict.
+    if not stripped or re.match(r"^(?:is|are|does|do|can|will|should)\b", stripped, re.IGNORECASE):
+        return False
+    if not re.search(r"\d", stripped) or re.search(r"=|\b(?:equals?|equal\s+to)\b", stripped, re.IGNORECASE):
+        return False
+    return bool(re.fullmatch(r"[+\-0-9A-Za-z.,()*/^×x\s]+", stripped, re.IGNORECASE))
 
 
 def _safe_claim_text(value: Any) -> str:
@@ -357,6 +366,9 @@ def _fraction_text(value: Any) -> str:
     if isinstance(value, dict) and {"numerator", "denominator"} <= set(value):
         numerator = str(value["numerator"])
         denominator = str(value["denominator"])
+        return numerator if denominator == "1" else f"{numerator}/{denominator}"
+    if isinstance(value, str) and re.fullmatch(r"[+-]?\d+\s*/\s*\d+", value.strip()):
+        numerator, denominator = (part.strip() for part in value.split("/", 1))
         return numerator if denominator == "1" else f"{numerator}/{denominator}"
     return str(value)
 
@@ -441,7 +453,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         "mathcase-decimal-rational-equality-v2",
         "mathcase-rational-equality-v1",
     }:
-        claim = str(receipt.get("claim", ""))
+        claim = str(receipt.get("normalized_claim") or receipt.get("claim", ""))
         left, _, right = claim.partition("=")
         left = _pretty_expression(left.strip())
         right = right.strip()
@@ -452,10 +464,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = str(data.get("answer_sentence") or f"{left} = {computed}.")
             working = [f"{left} = {computed}."]
         elif verdict == "ARITHMETIC_TRUE":
-            answer = f"True — {left} = {computed}"
+            answer = f"True — {left} = {_pretty_expression(right)}"
             working = [f"{left} = {computed}", f"Both sides equal {computed}."]
         elif verdict == "ARITHMETIC_FALSE":
-            answer = f"False — {left} = {computed}, not {claimed}"
+            answer = f"False — {left} = {computed}, not {_pretty_expression(right)}"
             working = [f"{left} = {computed}", f"{computed} ≠ {claimed}"]
         process = ["Parsed the typed inputs as exact rational arithmetic.", "Ran the bounded arithmetic checker."]
     elif receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
