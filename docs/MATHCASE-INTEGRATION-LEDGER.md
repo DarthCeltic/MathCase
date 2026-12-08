@@ -84,12 +84,12 @@ The current source inventory is 82 registry rows (25 runnable, 57 documented,
 0 true orphans), 34 shared adapters (23 live, 11 package-replay), and 60
 portable package-v1 manifests (59 top-level rows plus one nested companion).
 The release candidate is source version 1.21.0 with eleven MCP tools and
-eighteen catalog entries. The deployed Render service remains version 1.20.0
-until the owner deploys this candidate. Registry publication and the daily
+eighteen catalog entries. The deployed Render service is version 1.21.0.
+Registry publication and the daily
 parity job remain owner-reviewed follow-ups; the archived fourteen-entry
 verifier label below is not a current-service count.
 
-## Current host release boundary — source 1.21.0 prepared, host 1.20.0
+## Current host release boundary — source and host 1.21.0
 
 The main-built source now advertises eighteen catalog case IDs. The hosted
 verifier computes its status suffix from the IDs returned by discovery, so a
