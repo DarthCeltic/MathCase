@@ -22,7 +22,7 @@ The same checker, receipt and second-check path is available from Claude, ChatGP
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | The published 1.4.0 bundle is historical. Build the checked-in 1.20.0 manifest from this checkout, or use the [published releases](https://github.com/DarthCeltic/MathCase/releases) when the owner publishes that build. Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Downloadable MCP bundle | 11 | The published [1.20.0 bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.20.0) is available now. Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 19 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
