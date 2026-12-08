@@ -173,7 +173,7 @@ _LARGEST_PRIME_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _COLLATZ_OPEN_QUESTION = re.compile(
-    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|does\s+every\s+positive\s+integer\s+reach\s+1\s+under\s+the\s+collatz\s+map|is\s+the\s+collatz\s+conjecture\s+true)\s*[?!.]?\s*$",
+    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|does\s+every\s+positive\s+integer\s+reach\s+1\s+under\s+the\s+collatz\s+map|is\s+the\s+collatz\s+conjecture\s+true|is\s+the\s+3\s*n\s*\+\s*1\s+conjecture\s+true)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _TWIN_PRIMES_OPEN_QUESTION = re.compile(
@@ -185,7 +185,7 @@ _RIEMANN_OPEN_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
-    r"^\s*(?:does|is)\s+p\s+(?:equal\s+to|equal)\s+np\s*[?!.]?\s*$",
+    r"^\s*(?:does|is)\s+p\s+(?:not\s+)?equal(?:s)?(?:\s+to)?\s+np\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _INFINITELY_MANY_PRIMES_QUESTION = re.compile(
@@ -217,6 +217,36 @@ _CIRCLE_AREA_QUESTIONS = (
 def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
+    if _collatz_marker_present(lowered) and "collatz" not in lowered:
+        if _collatz_range_mentioned(claim) or _collatz_explicit_start(claim):
+            return None
+        if _three_n_plus_one_named_problem(lowered) and re.search(
+            r"\b(?:true|prove|proved|solved|open|always|every|all)\b", lowered
+        ):
+            return "Collatz conjecture"
+        if _three_n_plus_one_algebra(lowered) or re.search(r"\b3\s*n\s*\+\s*1\s*=", lowered):
+            return None
+        return None
+    if "collatz" in lowered:
+        # A statement about the recurrence itself is not the Collatz
+        # conjecture.  Leave it for the neutral clarification path instead
+        # of turning the phrase into an open-problem answer.
+        if re.search(r"\b3\s*n\s*\+\s*1\b", lowered) and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip()):
+            return None
+        if _collatz_unsafe_number_expression(claim):
+            return None
+        numbers = _collatz_numbers(claim)
+        if _collatz_range_mentioned(claim):
+            return None
+        # A range or any other explicit non-target start is a finite case,
+        # even when the surrounding sentence says "prove" or "conjecture".
+        if _collatz_range_bounds(claim) or _collatz_explicit_start(claim) or any(number != 1 for number in numbers):
+            return None
+        # The target 1 and the constants in 3n+1 are wording, not a starting
+        # value. With no other number this is the named open problem.
+        if not numbers or all(number == 1 for number in numbers):
+            return "Collatz conjecture"
+        return None
     # A numeral makes this a concrete instance, even when the surrounding
     # wording mentions a named conjecture.  The canonical statements below
     # contain their mathematical constants (Collatz's 1 and Goldbach's 2),
@@ -234,7 +264,7 @@ def _named_open_problem(claim: str) -> str | None:
     )
     if re.search(r"\b\d+\b", lowered) and not canonical_open:
         return None
-    whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
+    whole_statement = re.search(r"\b(?:prove|true|proven|proved|solved|open|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
     if re.search(r"\bcollatz\b", lowered) and whole_statement:
         return "Collatz conjecture"
     if (
@@ -246,9 +276,322 @@ def _named_open_problem(claim: str) -> str | None:
         return "twin-prime conjecture"
     if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
         return "Riemann hypothesis"
-    if re.search(r"\bp\s*(?:=|equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
+    if re.search(r"\bp\s*(?:=|(?:not\s+)?equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
         return "P versus NP"
     return None
+
+
+def _collatz_numbers(claim: str) -> list[int]:
+    """Return explicit Collatz numerals, excluding the 3n+1 recurrence."""
+    recurrence_removed = re.sub(r"\b3\s*[nx]\s*\+\s*1\b", " ", claim, flags=re.IGNORECASE)
+    powers: list[int] = []
+
+    def replace_power(match: re.Match[str]) -> str:
+        try:
+            parsed = _collatz_number_expression(f"{match.group('base')}^{match.group('exponent')}")
+        except (TypeError, ValueError):
+            parsed = None
+        if parsed is not None:
+            powers.append(parsed[0])
+        return " " * len(match.group(0))
+
+    masked = re.sub(
+        r"(?P<base>\d+)\s*(?:\^|\*\*)\s*(?P<exponent>\d+)",
+        replace_power,
+        recurrence_removed,
+    )
+    return powers + [int(token) for token in re.findall(r"\b\d+\b", masked)]
+
+
+def _collatz_number_expression(raw: str) -> tuple[int, str]:
+    """Parse a bounded integer spelling without allowing giant powers to allocate."""
+    display = re.sub(r"\s+", "", raw)
+    if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+", display):
+        return int(display.replace(",", "")), display
+    word = re.fullmatch(
+        r"(-?\d+(?:\.\d+)?)\s*(hundred|thousand|million|billion|trillion|quadrillion|k|m|b)",
+        raw.casefold(),
+    )
+    if word:
+        multiplier = {
+            "hundred": 100,
+            "thousand": 1_000,
+            "million": 1_000_000,
+            "billion": 1_000_000_000,
+            "trillion": 1_000_000_000_000,
+            "quadrillion": 1_000_000_000_000_000,
+            "k": 1_000,
+            "m": 1_000_000,
+            "b": 1_000_000_000,
+        }[word.group(2)]
+        value = Fraction(word.group(1)) * multiplier
+        if value.denominator != 1:
+            raise ValueError("Collatz bound must be an integer")
+        return int(value), re.sub(r"\s+", " ", raw.strip())
+    scientific = re.fullmatch(r"(-?\d+)[eE]\+?(\d+)", display)
+    if scientific:
+        exponent = int(scientific.group(2))
+        if exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(scientific.group(1)) * (10 ** exponent), display
+    superscript = re.fullmatch(r"(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)", display)
+    if superscript:
+        exponent = int(superscript.group(2).translate(str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")))
+        if exponent > 1000 or len(superscript.group(1)) * exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(superscript.group(1)) ** exponent, display
+    power = re.fullmatch(r"(-?\d+)(\^|\*\*)(\d+)", display)
+    if power:
+        exponent = int(power.group(3))
+        if exponent > 1000 or len(power.group(1).lstrip("-")) * exponent > 1000:
+            raise ValueError("Collatz bound is too large")
+        return int(power.group(1)) ** exponent, display
+    return int(display), display
+
+
+_COLLATZ_BOUND_CORE_TOKEN = (
+    r"-?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)"
+    r"(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?"
+)
+_COLLATZ_BOUND_TOKEN = (
+    _COLLATZ_BOUND_CORE_TOKEN
+    + r"(?:(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion))|(?:k|m|b)(?!\w))?"
+)
+
+
+def _collatz_unsafe_number_expression(claim: str) -> bool:
+    """Return true when a concrete Collatz start is written too unsafely to evaluate."""
+    recurrence_removed = re.sub(r"\b3\s*[nx]\s*\+\s*1\b", " ", claim, flags=re.IGNORECASE)
+    for match in re.finditer(r"(?<![A-Za-z0-9])(?P<raw>-?\d+\s*(?:\^|\*\*)\s*\d+)(?![A-Za-z0-9])", recurrence_removed):
+        try:
+            _collatz_number_expression(match.group("raw"))
+        except (TypeError, ValueError):
+            return True
+    return False
+
+
+def _collatz_ambiguous_wording(claim: str) -> bool:
+    """Return true for Collatz wording that names a relationship, not a range."""
+    lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return False
+    if re.search(r"\bhailstone\s+sequence\s+for\b", lowered):
+        return True
+    if _collatz_range_mentioned(claim):
+        return False
+    if _named_open_problem(claim):
+        return False
+    if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
+        return True
+    if _three_n_plus_one_algebra(lowered):
+        return False
+    if _collatz_explicit_start(claim):
+        return False
+    return bool(
+        (_three_n_plus_one_context(lowered) or ("collatz" in lowered and re.search(r"\b3\s*n\s*\+\s*1\b", lowered)))
+        and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip())
+    )
+
+
+def _collatz_between_is_range(lowered: str) -> bool:
+    return bool(
+        re.search(r"\b(?:every|all|each)\b", lowered)
+        or re.search(r"\b(?:checked|verified|true\s+for|holds\s+for)\b", lowered)
+    )
+
+
+def _collatz_range_mentioned(claim: str) -> bool:
+    lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return False
+    if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+        return False
+    if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
+        return True
+    if re.search(r"\b(?:from|for|at)\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
+        return True
+    if re.search(r"\bn\s*=\s*" + _COLLATZ_BOUND_TOKEN + r"\s+through\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        return True
+    # Match a numeric prefix followed directly by an unexpected unit/word so
+    # it reaches the safe unreadable-bound response instead of being treated
+    # as a smaller bare number (for example, 50 in ``50kg``).
+    if re.search(
+        rf"\bbetween\s+{_COLLATZ_BOUND_CORE_TOKEN}(?!\s*(?:k|m|b)(?!\w))[A-Za-z]",
+        lowered,
+    ) or re.search(
+        rf"\band\s+{_COLLATZ_BOUND_CORE_TOKEN}(?!\s*(?:k|m|b)(?!\w))[A-Za-z]",
+        lowered,
+    ):
+        return True
+    if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+(?:x|n)\b", lowered):
+        return True
+    if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        if _collatz_single_sequence_start_mentioned(claim):
+            return False
+        return _collatz_between_is_range(lowered)
+    if re.search(
+        r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+"
+        + _COLLATZ_BOUND_CORE_TOKEN
+        + r"(?![kmb]\b)[A-Za-z]",
+        lowered,
+    ):
+        return True
+    return False
+
+
+def _collatz_bound_remainder_is_unsafe(text: str, end: int) -> bool:
+    """Reject a partial bound instead of printing a range the user did not write."""
+    remainder = text[end:]
+    return bool(
+        re.match(
+            r"\s*(?:\d|[.,]\s*\d|\^|\*|×|x\b|·|/|\+|-|−|e\+?\d|[⁰¹²³⁴⁵⁶⁷⁸⁹])",
+            remainder,
+            re.IGNORECASE,
+        )
+        or re.match(r"[A-Za-z]", remainder)
+        or re.match(
+            r"\s+(?:hundred|thousand|million|billion|trillion|quadrillion|k|m|b|dozen)\b",
+            remainder,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
+    """Return ordered numeric bounds and their user-facing exact spellings."""
+    text = claim
+    token = _COLLATZ_BOUND_TOKEN
+    match = re.search(rf"(?<!\w)(?:from|for|at|between)\s+({token})\s+(?:to|and|through|until)\s+({token})(?!\w)", text, re.IGNORECASE)
+    if match is None:
+        match = re.search(rf"\bn\s*=\s*({token})\s+through\s+({token})(?!\w)", text, re.IGNORECASE)
+    if match:
+        if _collatz_bound_remainder_is_unsafe(text, match.end(1)) or _collatz_bound_remainder_is_unsafe(text, match.end(2)):
+            return None
+        try:
+            first, first_text = _collatz_number_expression(match.group(1))
+            second, second_text = _collatz_number_expression(match.group(2))
+        except (TypeError, ValueError):
+            return None
+        return first, second, first_text, second_text
+    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+({token})", text, re.IGNORECASE)
+    if match:
+        operator, raw = match.group(1), match.group(2)
+        if _collatz_bound_remainder_is_unsafe(text, match.end(2)):
+            return None
+        try:
+            bound, bound_text = _collatz_number_expression(raw)
+        except (TypeError, ValueError):
+            return None
+        if " ".join(operator.casefold().split()) in {"up to", "no greater than", "at most"}:
+            return 1, bound, "1", bound_text
+        return 1, bound - 1, "1", str(bound - 1)
+    return None
+
+
+def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
+    """Return a finite range named in a Collatz question, if one is present."""
+    lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return None
+    if not _collatz_range_mentioned(claim):
+        return None
+    if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+        return None
+    details = _collatz_range_details(claim)
+    return details[:2] if details else None
+
+
+def _collatz_single_sequence_start_mentioned(claim: str) -> bool:
+    token = _COLLATZ_BOUND_TOKEN
+    lowered = claim.casefold()
+    if re.search(rf"\bstarting\s+(?:from|at|with)\s+{token}\s*,", lowered, re.IGNORECASE):
+        return True
+    # Keep the concrete trajectory recognition narrow: an explicit Collatz
+    # noun plus a named start is a single instance, while generic/hailstone
+    # wording still declines for clarification.
+    return bool(
+        re.search(
+            rf"\bcollatz\s+(?:sequence|trajectory|orbit|path)\s+(?:of|for)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
+        or re.search(
+            rf"\b(?:trajectory|orbit|path)\s+(?:of|for)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
+        or re.search(
+            rf"\b(?:collatz\s+)?(?:sequence|trajectory|orbit|path)\s+starting\s+(?:from|at)\s+{token}\b",
+            lowered,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _collatz_marker_present(lowered: str) -> bool:
+    return bool(re.search(r"\bcollatz\b|\bhailstone\b", lowered, re.IGNORECASE) or _three_n_plus_one_context(lowered))
+
+
+def _three_n_plus_one_context(lowered: str) -> bool:
+    if not re.search(r"\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
+        return False
+    if _three_n_plus_one_algebra(lowered) or re.search(r"\b3\s*n\s*\+\s*1\s*=", lowered):
+        return False
+    if re.search(r"\b(?:reach|hit|get\s+to)\s+1\b", lowered):
+        return True
+    return bool(
+        _three_n_plus_one_named_problem(lowered)
+        and re.search(r"\b(?:true|prove|proved|solved|open)\b", lowered)
+    )
+
+
+def _three_n_plus_one_named_problem(lowered: str) -> bool:
+    recurrence = r"3\s*n\s*\+\s*1"
+    return bool(
+        re.search(rf"\b{recurrence}\s+(?:problem|conjecture)\b", lowered)
+        or re.search(rf"\b(?:the\s+)?(?:problem|conjecture)\s+{recurrence}\b", lowered)
+    )
+
+
+def _three_n_plus_one_algebra(lowered: str) -> bool:
+    return bool(
+        re.search(r"\bwhen\s+n\s*=\s*[-+]?\d", lowered)
+        or re.search(r"\bn\s+is\s+(?:odd|even)\b", lowered)
+        or re.search(r"\b(?:solve|simplify)\b", lowered)
+    )
+
+
+def _collatz_explicit_start(claim: str) -> bool:
+    token = _COLLATZ_BOUND_TOKEN
+    lowered = claim.casefold()
+    if _collatz_range_mentioned(claim):
+        return False
+    patterns = (
+        rf"\b(?:does|can|will)\s+({token})\b",
+        rf"\bsequence\s+of\s+({token})\b",
+        rf"\bstarting\s+(?:from|at)\s+({token})\b",
+        rf"\b(?:applied|apply|iterate)\s+to\s+({token})\b",
+        rf"\b(?:for|at)\s+({token})\b",
+        rf"\bwhen\s+n\s*=\s*({token})\b",
+    )
+    return any(re.search(pattern, lowered, re.IGNORECASE) for pattern in patterns)
+
+
+def _is_concrete_collatz_instance(claim: str) -> bool:
+    """Return true only for a specific non-target Collatz starting value."""
+    lowered = claim.casefold()
+    if not _collatz_marker_present(lowered) or _named_open_problem(claim) or _three_n_plus_one_algebra(lowered):
+        return False
+    if re.search(r"\b(?:prime|primality|factor|factorization|divisor|divides)\b", lowered) and not re.search(
+        r"\b(?:reach|sequence|map|iterate|hailstone|3\s*n\s*\+\s*1)\b", lowered
+    ):
+        return False
+    if _collatz_range_mentioned(claim) or _collatz_ambiguous_wording(claim):
+        return False
+    if _collatz_unsafe_number_expression(claim):
+        return True
+    numbers = _collatz_numbers(claim)
+    return _collatz_explicit_start(claim) or any(number != 1 for number in numbers)
 
 
 _NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
@@ -401,6 +744,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
     """Attach a small, model-neutral teaching and routing plan."""
     lowered = claim.casefold()
     named_open_problem = _named_open_problem(claim)
+    collatz_range = _collatz_range_bounds(claim)
     if named_open_problem:
         category, subcategory = "open problem", named_open_problem
     elif _LARGEST_PRIME_QUESTION.fullmatch(claim) or _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim):
@@ -409,6 +753,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
         category, subcategory = "everyday exact mathematics", formalization.get("domain", "typed finite operation")
+    elif collatz_range:
+        category, subcategory = "number theory", "Collatz finite range"
+    elif "collatz" in lowered and re.search(r"\b\d+\b", lowered):
+        category, subcategory = "number theory", "Collatz instance"
     elif re.search(r"\b(?:integral|module) lattices?\b|\blattice[- ]based\b", lowered):
         category, subcategory = "lattice mathematics", "lattice family, parameters, and hypotheses"
     elif "riemann zeta" in lowered or "riemann hypothesis" in lowered:
@@ -467,6 +815,141 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         ]
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
+    collatz_ambiguous = _collatz_ambiguous_wording(claim)
+    collatz_instance = _is_concrete_collatz_instance(claim)
+    if collatz_ambiguous:
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                "I could not identify a single Collatz claim to check from that wording. "
+                "Please name one starting value or ask about every number in an explicit finite range."
+            ),
+            "questions": [
+                "Which single starting value should I use?",
+                "Or should I check every number from 1 to 1000 as bounded evidence?",
+            ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "The wording describes a relationship or recurrence, not one supported Collatz target.",
+        }
+        return formalization
+    elif collatz_instance and formalization.get("kind") == "review":
+        unsafe = _collatz_unsafe_number_expression(claim)
+        if unsafe:
+            plain_answer = (
+                "I could not safely read that starting value. It is one concrete Collatz input, "
+                "not the conjecture; please use a smaller whole number or a saved bounded record."
+            )
+            questions = [
+                "Would you like to name a smaller whole-number starting value?",
+                "Or should I open a saved bounded Collatz evidence record?",
+            ]
+            explanation = "The concrete starting value is too large for this exact front door to read safely."
+        else:
+            plain_answer = (
+                "This is a concrete Collatz instance. The plain front door does not run this instance as a checked receipt yet; "
+                "the saved Collatz records are bounded evidence, not a proof."
+            )
+            # Do not offer an unbound action.  The catalog row below is
+            # explain-only for this arbitrary starting value; callers can
+            # inspect it, but no live checker accepts this sentence.
+            questions = []
+            explanation = (
+                "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
+            )
+        from mathcase.connect import catalog
+        catalog_rows = catalog.find_case("What happens to 7 under the Collatz map?")["data"].get("registry_matches", [])
+        catalog_row = next(
+            (row for row in catalog_rows if row.get("case_id") == "collatz-23-14-monotone-envelope-v1"),
+            None,
+        )
+        availability = catalog_row.get("availability", "explain-only") if catalog_row else "explain-only"
+        formalization = {
+            **formalization,
+            "plain_answer": plain_answer,
+            "questions": questions,
+            "case_suggestions": [{
+                "case_id": "collatz-23-14-monotone-envelope-v1",
+                "title": "saved Collatz finite-evidence record",
+                "availability": availability,
+                "tool": "mathcase_get_evidence",
+                "reason": "The saved record is bounded evidence for listed Collatz families; it does not check this specific plain sentence.",
+            }],
+            "case_suggestion_status": "MATCHED",
+            "case_suggestion_explanation": explanation,
+        }
+    if _collatz_marker_present(lowered) and _collatz_range_mentioned(claim) and not collatz_range and formalization.get("kind") == "review":
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                "I could not safely read that finite Collatz bound. Give a positive whole-number bound, "
+                "such as 1 to 1000, and I can route it to the bounded evidence path."
+            ),
+            "questions": [
+                "What positive whole-number upper bound should I use?",
+                "Would you like to name one specific starting value instead?",
+            ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "The bound was too large, chained, or used notation this finite route cannot read safely.",
+        }
+        return formalization
+    if collatz_range and formalization.get("kind") == "review":
+        low, high, low_text, high_text = _collatz_range_details(claim) or (*collatz_range, str(collatz_range[0]), str(collatz_range[1]))
+        if high < 1:
+            formalization = {
+                **formalization,
+                "plain_answer": "There are no positive Collatz starting values below 1; the range is empty.",
+                "questions": ["Would you like to name a positive starting value to check?"],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "A finite Collatz range needs at least one positive starting value.",
+            }
+            return formalization
+        if low < 1:
+            formalization = {
+                **formalization,
+                "plain_answer": (
+                    f"Collatz starts are positive whole numbers; should I check the positive part, 1 to {high_text}?"
+                ),
+                "questions": [
+                    f"Should I use the positive range 1 to {high_text}?",
+                    "Or should I name one specific positive starting value?",
+                ],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "The requested range includes non-positive starting values.",
+            }
+            return formalization
+        if low > high:
+            formalization = {
+                **formalization,
+                "plain_answer": (
+                    f"That finite Collatz range is empty because its lower bound {low_text} is greater than its upper bound {high_text}."
+                ),
+                "questions": [
+                    "Would you like to reverse those bounds?",
+                    "Or should I name one specific starting value instead?",
+                ],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "The requested finite range has no values in it.",
+            }
+            return formalization
+        formalization = {
+            **formalization,
+            "plain_answer": (
+                f"This is a finite Collatz range ({low_text} to {high_text}), not the conjecture; "
+                "the plain front door does not run it as a checked receipt yet."
+            ),
+            "questions": [
+                "Would you like to open Explore and save bounded Collatz evidence for this range?",
+                "Or should I check one specific starting value?",
+            ],
+            "case_suggestions": [],
+            "case_suggestion_status": "NOT_REQUESTED",
+            "case_suggestion_explanation": "No live plain-language checker is registered for an arbitrary Collatz range.",
+        }
     structured_kind_hint = None
     recognized_label = None
     if formalization.get("kind") == "review" and not named_open_problem and not _LARGEST_PRIME_QUESTION.fullmatch(claim):
@@ -484,13 +967,15 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "primality"
         elif re.search(r"\b(?:factor|factorise|factorize)\b", lowered):
             structured_kind_hint = "factorization"
+        elif re.search(r"\b(?:log|logarithm|logarithms)\b", lowered):
+            structured_kind_hint = "log"
         elif re.search(r"\b(?:base|binary|hexadecimal|hex)\b", lowered):
             structured_kind_hint = "base_conversion"
         elif re.search(r"\b(?:factorial)\b", lowered):
             structured_kind_hint = "factorial"
         elif re.search(r"\b(?:choose|combination|permutation|arrangements)\b", lowered):
             structured_kind_hint = "choose"
-        elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered):
+        elif re.search(r"\b(?:sequence|arithmetic progression|geometric progression)\b", lowered) and not collatz_instance:
             structured_kind_hint = "sequence_sum"
         elif re.search(r"\b(?:derivative|differentiate|d/dx)\b", lowered):
             structured_kind_hint = "derivative"
@@ -2121,6 +2606,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
                 separators=(",", ":"),
             )
             base_label = str(radicand.numerator) if radicand.denominator == 1 else f"{radicand.numerator}/{radicand.denominator}"
+            display_label = f"√{base_label}" if radicand.denominator == 1 else f"√({base_label})"
             return _native_formalization(
                 claim,
                 case_id=exponents_roots.CASE_ID,
@@ -2128,7 +2614,7 @@ def _plain_power_formalization(claim: str) -> dict[str, Any] | None:
                     "kind": "root",
                     "problem": problem,
                     "answer": expected_text.replace(" ", ""),
-                    "display_label": f"√{base_label}",
+                    "display_label": display_label,
                     "display_mode": "claim",
                     "display_claimed": expected_text.replace(" ", ""),
                 },
@@ -2413,7 +2899,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "Would you like to open Explore and save a bounded run as evidence up to N?",
                 "What finite bound N or specific instance should be checked?",
             ],
-            plain_answer=f"{named_open_problem} remains open; Explore can record bounded evidence up to N, not a proof.",
+            plain_answer=f"{named_open_problem} remains open; Explore keeps saved finite evidence with its explicit bound, not a proof.",
         )
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"
