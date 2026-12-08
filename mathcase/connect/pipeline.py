@@ -2088,16 +2088,114 @@ def _singular_unit(word: str) -> str:
 
 
 def _spaced_fraction_division_hint(claim: str) -> str | None:
-    match = re.search(
-        r"(?P<left>[+-]?\d+\s*/\s*[+-]?\d+)\s+/\s+"
-        r"(?P<right>[+-]?\d+\s*/\s*[+-]?\d+)",
-        claim,
+    parts = _spaced_fraction_division_parts(claim)
+    if parts is None:
+        return None
+    left, right = parts
+    return f"Did you mean ({left}) / ({right})?"
+
+
+def _spaced_fraction_division_parts(claim: str) -> tuple[str, str] | None:
+    """Return operands when whitespace makes a fraction division grouping ambiguous."""
+    number = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)"
+    fraction = rf"{number}/{number}"
+    operand = rf"(?:{fraction}|[+-]?\d+)"
+    for pattern in (
+        rf"(?<![\d./])(?P<left>{operand})\s+/\s*(?P<right>{fraction})",
+        rf"(?<![\d./])(?P<left>{operand})\s*/\s+(?P<right>{fraction})",
+    ):
+        match = re.search(pattern, claim)
+        if match is not None:
+            return match.group("left"), match.group("right")
+    return None
+
+
+def _spaced_fraction_division_review(claim: str) -> dict[str, Any] | None:
+    """Decline an unparenthesized ``a/b / c/d`` before it can be misread."""
+    parts = _spaced_fraction_division_parts(claim)
+    if parts is None:
+        return None
+    left, right = parts
+    if "." in left or "." in right:
+        return _review_formalization(
+            "I did not check this spaced fraction division because the slash grouping is ambiguous.",
+            ["Which grouping did you mean? Add parentheses, for example (0.5/2) / (1/4)."],
+            plain_answer="I did not check this spaced fraction division because the slash grouping is ambiguous.",
+        )
+    try:
+        if "/" in left:
+            left_num, left_den = (int(part) for part in left.split("/"))
+        else:
+            left_num, left_den = int(left), 1
+        right_num, right_den = (int(part) for part in right.split("/"))
+        if left_den == 0 or right_num == 0 or right_den == 0:
+            return None
+        grouped = Fraction(left_num, left_den) / Fraction(right_num, right_den)
+        left_to_right = Fraction(left_num, left_den * right_num * right_den)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    grouped_text = _fraction_display({"numerator": str(grouped.numerator), "denominator": str(grouped.denominator)})
+    left_to_right_text = _fraction_display(
+        {"numerator": str(left_to_right.numerator), "denominator": str(left_to_right.denominator)}
     )
+    return _review_formalization(
+        "I did not check this spaced fraction division because the slash grouping is ambiguous.",
+        [
+            f"Did you mean ({left}) / ({right}) = {grouped_text}?",
+            f"Or did you mean (({left}) / {right.split('/')[0]}) / {right.split('/')[1]} = {left_to_right_text}?",
+        ],
+        plain_answer="I did not check this spaced fraction division because the slash grouping is ambiguous.",
+    )
+
+
+_MIXED_NUMBER_FRACTION = re.compile(
+    r"(?<![A-Za-z0-9.])(?P<whole>[+-]?\d+)\s+(?P<numerator>\d+)\s*/\s*(?P<denominator>\d+)(?![A-Za-z0-9/])"
+)
+_DECIMAL_FRACTION_DIVISION = re.compile(
+    r"(?<![A-Za-z0-9./])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s+/\s*"
+    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9./])"
+)
+
+
+def _mixed_number_division_review(claim: str) -> dict[str, Any] | None:
+    match = _MIXED_NUMBER_FRACTION.search(claim)
+    if match is None or re.match(r"^\s*/", claim[match.end():]) is None:
+        return None
+    literal = f"{match.group('whole')} {match.group('numerator')}/{match.group('denominator')}"
+    teaching = (
+        f"I read {literal} as a mixed number, but this division needs explicit grouping, so I did not run a checker."
+    )
+    return _review_formalization(
+        teaching,
+        [
+            "Can you add parentheses around the mixed number and the divisor?",
+            "Or should I apply the divisions left to right after you write the mixed number as an improper fraction?",
+        ],
+        plain_answer=teaching,
+    )
+
+
+def _decimal_fraction_division_review(claim: str) -> dict[str, Any] | None:
+    match = _DECIMAL_FRACTION_DIVISION.search(claim)
     if match is None:
         return None
-    left = re.sub(r"\s+", "", match.group("left"))
-    right = re.sub(r"\s+", "", match.group("right"))
-    return f"Did you mean ({left}) / ({right})?"
+    # A decimal that follows an earlier slash is already the right-hand
+    # operand of a left-associative chain, not the ambiguous leading value.
+    if claim[:match.start("decimal")].rstrip().endswith("/"):
+        return None
+    left = match.group("decimal")
+    fraction = f"{match.group('numerator')}/{match.group('denominator')}"
+    teaching = (
+        f"I left {left} / {fraction} unchecked because a decimal divided by a fraction needs explicit grouping."
+    )
+    return _review_formalization(
+        teaching,
+        [
+            f"Should I divide {left} by ({fraction})?",
+            "Or should I apply the divisions left to right?",
+        ],
+        plain_answer=teaching,
+    )
 
 
 def _value_question_expression(claim: str) -> str:
@@ -2831,6 +2929,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer=teaching,
         )
+    mixed_number_review = _mixed_number_division_review(claim)
+    if mixed_number_review is not None:
+        return mixed_number_review
+    decimal_fraction_review = _decimal_fraction_division_review(claim)
+    if decimal_fraction_review is not None:
+        return decimal_fraction_review
     claim_for_math = _expand_magnitude_literals(claim_for_math)
     if _has_zero_divisor(claim_for_math):
         return _review_formalization(
@@ -2838,6 +2942,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
             plain_answer="Division by zero is undefined.",
         )
+    spaced_fraction_review = _spaced_fraction_division_review(claim)
+    if spaced_fraction_review is not None:
+        return spaced_fraction_review
     power = _plain_power_formalization(claim_for_math)
     if power is not None:
         return power
