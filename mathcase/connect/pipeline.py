@@ -113,6 +113,11 @@ _VALUE_LEADIN = r"(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|wo
 _EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_EQUALITY_QUESTION = re.compile(
+    r"^\s*(?:is\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+"
+    r"(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s+(?:equal\s+to|=)\s+(?P<expected>-?[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2426,6 +2431,12 @@ def _plain_answer_for_native(
     if operation == "is_divisible":
         return f"{'True' if result else 'False'} — {arguments.get('a')} is {'not ' if not result else ''}divisible by {arguments.get('b')}"
     if operation in {"gcd", "lcm"}:
+        expected = inputs.get("expected") if isinstance(inputs, dict) else None
+        statement = f"{operation}({arguments.get('a')}, {arguments.get('b')})"
+        if expected is not None:
+            if result == expected:
+                return f"True — {statement} = {result}"
+            return f"False — {statement} = {result}, not {expected}"
         return f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
     if operation == "factorial":
         n = arguments.get("n")
@@ -3303,6 +3314,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Write {fraction} as an exact finite decimal.", domain="exact rational arithmetic",
             assumptions=["The fraction ends as a decimal, so the decimal is exactly equal to it, not rounded."],
             target=equality,
+        )
+    match = _GCD_EQUALITY_QUESTION.fullmatch(claim_for_math)
+    if match:
+        a, b, expected = int(match.group("a")), int(match.group("b")), int(match.group("expected"))
+        inputs = {"operation": "gcd", "arguments": {"a": a, "b": b}, "expected": expected}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Check whether gcd({a}, {b}) equals {expected}.", domain="integers",
+            assumptions=["The result is the nonnegative greatest common divisor."],
+            target=f"gcd({a}, {b}) = {expected}",
         )
     match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
     if match:
