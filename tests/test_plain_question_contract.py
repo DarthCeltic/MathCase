@@ -257,6 +257,19 @@ EVERYDAY_UNIT_QUESTIONS = (
     ("Convert 2 days to hours", "2 days = 48 hours"),
     ("Convert 250 grams to kilograms", "250 grams = 0.25 kilograms"),
 )
+# A result of exactly 1 (and a given value of exactly 1) takes the singular unit name.
+UNIT_SINGULAR_QUESTIONS = (
+    ("How many feet are in 12 inches?", "12 inches = 1 foot"),
+    ("How many pounds is 16 ounces?", "16 ounces = 1 pound"),
+    ("How many miles are in 1760 yards?", "1760 yards = 1 mile"),
+    ("How many minutes are in 60 seconds?", "60 seconds = 1 minute"),
+    ("How many days are in 24 hours?", "24 hours = 1 day"),
+    ("How many miles are in 1 mile?", "1 mile = 1 mile"),
+    ("Convert 1 feet to inches", "1 foot = 12 inches"),
+    ("Convert 1000 grams to kilograms", "1000 grams = 1 kilogram"),
+    ("How many yards are in 3 feet?", "3 feet = 1 yard"),
+    ("Convert 12 in to ft", "12 in = 1 ft"),
+)
 UNIT_DIMENSION_DECLINES = (
     ("How many feet are in an hour?", "Hours measure time and feet measure length, so they cannot be converted."),
     ("Convert 5 miles to hours", "Miles measure length and hours measure time, so they cannot be converted."),
@@ -306,6 +319,16 @@ class EverydayUnitQuestionTests(unittest.TestCase):
                     forged = {**receipt, field: value}
                     with self.assertRaises(Exception):
                         catalog.replay(forged)
+
+    def test_a_result_of_exactly_one_uses_the_singular_unit_name(self):
+        for question, sentence in UNIT_SINGULAR_QUESTIONS:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(data["answer_sentence"], sentence)
+                # the wording is display only: the receipt carries no sentence and still replays
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertNotIn(sentence, str(data["receipt"]))
 
     def test_a_different_kind_of_unit_declines_with_a_true_sentence_and_no_number(self):
         for question, sentence in UNIT_DIMENSION_DECLINES:

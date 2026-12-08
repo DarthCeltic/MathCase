@@ -702,6 +702,9 @@ _UNIT_SINGULARS = {
     "weeks": "week", "miles": "mile", "kilometers": "kilometer", "kilometres": "kilometre",
     "meters": "meter", "metres": "metre", "pounds": "pound", "boxes": "box",
     "inches": "inch", "feet": "foot", "dollars": "dollar", "seconds": "second",
+    "centimeters": "centimeter", "centimetres": "centimetre", "millimeters": "millimeter",
+    "millimetres": "millimetre", "yards": "yard", "grams": "gram", "kilograms": "kilogram",
+    "ounces": "ounce",
 }
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2196,6 +2199,20 @@ def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
 
+def _unit_name_for(amount: Any, unit: Any) -> Any:
+    """Use the singular unit name when the amount is exactly 1 ("1 foot", not "1 feet")."""
+    if not isinstance(unit, str):
+        return unit
+    try:
+        if isinstance(amount, dict):
+            exactly_one = Fraction(int(amount["numerator"]), int(amount["denominator"])) == 1
+        else:
+            exactly_one = Fraction(str(amount).strip()) == 1
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return unit
+    return _singular_unit(unit) if exactly_one else unit
+
+
 def _spaced_fraction_division_hint(claim: str) -> str | None:
     parts = _spaced_fraction_division_parts(claim)
     if parts is None:
@@ -2524,10 +2541,12 @@ def _plain_answer_for_native(
     if operation == "unit_convert":
         exact = _fraction_display(result)
         rounded = _decimal_display(result)
+        from_unit = _unit_name_for(arguments.get("value"), arguments.get("from_unit"))
+        to_unit = _unit_name_for(result, arguments.get("to_unit"))
         if isinstance(result, dict) and _is_terminating_fraction(result):
-            return f"{arguments.get('value')} {arguments.get('from_unit')} = {rounded} {arguments.get('to_unit')}"
+            return f"{arguments.get('value')} {from_unit} = {rounded} {to_unit}"
         return (
-            f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
+            f"{arguments.get('value')} {from_unit} = {exact} {to_unit} "
             f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
         )
     return str(result)
