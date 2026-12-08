@@ -19,8 +19,7 @@ from typing import Sequence
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# Keep the detector's own source free of the byte-garbling strings it detects.
-MOJIBAKE_MARKERS = ("\u00e2\u20ac", "\u00c3", "\u00c2", "\ufffd")
+MOJIBAKE_MARKERS = ("â€", "Ã", "Â", "\ufffd")
 MOJIBAKE_ALLOWLIST = {"tests/test_two_engine_contract.py"}
 HISTORY_PATTERN = re.compile(r"\[\s*[\"']git[\"']\s*,\s*[\"'](?:rev-list|log|show)[\"']")
 
