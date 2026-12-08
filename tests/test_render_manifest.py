@@ -52,6 +52,18 @@ class RenderManifestTests(unittest.TestCase):
         self.assertIn("Render did not serve", workflow)
         self.assertIn("verify_hosted.py", workflow)
 
+    def test_host_verification_runs_every_six_hours_without_the_autodeploy_variable(self):
+        workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
+        self.assertIn("schedule:", workflow)
+        self.assertRegex(workflow, r"cron: '\d+ \*/6 \* \* \*'")
+        scheduled = workflow.split("\n  scheduled:\n", 1)[1]
+        self.assertIn("if: github.event_name == 'schedule'", scheduled)
+        self.assertNotIn("MATHCASE_HOST_AUTODEPLOY", scheduled)
+        self.assertIn("deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp", scheduled)
+        # The scheduled run is not the post-merge run: the first job must never fire for it.
+        first_job = workflow.split("\n  scheduled:\n", 1)[0]
+        self.assertNotIn("github.event_name == 'schedule'", first_job)
+
 
 if __name__ == "__main__":
     unittest.main()

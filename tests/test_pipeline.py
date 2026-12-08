@@ -112,7 +112,13 @@ class PipelineTests(unittest.TestCase):
 
     def test_role_contracts_and_checker_outcomes_are_bound_to_events(self):
         started = pipeline.start_pipeline("Is 91 prime?")["data"]
-        self.assertEqual(set(started["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        self.assertNotIn("ai_roles", started)
+        self.assertNotIn("sharing", started)
+        contract = pipeline.session_contract()["data"]
+        self.assertEqual(set(contract["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        self.assertEqual(contract["ai_guidance"], started["pipeline"]["formalization"]["ai_guidance"])
+        self.assertIn("data.checkpoint", contract["sharing"])
+        self.assertEqual(set(started["role_event_summary"]), {"user"})
         self.assertEqual(started["role_event_summary"]["user"]["events"], 1)
         checked = pipeline.continue_pipeline(
             started["pipeline"]["pipeline_id"], "run_check", role="formalizer",
@@ -155,6 +161,41 @@ class PipelineTests(unittest.TestCase):
         refused = pipeline.start_pipeline("144 divided by 0?")["data"]["pipeline"]
         self.assertEqual(refused["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(refused["formalization"]["plain_answer"], "Division by zero is undefined.")
+        decimal_divisors = {
+            "What is 1 / 0.5?": "1 / 0.5 = 2",
+            "What is 1/0.5?": "1/0.5 = 2",
+            "What is 10 / 0.25?": "10 / 0.25 = 40",
+            "What is 5 / 0.05?": "5 / 0.05 = 100",
+            "What is 0.5 / 0.25?": "0.5 / 0.25 = 2",
+            "Is 1 / 0.5 = 2?": "True — 1 / 0.5 = 2",
+            "What is 3/4 / 0.5?": "3/4 / 0.5 = 3/2 = 1.5",
+        }
+        for question, answer in decimal_divisors.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], answer)
+        for question in ("What is 1/0?", "What is 1 / 0.0?", "What is 1 / -0?", "What is 1 / 0/1?"):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(state["formalization"]["plain_answer"], "Division by zero is undefined.")
+        evaluated_denominators = {
+            "What is 1/(0+1)?": "1/(0 + 1) = 1",
+            "What is 6/(0+3)?": "6/(0 + 3) = 2",
+            "What is 8/(0*3+4)?": "8/(0 × 3 + 4) = 2",
+            "What is 1/(0.0+2)?": "1/(0.0 + 2) = 1/2 = 0.5",
+        }
+        for question, answer in evaluated_denominators.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], answer)
+        for question in ("What is 1/(2-2)?", "What is 5/(3-3)?", "What is 4/(0+0)?", "Is 1/(2-2) = 0?"):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(state["formalization"]["plain_answer"], "Division by zero is undefined.")
 
     def test_front_door_accepts_bare_leadins_magnitudes_and_named_sqrt_decline(self):
         cases = {

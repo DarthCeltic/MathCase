@@ -15,7 +15,8 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import fraction_server, pipeline
+from mathcase.connect import fraction_server, pipeline, research_evidence
+from mathcase.connect.answer_printout import compact_tool_result
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
@@ -150,7 +151,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     ):
         mcp.remove_tool(tool.__name__)
         mcp.tool(title=fraction_server.TOOL_TITLES[tool.__name__], annotations=annotations)(
-            _serialize_pipeline(tool, guided_enabled=guided_enabled)
+            compact_tool_result(_serialize_pipeline(tool, guided_enabled=guided_enabled))
         )
 
     @mcp.custom_route("/healthz", methods=["GET"])
@@ -158,7 +159,15 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         commit = os.environ.get("RENDER_GIT_COMMIT", "").strip()
         if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
             commit = ""
-        return JSONResponse({"status": "ok", "version": fraction_server.VERSION, "commit": commit})
+        return JSONResponse({
+            "status": "ok",
+            "version": fraction_server.VERSION,
+            "commit": commit,
+            "formal_index": {
+                "status": "not-fetched",
+                "revision": research_evidence.FORMAL_INDEX_REVISION,
+            },
+        })
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])
     async def root(_request: Request) -> HTMLResponse:

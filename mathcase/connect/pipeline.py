@@ -1113,13 +1113,20 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         "breakdown": breakdown,
         "structured_kind_hint": structured_kind_hint,
         "questions": questions,
-        "ai_guidance": {
-            "role": "MathCase helper",
-            "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
-            "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
-            "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call an AI service through MathCase", "spend paid credits"],
-        },
+        "ai_guidance": deepcopy(AI_GUIDANCE),
     }
+
+
+AI_GUIDANCE = {
+    "role": "MathCase helper",
+    "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
+    "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
+    "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call an AI service through MathCase", "spend paid credits"],
+}
+_COST_POLICY_NOTE = (
+    "This public pipeline is local and model-neutral. A connected AI may propose text, "
+    "but MathCase does not call an AI service or spend credits here."
+)
 
 
 def _canonical(value: Any) -> bytes:
@@ -1150,6 +1157,30 @@ def _normalize_role(role: str | None) -> str:
 def _role_contract_projection() -> dict[str, dict[str, Any]]:
     """Return safe prompts for a connected AI; no keys, tools or receipts."""
     return {role: deepcopy(contract) for role, contract in AI_ROLE_CONTRACTS.items()}
+
+
+_SHARING_NOTE = (
+    "The board restores the claim and formalization. Save data.checkpoint to resume this history "
+    "after a restart; it contains your claim, revisions and notes."
+)
+
+
+def session_contract() -> dict[str, Any]:
+    """Return the fixed session text that pipeline replies no longer repeat.
+
+    Every pipeline reply used to carry the four role prompts and the sharing
+    note, about 1.4 KB twice over on the wire. They are the same on every call,
+    so they are read once here, through mathcase_get_coverage section=session.
+    """
+    return projection.envelope(
+        {
+            "ai_roles": _role_contract_projection(),
+            "ai_guidance": deepcopy(AI_GUIDANCE),
+            "sharing": _SHARING_NOTE,
+            "cost_policy_note": _COST_POLICY_NOTE,
+        },
+        sources=[SOURCE_URL],
+    )
 
 
 def _classify_checker_verdict(verdict: Any) -> str:
@@ -1186,7 +1217,9 @@ def _role_event_summary(state: dict[str, Any]) -> dict[str, dict[str, int]]:
         row["checker_attempts"] += 1
         outcome = _classify_checker_verdict(event.get("checker_verdict"))
         row[outcome] += 1
-    return summary
+    # A role that produced no event has nothing to report; the all-zero rows
+    # were about a third of this field on every reply.
+    return {role: row for role, row in summary.items() if row["events"]}
 
 
 def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
@@ -2456,6 +2489,29 @@ def _expand_magnitude_literals(claim: str) -> str:
     return pattern.sub(replace, claim)
 
 
+_DIVISOR_LITERAL = re.compile(
+    r"/\s*(?:(?P<parenthesized>\(\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*\))"
+    r"|(?P<bare>[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?![\d.()+*^-])))"
+)
+
+
+def _has_zero_divisor(claim: str) -> bool:
+    """Return whether a slash is followed by a numeric zero value.
+
+    The old guard looked only at the first character after ``/`` and therefore
+    treated ``0.5`` and ``0.25`` as zero.  Inspect each literal operand after a
+    slash and let ``Fraction`` decide its exact value instead.
+    """
+    for match in _DIVISOR_LITERAL.finditer(claim):
+        token = (match.group("parenthesized") or match.group("bare")).strip().strip("()").strip()
+        try:
+            if Fraction(token) == 0:
+                return True
+        except (TypeError, ValueError, ZeroDivisionError):
+            continue
+    return False
+
+
 def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
     try:
         value = Fraction(raw)
@@ -2880,7 +2936,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if decimal_fraction_review is not None:
         return decimal_fraction_review
     claim_for_math = _expand_magnitude_literals(claim_for_math)
-    if re.search(r"/\s*0(?:\D|$)", claim_for_math):
+    if _has_zero_divisor(claim_for_math):
         return _review_formalization(
             "Division by zero is undefined, so I did not run a checker.",
             ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
@@ -3528,6 +3584,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
+        try:
+            decimal_arithmetic_v2.check_arithmetic(normalized_equality)
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
         return _native_formalization(
             claim, case_id="rational-arithmetic", inputs={"claim": normalized_equality},
             meaning="Compare the two exact rational expressions in the question.", domain="exact rational arithmetic",
@@ -3588,7 +3653,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             return None
         try:
             value = decimal_arithmetic_v2._expression(expression)
-        except projection.ConnectRefusal:
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
             return None
         equality = f"{expression} = {value.numerator}/{value.denominator}"
         return _native_formalization(
@@ -3967,12 +4038,8 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             "provider_calls": 0,
             "paid_credits_used": 0,
             "network_calls": 0,
-            "note": "This public pipeline is local and model-neutral. A connected AI may propose text, but MathCase does not call an AI service or spend credits here.",
         },
         "board_url": _board_url(state),
-        "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
-        "source": SOURCE_URL,
-        "ai_roles": _role_contract_projection(),
         "role_event_summary": _role_event_summary(state),
     }
     bounded_check = (

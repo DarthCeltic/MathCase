@@ -10,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from mathcase.connect import catalog, fraction_server as public, pipeline
+from mathcase.connect import catalog, fraction_server as public, pipeline, registered_replay, registry
 from mathcase.connect.projection import ConnectRefusal
 
 
@@ -275,11 +275,95 @@ class OverviewTests(unittest.TestCase):
 
     def test_discovery_projection_stays_bounded_and_defers_full_pointers(self):
         payload = catalog.find_case()
-        self.assertLess(len(json.dumps(payload, ensure_ascii=False)), 128 * 1024)
-        rows = payload["data"]["registry_cases"]
+        self.assertLess(len(json.dumps(payload, ensure_ascii=False)), 16 * 1024)
+        data = payload["data"]
+        self.assertNotIn("registry_cases", data)
+        self.assertNotIn("flagship_replays", data)
+        self.assertEqual(data["inventory"]["tool"], "mathcase_get_coverage")
+        self.assertEqual(data["inventory"]["sections"], ["registry", "replays", "session"])
+        rows = catalog.inventory_page("registry")["data"]["rows"]
         self.assertTrue(rows)
         self.assertNotIn("pointers", rows[0])
         self.assertTrue(rows[0]["replay_command"] or rows[0]["availability"] == "explain-only")
+
+    def test_inventory_pages_reach_every_registry_package_and_flagship_replay(self):
+        for section, whole, case_id in (
+            ("registry", catalog._registry_cases(), lambda row: row["case_id"]),
+            ("replays", registered_replay.summary(), lambda row: row["package_id"]),
+        ):
+            with self.subTest(section=section):
+                offset, rows = 0, []
+                while offset is not None:
+                    data = catalog.inventory_page(section, offset)["data"]
+                    self.assertEqual((data["section"], data["total"], data["offset"]), (section, len(whole), offset))
+                    self.assertLessEqual(len(data["rows"]), catalog.INVENTORY_PAGE_ROWS)
+                    rows.extend(data["rows"])
+                    offset = data.get("next_offset")
+                self.assertEqual(rows, whole)
+        self.assertEqual(
+            [row["case_id"] for row in catalog._registry_cases()],
+            [row["id"] for row in registry.entries()],
+        )
+        past_the_end = catalog.inventory_page("registry", 10_000)["data"]
+        self.assertEqual((past_the_end["rows"], "next_offset" in past_the_end), ([], False))
+
+    def test_inventory_pages_refuse_unknown_sections_and_bad_offsets(self):
+        for section, offset, code in (
+            ("everything", 0, "COVERAGE_SECTION_UNSUPPORTED"),
+            ("registry", -1, "COVERAGE_OFFSET_INVALID"),
+            ("registry", True, "COVERAGE_OFFSET_INVALID"),
+            ("replays", "10", "COVERAGE_OFFSET_INVALID"),
+        ):
+            with self.subTest(section=section, offset=offset):
+                with self.assertRaises(ConnectRefusal) as error:
+                    catalog.inventory_page(section, offset)
+                self.assertEqual(error.exception.code, code)
+
+    def test_every_discovery_search_caps_registry_rows_and_keeps_main_ranking(self):
+        for question in ("collatz", "ising", "number", "lean", "replay"):
+            with self.subTest(question=question):
+                data = catalog.find_case(question)["data"]
+                found = [row["id"] for row in registry.search(question)]
+                self.assertGreater(len(found), 2)
+                shown = [row["case_id"] for row in data["registry_matches"]]
+                self.assertEqual(shown, found[:catalog.REGISTRY_ROWS_PER_REPLY])
+                self.assertEqual(data["registry_matches_total"], len(found))
+                in_matches = [row["case_id"] for row in data["matches"] if row["case_id"] in set(found)]
+                self.assertLessEqual(len(in_matches), catalog.REGISTRY_ROWS_PER_REPLY)
+                self.assertEqual(in_matches, found[:len(in_matches)])
+                for row in data["registry_matches"]:
+                    self.assertLessEqual(set(row), set(catalog._DISCOVERY_ROW_FIELDS))
+        self.assertEqual(catalog.find_case("collatz")["data"]["registry_matches_total"], 30)
+        self.assertEqual(len(catalog.find_case("collatz")["data"]["registry_matches"]), 25)
+
+    def test_discovery_top_matches_are_the_ones_main_returned(self):
+        # Recorded from main at 7ef196d3 before replies were bounded.
+        for question, first, registry_first in (
+            ("", "egyptian-fractions", None),
+            ("fraction", "rational-arithmetic", "egyptian-fractions-v9"),
+            ("Is 91 prime?", "integer-primality-factorization", None),
+            ("collatz", "collatz-23-14-monotone-envelope-v1", "collatz-23-14-monotone-envelope-v1"),
+            ("ising", "ising-3x3-fixed-up-logconcavity-v1", "ising-3x3-fixed-up-logconcavity-v1"),
+            ("lean", "collatz-23-14-residue-aware-screen-v1", "collatz-23-14-residue-aware-screen-v1"),
+            ("ramsey", "ramsey-r55-lean-v1", "ramsey-r55-lean-v1"),
+            ("Paley R(6,6) graph", "ramsey-r66-paley101-v1", "ramsey-r66-paley101-v1"),
+            ("matrix", "structured-matrices", "ising-width3-transfer-identity-v1"),
+            ("replay", "anthropic-nc-eval-one-line-v1", "anthropic-nc-eval-one-line-v1"),
+        ):
+            with self.subTest(question=question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["matches"][0]["case_id"], first)
+                self.assertEqual(
+                    data["registry_matches"][0]["case_id"] if data["registry_matches"] else None, registry_first,
+                )
+
+    def test_a_focused_search_keeps_every_field_and_a_broad_one_gets_short_rows(self):
+        focused = catalog.find_case("Paley R(6,6) graph")["data"]["registry_matches"][0]
+        self.assertIn("purpose", focused)
+        self.assertIn("replay_command", focused)
+        broad = catalog.find_case("ising")["data"]["registry_matches"][0]
+        self.assertNotIn("purpose", broad)
+        self.assertEqual(broad["tool"], "mathcase_get_evidence")
 
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")
@@ -455,8 +539,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_registered_flagship_uses_the_same_catalog_check_and_replay_path(self):
         package_id = "matrix-exponent-2x2-v1"
-        rows = catalog.find_case()["data"]["registry_cases"]
-        row = next(item for item in rows if item["package_id"] == package_id)
+        row = next(item for item in catalog._registry_cases() if item["package_id"] == package_id)
         self.assertTrue(row["live_checker"])
         evidence = catalog.get_evidence(package_id)["data"]
         self.assertTrue(evidence["live_checker"])
