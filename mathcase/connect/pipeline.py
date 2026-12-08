@@ -610,6 +610,9 @@ _RECTANGLE_PERIMETER_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+width\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+height\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*a\s+rectangle\s+is\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?(?:its\s+)?perimeter\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+length\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+width\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+by\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+rectangle\s*[?!.]?\s*$", re.IGNORECASE),
+    re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?perimeter\s+of\s+(?:a\s+)?rectangle\s+with\s+sides\s+(?P<width>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s+and\s+(?P<height>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
 _TRIANGLE_AREA_QUESTIONS = (
     re.compile(r"^\s*(?:what\s+is|find|calculate|compute)\s+(?:the\s+)?area\s+of\s+(?:a\s+)?triangle\s+with\s+base\s+(?P<base>[0-9]+(?:\.[0-9]+)?)\s+and\s+height\s+(?P<height>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
@@ -2301,8 +2304,9 @@ def _plain_answer_for_native(
         dimensions = receipt.get("arguments", {})
         width = dimensions.get("width")
         height = dimensions.get("height")
-        label = "Area" if operation == "rectangle_area" else "Perimeter"
-        return f"{label} of rectangle {width} × {height} = {_fraction_display(result)}"
+        if operation == "rectangle_perimeter":
+            return f"Perimeter of a {width} by {height} rectangle = 2 × ({width} + {height}) = {_fraction_display(result)}"
+        return f"Area of rectangle {width} × {height} = {_fraction_display(result)}"
     if operation == "triangle_area":
         dimensions = receipt.get("arguments", {})
         return f"Area of triangle with base {dimensions.get('base')} and height {dimensions.get('height')} = {_fraction_display(result)}"

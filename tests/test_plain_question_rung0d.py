@@ -44,7 +44,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
         self.assertEqual(area["plain_answer"], "Area of rectangle 3/2 × 1/4 = 3/8")
         self.assertEqual(area["native_receipt"]["arguments"], {"width": "3/2", "height": "1/4"})
         perimeter = self._formalization("A rectangle is 3/2 by 1/4. What is its perimeter?")
-        self.assertEqual(perimeter["plain_answer"], "Perimeter of rectangle 3/2 × 1/4 = 7/2")
+        self.assertEqual(perimeter["plain_answer"], "Perimeter of a 3/2 by 1/4 rectangle = 2 × (3/2 + 1/4) = 7/2")
 
     def test_unit_rate_receipt_keeps_numeric_inputs_and_copies_words_from_question(self):
         for question, expected in (
@@ -133,7 +133,7 @@ class PlainQuestionRung0dTests(unittest.TestCase):
         cases = {
             "What is the area of a rectangle 6 by 9?": ("Area of rectangle 6 × 9 = 54", "rectangle_area"),
             "What is the area of a 6 by 9 rectangle?": ("Area of rectangle 6 × 9 = 54", "rectangle_area"),
-            "What is the perimeter of a rectangle with length 9 and width 7?": ("Perimeter of rectangle 9 × 7 = 32", "rectangle_perimeter"),
+            "What is the perimeter of a rectangle with length 9 and width 7?": ("Perimeter of a 9 by 7 rectangle = 2 × (9 + 7) = 32", "rectangle_perimeter"),
             "9 choose 4": ("Choices: 126", "choose"),
             "what's 14 choose 4": ("Choices: 1001", "choose"),
             "15 choose 2 = 105": ("True — 15 choose 2 = 105", "choose"),
@@ -143,6 +143,21 @@ class PlainQuestionRung0dTests(unittest.TestCase):
                 formalization = self._formalization(question)
                 self.assertEqual(formalization["plain_answer"], expected)
                 self.assertEqual(formalization["native_receipt"]["operation"], operation)
+
+    def test_perimeter_uses_addition_and_accepts_all_rectangle_spellings(self):
+        cases = {
+            "What is the perimeter of a rectangle with width 9 and height 4?": "Perimeter of a 9 by 4 rectangle = 2 × (9 + 4) = 26",
+            "A rectangle is 9 by 4. What is its perimeter?": "Perimeter of a 9 by 4 rectangle = 2 × (9 + 4) = 26",
+            "What is the perimeter of a rectangle with length 9 and width 4?": "Perimeter of a 9 by 4 rectangle = 2 × (9 + 4) = 26",
+            "What is the perimeter of a rectangle 9 by 4?": "Perimeter of a 9 by 4 rectangle = 2 × (9 + 4) = 26",
+            "What is the perimeter of a 9 by 4 rectangle?": "Perimeter of a 9 by 4 rectangle = 2 × (9 + 4) = 26",
+            "What is the perimeter of a rectangle with sides 3/2 and 1/4?": "Perimeter of a 3/2 by 1/4 rectangle = 2 × (3/2 + 1/4) = 7/2",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                result = self._formalization(question)
+                self.assertEqual(result["plain_answer"], expected)
+                self.assertEqual(result["native_receipt"]["operation"], "rectangle_perimeter")
 
     def test_changed_geometry_and_rate_receipts_are_refused(self):
         for inputs, field, changed in (
