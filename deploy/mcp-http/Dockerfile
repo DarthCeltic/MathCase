@@ -37,6 +37,11 @@ COPY assets/mathcase-branding-kit/favicon.ico assets/mathcase-branding-kit/mathc
 COPY deploy/mcp-http/logging.json /app/http-logging.json
 COPY --chmod=0555 deploy/mcp-http/start-render.sh /app/start-render.sh
 COPY mathcase/ mathcase/
+# Fetch the pinned formal index into the image.  The fetch compares each file with
+# its pinned SHA-256 and writes nothing on a mismatch or a failed download, so a
+# bad fetch fails the build instead of shipping a partial index.
+RUN python -c "from pathlib import Path; from mathcase.connect import research_evidence as r; r.fetch_formal_index(Path(r.FORMAL_INDEX_DIRECTORY))" \
+    && chmod -R a+rX /app/formal-index
 COPY --from=ising-build /mathcase-ising-low-boundary-transfer /usr/local/bin/mathcase-ising-low-boundary-transfer
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 COPY reproduction/CASE_REGISTRY.json reproduction/
