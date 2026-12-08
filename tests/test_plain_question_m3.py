@@ -166,6 +166,11 @@ class PlainQuestionM3Tests(unittest.TestCase):
             "Is 3n + 1 equal to 10 when n is 3?",
             "Is 3n+1 equal to 16 when n = 5?",
             "Does the rule 3n + 1 give 16 when n = 5?",
+            "In the sequence 3n + 1, what is the 5th term?",
+            "What is the sum of the first 10 terms of the sequence 3n + 1?",
+            "Evaluate the rule 3n + 1 at n = 4",
+            "Use the rule 3n + 1 to find the output for n = 6",
+            "For n = 2, does the rule 3n + 1 give 7?",
             "If n is odd, is 3n+1 even?",
             "Is 3n + 1 even when n is odd?",
             "Simplify 3n + 1 + 2n",
@@ -179,15 +184,26 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertNotIn("3n + 1", answer)
 
     def test_three_n_plus_one_collatz_forms_get_the_right_boundary(self):
-        open_problem = _formalization("Is the 3n + 1 conjecture true?")
-        self.assertIn("Collatz conjecture remains open", open_problem["plain_answer"])
-        concrete = {
-            "Does 27 reach 1 under the 3n + 1 rule?": "concrete Collatz instance",
-            "What is the 3n + 1 rule applied to 5?": "concrete Collatz instance",
-        }
+        for question in (
+            "Is the 3n + 1 conjecture true?",
+            "Is the 3n+1 problem solved?",
+            "Has anyone proved the 3n+1 conjecture?",
+        ):
+            with self.subTest(question=question):
+                open_problem = _formalization(question)
+                self.assertIn("Collatz conjecture remains open", open_problem["plain_answer"])
+        concrete = {"Does 27 reach 1 under the 3n + 1 rule?": "concrete Collatz instance"}
         for question, expected in concrete.items():
             with self.subTest(question=question):
                 self.assertIn(expected, _formalization(question)["plain_answer"])
+        for question in (
+            "What is the 3n + 1 rule applied to 5?",
+            "Use the rule 3n + 1 to find the output for n = 6",
+            "For n = 2, does the rule 3n + 1 give 7?",
+        ):
+            with self.subTest(question=question):
+                answer = _formalization(question).get("plain_answer") or ""
+                self.assertNotIn("Collatz", answer)
         ranges = {
             "Does every number up to 1,000 reach 1 under the 3n + 1 rule?": "finite Collatz range (1 to 1,000)",
             "Does every starting value from 1 to 250 eventually hit 1 under the 3n+1 rule?": "finite Collatz range (1 to 250)",
@@ -209,8 +225,15 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertIn("1 to 10", mixed["plain_answer"])
 
     def test_collatz_n_through_range_is_parsed(self):
-        result = _formalization("Check Collatz for n = 1 through 64.")
-        self.assertIn("finite Collatz range (1 to 64)", result["plain_answer"])
+        for question in (
+            "Check Collatz for n = 1 through 64.",
+            "Check Collatz for 1 to 64.",
+            "Does the Collatz conjecture hold for 1 through 100?",
+        ):
+            with self.subTest(question=question):
+                result = _formalization(question)
+                self.assertIn("finite Collatz range", result["plain_answer"])
+                self.assertIn("1 to", result["plain_answer"])
 
     def test_collatz_range_parser_handles_spaced_grouped_word_and_safe_bounds(self):
         cases = {

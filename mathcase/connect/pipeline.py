@@ -221,7 +221,7 @@ def _named_open_problem(claim: str) -> str | None:
         if _collatz_range_mentioned(claim) or _collatz_explicit_start(claim):
             return None
         if re.search(r"\b(?:conjecture|problem)\b", lowered) and re.search(
-            r"\b(?:true|prove|proved|always|every|all)\b", lowered
+            r"\b(?:true|prove|proved|solved|open|always|every|all)\b", lowered
         ):
             return "Collatz conjecture"
         return None
@@ -262,7 +262,7 @@ def _named_open_problem(claim: str) -> str | None:
     )
     if re.search(r"\b\d+\b", lowered) and not canonical_open:
         return None
-    whole_statement = re.search(r"\b(?:prove|true|proven|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
+    whole_statement = re.search(r"\b(?:prove|true|proven|proved|solved|open|always|every|infinitely\s+many|conjecture|hypothesis)\b", lowered)
     if re.search(r"\bcollatz\b", lowered) and whole_statement:
         return "Collatz conjecture"
     if (
@@ -372,6 +372,8 @@ def _collatz_ambiguous_wording(claim: str) -> bool:
         return False
     if _collatz_range_mentioned(claim):
         return False
+    if _named_open_problem(claim):
+        return False
     if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
         return True
     if _three_n_plus_one_algebra(lowered):
@@ -399,7 +401,7 @@ def _collatz_range_mentioned(claim: str) -> bool:
         return False
     if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
         return True
-    if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
+    if re.search(r"\b(?:from|for|at)\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
         return True
     if re.search(r"\bn\s*=\s*" + _COLLATZ_BOUND_TOKEN + r"\s+through\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
         return True
@@ -431,7 +433,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     """Return ordered numeric bounds and their user-facing exact spellings."""
     text = claim
     token = _COLLATZ_BOUND_TOKEN
-    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and|through|until)\s+({token})(?!\w)", text, re.IGNORECASE)
+    match = re.search(rf"(?<!\w)(?:from|for|at|between)\s+({token})\s+(?:to|and|through|until)\s+({token})(?!\w)", text, re.IGNORECASE)
     if match is None:
         match = re.search(rf"\bn\s*=\s*({token})\s+through\s+({token})(?!\w)", text, re.IGNORECASE)
     if match:
@@ -476,11 +478,11 @@ def _collatz_marker_present(lowered: str) -> bool:
 def _three_n_plus_one_context(lowered: str) -> bool:
     if not re.search(r"\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
         return False
-    if re.search(r"\bunrelated\s+to\s+(?:the\s+)?3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
-        return False
+    if re.search(r"\b(?:reach|hit|get\s+to)\s+1\b", lowered):
+        return True
     return bool(
-        re.search(r"\b(?:rule|map|problem|conjecture|sequence|iteration)\b", lowered)
-        or re.search(r"\b(?:reach|hit|get\s+to)\s+1\b", lowered)
+        re.search(r"\b(?:problem|conjecture)\b", lowered)
+        and re.search(r"\b(?:true|prove|proved|solved|open)\b", lowered)
     )
 
 
