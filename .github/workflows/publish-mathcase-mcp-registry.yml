@@ -73,7 +73,7 @@ jobs:
       - name: Build the self-hosted image and check a receipt
         run: |
           docker build -f deploy/mcp-http/Dockerfile -t mathcase-fractions-smoke .
-          container="$(docker run -d -e MATHCASE_MCP_TOOLSET=extended -e MATHCASE_DEBUG_TOKEN=local-ci-check -p 127.0.0.1:17860:7860 mathcase-fractions-smoke)"
+          container="$(docker run -d -e MATHCASE_MCP_TOOLSET=extended -p 127.0.0.1:17860:7860 mathcase-fractions-smoke)"
           cleanup() {
             if [ "$?" -ne 0 ]; then
               docker logs "$container" >&2 || true
