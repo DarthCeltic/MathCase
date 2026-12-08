@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; checked in set form: 39; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -51,6 +51,8 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; check
 | exact trigonometric values | ask in a set form | kind=sin, problem='{"angle":"30","unit":"degrees"}', answer='1/2'<br>kind=cos, problem='{"angle":"pi/4","unit":"radians"}', answer='sqrt(2)/2'<br>kind=tan, problem='{"angle":"60","unit":"degrees"}', answer='sqrt(3)' | mathcase-trigonometry-v1 exact standard-angle table and receipt recheck |
 | exact complex arithmetic | ask in a set form | kind=complex_add, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"4","imag":"1"}'<br>kind=complex_multiply, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"5","imag":"5"}'<br>kind=complex_divide, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"1/10","imag":"7/10"}'<br>kind=complex_modulus_squared, problem='{"value":{"real":"3","imag":"4"}}', answer='25' | mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt recheck |
 | number properties | ask in plain words | Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80? | typed bounded-concrete-math receipt |
+| Robin's inequality | ask in plain words | Does Robin's inequality hold for 5040?<br>Does Robin's inequality hold for 10080? | typed bounded-concrete-math receipt: sigma(n) from the exact factorization against e^gamma n ln ln n, enclosed between decimals with every step rounded outward |
+| Robin's inequality, typed claim | ask in a set form | kind=robin, problem='5040', answer='fails' | mathcase_check_math: the same exact sigma and outward-rounded enclosure, with the claim tested against it |
 | roots and factors | ask in plain words | What is the square root of 144?<br>Factor 1001 | integer and quadratic root/factor receipts |
 | circle area | ask in plain words | What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3? | exact coefficient-of-pi receipt and replay |
 | geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |

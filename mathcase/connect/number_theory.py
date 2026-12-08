@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal
 from fractions import Fraction
 from typing import Any
 
@@ -31,7 +32,7 @@ SCOPE = (
 KINDS = {
     "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
     "primality", "integer_factorization", "base_conversion", "factorial",
-    "choose", "permutations", "sequence_sum", "sequence_term",
+    "choose", "permutations", "sequence_sum", "sequence_term", "robin",
 }
 MAX_ABS = 10**12
 MAX_TERMS = 10000
@@ -225,6 +226,95 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
     return residue, modulus
 
 
+# --- Robin's inequality ---------------------------------------------------------
+#
+# Robin (1984): the Riemann hypothesis is equivalent to
+#   sigma(n) < e^gamma * n * ln ln n   for every n > 5040,
+# where sigma(n) is the sum of the divisors of n and gamma is Euler's constant.
+# The Riemann hypothesis is proved (certified November 21, 2026; see
+# riemann-source-audit-v1), so the inequality now holds for every n above 5040.
+# It fails for exactly 26 numbers from 3 to 5040 (the last is 5040 itself).
+#
+# MathCase computes sigma(n) exactly from the factorization of n and encloses
+# the bound between two decimals.  Every step is rounded outward: ln and exp are
+# correctly rounded by Python's decimal module, so one unit in the last place
+# either way encloses the true value; products are taken under directed
+# rounding; gamma enters as a 100-decimal enclosure.  The precision is raised
+# until the comparison is decided and the bound's 3-decimal display is settled.
+ROBIN_MAX = 10**12
+ROBIN_THEOREM_FROM = 5040
+_ROBIN_PRECISIONS = (30, 60, 120)
+_ROBIN_GAMMA = Decimal("0.5772156649015328606065120900824024310421593359399235988057672348848677267776646709369470632917467495")
+_ROBIN_GAMMA_ERROR = Decimal(10) ** -100
+
+
+def _sigma(factors: list[tuple[int, int]]) -> int:
+    total = 1
+    for prime, exponent in factors:
+        total *= (prime ** (exponent + 1) - 1) // (prime - 1)
+    return total
+
+
+def _robin_bound_enclosure(n: int, precision: int) -> tuple[Decimal, Decimal]:
+    """Decimals low <= e^gamma * n * ln ln n <= high, at the given number of digits."""
+    nearest = Context(prec=precision, rounding=ROUND_HALF_EVEN)
+    down, up = Context(prec=precision, rounding=ROUND_FLOOR), Context(prec=precision, rounding=ROUND_CEILING)
+    ln_n = Decimal(n).ln(nearest)
+    ln_low, ln_high = ln_n.next_minus(nearest), ln_n.next_plus(nearest)  # ln 3 > 1, so both are above 1
+    lnln_low = ln_low.ln(nearest).next_minus(nearest)
+    lnln_high = ln_high.ln(nearest).next_plus(nearest)
+    exp_low = _ROBIN_GAMMA.exp(nearest).next_minus(nearest)
+    exp_high = (_ROBIN_GAMMA + _ROBIN_GAMMA_ERROR).exp(nearest).next_plus(nearest)
+    low = down.multiply(down.multiply(exp_low, Decimal(n)), lnln_low)
+    high = up.multiply(up.multiply(exp_high, Decimal(n)), lnln_high)
+    return low, high
+
+
+def robin_evidence(n: int) -> dict[str, Any]:
+    """sigma(n) against e^gamma n ln ln n, decided exactly, with the bound to 3 decimals."""
+    if not isinstance(n, int) or isinstance(n, bool) or n < 3:
+        raise _refusal(
+            "NUMBER_ROBIN_DOMAIN",
+            "Robin's inequality compares sigma(n) with e^gamma n ln ln n. ln ln n is not defined for n = 1 (ln 1 = 0) and is negative for n = 2, "
+            "so the bound is not positive there and MathCase starts at n = 3.",
+        )
+    if n > ROBIN_MAX:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"n must be at most {ROBIN_MAX}.")
+    sigma = _sigma(_factor(n))
+    for precision in _ROBIN_PRECISIONS:
+        low, high = _robin_bound_enclosure(n, precision)
+        shown_low = low.quantize(Decimal("0.001"), rounding=ROUND_HALF_EVEN, context=Context(prec=precision + 20))
+        shown_high = high.quantize(Decimal("0.001"), rounding=ROUND_HALF_EVEN, context=Context(prec=precision + 20))
+        if shown_low != shown_high or not (sigma < low or sigma > high):
+            continue
+        return {"sigma": sigma, "bound": format(shown_low, "f"), "holds": sigma < low, "precision_digits": precision}
+    raise _refusal("NUMBER_LIMIT_EXCEEDED", f"The comparison for {n} is not decided at {_ROBIN_PRECISIONS[-1]} digits, so MathCase gives no answer.")
+
+
+def robin_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None) -> str:
+    fact = (
+        f"sigma({n}) = {evidence['sigma']}. The bound e^gamma {n} ln ln {n} is {evidence['bound']} (to 3 decimals). "
+        f"The inequality {'holds' if evidence['holds'] else 'fails'}."
+    )
+    if n > ROBIN_THEOREM_FROM:
+        fact += (
+            f" It holds for every number above {ROBIN_THEOREM_FROM}; that statement is equivalent to the Riemann hypothesis "
+            "(Robin 1984) and is now a theorem."
+        )
+    if claimed is None:
+        return fact
+    word = "holds" if evidence["holds"] else "fails"
+    return f"True — {fact}" if claimed == word else f"False — {fact}"
+
+
+def robin_working(n: int, evidence: dict[str, Any]) -> list[str]:
+    return [
+        f"Factored {n} and summed its divisors exactly: sigma({n}) = {evidence['sigma']}.",
+        f"Enclosed e^gamma × {n} × ln ln {n} between two decimals at {evidence['precision_digits']} digits, rounding every step outward; it is {evidence['bound']} to 3 decimals.",
+        f"{evidence['sigma']} is {'below' if evidence['holds'] else 'above'} the whole enclosure, so sigma({n}) {'<' if evidence['holds'] else '>'} e^gamma {n} ln ln {n}.",
+    ]
+
+
 def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
@@ -357,6 +447,17 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         result = {"n": value, "expected": "prime" if expected else "composite", "claimed": claimed_text, "factors": _factor_text(factors)}
         worked = [f"Factored {value} by exact trial division up to its square root.", f"The factorization is {_factor_text(factors)}."]
         sentence = f"True — {value} is {'prime' if expected else 'composite'}" if verdict == "NUMBER_TRUE" else f"False — {value} is {'prime' if expected else 'composite'}, not {claimed_text}"
+    elif kind == "robin":
+        value = _integer(problem, name="n")
+        claimed_text = answer.strip().lower()
+        if claimed_text not in {"holds", "fails"}:
+            raise _refusal("NUMBER_ROBIN_INVALID", "Answer with holds or fails.")
+        evidence = robin_evidence(value)
+        expected_text = "holds" if evidence["holds"] else "fails"
+        verdict = "NUMBER_TRUE" if claimed_text == expected_text else "NUMBER_FALSE"
+        result = {"n": value, "expected": expected_text, "claimed": claimed_text, "sigma": evidence["sigma"], "bound": evidence["bound"], "precision_digits": evidence["precision_digits"]}
+        worked = robin_working(value, evidence)
+        sentence = robin_sentence(value, evidence, claimed_text)
     elif kind == "integer_factorization":
         value = _integer(problem, name="n")
         if value < 1:

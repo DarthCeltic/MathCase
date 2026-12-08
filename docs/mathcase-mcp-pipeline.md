@@ -257,7 +257,11 @@ feet?` or `How many feet are in a mile?`; the exact table covers length, time
 and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
 already there), each unit carries its dimension, and a question across
 dimensions (`How many feet are in an hour?`) is declined with a sentence saying
-what each unit measures. The response carries the typed inputs, computed
+what each unit measures. A question about Robin's inequality (`Does Robin's inequality hold for
+5040?`) compares sigma(n), summed exactly from the factorization, with e^gamma n ln ln n,
+enclosed between decimals with every step rounded outward and shown to 3 decimals; for n
+above 5040 the answer adds that the inequality holds for every such n, which is equivalent
+to the Riemann hypothesis (Robin 1984) and is now a theorem. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The Riemann hypothesis is not treated as an open

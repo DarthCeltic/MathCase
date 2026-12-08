@@ -138,7 +138,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 98)
+        self.assertEqual(len(CONTRACT["questions"]), 106)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
@@ -509,6 +509,36 @@ class EverydayHomeworkTests(unittest.TestCase):
                 self.assertEqual(data["answer_sentence"], sentence)
                 self.assertNotIn("equation", sentence)
                 self.assertNotIn("units", sentence)
+
+
+ROBIN_QUESTIONS = (
+    ("Does Robin's inequality hold for 5040?", "sigma(5040) = 19344. The bound e^gamma 5040 ln ln 5040 is 19237.062 (to 3 decimals). The inequality fails."),
+    ("Is Robin's inequality true for 7?", "sigma(7) = 8. The bound e^gamma 7 ln ln 7 is 8.300 (to 3 decimals). The inequality holds."),
+    ("Does 3 satisfy Robin's inequality?", "sigma(3) = 4. The bound e^gamma 3 ln ln 3 is 0.503 (to 3 decimals). The inequality fails."),
+)
+ROBIN_ABOVE_5040 = (
+    "sigma(10080) = 39312. The bound e^gamma 10080 ln ln 10080 is 39877.519 (to 3 decimals). The inequality holds. "
+    "It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem."
+)
+
+
+class RobinQuestionTests(unittest.TestCase):
+    def test_robin_questions_get_the_sentence_and_a_replayable_receipt(self):
+        for question, sentence in ROBIN_QUESTIONS + (("Does Robin's inequality hold for 10080?", ROBIN_ABOVE_5040),):
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_one_and_two_are_declined_with_the_reason_and_never_called_holds_or_fails(self):
+        for n in (1, 2):
+            data = fraction_server.mathcase_plain_question(f"Does Robin's inequality hold for {n}?")["data"]
+            self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+            self.assertIsNone(data.get("receipt"))
+            self.assertIn("ln ln n is not defined for n = 1 (ln 1 = 0) and is negative for n = 2", data["answer_sentence"])
+            self.assertNotIn("holds.", data["answer_sentence"])
+            self.assertNotIn("fails.", data["answer_sentence"])
 
 
 if __name__ == "__main__":
