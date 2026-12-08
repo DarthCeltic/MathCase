@@ -19,7 +19,7 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; check
 | modular arithmetic | ask in a set form | kind=modular, problem='14 mod 5', answer='4'<br>kind=modular_inverse, problem='3 mod 7', answer='5' | mathcase_check_math exact remainder, extended Euclidean inverse and CRT |
 | simultaneous congruences | ask in a set form | kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8' | mathcase_check_math exact two-row Chinese remainder calculation |
 | divisibility | ask in a set form | kind=divisibility, problem='6\|42', answer='true' | mathcase_check_math exact quotient and remainder certificate |
-| bounded primality | ask in a set form | kind=primality, problem='97', answer='prime' | mathcase_check_math exact trial division and factorization |
+| bounded primality | ask in a set form | kind=primality, problem='97', answer='prime'<br>kind=primality, problem='170141183460469231731687303715884105727', answer='prime' | mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2) |
 | integer factorization | ask in a set form | kind=integer_factorization, problem='360', answer='2^3 * 3^2 * 5' | mathcase_check_math exact prime factors multiplied back |
 | base conversion | ask in a set form | kind=base_conversion, problem='value=255; from=10; to=16', answer='FF' | mathcase_check_math exact repeated division in bases 2 through 36 |
 | factorials | ask in a set form | kind=factorial, problem='5', answer='120' | mathcase_check_math exact bounded factorial recurrence |

@@ -248,7 +248,24 @@ unambiguous everyday forms and runs a native exact connector immediately:
 heads in three flips”. The response carries the typed inputs, computed result,
 receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
-instead of being guessed. The connector uses no provider or paid credits.
+instead of being guessed. A primality question may also give a power, as in
+`Is 2^127 - 1 prime?`, for any whole number of up to 1,000 digits: up to 10^12 the
+answer is trial division as before; above it Miller's test decides, and the receipt
+carries its certificate (the first base that fails, which needs no hypothesis, or
+every prime base up to 2 (ln n)^2, which proves the number prime because the
+generalized Riemann hypothesis for Dirichlet L-functions is proved upstream; MathCase
+does not replay that proof). A prime is certified up to 78 digits; a larger number
+is answered only when a small base shows it composite, and otherwise declined. The Riemann hypothesis is not treated as an open
+problem: every wording the route catches gets one statement-form sentence from
+the saved upstream result (Levent Alpöge, working with Claude, released a Lean
+proof, certified by the Lean FRO and Mathlib Initiative) that says MathCase did
+not prove or replay it, and the question is routed to the
+`riemann-source-audit-v1` package, which compares four pinned source files and
+does not replay the proof. The generalized hypothesis is answered for Dirichlet
+L-functions only, the scope the community comparator checks, and the extended
+hypothesis is reported as not covered. Goldbach, twin primes, Collatz and P
+versus NP remain declined as open. The connector
+uses no provider or paid credits.
 
 ### Optional provider consent
 

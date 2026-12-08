@@ -250,6 +250,19 @@ def _sqrt2_rationality_intent(query: str) -> bool:
     return bool(root_two and rationality)
 
 
+def _riemann_hypothesis_intent(query: str) -> bool:
+    """Riemann hypothesis wording, the bare abbreviation RH, or the zeta zeros it is about."""
+    return bool(
+        re.search(
+            r"\briemann\s+hypothesis\b|\bzeta(?:\s+function)?\s+zeros?\b|\bzeros?\s+of\s+(?:the\s+)?(?:riemann\s+)?zeta\b"
+            r"|\bnon-?trivial\s+zeros?\b",
+            query,
+        )
+        or re.fullmatch(r"\s*rh\s*[?!.]?\s*", query)
+        or re.fullmatch(r"\s*(?:is|has|was)\s+rh\s+(?:been\s+)?(?:still\s+)?(?:open|solved|proved|proven|true)\s*[?!.]?\s*", query)
+    )
+
+
 def _find_case_legacy(question: str = "") -> dict:
     """Preserve the version-1 pipeline's original suggestion projection on replay."""
     if not isinstance(question, str) or len(question) > 500:
@@ -518,6 +531,11 @@ def find_case(question: str = "") -> dict:
         elif _sqrt2_rationality_intent(query):
             package = registry.get("prime-sqrt2-source-replay-v1")
             registry_matches = [_registry_discovery_case(package)] if package is not None else []
+        elif _riemann_hypothesis_intent(query):
+            # "Is the Riemann hypothesis true?" and "Prove the Riemann hypothesis"
+            # name the one package that audits the upstream proof's sources.
+            package = registry.get("riemann-source-audit-v1")
+            registry_matches = [_registry_discovery_case(package)] if package is not None else []
         elif ratio_shape:
             # A typed ratio is already routed to the structured ratio checker;
             # broad registry token search would otherwise surface unrelated
@@ -576,7 +594,7 @@ def find_case(question: str = "") -> dict:
         "inventory": {**INVENTORY_POINTER, "sections": list(INVENTORY_POINTER["sections"])},
     }
     data["registry_matches_total"] = registry_total
-    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query):
+    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {
             "status": "NO_TYPED_CHECKER_MATCH",
