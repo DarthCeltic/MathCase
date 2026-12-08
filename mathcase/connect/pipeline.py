@@ -2102,16 +2102,8 @@ def _plain_answer_for_native(
     verdict = str(receipt.get("verdict", ""))
     if case_id == algebra.CASE_ID and inputs.get("kind") == "inequality":
         result = receipt.get("result", {})
-        left = result.get("left", inputs.get("display_left", ""))
-        right = result.get("right", inputs.get("display_right", ""))
-        operator = result.get("operator", inputs.get("display_operator", "?"))
-        symbols = {"<": "<", "<=": "≤", ">": ">", ">=": "≥"}
-        relation = symbols.get(operator, operator)
-        if verdict != "ALGEBRA_TRUE" and "left" in result and "right" in result:
-            left_value = algebra._parse_closed(str(result["left"]))
-            right_value = algebra._parse_closed(str(result["right"]))
-            relation = "<" if left_value < right_value else ">" if left_value > right_value else "="
-        return f"{'True' if verdict == 'ALGEBRA_TRUE' else 'False'} — {left} {relation} {right}"
+        problem = str(inputs.get("problem", receipt.get("problem", "")))
+        return algebra._answer_sentence("inequality", problem, str(inputs.get("answer", "true")), verdict, result)
     if case_id == exponents_roots.CASE_ID:
         label = str(inputs.get("display_label", "the supplied power"))
         computed = str(receipt.get("computed", ""))
@@ -2916,7 +2908,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         return result
     comparison = re.fullmatch(
         r"\s*(?:is|does)\s+(?P<left>.+?)\s+"
-        r"(?P<operator>less\s+than|greater\s+than|at\s+least|at\s+most|below|above)\s+"
+        r"(?P<operator>less\s+than\s+or\s+equal\s+to|greater\s+than\s+or\s+equal\s+to|no\s+greater\s+than|no\s+more\s+than|no\s+less\s+than|less\s+than|greater\s+than|at\s+least|at\s+most|below|above)\s+"
         r"(?P<right>.+?)\s*[?!.]?\s*",
         claim_for_math,
         re.IGNORECASE,
@@ -2924,6 +2916,8 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if comparison:
         operator = {
             "less than": "<", "below": "<", "greater than": ">", "above": ">",
+            "less than or equal to": "<=", "no greater than": "<=", "no more than": "<=",
+            "greater than or equal to": ">=", "no less than": ">=",
             "at least": ">=", "at most": "<=",
         }[re.sub(r"\s+", " ", comparison.group("operator").casefold()).strip()]
         left_text = re.sub(r"\s*[x×]\s*", "*", comparison.group("left"), flags=re.IGNORECASE)
@@ -2934,7 +2928,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         try:
             left_value = decimal_arithmetic_v2._expression(left_text)
             right_value = decimal_arithmetic_v2._expression(right_text)
-        except projection.ConnectRefusal:
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined.",
+                    [
+                        "What non-zero denominator should I use?",
+                        "For a working example, try 'Is 4/2 greater than 1?'",
+                    ],
+                    plain_answer="Division by zero is undefined.",
+                )
             return _review_formalization(
                 "I recognised a comparison, but both sides must be closed exact expressions before I can check it.",
                 [
