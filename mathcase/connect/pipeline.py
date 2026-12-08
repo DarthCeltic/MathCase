@@ -710,12 +710,20 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 "This is a concrete Collatz instance. The plain front door does not run this instance as a checked receipt yet; "
                 "the saved Collatz records are bounded evidence, not a proof."
             )
-            questions = [
-                "Would you like to open the saved Collatz finite-evidence record?",
-            ]
+            # Do not offer an unbound action.  The catalog row below is
+            # explain-only for this arbitrary starting value; callers can
+            # inspect it, but no live checker accepts this sentence.
+            questions = []
             explanation = (
                 "I found a saved Collatz record, but I did not run it because this concrete instance is not a live plain-language checker."
             )
+        from mathcase.connect import catalog
+        catalog_rows = catalog.find_case("What happens to 7 under the Collatz map?")["data"].get("registry_matches", [])
+        catalog_row = next(
+            (row for row in catalog_rows if row.get("case_id") == "collatz-23-14-monotone-envelope-v1"),
+            None,
+        )
+        availability = catalog_row.get("availability", "explain-only") if catalog_row else "explain-only"
         formalization = {
             **formalization,
             "plain_answer": plain_answer,
@@ -723,7 +731,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "case_suggestions": [{
                 "case_id": "collatz-23-14-monotone-envelope-v1",
                 "title": "saved Collatz finite-evidence record",
-                "availability": "explain-only",
+                "availability": availability,
                 "tool": "mathcase_get_evidence",
                 "reason": "The saved record is bounded evidence for listed Collatz families; it does not check this specific plain sentence.",
             }],

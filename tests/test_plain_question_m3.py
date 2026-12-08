@@ -66,6 +66,30 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertTrue(any("collatz" in row["case_id"] for row in formalization["case_suggestions"]))
         self.assertIn("concrete Collatz instance", formalization["plain_answer"])
         self.assertEqual(formalization["case_suggestions"][0]["availability"], "explain-only")
+        self.assertEqual(formalization["questions"], [])
+
+    def test_universal_collatz_questions_remain_named_open_problems(self):
+        cases = {
+            "Does every positive integer reach 1 under the Collatz map?": "Collatz conjecture remains open",
+            "Does every positive integer eventually reach 1 under the Collatz map?": "Collatz conjecture remains open",
+            "Is the Collatz conjecture true for all n greater than 1?": "Collatz conjecture remains open",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn(expected, formalization["plain_answer"])
+                self.assertIn("Explore", formalization["plain_answer"])
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+
+        for question in (
+            "Does 97 reach 1 in the Collatz sequence?",
+            "What happens to 7 under the Collatz map?",
+        ):
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn("concrete Collatz instance", formalization["plain_answer"])
+                self.assertNotIn("Collatz conjecture remains open", formalization["plain_answer"])
+                self.assertEqual(formalization["case_suggestions"][0]["availability"], "explain-only")
 
     def test_collatz_prose_and_finite_ranges_do_not_become_open_problem_claims(self):
         concrete = (
