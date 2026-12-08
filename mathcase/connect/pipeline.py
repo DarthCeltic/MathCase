@@ -360,6 +360,8 @@ def _collatz_unsafe_number_expression(claim: str) -> bool:
 def _collatz_ambiguous_wording(claim: str) -> bool:
     """Return true for Collatz wording that names a relationship, not a range."""
     lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return False
     if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
         return True
     return bool(
@@ -377,6 +379,10 @@ def _collatz_between_is_range(lowered: str) -> bool:
 
 def _collatz_range_mentioned(claim: str) -> bool:
     lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return False
+    if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+        return False
     if re.search(r"\b(?:up\s+to|below|less\s+than)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
         return True
     if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
@@ -416,9 +422,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
             second, second_text = _collatz_number_expression(match.group(2))
         except (TypeError, ValueError):
             return None
-        if first <= second:
-            return first, second, first_text, second_text
-        return second, first, second_text, first_text
+        return first, second, first_text, second_text
     match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", text, re.IGNORECASE)
     if match:
         operator, raw = match.group(1), match.group(2)
@@ -430,22 +434,33 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
             return None
         if operator.casefold() == "up to":
             return 1, bound, "1", bound_text
-        if re.fullmatch(r"-?\d{1,3}(?:,\d{3})*", raw.strip()):
-            return 1, bound - 1, "1", str(bound - 1)
-        return 1, bound - 1, "1", f"{bound_text} − 1"
+        return 1, bound - 1, "1", str(bound - 1)
     return None
 
 
 def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
     """Return a finite range named in a Collatz question, if one is present."""
+    lowered = claim.casefold()
+    if not _collatz_marker_present(lowered):
+        return None
+    if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+        return None
     details = _collatz_range_details(claim)
     return details[:2] if details else None
+
+
+def _collatz_marker_present(lowered: str) -> bool:
+    return bool(re.search(r"\bcollatz\b|\bhailstone\b|\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE))
 
 
 def _is_concrete_collatz_instance(claim: str) -> bool:
     """Return true only for a specific non-target Collatz starting value."""
     lowered = claim.casefold()
     if "collatz" not in lowered or _named_open_problem(claim):
+        return False
+    if re.search(r"\b(?:prime|primality|factor|factorization|divisor|divides)\b", lowered) and not re.search(
+        r"\b(?:reach|sequence|map|iterate|hailstone|3\s*n\s*\+\s*1)\b", lowered
+    ):
         return False
     if _collatz_range_mentioned(claim) or _collatz_ambiguous_wording(claim):
         return False
@@ -757,6 +772,21 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         return formalization
     if collatz_range and formalization.get("kind") == "review":
         low, high, low_text, high_text = _collatz_range_details(claim) or (*collatz_range, str(collatz_range[0]), str(collatz_range[1]))
+        if low > high:
+            formalization = {
+                **formalization,
+                "plain_answer": (
+                    f"That finite Collatz range is empty because its lower bound {low_text} is greater than its upper bound {high_text}."
+                ),
+                "questions": [
+                    "Would you like to reverse those bounds?",
+                    "Or should I name one specific starting value instead?",
+                ],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "The requested finite range has no values in it.",
+            }
+            return formalization
         if high < 1:
             formalization = {
                 **formalization,

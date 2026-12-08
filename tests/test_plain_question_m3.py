@@ -109,9 +109,8 @@ class PlainQuestionM3Tests(unittest.TestCase):
 
     def test_collatz_power_and_reversed_or_empty_ranges_keep_truthful_bounds(self):
         cases = {
-            "Is the Collatz conjecture true for numbers below 2^68?": "finite Collatz range (1 to 2^68 − 1)",
+            "Is the Collatz conjecture true for numbers below 2^68?": "finite Collatz range (1 to 295147905179352825855)",
             "Has the Collatz conjecture been checked up to 2^71?": "finite Collatz range (1 to 2^71)",
-            "Does Collatz hold from 1000 to 1?": "finite Collatz range (1 to 1000)",
         }
         for question, expected in cases.items():
             with self.subTest(question=question):
@@ -119,8 +118,42 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertIn(expected, formalization["plain_answer"])
                 self.assertNotIn("conjecture remains open", formalization["plain_answer"])
         empty = _formalization("Is Collatz true for every number less than 1?")
-        self.assertIn("no positive Collatz starting values below 1", empty["plain_answer"])
+        self.assertIn("range is empty", empty["plain_answer"])
         self.assertNotIn("finite Collatz range (1 to 0)", empty["plain_answer"])
+
+    def test_collatz_wording_is_never_invented_for_non_collatz_questions(self):
+        rows = (
+            "Is 7 less than 10?",
+            "Count the integers from 4 to 16.",
+            "List the odd numbers from 1 to 9.",
+            "Is 100 less than 3 times 40?",
+            "Is 8 below 1000?",
+            "Is each number from 11 to 13 prime?",
+            "How many primes are between 10 and 20?",
+            "Is 15 between 10 and 20?",
+            "Is 97 prime? I was reading about the Collatz conjecture.",
+        )
+        for question in rows:
+            with self.subTest(question=question):
+                answer = _formalization(question).get("plain_answer") or ""
+                self.assertNotIn("Collatz", answer)
+
+    def test_collatz_single_sequence_is_not_a_range_and_reversed_range_is_empty(self):
+        sequence = _formalization("Does the Collatz sequence of 7 stay below 60?")
+        self.assertNotIn("finite Collatz range", sequence.get("plain_answer", ""))
+        self.assertIn("concrete Collatz instance", sequence.get("plain_answer", ""))
+        reversed_range = _formalization("Does every number from 10 to 5 reach 1 under Collatz?")
+        self.assertIn("range is empty", reversed_range.get("plain_answer", ""))
+        self.assertIn("10", reversed_range["plain_answer"])
+        self.assertIn("5", reversed_range["plain_answer"])
+
+    def test_collatz_below_bounds_are_printed_as_numbers(self):
+        for question, expected in (
+            ("Does every number below 10K reach 1 under Collatz?", "finite Collatz range (1 to 9999)"),
+            ("Collatz: does everything below 1000 get to 1?", "finite Collatz range (1 to 999)"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(expected, _formalization(question)["plain_answer"])
 
     def test_collatz_range_parser_handles_spaced_grouped_word_and_safe_bounds(self):
         cases = {
