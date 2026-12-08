@@ -231,10 +231,12 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
 # Up to PRIME_COUNT_EXACT_LIMIT the count is exact (a sieve).  Above it the
 # answer is a range that is guaranteed, not a count:
 #
-#   Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1: if the Riemann
-#   hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every
-#   x >= 2657, where li(x) is the principal-value integral of dt / ln t from 0
-#   to x.
+#   Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18): if the
+#   Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for
+#   every x above 2657 (the scan reads 2,657 < x; the bound is used only for
+#   x > 2657, which holds whether the printed sign is < or <=), where li(x) is
+#   the principal-value integral of dt / ln t from 0 to x, as in Rosser and
+#   Schoenfeld (1962), not Li(x) = li(x) - li(2).
 #
 # The Riemann hypothesis is proved (certified November 21, 2026; see
 # riemann-source-audit-v1), so the bound holds for every such x.  li(x) is
@@ -249,17 +251,17 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
 
 MAX_PRIME_COUNT_DIGITS = 1000
 PRIME_COUNT_EXACT_LIMIT = 10**7
-PRIME_COUNT_THEOREM_FROM = 2657
+PRIME_COUNT_THEOREM_FROM = 2658  # the bound is stated for x above 2657
 _PRIME_COUNT_GUARD_BITS = 96
 _PRIME_COUNT_DECIMALS = 10
 _CONSTANT_SCALE = 10**100
 _PI_SCALED = 31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679
 _EULER_SCALED = 5772156649015328606065120900824024310421593359399235988057672348848677267776646709369470632917467495
 _PRIME_COUNT_LEDGER = {
-    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1",
-    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x >= 2657, "
+    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
+    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, "
     "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
-    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; see riemann-source-audit-v1)",
+    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
     "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
 }
 
@@ -468,7 +470,7 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
         sentence += "No leading digit is certain. "
     sentence += (
         "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
-        "from 2657 on because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1). "
+        "above 2657 because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1). "
         "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
     )
     return sentence

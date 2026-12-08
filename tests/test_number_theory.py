@@ -311,6 +311,13 @@ class PrimeCountTests(unittest.TestCase):
             self.assertEqual((evidence["exact"], evidence["count"]), (True, expected))
             self.assertNotIn("ledger", evidence)
 
+    def test_the_range_is_not_offered_at_or_below_2657(self):
+        for x in (2, 1000, 2656, 2657):
+            with self.subTest(x=x):
+                with self.assertRaises(projection.ConnectRefusal) as caught:
+                    number_theory.prime_count_enclosure(x)
+                self.assertEqual(caught.exception.code, "NUMBER_PRIME_COUNT_DOMAIN")
+
     def test_every_published_count_lies_inside_the_guaranteed_range(self):
         for power in range(8, 30):
             evidence = number_theory.prime_count_evidence(10**power)
@@ -321,7 +328,7 @@ class PrimeCountTests(unittest.TestCase):
     def test_the_enclosure_holds_pi_of_x_for_many_x_between_the_threshold_and_a_million(self):
         table = _pi_table(1_000_000)
         rng = random.Random(2657)
-        sample = [2657, 2658, 3000, 10_000, 99_999, 100_000, 999_999, 1_000_000] + [rng.randint(2657, 1_000_000) for _ in range(300)]
+        sample = [2658, 2659, 3000, 10_000, 99_999, 100_000, 999_999, 1_000_000] + [rng.randint(2658, 1_000_000) for _ in range(300)]
         for x in sample:
             evidence = number_theory.prime_count_enclosure(x)
             self.assertLessEqual(int(evidence["lower"]), table[x], x)
