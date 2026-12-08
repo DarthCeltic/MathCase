@@ -484,7 +484,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         if verdict == "CALCULUS_TRUE":
             answer = f"True — the derivative of {problem} is {computed_display}."
         elif verdict == "CALCULUS_FALSE":
-            claimed_display = re.sub(r"\s*\*\s*", "", claimed)
+            claimed_display = _safe_claim_text(claimed)
             answer = f"False — the derivative of {problem} is {computed_display}, not {claimed_display}."
         working = _engine_working(data.get("parsed_problem"), derivative_ast, computed_display)
         process = ["Read the caller's expression through the engine parser.", "Applied the exact derivative rules represented in the receipt.", "Ran the exact symbolic derivative checker."]

@@ -36,7 +36,7 @@ class AnswerPrintoutTests(unittest.TestCase):
         text = render_printout(result)
         self.assertIn("False", text)
         self.assertIn("the derivative of x^3 is 3x^2", text)
-        self.assertIn("not 2x", text)
+        self.assertIn("not 2*x", text)
 
     def test_fraction_printout_uses_cross_products(self):
         result = fraction_server.mathcase_check_fraction("157", ["40", "2094", "6575160"])
@@ -150,6 +150,21 @@ class AnswerPrintoutTests(unittest.TestCase):
                 self.assertIn("Combined exact derivative:", text)
                 self.assertTrue(card.content[0].text)
                 self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE")
+
+    def test_false_derivative_printouts_preserve_typed_claim_operators(self):
+        cases = (
+            ("x^2", "2*x*1/2*4", "False — the derivative of x^2 is 2x, not 2*x*1/2*4."),
+            ("x^3/6", "1/3*x^2", "False — the derivative of x^3/6 is (1/2)x^2, not 1/3*x^2."),
+            ("x^3", "x^2*x", "False — the derivative of x^3 is 3x^2, not x^2*x."),
+            ("x^4", "2^3*x^3", "False — the derivative of x^4 is 4x^3, not 2^3*x^3."),
+            ("(3*x-2)^2", "2*(3*x-2)", "False — the derivative of (3*x-2)^2 is 18x − 12, not 2*(3*x-2)."),
+        )
+        for problem, claimed, expected in cases:
+            with self.subTest(problem=problem, claimed=claimed):
+                text = render_printout(fraction_server.mathcase_check_math("derivative", problem, claimed))
+                answer = next(line for line in text.splitlines() if line.startswith("**Answer:**"))
+                self.assertIn(expected, answer)
+                self.assertNotRegex(answer, r"\d/\d+x|\^\d+x|\+ -|x\^1\b|\bxx\b")
 
     def test_structured_primality_printout_uses_claimed_question_and_factors(self):
         result = fraction_server.mathcase_check_math("primality", "91", "prime")
