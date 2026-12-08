@@ -248,10 +248,20 @@ unambiguous everyday forms and runs a native exact connector immediately:
 heads in three flips”. The response carries the typed inputs, computed result,
 receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
-instead of being guessed. A fraction division whose slash grouping is
+instead of being guessed. The Riemann hypothesis is not treated as an open
+problem: every wording the route catches gets one statement-form sentence from
+the saved upstream result (Levent Alpöge, working with Claude, released a Lean
+proof, certified by the Lean FRO and Mathlib Initiative) that says MathCase did
+not prove or replay it, and the question is routed to the
+`riemann-source-audit-v1` package, which compares four pinned source files and
+does not replay the proof. The generalized hypothesis is answered for Dirichlet
+L-functions only, the scope the community comparator checks, and the extended
+hypothesis is reported as not covered. Goldbach, twin primes, Collatz and P
+versus NP remain declined as open. A fraction division whose slash grouping is
 ambiguous (`What is 1/2 / 1/4?`) is declined with both readings offered and its
 `problem_category` is `exact rational arithmetic`: the question was read, so the
-board and the connector do not call it an unmatched question. The connector uses no provider or paid credits.
+board and the connector do not call it an unmatched question. The connector
+uses no provider or paid credits.
 
 ### Optional provider consent
 
