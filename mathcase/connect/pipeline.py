@@ -2119,8 +2119,8 @@ _MIXED_NUMBER_FRACTION = re.compile(
     r"(?<![A-Za-z0-9.])(?P<whole>[+-]?\d+)\s+(?P<numerator>\d+)\s*/\s*(?P<denominator>\d+)(?![A-Za-z0-9/])"
 )
 _DECIMAL_FRACTION_DIVISION = re.compile(
-    r"(?<![A-Za-z0-9.])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s*/\s*"
-    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9./])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s*/\s*"
+    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9.])"
 )
 
 
@@ -2145,6 +2145,10 @@ def _mixed_number_division_review(claim: str) -> dict[str, Any] | None:
 def _decimal_fraction_division_review(claim: str) -> dict[str, Any] | None:
     match = _DECIMAL_FRACTION_DIVISION.search(claim)
     if match is None:
+        return None
+    # A decimal that follows an earlier slash is already the right-hand
+    # operand of a left-associative chain, not the ambiguous leading value.
+    if claim[:match.start("decimal")].rstrip().endswith("/"):
         return None
     left = match.group("decimal")
     fraction = f"{match.group('numerator')}/{match.group('denominator')}"
