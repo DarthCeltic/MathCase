@@ -34,7 +34,13 @@ class GeneratedPlainQuestionRung0dTests(unittest.TestCase):
         else:
             self.assertNotEqual(right, expected, question)
         answer = formalization["plain_answer"]
-        self.assertLessEqual(answer.count("="), 1, answer)
+        value_question = question.lstrip().casefold().startswith("what is ")
+        if value_question and right.denominator != 1:
+            # F0 makes terminating non-whole value answers show both their
+            # exact fraction and decimal; claim forms remain one equality.
+            self.assertLessEqual(answer.count("="), 2, answer)
+        else:
+            self.assertLessEqual(answer.count("="), 1, answer)
         if not true:
             self.assertEqual(answer.count("="), 1, answer)
         if boolean:

@@ -154,6 +154,48 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(refused["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(refused["formalization"]["plain_answer"], "Division by zero is undefined.")
 
+    def test_front_door_accepts_bare_leadins_magnitudes_and_named_sqrt_decline(self):
+        cases = {
+            "2+2": "2 + 2 = 4",
+            "2 + 2": "2 + 2 = 4",
+            "7*8": "7 × 8 = 56",
+            "3 x 4": "3 × 4 = 12",
+            "12/4": "12 / 4 = 3",
+            "5^2": "5^2 = 25",
+            "1/2 + 1/3": "1/2 + 1/3 = 5/6 (repeating)",
+            "what's 7 times 8?": "7 × 8 = 56",
+            "whats 2+2": "2 + 2 = 4",
+            "how much is 15% of 200": "15% of 200 = 30",
+            "What is 20% of 4.86 billion?": "20% of 4860000000 = 972000000",
+            "What is 4.26B divided by 10066?": "4260000000 / 10066 = 2130000000/5033 (repeating)",
+            "What is 15 / 4?": "15 / 4 = 15/4 = 3.75",
+            "What is 100 / 8?": "100 / 8 = 25/2 = 12.5",
+            "1000000 × 1.1^12": "1000000 × 1.1^12 = 3138428.376721",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], expected)
+                self.assertEqual(
+                    state["formalization"]["native_receipt"]["verdict"],
+                    "ARITHMETIC_TRUE" if state["formalization"]["native_case_id"] == "rational-arithmetic" else "CONCRETE_COMPUTED",
+                )
+        sqrt_two = pipeline.start_pipeline("sqrt(2)")["data"]["pipeline"]["formalization"]
+        self.assertEqual(sqrt_two["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertIn("irrational", sqrt_two["plain_answer"])
+        self.assertIn("prime-sqrt2-source-replay-v1", {row["case_id"] for row in sqrt_two["case_suggestions"]})
+        percent_off = pipeline.start_pipeline("What is 25% off $80?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(percent_off["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_bare_expression_boundary_inputs_decline_without_guessing(self):
+        for question in ("hello", "What is 25% off $80?", "What is 0x10 + 1?", "What is 1 000 + 1?"):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertIsNone(state["formalization"].get("native_receipt"))
+                self.assertTrue(state["formalization"].get("questions"))
+
     def test_outside_set_front_door_routes_specific_kinds_and_never_uses_rounded_equals(self):
         expression = pipeline.start_pipeline("What is (12 + 8) * 3?")["data"]["pipeline"]["formalization"]
         self.assertEqual(expression["plain_answer"], "(12 + 8) × 3 = 60")
