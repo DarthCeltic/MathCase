@@ -173,7 +173,7 @@ _LARGEST_PRIME_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _COLLATZ_OPEN_QUESTION = re.compile(
-    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|does\s+every\s+positive\s+integer\s+reach\s+1\s+under\s+the\s+collatz\s+map|is\s+the\s+collatz\s+conjecture\s+true)\s*[?!.]?\s*$",
+    r"^\s*(?:prove\s+collatz|does\s+the\s+collatz\s+sequence\s+always\s+reach\s+1|does\s+every\s+positive\s+integer\s+reach\s+1\s+under\s+the\s+collatz\s+map|is\s+the\s+collatz\s+conjecture\s+true|is\s+the\s+3\s*n\s*\+\s*1\s+conjecture\s+true)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _TWIN_PRIMES_OPEN_QUESTION = re.compile(
@@ -217,6 +217,14 @@ _CIRCLE_AREA_QUESTIONS = (
 def _named_open_problem(claim: str) -> str | None:
     """Return a stable name when a whole named conjecture is being asked about."""
     lowered = claim.casefold()
+    if _collatz_marker_present(lowered) and "collatz" not in lowered:
+        if _collatz_range_mentioned(claim) or _collatz_explicit_start(claim):
+            return None
+        if re.search(r"\b(?:conjecture|problem)\b", lowered) and re.search(
+            r"\b(?:true|prove|proved|always|every|all)\b", lowered
+        ):
+            return "Collatz conjecture"
+        return None
     if "collatz" in lowered:
         # A statement about the recurrence itself is not the Collatz
         # conjecture.  Leave it for the neutral clarification path instead
@@ -230,7 +238,7 @@ def _named_open_problem(claim: str) -> str | None:
             return None
         # A range or any other explicit non-target start is a finite case,
         # even when the surrounding sentence says "prove" or "conjecture".
-        if _collatz_range_bounds(claim) or any(number != 1 for number in numbers):
+        if _collatz_range_bounds(claim) or _collatz_explicit_start(claim) or any(number != 1 for number in numbers):
             return None
         # The target 1 and the constants in 3n+1 are wording, not a starting
         # value. With no other number this is the named open problem.
@@ -362,10 +370,16 @@ def _collatz_ambiguous_wording(claim: str) -> bool:
     lowered = claim.casefold()
     if not _collatz_marker_present(lowered):
         return False
+    if _collatz_range_mentioned(claim):
+        return False
     if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
         return True
+    if _three_n_plus_one_algebra(lowered):
+        return False
+    if _collatz_explicit_start(claim):
+        return False
     return bool(
-        re.search(r"\b3\s*n\s*\+\s*1\b", lowered)
+        (_three_n_plus_one_context(lowered) or ("collatz" in lowered and re.search(r"\b3\s*n\s*\+\s*1\b", lowered)))
         and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip())
     )
 
@@ -383,9 +397,13 @@ def _collatz_range_mentioned(claim: str) -> bool:
         return False
     if re.search(r"\bcollatz\s+sequence\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
         return False
-    if re.search(r"\b(?:up\s+to|below|less\s+than)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
+    if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
         return True
     if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
+        return True
+    if re.search(r"\bn\s*=\s*" + _COLLATZ_BOUND_TOKEN + r"\s+through\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
+        return True
+    if re.search(r"\b(?:up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+(?:x|n)\b", lowered):
         return True
     if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
         return _collatz_between_is_range(lowered)
@@ -413,7 +431,9 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     """Return ordered numeric bounds and their user-facing exact spellings."""
     text = claim
     token = _COLLATZ_BOUND_TOKEN
-    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and)\s+({token})(?!\w)", text, re.IGNORECASE)
+    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and|through|until)\s+({token})(?!\w)", text, re.IGNORECASE)
+    if match is None:
+        match = re.search(rf"\bn\s*=\s*({token})\s+through\s+({token})(?!\w)", text, re.IGNORECASE)
     if match:
         if _collatz_bound_remainder_is_unsafe(text, match.end(1)) or _collatz_bound_remainder_is_unsafe(text, match.end(2)):
             return None
@@ -423,7 +443,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
         except (TypeError, ValueError):
             return None
         return first, second, first_text, second_text
-    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", text, re.IGNORECASE)
+    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than|no\s+greater\s+than|at\s+most)\s+({token})", text, re.IGNORECASE)
     if match:
         operator, raw = match.group(1), match.group(2)
         if _collatz_bound_remainder_is_unsafe(text, match.end(2)):
@@ -432,7 +452,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
             bound, bound_text = _collatz_number_expression(raw)
         except (TypeError, ValueError):
             return None
-        if operator.casefold() == "up to":
+        if operator.casefold() in {"up to", "no greater than", "at most"}:
             return 1, bound, "1", bound_text
         return 1, bound - 1, "1", str(bound - 1)
     return None
@@ -450,13 +470,48 @@ def _collatz_range_bounds(claim: str) -> tuple[int, int] | None:
 
 
 def _collatz_marker_present(lowered: str) -> bool:
-    return bool(re.search(r"\bcollatz\b|\bhailstone\b|\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE))
+    return bool(re.search(r"\bcollatz\b|\bhailstone\b", lowered, re.IGNORECASE) or _three_n_plus_one_context(lowered))
+
+
+def _three_n_plus_one_context(lowered: str) -> bool:
+    if not re.search(r"\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
+        return False
+    if re.search(r"\bunrelated\s+to\s+(?:the\s+)?3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
+        return False
+    return bool(
+        re.search(r"\b(?:rule|map|problem|conjecture|sequence|iteration)\b", lowered)
+        or re.search(r"\b(?:reach|hit|get\s+to)\s+1\b", lowered)
+    )
+
+
+def _three_n_plus_one_algebra(lowered: str) -> bool:
+    return bool(
+        re.search(r"\bwhen\s+n\s*=\s*[-+]?\d", lowered)
+        or re.search(r"\bn\s+is\s+(?:odd|even)\b", lowered)
+        or re.search(r"\b(?:solve|simplify)\b", lowered)
+    )
+
+
+def _collatz_explicit_start(claim: str) -> bool:
+    token = _COLLATZ_BOUND_TOKEN
+    lowered = claim.casefold()
+    if _collatz_range_mentioned(claim):
+        return False
+    patterns = (
+        rf"\b(?:does|can|will)\s+({token})\b",
+        rf"\bsequence\s+of\s+({token})\b",
+        rf"\bstarting\s+(?:from|at)\s+({token})\b",
+        rf"\b(?:applied|apply|iterate)\s+to\s+({token})\b",
+        rf"\b(?:for|at)\s+({token})\b",
+        rf"\bwhen\s+n\s*=\s*({token})\b",
+    )
+    return any(re.search(pattern, lowered, re.IGNORECASE) for pattern in patterns)
 
 
 def _is_concrete_collatz_instance(claim: str) -> bool:
     """Return true only for a specific non-target Collatz starting value."""
     lowered = claim.casefold()
-    if "collatz" not in lowered or _named_open_problem(claim):
+    if not _collatz_marker_present(lowered) or _named_open_problem(claim) or _three_n_plus_one_algebra(lowered):
         return False
     if re.search(r"\b(?:prime|primality|factor|factorization|divisor|divides)\b", lowered) and not re.search(
         r"\b(?:reach|sequence|map|iterate|hailstone|3\s*n\s*\+\s*1)\b", lowered
@@ -467,7 +522,7 @@ def _is_concrete_collatz_instance(claim: str) -> bool:
     if _collatz_unsafe_number_expression(claim):
         return True
     numbers = _collatz_numbers(claim)
-    return any(number != 1 for number in numbers)
+    return _collatz_explicit_start(claim) or any(number != 1 for number in numbers)
 
 
 _NEGATIVE_CIRCLE_AREA_QUESTION = re.compile(
@@ -754,7 +809,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "case_suggestion_status": "MATCHED",
             "case_suggestion_explanation": explanation,
         }
-    if "collatz" in lowered and _collatz_range_mentioned(claim) and not collatz_range and formalization.get("kind") == "review":
+    if _collatz_marker_present(lowered) and _collatz_range_mentioned(claim) and not collatz_range and formalization.get("kind") == "review":
         formalization = {
             **formalization,
             "plain_answer": (
@@ -772,6 +827,31 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         return formalization
     if collatz_range and formalization.get("kind") == "review":
         low, high, low_text, high_text = _collatz_range_details(claim) or (*collatz_range, str(collatz_range[0]), str(collatz_range[1]))
+        if high < 1:
+            formalization = {
+                **formalization,
+                "plain_answer": "There are no positive Collatz starting values below 1; the range is empty.",
+                "questions": ["Would you like to name a positive starting value to check?"],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "A finite Collatz range needs at least one positive starting value.",
+            }
+            return formalization
+        if low < 1:
+            formalization = {
+                **formalization,
+                "plain_answer": (
+                    f"Collatz starts are positive whole numbers; should I check the positive part, 1 to {high_text}?"
+                ),
+                "questions": [
+                    f"Should I use the positive range 1 to {high_text}?",
+                    "Or should I name one specific positive starting value?",
+                ],
+                "case_suggestions": [],
+                "case_suggestion_status": "NOT_REQUESTED",
+                "case_suggestion_explanation": "The requested range includes non-positive starting values.",
+            }
+            return formalization
         if low > high:
             formalization = {
                 **formalization,
@@ -785,16 +865,6 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 "case_suggestions": [],
                 "case_suggestion_status": "NOT_REQUESTED",
                 "case_suggestion_explanation": "The requested finite range has no values in it.",
-            }
-            return formalization
-        if high < 1:
-            formalization = {
-                **formalization,
-                "plain_answer": "There are no positive Collatz starting values below 1; the range is empty.",
-                "questions": ["Would you like to name a positive starting value to check?"],
-                "case_suggestions": [],
-                "case_suggestion_status": "NOT_REQUESTED",
-                "case_suggestion_explanation": "A finite Collatz range needs at least one positive starting value.",
             }
             return formalization
         formalization = {
