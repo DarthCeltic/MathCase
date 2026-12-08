@@ -264,7 +264,10 @@ not prove or replay it, and the question is routed to the
 does not replay the proof. The generalized hypothesis is answered for Dirichlet
 L-functions only, the scope the community comparator checks, and the extended
 hypothesis is reported as not covered. Goldbach, twin primes, Collatz and P
-versus NP remain declined as open. The connector
+versus NP remain declined as open. A fraction division whose slash grouping is
+ambiguous (`What is 1/2 / 1/4?`) is declined with both readings offered and its
+`problem_category` is `exact rational arithmetic`: the question was read, so the
+board and the connector do not call it an unmatched question. The connector
 uses no provider or paid credits.
 
 ### Optional provider consent
