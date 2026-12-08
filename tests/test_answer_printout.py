@@ -84,14 +84,44 @@ class AnswerPrintoutTests(unittest.TestCase):
         cases = (
             ("x^5-2*x", "5*x^4-2", "d/dx (−2x) = −2."),
             ("x^5-2*x", "5*x^4+2", "d/dx (−2x) = −2."),
-            ("-x^2", "-2*x", "Power rule: d/dx (−x^2) = −2·x^(2−1) = −2x^1."),
-            ("7-x^3", "-3*x^2", "Power rule: d/dx (−x^3) = −3·x^(3−1) = −3x^2."),
+            ("-x^2", "-2*x", "Power rule: d/dx (−x^2) = 2·(−1)·x^(2−1) = −2x."),
+            ("7-x^3", "-3*x^2", "Power rule: d/dx (−x^3) = 3·(−1)·x^(3−1) = −3x^2."),
             ("x^2-x", "2*x-1", "d/dx (−x) = −1."),
         )
         for problem, claimed, expected in cases:
             with self.subTest(problem=problem, claimed=claimed):
                 text = render_printout(fraction_server.mathcase_check_math("derivative", problem, claimed))
                 self.assertIn(expected, text)
+
+    def test_complex_derivative_printouts_are_collected_and_unambiguous(self):
+        cases = {
+            "3*x^4 - 5*x^2 + x - 9": "True — the derivative of 3*x^4 - 5*x^2 + x - 9 is 12x^3 − 10x + 1.",
+            "(x+2)*(x-3)": "True — the derivative of (x+2)*(x-3) is 2x − 1.",
+            "x^2/2": "True — the derivative of x^2/2 is x.",
+            "-x/3": "True — the derivative of -x/3 is −1/3.",
+            "x/2/2": "True — the derivative of x/2/2 is 1/4.",
+            "1.5*x^2": "True — the derivative of 1.5*x^2 is 3x.",
+            "0.25*x^4": "True — the derivative of 0.25*x^4 is x^3.",
+            "(x^2)^3": "True — the derivative of (x^2)^3 is 6x^5.",
+            "x^2/x": "True — the derivative of x^2/x is (−1 * x^2 + 2 * x * x) / x^2.",
+            "x^2*x^-2": "True — the derivative of x^2*x^-2 is 2 * (1 / x^2) * x + ((−2 * x) / (x^2)^2) * x^2.",
+            "x*x": "True — the derivative of x*x is 2x.",
+            "x^2*-3": "True — the derivative of x^2*-3 is −6x.",
+            "2*x*3": "True — the derivative of 2*x*3 is 6.",
+            "x - -x": "True — the derivative of x - -x is 2.",
+            "x^2 - 2*x^2": "True — the derivative of x^2 - 2*x^2 is −2x.",
+            "-(x^2 - x)": "True — the derivative of -(x^2 - x) is −2x + 1.",
+        }
+        for problem, expected_answer in cases.items():
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, "0")
+                # The answer is deliberately supplied from the engine's
+                # computed derivative, not from a hand-authored sentence.
+                receipt = result["data"]["receipt"]
+                result = fraction_server.mathcase_check_math("derivative", problem, receipt["computed"])
+                text = render_printout(result)
+                self.assertIn(expected_answer, text)
+                self.assertNotRegex(text, r"\d/\d+x|\^\d+x|\+ -|x\^1\b|\bxx\b")
 
     def test_complex_derivative_printouts_use_engine_ast_and_never_raise(self):
         cases = (
@@ -119,8 +149,6 @@ class AnswerPrintoutTests(unittest.TestCase):
                 self.assertIn("True", answer_line)
                 self.assertIn("Combined exact derivative:", text)
                 self.assertTrue(card.content[0].text)
-                expected = re.sub(r"[\s*]", "", str(result["data"]["receipt"]["computed"]))
-                self.assertIn(expected, re.sub(r"[\s*]", "", text))
                 self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE")
 
     def test_structured_primality_printout_uses_claimed_question_and_factors(self):

@@ -109,9 +109,13 @@ def _engine_expr(value: Any) -> tuple[Any, ...]:
 def _engine_expression_text(value: Any, fallback: str) -> str:
     try:
         formatted = calculus_structured._format(_engine_expr(value))
-        # Compact only the harmless coefficient-times-x spelling.  Do not
-        # reorder, simplify, or otherwise reinterpret the engine expression.
-        return formatted.replace(" * x", "x")
+        # Keep every multiplication explicit in a rational/non-polynomial
+        # fallback.  Removing stars would turn ``x * x`` into ``xx`` and can
+        # glue a factor onto a power.  Normalize only additive negative
+        # constants to a readable minus sign.
+        formatted = re.sub(r"\+\s+-", "− ", formatted)
+        formatted = re.sub(r"(?<![A-Za-z0-9])-(?=\d)", "−", formatted)
+        return formatted
     except (TypeError, ValueError, IndexError, KeyError):
         return fallback
 
@@ -168,11 +172,88 @@ def _monomial_text(coefficient: Fraction, power: int) -> str:
     return ("−" if coefficient < 0 else "") + body
 
 
+def _polynomial_monomial_text(coefficient: Fraction, power: int) -> str:
+    """Render a collected polynomial term without ambiguous juxtaposition."""
+    magnitude = abs(coefficient)
+    coefficient_text = _signed_fraction(magnitude)
+    if magnitude.denominator != 1:
+        coefficient_text = f"({coefficient_text})"
+    if power == 0:
+        body = _signed_fraction(magnitude)
+    elif power == 1:
+        body = "x" if magnitude == 1 else f"{coefficient_text}x"
+    else:
+        body = f"x^{power}" if magnitude == 1 else f"{coefficient_text}x^{power}"
+    return ("−" if coefficient < 0 else "") + body
+
+
+def _polynomial_text(coefficients: dict[int, Fraction]) -> str:
+    """Render an engine polynomial highest-power first with real minus signs."""
+    pieces: list[str] = []
+    for power in sorted(coefficients, reverse=True):
+        coefficient = coefficients[power]
+        if not coefficient:
+            continue
+        term = _polynomial_monomial_text(coefficient, power)
+        if pieces and term.startswith("−"):
+            pieces.append("− " + term[1:])
+        elif pieces:
+            pieces.append("+ " + term)
+        else:
+            pieces.append(term)
+    return " ".join(pieces) or "0"
+
+
+def _polynomial_power_rule_factor(coefficient: Fraction) -> str:
+    """Format the coefficient factor in a power-rule line."""
+    if coefficient == 1:
+        return ""
+    if coefficient.denominator == 1 and coefficient > 0:
+        return str(coefficient.numerator)
+    return f"({_signed_fraction(coefficient)})"
+
+
+def _polynomial_working(parsed_problem: Any, derivative: Any) -> tuple[str, list[str]] | None:
+    """Collect a polynomial from engine ASTs and explain each exact term."""
+    try:
+        expression = _engine_expr(parsed_problem)
+        derivative_expr = _engine_expr(derivative)
+        coefficients = calculus_structured._poly_exact(expression)
+        derivative_coefficients = calculus_structured._poly_exact(derivative_expr)
+    except Exception:
+        return None
+    lines: list[str] = []
+    for power in sorted(coefficients, reverse=True):
+        coefficient = coefficients[power]
+        if not coefficient:
+            continue
+        original = _polynomial_monomial_text(coefficient, power)
+        if power == 0:
+            lines.append(f"d/dx ({original}) = 0.")
+            continue
+        derivative_coefficient = coefficient * power
+        derivative_term = _polynomial_monomial_text(derivative_coefficient, power - 1)
+        if power == 1:
+            lines.append(f"d/dx ({original}) = {_signed_fraction(derivative_coefficient)}.")
+        else:
+            factor = _polynomial_power_rule_factor(coefficient)
+            rule = f"{power}·x^({power}−1)" if not factor else f"{power}·{factor}·x^({power}−1)"
+            lines.append(
+                f"Power rule: d/dx ({original}) = {rule} = {derivative_term}."
+            )
+    return _polynomial_text(derivative_coefficients), lines
+
+
 def _engine_working(parsed_problem: Any, derivative: Any, computed: str) -> list[str]:
     """Explain safe monomials; fall back to the engine's exact derivative."""
     try:
         expression = _engine_expr(parsed_problem)
         derivative_expr = _engine_expr(derivative)
+        polynomial = _polynomial_working(expression, derivative_expr)
+        if polynomial is not None:
+            derivative_text, lines = polynomial
+            lines.append(f"Combined exact derivative: {derivative_text}.")
+            return lines
         terms = expression[1] if expression[0] == "add" else (expression,)
         lines: list[str] = []
         for term in terms:
@@ -263,6 +344,13 @@ def _coefficient_expression(coefficients: Any, fallback: str) -> str:
 
 def _is_what_is_question(question: str) -> bool:
     return bool(re.match(r"^\s*(?:what|how\s+much|calculate|compute|find)\b", question, re.IGNORECASE))
+
+
+def _safe_claim_text(value: Any) -> str:
+    """Make a caller claim readable without reinterpreting its mathematics."""
+    text = str(value)
+    text = re.sub(r"\+\s*-", "− ", text)
+    return text
 
 
 def _fraction_text(value: Any) -> str:
@@ -390,7 +478,8 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         problem = str(receipt.get("problem", data.get("problem", "the expression"))) if receipt else str(data.get("problem", "the expression"))
         computed = str(receipt.get("computed", data.get("computed", "the exact derivative"))) if receipt else str(data.get("computed", "the exact derivative"))
         derivative_ast = (receipt or {}).get("details", {}).get("derivative")
-        computed_display = _engine_expression_text(derivative_ast, computed)
+        polynomial = _polynomial_working(data.get("parsed_problem"), derivative_ast)
+        computed_display = polynomial[0] if polynomial is not None else _engine_expression_text(derivative_ast, computed)
         claimed = str((receipt or {}).get("answer", data.get("answer", "")))
         if verdict == "CALCULUS_TRUE":
             answer = f"True — the derivative of {problem} is {computed_display}."
@@ -523,7 +612,7 @@ def _question_for_printout(data: dict[str, Any]) -> str:
     if data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
         problem = str((receipt or {}).get("problem", data.get("problem", "the expression")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "the claimed derivative")))
-        return f"Derivative of {problem} (claimed answer: {claimed})"
+        return f"Derivative of {problem} (claimed answer: {_safe_claim_text(claimed)})"
     if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality":
         problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
