@@ -24,7 +24,7 @@ explicit opt-in replays._
 - **Read the citation review record:** [source-bound reviews](../reproduction/CITATION_REVIEWS.json)
 - **Check live explanation boundaries:** [offline evidence audit](../reproduction/EXPLANATION_AUDIT.json) · [audit command](../scripts/check_explanations.py)
 - **See the complete package inventory:** [machine-readable case registry](../reproduction/CASE_REGISTRY.json) · [generated registry view](CASE_REGISTRY.md)
-- **Track the five-step consolidation:** [integration ledger](MATHCASE-INTEGRATION-LEDGER.md)
+- **Track release facts:** this public wiki records the current package and evidence inventory.
 - **Read the methods paper:** [MathCase: A Public Evidence Atlas](../paper/mathcase-research-atlas-v1/README.md) · [aiXiv:2612.00663](https://aixiv.online/abs/2612.00663)
 - **Reproduce or challenge a result:** [collaboration issue #68](https://github.com/DarthCeltic/MathCase/issues/68)
 - **Cite the software:** [CITATION.cff](../CITATION.cff)

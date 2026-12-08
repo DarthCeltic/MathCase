@@ -41,7 +41,7 @@ To serve MathCase over the network you administer, use the [Streamable HTTP cont
 
 These examples launch the source connector. To test the current bundle, use its extracted directory and launch arguments above in the same client settings. For the source connector, clone [MathCase](https://github.com/DarthCeltic/MathCase), install [uv](https://docs.astral.sh/uv/getting-started/installation/), and use a local Python 3.11 or later. Replace `C:/path/to/MathCase` below with the absolute path to your checkout. The executable must be visible to the client. You can use the absolute path to `uv.exe` on Windows. The first launch installs the pinned MCP and Z3 dependencies.
 
-For **Antigravity IDE**, use an enabled workspace plugin containing `.agents/plugins/mathcase/plugin.json` (for example, `{"name":"mathcase"}`) and `.agents/plugins/mathcase/mcp_config.json`, or add the entry through **Manage MCP Servers → View raw config**. For **Kiro**, put the same entry in `.kiro/settings/mcp.json` through **Open workspace MCP config (JSON)**. Preserve any other entries in the file.
+For **Antigravity IDE** or **Kiro**, add the JSON entry through the client's MCP settings screen (for example, **Manage MCP Servers → View raw config** or **Open workspace MCP config (JSON)**). Preserve any other entries in the file.
 
 If Antigravity does not discover a workspace entry after reload, use **View
 raw config** in the user-level MCP settings, add the same `mathcase` entry,

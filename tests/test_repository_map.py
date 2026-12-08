@@ -8,7 +8,7 @@ from pathlib import Path
 
 class RepositoryMapTests(unittest.TestCase):
     ALLOWED_TOP_LEVEL = {
-        ".agents", ".devcontainer", ".gitattributes", ".github", ".gitignore", ".kiro", ".nojekyll", ".vscode",
+        ".devcontainer", ".gitattributes", ".github", ".gitignore", ".nojekyll", ".vscode",
         "ARCHITECTURE.md", "CITATION.cff", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DATASETS.md", "LICENSE",
         "NOTICE", "PUBLIC_SNAPSHOT_SCOPE.md", "README.md", "SECURITY.md", "SOURCE_NOTICE.md", "app.css", "app.js",
         "assets", "cmd", "config", "deploy", "docs", "examples", "go.mod", "index.html", "internal",
@@ -50,4 +50,9 @@ class RepositoryMapTests(unittest.TestCase):
         )
         entries = {line for line in result.stdout.splitlines() if line}
         self.assertEqual(self.ALLOWED_TOP_LEVEL, entries)
+
+    def test_public_coordination_paths_are_not_tracked(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel in (".agents", ".kiro", "docs/MATHCASE-INTEGRATION-LEDGER.md"):
+            self.assertFalse((root / rel).exists(), f"public coordination path remains: {rel}")
 
