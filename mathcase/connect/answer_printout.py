@@ -14,6 +14,7 @@ from typing import Any
 
 from mathcase.connect import calculus_structured
 
+import pydantic_core
 from mcp.types import CallToolResult, TextContent
 
 
@@ -685,6 +686,26 @@ def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
         ],
         structuredContent=structured,
     )
+
+
+def compact_tool_result(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Send a tool's JSON once as structuredContent and once as unindented text.
+
+    The SDK's own text copy is indented, which adds about a fifth to every reply
+    on the wire. The data is unchanged and the declared output schema is kept.
+    """
+    @wraps(function)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        result = function(*args, **kwargs)
+        if isinstance(result, dict):
+            text = pydantic_core.to_json(result, fallback=str).decode()
+            return CallToolResult(
+                content=[TextContent(type="text", text=text)],
+                structuredContent=json.loads(text),
+            )
+        return result
+
+    return wrapped
 
 
 def wrap_answer_tool(function: Callable[..., Any]) -> Callable[..., Any]:

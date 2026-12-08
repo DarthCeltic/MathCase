@@ -281,6 +281,68 @@ def _find_case_legacy(question: str = "") -> dict:
     }, sources=["reproduction/CASE_REGISTRY.json"])
 
 
+# A discovery reply names at most this many registry packages. A focused
+# search (few packages) keeps every field; a broad one gets short rows. The
+# full inventory is read a page at a time through mathcase_get_coverage.
+REGISTRY_ROWS_PER_REPLY = 25
+FULL_ROWS_UP_TO = 2
+_DISCOVERY_ROW_FIELDS = ("case_id", "title", "availability", "tool", "live_checker")
+INVENTORY_POINTER = {
+    "tool": "mathcase_get_coverage",
+    "sections": ["registry", "replays", "session"],
+    "note": "Pass section to list every registry package or flagship replay, 10 rows per page (offset); read one with mathcase_get_evidence.",
+}
+
+
+def _bound_registry_rows(
+    matches: list[dict[str, Any]], registry_matches: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
+    """Keep discovery replies small without changing their order.
+
+    Returns the matches, the registry matches (at most 25 each) and how many
+    registry matches the question found before the cap.
+    """
+    shown = {row["case_id"] for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]}
+    package_rows = {row["case_id"] for row in matches if isinstance(row.get("package_id"), str)}
+    short_rows = len(shown | package_rows) > FULL_ROWS_UP_TO
+
+    def fit(row: dict[str, Any]) -> dict[str, Any]:
+        return {key: row[key] for key in _DISCOVERY_ROW_FIELDS if key in row} if short_rows else row
+
+    bounded: list[dict[str, Any]] = []
+    for row in matches:
+        if isinstance(row.get("package_id"), str):
+            # A registry package: only the rows the reply names directly.
+            if row["case_id"] not in shown and len(shown) >= REGISTRY_ROWS_PER_REPLY:
+                continue
+            shown.add(row["case_id"])
+            row = fit(row)
+        bounded.append(row)
+    return bounded, [fit(row) for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]], len(registry_matches)
+
+
+INVENTORY_PAGE_ROWS = 10
+
+
+def inventory_page(section: str, offset: int = 0) -> dict:
+    """Return one page of the full registry inventory or the flagship replays."""
+    if section == "registry":
+        rows = _registry_cases()
+    elif section == "replays":
+        rows = registered_replay.summary()
+    else:
+        raise projection.ConnectRefusal(
+            "COVERAGE_SECTION_UNSUPPORTED", "Use section registry, replays or session, or leave it empty for the coverage map.",
+        )
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise projection.ConnectRefusal("COVERAGE_OFFSET_INVALID", "Use a whole-number offset of 0 or more.")
+    page = rows[offset:offset + INVENTORY_PAGE_ROWS]
+    data: dict[str, Any] = {"section": section, "total": len(rows), "offset": offset, "rows": page}
+    if offset + len(page) < len(rows):
+        data["next_offset"] = offset + len(page)
+    return projection.envelope(data, sources=["reproduction/CASE_REGISTRY.json"])
+
+
 def _registry_cases() -> list[dict[str, Any]]:
     """Project the package inventory without making archives look live."""
     return [
@@ -478,13 +540,14 @@ def find_case(question: str = "") -> dict:
     matches.extend(row for row in saved_matches if row["case_id"] not in known)
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    matches, registry_matches, registry_total = _bound_registry_rows(matches, registry_matches)
     data = {
         "matches": matches,
         "registry_matches": registry_matches,
         "registry": registry.summary(),
-        "registry_cases": _registry_cases(),
-        "flagship_replays": registered_replay.summary(),
+        "inventory": {**INVENTORY_POINTER, "sections": list(INVENTORY_POINTER["sections"])},
     }
+    data["registry_matches_total"] = registry_total
     if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {

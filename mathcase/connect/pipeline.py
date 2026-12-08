@@ -1113,13 +1113,20 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         "breakdown": breakdown,
         "structured_kind_hint": structured_kind_hint,
         "questions": questions,
-        "ai_guidance": {
-            "role": "MathCase helper",
-            "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
-            "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
-            "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call an AI service through MathCase", "spend paid credits"],
-        },
+        "ai_guidance": deepcopy(AI_GUIDANCE),
     }
+
+
+AI_GUIDANCE = {
+    "role": "MathCase helper",
+    "must_preserve": ["the original claim", "all assumptions", "the category label", "the user's corrections"],
+    "may_do": ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
+    "must_not_do": ["silently invent variables", "claim a Lean proof before a receipt", "call an AI service through MathCase", "spend paid credits"],
+}
+_COST_POLICY_NOTE = (
+    "This public pipeline is local and model-neutral. A connected AI may propose text, "
+    "but MathCase does not call an AI service or spend credits here."
+)
 
 
 def _canonical(value: Any) -> bytes:
@@ -1150,6 +1157,30 @@ def _normalize_role(role: str | None) -> str:
 def _role_contract_projection() -> dict[str, dict[str, Any]]:
     """Return safe prompts for a connected AI; no keys, tools or receipts."""
     return {role: deepcopy(contract) for role, contract in AI_ROLE_CONTRACTS.items()}
+
+
+_SHARING_NOTE = (
+    "The board restores the claim and formalization. Save data.checkpoint to resume this history "
+    "after a restart; it contains your claim, revisions and notes."
+)
+
+
+def session_contract() -> dict[str, Any]:
+    """Return the fixed session text that pipeline replies no longer repeat.
+
+    Every pipeline reply used to carry the four role prompts and the sharing
+    note, about 1.4 KB twice over on the wire. They are the same on every call,
+    so they are read once here, through mathcase_get_coverage section=session.
+    """
+    return projection.envelope(
+        {
+            "ai_roles": _role_contract_projection(),
+            "ai_guidance": deepcopy(AI_GUIDANCE),
+            "sharing": _SHARING_NOTE,
+            "cost_policy_note": _COST_POLICY_NOTE,
+        },
+        sources=[SOURCE_URL],
+    )
 
 
 def _classify_checker_verdict(verdict: Any) -> str:
@@ -1186,7 +1217,9 @@ def _role_event_summary(state: dict[str, Any]) -> dict[str, dict[str, int]]:
         row["checker_attempts"] += 1
         outcome = _classify_checker_verdict(event.get("checker_verdict"))
         row[outcome] += 1
-    return summary
+    # A role that produced no event has nothing to report; the all-zero rows
+    # were about a third of this field on every reply.
+    return {role: row for role, row in summary.items() if row["events"]}
 
 
 def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
@@ -3898,12 +3931,8 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
             "provider_calls": 0,
             "paid_credits_used": 0,
             "network_calls": 0,
-            "note": "This public pipeline is local and model-neutral. A connected AI may propose text, but MathCase does not call an AI service or spend credits here.",
         },
         "board_url": _board_url(state),
-        "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
-        "source": SOURCE_URL,
-        "ai_roles": _role_contract_projection(),
         "role_event_summary": _role_event_summary(state),
     }
     bounded_check = (

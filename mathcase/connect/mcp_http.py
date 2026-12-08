@@ -16,6 +16,7 @@ from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Respon
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mathcase.connect import fraction_server, pipeline, research_evidence
+from mathcase.connect.answer_printout import compact_tool_result
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
@@ -150,7 +151,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     ):
         mcp.remove_tool(tool.__name__)
         mcp.tool(title=fraction_server.TOOL_TITLES[tool.__name__], annotations=annotations)(
-            _serialize_pipeline(tool, guided_enabled=guided_enabled)
+            compact_tool_result(_serialize_pipeline(tool, guided_enabled=guided_enabled))
         )
 
     @mcp.custom_route("/healthz", methods=["GET"])

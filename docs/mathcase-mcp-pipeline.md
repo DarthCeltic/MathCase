@@ -75,8 +75,11 @@ The caller's AI remains the proposer; MathCase does not call a model. The
 continuation tool accepts an optional `role` label (`user`, `proposer`,
 `formalizer`, `critic`, or `explainer`). Every new event carries that label,
 and the response reports `role_event_summary` with event counts and checker
-outcomes (`accepted`, `rejected`, `not_run`, or `unknown`) per role. The
-response's `ai_roles` object supplies the short, answer-free prompts:
+outcomes (`accepted`, `rejected`, `not_run`, or `unknown`) for each role that
+has events. The short, answer-free prompts are returned by
+`mathcase_get_coverage` with `section="session"` (as `ai_roles`, next to the
+sharing note) instead of being repeated in every pipeline reply; the
+`formalization.ai_guidance` block in the reply is unchanged:
 
 - **proposer:** preserve the words and assumptions, suggest a bounded next
   step, and never claim a proof;
