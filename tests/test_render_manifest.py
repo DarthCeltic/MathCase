@@ -37,6 +37,21 @@ class RenderManifestTests(unittest.TestCase):
         self.assertIn("lean --stdin </dev/null", dockerfile)
         self.assertIn("/var/lib/mathcase/pipeline", dockerfile)
 
+    def test_image_fetches_the_pinned_formal_index_into_the_directory_the_service_reads(self):
+        from mathcase.connect import research_evidence
+
+        dockerfile = (ROOT / "deploy" / "mcp-http" / "Dockerfile").read_text(encoding="utf-8")
+        directory = research_evidence.FORMAL_INDEX_DIRECTORY.as_posix()
+        fetch = "r.fetch_formal_index(Path(r.FORMAL_INDEX_DIRECTORY))"
+        self.assertEqual(dockerfile.count(fetch), 1)
+        self.assertIn("chmod -R a+rX " + directory, dockerfile)
+        # The fetch runs after the code that defines it is copied in, and before the
+        # service drops to its non-root user; a failed fetch fails the build.
+        self.assertLess(dockerfile.index("COPY mathcase/ mathcase/"), dockerfile.index(fetch))
+        self.assertLess(dockerfile.index(fetch), dockerfile.index("USER 1000:1000"))
+        workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        self.assertIn('"status":"fetched"', workflow)
+
     def test_host_verification_workflow_waits_for_render_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_run:", workflow)

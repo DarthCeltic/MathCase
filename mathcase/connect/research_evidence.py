@@ -37,6 +37,9 @@ FORMAL_INDEX_URL = (
     "/{filename}"
 )
 FORMAL_INDEX_FIXTURE = Path(__file__).resolve().parents[2] / "reproduction" / "formal-index-v1" / "k1-fixture.jsonl"
+# The one directory the hosted image fetches the pinned files into at build time
+# (deploy/mcp-http/Dockerfile) and the one place the service looks for them.
+FORMAL_INDEX_DIRECTORY = Path("/app/formal-index")
 
 
 def formal_index_pin() -> dict[str, Any]:
@@ -46,6 +49,34 @@ def formal_index_pin() -> dict[str, Any]:
         "revision": FORMAL_INDEX_REVISION,
         "files": dict(FORMAL_INDEX_FILES),
     }
+
+
+def formal_index_status(directory: Path | None = None) -> dict[str, Any]:
+    """Say whether the pinned index is on disk, never touching the network.
+
+    The status is ``fetched`` only when all four pinned files are present and each
+    one matches its pinned SHA-256; anything else, including one flipped byte or a
+    missing file, is ``not-fetched``.  Files are hashed in blocks, so the check
+    holds a megabyte at a time.  The counts come from the pinned SOURCES.json.
+    """
+    directory = Path(FORMAL_INDEX_DIRECTORY if directory is None else directory)
+    status: dict[str, Any] = {"status": "not-fetched", "revision": FORMAL_INDEX_REVISION}
+    try:
+        for filename, expected in FORMAL_INDEX_FILES.items():
+            digest = hashlib.sha256()
+            with (directory / filename).open("rb") as handle:
+                for block in iter(lambda: handle.read(1 << 20), b""):
+                    digest.update(block)
+            if digest.hexdigest() != expected:
+                return status
+        counts = json.loads((directory / "SOURCES.json").read_text(encoding="utf-8"))["counts"]
+        counts = {
+            key: value for key, value in counts.items()
+            if isinstance(key, str) and isinstance(value, int) and not isinstance(value, bool)
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return status
+    return {"status": "fetched", "revision": FORMAL_INDEX_REVISION, "counts": counts}
 
 
 def fetch_formal_index(destination: Path, *, opener: Any = urllib.request.urlopen) -> dict[str, Any]:
