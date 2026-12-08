@@ -69,6 +69,33 @@ class PlainQuestionM3Tests(unittest.TestCase):
         self.assertTrue(collatz)
         self.assertTrue(any("collatz" in row["case_id"] for row in collatz))
 
+    def test_closed_comparisons_use_the_structured_inequality_receipt(self):
+        cases = {
+            "Is 7 less than 10?": ("True — 7 < 10", "ALGEBRA_TRUE"),
+            "Is 3/4 less than 7/8?": ("True — 3/4 < 7/8", "ALGEBRA_TRUE"),
+            "Is 2 + 2 less than 5?": ("True — 4 < 5", "ALGEBRA_TRUE"),
+            "Is 5 below 4?": ("False — 5 < 4", "ALGEBRA_FALSE"),
+            "Is 10 at least 10?": ("True — 10 ≥ 10", "ALGEBRA_TRUE"),
+            "Is 5 above 10?": ("False — 5 > 10", "ALGEBRA_FALSE"),
+        }
+        for question, (answer, verdict) in cases.items():
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertEqual(formalization["deterministic_verdict"], verdict)
+                self.assertEqual(formalization["plain_answer"], answer)
+                self.assertEqual(formalization["native_receipt"]["schema"], "mathcase-algebra-v1")
+                self.assertEqual(formalization["native_receipt"]["kind"], "inequality")
+                self.assertEqual(catalog.replay(formalization["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(len(formalization["native_breakdown"]), 3)
+
+    def test_comparison_boundary_does_not_turn_subtraction_or_variables_into_checks(self):
+        subtraction = _formalization("What is 5 less than 12?")
+        self.assertIsNone(subtraction.get("native_receipt"))
+        self.assertIn("exact result", subtraction["teaching"])
+        variable = _formalization("Is x less than 5?")
+        self.assertIsNone(variable.get("native_receipt"))
+        self.assertIn("closed exact expressions", variable["plain_answer"])
+
 
 if __name__ == "__main__":
     unittest.main()
