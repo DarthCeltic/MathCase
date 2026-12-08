@@ -171,6 +171,9 @@ class PlainQuestionM3Tests(unittest.TestCase):
             "Evaluate the rule 3n + 1 at n = 4",
             "Use the rule 3n + 1 to find the output for n = 6",
             "For n = 2, does the rule 3n + 1 give 7?",
+            "The problem says 3n + 1 = 13. Is n = 4 true?",
+            "Is it true that 3n + 1 is even for odd n? This is a homework problem.",
+            "Prove that 3n + 1 is odd when n is even. (Problem 4)",
             "If n is odd, is 3n+1 even?",
             "Is 3n + 1 even when n is odd?",
             "Simplify 3n + 1 + 2n",
@@ -188,6 +191,7 @@ class PlainQuestionM3Tests(unittest.TestCase):
             "Is the 3n + 1 conjecture true?",
             "Is the 3n+1 problem solved?",
             "Has anyone proved the 3n+1 conjecture?",
+            "Is the 3n+1 problem still open?",
         ):
             with self.subTest(question=question):
                 open_problem = _formalization(question)

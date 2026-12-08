@@ -220,10 +220,12 @@ def _named_open_problem(claim: str) -> str | None:
     if _collatz_marker_present(lowered) and "collatz" not in lowered:
         if _collatz_range_mentioned(claim) or _collatz_explicit_start(claim):
             return None
-        if re.search(r"\b(?:conjecture|problem)\b", lowered) and re.search(
+        if _three_n_plus_one_named_problem(lowered) and re.search(
             r"\b(?:true|prove|proved|solved|open|always|every|all)\b", lowered
         ):
             return "Collatz conjecture"
+        if _three_n_plus_one_algebra(lowered) or re.search(r"\b3\s*n\s*\+\s*1\s*=", lowered):
+            return None
         return None
     if "collatz" in lowered:
         # A statement about the recurrence itself is not the Collatz
@@ -478,11 +480,21 @@ def _collatz_marker_present(lowered: str) -> bool:
 def _three_n_plus_one_context(lowered: str) -> bool:
     if not re.search(r"\b3\s*n\s*\+\s*1\b", lowered, re.IGNORECASE):
         return False
+    if _three_n_plus_one_algebra(lowered) or re.search(r"\b3\s*n\s*\+\s*1\s*=", lowered):
+        return False
     if re.search(r"\b(?:reach|hit|get\s+to)\s+1\b", lowered):
         return True
     return bool(
-        re.search(r"\b(?:problem|conjecture)\b", lowered)
+        _three_n_plus_one_named_problem(lowered)
         and re.search(r"\b(?:true|prove|proved|solved|open)\b", lowered)
+    )
+
+
+def _three_n_plus_one_named_problem(lowered: str) -> bool:
+    recurrence = r"3\s*n\s*\+\s*1"
+    return bool(
+        re.search(rf"\b{recurrence}\s+(?:problem|conjecture)\b", lowered)
+        or re.search(rf"\b(?:the\s+)?(?:problem|conjecture)\s+{recurrence}\b", lowered)
     )
 
 
