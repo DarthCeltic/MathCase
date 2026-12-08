@@ -11,9 +11,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "deploy" / "mcp-bundle" / "build.py"
+sys.path.insert(0, str(BUILD.parent))
+import build as bundle_build
 
 
 class McpBundleBuildTests(unittest.TestCase):
+    def test_lock_checks_direct_project_pins_and_rejects_mismatch(self):
+        lock = [
+            "mcp==2.3.0 \\",
+            "    --hash=sha256:abc",
+            "z3-solver==4.15.4.0 \\",
+            "    --hash=sha256:def",
+        ]
+        self.assertTrue(bundle_build._runtime_pins_match(["mcp==2.3.0", "z3-solver==4.15.4.0"], lock))
+        self.assertFalse(bundle_build._runtime_pins_match(["mcp==2.3.0", "z3-solver==4.15.3.0"], lock))
+
     def test_bundle_build_checks_pins_and_writes_release_metadata(self):
         with tempfile.TemporaryDirectory(prefix="mathcase-bundle-test-") as directory:
             output = Path(directory) / "release"

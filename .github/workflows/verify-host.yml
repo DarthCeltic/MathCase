@@ -51,7 +51,7 @@ jobs:
           echo "Render did not serve $EXPECTED_COMMIT within 20 minutes" >&2
           exit 1
       - name: Install verifier dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-mcp.txt
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
       - name: Verify the deployed host
         run: >-
           python -I -B deploy/mcp-http/verify_hosted.py
