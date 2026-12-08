@@ -117,7 +117,7 @@ class HostedVerifierProfiles(unittest.TestCase):
 
         legacy_tools = [{"name": "mathcase_" + name} for name in verifier.TOOLS]
         replies = [
-            response({"status": "ok"}),
+            response({"status": "ok", "version": "1.20.0", "commit": ""}),
             response({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL, "serverInfo": {"version": verifier.CURRENT_RELEASE}}}),
             (202, b"", None),
             response({"id": 2, "result": {"tools": legacy_tools}}),

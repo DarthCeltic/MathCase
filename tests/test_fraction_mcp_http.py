@@ -1,4 +1,5 @@
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from importlib.util import find_spec
@@ -8,6 +9,7 @@ import sys
 from threading import Thread
 import time
 import unittest
+from unittest.mock import patch
 
 if find_spec('mcp') is None:
     raise unittest.SkipTest('HTTP transport tests require requirements-mcp.txt.')
@@ -331,9 +333,13 @@ class FractionHTTPTests(unittest.TestCase):
                 self.assertEqual(body, (brand_dir / filename).read_bytes())
 
     def test_health_without_sse_or_session(self):
-        status, _headers, body = self.request("GET", "/healthz")
+        with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "a" * 40}):
+            status, _headers, body = self.request("GET", "/healthz")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {"status": "ok"})
+        self.assertEqual(json.loads(body), {"status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40})
+        with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "not-a-commit"}):
+            status, _headers, body = self.request("GET", "/healthz")
+        self.assertEqual(json.loads(body), {"status": "ok", "version": fraction_server.VERSION, "commit": ""})
         status, headers, _body = self.request("GET", headers={"Accept": "text/event-stream"})
         self.assertEqual(status, 405)
         self.assertEqual(dict(headers)["allow"], "POST")
