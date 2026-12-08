@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from operator import eq, ge, gt, le, lt
 import re
 from fractions import Fraction
 from math import isqrt
@@ -27,11 +28,12 @@ SOURCE = "mathcase/connect/algebra.py"
 SCOPE = (
     "Exact rational algebra: degree-one and degree-two rational-root equations, "
     "factorisation by expansion, unique one- or two-variable linear systems, "
-    "and one-variable linear inequalities."
+    "one-variable linear inequalities, and closed exact comparisons."
 )
 KINDS = {"roots", "factorization", "linear_system", "inequality"}
 MAX_EXPRESSION_CHARS = 500
 MAX_DEGREE = 2
+RELATION = {"<": lt, "<=": le, ">": gt, ">=": ge}
 
 
 def _refusal(code: str, message: str) -> projection.ConnectRefusal:
@@ -289,7 +291,27 @@ def _inequality_check(problem: str, answer: str) -> tuple[str, dict[str, Any], l
     coefficient = lvars["x"] - rvars["x"]
     constant = lc - rc
     if coefficient == 0:
-        raise _refusal("ALGEBRA_CONSTANT_INEQUALITY_UNSUPPORTED", "Constant inequalities need a separate all-or-none certificate.")
+        # A closed comparison is the small exact inequality surface used by
+        # the plain-language front door.  Keep the structured algebra receipt
+        # and require the typed answer token so replay recomputes the relation.
+        claimed = answer.strip().casefold()
+        if claimed not in {"true", "false"}:
+            raise _refusal("ALGEBRA_INEQUALITY_INVALID", "A closed inequality answer must be true or false.")
+        actual = RELATION[operator](lc, rc)
+        verdict = "ALGEBRA_TRUE" if actual == (claimed == "true") else "ALGEBRA_FALSE"
+        result = {
+            "left": _fraction_text(lc),
+            "operator": operator,
+            "right": _fraction_text(rc),
+            "actual": actual,
+            "claimed": claimed == "true",
+        }
+        worked = [
+            f"Evaluated the left closed expression exactly as {_fraction_text(lc)}.",
+            f"Evaluated the right closed expression exactly as {_fraction_text(rc)}.",
+            f"Compared the two values with {operator}; the relation is {'true' if actual else 'false'}.",
+        ]
+        return verdict, result, worked
     bound = -constant / coefficient
     expected_operator = operator if coefficient > 0 else {"<": ">", "<=": ">=", ">": "<", ">=": "<="}[operator]
     answer_left, answer_operator, answer_right = _comparison(answer)
@@ -342,6 +364,28 @@ def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result:
         expected = "; ".join(f"{name}={value}" for name, value in result["expected"].items())
         return (f"True — {expected} satisfies the exact system." if verdict == "ALGEBRA_TRUE"
                 else f"False — the exact solution is {expected}, not {answer}.")
+    if kind == "inequality" and "left" in result:
+        symbols = {"<": "<", "<=": "≤", ">": ">", ">=": "≥"}
+        claimed_relation = symbols.get(result["operator"], result["operator"])
+        left_value = _parse_closed(str(result["left"]))
+        right_value = _parse_closed(str(result["right"]))
+        actual_relation = "<" if left_value < right_value else ">" if left_value > right_value else "="
+        display_left, display_right = str(result["left"]), str(result["right"])
+        try:
+            problem_left, _problem_operator, problem_right = _comparison(problem)
+            if re.fullmatch(r"[+-]?(?:\d+\.\d+|\.\d+)", problem_left.strip()):
+                display_left = problem_left.strip()
+            if re.fullmatch(r"[+-]?(?:\d+\.\d+|\.\d+)", problem_right.strip()):
+                display_right = problem_right.strip()
+        except projection.ConnectRefusal:
+            pass
+        claimed = bool(result.get("claimed", True))
+        if verdict == "ALGEBRA_TRUE" and not claimed:
+            return f"True — {display_left} {claimed_relation} {display_right} is false, because {display_left} {actual_relation} {display_right}"
+        if verdict == "ALGEBRA_FALSE" and not claimed:
+            return f"False — {display_left} {claimed_relation} {display_right} is true"
+        relation = claimed_relation if verdict == "ALGEBRA_TRUE" else actual_relation
+        return f"{'True' if verdict == 'ALGEBRA_TRUE' else 'False'} — {display_left} {relation} {display_right}"
     expected = result["expected"]
     return (f"True — the exact solution set is {expected}." if verdict == "ALGEBRA_TRUE"
             else f"False — the exact solution set is {expected}, not {answer}.")

@@ -25,6 +25,7 @@ from threading import RLock
 from typing import Any
 
 from mathcase.connect import (
+    algebra,
     calculus,
     concrete_math,
     decimal_arithmetic,
@@ -831,7 +832,9 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         exact_stage,
         "Record the result or the next clarification",
     ]
-    if formalization.get("native_receipt"):
+    if isinstance(formalization.get("native_breakdown"), list) and formalization["native_breakdown"]:
+        breakdown = list(formalization["native_breakdown"])
+    elif formalization.get("native_receipt"):
         receipt = formalization["native_receipt"]
         case_id = formalization.get("native_case_id", "the typed checker")
         operation = formalization.get("native_inputs", {}).get("operation") if isinstance(formalization.get("native_inputs"), dict) else None
@@ -1251,6 +1254,10 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
     """Run one of the allowlisted native checkers used by the pipeline."""
     if case_id == concrete_math.CASE_ID:
         return concrete_math.check(inputs)
+    if case_id == algebra.CASE_ID:
+        return algebra.check_algebra(
+            inputs["kind"], inputs["problem"], inputs["answer"]
+        )
     if case_id == probability.CASE_ID:
         return probability.check(inputs)
     if case_id == "rational-arithmetic":
@@ -2298,6 +2305,10 @@ def _plain_answer_for_native(
 ) -> str:
     """Build the one human-facing answer shared by pipeline clients and board."""
     verdict = str(receipt.get("verdict", ""))
+    if case_id == algebra.CASE_ID and inputs.get("kind") == "inequality":
+        result = receipt.get("result", {})
+        problem = str(inputs.get("problem", receipt.get("problem", "")))
+        return algebra._answer_sentence("inequality", problem, str(inputs.get("answer", "true")), verdict, result)
     if case_id == exponents_roots.CASE_ID:
         label = str(inputs.get("display_label", "the supplied power"))
         computed = str(receipt.get("computed", ""))
@@ -3122,6 +3133,74 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"
         result["open_problem_name"] = named_open_problem
+        return result
+    comparison = re.fullmatch(
+        r"\s*(?:is|does)\s+(?P<left>.+?)\s+"
+        r"(?P<operator>less\s+than\s+or\s+equal\s+to|greater\s+than\s+or\s+equal\s+to|no\s+greater\s+than|no\s+more\s+than|no\s+less\s+than|less\s+than|greater\s+than|at\s+least|at\s+most|below|above)\s+"
+        r"(?P<right>.+?)\s*[?!.]?\s*",
+        claim_for_math,
+        re.IGNORECASE,
+    )
+    if comparison:
+        operator = {
+            "less than": "<", "below": "<", "greater than": ">", "above": ">",
+            "less than or equal to": "<=", "no greater than": "<=", "no more than": "<=",
+            "greater than or equal to": ">=", "no less than": ">=",
+            "at least": ">=", "at most": "<=",
+        }[re.sub(r"\s+", " ", comparison.group("operator").casefold()).strip()]
+        left_text = re.sub(r"\s*[x×]\s*", "*", comparison.group("left"), flags=re.IGNORECASE)
+        right_text = re.sub(r"\s*[x×]\s*", "*", comparison.group("right"), flags=re.IGNORECASE)
+        for word, symbol in (("times", "*"), ("plus", "+"), ("minus", "-")):
+            left_text = re.sub(rf"\b{word}\b", symbol, left_text, flags=re.IGNORECASE)
+            right_text = re.sub(rf"\b{word}\b", symbol, right_text, flags=re.IGNORECASE)
+        try:
+            left_value = decimal_arithmetic_v2._expression(left_text)
+            right_value = decimal_arithmetic_v2._expression(right_text)
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined.",
+                    [
+                        "What non-zero denominator should I use?",
+                        "For a working example, try 'Is 4/2 greater than 1?'",
+                    ],
+                    plain_answer="Division by zero is undefined.",
+                )
+            return _review_formalization(
+                "I recognised a comparison, but both sides must be closed exact expressions before I can check it.",
+                [
+                    "Can you give one finite numeric expression on each side?",
+                    "For a working example, try 'Is 3/4 less than 7/8?'",
+                ],
+                plain_answer="This comparison needs closed exact expressions on both sides.",
+            )
+
+        def _display(value: Fraction) -> str:
+            return str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
+
+        inputs = {
+            "kind": "inequality",
+            "problem": f"{left_text} {operator} {right_text}",
+            "answer": "true",
+            "display_left": _display(left_value),
+            "display_right": _display(right_value),
+            "display_operator": operator,
+        }
+        result = _native_formalization(
+            claim,
+            case_id=algebra.CASE_ID,
+            inputs=inputs,
+            meaning="Compare two closed exact expressions using the relation written in the question.",
+            domain="closed exact rational comparison",
+            assumptions=["Both sides are finite exact rational expressions; no variables or estimates are inferred."],
+            target=f"{left_text} {operator} {right_text}",
+        )
+        if result is not None:
+            result["native_breakdown"] = [
+                f"Evaluated the left expression exactly as {_display(left_value)}.",
+                f"Evaluated the right expression exactly as {_display(right_value)}.",
+                f"Compared the values with {operator}; the receipt records the resulting True or False verdict.",
+            ]
         return result
     if _MIDPOINT_QUESTION.fullmatch(claim_for_math):
         return _review_with_route(
