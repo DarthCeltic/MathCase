@@ -39,11 +39,11 @@ MAX_TERMS = 10000
 # Primality above MAX_ABS is decided by Miller's strong-probable-prime test.
 # Bach (1990, Math. Comp. 55, 355-380) showed that, assuming the generalized
 # Riemann hypothesis for Dirichlet L-functions, a composite n always fails the
-# test for some base a <= 2 (ln n)^2.  Only prime bases are run.  Every base
-# that passes lies in one proper subgroup H of the units mod n (Miller's
-# argument), and a subgroup is closed under products: if every prime up to the
-# bound were in H, every integer up to the bound would be, against Bach's
-# theorem.  So some prime up to the bound is a witness.  A prime base that
+# test for some base a <= 2 (ln n)^2.  Only prime bases are run.  The bases
+# that pass are contained in one proper subgroup H of the units mod n (Miller's
+# argument; the set of strong liars is not itself a subgroup in general), and a
+# subgroup is closed under products: if every prime up to the bound were in H,
+# every integer up to the bound would be, against Bach's theorem.  So some prime up to the bound is a witness.  A prime base that
 # divides n is not a unit and is itself a witness.  That hypothesis was
 # certified on 2026-11-21 (package riemann-source-audit-v1).  A composite is
 # certified by its witness alone and needs no hypothesis.
@@ -209,7 +209,7 @@ def _primality_evidence(n: int) -> dict[str, Any]:
     return {
         "prime": True,
         "method": "miller-strong-probable-prime-test",
-        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions, proved (Bach 1990, Math. Comp. 55, 355-380, is the published step from it to this test)",
+        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, is the published step from it to this test)",
         "package": PRIMALITY_SOURCE_PACKAGE,
         "base_bound": bound,
         "bases_tested": len(bases),
@@ -256,7 +256,7 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
     return (
         f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
         f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990), if {PRIMALITY_HYPOTHESIS} holds, "
-        f"that is enough to prove n prime. That hypothesis is certified (November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
+        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. That hypothesis is certified (November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
     )
 
 
