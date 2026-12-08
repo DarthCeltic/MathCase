@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import unittest
 
 from mathcase.connect import fraction_server
@@ -91,6 +92,36 @@ class AnswerPrintoutTests(unittest.TestCase):
             with self.subTest(problem=problem, claimed=claimed):
                 text = render_printout(fraction_server.mathcase_check_math("derivative", problem, claimed))
                 self.assertIn(expected, text)
+
+    def test_complex_derivative_printouts_use_engine_ast_and_never_raise(self):
+        cases = (
+            ("(x-1)*(x+1)", "2*x"),
+            ("(x-1)^2", "2*x-2"),
+            ("x^2/2", "x"),
+            ("-x/3", "-1/3"),
+            ("1.5*x^2", "3*x"),
+            ("-(x^2)", "-2*x"),
+            ("-(x^2 - x)", "-2*x+1"),
+            ("2*x^-1", "-2*x^-2"),
+            ("x*x", "2*x"),
+            ("x^2*-3", "-6*x"),
+            ("2*x*3", "6"),
+            ("x - -x", "2"),
+            ("x^2 - 2*x^2", "-2*x"),
+        )
+        for problem, claimed in cases:
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("derivative", problem, claimed)
+                card = as_call_tool_result(result)
+                text = render_printout(result)
+                answer_line = next(line for line in text.splitlines() if line.startswith("**Answer:**"))
+                self.assertIn(problem, answer_line)
+                self.assertIn("True", answer_line)
+                self.assertIn("Combined exact derivative:", text)
+                self.assertTrue(card.content[0].text)
+                expected = re.sub(r"[\s*]", "", str(result["data"]["receipt"]["computed"]))
+                self.assertIn(expected, re.sub(r"[\s*]", "", text))
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE")
 
     def test_structured_primality_printout_uses_claimed_question_and_factors(self):
         result = fraction_server.mathcase_check_math("primality", "91", "prime")
