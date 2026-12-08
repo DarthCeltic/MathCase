@@ -6,6 +6,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
+import urllib.error
+import urllib.request
 from typing import Any
 
 from mathcase.connect import projection
@@ -15,6 +18,75 @@ ALLOWLIST = Path(__file__).resolve().parents[2] / "research" / "public-mcp-evide
 ALLOWLIST_SHA256 = "05e09f8081c0f57080d9d0f1254258ab15ca3b4d45246430e5ffc601bc2f9ccf"
 ALLOWED_IDS = {"ramsey-r66-paley101-v1", "prime-sqrt2-source-replay-v1", "ising-fixed-density-log-concavity-v1"}
 SOURCE = "research/public-mcp-evidence-v1/allowlist.json"
+
+# K1 formal-index pin.  Keep the pin and file digests together so a future K2/K3
+# reader cannot silently mix records from different upstream snapshots.  The
+# dataset is private while this release is built; fetch_formal_index is opt-in
+# and never runs during import or the test suite.
+FORMAL_INDEX_REPOSITORY = "darthceltic85/mathcase-formal-index"
+FORMAL_INDEX_REVISION = "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"
+FORMAL_INDEX_FILES = {
+    "works.jsonl.gz": "8cf201f6e61cb745c07ef87073a91ad9e2162404da98b4f246688ce71c674b41",
+    "mathcase.jsonl": "3fc3da2cb79bb8e0c587c87dd0eb5c8dc2ecf79b1ac8d4bf86741300eaa9b401",
+    "axioms.jsonl": "0ceaa6ad1076d31d5c404b5868fb1b1e99a73ecac845cb73a5061a63679adfd7",
+    "SOURCES.json": "e4585370c8e5decd28e30e4f087645eee25fe08b0781291f3e663553e168e8fe",
+}
+FORMAL_INDEX_URL = (
+    f"https://huggingface.co/datasets/{FORMAL_INDEX_REPOSITORY}/resolve/"
+    f"{FORMAL_INDEX_REVISION}"
+    "/{filename}"
+)
+FORMAL_INDEX_FIXTURE = Path(__file__).resolve().parents[2] / "reproduction" / "formal-index-v1" / "k1-fixture.jsonl"
+
+
+def formal_index_pin() -> dict[str, Any]:
+    """Return the immutable K1 source pin without performing a network call."""
+    return {
+        "repository": FORMAL_INDEX_REPOSITORY,
+        "revision": FORMAL_INDEX_REVISION,
+        "files": dict(FORMAL_INDEX_FILES),
+    }
+
+
+def fetch_formal_index(destination: Path, *, opener: Any = urllib.request.urlopen) -> dict[str, Any]:
+    """Fetch all pinned index files atomically, refusing mismatches before writing.
+
+    The caller supplies an opener in tests.  The normal opener is never reached by
+    imports or the offline suite.  A staging directory is committed only after
+    every response has the expected SHA-256, so a failed or private fetch leaves
+    the destination untouched.
+    """
+    destination = Path(destination)
+    parent = destination.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with tempfile.TemporaryDirectory(prefix="formal-index-", dir=parent) as staging_name:
+            staging = Path(staging_name)
+            sizes: dict[str, int] = {}
+            for filename, expected in FORMAL_INDEX_FILES.items():
+                url = FORMAL_INDEX_URL.format(filename=filename)
+                try:
+                    with opener(url, timeout=30) as response:
+                        payload = response.read()
+                except (OSError, urllib.error.URLError, ValueError) as error:
+                    raise projection.ConnectRefusal(
+                        "FORMAL_INDEX_FETCH_FAILED",
+                        "FORMAL_INDEX_FETCH_FAILED: the pinned formal index could not be fetched; no files were written.",
+                    ) from error
+                actual = hashlib.sha256(payload).hexdigest()
+                if actual != expected:
+                    raise projection.ConnectRefusal(
+                        "FORMAL_INDEX_DIGEST_MISMATCH",
+                        f"FORMAL_INDEX_DIGEST_MISMATCH: pinned formal index file {filename} has digest {actual}, not the pinned digest.",
+                    )
+                (staging / filename).write_bytes(payload)
+                sizes[filename] = len(payload)
+            destination.mkdir(parents=True, exist_ok=True)
+            for filename in FORMAL_INDEX_FILES:
+                (staging / filename).replace(destination / filename)
+    except projection.ConnectRefusal:
+        raise
+    return {"repository": FORMAL_INDEX_REPOSITORY, "revision": FORMAL_INDEX_REVISION, "files": sizes}
 
 
 def _records() -> dict[str, dict[str, Any]]:

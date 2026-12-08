@@ -158,7 +158,15 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         commit = os.environ.get("RENDER_GIT_COMMIT", "").strip()
         if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
             commit = ""
-        return JSONResponse({"status": "ok", "version": fraction_server.VERSION, "commit": commit})
+        return JSONResponse({
+            "status": "ok",
+            "version": fraction_server.VERSION,
+            "commit": commit,
+            "formal_index": {
+                "status": os.environ.get("MATHCASE_FORMAL_INDEX_STATUS", "private-not-fetched"),
+                "revision": os.environ.get("MATHCASE_FORMAL_INDEX_REVISION", ""),
+            },
+        })
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])
     async def root(_request: Request) -> HTMLResponse:

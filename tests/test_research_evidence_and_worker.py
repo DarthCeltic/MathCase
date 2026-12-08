@@ -1,9 +1,64 @@
+import hashlib
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from mathcase.connect import catalog, recorded_lean, research_evidence
 
 
 class ResearchEvidenceAndWorkerTests(unittest.TestCase):
+    def test_formal_index_pin_and_fixture_are_bounded_and_offline(self):
+        pin = research_evidence.formal_index_pin()
+        self.assertEqual(pin["revision"], "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a")
+        self.assertEqual(set(pin["files"]), {"works.jsonl.gz", "mathcase.jsonl", "axioms.jsonl", "SOURCES.json"})
+        rows = [json.loads(line) for line in research_evidence.FORMAL_INDEX_FIXTURE.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(len({row["id"] for row in rows}), 8)
+        upstream = [row for row in rows if row["id"].startswith("formal-papers:")]
+        self.assertTrue(all(row.get("replayed_by_mathcase") is False for row in upstream))
+
+    def test_formal_index_fetch_refuses_mismatch_without_writing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            destination = Path(temp) / "index"
+            with patch.object(research_evidence, "FORMAL_INDEX_FILES", {"SOURCES.json": hashlib.sha256(b"right").hexdigest()}):
+                class WrongResponse:
+                    def __enter__(self):
+                        return self
+                    def __exit__(self, *_):
+                        return False
+                    def read(self):
+                        return b"wrong"
+
+                with self.assertRaisesRegex(Exception, "FORMAL_INDEX_DIGEST_MISMATCH"):
+                    research_evidence.fetch_formal_index(destination, opener=lambda *_args, **_kwargs: WrongResponse())
+            self.assertFalse(destination.exists())
+
+    def test_formal_index_fetch_commits_all_files_after_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            destination = Path(temp) / "index"
+            payloads = {"a.json": b"a", "b.json": b"b"}
+            expected = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+
+            class Response:
+                def __init__(self, data):
+                    self.data = data
+                def __enter__(self):
+                    return self
+                def __exit__(self, *_):
+                    return False
+                def read(self):
+                    return self.data
+
+            with patch.object(research_evidence, "FORMAL_INDEX_FILES", expected):
+                result = research_evidence.fetch_formal_index(
+                    destination,
+                    opener=lambda url, **_kwargs: Response(payloads[Path(url).name]),
+                )
+            self.assertEqual(set(result["files"]), set(payloads))
+            self.assertEqual({path.name for path in destination.iterdir()}, set(payloads))
+            self.assertEqual((destination / "a.json").read_bytes(), b"a")
     def test_empty_catalog_lists_all_ported_ids(self):
         rows = catalog.find_case()["data"]["matches"]
         ids = {row["case_id"] for row in rows}

@@ -337,10 +337,16 @@ class FractionHTTPTests(unittest.TestCase):
         with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "a" * 40}):
             status, _headers, body = self.request("GET", "/healthz")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {"status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40})
+        self.assertEqual(json.loads(body), {
+            "status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40,
+            "formal_index": {"status": "private-not-fetched", "revision": ""},
+        })
         with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "not-a-commit"}):
             status, _headers, body = self.request("GET", "/healthz")
-        self.assertEqual(json.loads(body), {"status": "ok", "version": fraction_server.VERSION, "commit": ""})
+        self.assertEqual(json.loads(body), {
+            "status": "ok", "version": fraction_server.VERSION, "commit": "",
+            "formal_index": {"status": "private-not-fetched", "revision": ""},
+        })
         status, headers, _body = self.request("GET", headers={"Accept": "text/event-stream"})
         self.assertEqual(status, 405)
         self.assertEqual(dict(headers)["allow"], "POST")

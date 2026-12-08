@@ -22,6 +22,7 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from mathcase.connect.claim_labels import classify
+from mathcase.connect.research_evidence import fetch_formal_index
 
 OUTPUT = ROOT / "reproduction" / "CASE_REGISTRY.json"
 DOC_OUTPUT = ROOT / "docs" / "CASE_REGISTRY.md"
@@ -42,6 +43,11 @@ SCRIPT_SUFFIXES = {".py", ".go", ".lean", ".sh", ".ps1", ".js", ".cpp"}
 RECEIPT_WORDS = ("receipt", "manifest", "verification", "status", "checkpoint", "result")
 INPUT_DIRS = {"input", "inputs", "fixture", "fixtures", "data", "sources"}
 INPUT_SUFFIXES = {".g6", ".graph6", ".tsv", ".seq", ".json", ".jsonl", ".txt", ".csv", ".yaml", ".yml"}
+
+# Offline fixtures used by connector tests are not research packages.  Keep
+# them outside the public registry so a test corpus cannot become an orphaned
+# catalog row or change the published package count.
+EXCLUDED_REPRODUCTION_DIRS = {"formal-index-v1"}
 
 # These packages intentionally preserve audit tables, source checks, inventories,
 # or search records rather than a package-native receipt.  Keep the distinction
@@ -398,7 +404,10 @@ def _search_blob(paths: Iterable[Path]) -> str:
 
 def build_registry(*, source_revision: str | None = None) -> dict:
     reproduction = ROOT / "reproduction"
-    package_dirs = sorted((path for path in reproduction.iterdir() if path.is_dir()), key=_path_order)
+    package_dirs = sorted(
+        (path for path in reproduction.iterdir() if path.is_dir() and path.name not in EXCLUDED_REPRODUCTION_DIRS),
+        key=_path_order,
+    )
     reference_paths = [ROOT / relative for relative in REFERENCE_FILES]
     reference_blobs = {relative: _read(ROOT / relative) for relative in REFERENCE_FILES}
     runner_blob = _search_blob(ROOT / relative for relative in RUNNER_FILES)
@@ -594,8 +603,19 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--docs-output", type=Path, default=DOC_OUTPUT)
     parser.add_argument("--source-revision", default=None)
+    parser.add_argument(
+        "--fetch-formal-index",
+        type=Path,
+        default=None,
+        metavar="DESTINATION",
+        help="fetch the pinned private formal index atomically (opt-in; never used by the offline suite)",
+    )
     parser.add_argument("--check", action="store_true", help="fail if committed outputs differ")
     args = parser.parse_args()
+    if args.fetch_formal_index is not None:
+        result = fetch_formal_index(args.fetch_formal_index)
+        print(f"FETCHED_FORMAL_INDEX {result['revision']} files={len(result['files'])}")
+        return 0
     effective_revision = args.source_revision
     if effective_revision is None and args.output.is_file():
         try:

@@ -22,6 +22,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    MATHCASE_FORMAL_INDEX_STATUS=private-not-fetched \
+    MATHCASE_FORMAL_INDEX_REVISION=8edf4b349ed4476820f1a7a5e1d73efe135ebf5a \
     PATH=/opt/lean-4.33.1-linux/bin:$PATH
 WORKDIR /app
 
@@ -37,6 +39,7 @@ COPY assets/mathcase-branding-kit/favicon.ico assets/mathcase-branding-kit/mathc
 COPY deploy/mcp-http/logging.json /app/http-logging.json
 COPY --chmod=0555 deploy/mcp-http/start-render.sh /app/start-render.sh
 COPY mathcase/ mathcase/
+COPY scripts/build_case_registry.py scripts/
 COPY --from=ising-build /mathcase-ising-low-boundary-transfer /usr/local/bin/mathcase-ising-low-boundary-transfer
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 COPY reproduction/CASE_REGISTRY.json reproduction/
