@@ -18,6 +18,10 @@ PROTOCOL = "2025-11-25"
 MAX_RESPONSE_BYTES = 262_144
 CANDIDATE_RESPONSE_BYTES = 1_048_576
 CURRENT_CATALOG_RESPONSE_BYTES = 1_048_576
+TOOLS_LIST_WIRE_BUDGET = 24_000
+FIND_CASE_WIRE_BUDGET = 16_000
+PIPELINE_WIRE_BUDGET = 20_000
+RPC_SECONDS_BUDGET = 5.0
 TOOLS = {
     "find_fraction_case",
     "get_fraction_evidence",
@@ -387,15 +391,31 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
                 else MAX_RESPONSE_BYTES
             ),
         )
+        elapsed = monotonic() - start
+        wire_bytes = len(raw)
+        budget = None
+        if release == CURRENT_RELEASE and profile != "legacy":
+            budget = (
+                TOOLS_LIST_WIRE_BUDGET if method == "tools/list" else
+                FIND_CASE_WIRE_BUDGET if label == "find_case" else
+                PIPELINE_WIRE_BUDGET if label in {"start_pipeline", "continue_pipeline", "pipeline_status"}
+                else None
+            )
         receipt["requests"].append(
             {
                 "method": label,
                 "http": status,
                 "request_id": request_id,
-                "elapsed_ms": round(1000 * (monotonic() - start)),
+                "elapsed_ms": round(1000 * elapsed),
+                "wire_bytes": wire_bytes,
+                "wire_budget_bytes": budget,
             }
         )
         expect(label, status, 202 if notification else 200)
+        if release == CURRENT_RELEASE and profile != "legacy" and elapsed > RPC_SECONDS_BUDGET:
+            raise ValueError(f"{label} exceeded {RPC_SECONDS_BUDGET:g}s ({elapsed:.3f}s)")
+        if budget is not None and wire_bytes > budget:
+            raise ValueError(f"{label} response exceeds {budget} wire bytes ({wire_bytes})")
         if notification:
             return
         answer = json.loads(raw)
@@ -447,6 +467,22 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             "object",
         )
     receipt["tool_names"] = sorted(t["name"] for t in listed)
+    if catalog and release == CURRENT_RELEASE and profile != "legacy":
+        budget_probe = {
+            "find_case": ["", "fraction", "Is 91 prime?", "prove"],
+            "pipeline": [
+                "What is 1/2 + 1/3?",
+                "Is every even number greater than 2 the sum of two primes?",
+            ],
+        }
+        receipt["wire_budget_probe"] = budget_probe
+        for question in budget_probe["find_case"]:
+            tool("find_case", question=question)
+        for claim in budget_probe["pipeline"]:
+            started = tool("start_pipeline", claim=claim)
+            pipeline_id = started["data"]["pipeline"]["pipeline_id"]
+            tool("continue_pipeline", pipeline_id=pipeline_id, action="request_explanation")
+            tool("pipeline_status", pipeline_id=pipeline_id)
     if question_contract is not None:
         if "mathcase_plain_question" not in receipt["tool_names"]:
             raise ValueError("question contract requires mathcase_plain_question")

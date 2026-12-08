@@ -140,11 +140,11 @@ def _short_query_preference(query: str) -> str | None:
     return None
 
 
-def _catalog_match(case_id: str, **details: Any) -> dict[str, Any]:
+def _catalog_match(case_id: str, *, compact: bool = False, **details: Any) -> dict[str, Any]:
     """Project one catalog row without making saved evidence look live."""
     package = registry.get(case_id)
     if case_id in research_evidence.ALLOWED_IDS and package is not None:
-        return {**_registry_discovery_case(package), **details}
+        return {**_registry_discovery_case(package, compact=compact), **details}
     if case_id in _SAVED_EVIDENCE_IDS:
         return {
             "case_id": case_id,
@@ -264,7 +264,7 @@ def _find_case_legacy(question: str = "") -> dict:
             candidates.append(LINEAR)
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             candidates.append(kit_order.CASE_ID)
-        registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+        registry_matches = [_registry_search_case(row) for row in registry.search(query)]
     else:
         candidates = list(_LEGACY_TITLES)
     matches = [_catalog_match(key) for key in candidates]
@@ -272,12 +272,18 @@ def _find_case_legacy(question: str = "") -> dict:
     matches.extend(row for row in saved_matches if row["case_id"] not in known)
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    bounded_matches, match_counts = _bounded_rows(matches)
+    bounded_registry_matches, registry_match_counts = _bounded_rows(registry_matches)
     return projection.envelope({
-        "matches": matches,
-        "registry_matches": registry_matches,
+        "matches": bounded_matches,
+        "match_counts": match_counts,
+        "registry_matches": bounded_registry_matches,
+        "registry_match_counts": registry_match_counts,
         "registry": registry.summary(),
-        "registry_cases": _registry_cases(),
-        "flagship_replays": registered_replay.summary(),
+        "inventory": {
+            "full_registry": "mathcase_get_coverage",
+            "full_replays": "mathcase_get_coverage",
+        },
     }, sources=["reproduction/CASE_REGISTRY.json"])
 
 
@@ -289,7 +295,30 @@ def _registry_cases() -> list[dict[str, Any]]:
     ]
 
 
-def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
+DISCOVERY_ROW_LIMIT = 25
+
+
+def _bounded_rows(
+    rows: list[dict[str, Any]], *, limit: int = DISCOVERY_ROW_LIMIT
+) -> tuple[list[dict[str, Any]], dict[str, int | bool]]:
+    """Keep discovery replies small while reporting exactly what was omitted."""
+    total = len(rows)
+    bounded = rows[:limit]
+    return bounded, {
+        "total": total,
+        "returned": len(bounded),
+        "omitted": max(0, total - len(bounded)),
+        "truncated": total > len(bounded),
+    }
+
+
+def _compact_match(row: dict[str, Any]) -> dict[str, Any]:
+    """Project the no-query catalog list without repeating package metadata."""
+    keys = ("case_id", "title", "tool", "availability", "routing_note", "reason", "scope")
+    return {key: row[key] for key in keys if key in row}
+
+
+def _registry_discovery_case(row: dict[str, Any], *, compact: bool = False) -> dict[str, Any]:
     """Keep the list response bounded; full pointers belong to get_evidence."""
     package_id = row["id"]
     live = registered_replay.is_live(package_id) and row["status"] == "runnable"
@@ -305,7 +334,7 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         availability = "explain-only"
         tool = "mathcase_get_evidence"
         checker_surface = "documentation and source pointers; no live checker"
-    return {
+    result = {
         "case_id": package_id,
         "package_id": package_id,
         "title": row["title"],
@@ -322,6 +351,33 @@ def _registry_discovery_case(row: dict[str, Any]) -> dict[str, Any]:
         "path": row["path"],
         "replay_command": row["pointers"].get("replay_command", ""),
     }
+    if compact:
+        for key in ("purpose", "runner_wired", "path"):
+            result.pop(key, None)
+    return result
+
+
+def _registry_search_case(row: dict[str, Any], *, include_tool: bool = True) -> dict[str, Any]:
+    """Return bounded registry metadata needed to choose a searched case.
+
+    Search results retain the small status fields that older callers use to
+    distinguish a live checker from a package replay.  Large descriptions,
+    paths and evidence pointers stay behind ``mathcase_get_coverage`` and
+    ``mathcase_get_evidence``.
+    """
+    full = _registry_discovery_case(row, compact=True)
+    keys = (
+        "case_id", "package_id", "title", "availability", "status", "capability",
+        "evidence_class", "claim_class", "check_class", "runner_wired", "live_checker",
+        "tool", "checker_surface", "replay_command",
+    )
+    if not include_tool:
+        keys = tuple(key for key in keys if key not in {"tool", "checker_surface", "replay_command"})
+    return {
+        key: full[key]
+        for key in keys
+        if key in full
+    } | {"runner_wired": row["runner_wired"]}
 
 
 def _registry_case(row: dict[str, Any]) -> dict[str, Any]:
@@ -431,25 +487,36 @@ def find_case(question: str = "") -> dict:
             registry_matches = []
         elif _sqrt2_rationality_intent(query):
             package = registry.get("prime-sqrt2-source-replay-v1")
-            registry_matches = [_registry_discovery_case(package)] if package is not None else []
+            registry_matches = [_registry_search_case(package)] if package is not None else []
         elif ratio_shape:
             # A typed ratio is already routed to the structured ratio checker;
             # broad registry token search would otherwise surface unrelated
             # package descriptions containing the word "ratio".
             registry_matches = []
         elif not broad_theorem:
-            registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+            registry_matches = [_registry_search_case(row) for row in registry.search(query)]
             if not registry_matches and "collatz" in query:
                 # Keep a named Collatz record visible for concrete-instance
                 # questions without pretending the instance was checked.
                 registry_matches = [
-                    _registry_discovery_case(row)
+                    _registry_search_case(row)
                     for row in registry.entries()
                     if "collatz" in str(row.get("id", "")).casefold()
                 ][:5]
         plain_integer_question = _plain_integer_question(query)
     else:
         candidates = list(TITLES)
+        # The unfiltered directory is intentionally just an inventory of IDs
+        # and availability.  Full registry metadata is served by coverage;
+        # repeating it here would make the MCP reply exceed client limits.
+        registry_matches = [
+            {
+                "case_id": discovery["case_id"],
+                "availability": discovery["availability"],
+            }
+            for row in registry.entries()
+            for discovery in [_registry_discovery_case(row, compact=True)]
+        ]
         plain_integer_question = False
     candidates = list(dict.fromkeys(candidates))
     if query and ratio_shape and ratios_rates.CASE_ID in candidates:
@@ -457,6 +524,7 @@ def find_case(question: str = "") -> dict:
     matches = [
         (_structured_discovery_case(key) if key in _STRUCTURED_DISCOVERY else _catalog_match(
             key,
+            compact=not bool(query),
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
             **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
         ))
@@ -477,13 +545,22 @@ def find_case(question: str = "") -> dict:
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in saved_matches if row["case_id"] not in known)
     known = {row["case_id"] for row in matches}
-    matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    if query:
+        matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    if not query:
+        matches = [_compact_match(row) for row in matches]
+    bounded_matches, match_counts = _bounded_rows(matches)
+    bounded_registry_matches, registry_match_counts = _bounded_rows(registry_matches)
     data = {
-        "matches": matches,
-        "registry_matches": registry_matches,
+        "matches": bounded_matches,
+        "match_counts": match_counts,
+        "registry_matches": bounded_registry_matches,
+        "registry_match_counts": registry_match_counts,
         "registry": registry.summary(),
-        "registry_cases": _registry_cases(),
-        "flagship_replays": registered_replay.summary(),
+        "inventory": {
+            "full_registry": "mathcase_get_coverage",
+            "full_replays": "mathcase_get_coverage",
+        },
     }
     if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))

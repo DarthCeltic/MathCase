@@ -451,6 +451,52 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_check_math",
     }
 
+    def test_current_catalog_and_pipeline_wire_budgets(self):
+        """Exercise the real HTTP envelope at each current response budget."""
+        self.rpc("initialize", {
+            "protocolVersion": LEGACY_VERSION,
+            "capabilities": {},
+            "clientInfo": {"name": "mathcase-budget-test", "version": "1.0.0"},
+        })
+        self.rpc("notifications/initialized", notification=True)
+
+        def raw_tool(name, arguments):
+            message = {
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "mathcase_" + name, "arguments": arguments},
+            }
+            status, _headers, body = self.request(
+                "POST", body=json.dumps(message), headers=self.rpc_headers,
+            )
+            self.assertEqual(status, 200)
+            response = json.loads(body)
+            self.assertFalse(response["result"].get("isError", False))
+            return response, len(body)
+
+        list_message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+        list_status, _list_headers, list_body = self.request(
+            "POST", body=json.dumps(list_message), headers=self.rpc_headers,
+        )
+        self.assertEqual(list_status, 200)
+        self.assertLessEqual(len(list_body), 24_000)
+
+        for question in ("", "fraction", "Is 91 prime?", "prove"):
+            with self.subTest(kind="find_case", question=question):
+                _response, size = raw_tool("find_case", {"question": question})
+                self.assertLessEqual(size, 16_000)
+
+        for claim in ("What is 1/2 + 1/3?", "Is every even number greater than 2 the sum of two primes?"):
+            with self.subTest(kind="pipeline", claim=claim):
+                started, size = raw_tool("start_pipeline", {"claim": claim})
+                self.assertLessEqual(size, 20_000)
+                pipeline_id = started["result"]["structuredContent"]["data"]["pipeline"]["pipeline_id"]
+                _continued, continued_size = raw_tool(
+                    "continue_pipeline", {"pipeline_id": pipeline_id, "action": "request_explanation"},
+                )
+                self.assertLessEqual(continued_size, 20_000)
+                _status, status_size = raw_tool("pipeline_status", {"pipeline_id": pipeline_id})
+                self.assertLessEqual(status_size, 20_000)
+
     def test_catalog_exact_decimal_question_over_streamable_http(self):
         async def check():
             from mcp import Client

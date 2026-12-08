@@ -10,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from mathcase.connect import catalog, fraction_server as public, pipeline
+from mathcase.connect import catalog, coverage, fraction_server as public, pipeline
 from mathcase.connect.projection import ConnectRefusal
 
 
@@ -275,8 +275,10 @@ class OverviewTests(unittest.TestCase):
 
     def test_discovery_projection_stays_bounded_and_defers_full_pointers(self):
         payload = catalog.find_case()
-        self.assertLess(len(json.dumps(payload, ensure_ascii=False)), 128 * 1024)
-        rows = payload["data"]["registry_cases"]
+        self.assertLess(len(json.dumps(payload, ensure_ascii=False)), 16 * 1024)
+        self.assertEqual(payload["data"]["registry_match_counts"]["total"], 82)
+        self.assertTrue(payload["data"]["registry_match_counts"]["truncated"])
+        rows = coverage.get_map()["data"]["registry_cases"]
         self.assertTrue(rows)
         self.assertNotIn("pointers", rows[0])
         self.assertTrue(rows[0]["replay_command"] or rows[0]["availability"] == "explain-only")
@@ -455,7 +457,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_registered_flagship_uses_the_same_catalog_check_and_replay_path(self):
         package_id = "matrix-exponent-2x2-v1"
-        rows = catalog.find_case()["data"]["registry_cases"]
+        rows = coverage.get_map()["data"]["registry_cases"]
         row = next(item for item in rows if item["package_id"] == package_id)
         self.assertTrue(row["live_checker"])
         evidence = catalog.get_evidence(package_id)["data"]

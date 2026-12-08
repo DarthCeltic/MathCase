@@ -1,6 +1,8 @@
 name: Verify deployed host
 
 on:
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_run:
     workflows: [Public tests]
     types: [completed]
@@ -16,8 +18,8 @@ concurrency:
 jobs:
   verify:
     if: >-
-      vars.MATHCASE_HOST_AUTODEPLOY == 'on' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'schedule' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main'))

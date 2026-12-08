@@ -102,6 +102,7 @@ AI_ROLE_CONTRACTS = {
     },
 }
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
+BOARD_TOKEN_LIMIT = 3_000
 SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/connect/pipeline.py"
 LEAN_IMPORT = "import Mathlib"
 _EQUALITY = re.compile(
@@ -1186,7 +1187,13 @@ def _role_event_summary(state: dict[str, Any]) -> dict[str, dict[str, int]]:
         row["checker_attempts"] += 1
         outcome = _classify_checker_verdict(event.get("checker_verdict"))
         row[outcome] += 1
-    return summary
+    # Empty role rows are static repetition on every response.  The role
+    # contract itself is available from the coverage read model; keep only
+    # producers that actually occurred in this session here.
+    return {
+        role: row for role, row in summary.items()
+        if row["events"] or row["checker_attempts"]
+    }
 
 
 def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
@@ -3797,7 +3804,11 @@ def _board_url(state: dict[str, Any]) -> str:
             "availability": selected["availability"],
         }
     token = base64.urlsafe_b64encode(_canonical(compact)).rstrip(b"=").decode("ascii")
-    if len(token) > 7_000:
+    # Keep the self-contained fragment for small records, but avoid making a
+    # native receipt duplicate the whole MCP response on the wire.  The
+    # checkpoint remains in the response and the pipeline-id URL lets the
+    # board restore it from the durable store.
+    if len(token) > BOARD_TOKEN_LIMIT and formalization.get("native_receipt"):
         return f"{BOARD_URL}?pipeline-id={state['pipeline_id']}#pipeline"
     return f"{BOARD_URL}#pipeline={token}"
 
@@ -3903,7 +3914,9 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
         "board_url": _board_url(state),
         "sharing": "The board restores the claim and formalization. Save data.checkpoint to resume this history after a restart; it contains your claim, revisions and notes.",
         "source": SOURCE_URL,
-        "ai_roles": _role_contract_projection(),
+        # Keep the session payload compact.  Full role prompts live in the
+        # coverage read model and the start-pipeline tool description.
+        "ai_roles": list(_role_contract_projection()),
         "role_event_summary": _role_event_summary(state),
     }
     bounded_check = (

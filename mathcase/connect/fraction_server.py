@@ -287,7 +287,8 @@ def mathcase_start_pipeline(claim: PipelineClaim, title: PipelineTitle = "") -> 
 
     The operation creates a new saved checkpoint and does not delete or overwrite
     existing records. It records a bounded interpretation when available; it
-    does not run Lean."""
+    does not run Lean. Role contracts are proposer, formalizer, critic and
+    explainer; their full prompts are returned by mathcase_get_coverage."""
     return pipeline.start_pipeline(claim, title)
 
 

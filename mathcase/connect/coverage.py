@@ -479,6 +479,11 @@ def get_map() -> dict[str, Any]:
         state: sum(entry["state"] == state for entry in entries)
         for state in ("answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet")
     }
+    # Discovery keeps these inventories behind this explicit read surface so
+    # ordinary search replies stay small enough for MCP clients.  Importing at
+    # call time avoids a module cycle: catalog imports coverage for the map.
+    from mathcase.connect import catalog, pipeline, registered_replay
+
     return projection.envelope(
         {
             "schema": SCHEMA,
@@ -491,6 +496,9 @@ def get_map() -> dict[str, Any]:
                 "not_yet": "No safe current route; use the named next step or Explore evidence.",
             },
             "policy": "A kind is covered only when this row, its checker limit, and its tests ship together.",
+            "registry_cases": catalog._registry_cases(),
+            "flagship_replays": registered_replay.summary(),
+            "ai_roles": pipeline._role_contract_projection(),
         },
         sources=[SOURCE],
     )
