@@ -1,7 +1,7 @@
 # Local MathCase MCP bundle
 
 The checked-in `manifest.json` is the source of truth for this bundle's version
-and tool list. At this revision, version `1.20.0` lists 11 tools over stdio.
+and tool list. At this revision, version `1.21.0` lists 11 tools over stdio.
 Ask your client to find a case,
 read its assumptions, run it with your inputs, and replay its receipt. The
 bundle also exposes the generated coverage map, the plain-question front door,
@@ -9,6 +9,10 @@ and the structured exact-math checker. Compatibility aliases keep earlier
 fraction, midpoint, arithmetic and packet prompts working.
 
 ## Connect
+
+For the fastest start, add the hosted Streamable HTTP endpoint
+`https://mathcase-mcp.onrender.com/mcp` to your client. It is the same
+receipt-backed checker exposed by this bundle and needs no local install.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have Python 3.11 or later available. Download the bundle from the [latest release](https://github.com/DarthCeltic/MathCase/releases/latest), or build it from this checkout with the two commands under "Build and publish". The version and tool list in `manifest.json` describe this checkout. If your client supports MCP bundles, open the `.mcpb` file in the client. A client that accepts raw MCP configuration can extract the bundle and use the launch arguments in `manifest.json`, replacing `${__dirname}` with the absolute extraction directory. Use the absolute `uv` executable path when the client omits it from `PATH`. For a connection by URL, see the [hosted service](../../docs/hosted-mcp.md).
 

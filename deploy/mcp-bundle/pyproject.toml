@@ -1,6 +1,6 @@
 [project]
 name = "mathcase-fractions"
-version = "1.20.0"
+version = "1.21.0"
 description = "MathCase exact arithmetic, geometry, integer implications and proof-candidate pipelines"
 requires-python = ">=3.11"
 dependencies = ["mcp==2.3.0", "z3-solver==4.15.4.0"]

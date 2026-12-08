@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "mathcase-fractions",
   "display_name": "MathCase Exact Checks + Pipeline",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Check exact mathematics, plain questions, structured kinds and bounded claims. Replay each result.",
   "author": {
     "name": "Ryan (DarthCeltic)",

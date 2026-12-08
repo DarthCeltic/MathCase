@@ -41,6 +41,8 @@ SOURCES = (
     "mathcase/connect/decimal_arithmetic_v2.py",
     "mathcase/connect/exponents_roots.py",
     "mathcase/connect/formal_verifier.py",
+    "mathcase/connect/answer_printout.py",
+    "mathcase/connect/answer_app.html",
     "mathcase/connect/fraction_app.html",
     "mathcase/connect/fraction_app.py",
     "mathcase/connect/fraction_server.py",
