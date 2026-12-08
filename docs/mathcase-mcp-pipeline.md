@@ -251,13 +251,18 @@ by another (`What is 1/2 divided by 1/4?`), a fraction as a decimal (`Convert
 3/8 to a decimal`), a pair of squared or cubed numbers joined by one operator
 (`What is 5 squared minus 3 squared?`), and mixed numbers (`What is 1 1/2 + 2
 3/4?`). A fraction that repeats forever as a decimal, or a common factor of
-three numbers, is declined and the reason says what was not done. A prime count
+three numbers, is declined and the reason says what was not done. A unit
+conversion may be asked as `Convert 5 miles to kilometers`, `What is 2 miles in
+feet?` or `How many feet are in a mile?`; the exact table covers length, time
+and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
+already there), each unit carries its dimension, and a question across
+dimensions (`How many feet are in an hour?`) is declined with a sentence saying
+what each unit measures. A prime count
 (`How many primes are below a googol?`) is answered exactly up to 10^7; above
 that the answer is a range with its certain leading digits, computed from
 li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
-is proved, and never a single count. The response
-carries the typed inputs, computed result,
-receipt digest, and replay boundary. Unknown units, malformed values, symbolic
+is proved, and never a single count. The response carries the typed inputs, computed
+result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence from

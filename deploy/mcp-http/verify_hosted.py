@@ -192,22 +192,46 @@ def check_reply_budgets(tool, receipt):
     return report
 
 
+# Where the most recent request() spent its time: the address reached and the
+# milliseconds to connect, to wait for the reply headers and to read the body.
+# Filled in as each phase ends, so a request that fails part-way still shows
+# the phase it was in.
+LAST_TIMING = {}
+
+
 def request(url, method, path, body=None, headers=None, max_response_bytes=MAX_RESPONSE_BYTES):
     transport = (
         http.client.HTTPSConnection
         if url.scheme == "https"
         else http.client.HTTPConnection
     )
+    LAST_TIMING.clear()
     connection = transport(url.hostname, url.port, timeout=120)
     try:
+        begin = monotonic()
+        connection.connect()
+        connected = monotonic()
+        LAST_TIMING.update(peer=connection.sock.getpeername()[0],
+                           connect_ms=round(1000 * (connected - begin)))
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
+        replied = monotonic()
+        LAST_TIMING["wait_ms"] = round(1000 * (replied - connected))
         payload = response.read(max_response_bytes + 1)
+        LAST_TIMING["read_ms"] = round(1000 * (monotonic() - replied))
         if len(payload) > max_response_bytes:
             raise ValueError(f"Response exceeds {max_response_bytes} bytes for {method} {path}")
         return response.status, payload, response.getheader("X-Request-ID")
     finally:
         connection.close()
+
+
+def timing_note(timing):
+    """Say in words where a slow request spent its time, or nothing if unknown."""
+    if not {"peer", "connect_ms", "wait_ms", "read_ms"} <= set(timing):
+        return ""
+    return (f" (connect {timing['connect_ms'] / 1000:.1f} s to {timing['peer']}, "
+            f"reply {timing['wait_ms'] / 1000:.1f} s, body {timing['read_ms'] / 1000:.1f} s)")
 
 
 def verify_icons(url, server, loopback):
@@ -449,6 +473,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             ),
         )
         elapsed = monotonic() - start
+        timing = dict(LAST_TIMING)
         receipt["requests"].append(
             {
                 "method": label,
@@ -456,11 +481,13 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
                 "request_id": request_id,
                 "elapsed_ms": round(1000 * elapsed),
                 "wire_bytes": len(raw),
+                **timing,
             }
         )
         expect(label, status, 202 if notification else 200)
         if elapsed > CALL_SECONDS_BUDGET:
-            raise ValueError(f"{label} took {elapsed:.1f} s; the limit is {CALL_SECONDS_BUDGET} s")
+            raise ValueError(
+                f"{label} took {elapsed:.1f} s; the limit is {CALL_SECONDS_BUDGET} s{timing_note(timing)}")
         if notification:
             return
         answer = json.loads(raw)
@@ -857,6 +884,8 @@ def main():
         http.client.HTTPException,
     ) as error:
         receipt["error"] = f"{type(error).__name__}: {error}"
+        if LAST_TIMING:
+            receipt["last_request_timing"] = dict(LAST_TIMING)
     print(json.dumps(receipt, indent=2))
     return 1 if receipt["status"] == "FAIL" else 0
 

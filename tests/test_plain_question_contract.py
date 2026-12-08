@@ -142,7 +142,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 92)
+        self.assertEqual(len(CONTRACT["questions"]), 106)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
@@ -224,6 +224,183 @@ class PlainQuestionContractTests(unittest.TestCase):
                     if thread.is_alive():
                         raise RuntimeError(f"HTTP contract server did not stop for {toolset}")
 
+
+# Hand-worked answers for everyday unit questions (each is exact by definition).
+EVERYDAY_UNIT_QUESTIONS = (
+    # "How many U2 are in N U1?" in its several spellings
+    ("How many feet are in a mile?", "1 mile = 5280 feet"),
+    ("How many feet in 2 miles?", "2 miles = 10560 feet"),
+    ("How many feet is 3 yards?", "3 yards = 9 feet"),
+    ("How many feet are there in a yard?", "1 yard = 3 feet"),
+    ("how many inches are in a foot", "1 foot = 12 inches"),
+    ("How many seconds are in a minute?", "1 minute = 60 seconds"),
+    ("How many minutes in an hour?", "1 hour = 60 minutes"),
+    ("How many days are in 2 weeks?", "2 weeks = 14 days"),
+    ("How many grams are in a kilogram?", "1 kilogram = 1000 grams"),
+    ("How many ounces are in a pound?", "1 pound = 16 ounces"),
+    ("How many millimeters are in a centimeter?", "1 centimeter = 10 millimeters"),
+    ("How many centimetres are in a metre?", "1 metre = 100 centimetres"),
+    ("How many meters are in one kilometer?", "1 kilometer = 1000 meters"),
+    ("How many yards in a mile?", "1 mile = 1760 yards"),
+    ("How many feet are in 1.5 miles?", "1.5 miles = 7920 feet"),
+    ("HOW MANY HOURS ARE IN A DAY?", "1 day = 24 hours"),
+    # "What is N U1 in U2?"
+    ("What is 3 yards in feet?", "3 yards = 9 feet"),
+    ("What's 2 hours in minutes?", "2 hours = 120 minutes"),
+    ("What is 10 centimeters in millimeters?", "10 centimeters = 100 millimeters"),
+    ("What is 1 pound in ounces?", "1 pound = 16 ounces"),
+    ("what is 500 grams in kilograms?", "500 grams = 0.5 kilograms"),
+    ("What is 2 days in hours?", "2 days = 48 hours"),
+    ("What is 1 minute in hours?", "1 minute = 1/60 hours (\u2248 0.01667 hours, rounded to 5 decimal places)"),
+    # "Convert N U1 to U2", with a, an or one
+    ("Convert an hour to minutes", "1 hour = 60 minutes"),
+    ("Convert one mile to yards", "1 mile = 1760 yards"),
+    ("Convert a pound to ounces", "1 pound = 16 ounces"),
+    ("Convert a week to days", "1 week = 7 days"),
+    ("Convert a foot to inches", "1 foot = 12 inches"),
+    ("Convert 2 days to hours", "2 days = 48 hours"),
+    ("Convert 250 grams to kilograms", "250 grams = 0.25 kilograms"),
+)
+# A result of exactly 1 (and a given value of exactly 1) takes the singular unit name.
+UNIT_SINGULAR_QUESTIONS = (
+    ("How many feet are in 12 inches?", "12 inches = 1 foot"),
+    ("How many pounds is 16 ounces?", "16 ounces = 1 pound"),
+    ("How many miles are in 1760 yards?", "1760 yards = 1 mile"),
+    ("How many minutes are in 60 seconds?", "60 seconds = 1 minute"),
+    ("How many days are in 24 hours?", "24 hours = 1 day"),
+    ("How many miles are in 1 mile?", "1 mile = 1 mile"),
+    ("Convert 1 feet to inches", "1 foot = 12 inches"),
+    ("Convert 1000 grams to kilograms", "1000 grams = 1 kilogram"),
+    ("How many yards are in 3 feet?", "3 feet = 1 yard"),
+    ("Convert 12 in to ft", "12 in = 1 ft"),
+)
+UNIT_DIMENSION_DECLINES = (
+    ("How many feet are in an hour?", "Hours measure time and feet measure length, so they cannot be converted."),
+    ("Convert 5 miles to hours", "Miles measure length and hours measure time, so they cannot be converted."),
+    ("How many grams are in a meter?", "Meters measure length and grams measure mass, so they cannot be converted."),
+    ("What is 3 pounds in minutes?", "Pounds measure mass and minutes measure time, so they cannot be converted."),
+    ("How many seconds are in a kilogram?", "Kilograms measure mass and seconds measure time, so they cannot be converted."),
+)
+UNIT_TABLE_DECLINES = (
+    "How many cups are in a gallon?",
+    "How many days are in a month?",
+    "How many ounces are in a cup?",
+    "Convert 10 celsius to fahrenheit",
+    "How many grams are in a ton?",
+    "How many milligrams are in a gram?",
+    "What is 3 gallons in liters?",
+)
+# Receipt hashes taken on main before the unit table grew: they must not move.
+SAVED_UNIT_RECEIPTS = {
+    ("3", "feet", "inches"): "3927930b46a054071f3aebd40378a732b511bfeb63c167cb3020a39d63b8e57f",
+    ("2.5", "km", "m"): "3f11b1feb7df48e4cc238cf5a4d680ea03c2a0d74f6fabf7263da20db70ca031",
+    ("1", "mile", "feet"): "9772f3ffce5a74a057659fc812f29cf62ec24a739efd503f06805fae27b4f725",
+    ("5", "miles", "kilometers"): "9eb321acb70adc1582505f7568781d1a5286470610960f753d285b1a73a1078f",
+    ("10", "kilometers", "miles"): "d465e2169f2479505f4e3edc4deab526a71a25681f5e22abe8bbbb26bd4903b0",
+    ("12", "in", "ft"): "d282ca1abf5082fc6cfc5bf2bae4ebfaaa72e0668517563f9dd8ff0300696642",
+    ("100", "meters", "feet"): "429dfed1540f52080de8e502448bb9cfe9d9bc02ec3383fc31941faea97fa2a4",
+    ("7", "inch", "m"): "7e293deef9b86ab60b75a75e1373cf27deff1f64d04b821e3865f5b6deef1c47",
+    ("1.5", "MI", "km"): "d6b761049b9e5ebecb56e09c1cc781c51d3aa891d87bb1f5118d3b0a3e5e25fc",
+    ("0", "feet", "inches"): "7fe7304197ebee83417c985a5f914f9ee9c6558740da750e12d37c0f5221bf74",
+}
+
+
+class EverydayUnitQuestionTests(unittest.TestCase):
+    def _data(self, question):
+        return fraction_server.mathcase_plain_question(question)["data"]
+
+    def test_unit_questions_in_everyday_words_answer_exactly_with_a_replaying_receipt(self):
+        for question, sentence in EVERYDAY_UNIT_QUESTIONS:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(data["answer_sentence"], sentence)
+                receipt = data["receipt"]
+                self.assertEqual(receipt["operation"], "unit_convert")
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                # a flipped field is refused, whichever field it is
+                for field, value in (("result", {"numerator": "1", "denominator": "7"}), ("arguments", {**receipt["arguments"], "value": "999"}), ("verdict", "CONCRETE_TRUE")):
+                    forged = {**receipt, field: value}
+                    with self.assertRaises(Exception):
+                        catalog.replay(forged)
+
+    def test_a_result_of_exactly_one_uses_the_singular_unit_name(self):
+        for question, sentence in UNIT_SINGULAR_QUESTIONS:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(data["answer_sentence"], sentence)
+                # the wording is display only: the receipt carries no sentence and still replays
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertNotIn(sentence, str(data["receipt"]))
+
+    def test_a_different_kind_of_unit_declines_with_a_true_sentence_and_no_number(self):
+        for question, sentence in UNIT_DIMENSION_DECLINES:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertNotRegex(data["answer_sentence"], r"\d")
+                self.assertIsNone(data.get("receipt"))
+
+    def test_units_outside_the_exact_table_keep_the_table_decline(self):
+        for question in UNIT_TABLE_DECLINES:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(data["answer_sentence"], "These units are not checked by the current exact conversion table.")
+                self.assertIsNone(data.get("receipt"))
+
+    def test_saved_unit_receipts_still_replay_byte_for_byte(self):
+        from mathcase.connect import concrete_math
+
+        for (value, source, target), digest in SAVED_UNIT_RECEIPTS.items():
+            with self.subTest(value=value, source=source, target=target):
+                receipt = concrete_math.check(
+                    {"operation": "unit_convert", "arguments": {"value": value, "from_unit": source, "to_unit": target}, "expected": None}
+                )["data"]["receipt"]
+                self.assertEqual(receipt["receipt_sha256"], digest)
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_every_unit_matches_its_definition_and_agrees_with_the_geometry_table(self):
+        from fractions import Fraction
+
+        from mathcase.connect import concrete_math, geometry_units
+
+        # Independent statement of each unit by its defining fact.
+        defined = {
+            "meter": ("length", Fraction(1)), "kilometer": ("length", Fraction(1000)), "centimeter": ("length", Fraction(1, 100)),
+            "millimeter": ("length", Fraction(1, 1000)), "mile": ("length", Fraction(1609344, 1000)),
+            "yard": ("length", Fraction(9144, 10000)), "foot": ("length", Fraction(3048, 10000)), "inch": ("length", Fraction(254, 10000)),
+            "second": ("time", Fraction(1)), "minute": ("time", Fraction(60)), "hour": ("time", Fraction(60 * 60)),
+            "day": ("time", Fraction(24 * 60 * 60)), "week": ("time", Fraction(7 * 24 * 60 * 60)),
+            "gram": ("mass", Fraction(1)), "kilogram": ("mass", Fraction(1000)),
+            "pound": ("mass", Fraction(45359237, 100000)), "ounce": ("mass", Fraction(45359237, 100000) / 16),
+        }
+        for name, (dimension, factor) in defined.items():
+            with self.subTest(unit=name):
+                self.assertEqual(concrete_math._UNITS[name][:2], (dimension, factor))
+                plural = concrete_math._UNITS[name][2]
+                self.assertEqual(concrete_math._UNITS[plural][:2], (dimension, factor))
+        # Where both tables know a unit they agree on its dimension and factor.
+        shared = 0
+        for alias, (dimension, factor, _) in concrete_math._UNITS.items():
+            other = geometry_units._unit_table().get(alias)
+            if other is not None:
+                shared += 1
+                self.assertEqual((dimension, factor), (other[0], other[1]), alias)
+        self.assertGreaterEqual(shared, 14)
+        # Converting there and back is the identity within each dimension.
+        by_dimension = {}
+        for alias, (dimension, factor, _) in concrete_math._UNITS.items():
+            by_dimension.setdefault(dimension, []).append(alias)
+        for aliases in by_dimension.values():
+            for left in aliases:
+                for right in aliases:
+                    forward = concrete_math.check({"operation": "unit_convert", "arguments": {"value": "1", "from_unit": left, "to_unit": right}, "expected": None})["data"]["result"]
+                    back = concrete_math.check({"operation": "unit_convert", "arguments": {"value": "1", "from_unit": right, "to_unit": left}, "expected": None})["data"]["result"]
+                    product = Fraction(int(forward["numerator"]), int(forward["denominator"])) * Fraction(int(back["numerator"]), int(back["denominator"]))
+                    self.assertEqual(product, 1, (left, right))
 
 # Own phrasings for the everyday-homework kinds.  The expected sentences were
 # worked out by hand with fractions, not copied from the code under test.
