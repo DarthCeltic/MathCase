@@ -66,6 +66,14 @@
     {"question":"What is 2 to the power of 1/2?","answer_sentence":"This power uses a non-whole-number exponent; the plain checker handles whole-number exponents only.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 12 squared plus 5?","answer_sentence":"I can check one exact power at a time; this mixed expression needs explicit parentheses.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is x squared?","answer_sentence":"I can only check a power whose base is a number written in digits, like 12, 1.5 or (2/3).","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
-    {"question":"What is 10 to the power of 100000?","answer_sentence":"That exponent is outside the exact checker size limit, so I did not run a checker.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null}
+    {"question":"What is 10 to the power of 100000?","answer_sentence":"That exponent is outside the exact checker size limit, so I did not run a checker.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"What is the greatest common factor of 36 and 48?","answer_sentence":"gcd(36, 48) = 12","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"What is 1/2 divided by 1/4?","answer_sentence":"1/2 ÷ 1/4 = 2","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"Convert 3/8 to a decimal","answer_sentence":"3/8 = 0.375","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"What are the prime factors of 84?","answer_sentence":"84 = 2^2 × 3 × 7","status":"NATIVE_CHECKED","verdict":"COMPOSITE"},
+    {"question":"What is 5 squared minus 3 squared?","answer_sentence":"5 squared - 3 squared = 16","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"What is 1 1/2 + 2 3/4?","answer_sentence":"1 1/2 + 2 3/4 = 4 1/4 (17/4)","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"What is the greatest common factor of 36, 48 and 60?","answer_sentence":"A common factor or multiple is checked for exactly two whole numbers.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"What is 1/3 as a decimal?","answer_sentence":"1/3 has no exact finite decimal; it repeats forever.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null}
   ]
 }

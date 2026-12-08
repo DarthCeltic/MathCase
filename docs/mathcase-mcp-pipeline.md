@@ -245,7 +245,14 @@ unambiguous everyday forms and runs a native exact connector immediately:
 `Is 97 prime?`, `What is the gcd of 84 and 126?`, `What is 12 factorial?`,
 `How many ways can I choose 3 people from 10?`, `What is 15% of 80?`,
 `Convert 5 miles to kilometers`, and fair-coin questions such as “exactly two
-heads in three flips”. The response carries the typed inputs, computed result,
+heads in three flips”. Homework wording is read too: the greatest common
+factor of two whole numbers, the prime factors of a number, one fraction divided
+by another (`What is 1/2 divided by 1/4?`), a fraction as a decimal (`Convert
+3/8 to a decimal`), a pair of squared or cubed numbers joined by one operator
+(`What is 5 squared minus 3 squared?`), and mixed numbers (`What is 1 1/2 + 2
+3/4?`). A fraction that repeats forever as a decimal, or a common factor of
+three numbers, is declined and the reason says what was not done. The response
+carries the typed inputs, computed result,
 receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The connector uses no provider or paid credits.
