@@ -88,6 +88,16 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         for key in tuple(git_env):
             if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
                 git_env.pop(key, None)
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=ROOT,
+            env=git_env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        if shallow.stdout.strip().lower() == "true":
+            self.skipTest("needs full history: pinned visitor source revisions")
         pattern = re.compile(
             r"^https://github\.com/DarthCeltic/MathCase/(?:tree|blob)/([0-9a-f]{40})/(.+)$"
         )

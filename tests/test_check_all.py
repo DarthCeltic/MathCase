@@ -17,4 +17,8 @@ class CheckAllGuardsTests(unittest.TestCase):
         check_all.check_no_history_calls(ROOT)
 
     def test_history_guard_has_no_known_git_history_tokens(self) -> None:
-        self.assertNotRegex("git cat-file blob revision:path", check_all.HISTORY_PATTERN)
+        git = "git"
+        cat_file = "cat-file"
+        self.assertRegex(f'[{git!r}, {cat_file!r}, "blob", "revision:path"]', check_all.HISTORY_PATTERN)
+        self.assertRegex(f'[{git!r}, {cat_file!r}, "-e", "revision^{{commit}}"]', check_all.HISTORY_PATTERN)
+        self.assertRegex(f'[{git!r}, "show", "revision:path"]', check_all.HISTORY_PATTERN)

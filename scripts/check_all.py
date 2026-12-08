@@ -21,7 +21,11 @@ from typing import Sequence
 ROOT = Path(__file__).resolve().parents[1]
 MOJIBAKE_MARKERS = ("\u00e2\u20ac", "\u00c3", "\u00c2", "\ufffd")
 MOJIBAKE_ALLOWLIST = {"tests/test_two_engine_contract.py"}
-HISTORY_PATTERN = re.compile(r"\[\s*[\"']git[\"']\s*,\s*[\"'](?:rev-list|log|show)[\"']")
+HISTORY_PATTERN = re.compile(r"\[\s*[\"']git[\"']\s*,\s*[\"'](?:rev-list|log|show|cat-file)[\"']")
+SHALLOW_SAFE_HISTORY_FILES = {
+    "tests/test_registered_replay.py": "needs full history: source revision",
+    "tests/test_public_release_artifacts.py": "needs full history: pinned visitor source revisions",
+}
 
 
 def _run(command: Sequence[str], *, cwd: Path, label: str, timeout: int = 900) -> None:
@@ -94,6 +98,10 @@ def check_no_history_calls(root: Path) -> None:
                 continue
             text = path.read_text(encoding="utf-8")
             if HISTORY_PATTERN.search(text):
+                relative = path.relative_to(root).as_posix()
+                marker = SHALLOW_SAFE_HISTORY_FILES.get(relative)
+                if marker and marker in text:
+                    continue
                 findings.append(path.relative_to(root).as_posix())
     if findings:
         raise SystemExit("SHALLOW_HISTORY_CALLS " + ", ".join(sorted(findings)))
