@@ -316,7 +316,7 @@ def _collatz_number_expression(raw: str) -> tuple[int, str]:
         value = Fraction(word.group(1)) * multiplier
         if value.denominator != 1:
             raise ValueError("Collatz bound must be an integer")
-        return int(value), f"{word.group(1)} {word.group(2)}"
+        return int(value), re.sub(r"\s+", " ", raw.strip())
     scientific = re.fullmatch(r"(-?\d+)[eE]\+?(\d+)", display)
     if scientific:
         exponent = int(scientific.group(2))
@@ -341,7 +341,7 @@ def _collatz_number_expression(raw: str) -> tuple[int, str]:
 _COLLATZ_BOUND_TOKEN = (
     r"-?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)"
     r"(?:\s*(?:\^|\*\*)\s*\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[eE]\+?\d+)?"
-    r"(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion|k|m|b))?"
+    r"(?:(?:\s+(?:hundred|thousand|million|billion|trillion|quadrillion))|(?:k|m|b)(?!\w))?"
 )
 
 
@@ -359,11 +359,18 @@ def _collatz_unsafe_number_expression(claim: str) -> bool:
 def _collatz_ambiguous_wording(claim: str) -> bool:
     """Return true for Collatz wording that names a relationship, not a range."""
     lowered = claim.casefold()
-    if re.search(r"\bbetween\b", lowered) and not re.search(r"\b(?:every|all|each)\b", lowered):
+    if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
         return True
     return bool(
         re.search(r"\b3\s*n\s*\+\s*1\b", lowered)
         and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip())
+    )
+
+
+def _collatz_between_is_range(lowered: str) -> bool:
+    return bool(
+        re.search(r"\b(?:every|all|each)\b", lowered)
+        or re.search(r"\b(?:checked|verified|true\s+for|holds\s+for)\b", lowered)
     )
 
 
@@ -374,7 +381,7 @@ def _collatz_range_mentioned(claim: str) -> bool:
     if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
         return True
     if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
-        return bool(re.search(r"\b(?:every|all|each)\b", lowered))
+        return _collatz_between_is_range(lowered)
     return False
 
 
@@ -397,11 +404,11 @@ def _collatz_bound_remainder_is_unsafe(text: str, end: int) -> bool:
 
 def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
     """Return ordered numeric bounds and their user-facing exact spellings."""
-    lowered = claim.casefold()
+    text = claim
     token = _COLLATZ_BOUND_TOKEN
-    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and)\s+({token})(?!\w)", lowered)
+    match = re.search(rf"(?<!\w)(?:from|between)\s+({token})\s+(?:to|and)\s+({token})(?!\w)", text, re.IGNORECASE)
     if match:
-        if _collatz_bound_remainder_is_unsafe(lowered, match.end(1)) or _collatz_bound_remainder_is_unsafe(lowered, match.end(2)):
+        if _collatz_bound_remainder_is_unsafe(text, match.end(1)) or _collatz_bound_remainder_is_unsafe(text, match.end(2)):
             return None
         try:
             first, first_text = _collatz_number_expression(match.group(1))
@@ -411,17 +418,19 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
         if first <= second:
             return first, second, first_text, second_text
         return second, first, second_text, first_text
-    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", lowered)
+    match = re.search(rf"(?<!\w)(up\s+to|below|less\s+than)\s+({token})", text, re.IGNORECASE)
     if match:
         operator, raw = match.group(1), match.group(2)
-        if _collatz_bound_remainder_is_unsafe(lowered, match.end(2)):
+        if _collatz_bound_remainder_is_unsafe(text, match.end(2)):
             return None
         try:
             bound, bound_text = _collatz_number_expression(raw)
         except (TypeError, ValueError):
             return None
-        if operator == "up to":
+        if operator.casefold() == "up to":
             return 1, bound, "1", bound_text
+        if re.fullmatch(r"-?\d{1,3}(?:,\d{3})*", raw.strip()):
+            return 1, bound - 1, "1", str(bound - 1)
         return 1, bound - 1, "1", f"{bound_text} − 1"
     return None
 
@@ -668,7 +677,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     collatz_ambiguous = _collatz_ambiguous_wording(claim)
     collatz_instance = _is_concrete_collatz_instance(claim)
-    if collatz_ambiguous and formalization.get("kind") == "review":
+    if collatz_ambiguous:
         formalization = {
             **formalization,
             "plain_answer": (
@@ -683,6 +692,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "case_suggestion_status": "NOT_REQUESTED",
             "case_suggestion_explanation": "The wording describes a relationship or recurrence, not one supported Collatz target.",
         }
+        return formalization
     elif collatz_instance and formalization.get("kind") == "review":
         unsafe = _collatz_unsafe_number_expression(claim)
         if unsafe:

@@ -143,6 +143,26 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertLess(elapsed, 1.0)
                 self.assertIn(expected, answer)
 
+    def test_collatz_remaining_range_spellings_and_ambiguous_between_are_truthful(self):
+        cases = {
+            "Does every number up to 5k reach 1 in the Collatz sequence?": "finite Collatz range (1 to 5k)",
+            "Does every number up to 20M reach 1 in the Collatz sequence?": "finite Collatz range (1 to 20M)",
+            "Is Collatz true below 100?": "finite Collatz range (1 to 99)",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                answer = _formalization(question)["plain_answer"]
+                self.assertIn(expected, answer)
+                self.assertNotIn("conjecture remains open", answer)
+        for question in (
+            "What is between 3 and 5 in the Collatz sequence of 27?",
+            "In the Collatz sequence from 7, what comes between 22 and 34?",
+        ):
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertIn("could not identify a single Collatz claim", formalization["plain_answer"])
+                self.assertIsNone(formalization.get("structured_kind_hint"))
+
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
         self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")
