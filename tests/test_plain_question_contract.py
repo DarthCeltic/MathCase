@@ -138,7 +138,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 98)
+        self.assertEqual(len(CONTRACT["questions"]), 106)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
@@ -509,6 +509,43 @@ class EverydayHomeworkTests(unittest.TestCase):
                 self.assertEqual(data["answer_sentence"], sentence)
                 self.assertNotIn("equation", sentence)
                 self.assertNotIn("units", sentence)
+
+
+IDONEAL_QUESTIONS = (
+    ("Is 1848 an idoneal number?", "1848 is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = 1848."),
+    ("Is 11 an idoneal number?", "11 is not idoneal: 11 = 1×2 + 2×3 + 3×1 (= 2 + 6 + 3), with 0 < 1 < 2 < 3."),
+    ("Is 1849 idoneal?", "1849 is not idoneal: 1849 = 1×4 + 4×369 + 369×1 (= 4 + 1476 + 369), with 0 < 1 < 4 < 369."),
+)
+IDONEAL_DECLINES = (
+    ("Is 0 an idoneal number?", "Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number."),
+    ("Is -3 an idoneal number?", "Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number."),
+    ("Is 1000000000001 an idoneal number?", "That number is above 1000000000000, the most MathCase checks for idoneal numbers."),
+)
+
+
+class IdonealQuestionTests(unittest.TestCase):
+    def test_idoneal_questions_get_the_sentence_and_a_replayable_receipt(self):
+        for question, sentence in IDONEAL_QUESTIONS:
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_the_plain_door_names_euler_s_sixty_five_and_no_other_idoneal_number_to_twenty_thousand(self):
+        from tests.test_number_theory import EULER_IDONEAL
+
+        for n in list(range(1, 2000)) + [10**12]:
+            data = fraction_server.mathcase_plain_question(f"Is {n} an idoneal number?")["data"]
+            self.assertEqual(" is idoneal:" in data["answer_sentence"], n in EULER_IDONEAL, n)
+
+    def test_zero_negative_and_oversized_numbers_are_declined_with_a_reason(self):
+        for question, sentence in IDONEAL_DECLINES:
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertIsNone(data.get("receipt"))
 
 
 if __name__ == "__main__":

@@ -34,6 +34,7 @@ from mathcase.connect import (
     integer_factors,
     integer_parity,
     kit_order,
+    number_theory,
     probability,
     projection,
     quadratic_roots,
@@ -113,6 +114,8 @@ _EQUALITY = re.compile(
 _VALUE_LEADIN = r"(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|work\s+out|evaluate)"
 _EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+# "Is 1848 an idoneal number?", "Is 11 idoneal?"
+_IDONEAL_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:an?\s+)?idoneal(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2235,6 +2238,35 @@ def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
     return None
 
 
+def _idoneal_formalization(claim: str, n: int) -> dict[str, Any] | None:
+    if n < 1:
+        return _review_formalization(
+            "Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number. I did not run a checker.",
+            ["Use a positive whole number, such as 1848."],
+            plain_answer="Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number.",
+        )
+    if n > number_theory.IDONEAL_MAX:
+        return _review_formalization(
+            f"That number is above {number_theory.IDONEAL_MAX}, the most MathCase checks for idoneal numbers, so I did not run a checker.",
+            [f"Use a number of at most {number_theory.IDONEAL_MAX}."],
+            plain_answer=f"That number is above {number_theory.IDONEAL_MAX}, the most MathCase checks for idoneal numbers.",
+        )
+    inputs = {"operation": "is_idoneal", "arguments": {"n": n}, "expected": None}
+    formalized = _native_formalization(
+        claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+        meaning=f"Determine whether {n} is an idoneal number.", domain="integers",
+        assumptions=[
+            "A positive whole number n is idoneal exactly when it cannot be written as ab + bc + ca with whole numbers 0 < a < b < c.",
+            "Euler found 65 idoneal numbers; Weinberger (1973) showed there is no other if the generalized Riemann hypothesis for Dirichlet L-functions holds, which is proved.",
+        ],
+        target=f"is_idoneal({n})",
+    )
+    if formalized is not None:
+        return formalized
+    sentence = f"No way to write {n} as ab + bc + ca was found within the search limit, and the search for a number this size is too long to finish here, so MathCase gives no answer."
+    return _review_formalization(sentence + " I did not run a checker that could answer.", ["Use a number of at most 10^12 whose search can finish."], plain_answer=sentence)
+
+
 def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
@@ -2580,6 +2612,8 @@ def _plain_answer_for_native(
     result = receipt.get("result")
     if operation == "integer_sqrt":
         return f"√{arguments.get('n')} = {result}"
+    if operation == "is_idoneal":
+        return number_theory.idoneal_sentence(int(arguments["n"]), receipt["evidence"])
     if operation in {"is_prime", "is_composite"}:
         noun = "prime" if operation == "is_prime" else "composite"
         if operation == "is_prime" and int(arguments.get("n", 0)) < 2:
@@ -3561,6 +3595,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The x or multiplication symbol separates two exact numeric factors."],
             target=native_claim,
         )
+    match = _IDONEAL_QUESTION.fullmatch(claim_for_math)
+    if match:
+        return _idoneal_formalization(claim, int(match.group("n")))
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))

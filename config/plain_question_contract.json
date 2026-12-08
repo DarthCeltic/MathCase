@@ -98,6 +98,14 @@
     {"question":"How many cups are in a gallon?","answer_sentence":"These units are not checked by the current exact conversion table.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"How many feet are in a mile?","answer_sentence":"1 mile = 5280 feet","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is 5 miles in kilometers?","answer_sentence":"5 miles = 8.04672 kilometers","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
-    {"question":"How many minutes are in 3 hours?","answer_sentence":"3 hours = 180 minutes","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"}
+    {"question":"How many minutes are in 3 hours?","answer_sentence":"3 hours = 180 minutes","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 1 an idoneal number?","answer_sentence":"1 is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = 1.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 1848 an idoneal number?","answer_sentence":"1848 is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = 1848.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 11 an idoneal number?","answer_sentence":"11 is not idoneal: 11 = 1×2 + 2×3 + 3×1 (= 2 + 6 + 3), with 0 < 1 < 2 < 3.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 1849 an idoneal number?","answer_sentence":"1849 is not idoneal: 1849 = 1×4 + 4×369 + 369×1 (= 4 + 1476 + 369), with 0 < 1 < 4 < 369.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 1000000000000 an idoneal number?","answer_sentence":"1000000000000 is not idoneal: 1000000000000 = 1×72 + 72×13698630136 + 13698630136×1 (= 72 + 986301369792 + 13698630136), with 0 < 1 < 72 < 13698630136.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 0 an idoneal number?","answer_sentence":"Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"Is -3 an idoneal number?","answer_sentence":"Idoneal numbers are positive whole numbers, so there is nothing to check for 0 or a negative number.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"Is 1000000000001 an idoneal number?","answer_sentence":"That number is above 1000000000000, the most MathCase checks for idoneal numbers.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null}
   ]
 }
