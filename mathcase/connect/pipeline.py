@@ -2120,7 +2120,7 @@ _MIXED_NUMBER_FRACTION = re.compile(
 )
 _DECIMAL_FRACTION_DIVISION = re.compile(
     r"(?<![A-Za-z0-9./])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s*/\s*"
-    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9.])"
+    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9./])"
 )
 
 
