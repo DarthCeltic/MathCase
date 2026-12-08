@@ -53,6 +53,7 @@ class FractionMCPAppTests(unittest.IsolatedAsyncioTestCase):
         from mcp.types import TextContent
 
         from mathcase.connect.fraction_app import CHECK_TOOL
+        from mathcase.connect.mcp_server import mathcase_check_fraction
         from mathcase.connect.projection import CONTRACT
 
         supports_apps = advertise(EXTENSION_ID, {"mimeTypes": [APP_MIME_TYPE]})
@@ -61,10 +62,13 @@ class FractionMCPAppTests(unittest.IsolatedAsyncioTestCase):
                 async with Client(self.server, mode=mode, extensions=extensions) as client:
                     for inputs in (WITNESS, ALTERED):
                         result = await client.call_tool(CHECK_TOOL, inputs)
-                        expected = check_fraction(**inputs)
+                        expected = mathcase_check_fraction(**inputs)
                         self.assertFalse(result.is_error)
                         self.assertEqual(result.structured_content, expected)
-                        content, = result.content
+                        self.assertEqual(len(result.content), 2)
+                        printout, content = result.content
+                        self.assertIsInstance(printout, TextContent)
+                        self.assertIn("# MathCase", printout.text)
                         self.assertIsInstance(content, TextContent)
                         self.assertEqual(json.loads(content.text), expected)
                     refused = await client.call_tool(
@@ -73,3 +77,25 @@ class FractionMCPAppTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(refused.is_error)
                     self.assertEqual(refused.structured_content["contract"], CONTRACT)
                     self.assertEqual(refused.structured_content["code"], "FRACTION_INPUT_INVALID")
+
+    async def test_answer_app_is_bound_and_renders_refusal_without_html_interpretation(self):
+        from mcp import Client
+        from mcp.client import advertise
+        from mcp.server.apps import APP_MIME_TYPE, EXTENSION_ID
+
+        from mathcase.connect import fraction_server
+        from mathcase.connect.answer_printout import ANSWER_APP_URI
+
+        app = fraction_server.create_server(include_local=True, compact=True)
+        supports_apps = advertise(EXTENSION_ID, {"mimeTypes": [APP_MIME_TYPE]})
+        async with Client(app, extensions=[supports_apps]) as client:
+            tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+            for name in ("mathcase_plain_question", "mathcase_check_math", "mathcase_check_case"):
+                self.assertEqual(tools[name].meta["ui"]["resourceUri"], ANSWER_APP_URI)
+            resource, = [resource for resource in (await client.list_resources()).resources if str(resource.uri) == ANSWER_APP_URI]
+            html, = (await client.read_resource(ANSWER_APP_URI)).contents
+            self.assertIn("textContent", html.text)
+            answer = await client.call_tool("mathcase_plain_question", {"claim": "Is 7 times 8 equal to 54?"})
+            self.assertIn("False", answer.content[0].text)
+            refused = await client.call_tool("mathcase_check_math", {"kind": "evaluate", "problem": "1/0", "answer": "0"})
+            self.assertIn("did not certify", refused.content[0].text)
