@@ -1568,8 +1568,8 @@ def _singular_unit(word: str) -> str:
 
 def _spaced_fraction_division_hint(claim: str) -> str | None:
     match = re.search(
-        r"(?P<left>[+-]?\d+\s*/\s*[+-]?\d+)\s+/\s+"
-        r"(?P<right>[+-]?\d+\s*/\s*[+-]?\d+)",
+        r"(?P<left>[+-]?\d+/[+-]?\d+)\s+/\s+"
+        r"(?P<right>[+-]?\d+/[+-]?\d+)",
         claim,
     )
     if match is None:
@@ -1577,6 +1577,40 @@ def _spaced_fraction_division_hint(claim: str) -> str | None:
     left = re.sub(r"\s+", "", match.group("left"))
     right = re.sub(r"\s+", "", match.group("right"))
     return f"Did you mean ({left}) / ({right})?"
+
+
+def _spaced_fraction_division_review(claim: str) -> dict[str, Any] | None:
+    """Decline an unparenthesized ``a/b / c/d`` before it can be misread."""
+    match = re.search(
+        r"(?P<left>[+-]?\d+/[+-]?\d+)\s+/\s+"
+        r"(?P<right>[+-]?\d+/[+-]?\d+)",
+        claim,
+    )
+    if match is None:
+        return None
+    left = match.group("left")
+    right = match.group("right")
+    try:
+        left_num, left_den = (int(part) for part in left.split("/"))
+        right_num, right_den = (int(part) for part in right.split("/"))
+        if left_den == 0 or right_num == 0 or right_den == 0:
+            return None
+        grouped = Fraction(left_num, left_den) / Fraction(right_num, right_den)
+        left_to_right = Fraction(left_num, left_den * right_num * right_den)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    grouped_text = _fraction_display({"numerator": str(grouped.numerator), "denominator": str(grouped.denominator)})
+    left_to_right_text = _fraction_display(
+        {"numerator": str(left_to_right.numerator), "denominator": str(left_to_right.denominator)}
+    )
+    return _review_formalization(
+        "I did not check this spaced fraction division because the slash grouping is ambiguous.",
+        [
+            f"Did you mean ({left}) / ({right}) = {grouped_text}?",
+            f"Or did you mean (({left}) / {right.split('/')[0]}) / {right.split('/')[1]} = {left_to_right_text}?",
+        ],
+        plain_answer="I did not check this spaced fraction division because the slash grouping is ambiguous.",
+    )
 
 
 def _value_question_expression(claim: str) -> str:
@@ -2292,6 +2326,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
             plain_answer="Division by zero is undefined.",
         )
+    spaced_fraction_review = _spaced_fraction_division_review(claim)
+    if spaced_fraction_review is not None:
+        return spaced_fraction_review
     power = _plain_power_formalization(claim_for_math)
     if power is not None:
         return power

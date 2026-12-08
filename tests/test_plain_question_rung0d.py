@@ -76,10 +76,27 @@ class PlainQuestionRung0dTests(unittest.TestCase):
 
     def test_grouping_hint_uses_the_claim_and_not_left_associative_chains(self):
         hinted = self._formalization("What is 3/4 / 5/6?")
-        self.assertIn("Did you mean (3/4) / (5/6)?", hinted["questions"])
+        self.assertIn("Did you mean (3/4) / (5/6) = 9/10?", hinted["questions"])
         for question in ("What is 6 / 3 / 2?", "What is 64/8/4/2?"):
             with self.subTest(question=question):
                 self.assertFalse(any("Did you mean" in item for item in self._formalization(question)["questions"]))
+
+    def test_spaced_fraction_division_declines_both_possible_groupings(self):
+        cases = {
+            "What is 3/5 / 9/10?": ("2/3", "1/150"),
+            "What is 2/3 / 4/9?": ("3/2", "1/54"),
+            "What is 3/4 / 1/2?": ("3/2", "3/8"),
+        }
+        for question, (grouped, left_to_right) in cases.items():
+            with self.subTest(question=question):
+                result = self._formalization(question)
+                self.assertEqual(result["formalization_status"], "NEEDS_REVIEW")
+                self.assertIn("ambiguous", result["plain_answer"])
+                self.assertTrue(any(grouped in item and "?" in item for item in result["questions"]))
+                self.assertTrue(any(left_to_right in item and "?" in item for item in result["questions"]))
+        parenthesized = self._formalization("What is (2/3) / (4/9)?")
+        self.assertIn("3/2", parenthesized["plain_answer"])
+        self.assertIn("64/8/4/2 = 1", self._formalization("What is 64/8/4/2?")["plain_answer"])
 
     def test_unit_rate_variants_keep_words_and_use_per(self):
         cases = {

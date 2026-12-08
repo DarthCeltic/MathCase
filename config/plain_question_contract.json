@@ -39,7 +39,7 @@
     {"question":"What is the area of a rectangle with length 6 and width 4?","answer_sentence":"Area of rectangle 6 × 4 = 24","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is cos(60 degrees)?","answer_sentence":"This trigonometric or non-polynomial expression is not checked yet.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"Is 7/8 = 0.875?","answer_sentence":"True — 7/8 = 0.875","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
-    {"question":"What is 1/2 / 1/4?","answer_sentence":"1/2 / 1/4 = 1/8 = 0.125","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
+    {"question":"What is 1/2 / 1/4?","answer_sentence":"I did not check this spaced fraction division because the slash grouping is ambiguous.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 0^0?","answer_sentence":"0^0 = 1 by convention","status":"READY_FOR_LEAN_CHECK","verdict":"ARITHMETIC_TRUE"},
     {"question":"What is 12.5% of 80?","answer_sentence":"12.5% of 80 = 10","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is the mean of 1.5, 2 and 4?","answer_sentence":"Mean of 1.5, 2 and 4 = 5/2","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
