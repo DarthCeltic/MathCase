@@ -132,6 +132,15 @@ class PlainQuestionContractTests(unittest.TestCase):
 # Own phrasings for the everyday-homework kinds.  The expected sentences were
 # worked out by hand with fractions, not copied from the code under test.
 EVERYDAY_PHRASINGS = (
+    # a greatest common factor or least common multiple claimed to equal a number
+    ("Is the GCF of 12 and 18 equal to 3?", "False — gcd(12, 18) = 6, not 3"),
+    ("Is the GCF of 12 and 18 equal to 6?", "True — gcd(12, 18) = 6"),
+    ("Is the greatest common divisor of 100 and 75 equal to 25?", "True — gcd(100, 75) = 25"),
+    ("Is the LCM of 4 and 6 equal to 24?", "False — lcm(4, 6) = 12, not 24"),
+    ("Is the least common multiple of 4 and 6 equal to 12?", "True — lcm(4, 6) = 12"),
+    # a false claim with a decimal shows the true value as a decimal
+    ("Is 3/8 = 0.38?", "False — 3/8 = 0.375, not 0.38"),
+    ("Factor 12 into primes", "12 = 2^2 × 3"),
     # greatest common factor, in other words
     ("What is the gcf of 12 and 18?", "gcd(12, 18) = 6"),
     ("Find the highest common factor of 54 and 24", "gcd(54, 24) = 6"),
@@ -173,7 +182,9 @@ EVERYDAY_PHRASINGS = (
 
 # What each new kind must still refuse, with a reason that names the real gap.
 EVERYDAY_DECLINES = (
-    ("What is the greatest common factor of 36, 48 and 60?", "A common factor or multiple is checked for exactly two whole numbers."),
+    ("What is the greatest common factor of 36, 48 and 60?", "I check common factors and multiples in the form 'What is the GCF of A and B?', for two whole numbers."),
+    ("Is the GCF of 12 and 18 even?", "I check common factors and multiples in the form 'What is the GCF of A and B?', for two whole numbers."),
+    ("Factor 1 into primes", "1 has no prime factors."),
     ("What is 1/3 as a decimal?", "1/3 has no exact finite decimal; it repeats forever."),
     ("What is 1/2 divided by 0?", "Division by zero is undefined."),
     ("What is 1/2 divided by 0/4?", "Division by zero is undefined."),

@@ -116,6 +116,16 @@ _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_EQUALITY_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+"
+    r"(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s+(?:equal\s+to|equals?|=|is)\s+(?P<expected>-?[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_LCM_EQUALITY_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+"
+    r"(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s+(?:equal\s+to|equals?|=|is)\s+(?P<expected>-?[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -146,7 +156,8 @@ _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\
 _UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(
     r"^\s*(?:factor(?:ize|ise)?|(?:(?:what\s+(?:is|are)|find|list|give\s+me)\s+)?(?:the\s+)?prime\s+factor(?:s|ization)?\s+of)"
-    r"\s+(?:the\s+number\s+)?(?P<n>[0-9]+)\s*[?!.]?\s*$",
+    r"\s+(?:the\s+number\s+)?(?P<n>[0-9]+)(?:\s+(?:into|as)\s+(?:a\s+product\s+of\s+)?(?:its\s+)?(?:prime\s+)?(?:primes?|factors?))?"
+    r"\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2403,6 +2414,10 @@ def _plain_answer_for_native(
             raw_lhs, raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
             lhs = _display_expression(raw_lhs)
             computed_left = _fraction_display(left)
+            if re.fullmatch(r"[+-]?\d*\.\d+", raw_rhs):
+                # A decimal was claimed, so show the true value as a decimal too
+                # (3/8 = 0.375, not 0.38) when it ends; otherwise keep the fraction.
+                computed_left = _exact_value_display(left, include_fraction=False)
             # Keep the claimed value exactly as the receipt recorded it.  In
             # particular, do not insert display spaces into a fractional
             # right-hand side: callers and replay tests use that exact token.
@@ -2437,7 +2452,11 @@ def _plain_answer_for_native(
     if operation == "is_divisible":
         return f"{'True' if result else 'False'} — {arguments.get('a')} is {'not ' if not result else ''}divisible by {arguments.get('b')}"
     if operation in {"gcd", "lcm"}:
-        return f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
+        text = f"{operation}({arguments.get('a')}, {arguments.get('b')}) = {result}"
+        expected = inputs.get("expected") if isinstance(inputs, dict) else None
+        if expected is not None:
+            return f"True — {text}" if result == expected else f"False — {text}, not {expected}"
+        return text
     if operation == "factorial":
         n = arguments.get("n")
         expected = inputs.get("expected") if isinstance(inputs, dict) else None
@@ -3383,6 +3402,17 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The fraction ends as a decimal, so the decimal is exactly equal to it, not rounded."],
             target=equality,
         )
+    for operation, pattern in (("gcd", _GCD_EQUALITY_QUESTION), ("lcm", _LCM_EQUALITY_QUESTION)):
+        match = pattern.fullmatch(claim_for_math)
+        if match:
+            a, b, expected = int(match.group("a")), int(match.group("b")), int(match.group("expected"))
+            return _native_formalization(
+                claim, case_id=concrete_math.CASE_ID,
+                inputs={"operation": operation, "arguments": {"a": a, "b": b}, "expected": expected},
+                meaning=f"Check whether {operation}({a}, {b}) equals {expected}.", domain="integers",
+                assumptions=["The result is the nonnegative " + ("greatest common divisor." if operation == "gcd" else "least common multiple.")],
+                target=f"{operation}({a}, {b}) = {expected}",
+            )
     match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
     if match:
         a, b = int(match.group("a")), int(match.group("b"))
@@ -3888,12 +3918,13 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
         )
     if re.search(r"\b(?:common\s+(?:factor|divisor|multiple)|gcf|gcd|hcf|lcm)\b", lowered):
         return _review_formalization(
-            "I recognize a common-factor or common-multiple question, but I check it for exactly two whole numbers.",
+            "I recognize a common-factor or common-multiple question, but I answer it only in the forms "
+            "'What is the greatest common factor of A and B?' and 'Is the GCF of A and B equal to N?', with whole numbers.",
             [
-                "Which two whole numbers should I use?",
+                "Can you put it as 'What is the greatest common factor of A and B?' with two whole numbers?",
                 "For a working example, try 'What is the greatest common factor of 36 and 48?'",
             ],
-            plain_answer="A common factor or multiple is checked for exactly two whole numbers.",
+            plain_answer="I check common factors and multiples in the form 'What is the GCF of A and B?', for two whole numbers.",
         )
     if re.search(r"\b(?:equation|solve|root|factor)\b", lowered):
         return _review_formalization(
