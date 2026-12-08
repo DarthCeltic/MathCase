@@ -359,11 +359,24 @@ def _collatz_unsafe_number_expression(claim: str) -> bool:
 def _collatz_ambiguous_wording(claim: str) -> bool:
     """Return true for Collatz wording that names a relationship, not a range."""
     lowered = claim.casefold()
+    if not _names_collatz(claim):
+        return False
     if re.search(r"\bbetween\b", lowered) and not _collatz_between_is_range(lowered):
         return True
     return bool(
         re.search(r"\b3\s*n\s*\+\s*1\b", lowered)
         and not _COLLATZ_OPEN_QUESTION.fullmatch(claim.strip())
+    )
+
+
+def _names_collatz(claim: str) -> bool:
+    """Return true only when the wording names the Collatz sequence or its rule."""
+    lowered = claim.casefold()
+    if re.search(r"\b(?:collatz|hailstone)\b", lowered):
+        return True
+    return bool(
+        re.search(r"\b3\s*n\s*\+\s*1\s+(?:rule|conjecture)\b", lowered)
+        or re.search(r"\b(?:rule|conjecture)\s+(?:for|of)\s+3\s*n\s*\+\s*1\b", lowered)
     )
 
 
@@ -378,6 +391,11 @@ def _collatz_range_mentioned(claim: str) -> bool:
     lowered = claim.casefold()
     if re.search(r"\b(?:up\s+to|below|less\s+than)\s+" + _COLLATZ_BOUND_TOKEN + r"(?=\b|\s|[?!.])", lowered):
         return True
+    # Keep an attached unit or suffix visible to the safe-decline path.  It is
+    # still a bounded-range attempt, but it is not a valid whole-number bound
+    # (for example ``up to 5kg`` or ``up to 20MM``).
+    if re.search(r"\b(?:up\s+to|below|less\s+than)\s+-?\d+(?:\.\d+)?[A-Za-z]+", lowered):
+        return True
     if re.search(r"\bfrom\s+" + _COLLATZ_BOUND_TOKEN + r"\s+(?:to|through|until)\b", lowered):
         return True
     if re.search(r"\bbetween\s+" + _COLLATZ_BOUND_TOKEN + r"\s+and\s+" + _COLLATZ_BOUND_TOKEN + r"\b", lowered):
@@ -389,6 +407,8 @@ def _collatz_bound_remainder_is_unsafe(text: str, end: int) -> bool:
     """Reject a partial bound instead of printing a range the user did not write."""
     remainder = text[end:]
     return bool(
+        re.match(r"[A-Za-z]", remainder)
+        or
         re.match(
             r"\s*(?:\d|[.,]\s*\d|\^|\*|×|x\b|·|/|\+|-|−|e\+?\d|[⁰¹²³⁴⁵⁶⁷⁸⁹])",
             remainder,
@@ -427,7 +447,7 @@ def _collatz_range_details(claim: str) -> tuple[int, int, str, str] | None:
             bound, bound_text = _collatz_number_expression(raw)
         except (TypeError, ValueError):
             return None
-        if operator.casefold() == "up to":
+        if re.sub(r"\s+", " ", operator.casefold()) == "up to":
             return 1, bound, "1", bound_text
         if re.fullmatch(r"-?\d{1,3}(?:,\d{3})*", raw.strip()):
             return 1, bound - 1, "1", str(bound - 1)

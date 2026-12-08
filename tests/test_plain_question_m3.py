@@ -163,6 +163,37 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertIn("could not identify a single Collatz claim", formalization["plain_answer"])
                 self.assertIsNone(formalization.get("structured_kind_hint"))
 
+    def test_non_collatz_between_and_recurrence_wording_stays_on_main_path(self):
+        ordinary = (
+            "What is the difference between 9 and 4?",
+            "Is 5 between 3 and 7?",
+            "What is the midpoint between 3 and 7?",
+            "How many primes are there between 1 and 100?",
+            "Between you and me, is 91 prime?",
+            "What is 20 percent of the difference between 90 and 40?",
+            "If n = 5, what is 3n + 1?",
+            "Solve 3n + 1 = 16.",
+        )
+        for question in ordinary:
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                answer = formalization.get("plain_answer", "")
+                self.assertNotIn("single Collatz claim", answer)
+                self.assertNotIn("starting value should I use", answer)
+                self.assertNotIn("single Collatz claim", str(formalization))
+                self.assertNotIn("starting value should I use", str(formalization))
+        self.assertIn("finite Collatz range (1 to 250)", _formalization("Does every number up to 250 reach 1 under the Collatz map?")["plain_answer"])
+
+    def test_collatz_bounds_normalize_whitespace_and_reject_attached_units(self):
+        spaced = _formalization("Does every number up  to 250 reach 1 under the Collatz map?")["plain_answer"]
+        self.assertIn("finite Collatz range (1 to 250)", spaced)
+        for question in (
+            "Does every number up to 5kg reach 1 under the Collatz map?",
+            "Does every number up to 20MM reach 1 under the Collatz map?",
+        ):
+            with self.subTest(question=question):
+                self.assertIn("could not safely read that finite Collatz bound", _formalization(question)["plain_answer"])
+
     def test_fractional_root_display_parenthesizes_the_radicand(self):
         formalization = _formalization("Is 0.25^0.5 equal to 0.5?")
         self.assertEqual(formalization["plain_answer"], "True — √(1/4) = 1/2")
