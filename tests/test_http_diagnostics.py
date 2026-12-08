@@ -29,7 +29,7 @@ class DiagnosticsTests(unittest.TestCase):
             health = client.get("/healthz", headers={"X-Request-ID": "caller-supplied"})
             self.assertEqual(health.json(), {
                 "status": "ok", "version": "1.21.0", "commit": "",
-                "formal_index": {"status": "private-not-fetched", "revision": ""},
+                "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
             })
             self.assertRegex(health.headers["x-request-id"], r"^[0-9a-f]{32}$")
             hidden = client.get("/diagnostics", headers={"Authorization": "Bearer any"})

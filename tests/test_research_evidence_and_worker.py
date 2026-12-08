@@ -1,4 +1,5 @@
 import hashlib
+import http.client
 import json
 import tempfile
 import unittest
@@ -59,6 +60,25 @@ class ResearchEvidenceAndWorkerTests(unittest.TestCase):
             self.assertEqual(set(result["files"]), set(payloads))
             self.assertEqual({path.name for path in destination.iterdir()}, set(payloads))
             self.assertEqual((destination / "a.json").read_bytes(), b"a")
+
+    def test_formal_index_fetch_refuses_incomplete_read_without_writing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            destination = Path(temp) / "index"
+
+            class IncompleteResponse:
+                def __enter__(self):
+                    return self
+                def __exit__(self, *_):
+                    return False
+                def read(self):
+                    raise http.client.IncompleteRead(b"")
+
+            with self.assertRaisesRegex(Exception, "FORMAL_INDEX_FETCH_FAILED"):
+                research_evidence.fetch_formal_index(
+                    destination,
+                    opener=lambda *_args, **_kwargs: IncompleteResponse(),
+                )
+            self.assertFalse(destination.exists())
     def test_empty_catalog_lists_all_ported_ids(self):
         rows = catalog.find_case()["data"]["matches"]
         ids = {row["case_id"] for row in rows}

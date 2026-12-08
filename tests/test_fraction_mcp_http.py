@@ -339,13 +339,13 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {
             "status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40,
-            "formal_index": {"status": "private-not-fetched", "revision": ""},
+            "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })
         with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "not-a-commit"}):
             status, _headers, body = self.request("GET", "/healthz")
         self.assertEqual(json.loads(body), {
             "status": "ok", "version": fraction_server.VERSION, "commit": "",
-            "formal_index": {"status": "private-not-fetched", "revision": ""},
+            "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })
         status, headers, _body = self.request("GET", headers={"Accept": "text/event-stream"})
         self.assertEqual(status, 405)

@@ -608,7 +608,7 @@ def main() -> int:
         type=Path,
         default=None,
         metavar="DESTINATION",
-        help="fetch the pinned private formal index atomically (opt-in; never used by the offline suite)",
+        help="fetch the pinned formal index atomically (opt-in; never used by the offline suite)",
     )
     parser.add_argument("--check", action="store_true", help="fail if committed outputs differ")
     args = parser.parse_args()

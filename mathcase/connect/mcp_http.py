@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import fraction_server, pipeline
+from mathcase.connect import fraction_server, pipeline, research_evidence
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
@@ -163,8 +163,8 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
             "version": fraction_server.VERSION,
             "commit": commit,
             "formal_index": {
-                "status": os.environ.get("MATHCASE_FORMAL_INDEX_STATUS", "private-not-fetched"),
-                "revision": os.environ.get("MATHCASE_FORMAL_INDEX_REVISION", ""),
+                "status": "not-fetched",
+                "revision": research_evidence.FORMAL_INDEX_REVISION,
             },
         })
 

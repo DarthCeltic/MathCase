@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 from pathlib import Path
 import re
@@ -21,8 +22,7 @@ SOURCE = "research/public-mcp-evidence-v1/allowlist.json"
 
 # K1 formal-index pin.  Keep the pin and file digests together so a future K2/K3
 # reader cannot silently mix records from different upstream snapshots.  The
-# dataset is private while this release is built; fetch_formal_index is opt-in
-# and never runs during import or the test suite.
+# The fetch is opt-in and never runs during import or the test suite.
 FORMAL_INDEX_REPOSITORY = "darthceltic85/mathcase-formal-index"
 FORMAL_INDEX_REVISION = "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"
 FORMAL_INDEX_FILES = {
@@ -53,7 +53,7 @@ def fetch_formal_index(destination: Path, *, opener: Any = urllib.request.urlope
 
     The caller supplies an opener in tests.  The normal opener is never reached by
     imports or the offline suite.  A staging directory is committed only after
-    every response has the expected SHA-256, so a failed or private fetch leaves
+    every response has the expected SHA-256, so a failed or unavailable fetch leaves
     the destination untouched.
     """
     destination = Path(destination)
@@ -68,7 +68,7 @@ def fetch_formal_index(destination: Path, *, opener: Any = urllib.request.urlope
                 try:
                     with opener(url, timeout=30) as response:
                         payload = response.read()
-                except (OSError, urllib.error.URLError, ValueError) as error:
+                except (OSError, urllib.error.URLError, http.client.HTTPException, ValueError) as error:
                     raise projection.ConnectRefusal(
                         "FORMAL_INDEX_FETCH_FAILED",
                         "FORMAL_INDEX_FETCH_FAILED: the pinned formal index could not be fetched; no files were written.",
