@@ -223,6 +223,20 @@ def _symbolic_or_theorem_intent(query: str) -> bool:
     )
 
 
+def _closed_numeric_question(query: str) -> bool:
+    """Recognize "what is 3/4 + 1/8": a closed rational or decimal expression asked for."""
+    match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
+    if not match:
+        return False
+    expression = decimal_arithmetic_v2.normalize_claim(match.group(1).strip())
+    return bool(
+        re.fullmatch(r"[0-9.()+*/^ \t-]+", expression)
+        and re.search(r"\d\s*[-+*/^]\s*[(\d.]", expression)
+        and re.search(r"[/.]", expression)
+        and not _plain_integer_question(query)
+    )
+
+
 def _plain_integer_question(query: str) -> bool:
     match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
     if not match:
@@ -318,7 +332,14 @@ def _bound_registry_rows(
             shown.add(row["case_id"])
             row = fit(row)
         bounded.append(row)
-    return bounded, [fit(row) for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]], len(registry_matches)
+    listed = {row["case_id"] for row in bounded}
+    # A package is described once, in matches. registry_matches keeps the
+    # ranking and names each package that matches already lists by id.
+    ranked = [
+        {"case_id": row["case_id"]} if short_rows and row["case_id"] in listed else fit(row)
+        for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]
+    ]
+    return bounded, ranked, len(registry_matches)
 
 
 INVENTORY_PAGE_ROWS = 10
@@ -476,7 +497,10 @@ def find_case(question: str = "") -> dict:
             if re.search(r"\b(?:log|logarithm|logarithms)\s+(?:base|of)\b", query) or re.search(r"\blog\s*\d+\s*\(", query):
                 candidates.append(exponents_roots.CASE_ID)
             arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
-            if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+            if (
+                ARITHMETIC in query or _closed_numeric_equality(query) or _closed_numeric_question(query)
+                or (arithmetic_words and not _symbolic_or_theorem_intent(query))
+            ):
                 candidates.append(ARITHMETIC)
             explicit_integer_inequality = (
                 re.search(r"\b(integer|integers)\b", query)
@@ -489,7 +513,7 @@ def find_case(question: str = "") -> dict:
         preferred_short_case = _short_query_preference(query)
         if preferred_short_case and preferred_short_case not in candidates:
             candidates.insert(0, preferred_short_case)
-        if _closed_numeric_equality(query):
+        if _closed_numeric_equality(query) or _closed_numeric_question(query):
             registry_matches = []
         elif _sqrt2_rationality_intent(query):
             package = registry.get("prime-sqrt2-source-replay-v1")
@@ -520,7 +544,11 @@ def find_case(question: str = "") -> dict:
         (_structured_discovery_case(key) if key in _STRUCTURED_DISCOVERY else _catalog_match(
             key,
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
-            **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
+            **({"routing_note": (
+                "Closed arithmetic question. Start a pipeline with it for the exact value, or state an equality such as 3/4 + 1/8 = 7/8 and pass that as claim here; it does not claim a proof."
+                if _closed_numeric_question(query) else
+                "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."
+            )} if key == ARITHMETIC else {}),
         ))
         for key in candidates
     ]
