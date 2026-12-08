@@ -380,9 +380,9 @@ class PlainQuestionM3Tests(unittest.TestCase):
             "Is 7 less than 10?": ("True — 7 < 10", "ALGEBRA_TRUE"),
             "Is 3/4 less than 7/8?": ("True — 3/4 < 7/8", "ALGEBRA_TRUE"),
             "Is 2 + 2 less than 5?": ("True — 4 < 5", "ALGEBRA_TRUE"),
-            "Is 5 below 4?": ("False — 5 < 4", "ALGEBRA_FALSE"),
+            "Is 5 below 4?": ("False — 5 > 4", "ALGEBRA_FALSE"),
             "Is 10 at least 10?": ("True — 10 ≥ 10", "ALGEBRA_TRUE"),
-            "Is 5 above 10?": ("False — 5 > 10", "ALGEBRA_FALSE"),
+            "Is 5 above 10?": ("False — 5 < 10", "ALGEBRA_FALSE"),
         }
         for question, (answer, verdict) in cases.items():
             with self.subTest(question=question):
@@ -393,6 +393,15 @@ class PlainQuestionM3Tests(unittest.TestCase):
                 self.assertEqual(formalization["native_receipt"]["kind"], "inequality")
                 self.assertEqual(catalog.replay(formalization["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
                 self.assertEqual(len(formalization["native_breakdown"]), 3)
+
+    def test_false_closed_comparisons_print_the_relation_that_holds(self):
+        cases = {
+            "Is 0.1 + 0.2 less than 0.3?": "False — 3/10 = 3/10",
+            "Is 1/3 at most 0.333?": "False — 1/3 > 333/1000",
+        }
+        for question, answer in cases.items():
+            with self.subTest(question=question):
+                self.assertEqual(_formalization(question)["plain_answer"], answer)
 
     def test_comparison_boundary_does_not_turn_subtraction_or_variables_into_checks(self):
         subtraction = _formalization("What is 5 less than 12?")

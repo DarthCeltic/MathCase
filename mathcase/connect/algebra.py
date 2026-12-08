@@ -367,6 +367,10 @@ def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result:
     if kind == "inequality" and "left" in result:
         symbols = {"<": "<", "<=": "≤", ">": ">", ">=": "≥"}
         relation = symbols.get(result["operator"], result["operator"])
+        if verdict != "ALGEBRA_TRUE":
+            left_value = _parse_closed(str(result["left"]))
+            right_value = _parse_closed(str(result["right"]))
+            relation = "<" if left_value < right_value else ">" if left_value > right_value else "="
         return f"{'True' if verdict == 'ALGEBRA_TRUE' else 'False'} — {result['left']} {relation} {result['right']}"
     expected = result["expected"]
     return (f"True — the exact solution set is {expected}." if verdict == "ALGEBRA_TRUE"

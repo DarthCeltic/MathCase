@@ -2107,6 +2107,10 @@ def _plain_answer_for_native(
         operator = result.get("operator", inputs.get("display_operator", "?"))
         symbols = {"<": "<", "<=": "≤", ">": ">", ">=": "≥"}
         relation = symbols.get(operator, operator)
+        if verdict != "ALGEBRA_TRUE" and "left" in result and "right" in result:
+            left_value = algebra._parse_closed(str(result["left"]))
+            right_value = algebra._parse_closed(str(result["right"]))
+            relation = "<" if left_value < right_value else ">" if left_value > right_value else "="
         return f"{'True' if verdict == 'ALGEBRA_TRUE' else 'False'} — {left} {relation} {right}"
     if case_id == exponents_roots.CASE_ID:
         label = str(inputs.get("display_label", "the supplied power"))
