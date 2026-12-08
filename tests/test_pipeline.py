@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection, structured_math
+from mathcase.connect.answer_printout import render_printout
+from mathcase.connect import fraction_server
 
 
 class PipelineTests(unittest.TestCase):
@@ -153,6 +155,132 @@ class PipelineTests(unittest.TestCase):
         refused = pipeline.start_pipeline("144 divided by 0?")["data"]["pipeline"]
         self.assertEqual(refused["status"], "NEEDS_FORMALIZATION_REVIEW")
         self.assertEqual(refused["formalization"]["plain_answer"], "Division by zero is undefined.")
+
+    def test_front_door_accepts_bare_leadins_magnitudes_and_named_sqrt_decline(self):
+        cases = {
+            "2+2": "2 + 2 = 4",
+            "2 + 2": "2 + 2 = 4",
+            "7*8": "7 × 8 = 56",
+            "3 x 4": "3 × 4 = 12",
+            "12/4": "12 / 4 = 3",
+            "5^2": "5^2 = 25",
+            "1/2 + 1/3": "1/2 + 1/3 = 5/6",
+            "what's 7 times 8?": "7 × 8 = 56",
+            "whats 2+2": "2 + 2 = 4",
+            "how much is 15% of 200": "15% of 200 = 30",
+            "What is 20% of 4.86 billion?": "20% of 4860000000 = 972000000",
+            "What is 4.26B divided by 10066?": "4260000000 / 10066 = 2130000000/5033",
+            "What is 15 / 4?": "15 / 4 = 15/4 = 3.75",
+            "What is 100 / 8?": "100 / 8 = 25/2 = 12.5",
+            "1000000 × 1.1^12": "1000000 × 1.1^12 = 3138428.376721",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], expected)
+                self.assertEqual(
+                    state["formalization"]["native_receipt"]["verdict"],
+                    "ARITHMETIC_TRUE" if state["formalization"]["native_case_id"] == "rational-arithmetic" else "CONCRETE_COMPUTED",
+                )
+        sqrt_two = pipeline.start_pipeline("sqrt(2)")["data"]["pipeline"]["formalization"]
+        self.assertEqual(sqrt_two["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertIn("irrational", sqrt_two["plain_answer"])
+        self.assertIn("prime-sqrt2-source-replay-v1", {row["case_id"] for row in sqrt_two["case_suggestions"]})
+        percent_off = pipeline.start_pipeline("What is 25% off $80?")["data"]["pipeline"]["formalization"]
+        self.assertEqual(percent_off["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_bare_expression_questions_are_value_first_and_never_print_unit_fractions(self):
+        cases = {
+            "(4+6)*3": "(4 + 6) × 3 = 30",
+            "7k - 2k": "7000 - 2000 = 5000",
+            "2.5k": "2500 = 2500",
+            "6 million / 3 thousand": "6000000 / 3000 = 2000",
+            "-3k + 1000": "-3000 + 1000 = -2000",
+            "0.002k": "2 = 2",
+            "10 thousand / 4": "10000 / 4 = 2500",
+            "3M": "3000000 = 3000000",
+            "what is 2 million": "2000000 = 2000000",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+                self.assertNotIn("True —", formalization["plain_answer"])
+                self.assertNotIn("/1", formalization["plain_answer"])
+
+    def test_division_sentences_preserve_chains_and_match_chat_printouts(self):
+        cases = {
+            "Is 64/8/4/2 = 1?": "True — 64/8/4/2 = 1",
+            "Is 360/6/5/3 = 4?": "True — 360/6/5/3 = 4",
+            "Is 90/3/5/2 = 3?": "True — 90/3/5/2 = 3",
+            "What is 96/4/3/2?": "96/4/3/2 = 4",
+            "Is 100 - 20/5/2/1 = 92?": "False — 100 - 20/5/2/1 = 98, not 92",
+            "What is 3/4 + 1/6?": "3/4 + 1/6 = 11/12",
+            "100 / 3": "100 / 3 = 100/3",
+            "1/3": "1/3 = 1/3",
+            "What is 2/3 / 4?": "2/3 / 4 = 1/6",
+            "Is 2*3 = 3*2?": "True — 2 × 3 = 3 × 2",
+            "0.0005k": "0.5 = 0.5",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+                printed = render_printout(fraction_server.mathcase_plain_question(question))
+                answer_line = next(line for line in printed.splitlines() if line.startswith("**Answer:**"))
+                self.assertEqual(answer_line, f"**Answer:** {expected}")
+
+    def test_front_door_normalizes_all_line_break_spellings(self):
+        for newline in ("\n", "\r", "\r\n"):
+            with self.subTest(newline=repr(newline)):
+                state = pipeline.start_pipeline(f"What is{newline}17 * 23?")["data"]["pipeline"]
+                self.assertEqual(state["claim"], "What is 17 * 23?")
+                self.assertEqual(state["formalization"]["plain_answer"], "17 × 23 = 391")
+
+    def test_magnitude_expansion_is_limited_to_arithmetic_routes(self):
+        answered = {
+            "What is 5k + 3k?": "5000 + 3000 = 8000",
+            "What is 5K + 3K?": "5000 + 3000 = 8000",
+            "What is 2M + 1M?": "2000000 + 1000000 = 3000000",
+            "What is 2 million plus 1 million?": "2000000 + 1000000 = 3000000",
+        }
+        for question, expected in answered.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+        for question in (
+            "What is 2m + 1m?",
+            "What is the area of a rectangle with length 3 m and width 4 m?",
+            "What is the area of a rectangle 3m by 4m?",
+            "What is the area of a circle with radius 2 m?",
+            "What is the area of a triangle with base 6 m and height 4 m?",
+            "What is the perimeter of a rectangle with length 3 m and width 4 m?",
+            "What is the mean of 2 m, 4 m and 6 m?",
+            "What is 15% of 3 m?",
+            "What is the gcd of 12 m and 18 m?",
+            "What is 5 m times 3 m?",
+            "Is 5 m divisible by 5?",
+            "Is 97 m prime?",
+            "Is 2 m equal to 2000000?",
+            "Factor 12 m",
+            "What is the square root of 4 m?",
+            "What is 3 m squared?",
+            "What is half of 12 m?",
+            "What is 1/2 of 8 m?",
+        ):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertNotEqual(state["status"], "NATIVE_CHECKED")
+                self.assertNotIn("000000", state["formalization"].get("plain_answer", ""))
+
+    def test_bare_expression_boundary_inputs_decline_without_guessing(self):
+        for question in ("hello", "What is 25% off $80?", "What is 0x10 + 1?", "What is 1 000 + 1?"):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertIsNone(state["formalization"].get("native_receipt"))
+                self.assertTrue(state["formalization"].get("questions"))
 
     def test_outside_set_front_door_routes_specific_kinds_and_never_uses_rounded_equals(self):
         expression = pipeline.start_pipeline("What is (12 + 8) * 3?")["data"]["pipeline"]["formalization"]
