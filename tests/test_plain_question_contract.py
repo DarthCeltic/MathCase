@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 import json
+import re
 from http.client import HTTPConnection
 from importlib.util import find_spec
 from pathlib import Path
@@ -23,6 +25,58 @@ from mathcase.connect.mcp_http import create_app
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = json.loads((ROOT / "config" / "plain_question_contract.json").read_text(encoding="utf-8"))
 PROTOCOL = "2025-11-25"
+UNIT_CONVERSION_ROWS = (
+    ("Convert 3 km to m", "3 km = 3000 m"),
+    ("Convert 20 km to m", "20 km = 20000 m"),
+    ("Convert 1.5 km to m", "1.5 km = 1500 m"),
+    ("Convert 1 mile to feet", "1 mile = 5280 feet"),
+    ("Convert 5 feet to inches", "5 feet = 60 inches"),
+    ("Convert 3 feet to inches", "3 feet = 36 inches"),
+    ("Convert 2500 m to km", "2500 m = 2.5 km"),
+)
+_SENTENCE_NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:/\d+)?")
+# Receipts that carry no single number to compare with the sentence.
+_NO_SCALAR_CASES = {"polynomial-derivative", "integer-primality-factorization"}
+_NO_SCALAR_VERDICTS = {"PARITY_VERIFIED"}
+
+
+def _as_fraction(value):
+    """Read a receipt number written as an integer, text, fraction pair or coefficient."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, str):
+        try:
+            return Fraction(value)
+        except (ValueError, ZeroDivisionError):
+            return None
+    if isinstance(value, dict):
+        if {"numerator", "denominator"} <= set(value):
+            return Fraction(int(value["numerator"]), int(value["denominator"]))
+        if "coefficient" in value:
+            return _as_fraction(value["coefficient"])
+    return None
+
+
+def _numbers_shown(sentence):
+    return {Fraction(token) for token in _SENTENCE_NUMBER.findall(sentence)}
+
+
+def _shows_every_number(sentence, values):
+    return set(values) <= _numbers_shown(sentence)
+
+
+def _receipt_numbers(receipt):
+    """The numbers a receipt computed, or None when it holds no number to compare."""
+    if "roots" in receipt:
+        roots = [_as_fraction(root) for root in receipt["roots"]]
+        return roots if roots and None not in roots else None
+    for key in ("result", "computed", "left", "exact_probability"):
+        if key in receipt:
+            value = _as_fraction(receipt[key])
+            return None if value is None else [value]
+    return None
 
 
 def _stable(data):
@@ -88,6 +142,44 @@ class PlainQuestionContractTests(unittest.TestCase):
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
+
+    def test_unit_conversions_keep_every_digit_of_the_result(self):
+        for question, sentence in UNIT_CONVERSION_ROWS:
+            with self.subTest(question=question):
+                self.assertEqual(self._direct({"question": question, "answer_sentence": sentence,
+                                               "status": "NATIVE_CHECKED", "verdict": "CONCRETE_COMPUTED"})["answer_sentence"], sentence)
+
+    def test_the_number_in_every_receipt_backed_sentence_is_the_receipt_result(self):
+        # A sentence that drops a digit ("20 km = 2 m") must not pass because
+        # its receipt is right: compare what is shown with what was computed.
+        self.assertFalse(_shows_every_number("20 km = 2 m", [Fraction(20000)]))
+        self.assertFalse(_shows_every_number("1 mile = 528 feet", [Fraction(5280)]))
+        self.assertTrue(_shows_every_number("2500 m = 2.5 km", [Fraction(5, 2)]))
+        compared = 0
+        questions = [row["question"] for row in CONTRACT["questions"]] + [row[0] for row in UNIT_CONVERSION_ROWS]
+        for question in questions:
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                receipt = data.get("receipt")
+                if not isinstance(receipt, dict):
+                    continue
+                numbers = _receipt_numbers(receipt)
+                if numbers is None:
+                    # Only receipts known to hold no single number may skip the
+                    # comparison; a new receipt shape must be added above.
+                    self.assertTrue(
+                        isinstance(receipt.get("result"), bool)
+                        or receipt.get("case_id") in _NO_SCALAR_CASES
+                        or receipt.get("verdict") in _NO_SCALAR_VERDICTS,
+                        f"no number to compare for {question!r}: {sorted(receipt)}",
+                    )
+                    continue
+                compared += 1
+                self.assertTrue(
+                    _shows_every_number(data["answer_sentence"], numbers),
+                    f"{data['answer_sentence']!r} does not show the receipt result {[str(n) for n in numbers]}",
+                )
+        self.assertGreaterEqual(compared, 50)
 
     def test_each_http_profile_matches_direct_contract(self):
         for toolset in ("core", "extended", "legacy-extended"):

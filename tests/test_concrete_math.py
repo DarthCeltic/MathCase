@@ -271,6 +271,17 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(formalization["plain_answer"], "5 feet = 1.524 meters")
         self.assertNotIn("rounded", formalization["plain_answer"])
 
+    def test_whole_numbers_keep_their_trailing_zeros_when_displayed(self):
+        for value, text in (
+            ({"numerator": "3000", "denominator": "1"}, "3000"),
+            ({"numerator": "50", "denominator": "1"}, "50"),
+            ({"numerator": "0", "denominator": "1"}, "0"),
+            ({"numerator": "5", "denominator": "2"}, "2.5"),
+            ({"numerator": "-1200", "denominator": "1"}, "-1200"),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(pipeline._decimal_display(value), text)
+
     def test_invalid_commas_and_route_boundaries_decline(self):
         invalid = {
             "What is 1,5 + 1?": "decimal point",
