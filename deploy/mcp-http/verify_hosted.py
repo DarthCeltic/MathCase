@@ -9,6 +9,7 @@ import http.client
 import itertools
 import json
 from pathlib import Path
+import re
 import sys
 from time import monotonic
 from urllib.parse import urlsplit
@@ -411,7 +412,13 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
 
     status, raw, _ = request(url, "GET", "/healthz")
     expect("health", status, 200)
-    expect("health payload", json.loads(raw), {"status": "ok"})
+    health = json.loads(raw)
+    expect("health status", health.get("status"), "ok")
+    expect("health version", health.get("version"), release)
+    commit = health.get("commit", "")
+    if commit and (not isinstance(commit, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", commit)):
+        raise ValueError(f"health commit: expected empty or 40-hex Render commit, received {commit!r}")
+    receipt["health"] = health
     init = rpc(
         "initialize",
         {
