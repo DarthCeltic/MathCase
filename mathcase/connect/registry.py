@@ -79,6 +79,13 @@ def get(package_id: str) -> dict[str, Any] | None:
     return next((row for row in load()["entries"] if row["id"] == package_id), None)
 
 
+COMMON_WORDS = frozenset((
+    "the", "an", "is", "are", "was", "were", "be", "of", "to", "in", "on", "at", "and", "or", "for", "it",
+    "this", "that", "what", "which", "who", "how", "why", "when", "where", "do", "does", "can", "you", "me",
+    "my", "we", "with", "as", "by", "from", "if", "so", "no", "not", "please", "tell", "about",
+))
+
+
 def search(query: str = "") -> list[dict[str, Any]]:
     needle = query.strip().casefold()
     if not needle:
@@ -87,7 +94,8 @@ def search(query: str = "") -> list[dict[str, Any]]:
     # question to occur verbatim.  This keeps discovery useful for phrases
     # such as "Paley R(6,6) graph" while avoiding one-letter punctuation noise.
     tokens = [token for token in re.findall(r"[a-z0-9]+", needle) if len(token) >= 2]
-    if not tokens:
+    if not tokens or all(token in COMMON_WORDS for token in tokens):
+        # Question words alone ("the", "what is") name no package.
         return []
     return [
         row for row in load()["entries"]

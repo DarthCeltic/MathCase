@@ -116,7 +116,7 @@ The source `extended` profile exposes 11 hosted MCP tools and 18 entries in its 
 
 Use the catalog and replay path like this:
 
-1. Call `mathcase_find_case` with `{}` to list cases. A reply shows at most 25 registry rows and says how many matched in `registry_matches_total`; `mathcase_get_coverage` with `section="registry"` or `section="replays"` pages the rest, 10 rows at a time. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence.
+1. Call `mathcase_find_case` with `{}` to list cases. A reply describes each registry package once, in `matches`, and shows at most 25 of them; when more than two packages match, `registry_matches` gives the same ranking by `case_id` and `registry_matches_total` says how many matched. A question made only of common words (`the`, `what is`) matches no package, and `what is 3/4 + 1/8` points to `rational-arithmetic`; `mathcase_get_coverage` with `section="registry"` or `section="replays"` pages the rest, 10 rows at a time. The verifier derives its status suffix from the returned IDs, so this catalog reports `PASS_PUBLIC_HTTPS_CATALOG_18`; the older 1.9.1 receipt below intentionally reports `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN` and is historical, not current release evidence.
 2. Call `mathcase_get_evidence` with a `case_id` for its scope and example.
 3. Pass the ID and example as `inputs` to `mathcase_check_case`, then give the returned receipt or an exact-case packet to `mathcase_replay` to check it again.
 4. For formal notation, use `mathcase_check_math` with an exact `kind`, `problem` and `answer`. It supports the algebra, whole-number, sequence, calculus, matrix, statistics, probability, geometry, unit, ratio, rate, linear-system, power, root, logarithm, trigonometry and rectangular-complex kinds listed in [the structured door](structured-door.md); it does not interpret English.
@@ -232,7 +232,7 @@ Every hosted reply has a size budget, measured in bytes on the wire (the JSON-RP
 
 | Reply | Budget |
 | --- | --- |
-| `mathcase_find_case` for `{}`, `fraction`, `Is 91 prime?` and `prove` | `FIND_CASE_WIRE_BUDGET` = 16,000 |
+| `mathcase_find_case` for `{}`, `fraction`, `Is 91 prime?`, `prove`, `Collatz`, `case` and a question of common words only | `FIND_CASE_WIRE_BUDGET` = 16,000 |
 | `mathcase_start_pipeline` and a fresh `mathcase_pipeline_status` | `PIPELINE_START_BUDGET` = 26,000 |
 | each `mathcase_continue_pipeline` or `mathcase_pipeline_status` reply, against the previous reply in the same session | at most `PIPELINE_STEP_GROWTH` = 1,500 bytes larger |
 | `tools/list` | `TOOLS_LIST_WIRE_BUDGET` = 24,000 |

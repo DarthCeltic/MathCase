@@ -5,6 +5,7 @@ import hashlib
 from importlib.util import find_spec
 import json
 from pathlib import Path
+import re
 import sys
 import threading
 import unittest
@@ -361,9 +362,62 @@ class OverviewTests(unittest.TestCase):
         focused = catalog.find_case("Paley R(6,6) graph")["data"]["registry_matches"][0]
         self.assertIn("purpose", focused)
         self.assertIn("replay_command", focused)
-        broad = catalog.find_case("ising")["data"]["registry_matches"][0]
+        data = catalog.find_case("ising")["data"]
+        broad = data["matches"][0]
         self.assertNotIn("purpose", broad)
         self.assertEqual(broad["tool"], "mathcase_get_evidence")
+        self.assertEqual(data["registry_matches"][0], {"case_id": broad["case_id"]})
+
+    def test_a_package_is_described_once_and_the_ranking_names_it_by_id(self):
+        for question in ("collatz", "case", "ising", "number", "lean"):
+            with self.subTest(question=question):
+                data = catalog.find_case(question)["data"]
+                described = [row["case_id"] for row in data["matches"] if registry.get(row["case_id"]) is not None]
+                self.assertEqual(len(described), len(set(described)))
+                for row in data["registry_matches"]:
+                    self.assertEqual(set(row), {"case_id"})
+                    self.assertIn(row["case_id"], described)
+        # A focused search still carries the full row in both places.
+        focused = catalog.find_case("Paley R(6,6) graph")["data"]
+        self.assertIn("purpose", focused["registry_matches"][0])
+
+    def test_no_single_word_search_comes_near_the_wire_budget(self):
+        words = set()
+        for row in registry.load()["entries"]:
+            for field in ("id", "title", "purpose", "path"):
+                words.update(word for word in re.findall(r"[a-z0-9]+", str(row.get(field, "")).casefold()) if len(word) >= 3)
+        words.update(("collatz", "case", "ising", "number", "lean", "all", "count"))
+        largest = 0
+        for word in sorted(words)[::6] + ["collatz", "case", "ising", "all", "count"]:
+            # structuredContent and its text copy carry the same JSON, plus the JSON-RPC frame.
+            largest = max(largest, 2 * len(json.dumps(catalog.find_case(word), separators=(",", ":"))) + 1_000)
+        self.assertLessEqual(largest, 16_000)
+
+    def test_question_words_alone_match_no_package(self):
+        for question in ("the", "is of a", " ".join(["the"] * 20), "what is", "please tell me about"):
+            with self.subTest(question=question):
+                self.assertEqual(registry.search(question), [])
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["matches"], [])
+                self.assertEqual(data["registry_matches"], [])
+                self.assertEqual(data["registry_matches_total"], 0)
+                self.assertEqual(data["question_routing"]["status"], "NO_TYPED_CHECKER_MATCH")
+        # A common word beside a content word still searches as before.
+        with_word = {row["id"] for row in registry.search("the collatz")}
+        self.assertTrue(with_word)
+        self.assertLessEqual(with_word, {row["id"] for row in registry.search("collatz")})
+
+    def test_a_closed_arithmetic_question_routes_to_rational_arithmetic_first(self):
+        for question in ("what is 3/4 + 1/8", "What is 3/4 + 1/8?", "what is 0.5 + 1/4", "What is (1/2) * (2/3)?"):
+            with self.subTest(question=question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["matches"][0]["case_id"], "rational-arithmetic")
+                self.assertEqual(data["registry_matches"], [])
+                self.assertIn("pipeline", data["matches"][0]["routing_note"])
+        # Whole numbers keep their existing route; open questions are not arithmetic.
+        self.assertEqual(catalog.find_case("what is 2+3")["data"]["matches"][0]["case_id"], "plain-text-pipeline")
+        self.assertNotIn("rational-arithmetic", [row["case_id"] for row in catalog.find_case("what is a prime")["data"]["matches"]])
+        self.assertNotIn("rational-arithmetic", [row["case_id"] for row in catalog.find_case("what is the derivative of x^3")["data"]["matches"]])
 
 
 @unittest.skipUnless(find_spec("z3"), "Install requirements-mcp.txt for Z3.")

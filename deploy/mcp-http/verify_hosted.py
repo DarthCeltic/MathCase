@@ -51,7 +51,7 @@ TOOLS_LIST_WIRE_BUDGET = 24_000
 PIPELINE_START_BUDGET = 26_000
 PIPELINE_STEP_GROWTH = 1_500
 CALL_SECONDS_BUDGET = 5
-FIND_CASE_QUESTIONS = ("", "fraction", "Is 91 prime?", "prove")
+FIND_CASE_QUESTIONS = ("", "fraction", "Is 91 prime?", "prove", "Collatz", "case", " ".join(["the"] * 20))
 PIPELINE_WALKS = (
     ("What is 1/2 + 1/3?", (
         ("accept_formalization", {}), ("run_check", {}), ("request_explanation", {}),
