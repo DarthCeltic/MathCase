@@ -1495,7 +1495,9 @@ def _exact_value_display(text: Any, *, include_fraction: bool = True) -> str:
     if _is_terminating_fraction(payload):
         decimal = _decimal_display(payload)
         return f"{fraction} = {decimal}" if include_fraction else decimal
-    return f"{fraction} (repeating)"
+    # A bare fraction is exact and does not imply that a decimal expansion was
+    # shown.  Only an actual repeating decimal should carry a repeating note.
+    return fraction
 
 
 def _concrete_decimal_literal(value: str) -> str | None:
@@ -1544,7 +1546,11 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\s*\*\s*", " × ", rendered)
     rendered = re.sub(r"(?<=\d)\s*\+\s*(?=[+-]?\d)", " + ", rendered)
     rendered = re.sub(r"(?<=\d)\s*-\s*(?=\d)", " - ", rendered)
-    rendered = re.sub(r"(?P<numerator>\d{2,})\s*/\s*(?=[+-]?\d)", r"\g<numerator> / ", rendered)
+    # A chained division is left associative. Keep every slash in a chain
+    # rendered the same way; spacing only the first slash changes the visible
+    # grouping and can make a true receipt read like a different expression.
+    if rendered.count("/") < 2:
+        rendered = re.sub(r"(?P<numerator>\d{2,})\s*/\s*(?=[+-]?\d)", r"\g<numerator> / ", rendered)
     return re.sub(r"\s+", " ", rendered).strip()
 
 
@@ -1672,7 +1678,12 @@ def _plain_answer_for_native(
                 return _fraction_display({"numerator": right, "denominator": "1"})
             if not preserve_input and isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
                 expression = normalized_claim.split("=", 1)[0].strip()
-            include_fraction = not ("^" in expression and "." in expression)
+            magnitude_decimal = bool(re.search(
+                r"[+-]?\d+\.\d+\s*(?:[kKMB]|thousand|million|billion)\b",
+                claim,
+                re.IGNORECASE,
+            ))
+            include_fraction = not ("^" in expression and "." in expression) and not magnitude_decimal
             return f"{_display_expression(expression)} = {_exact_value_display(right, include_fraction=include_fraction)}"
         equal = verdict == "ARITHMETIC_TRUE"
         if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
@@ -1689,7 +1700,13 @@ def _plain_answer_for_native(
             # Keep the claimed value exactly as the receipt recorded it.  In
             # particular, do not insert display spaces into a fractional
             # right-hand side: callers and replay tests use that exact token.
-            claimed_right = raw_rhs
+            # A claimed rational is a single value, so keep its canonical
+            # fraction token (11/6), while still using × for compound
+            # expressions such as 3*2.
+            if re.fullmatch(r"[+-]?\d+\s*/\s*[+-]?\d+", raw_rhs):
+                claimed_right = re.sub(r"\s+", "", raw_rhs)
+            else:
+                claimed_right = _display_expression(raw_rhs)
             if equal:
                 return f"True — {lhs} = {claimed_right}"
             return f"False — {lhs} = {computed_left}, not {claimed_right}"
@@ -1846,7 +1863,7 @@ def _expand_magnitude_literals(claim: str) -> str:
         except (KeyError, ValueError, ZeroDivisionError):
             return match.group(0)
         if expanded.denominator != 1:
-            return str(expanded.numerator) + "/" + str(expanded.denominator)
+            return _decimal_display({"numerator": str(expanded.numerator), "denominator": str(expanded.denominator)})
         return str(expanded.numerator)
 
     return pattern.sub(replace, claim)

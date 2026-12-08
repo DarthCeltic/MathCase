@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection, structured_math
+from mathcase.connect.answer_printout import render_printout
+from mathcase.connect import fraction_server
 
 
 class PipelineTests(unittest.TestCase):
@@ -162,12 +164,12 @@ class PipelineTests(unittest.TestCase):
             "3 x 4": "3 × 4 = 12",
             "12/4": "12 / 4 = 3",
             "5^2": "5^2 = 25",
-            "1/2 + 1/3": "1/2 + 1/3 = 5/6 (repeating)",
+            "1/2 + 1/3": "1/2 + 1/3 = 5/6",
             "what's 7 times 8?": "7 × 8 = 56",
             "whats 2+2": "2 + 2 = 4",
             "how much is 15% of 200": "15% of 200 = 30",
             "What is 20% of 4.86 billion?": "20% of 4860000000 = 972000000",
-            "What is 4.26B divided by 10066?": "4260000000 / 10066 = 2130000000/5033 (repeating)",
+            "What is 4.26B divided by 10066?": "4260000000 / 10066 = 2130000000/5033",
             "What is 15 / 4?": "15 / 4 = 15/4 = 3.75",
             "What is 100 / 8?": "100 / 8 = 25/2 = 12.5",
             "1000000 × 1.1^12": "1000000 × 1.1^12 = 3138428.376721",
@@ -206,6 +208,28 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["plain_answer"], expected)
                 self.assertNotIn("True —", formalization["plain_answer"])
                 self.assertNotIn("/1", formalization["plain_answer"])
+
+    def test_division_sentences_preserve_chains_and_match_chat_printouts(self):
+        cases = {
+            "Is 64/8/4/2 = 1?": "True — 64/8/4/2 = 1",
+            "Is 360/6/5/3 = 4?": "True — 360/6/5/3 = 4",
+            "Is 90/3/5/2 = 3?": "True — 90/3/5/2 = 3",
+            "What is 96/4/3/2?": "96/4/3/2 = 4",
+            "Is 100 - 20/5/2/1 = 92?": "False — 100 - 20/5/2/1 = 98, not 92",
+            "What is 3/4 + 1/6?": "3/4 + 1/6 = 11/12",
+            "100 / 3": "100 / 3 = 100/3",
+            "1/3": "1/3 = 1/3",
+            "What is 2/3 / 4?": "2/3 / 4 = 1/6",
+            "Is 2*3 = 3*2?": "True — 2 × 3 = 3 × 2",
+            "0.0005k": "0.5 = 0.5",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+                printed = render_printout(fraction_server.mathcase_plain_question(question))
+                answer_line = next(line for line in printed.splitlines() if line.startswith("**Answer:**"))
+                self.assertEqual(answer_line, f"**Answer:** {expected}")
 
     def test_front_door_normalizes_all_line_break_spellings(self):
         for newline in ("\n", "\r", "\r\n"):

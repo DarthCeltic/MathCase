@@ -453,7 +453,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         "mathcase-decimal-rational-equality-v2",
         "mathcase-rational-equality-v1",
     }:
-        claim = str(receipt.get("claim", ""))
+        claim = str(receipt.get("normalized_claim") or receipt.get("claim", ""))
         left, _, right = claim.partition("=")
         left = _pretty_expression(left.strip())
         right = right.strip()
@@ -464,10 +464,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = str(data.get("answer_sentence") or f"{left} = {computed}.")
             working = [f"{left} = {computed}."]
         elif verdict == "ARITHMETIC_TRUE":
-            answer = f"True — {left} = {computed}"
+            answer = f"True — {left} = {_pretty_expression(right)}"
             working = [f"{left} = {computed}", f"Both sides equal {computed}."]
         elif verdict == "ARITHMETIC_FALSE":
-            answer = f"False — {left} = {computed}, not {claimed}"
+            answer = f"False — {left} = {computed}, not {_pretty_expression(right)}"
             working = [f"{left} = {computed}", f"{computed} ≠ {claimed}"]
         process = ["Parsed the typed inputs as exact rational arithmetic.", "Ran the bounded arithmetic checker."]
     elif receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
