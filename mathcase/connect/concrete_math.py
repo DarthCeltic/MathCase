@@ -15,7 +15,7 @@ import math
 import re
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import number_theory, projection
 
 
 CASE_ID = "bounded-concrete-math"
@@ -35,7 +35,7 @@ _MAX_CHOOSE = 1000
 _MAX_MEAN_VALUES = 100
 _DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
 _V2_OPERATIONS = {
-    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate",
+    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "prime_count",
 }
 
 # Factors are exact metres per unit.  Keep aliases explicit so a request with
@@ -97,15 +97,27 @@ def _prime(value: int) -> bool:
     return True
 
 
+def _prime_count_limit(value: Any) -> int:
+    """Read the number to count primes up to: digits, as text or a whole number."""
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,%d}" % (number_theory.MAX_PRIME_COUNT_DIGITS + 1), value.strip()):
+        value = int(value.strip())
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise projection.ConnectRefusal(
+            "CONCRETE_INPUT_INVALID", f"limit must be a whole number of at most {number_theory.MAX_PRIME_COUNT_DIGITS + 1} digits."
+        )
+    return value
+
+
 def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     if not isinstance(inputs, dict) or set(inputs) != {"operation", "arguments", "expected"}:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Supply operation, arguments, and expected (use null when computing a result).")
     operation = inputs["operation"]
     arguments = inputs["arguments"]
     expected = inputs["expected"]
+    evidence: dict[str, Any] | None = None
     allowed_operations = {"is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", *_V2_OPERATIONS}
     if not isinstance(operation, str) or operation not in allowed_operations:
-        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, is_composite, is_divisible, integer_sqrt, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
+        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, is_composite, is_divisible, integer_sqrt, gcd, lcm, factorial, choose, percent, unit_convert, mean, circle_area, or prime_count.")
     if not isinstance(arguments, dict):
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
 
@@ -217,6 +229,26 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "count must be positive for a unit rate.")
         result = _fraction_result(amount / count)
         normalized_arguments = {"amount": str(amount), "count": str(count)}
+    elif operation == "prime_count":
+        if set(arguments) != {"limit", "inclusive"} or not isinstance(arguments["inclusive"], bool):
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "prime_count arguments require limit and inclusive (true or false).")
+        limit = _prime_count_limit(arguments["limit"])
+        if limit < 2:
+            raise projection.ConnectRefusal(
+                "CONCRETE_INPUT_INVALID", "Primes are whole numbers greater than 1, so count up to a number of at least 2."
+            )
+        # "up to N" counts N too; "below N" stops at N - 1.  Up to 10^7 the
+        # count is exact; above it the answer is a guaranteed range.
+        evidence = number_theory.prime_count_evidence(limit if arguments["inclusive"] else limit - 1)
+        if evidence["exact"]:
+            result = evidence["count"]
+        else:
+            if expected is not None:
+                raise projection.ConnectRefusal(
+                    "CONCRETE_INPUT_INVALID", f"Above {number_theory.PRIME_COUNT_EXACT_LIMIT} the answer is a range, so expected must be null."
+                )
+            result = {"lower": evidence["lower"], "upper": evidence["upper"]}
+        normalized_arguments = {"limit": str(limit), "inclusive": arguments["inclusive"]}
     else:
         if set(arguments) != {"value", "from_unit", "to_unit"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
@@ -248,6 +280,9 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         "verdict": verdict,
         "scope": SCOPE,
     }
+    if evidence is not None:
+        # Only a prime-count answer carries one; no other receipt changes.
+        core["evidence"] = evidence
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -304,12 +339,12 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"],
+            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "prime_count"],
             "schemas": [SCHEMA, SCHEMA_V2],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "prime_count"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },
