@@ -248,7 +248,10 @@ unambiguous everyday forms and runs a native exact connector immediately:
 heads in three flips”. The response carries the typed inputs, computed result,
 receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
-instead of being guessed. The connector uses no provider or paid credits.
+instead of being guessed. A fraction division whose slash grouping is
+ambiguous (`What is 1/2 / 1/4?`) is declined with both readings offered and its
+`problem_category` is `exact rational arithmetic`: the question was read, so the
+board and the connector do not call it an unmatched question. The connector uses no provider or paid credits.
 
 ### Optional provider consent
 

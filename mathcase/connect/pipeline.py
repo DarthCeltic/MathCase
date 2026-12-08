@@ -955,6 +955,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         }
     structured_kind_hint = None
     recognized_label = None
+    fraction_division_decline = formalization.get("kind") == "review" and _is_fraction_division_decline(claim)
     if formalization.get("kind") == "review" and not named_open_problem and not _LARGEST_PRIME_QUESTION.fullmatch(claim):
         if re.search(r"\b(?:gcd|greatest common divisor)\b", lowered):
             structured_kind_hint = "gcd"
@@ -1000,6 +1001,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "circle_area" if "circle" in lowered else "unit_conversion" if "convert" in lowered else "pythagoras"
         elif re.search(r"\b(?:ratio|proportion|unit rate|percent change|percentage change|simple interest)\b", lowered):
             structured_kind_hint = "ratio_simplify"
+        elif fraction_division_decline:
+            # The wording was read as a fraction division and declined only
+            # because its grouping is ambiguous; it is not an unmatched question.
+            recognized_label = "exact rational arithmetic"
         elif re.search(
             r"(?:\d*\.\d+\s*(?:\.\.\.|…)|(?:(?:repeating|recurring)(?:\s+\w+){0,3}\s+decimal)|(?:decimal(?:\s+\w+){0,3}\s+(?:repeating|recurring)))",
             lowered,
@@ -1091,7 +1096,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 questions.append(
                     "Use the kit-order checker with target kits, on-hand kits, kits per pack, unusable kits per pack, and a fixed-per-pack loss assumption."
                 )
-            elif label == "exact rational arithmetic":
+            elif label == "exact rational arithmetic" and not fraction_division_decline:
                 questions.append(
                     "Use an exact rational expression without recurring-decimal notation, or clarify the intended fraction."
                 )
@@ -2108,6 +2113,18 @@ def _spaced_fraction_division_parts(claim: str) -> tuple[str, str] | None:
         if match is not None:
             return match.group("left"), match.group("right")
     return None
+
+
+def _is_fraction_division_decline(claim: str) -> bool:
+    """Whether the wording is one of the fraction divisions declined for an unclear grouping."""
+    return any(
+        review(claim) is not None
+        for review in (
+            _spaced_fraction_division_review,
+            _mixed_number_division_review,
+            _decimal_fraction_division_review,
+        )
+    )
 
 
 def _spaced_fraction_division_review(claim: str) -> dict[str, Any] | None:
