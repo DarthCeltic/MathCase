@@ -1,6 +1,6 @@
 # Check a fraction or midpoint case in your MCP client
 
-**Installing a MathCase bundle?** The checked-in [`manifest.json`](../deploy/mcp-bundle/manifest.json) is the source of truth for the current version and tool list; at this revision the bundle is `1.20.0` with 11 tools. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later before opening it. Restart your client so it can find `uv`. If it reports that the command is missing (`ENOENT` on some clients), check `uv --version` in a new terminal and use the absolute path to the executable in a stdio configuration. Allow internet access for the first dependency download.
+**Installing a MathCase bundle?** The checked-in [`manifest.json`](../deploy/mcp-bundle/manifest.json) is the source of truth for the current version and tool list; at this revision the bundle is `1.21.0` with 11 tools. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.11 or later before opening it. Restart your client so it can find `uv`. If it reports that the command is missing (`ENOENT` on some clients), check `uv --version` in a new terminal and use the absolute path to the executable in a stdio configuration. Allow internet access for the first dependency download.
 
 For the coordinate midpoint family, see the separate
 [midpoint MCP guide](mathcase-mcp-midpoint.md). The same connector now also
