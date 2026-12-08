@@ -2067,6 +2067,52 @@ def _spaced_fraction_division_hint(claim: str) -> str | None:
     return f"Did you mean ({left}) / ({right})?"
 
 
+_MIXED_NUMBER_FRACTION = re.compile(
+    r"(?<![A-Za-z0-9.])(?P<whole>[+-]?\d+)\s+(?P<numerator>\d+)\s*/\s*(?P<denominator>\d+)(?![A-Za-z0-9/])"
+)
+_DECIMAL_FRACTION_DIVISION = re.compile(
+    r"(?<![A-Za-z0-9.])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s*/\s*"
+    r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9])"
+)
+
+
+def _mixed_number_division_review(claim: str) -> dict[str, Any] | None:
+    match = _MIXED_NUMBER_FRACTION.search(claim)
+    if match is None or not re.search(r"/", claim[match.end():]):
+        return None
+    literal = f"{match.group('whole')} {match.group('numerator')}/{match.group('denominator')}"
+    teaching = (
+        f"I read {literal} as a mixed number, but this division needs explicit grouping, so I did not run a checker."
+    )
+    return _review_formalization(
+        teaching,
+        [
+            "Can you add parentheses around the mixed number and the divisor?",
+            "Or should I apply the divisions left to right after you write the mixed number as an improper fraction?",
+        ],
+        plain_answer=teaching,
+    )
+
+
+def _decimal_fraction_division_review(claim: str) -> dict[str, Any] | None:
+    match = _DECIMAL_FRACTION_DIVISION.search(claim)
+    if match is None:
+        return None
+    left = match.group("decimal")
+    fraction = f"{match.group('numerator')}/{match.group('denominator')}"
+    teaching = (
+        f"I left {left} / {fraction} unchecked because a decimal divided by a fraction needs explicit grouping."
+    )
+    return _review_formalization(
+        teaching,
+        [
+            f"Should I divide {left} by ({fraction})?",
+            "Or should I apply the divisions left to right?",
+        ],
+        plain_answer=teaching,
+    )
+
+
 def _value_question_expression(claim: str) -> str:
     expression = re.sub(
         rf"^\s*(?:{_VALUE_LEADIN})\s+",
@@ -2775,6 +2821,12 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer=teaching,
         )
+    mixed_number_review = _mixed_number_division_review(claim)
+    if mixed_number_review is not None:
+        return mixed_number_review
+    decimal_fraction_review = _decimal_fraction_division_review(claim)
+    if decimal_fraction_review is not None:
+        return decimal_fraction_review
     claim_for_math = _expand_magnitude_literals(claim_for_math)
     if re.search(r"/\s*0(?:\D|$)", claim_for_math):
         return _review_formalization(
