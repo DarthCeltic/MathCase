@@ -27,7 +27,7 @@ class DiagnosticsTests(unittest.TestCase):
     def test_disabled_and_public_health(self):
         with self.client("") as client, self.assertNoLogs(LOG, level="INFO"):
             health = client.get("/healthz", headers={"X-Request-ID": "caller-supplied"})
-            self.assertEqual(health.json(), {"status": "ok"})
+            self.assertEqual(health.json(), {"status": "ok", "version": "1.20.0", "commit": ""})
             self.assertRegex(health.headers["x-request-id"], r"^[0-9a-f]{32}$")
             hidden = client.get("/diagnostics", headers={"Authorization": "Bearer any"})
             self.assertEqual((hidden.status_code, hidden.content), (404, b""))

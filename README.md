@@ -2,23 +2,29 @@
 
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
-MathCase checks math for an AI. Ask a question in plain words, or have your AI send a claim in a set form. An exact checker answers True, False with the right value, or says it cannot check that. Every checked answer comes with a receipt anyone can check again.
+MathCase checks math your AI gives it. Every checked answer comes with a receipt
+anyone can re-check, and a changed receipt is refused. The AI does not grade its
+own work, and when MathCase cannot check something it says so instead of guessing.
 
-**[Try MathCase in your browser](https://darthceltic.github.io/mathcase/)** · [Connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title)
+Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
+or [connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title);
+the same checker and replay path works in each.
 
-Paste `What is 2 + 2 = 5?` to see MathCase catch the false claim and show the
-computed value. Every checked result has a receipt that can be replayed.
-
-[What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
+MathCase is not a general calculator or proof assistant. The coverage table says
+exactly what it checks.
 
 ## Try MathCase in your AI client
 
 The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
 
+[What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
+
+Run the complete provider-free release gate with `uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_all.py`. Add `--site-root PATH` to include the companion Pages checkout; the command runs the same source, connector-parity, encoding, line-ending and shallow-clone guards before the site checks.
+
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. Allow about 20 seconds or more on a cold start. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | The published 1.4.0 bundle is historical. Build the checked-in 1.20.0 manifest from this checkout, or use the [published releases](https://github.com/DarthCeltic/MathCase/releases) when the owner publishes that build. Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Downloadable MCP bundle | 11 | The published [1.20.0 bundle](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.20.0) is available now. Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 19 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
@@ -68,6 +74,11 @@ If a question does not fit one of these forms, MathCase says so, names the neare
 To replay someone else’s saved fraction or midpoint case, pass the same [versioned case file](docs/exact-case.md) to Python or to the MCP tool `mathcase_replay`. The checker recomputes the verdict and compares the saved receipt and checker fingerprints.
 
 **[Bring your own problem](docs/hosted-mcp.md#bring-your-own-problem).** [How many kits should we order?](examples/kit-order/README.md) shows how a connected AI can turn an everyday decision into a calculation, check one pack fewer and keep receipts for the answer. [Try the editable kit-order board](https://darthceltic.github.io/mathcase/visitor/kit-order.html).
+
+## Research side
+
+The sections below hold saved evidence, research records, the local Go workbench,
+and project history. They are separate from the hosted plain-question door.
 
 ## Follow a proof
 

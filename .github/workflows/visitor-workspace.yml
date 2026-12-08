@@ -9,7 +9,7 @@ on:
       - "lean-toolchain"
       - "proofs/r0b/lean-toolchain"
       - "scripts/*check_visitor_case.py"
-      - "visitor-examples/**"
+      - "visitor/examples/**"
 
 permissions:
   contents: read
@@ -29,6 +29,6 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" -w /workspace mathcase-visitor bash -ec '
             test "$(cat lean-toolchain)" = "$(cat proofs/r0b/lean-toolchain)"
             elan toolchain install "$(cat lean-toolchain)"
-            python3 -B scripts/check_visitor_case.py visitor-examples/MyCase.lean --receipt /tmp/MyCase.json
+            python3 -B scripts/check_visitor_case.py visitor/examples/MyCase.lean --receipt /tmp/MyCase.json
             python3 -B -m unittest discover -s scripts -p test_check_visitor_case.py -v
           '
