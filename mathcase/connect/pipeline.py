@@ -153,6 +153,22 @@ _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_UNIT_COUNT = r"(?P<value>[0-9]+(?:\.[0-9]+)?|an?|one)"
+# "How many inches are in a yard?", "How many feet is 2 miles?" ...
+_HOW_MANY_UNITS_QUESTION = re.compile(
+    rf"^\s*how\s+many\s+(?P<to_unit>[A-Za-z]+)\s+(?:are\s+there\s+in|are\s+in|are|in|is|make\s+up)\s+{_UNIT_COUNT}\s+(?P<from_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+# "What is 2 miles in feet?", "What's 3 hours in minutes?"
+_WHAT_IS_UNITS_QUESTION = re.compile(
+    rf"^\s*what(?:\s+is|['\u2019]s)\s+{_UNIT_COUNT}\s+(?P<from_unit>[A-Za-z]+)\s+(?:in|to)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+# "Convert a kilometer to meters"
+_CONVERT_ONE_UNIT_QUESTION = re.compile(
+    r"^\s*convert\s+(?P<value>an?|one)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in|into)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTOR_QUESTION = re.compile(
     r"^\s*(?:factor(?:ize|ise)?|(?:(?:what\s+(?:is|are)|find|list|give\s+me)\s+)?(?:the\s+)?prime\s+factor(?:s|ization)?\s+of)"
@@ -702,6 +718,9 @@ _UNIT_SINGULARS = {
     "weeks": "week", "miles": "mile", "kilometers": "kilometer", "kilometres": "kilometre",
     "meters": "meter", "metres": "metre", "pounds": "pound", "boxes": "box",
     "inches": "inch", "feet": "foot", "dollars": "dollar", "seconds": "second",
+    "centimeters": "centimeter", "centimetres": "centimetre", "millimeters": "millimeter",
+    "millimetres": "millimetre", "yards": "yard", "grams": "gram", "kilograms": "kilogram",
+    "ounces": "ounce",
 }
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -1914,6 +1933,47 @@ def _safe_integer_expression(text: str) -> tuple[str, int] | None:
     return lean, value
 
 
+def _match_unit_conversion(claim: str) -> tuple[str, str, str] | None:
+    """Return (value, from_unit, to_unit) for a unit-conversion question, else None."""
+    for pattern in (_UNIT_QUESTION, _HOW_MANY_UNITS_QUESTION, _WHAT_IS_UNITS_QUESTION, _CONVERT_ONE_UNIT_QUESTION):
+        match = pattern.fullmatch(claim)
+        if match:
+            value = match.group("value")
+            return (
+                "1" if value.casefold() in {"a", "an", "one"} else value,
+                match.group("from_unit").casefold(),
+                match.group("to_unit").casefold(),
+            )
+    return None
+
+
+def _unit_table_review() -> dict[str, Any]:
+    return _review_formalization(
+        "I recognize a unit-conversion request, but those units or words are not in the exact conversion table.",
+        [
+            "Which allowlisted units should I convert?",
+            "For a working example, try 'Convert 10 kilometers to miles'?",
+        ],
+        plain_answer="These units are not checked by the current exact conversion table.",
+    )
+
+
+def _unit_dimension_review(from_unit: str, to_unit: str) -> dict[str, Any] | None:
+    """Decline, with a true sentence, a conversion between different kinds of unit."""
+    source, target = concrete_math.unit_dimension(from_unit), concrete_math.unit_dimension(to_unit)
+    if source is None or target is None or source[0] == target[0]:
+        return None
+    sentence = f"{source[1].capitalize()} measure {source[0]} and {target[1]} measure {target[0]}, so they cannot be converted."
+    return _review_formalization(
+        f"{sentence} I did not run a checker.",
+        [
+            "Which two units of the same kind should I convert?",
+            "For a working example, try 'How many feet are in a mile?'",
+        ],
+        plain_answer=sentence,
+    )
+
+
 def _native_formalization(
     claim: str,
     *,
@@ -2177,6 +2237,20 @@ def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
 
 def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
+
+
+def _unit_name_for(amount: Any, unit: Any) -> Any:
+    """Use the singular unit name when the amount is exactly 1 ("1 foot", not "1 feet")."""
+    if not isinstance(unit, str):
+        return unit
+    try:
+        if isinstance(amount, dict):
+            exactly_one = Fraction(int(amount["numerator"]), int(amount["denominator"])) == 1
+        else:
+            exactly_one = Fraction(str(amount).strip()) == 1
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return unit
+    return _singular_unit(unit) if exactly_one else unit
 
 
 def _spaced_fraction_division_hint(claim: str) -> str | None:
@@ -2579,10 +2653,12 @@ def _plain_answer_for_native(
     if operation == "unit_convert":
         exact = _fraction_display(result)
         rounded = _decimal_display(result)
+        from_unit = _unit_name_for(arguments.get("value"), arguments.get("from_unit"))
+        to_unit = _unit_name_for(result, arguments.get("to_unit"))
         if isinstance(result, dict) and _is_terminating_fraction(result):
-            return f"{arguments.get('value')} {arguments.get('from_unit')} = {rounded} {arguments.get('to_unit')}"
+            return f"{arguments.get('value')} {from_unit} = {rounded} {to_unit}"
         return (
-            f"{arguments.get('value')} {arguments.get('from_unit')} = {exact} {arguments.get('to_unit')} "
+            f"{arguments.get('value')} {from_unit} = {exact} {to_unit} "
             f"(≈ {rounded} {arguments.get('to_unit')}, rounded to 5 decimal places)"
         )
     return str(result)
@@ -3592,16 +3668,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The percent and amount are exact decimal quantities, not measurements with uncertainty."],
             target=f"({percent}/100) * {amount}",
         )
-    match = _UNIT_QUESTION.fullmatch(claim_for_math)
-    if match:
-        value, from_unit, to_unit = match.group("value"), match.group("from_unit"), match.group("to_unit")
+    unit_request = _match_unit_conversion(claim_for_math)
+    if unit_request is not None:
+        value, from_unit, to_unit = unit_request
+        mismatch = _unit_dimension_review(from_unit, to_unit)
+        if mismatch is not None:
+            return mismatch
         inputs = {"operation": "unit_convert", "arguments": {"value": value, "from_unit": from_unit, "to_unit": to_unit}, "expected": None}
-        return _native_formalization(
+        formalized = _native_formalization(
             claim, case_id=concrete_math.CASE_ID, inputs=inputs,
             meaning=f"Convert {value} {from_unit} to {to_unit} using an allowlisted exact factor.", domain="exact unit conversion",
             assumptions=["The named units use MathCase's allowlisted exact factors; no location, temperature, or measurement uncertainty is inferred."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
+        return formalized if formalized is not None else _unit_table_review()
     match = _UNIT_EQUALITY_QUESTION.fullmatch(claim_for_math)
     if match:
         value, from_unit, expected, to_unit = (
@@ -4060,14 +4140,7 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             plain_answer="This fraction, decimal or percent conversion is not checked yet.",
         )
     if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
-        return _review_formalization(
-            "I recognize a unit-conversion request, but those units or words are not in the exact conversion table.",
-            [
-                "Which allowlisted units should I convert?",
-                "For a working example, try 'Convert 10 kilometers to miles'?",
-            ],
-            plain_answer="These units are not checked by the current exact conversion table.",
-        )
+        return _unit_table_review()
     return None
 
 
