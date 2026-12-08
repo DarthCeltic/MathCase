@@ -2052,31 +2052,45 @@ def _singular_unit(word: str) -> str:
 
 
 def _spaced_fraction_division_hint(claim: str) -> str | None:
-    match = re.search(
-        r"(?P<left>[+-]?\d+/[+-]?\d+)\s+/\s+"
-        r"(?P<right>[+-]?\d+/[+-]?\d+)",
-        claim,
-    )
-    if match is None:
+    parts = _spaced_fraction_division_parts(claim)
+    if parts is None:
         return None
-    left = re.sub(r"\s+", "", match.group("left"))
-    right = re.sub(r"\s+", "", match.group("right"))
+    left, right = parts
     return f"Did you mean ({left}) / ({right})?"
+
+
+def _spaced_fraction_division_parts(claim: str) -> tuple[str, str] | None:
+    """Return operands when whitespace makes a fraction division grouping ambiguous."""
+    number = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)"
+    fraction = rf"{number}/{number}"
+    operand = rf"(?:{fraction}|[+-]?\d+)"
+    for pattern in (
+        rf"(?<![\d./])(?P<left>{operand})\s+/\s*(?P<right>{fraction})",
+        rf"(?<![\d./])(?P<left>{operand})\s*/\s+(?P<right>{fraction})",
+    ):
+        match = re.search(pattern, claim)
+        if match is not None:
+            return match.group("left"), match.group("right")
+    return None
 
 
 def _spaced_fraction_division_review(claim: str) -> dict[str, Any] | None:
     """Decline an unparenthesized ``a/b / c/d`` before it can be misread."""
-    match = re.search(
-        r"(?P<left>[+-]?\d+/[+-]?\d+)\s+/\s+"
-        r"(?P<right>[+-]?\d+/[+-]?\d+)",
-        claim,
-    )
-    if match is None:
+    parts = _spaced_fraction_division_parts(claim)
+    if parts is None:
         return None
-    left = match.group("left")
-    right = match.group("right")
+    left, right = parts
+    if "." in left or "." in right:
+        return _review_formalization(
+            "I did not check this spaced fraction division because the slash grouping is ambiguous.",
+            ["Which grouping did you mean? Add parentheses, for example (0.5/2) / (1/4)."],
+            plain_answer="I did not check this spaced fraction division because the slash grouping is ambiguous.",
+        )
     try:
-        left_num, left_den = (int(part) for part in left.split("/"))
+        if "/" in left:
+            left_num, left_den = (int(part) for part in left.split("/"))
+        else:
+            left_num, left_den = int(left), 1
         right_num, right_den = (int(part) for part in right.split("/"))
         if left_den == 0 or right_num == 0 or right_den == 0:
             return None

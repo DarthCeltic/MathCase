@@ -98,6 +98,24 @@ class PlainQuestionRung0dTests(unittest.TestCase):
         self.assertIn("3/2", parenthesized["plain_answer"])
         self.assertIn("64/8/4/2 = 1", self._formalization("What is 64/8/4/2?")["plain_answer"])
 
+    def test_spaced_fraction_division_boundaries_do_not_misquote_or_miss(self):
+        for question, first, second in (
+            ("What is 0.5/2 / 1/4?", "(0.5/2) / (1/4)", None),
+            ("What is 3/5 /9/10?", "(3/5) / (9/10)", "1/150"),
+            ("What is 3/5/ 9/10?", "(3/5) / (9/10)", "1/150"),
+            ("What is 12 / 3/4?", "(12) / (3/4)", "1"),
+        ):
+            with self.subTest(question=question):
+                result = self._formalization(question)
+                self.assertEqual(result["formalization_status"], "NEEDS_REVIEW")
+                self.assertIn(first, " ".join(result["questions"]))
+                if second is not None:
+                    self.assertIn(second, " ".join(result["questions"]))
+                else:
+                    self.assertNotIn("= 10", " ".join(result["questions"]))
+        kept = self._formalization("What is 3/4 / 2?")
+        self.assertIn("3/8", kept["plain_answer"])
+
     def test_unit_rate_variants_keep_words_and_use_per(self):
         cases = {
             "A car goes 180 miles in 4 hours. What is the unit rate?": "Unit rate: 45 miles per hour",
