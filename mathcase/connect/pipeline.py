@@ -109,7 +109,8 @@ _EQUALITY = re.compile(
     r"(?P<rhs>[0-9.()+*/^ \t-]+)\s*[.?]?\s*$",
     re.IGNORECASE,
 )
-_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_VALUE_LEADIN = r"(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|work\s+out|evaluate)"
+_EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -136,7 +137,7 @@ _CHOOSE_EQUALITY_QUESTION = re.compile(
     r"^\s*(?:is\s+)?(?P<n>[0-9]+)\s+(?:choose|pick)\s+(?P<k>[0-9]+)\s*(?:=|equals|is\s+equal\s+to)\s*(?P<expected>[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
-_PERCENT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
+_PERCENT_QUESTION = re.compile(rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<percent>[0-9]+(?:\.[0-9]+)?)\s*(?:%|percent(?:age)?)\s+of\s+(?P<amount>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE)
 _COMPOSITE_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s+composite\s*[?!.]?\s*$", re.IGNORECASE)
 _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\s+(?P<b>[+-]?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
@@ -150,7 +151,7 @@ _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
 _WORD_ARITHMETIC_QUESTION = re.compile(
-    r"^\s*(?:what\s+is\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
+    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
     r"(?P<op>times|plus|minus|divided\s+by)\s+"
     r"(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -506,7 +507,7 @@ _UNIT_SINGULARS = {
 }
 _COIN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s+in\s+(?P<n>[0-9]+)\s+(?:fair\s+)?coin\s+flips?\s*[?!.]?\s*$", re.IGNORECASE)
 _COIN_QUESTION_IF = re.compile(r"^\s*if\s+i\s+flip\s+(?P<n>[0-9]+)\s+coins?\s*,?\s+what\s+is\s+the\s+(?:probability|chance)\s+of\s+exactly\s+(?P<k>[0-9]+)\s+heads?\s*[?!.]?\s*$", re.IGNORECASE)
-_RATIONAL_EXPRESSION_QUESTION = re.compile(r"^\s*(?:what\s+is|calculate|compute|evaluate)\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
+_RATIONAL_EXPRESSION_QUESTION = re.compile(rf"^\s*(?:(?P<lead>{_VALUE_LEADIN})\s+)?(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _POWER_NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:\s*/\s*[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))?"
 _POWER_BASE = rf"(?:\({_POWER_NUMBER}\)|{_POWER_NUMBER})"
 _POWER_WORD_QUESTION = re.compile(
@@ -1567,7 +1568,10 @@ def _case_suggestion_explanation(suggestions: list[dict[str, Any]]) -> tuple[str
 def _validate_text(value: Any, *, name: str, limit: int) -> str:
     if not isinstance(value, str):
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must be text.")
-    normalized = value.strip()
+    # Browser textareas and MCP clients may send any of LF, CRLF or CR.  Make
+    # those line breaks ordinary spaces before parsing, while still rejecting
+    # every other control character.
+    normalized = re.sub(r"\r\n?|\n", " ", value).strip()
     if not normalized:
         raise _refusal("PIPELINE_INPUT_INVALID", f"{name} must not be empty.")
     if len(normalized) > limit:
@@ -1793,6 +1797,25 @@ def _decimal_display(value: Any) -> str:
     return rendered or "0"
 
 
+def _exact_value_display(text: Any, *, include_fraction: bool = True) -> str:
+    """Render a receipt value without turning a repeating decimal into an equality."""
+    raw = str(text)
+    try:
+        value = Fraction(raw)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return raw
+    fraction = str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
+    if value.denominator == 1:
+        return fraction
+    payload = {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+    if _is_terminating_fraction(payload):
+        decimal = _decimal_display(payload)
+        return f"{fraction} = {decimal}" if include_fraction else decimal
+    # A bare fraction is exact and does not imply that a decimal expansion was
+    # shown.  Only an actual repeating decimal should carry a repeating note.
+    return fraction
+
+
 def _concrete_decimal_literal(value: str) -> str | None:
     """Convert a terminating rational spelling to an exact decimal literal."""
     compact = value.replace(" ", "")
@@ -1837,6 +1860,13 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\s*\*\s*", " × ", rendered)
+    rendered = re.sub(r"(?<=\d)\s*\+\s*(?=[+-]?\d)", " + ", rendered)
+    rendered = re.sub(r"(?<=\d)\s*-\s*(?=\d)", " - ", rendered)
+    # A chained division is left associative. Keep every slash in a chain
+    # rendered the same way; spacing only the first slash changes the visible
+    # grouping and can make a true receipt read like a different expression.
+    if rendered.count("/") < 2:
+        rendered = re.sub(r"(?P<numerator>\d{2,})\s*/\s*(?=[+-]?\d)", r"\g<numerator> / ", rendered)
     return re.sub(r"\s+", " ", rendered).strip()
 
 
@@ -1867,7 +1897,7 @@ def _spaced_fraction_division_hint(claim: str) -> str | None:
 
 def _value_question_expression(claim: str) -> str:
     expression = re.sub(
-        r"^\s*(?:what\s+is|how\s+much\s+is|compute|calculate|evaluate)\s+",
+        rf"^\s*(?:{_VALUE_LEADIN})\s+",
         "",
         claim,
         flags=re.IGNORECASE,
@@ -1937,20 +1967,40 @@ def _plain_answer_for_native(
             return f"{number} = {rendered}"
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
-        is_value_question = bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", claim, re.IGNORECASE))
+        is_value_question = bool(re.match(rf"^\s*{_VALUE_LEADIN}\b", claim, re.IGNORECASE))
+        is_bare_expression = bool(
+            re.fullmatch(r"\s*[+\-0-9A-Za-z.,()*/^×x\s]+\s*[?!.]?\s*", claim, re.IGNORECASE)
+            and re.search(r"\d", claim)
+            and not re.match(r"^\s*(?:is|are|does|do|can|will|should)\b", claim, re.IGNORECASE)
+            and not re.search(r"=|\bequals?\b|\bis\s+equal\s+to\b", claim, re.IGNORECASE)
+        )
         claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))
         is_worded_expression = bool(re.fullmatch(
             r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
             claim,
             re.IGNORECASE,
         ))
-        if (is_value_question and not claimed_equality) or is_worded_expression:
+        if (is_value_question and not claimed_equality) or is_worded_expression or is_bare_expression:
             expression = _value_question_expression(claim)
             if re.fullmatch(r"0\s*\^\s*0", expression, re.IGNORECASE):
                 return "0^0 = 1 by convention"
+            normalized_claim = receipt.get("normalized_claim")
+            # Preserve the historical wording for grouped numbers and the
+            # learner-friendly word forms.  Magnitude suffixes and bare
+            # expressions use the normalized receipt claim so the expanded
+            # reading is visible in the answer.
+            preserve_input = is_worded_expression or "," in expression
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
-            return f"{_display_expression(expression)} = {_fraction_display({'numerator': right, 'denominator': '1'})}"
+            if not preserve_input and isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
+                expression = normalized_claim.split("=", 1)[0].strip()
+            magnitude_decimal = bool(re.search(
+                r"[+-]?\d+\.\d+\s*(?:[kKMB]|thousand|million|billion)\b",
+                claim,
+                re.IGNORECASE,
+            ))
+            include_fraction = not ("^" in expression and "." in expression) and not magnitude_decimal
+            return f"{_display_expression(expression)} = {_exact_value_display(right, include_fraction=include_fraction)}"
         equal = verdict == "ARITHMETIC_TRUE"
         if equal and re.search(r"\b0\s*\^\s*0\b", claim, re.IGNORECASE):
             return "True — 0^0 = 1 by convention"
@@ -1963,7 +2013,16 @@ def _plain_answer_for_native(
             raw_lhs, raw_rhs = (part.strip() for part in normalized_claim.split("=", 1))
             lhs = _display_expression(raw_lhs)
             computed_left = _fraction_display(left)
-            claimed_right = _display_expression(raw_rhs)
+            # Keep the claimed value exactly as the receipt recorded it.  In
+            # particular, do not insert display spaces into a fractional
+            # right-hand side: callers and replay tests use that exact token.
+            # A claimed rational is a single value, so keep its canonical
+            # fraction token (11/6), while still using × for compound
+            # expressions such as 3*2.
+            if re.fullmatch(r"[+-]?\d+\s*/\s*[+-]?\d+", raw_rhs):
+                claimed_right = re.sub(r"\s+", "", raw_rhs)
+            else:
+                claimed_right = _display_expression(raw_rhs)
             if equal:
                 return f"True — {lhs} = {claimed_right}"
             return f"False — {lhs} = {computed_left}, not {claimed_right}"
@@ -2068,6 +2127,62 @@ def _prepare_grouped_numbers(claim: str) -> tuple[str, str | None]:
         if "," in token and not re.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+", token):
             return claim, token
     return re.sub(r"(?<=\d),(?=\d)", "", claim), None
+
+
+_MAGNITUDE_FACTORS = {
+    "k": 1_000,
+    "m": 1_000_000,
+    "b": 1_000_000_000,
+    "thousand": 1_000,
+    "million": 1_000_000,
+    "billion": 1_000_000_000,
+}
+
+
+def _expand_magnitude_literals(claim: str) -> str:
+    """Expand an exact numeric magnitude suffix before routing the sentence.
+
+    The expansion is deliberately lexical and finite: a number immediately
+    followed by K/M/B or thousand/million/billion is replaced by the exact
+    integer it denotes.  The expanded text becomes the receipt-bound claim,
+    so the answer makes the interpretation visible instead of silently
+    treating a magnitude word as an identifier.
+    """
+
+    # Structured routes own their units and mathematical nouns.  Expanding a
+    # bare ``m`` in a geometry or number-theory question would silently turn
+    # metres (or an identifier) into millions before that route can decline.
+    if re.search(
+        r"\b(?:area|perimeter|rectangle|triangle|circle|shape|unit|mean|average|gcd|lcm|"
+        r"factor|factorial|prime|divisib(?:le|ility)|square\s+root|squared)\b",
+        claim,
+        re.IGNORECASE,
+    ):
+        return claim
+
+    pattern = re.compile(
+        r"(?<![A-Za-z0-9.])(?P<number>[+-]?(?:\d+(?:\.\d+)?|\.\d+))"
+        r"(?:(?P<word>\s*(?i:thousand|million|billion))|(?P<letter>[kKMB]))(?![A-Za-z0-9])",
+    )
+
+    def replace(match: re.Match[str]) -> str:
+        try:
+            number = Fraction(match.group("number"))
+            suffix = match.group("word")
+            if suffix is not None:
+                suffix = suffix.strip().casefold()
+            else:
+                # The compact letter form is intentionally case-sensitive:
+                # m/b are ordinary letters, while K/M/B are magnitude marks.
+                suffix = match.group("letter").casefold()
+            expanded = number * _MAGNITUDE_FACTORS[suffix]
+        except (KeyError, ValueError, ZeroDivisionError):
+            return match.group(0)
+        if expanded.denominator != 1:
+            return _decimal_display({"numerator": str(expanded.numerator), "denominator": str(expanded.denominator)})
+        return str(expanded.numerator)
+
+    return pattern.sub(replace, claim)
 
 
 def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
@@ -2487,6 +2602,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer=teaching,
         )
+    claim_for_math = _expand_magnitude_literals(claim_for_math)
     if re.search(r"/\s*0(?:\D|$)", claim_for_math):
         return _review_formalization(
             "Division by zero is undefined, so I did not run a checker.",
@@ -2524,6 +2640,20 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 f"Your wording asks whether the square root of 2 is {'irrational' if asked_irrational else 'rational'}; review that limit before reusing it."
             ),
         )
+    if re.fullmatch(r"\s*sqrt\s*\(\s*2\s*\)\s*[?!.]?\s*", claim_for_math, re.IGNORECASE):
+        result = _review_with_route(
+            "This is √2. It is irrational, so I did not run a fresh exact-rational checker for the bare expression.",
+            [
+                "Would you like the saved square-root-of-two replay opened?",
+                "For a working exact check, try 'Is the square root of 2 rational?'",
+            ],
+            case_id="prime-sqrt2-source-replay-v1",
+            title="saved square-root-of-two source replay",
+            availability="package-replay",
+            reason="The bare expression names the saved √2 irrationality record; it is not a new numeric equality.",
+        )
+        result["plain_answer"] = "√2 is irrational; I did not run a fresh checker for this bare expression."
+        return result
     if _GOLDBACH_QUESTION.fullmatch(claim_for_math):
         result = _review_formalization(
             "This is Goldbach's conjecture. MathCase does not claim a proof from a bounded search; Explore can record evidence up to a chosen limit.",
@@ -3147,6 +3277,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     match = _RATIONAL_EXPRESSION_QUESTION.fullmatch(claim_for_math)
     if match:
         expression = match.group("expr").strip()
+        lead = (match.group("lead") or "").casefold()
         integer_value = _safe_integer_expression(expression)
         if integer_value is not None and (has_grouped_integer or "(" in expression or ")" in expression):
             _, value = integer_value
@@ -3158,7 +3289,21 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 target=equality,
             )
         if integer_value is not None:
-            return None
+            _, value = integer_value
+            equality = f"{expression} = {value}"
+            # Bare closed expressions and all recognized value lead-ins are
+            # first-class value questions.
+            if lead == "what is":
+                return None
+            return _native_formalization(
+                claim,
+                case_id="rational-arithmetic",
+                inputs={"claim": equality},
+                meaning=f"Evaluate the exact natural-number expression {expression}.",
+                domain="exact natural-number arithmetic",
+                assumptions=["The expression uses only nonnegative integers, parentheses, +, *, and integer powers."],
+                target=equality,
+            )
         if not any(symbol in expression for symbol in "/-."):
             return None
         try:
@@ -3231,6 +3376,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     if native is not None:
         return native
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
+    claim_for_math = _expand_magnitude_literals(claim_for_math)
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim_for_math, flags=re.IGNORECASE)
     # A few everyday spellings are safe aliases for the tiny arithmetic
