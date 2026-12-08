@@ -91,10 +91,46 @@ class PublicDocsContractTests(unittest.TestCase):
             }
             self.assertIn(anchor.casefold(), headings, f"{target}#{anchor} has no heading")
 
+    def test_readme_first_screen_is_plain_short_and_in_order(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        first_screen = readme.split("\n## ", 1)[0]
+        visible = re.sub(r"!?(\[[^\]]*\])\([^)]*\)", r"\1", first_screen)
+        words = re.findall(r"\b[\w’'-]+\b", visible)
+        self.assertLessEqual(len(words), 120)
+        self.assertNotIn("|", visible)
+        phrases = [
+            "checks math your AI gives it",
+            "changed receipt is refused",
+            "Try it in one minute",
+            "not a general calculator or proof assistant",
+        ]
+        positions = [first_screen.casefold().index(phrase.casefold()) for phrase in phrases]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("Claude", first_screen)
+        self.assertIn("ChatGPT", first_screen)
+        self.assertIn("Gemini", first_screen)
+
     def test_archived_host_verifier_link_uses_rendered_heading_slug(self):
         deploy_readme = (ROOT / "deploy" / "mcp-http" / "README.md").read_text(encoding="utf-8")
         self.assertIn("../../docs/hosted-mcp.md#reproduce-the-archived-191-service-check", deploy_readme)
         self.assertNotIn("#reproduce-the-archived-1-9-1-service-check", deploy_readme)
+
+    def test_architecture_is_factual_and_under_five_hundred_words(self):
+        architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(re.findall(r"\b[\w’'-]+\b", architecture)), 500)
+        for required in (
+            "mathcase/connect/",
+            "cmd/mathcase/",
+            "pipeline.py:start_pipeline",
+            "catalog.py",
+            "registered_replay.py",
+            "reproduction/CASE_REGISTRY.json",
+            "reproduction/PACKAGE_INDEX.json",
+            "question -> checker -> receipt",
+            "claim -> workbench -> evidence -> registry -> checker",
+            "Do not hand-edit generated files",
+        ):
+            self.assertIn(required, architecture)
 
 
 if __name__ == "__main__":
