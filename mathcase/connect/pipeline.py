@@ -2358,6 +2358,29 @@ def _expand_magnitude_literals(claim: str) -> str:
     return pattern.sub(replace, claim)
 
 
+_DIVISOR_LITERAL = re.compile(
+    r"/\s*(?:(?P<parenthesized>\(\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*\))"
+    r"|(?P<bare>[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?![\d.()+*^-])))"
+)
+
+
+def _has_zero_divisor(claim: str) -> bool:
+    """Return whether a slash is followed by a numeric zero value.
+
+    The old guard looked only at the first character after ``/`` and therefore
+    treated ``0.5`` and ``0.25`` as zero.  Inspect each literal operand after a
+    slash and let ``Fraction`` decide its exact value instead.
+    """
+    for match in _DIVISOR_LITERAL.finditer(claim):
+        token = (match.group("parenthesized") or match.group("bare")).strip().strip("()").strip()
+        try:
+            if Fraction(token) == 0:
+                return True
+        except (TypeError, ValueError, ZeroDivisionError):
+            continue
+    return False
+
+
 def _sqrt_review(claim: str, raw: str) -> dict[str, Any]:
     try:
         value = Fraction(raw)
@@ -2776,7 +2799,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             plain_answer=teaching,
         )
     claim_for_math = _expand_magnitude_literals(claim_for_math)
-    if re.search(r"/\s*0(?:\D|$)", claim_for_math):
+    if _has_zero_divisor(claim_for_math):
         return _review_formalization(
             "Division by zero is undefined, so I did not run a checker.",
             ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
@@ -3421,6 +3444,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
+        try:
+            decimal_arithmetic_v2.check_arithmetic(normalized_equality)
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
         return _native_formalization(
             claim, case_id="rational-arithmetic", inputs={"claim": normalized_equality},
             meaning="Compare the two exact rational expressions in the question.", domain="exact rational arithmetic",
@@ -3481,7 +3513,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             return None
         try:
             value = decimal_arithmetic_v2._expression(expression)
-        except projection.ConnectRefusal:
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
             return None
         equality = f"{expression} = {value.numerator}/{value.denominator}"
         return _native_formalization(
