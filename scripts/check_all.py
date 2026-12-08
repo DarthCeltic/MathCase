@@ -24,7 +24,7 @@ MOJIBAKE_ALLOWLIST = {"tests/test_two_engine_contract.py"}
 HISTORY_PATTERN = re.compile(r"\[\s*[\"']git[\"']\s*,\s*[\"'](?:rev-list|log|show|cat-file)[\"']")
 SHALLOW_SAFE_HISTORY_FILES = {
     "tests/test_registered_replay.py": "needs full history: source revision",
-    "tests/test_public_release_artifacts.py": "needs full history: pinned visitor source revisions",
+    "tests/test_public_release_artifacts.py": "needs full history: pinned visitor source revision",
 }
 
 

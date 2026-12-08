@@ -32,8 +32,18 @@ class RegisteredReplayTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(shallow.returncode, 0, shallow.stderr)
-        if shallow.stdout.strip().lower() == "true":
-            self.skipTest(f"needs full history: source revision {revision}")
+        revision_check = subprocess.run(
+            ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+            cwd=registered_replay.ROOT,
+            capture_output=True,
+            text=True,
+            env=git_env,
+            check=False,
+        )
+        if revision_check.returncode != 0:
+            if shallow.stdout.strip().lower() == "true":
+                self.skipTest(f"needs full history: source revision {revision}")
+            self.fail(revision_check.stderr)
 
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
