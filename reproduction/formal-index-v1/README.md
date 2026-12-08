@@ -4,9 +4,10 @@ This directory contains the eight-record offline fixture for the pinned
 MathCase formal index. It is a test fixture, not a copy of the private dataset.
 The source pin and the four complete-file SHA-256 values live in
 `mathcase.connect.research_evidence`. The six `formal-papers:` records are
-upstream metadata from Google DeepMind's Formal Papers corpus; the two
-`mathcase:` records are MathCase inventory metadata. Every fixture record keeps
-`replayed_by_mathcase: false`: MathCase did not compile upstream work.
+upstream metadata from Google DeepMind's Formal Papers corpus and keep
+`replayed_by_mathcase: false`: MathCase did not compile upstream work. The two
+`mathcase:` records preserve their existing MathCase inventory metadata,
+including their own replay flags.
 
 The opt-in fetch command is:
 
