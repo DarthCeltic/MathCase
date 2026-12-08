@@ -1811,16 +1811,33 @@ def _expand_magnitude_literals(claim: str) -> str:
     treating a magnitude word as an identifier.
     """
 
+    # Structured routes own their units and mathematical nouns.  Expanding a
+    # bare ``m`` in a geometry or number-theory question would silently turn
+    # metres (or an identifier) into millions before that route can decline.
+    if re.search(
+        r"\b(?:area|perimeter|rectangle|triangle|circle|shape|unit|mean|average|gcd|lcm|"
+        r"factor|factorial|prime|divisib(?:le|ility)|square\s+root|squared)\b",
+        claim,
+        re.IGNORECASE,
+    ):
+        return claim
+
     pattern = re.compile(
         r"(?<![A-Za-z0-9.])(?P<number>[+-]?(?:\d+(?:\.\d+)?|\.\d+))"
-        r"\s*(?P<suffix>k|m|b|thousand|million|billion)(?![A-Za-z0-9])",
-        re.IGNORECASE,
+        r"(?:(?P<word>\s*(?i:thousand|million|billion))|(?P<letter>[kKMB]))(?![A-Za-z0-9])",
     )
 
     def replace(match: re.Match[str]) -> str:
         try:
             number = Fraction(match.group("number"))
-            expanded = number * _MAGNITUDE_FACTORS[match.group("suffix").casefold()]
+            suffix = match.group("word")
+            if suffix is not None:
+                suffix = suffix.strip().casefold()
+            else:
+                # The compact letter form is intentionally case-sensitive:
+                # m/b are ordinary letters, while K/M/B are magnitude marks.
+                suffix = match.group("letter").casefold()
+            expanded = number * _MAGNITUDE_FACTORS[suffix]
         except (KeyError, ValueError, ZeroDivisionError):
             return match.group(0)
         if expanded.denominator != 1:
@@ -3019,6 +3036,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
     if native is not None:
         return native
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
+    claim_for_math = _expand_magnitude_literals(claim_for_math)
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim_for_math, flags=re.IGNORECASE)
     # A few everyday spellings are safe aliases for the tiny arithmetic

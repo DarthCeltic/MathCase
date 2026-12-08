@@ -188,6 +188,42 @@ class PipelineTests(unittest.TestCase):
         percent_off = pipeline.start_pipeline("What is 25% off $80?")["data"]["pipeline"]["formalization"]
         self.assertEqual(percent_off["deterministic_verdict"], "NOT_INTERPRETED")
 
+    def test_magnitude_expansion_is_limited_to_arithmetic_routes(self):
+        answered = {
+            "What is 5k + 3k?": "5000 + 3000 = 8000",
+            "What is 5K + 3K?": "5000 + 3000 = 8000",
+            "What is 2M + 1M?": "2000000 + 1000000 = 3000000",
+            "What is 2 million plus 1 million?": "2000000 + 1000000 = 3000000",
+        }
+        for question, expected in answered.items():
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], expected)
+        for question in (
+            "What is 2m + 1m?",
+            "What is the area of a rectangle with length 3 m and width 4 m?",
+            "What is the area of a rectangle 3m by 4m?",
+            "What is the area of a circle with radius 2 m?",
+            "What is the area of a triangle with base 6 m and height 4 m?",
+            "What is the perimeter of a rectangle with length 3 m and width 4 m?",
+            "What is the mean of 2 m, 4 m and 6 m?",
+            "What is 15% of 3 m?",
+            "What is the gcd of 12 m and 18 m?",
+            "What is 5 m times 3 m?",
+            "Is 5 m divisible by 5?",
+            "Is 97 m prime?",
+            "Is 2 m equal to 2000000?",
+            "Factor 12 m",
+            "What is the square root of 4 m?",
+            "What is 3 m squared?",
+            "What is half of 12 m?",
+            "What is 1/2 of 8 m?",
+        ):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertNotEqual(state["status"], "NATIVE_CHECKED")
+                self.assertNotIn("000000", state["formalization"].get("plain_answer", ""))
+
     def test_bare_expression_boundary_inputs_decline_without_guessing(self):
         for question in ("hello", "What is 25% off $80?", "What is 0x10 + 1?", "What is 1 000 + 1?"):
             with self.subTest(question=question):
