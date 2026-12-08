@@ -112,7 +112,13 @@ class PipelineTests(unittest.TestCase):
 
     def test_role_contracts_and_checker_outcomes_are_bound_to_events(self):
         started = pipeline.start_pipeline("Is 91 prime?")["data"]
-        self.assertEqual(set(started["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        self.assertNotIn("ai_roles", started)
+        self.assertNotIn("sharing", started)
+        contract = pipeline.session_contract()["data"]
+        self.assertEqual(set(contract["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        self.assertEqual(contract["ai_guidance"], started["pipeline"]["formalization"]["ai_guidance"])
+        self.assertIn("data.checkpoint", contract["sharing"])
+        self.assertEqual(set(started["role_event_summary"]), {"user"})
         self.assertEqual(started["role_event_summary"]["user"]["events"], 1)
         checked = pipeline.continue_pipeline(
             started["pipeline"]["pipeline_id"], "run_check", role="formalizer",

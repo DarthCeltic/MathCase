@@ -2,7 +2,7 @@ import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
-from importlib.util import find_spec
+from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
 import socket
 import sys
@@ -22,6 +22,28 @@ from mathcase.connect import fraction_server, fractions
 from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
+_VERIFIER_SPEC = spec_from_file_location(
+    "hosted_verifier", Path(__file__).resolve().parents[1] / "deploy/mcp-http/verify_hosted.py",
+)
+verifier = module_from_spec(_VERIFIER_SPEC)
+_VERIFIER_SPEC.loader.exec_module(verifier)
+
+# Twenty claims of up to 200 characters: native checks, false and true
+# equalities, primality, calculus, open problems and proof requests.
+SPREAD_CLAIMS = (
+    "What is 1/2 + 1/3?", "What is 5/6 - 1/4?", "What is 3/4 + 5/6 + 7/12?", "1/2 + 1/3 = 5/6",
+    "1/2 + 1/3 = 1/5", "Is 91 prime?", "Is 97 prime?",
+    "Is every even number greater than 2 the sum of two primes?",
+    "Prove that the square root of 2 is irrational.", "Prove that there are infinitely many primes.",
+    "What happens to 7 under the Collatz map?", "Is the Riemann hypothesis true?",
+    "Solve x^2 - 5x + 6 = 0", "What is the derivative of x^3?", "What is 15% of 80?",
+    "A rectangle has length 6 and width 4. What is the perimeter?", "Is 3 1/2 = 7/2?",
+    "What is 2^10?", "hello", "x" * 200,
+)
+STEP_CYCLE = (
+    ("accept_formalization", {}), ("run_check", {}), ("request_explanation", {}),
+    ("add_result", {"note": "checked by hand"}), ("report_issue", {"note": "the wording is unclear"}),
+)
 PUBLIC_TOOLS = {
     "mathcase_find_fraction_case",
     "mathcase_get_fraction_evidence",
@@ -564,6 +586,132 @@ class CatalogHTTPTests(FractionHTTPTests):
             },
         })[2]["result"]["structuredContent"]
         self.assertEqual(refused["code"], "GUIDED_ACTIONS_DISABLED")
+
+    def call(self, name, **arguments):
+        """Return the wire bytes and the parsed result of one tool call."""
+        message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}
+        status, _headers, body = self.request("POST", body=json.dumps(message), headers=self.rpc_headers)
+        self.assertEqual(status, 200)
+        return len(body), json.loads(body)["result"]
+
+    def test_every_hosted_reply_is_inside_its_wire_budget(self):
+        message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        _status, _headers, body = self.request("POST", body=json.dumps(message), headers=self.rpc_headers)
+        self.assertLessEqual(len(body), verifier.TOOLS_LIST_WIRE_BUDGET)
+        for question in verifier.FIND_CASE_QUESTIONS:
+            with self.subTest(find_case=question):
+                size, result = self.call("mathcase_find_case", **({"question": question} if question else {}))
+                self.assertFalse(result["isError"])
+                self.assertLessEqual(size, verifier.FIND_CASE_WIRE_BUDGET)
+        for claim, steps in verifier.PIPELINE_WALKS:
+            with self.subTest(pipeline=claim):
+                start, result = self.call("mathcase_start_pipeline", claim=claim)
+                self.assertLessEqual(start, verifier.PIPELINE_START_BUDGET)
+                pipeline_id = result["structuredContent"]["data"]["pipeline"]["pipeline_id"]
+                last, _ = start, None
+                status, _ = self.call("mathcase_pipeline_status", pipeline_id=pipeline_id)
+                self.assertLessEqual(status - last, verifier.PIPELINE_STEP_GROWTH)
+                last = status
+                for action, extra in steps:
+                    size, step = self.call("mathcase_continue_pipeline", pipeline_id=pipeline_id, action=action, **extra)
+                    self.assertIn("data", step["structuredContent"], action)
+                    self.assertLessEqual(size - last, verifier.PIPELINE_STEP_GROWTH, action)
+                    last = size
+
+    def test_broad_searches_return_at_most_25_registry_rows_and_say_how_many_matched(self):
+        for question in ("collatz", "ising", "number", "lean"):
+            with self.subTest(question=question):
+                size, result = self.call("mathcase_find_case", question=question)
+                data = result["structuredContent"]["data"]
+                self.assertLessEqual(len(data["registry_matches"]), 25)
+                self.assertGreaterEqual(data["registry_matches_total"], len(data["registry_matches"]))
+                self.assertLess(size, 24_000)
+
+    def test_text_copy_parses_to_exactly_the_structured_content(self):
+        started = self.call("mathcase_start_pipeline", claim="What is 1/2 + 1/3?")[1]
+        pipeline_id = started["structuredContent"]["data"]["pipeline"]["pipeline_id"]
+        calls = [
+            ("mathcase_find_case", {}), ("mathcase_find_case", {"question": "collatz"}),
+            ("mathcase_get_evidence", {"case_id": "rational-arithmetic"}),
+            ("mathcase_get_evidence", {"case_id": "not-a-case"}),
+            ("mathcase_check_case", {"case_id": "rational-arithmetic", "inputs": {"claim": "1/2 + 1/3 = 5/6"}}),
+            ("mathcase_get_coverage", {}), ("mathcase_get_coverage", {"section": "registry"}),
+            ("mathcase_get_coverage", {"section": "session"}), ("mathcase_get_coverage", {"section": "nope"}),
+            ("mathcase_start_pipeline", {"claim": "Is 91 prime?"}),
+            ("mathcase_pipeline_status", {"pipeline_id": pipeline_id}),
+            ("mathcase_continue_pipeline", {"pipeline_id": pipeline_id, "action": "run_check"}),
+            ("mathcase_continue_pipeline", {"pipeline_id": pipeline_id, "action": "clarify_claim"}),
+        ]
+        for name, arguments in calls:
+            with self.subTest(name=name, arguments=arguments):
+                _size, result = self.call(name, **arguments)
+                blocks = [block["text"] for block in result["content"]]
+                # Answer tools lead with a human printout; every tool ends with the JSON copy.
+                self.assertEqual(len(blocks), 2 if name == "mathcase_check_case" else 1)
+                text = blocks[-1]
+                self.assertEqual(json.loads(text), result["structuredContent"])
+                self.assertNotIn("\n", text)
+
+    def test_get_coverage_sections_reach_everything_find_case_no_longer_repeats(self):
+        pages = {"registry": [], "replays": []}
+        for section in pages:
+            offset = 0
+            while offset is not None:
+                size, result = self.call("mathcase_get_coverage", section=section, offset=offset)
+                data = result["structuredContent"]["data"]
+                self.assertLess(size, 20_000)
+                pages[section].extend(data["rows"])
+                offset = data.get("next_offset")
+        from mathcase.connect import catalog, registered_replay
+        self.assertEqual(pages["registry"], catalog._registry_cases())
+        self.assertEqual(pages["replays"], registered_replay.summary())
+        session = self.call("mathcase_get_coverage", section="session")[1]["structuredContent"]["data"]
+        self.assertEqual(set(session["ai_roles"]), {"proposer", "formalizer", "critic", "explainer"})
+        coverage_map = self.call("mathcase_get_coverage")[1]["structuredContent"]["data"]
+        self.assertIn("entries", coverage_map)
+        refusal = self.call("mathcase_get_coverage", section="registry", offset=-1)[1]["structuredContent"]
+        self.assertEqual(refusal["code"], "COVERAGE_OFFSET_INVALID")
+
+    def test_pipeline_start_is_capped_and_each_step_adds_a_bounded_amount(self):
+        largest = (0, "")
+        for claim in SPREAD_CLAIMS:
+            with self.subTest(claim=claim[:40]):
+                start, result = self.call("mathcase_start_pipeline", claim=claim)
+                self.assertLessEqual(start, verifier.PIPELINE_START_BUDGET)
+                largest = max(largest, (start, claim))
+                pipeline_id = result["structuredContent"]["data"]["pipeline"]["pipeline_id"]
+                status, _ = self.call("mathcase_pipeline_status", pipeline_id=pipeline_id)
+                self.assertLessEqual(status, verifier.PIPELINE_START_BUDGET)
+                self.assertLessEqual(status - start, verifier.PIPELINE_STEP_GROWTH)
+                last = status
+                for action, extra in STEP_CYCLE:
+                    size, step = self.call("mathcase_continue_pipeline", pipeline_id=pipeline_id, action=action, **extra)
+                    if "data" not in step["structuredContent"]:
+                        continue  # a refused step is not a reply to grow from
+                    self.assertLessEqual(size - last, verifier.PIPELINE_STEP_GROWTH, (claim[:30], action))
+                    last = size
+        self.assertEqual(largest[1], "What is the derivative of x^3?")
+
+    def test_a_session_driven_to_the_transition_limit_never_grows_by_more_than_the_step_allowance(self):
+        claim = "What is the derivative of x^3?"
+        start, result = self.call("mathcase_start_pipeline", claim=claim)
+        pipeline_id = result["structuredContent"]["data"]["pipeline"]["pipeline_id"]
+        last, steps, index = start, 0, 0
+        while steps < MAX_HTTP_TRANSITIONS and index < 4 * MAX_HTTP_TRANSITIONS:
+            action, extra = STEP_CYCLE[index % len(STEP_CYCLE)]
+            index += 1
+            size, step = self.call("mathcase_continue_pipeline", pipeline_id=pipeline_id, action=action, **extra)
+            data = step["structuredContent"].get("data")
+            if data is None:
+                continue
+            steps += 1
+            self.assertLessEqual(size - last, verifier.PIPELINE_STEP_GROWTH, (steps, action))
+            last = size
+        self.assertEqual(steps, MAX_HTTP_TRANSITIONS)
+        self.assertEqual(data["http_transitions_remaining"], 0)
+        self.assertEqual(data["next_actions"], [])
+        status, _ = self.call("mathcase_pipeline_status", pipeline_id=pipeline_id)
+        self.assertLessEqual(status - last, verifier.PIPELINE_STEP_GROWTH)
 
 
 if __name__ == "__main__":
