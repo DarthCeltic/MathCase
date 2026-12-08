@@ -170,7 +170,7 @@ jobs:
       - name: Walk the same R0b record through both engines
         run: python -I -B scripts/end_to_end_walk.py --work-dir "$RUNNER_TEMP/mathcase-end-to-end"
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
       - name: Go tests, vet and vulnerability scan
         run: |
           go test ./...
