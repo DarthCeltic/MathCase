@@ -113,9 +113,9 @@ _EQUALITY = re.compile(
 _VALUE_LEADIN = r"(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|work\s+out|evaluate)"
 _EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
-_GCD_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:gcd|greatest\s+common\s+divisor)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
-_LCM_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:lcm|least\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?lcm\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?P<n>[0-9]+)\s*factorial\s*[?!.]?\s*$", re.IGNORECASE)
 _FACTORIAL_EQUALITY_QUESTION = re.compile(r"^\s*is\s+(?P<n>[0-9]+)\s*factorial\s+(?:equal\s+to|=)\s+(?P<expected>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -144,17 +144,22 @@ _DIVISIBLE_QUESTION = re.compile(r"^\s*is\s+(?P<a>[+-]?[0-9]+)\s+divisible\s+by\
 _SQRT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:square\s+root|sqrt)\s+of\s+(?P<n>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_QUESTION = re.compile(r"^\s*(?:convert\s+)?(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s+(?:to|in)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _UNIT_EQUALITY_QUESTION = re.compile(r"^\s*(?P<value>[0-9]+(?:\.[0-9]+)?)\s+(?P<from_unit>[A-Za-z]+)\s*=\s*(?P<expected>[0-9]+(?:\.[0-9]+)?)\s+(?P<to_unit>[A-Za-z]+)\s*[?!.]?\s*$", re.IGNORECASE)
-_FACTOR_QUESTION = re.compile(r"^\s*(?:factor(?:ize|ise)?|prime\s+factorization\s+of)\s+(?P<n>[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
+_FACTOR_QUESTION = re.compile(
+    r"^\s*(?:factor(?:ize|ise)?|(?:(?:what\s+(?:is|are)|find|list|give\s+me)\s+)?(?:the\s+)?prime\s+factor(?:s|ization)?\s+of)"
+    r"\s+(?:the\s+number\s+)?(?P<n>[0-9]+)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _QUADRATIC_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<b>[+-]\s*[0-9]+)\s*x\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _QUADRATIC_NO_LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?x\s*\^\s*2\s*(?P<c>[+-]\s*[0-9]+)\s*=\s*0\s*[?!.]?\s*$", re.IGNORECASE)
 _LINEAR_QUESTION = re.compile(r"^\s*(?:solve\s+)?(?P<a>[+-]?\s*[0-9]+)\s*x\s*(?P<b>[+-]\s*[0-9]+)\s*=\s*(?P<c>[+-]?\s*[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _MEAN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?(?:the\s+)?(?:average|mean)\s+of\s+(?P<values>.+?)\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_AT_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s+at\s+x\s*=\s*(?P<x>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$", re.IGNORECASE)
 _DERIVATIVE_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?the\s+derivative\s+of\s+x\s*\^\s*3\s*[?!.]?\s*$", re.IGNORECASE)
+_WORD_OPERAND = r"[+-]?(?:[0-9]+\s*/\s*[0-9]+|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
 _WORD_ARITHMETIC_QUESTION = re.compile(
-    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<a>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s+"
+    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?(?P<a>{_WORD_OPERAND})\s+"
     r"(?P<op>times|plus|minus|divided\s+by)\s+"
-    r"(?P<b>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*[?!.]?\s*$",
+    rf"(?P<b>{_WORD_OPERAND})\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _HALF_OF_QUESTION = re.compile(
@@ -668,6 +673,21 @@ _POWER_CARET_QUESTION = re.compile(
     rf"^\s*(?P<base>{_POWER_BASE})\s*\^\s*(?P<exponent>[+-]?(?:[0-9]+(?:\s*/\s*[+-]?[0-9]+)?))\s*$",
     re.IGNORECASE,
 )
+_POWER_TERM = r"[0-9]+(?:\.[0-9]+)?\s+(?:squared|cubed)"
+_POWER_SUM_QUESTION = re.compile(
+    rf"^\s*(?P<lead>(?:{_VALUE_LEADIN})\s+)?(?P<a>{_POWER_TERM})\s+(?P<op>plus|minus|times|divided\s+by)\s+(?P<b>{_POWER_TERM})\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_FRACTION_TO_DECIMAL_QUESTION = re.compile(
+    r"^\s*(?:(?:convert|change|write|express|turn)\s+|(?:what\s+is|what['’]?s)\s+)?(?:the\s+fraction\s+)?"
+    r"(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)\s+(?:to|as|into|in)\s+(?:a\s+)?decimal(?:\s+(?:form|number))?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_MIXED_NUMBER_QUESTION = re.compile(
+    rf"^\s*(?:(?:{_VALUE_LEADIN})\s+)?[0-9.()+*/^\s-]*(?:(?:plus|minus|times|divided\s+by)[0-9.()+*/^\s-]*)*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_MIXED_NUMBER = re.compile(r"(?<![0-9/.])(?P<whole>[0-9]+)\s+(?P<num>[0-9]+)\s*/\s*(?P<den>[0-9]+)(?![0-9/.])")
 _SQUARE_EQUALS_QUESTION = re.compile(
     r"^\s*(?:solve\s+)?x\s*\^\s*2\s*=\s*(?P<expected>[+-]?\s*[0-9]+)\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -2069,6 +2089,10 @@ def _display_expression(expression: str) -> str:
     rendered = re.sub(r"\btimes\b", "×", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bplus\b", "+", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bminus\b", "-", rendered, flags=re.IGNORECASE)
+    # A fraction on either side of a division reads as a division sign, so
+    # "1/2 divided by 1/4" is not mistaken for the chain 1/2/1/4.
+    rendered = re.sub(r"(?P<fraction>\d+\s*/\s*\d+)\s+divided\s+by\s+", r"\g<fraction> ÷ ", rendered, flags=re.IGNORECASE)
+    rendered = re.sub(r"\s+divided\s+by\s+(?=[+-]?\d+\s*/\s*\d)", " ÷ ", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\bdivided\s+by\b", "/", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"(?<=\d)\s+[x×]\s+(?=[+-]?\d)", " × ", rendered, flags=re.IGNORECASE)
     rendered = re.sub(r"\s*\*\s*", " × ", rendered)
@@ -2226,6 +2250,51 @@ def _symbolic_derivative_input(claim: str) -> tuple[list[int], str] | None:
     return calculus.parse_symbolic_expression(match.group(1))
 
 
+def _expand_power_words(claim: str) -> str:
+    """Read "5 squared minus 3 squared" as 5^2 - 3^2 when two plain powers meet one operator.
+
+    One power beside a plain number ("12 squared plus 5") keeps its explicit
+    parentheses request; only a pair of powers is read here.
+    """
+    match = _POWER_SUM_QUESTION.fullmatch(claim)
+    if match is None:
+        return claim
+
+    def term(text: str) -> str:
+        number, word = text.split()
+        return f"{number}^{'2' if word.casefold() == 'squared' else '3'}"
+
+    operator = {"plus": "+", "minus": "-", "times": "*", "divided by": "/"}[re.sub(r"\s+", " ", match.group("op").casefold())]
+    return f"{match.group('lead') or ''}{term(match.group('a'))} {operator} {term(match.group('b'))}"
+
+
+def _expand_mixed_numbers(claim: str) -> str:
+    """Read "1 1/2" as (1 + 1/2) in a bare value question; leave any other wording alone."""
+    if not _MIXED_NUMBER_QUESTION.fullmatch(claim) or not _MIXED_NUMBER.search(claim):
+        return claim
+    # A mixed number divided by something has no unambiguous grouping in this
+    # reading, so only the other three word operators are spelled out.
+    if re.search(r"\bdivided\s+by\b", claim, re.IGNORECASE):
+        return claim
+    expanded = _MIXED_NUMBER.sub(lambda m: f"({m['whole']} + {m['num']}/{m['den']})", claim)
+    for word, symbol in (("plus", "+"), ("minus", "-"), ("times", "*")):
+        expanded = re.sub(rf"\b{word}\b", symbol, expanded, flags=re.IGNORECASE)
+    return expanded
+
+
+def _mixed_display(text: Any) -> str:
+    """Show a rational as a mixed number next to its improper fraction."""
+    try:
+        value = Fraction(str(text))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return str(text)
+    if value.denominator == 1 or abs(value) < 1:
+        return _exact_value_display(text)
+    whole, remainder = divmod(abs(value.numerator), value.denominator)
+    sign = "-" if value < 0 else ""
+    return f"{sign}{whole} {remainder}/{value.denominator} ({value.numerator}/{value.denominator})"
+
+
 def _plain_answer_for_native(
     claim: str, case_id: str, inputs: dict[str, Any], receipt: dict[str, Any]
 ) -> str:
@@ -2281,6 +2350,9 @@ def _plain_answer_for_native(
             return f"{number} = {rendered}"
     if case_id == "rational-arithmetic":
         left, right = receipt.get("left", ""), receipt.get("right", "")
+        to_decimal = _FRACTION_TO_DECIMAL_QUESTION.fullmatch(claim)
+        if to_decimal:
+            return f"{int(to_decimal.group('num'))}/{int(to_decimal.group('den'))} = {_exact_value_display(right, include_fraction=False)}"
         is_value_question = bool(re.match(rf"^\s*{_VALUE_LEADIN}\b", claim, re.IGNORECASE))
         is_bare_expression = bool(
             re.fullmatch(r"\s*[+\-0-9A-Za-z.,()*/^×x\s]+\s*[?!.]?\s*", claim, re.IGNORECASE)
@@ -2290,7 +2362,7 @@ def _plain_answer_for_native(
         )
         claimed_equality = bool(re.search(r"(?:=|\bequals?\b|\bis\s+equal\s+to\b)", claim, re.IGNORECASE))
         is_worded_expression = bool(re.fullmatch(
-            r"\s*(?:[-+]?\d+(?:\.\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
+            r"\s*(?:[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?\s+(?:plus|minus|times|divided\s+by)\s+[-+]?\d+(?:\.\d+)?(?:\s*/\s*\d+)?|half\s+of\s+[-+]?\d+(?:\.\d+)?|[-+]?\d+\s*/\s*[-+]?\d+\s+of\s+[-+]?\d+(?:\.\d+)?)\s*[?.!]?\s*",
             claim,
             re.IGNORECASE,
         ))
@@ -2298,12 +2370,16 @@ def _plain_answer_for_native(
             expression = _value_question_expression(claim)
             if re.fullmatch(r"0\s*\^\s*0", expression, re.IGNORECASE):
                 return "0^0 = 1 by convention"
+            if _MIXED_NUMBER.search(expression):
+                return f"{_display_expression(expression)} = {_mixed_display(right)}"
             normalized_claim = receipt.get("normalized_claim")
             # Preserve the historical wording for grouped numbers and the
             # learner-friendly word forms.  Magnitude suffixes and bare
             # expressions use the normalized receipt claim so the expanded
             # reading is visible in the answer.
-            preserve_input = is_worded_expression or "," in expression
+            fraction_words = bool(_WORD_ARITHMETIC_QUESTION.fullmatch(expression) and "/" in expression)
+            power_words = bool(_POWER_SUM_QUESTION.fullmatch(expression))
+            preserve_input = is_worded_expression or fraction_words or power_words or "," in expression
             if re.fullmatch(r"[+-]?\d+/1", expression.replace(" ", "")):
                 return _fraction_display({"numerator": right, "denominator": "1"})
             if not preserve_input and isinstance(normalized_claim, str) and normalized_claim.count("=") == 1:
@@ -2947,6 +3023,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if decimal_fraction_review is not None:
         return decimal_fraction_review
     claim_for_math = _expand_magnitude_literals(claim_for_math)
+    claim_for_math = _expand_mixed_numbers(_expand_power_words(claim_for_math))
     if _has_zero_divisor(claim_for_math):
         return _review_formalization(
             "Division by zero is undefined, so I did not run a checker.",
@@ -3160,9 +3237,16 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if word_operation or half_of or fraction_of:
         if word_operation:
             left, right = word_operation.group("a"), word_operation.group("b")
-            operation = word_operation.group("op").casefold()
+            operation = re.sub(r"\s+", " ", word_operation.group("op").casefold())
             operator = {"times": "*", "plus": "+", "minus": "-", "divided by": "/"}[operation]
-            if operator == "/" and Fraction(right) == 0:
+            # A fraction operand is one number: keep it whole so
+            # "1/2 divided by 1/4" is (1/2) / (1/4), not 1/2/1/4.
+            left, right = (f"({side})" if "/" in side else side for side in (left, right))
+            try:
+                zero_divisor = operator == "/" and decimal_arithmetic_v2._expression(right) == 0
+            except projection.ConnectRefusal:
+                zero_divisor = True
+            if zero_divisor:
                 return _review_formalization(
                     "I cannot divide by zero, so I did not run a checker.",
                     ["Use a nonzero divisor if you want an exact division checked."],
@@ -3276,6 +3360,28 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             meaning=f"Determine whether {n} is prime.", domain="integers",
             assumptions=["The input is the exact integer written in the question; primes are whole numbers greater than 1."],
             target=f"is_prime({n})",
+        )
+    match = _FRACTION_TO_DECIMAL_QUESTION.fullmatch(claim_for_math)
+    if match:
+        numerator, denominator = int(match.group("num")), int(match.group("den"))
+        fraction = f"{numerator}/{denominator}"
+        payload = {"numerator": str(numerator), "denominator": str(denominator)}
+        if not _is_terminating_fraction(payload):
+            return _review_formalization(
+                f"{fraction} repeats forever as a decimal, so no finite decimal equals it exactly and I did not run a checker.",
+                [
+                    "How many decimal places should I round to?",
+                    "Or would you like the exact fraction in lowest terms instead?",
+                ],
+                plain_answer=f"{fraction} has no exact finite decimal; it repeats forever.",
+            )
+        decimal = _decimal_display(payload)
+        equality = f"{fraction} = {decimal}"
+        return _native_formalization(
+            claim, case_id="rational-arithmetic", inputs={"claim": equality},
+            meaning=f"Write {fraction} as an exact finite decimal.", domain="exact rational arithmetic",
+            assumptions=["The fraction ends as a decimal, so the decimal is exactly equal to it, not rounded."],
+            target=equality,
         )
     match = _GCD_PAREN_QUESTION.fullmatch(claim_for_math) or _GCD_QUESTION.fullmatch(claim_for_math)
     if match:
@@ -3780,6 +3886,15 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             ],
             plain_answer="Probability is recognised, but this experiment is not specified for a checker.",
         )
+    if re.search(r"\b(?:common\s+(?:factor|divisor|multiple)|gcf|gcd|hcf|lcm)\b", lowered):
+        return _review_formalization(
+            "I recognize a common-factor or common-multiple question, but I check it for exactly two whole numbers.",
+            [
+                "Which two whole numbers should I use?",
+                "For a working example, try 'What is the greatest common factor of 36 and 48?'",
+            ],
+            plain_answer="A common factor or multiple is checked for exactly two whole numbers.",
+        )
     if re.search(r"\b(?:equation|solve|root|factor)\b", lowered):
         return _review_formalization(
             "I recognize an equation or factorisation request, but its notation is outside the exact forms I can check.",
@@ -3788,6 +3903,15 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
                 "For a working example, try 'Solve x^2 - 5x + 6 = 0'?",
             ],
             plain_answer="This equation form is not checked yet.",
+        )
+    if re.search(r"\b(?:decimal|fraction|percent(?:age)?)\b", lowered) and re.search(r"\b(?:convert|change|write|express|turn)\b", lowered):
+        return _review_formalization(
+            "I recognize a request to change a number between fraction, decimal and percent forms, but this form of it is not checked yet.",
+            [
+                "Which exact fraction or decimal should I start from?",
+                "For a working example, try 'Convert 3/8 to a decimal'.",
+            ],
+            plain_answer="This fraction, decimal or percent conversion is not checked yet.",
         )
     if re.search(r"\b(?:convert|kilometer|kilometre|mile|meter|foot|inch)\b", lowered):
         return _review_formalization(
@@ -3807,6 +3931,7 @@ def _decode_claim(claim: str) -> dict[str, Any]:
         return native
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = _expand_magnitude_literals(claim_for_math)
+    claim_for_math = _expand_mixed_numbers(_expand_power_words(claim_for_math))
     claim_for_math = re.sub(r"(?<=\d)\s*[x×]\s*(?=[+-]?\d)", "*", claim_for_math, flags=re.IGNORECASE)
     cleaned = re.sub(r"^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether|is)\s+", "", claim_for_math, flags=re.IGNORECASE)
     # A few everyday spellings are safe aliases for the tiny arithmetic
