@@ -4,11 +4,30 @@ COPY mathcase/connect/ising_low_boundary_transfer.cpp ./ising_low_boundary_trans
 RUN g++ -std=c++17 -O2 -static -Wall -Wextra -Wpedantic \
     ising_low_boundary_transfer.cpp -o /mathcase-ising-low-boundary-transfer
 
+FROM debian:bookworm-slim AS lean-runtime
+ARG LEAN_VERSION=4.33.1
+ARG LEAN_ARCHIVE_SHA256=890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y ca-certificates curl zstd \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl --fail --location --retry 3 --silent --show-error \
+       --output /tmp/lean.tar.zst \
+       "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst" \
+    && echo "${LEAN_ARCHIVE_SHA256}  /tmp/lean.tar.zst" | sha256sum -c - \
+    && mkdir -p /opt \
+    && tar --zstd -xf /tmp/lean.tar.zst -C /opt \
+    && rm /tmp/lean.tar.zst
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PATH=/opt/lean-4.33.1-linux/bin:$PATH
 WORKDIR /app
+
+COPY --from=lean-runtime /opt/lean-4.33.1-linux /opt/lean-4.33.1-linux
+RUN lean --version | grep -F "Lean (version 4.33.1," \
+    && lean --stdin </dev/null >/dev/null
 
 COPY requirements-mcp.txt ./
 RUN python -m pip install --no-cache-dir -r requirements-mcp.txt

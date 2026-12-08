@@ -6,6 +6,6 @@
   "waitFor": "postCreateCommand",
   "customizations": {
     "vscode": { "extensions": ["leanprover.lean4"] },
-    "codespaces": { "openFiles": ["visitor-examples/MyCase.lean"] }
+    "codespaces": { "openFiles": ["visitor/examples/MyCase.lean"] }
   }
 }
