@@ -1,10 +1,17 @@
 """Pin catalog discovery to the release or source build chosen by the caller."""
 
+import contextlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.util import module_from_spec, spec_from_file_location
+import io
 import json
 from pathlib import Path
+import sys
+import threading
+import time
 import unittest
 from unittest.mock import Mock, patch
+from urllib.parse import urlsplit
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "deploy/mcp-http/verify_hosted.py"
@@ -135,6 +142,89 @@ class HostedVerifierProfiles(unittest.TestCase):
         self.assertIn("plain_question", verifier.CATALOG_SURFACE)
         self.assertIn("check_fraction", verifier.CATALOG_SURFACE)
         self.assertIn("check_math", verifier.CATALOG_SURFACE)
+
+
+class SlowReplyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        time.sleep(0.3)
+        body = b"slow but whole"
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args):
+        pass
+
+
+class HostedVerifierTiming(unittest.TestCase):
+    """A slow call must say whether the time went to connecting, waiting or reading."""
+
+    def test_request_records_the_address_and_each_phase(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), SlowReplyHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = urlsplit(f"http://127.0.0.1:{server.server_address[1]}")
+            status, payload, _ = verifier.request(url, "GET", "/")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        timing = dict(verifier.LAST_TIMING)
+        self.assertEqual((status, payload), (200, b"slow but whole"))
+        self.assertEqual(set(timing), {"peer", "connect_ms", "wait_ms", "read_ms"})
+        self.assertEqual(timing["peer"], "127.0.0.1")
+        self.assertGreaterEqual(timing["wait_ms"], 250)
+        self.assertLess(timing["connect_ms"], timing["wait_ms"])
+
+    def test_note_names_each_phase_and_stays_silent_without_data(self):
+        timing = {"peer": "216.24.57.18", "connect_ms": 100, "wait_ms": 19700, "read_ms": 40}
+        self.assertEqual(verifier.timing_note(timing),
+                         " (connect 0.1 s to 216.24.57.18, reply 19.7 s, body 0.0 s)")
+        self.assertEqual(verifier.timing_note({}), "")
+        self.assertEqual(verifier.timing_note({"peer": "216.24.57.18", "connect_ms": 100}), "")
+
+    def test_over_budget_call_reports_where_the_time_went(self):
+        def reply(payload):
+            return 200, json.dumps(payload).encode(), None
+
+        calls = []
+
+        def fake_request(*_args, **_kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                return reply({"status": "ok", "version": "1.21.0", "commit": ""})
+            verifier.LAST_TIMING.clear()
+            verifier.LAST_TIMING.update(peer="216.24.57.18", connect_ms=100, wait_ms=19700, read_ms=40)
+            return reply({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL,
+                                              "serverInfo": {"version": verifier.CURRENT_RELEASE}}})
+
+        receipt = {"requests": []}
+        with patch.object(verifier, "request", side_effect=fake_request), \
+                patch.object(verifier, "monotonic", side_effect=[0.0, 19.9]), \
+                self.assertRaisesRegex(ValueError, r"took 19\.9 s; the limit is 5 s "
+                                                   r"\(connect 0\.1 s to 216\.24\.57\.18, reply 19\.7 s"):
+            verifier.verify("https://mathcase-mcp.onrender.com/mcp", receipt, False)
+        row = receipt["requests"][0]
+        self.assertEqual((row["peer"], row["connect_ms"], row["wait_ms"], row["read_ms"]),
+                         ("216.24.57.18", 100, 19700, 40))
+        self.assertEqual(row["elapsed_ms"], 19900)
+
+    def test_failed_run_keeps_the_phase_of_the_request_it_died_in(self):
+        def die(*_args, **_kwargs):
+            verifier.LAST_TIMING.clear()
+            verifier.LAST_TIMING.update(peer="216.24.57.16", connect_ms=21000)
+            raise OSError("connection timed out")
+
+        output = io.StringIO()
+        with patch.object(verifier, "verify", side_effect=die), \
+                patch.object(sys, "argv", ["verify_hosted.py", "https://mathcase-mcp.onrender.com"]), \
+                contextlib.redirect_stdout(output):
+            code = verifier.main()
+        printed = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual(printed["last_request_timing"], {"peer": "216.24.57.16", "connect_ms": 21000})
 
 
 if __name__ == "__main__":
