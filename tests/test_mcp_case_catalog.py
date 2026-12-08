@@ -94,6 +94,19 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual([row["case_id"] for row in sqrt2], ["prime-sqrt2-source-replay-v1"])
         self.assertEqual(sqrt2[0]["availability"], "package-replay")
         self.assertFalse(sqrt2[0]["live_checker"])
+        for question in (
+            "Is the Riemann hypothesis true?", "Prove the Riemann hypothesis", "riemann hypothesis", "RH", "zeta zeros",
+            "Is RH solved?", "Is RH still open?", "zeta function zeros", "zeros of the zeta function",
+            "nontrivial zeta function zeros",
+        ):
+            with self.subTest(question=question):
+                found = catalog.find_case(question)["data"]
+                self.assertEqual([row["case_id"] for row in found["matches"]], ["riemann-source-audit-v1"])
+                self.assertNotIn("question_routing", found)
+        for question in ("rhombus", "What is the RH factor of 12?"):
+            with self.subTest(unrelated=question):
+                ids = {row["case_id"] for row in catalog.find_case(question)["data"]["matches"]}
+                self.assertNotIn("riemann-source-audit-v1", ids)
         route = catalog.find_case(
             "If x < 5 and y < 3, is x + y < 8 for integers?"
         )["data"]["matches"]

@@ -1,5 +1,6 @@
 import base64
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -400,7 +401,6 @@ class PipelineTests(unittest.TestCase):
             "Is every even number greater than 2 the sum of two primes?",
             "Prove Goldbach",
             "Are there infinitely many twin primes?",
-            "Is the Riemann hypothesis true?",
             "Does P equal NP?",
         )
         for question in questions:
@@ -420,12 +420,87 @@ class PipelineTests(unittest.TestCase):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 self.assertNotEqual(formalization["problem_category"], "open problem")
 
+    def test_riemann_hypothesis_is_routed_to_its_source_audit_not_the_open_list(self):
+        sentence = (
+            "The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on "
+            "November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. "
+            "MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1)."
+        )
+        for question in (
+            "Is the Riemann hypothesis true?",
+            "Prove the Riemann hypothesis",
+            "Is the Riemann hypothesis proven?",
+            "Has the Riemann hypothesis been proved?",
+            "Is RH solved?",
+            "Is RH still open?",
+            # The same sentence is true whatever the wording asks.
+            "Did MathCase prove the Riemann hypothesis?",
+            "Was the Riemann hypothesis proved by Claude?",
+            "Is the Riemann hypothesis false?",
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["plain_answer"], sentence)
+                self.assertNotEqual(formalization["problem_category"], "open problem")
+                self.assertNotIn("remains open", json.dumps(formalization))
+                self.assertIsNone(formalization.get("explore_url"))
+                self.assertIsNone(formalization.get("native_receipt"))
+                self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+                route = formalization["case_suggestions"][0]
+                self.assertEqual(route["case_id"], "riemann-source-audit-v1")
+                self.assertEqual(route["availability"], "package-replay")
+                # Nothing here says MathCase proved, replayed or verified the proof.
+                text = json.dumps(formalization, ensure_ascii=False)
+                for forbidden in ("MathCase proved", "MathCase replayed", "MathCase verified", "verified by MathCase", "proved by MathCase"):
+                    self.assertNotIn(forbidden, text)
+
+    def test_no_riemann_reply_opens_with_a_bare_yes_or_proved(self):
+        for question in (
+            "Is the Riemann hypothesis true?",
+            "Did MathCase prove the Riemann hypothesis?",
+            "Was the Riemann hypothesis proved by Claude?",
+            "Is the Riemann hypothesis false?",
+            "Is the generalized Riemann hypothesis true?",
+            "Is GRH false?",
+            "Is the extended Riemann hypothesis true?",
+        ):
+            with self.subTest(question=question):
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertFalse(re.match(r"\s*(?:Proved|Yes)(?![A-Za-z])", answer), answer)
+                if "extended" not in question:
+                    self.assertIn("working with Claude", answer)
+                    self.assertIn("MathCase did not prove or replay it", answer)
+
+    def test_generalized_riemann_hypothesis_is_scoped_to_dirichlet_l_functions(self):
+        for question in (
+            "Is the generalized Riemann hypothesis true?",
+            "Prove the Generalized Riemann Hypothesis",
+            "Is GRH true?",
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                answer = formalization["plain_answer"]
+                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"))
+                self.assertIn("MathCase did not prove or replay it", answer)
+                self.assertIn("For other L-functions this proof does not apply, so that part stays open.", answer)
+                self.assertEqual(formalization["case_suggestions"][0]["case_id"], "riemann-source-audit-v1")
+        extended = pipeline.start_pipeline("Is the extended Riemann hypothesis true?")["data"]["pipeline"]["formalization"]
+        self.assertTrue(extended["plain_answer"].startswith("Not covered by the certified proof"))
+        self.assertNotIn("Proved", extended["plain_answer"])
+        self.assertNotIn("case_suggestions", extended)
+        # A numeric instance, and the grand hypothesis, are not answered as the whole statement.
+        for question in ("Is the first zeta zero on the Riemann hypothesis line, 14.13?", "Is the grand Riemann hypothesis true?"):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                answer = formalization.get("plain_answer") or formalization.get("teaching", "")
+                self.assertNotIn("Proved", answer)
+                self.assertNotIn("remains open", answer)
+
     def test_named_problem_spellings_share_open_routes_and_settled_prime_rows_do_not(self):
         open_questions = (
             "Prove the Collatz conjecture",
             "Is Goldbach's conjecture true?",
             "Is P = NP?",
-            "Prove the Riemann hypothesis",
             "Is the twin prime conjecture proven?",
         )
         for question in open_questions:

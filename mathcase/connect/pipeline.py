@@ -197,10 +197,28 @@ _TWIN_PRIMES_OPEN_QUESTION = re.compile(
     r"^\s*are\s+there\s+infinitely\s+many\s+twin\s+primes\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
-_RIEMANN_OPEN_QUESTION = re.compile(
-    r"^\s*is\s+the\s+riemann\s+hypothesis\s+true\s*[?!.]?\s*$",
-    re.IGNORECASE,
-)
+_RIEMANN_PACKAGE_ID = "riemann-source-audit-v1"
+# One statement-form sentence answers every wording the route catches ("Did
+# MathCase prove it?", "Was it proved by Claude?", "Is it false?"), so it never
+# opens with a bare "Proved." that could read as a yes to the wrong question.
+_RIEMANN_AUDIT = f"MathCase did not prove or replay it; it checks the four pinned source files ({_RIEMANN_PACKAGE_ID})."
+_RIEMANN_PLAIN_ANSWERS = {
+    "riemann": (
+        "The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on "
+        "November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. "
+        f"{_RIEMANN_AUDIT}"
+    ),
+    "generalized": (
+        "The generalized Riemann hypothesis has been proved for Dirichlet L-functions: the same Lean release "
+        "(Levent Alpöge, working with Claude) covers every Dirichlet character, and the Lean FRO and Mathlib "
+        f"Initiative certified it on November 21, 2026. {_RIEMANN_AUDIT} "
+        "For other L-functions this proof does not apply, so that part stays open."
+    ),
+    "extended": (
+        "Not covered by the certified proof: Alpöge's announcement only expects the extended Riemann "
+        "hypothesis to follow. MathCase has no proof of it and did not check it."
+    ),
+}
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
     r"^\s*(?:does|is)\s+p\s+(?:not\s+)?equal(?:s)?(?:\s+to)?\s+np\s*[?!.]?\s*$",
     re.IGNORECASE,
@@ -229,6 +247,30 @@ _CIRCLE_AREA_QUESTIONS = (
     re.compile(r"^\s*a\s+circle\s+has\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[.!?]\s*(?:what\s+is\s+)?its\s+area\s*[?!.]?\s*$", re.IGNORECASE),
     re.compile(r"^\s*circle\s+area\s+(?:for|with)\s+radius\s+(?P<radius>[0-9]+(?:\.[0-9]+)?)\s*[?!.]?\s*$", re.IGNORECASE),
 )
+
+
+def _riemann_scope(claim: str) -> str | None:
+    """Which Riemann question is being asked: "riemann", "generalized", "extended" or None.
+
+    A numeric instance is not the whole hypothesis, and wording that names
+    another L-function family is left to the generic path.
+    """
+    lowered = claim.casefold()
+    if re.search(r"\b\d+\b", lowered):
+        return None
+    if re.search(r"\bgrand\s+riemann\b", lowered):
+        return None
+    if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
+        return "extended"
+    if re.search(
+        r"\bgenerali[sz]ed\s+riemann\s+hypothesis\b|\bgrh\b|\briemann\s+hypothesis\s+for\s+dirichlet\b", lowered
+    ):
+        return "generalized"
+    if re.search(r"\briemann\s+hypothesis\b", lowered) or re.fullmatch(
+        r"\s*(?:is|has|was)\s+rh\s+(?:been\s+)?(?:still\s+)?(?:open|solved|proved|proven|true)\s*[?!.]?\s*", lowered
+    ):
+        return "riemann"
+    return None
 
 
 def _named_open_problem(claim: str) -> str | None:
@@ -275,7 +317,6 @@ def _named_open_problem(claim: str) -> str | None:
             _COLLATZ_OPEN_QUESTION,
             _GOLDBACH_QUESTION,
             _TWIN_PRIMES_OPEN_QUESTION,
-            _RIEMANN_OPEN_QUESTION,
             _P_EQUALS_NP_OPEN_QUESTION,
         )
     )
@@ -291,8 +332,6 @@ def _named_open_problem(claim: str) -> str | None:
         return "Goldbach conjecture"
     if re.search(r"\btwin\s+primes?\b", lowered) and whole_statement:
         return "twin-prime conjecture"
-    if re.search(r"\briemann\s+hypothesis\b", lowered) and whole_statement:
-        return "Riemann hypothesis"
     if re.search(r"\bp\s*(?:=|(?:not\s+)?equals?(?:\s+to)?)\s*np\b", lowered) and (whole_statement or re.search(r"\b(?:does|is)\b", lowered)):
         return "P versus NP"
     return None
@@ -850,6 +889,10 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "Ran the exact bounded checker",
             f"Attached receipt {receipt.get('receipt_sha256', '')}",
         ]
+    elif formalization.get("kind") == "review" and isinstance(formalization.get("breakdown"), list) and formalization["breakdown"]:
+        # A review that names its own steps (a settled question routed to a
+        # package) keeps them instead of the generic "needs clarification".
+        breakdown = list(formalization["breakdown"])
     elif formalization.get("kind") == "review":
         breakdown = ["Read the question", "No checker ran; the wording needs clarification."]
     collatz_ambiguous = _collatz_ambiguous_wording(claim)
@@ -3129,6 +3172,59 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         )
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore the saved number-theory evidence"
+        return result
+    riemann_scope = _riemann_scope(claim_for_math)
+    if riemann_scope == "extended":
+        result = _review_formalization(
+            "The extended Riemann hypothesis is not covered by the certified proof; the announcement only expects it. "
+            "MathCase has no proof of it and did not check it.",
+            ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? The certified proof covers both."],
+            plain_answer=_RIEMANN_PLAIN_ANSWERS["extended"],
+        )
+        result["breakdown"] = [
+            "Read the question as the extended Riemann hypothesis",
+            "Compared it with what the certified proof covers",
+            "No checker ran; the extended hypothesis is not part of that proof",
+        ]
+        result["model_note"] = "MathCase has no proof or check of the extended Riemann hypothesis."
+        return result
+    if riemann_scope is not None:
+        result = _review_with_route(
+            (
+                "The Riemann hypothesis is not an open problem any more. Levent Alpöge announced a Lean proof on "
+                "November 20, 2026, and the Lean FRO and Mathlib Initiative certified the Lean statement and the proof "
+                "on November 21, 2026."
+                if riemann_scope == "riemann"
+                else "The generalized Riemann hypothesis for Dirichlet L-functions was proved in the same release; "
+                "the community comparator checks that statement too. It does not cover other L-functions."
+            )
+            + " That check was done upstream. MathCase did not replay it; its own package "
+            "compares four pinned upstream source files by length and SHA-256.",
+            [
+                "Would you like the pinned source audit opened, with the four upstream files and how to check them yourself?",
+                "Or should I check a finite instance, which MathCase can do exactly?",
+            ],
+            case_id=_RIEMANN_PACKAGE_ID,
+            title="Riemann hypothesis source audit",
+            availability="package-replay",
+            reason="The package compares four commit-pinned upstream source files. It does not replay the proof.",
+        )
+        result["plain_answer"] = _RIEMANN_PLAIN_ANSWERS[riemann_scope]
+        result["breakdown"] = [
+            "Read the question as the Riemann hypothesis"
+            if riemann_scope == "riemann"
+            else "Read the question as the generalized Riemann hypothesis",
+            f"Matched it to the pinned source audit, {_RIEMANN_PACKAGE_ID}",
+            "The proof was checked upstream; MathCase did not replay it",
+        ]
+        result["model_note"] = (
+            "Checked upstream by the Lean FRO and Mathlib Initiative; not replayed by MathCase. "
+            "The audit compares four pinned source files and does not check the proof."
+        )
+        result["case_suggestion_explanation"] = (
+            "I found the Riemann hypothesis source audit. It compares four pinned upstream files; "
+            "I did not run it for this question, and it does not replay the upstream proof."
+        )
         return result
     named_open_problem = _named_open_problem(claim_for_math)
     if named_open_problem:
