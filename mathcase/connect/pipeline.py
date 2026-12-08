@@ -2119,14 +2119,14 @@ _MIXED_NUMBER_FRACTION = re.compile(
     r"(?<![A-Za-z0-9.])(?P<whole>[+-]?\d+)\s+(?P<numerator>\d+)\s*/\s*(?P<denominator>\d+)(?![A-Za-z0-9/])"
 )
 _DECIMAL_FRACTION_DIVISION = re.compile(
-    r"(?<![A-Za-z0-9./])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s*/\s*"
+    r"(?<![A-Za-z0-9./])(?P<decimal>[+-]?(?:\d+\.\d*|\.\d+))\s+/\s*"
     r"(?P<numerator>[+-]?\d+)\s*/\s*(?P<denominator>[+-]?\d+)(?![A-Za-z0-9./])"
 )
 
 
 def _mixed_number_division_review(claim: str) -> dict[str, Any] | None:
     match = _MIXED_NUMBER_FRACTION.search(claim)
-    if match is None or not re.search(r"/", claim[match.end():]):
+    if match is None or re.match(r"^\s*/", claim[match.end():]) is None:
         return None
     literal = f"{match.group('whole')} {match.group('numerator')}/{match.group('denominator')}"
     teaching = (

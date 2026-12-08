@@ -124,12 +124,30 @@ class PlainQuestionRung0dTests(unittest.TestCase):
                 self.assertIn("mixed number", formalization["plain_answer"])
                 self.assertFalse(any("=" in item for item in formalization["questions"]))
 
-        for question in ("What is 0.5 / 1/4?", "What is 0.5/1/4?"):
+        for question in ("What is 0.5 / 1/4?",):
             with self.subTest(question=question):
                 formalization = self._formalization(question)
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertIn("decimal divided by a fraction", formalization["plain_answer"])
                 self.assertFalse(any("Did you mean" in item for item in formalization["questions"]))
+
+        for question, expected in (("What is 0.5/1/4?", "1/8"), ("What is 0.5/2/4?", "1/16")):
+            with self.subTest(question=question):
+                formalization = self._formalization(question)
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertIn(expected, formalization["plain_answer"])
+
+        for question in ("Is 3 1/2 = 7/2?", "What is 2 3/4 + 1/4?"):
+            with self.subTest(question=question):
+                formalization = self._formalization(question)
+                self.assertNotIn(
+                    "this division needs explicit grouping",
+                    formalization.get("plain_answer", ""),
+                )
+                self.assertNotIn(
+                    "this division needs explicit grouping",
+                    formalization.get("teaching", ""),
+                )
 
     def test_unit_rate_variants_keep_words_and_use_per(self):
         cases = {
