@@ -38,6 +38,11 @@ class McpBundleBuildTests(unittest.TestCase):
             self.assertRegex(payload["bundle_sha256"], r"^[0-9a-f]{64}$")
             self.assertTrue((output / "mathcase-fractions.mcpb").is_file())
             self.assertTrue((output / "server.json").is_file())
+            import zipfile
+            with zipfile.ZipFile(output / "mathcase-fractions.mcpb") as bundle:
+                names = set(bundle.namelist())
+            self.assertIn("mathcase/connect/answer_printout.py", names)
+            self.assertIn("mathcase/connect/answer_app.html", names)
             server = json.loads((output / "server.json").read_text(encoding="utf-8"))
             self.assertEqual(server["version"], "1.21.0")
             self.assertEqual(server["name"], "io.github.DarthCeltic/mathcase-fractions")
