@@ -88,6 +88,16 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         for key in tuple(git_env):
             if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
                 git_env.pop(key, None)
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=ROOT,
+            env=git_env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(shallow.returncode, 0, shallow.stderr)
+        is_shallow = shallow.stdout.strip().lower() == "true"
         pattern = re.compile(
             r"^https://github\.com/DarthCeltic/MathCase/(?:tree|blob)/([0-9a-f]{40})/(.+)$"
         )
@@ -96,6 +106,16 @@ class PublicReleaseArtifactTests(unittest.TestCase):
                 match = pattern.fullmatch(row.get("source_url", ""))
                 self.assertIsNotNone(match, row.get("source_url"))
                 revision, relative = match.groups()
+                revision_check = subprocess.run(
+                    ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+                    cwd=ROOT,
+                    env=git_env,
+                    capture_output=True,
+                    text=True,
+                )
+                if revision_check.returncode != 0 and is_shallow:
+                    self.skipTest(f"needs full history: pinned visitor source revision {revision}")
+                self.assertEqual(revision_check.returncode, 0, revision_check.stderr)
                 resolved = subprocess.run(
                     ["git", "cat-file", "-e", f"{revision}:{relative}"],
                     cwd=ROOT,

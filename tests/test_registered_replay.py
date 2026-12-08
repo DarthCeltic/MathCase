@@ -16,6 +16,35 @@ from mathcase.connect.projection import ConnectRefusal
 
 
 class RegisteredReplayTests(unittest.TestCase):
+    def _skip_if_shallow(self, revision):
+        git_env = os.environ.copy()
+        for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY"):
+            git_env.pop(key, None)
+        for key in tuple(git_env):
+            if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
+                git_env.pop(key, None)
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=registered_replay.ROOT,
+            capture_output=True,
+            text=True,
+            env=git_env,
+            check=False,
+        )
+        self.assertEqual(shallow.returncode, 0, shallow.stderr)
+        revision_check = subprocess.run(
+            ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
+            cwd=registered_replay.ROOT,
+            capture_output=True,
+            text=True,
+            env=git_env,
+            check=False,
+        )
+        if revision_check.returncode != 0:
+            if shallow.stdout.strip().lower() == "true":
+                self.skipTest(f"needs full history: source revision {revision}")
+            self.fail(revision_check.stderr)
+
     def test_flagships_are_real_registry_entries(self):
         rows = registered_replay.describe()
         self.assertEqual(len(rows), 34)
@@ -108,6 +137,7 @@ class RegisteredReplayTests(unittest.TestCase):
     def test_cubic_source_revision_and_blobs_resolve_in_git(self):
         row = registered_replay.describe("ising-first-cycle-cubic-archive-v1")
         revision = row["source"]["revision"]
+        self._skip_if_shallow(revision)
         git_env = os.environ.copy()
         for key in tuple(git_env):
             if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
@@ -125,7 +155,7 @@ class RegisteredReplayTests(unittest.TestCase):
             "reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
         ):
             expected = subprocess.check_output(
-                ["git", "show", f"{revision}:{relative}"],
+                ["git", "cat-file", "blob", f"{revision}:{relative}"],
                 cwd=registered_replay.ROOT,
                 env=git_env,
             )
@@ -208,6 +238,7 @@ class RegisteredReplayTests(unittest.TestCase):
     def test_d5_source_revision_and_receipt_blob_resolve_in_git(self):
         row = registered_replay.describe("kissing-5d-d5-local-max-v1")
         revision = row["source"]["revision"]
+        self._skip_if_shallow(revision)
         git_env = os.environ.copy()
         for key in tuple(git_env):
             if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
@@ -225,7 +256,7 @@ class RegisteredReplayTests(unittest.TestCase):
             "reproduction/kissing-5d-d5-local-max-v1/result.json",
         ):
             expected = subprocess.check_output(
-                ["git", "show", f"{revision}:{relative}"],
+                ["git", "cat-file", "blob", f"{revision}:{relative}"],
                 cwd=registered_replay.ROOT,
                 env=git_env,
             )

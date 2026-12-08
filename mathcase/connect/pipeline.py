@@ -164,7 +164,7 @@ _FRACTION_OF_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _GOLDBACH_QUESTION = re.compile(
-    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+the\s+sum\s+of\s+two\s+primes|can\s+every\s+even\s+integer\s+above\s+2\s+be\s+written\s+as\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
+    r"^\s*(?:is\s+every\s+even\s+number\s+greater\s+than\s+2\s+(?:the\s+sum\s+of|a\s+sum\s+of)\s+two\s+primes|can\s+every\s+even\s+(?:integer\s+above|number\s+greater\s+than)\s+2\s+be\s+written\s+as\s+the\s+sum\s+of\s+two\s+primes|prove\s+goldbach)\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
 _LARGEST_PRIME_QUESTION = re.compile(
@@ -2547,6 +2547,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         )
         result["explore_url"] = "https://darthceltic.github.io/mathcase/explore-archive.html"
         result["explore_label"] = "Explore bounded evidence for open questions"
+        result["open_problem_name"] = "Goldbach's conjecture"
         return result
     if _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim_for_math):
         return _review_formalization(
