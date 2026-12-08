@@ -49,8 +49,7 @@ This map is generated from the top-level tree of the public source checkout. It 
 | `scripts` | Build, replay, audit and release scripts | CLI, host, MCP and CI | no |
 | `tests` | Python and Go regression suites | CLI, host, MCP and CI | no |
 | `ui` | Workbench and connector UI assets | contributors, CI or site readers | no |
-| `visitor-examples` | Example visitor inputs and outputs | contributors, CI or site readers | no |
-| `visitor` | Generated visitor/catalog assets | contributors, CI or site readers | no |
+| `visitor` | Generated visitor/catalog assets and example visitor inputs | contributors, CI or site readers | no |
 
 The static case desk is the root `index.html`, `app.js`, `app.css`, `public-case-desk.json` and `saved-demo/` set. The versioned Egyptian-fraction scripts under `scripts/` are frozen when run manifests cite them; use the newest documented version for a new range and preserve older versions.
 

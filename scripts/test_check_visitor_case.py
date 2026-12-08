@@ -116,7 +116,7 @@ class VisitorCompilerTests(unittest.TestCase):
         self.assertIn("localAssumption", receipt["axiom_names"])
 
     def test_starter_and_crlf_source(self):
-        starter = Path(checker.__file__).resolve().parents[1] / "visitor-examples" / "MyCase.lean"
+        starter = Path(checker.__file__).resolve().parents[1] / "visitor" / "examples" / "MyCase.lean"
         source = starter.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         code, receipt = self.compile(source)
         self.assertEqual((code, receipt["status"], receipt["exit_code"]), (0, "compiler_accepted", 0))
