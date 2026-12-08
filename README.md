@@ -11,8 +11,6 @@ computed value. Every checked result has a receipt that can be replayed.
 
 [What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
-Run the complete provider-free release gate with `python -I -B scripts/check_all.py`. Add `--site-root PATH` to include the companion Pages checkout; the command runs the same source, connector-parity, encoding, line-ending and shallow-clone guards before the site checks.
-
 ## Try MathCase in your AI client
 
 The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.

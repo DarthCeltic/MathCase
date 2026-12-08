@@ -64,10 +64,3 @@ investigate prior work. Record which of those they did.
 
 The [citation record](CITATION.cff) credits Ryan J. Gurganious. The
 [license](LICENSE) and [notice](NOTICE) cover reuse of the repository materials.
-
-## Run the complete release gate
-
-From a clean checkout, run `python -I -B scripts/check_all.py`. It runs both
-Python modes, Go tests and vet, the generated registry and package checks, the
-two-engine connector walk, and the UTF-8, mojibake, line-ending and shallow
-clone guards. Add `--site-root PATH` to include the companion Pages checkout.
