@@ -2359,7 +2359,8 @@ def _expand_magnitude_literals(claim: str) -> str:
 
 
 _DIVISOR_LITERAL = re.compile(
-    r"/\s*(?P<token>\(?\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*\)?)"
+    r"/\s*(?:(?P<parenthesized>\(\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*\))"
+    r"|(?P<bare>[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?![\d.()+*^-])))"
 )
 
 
@@ -2371,7 +2372,7 @@ def _has_zero_divisor(claim: str) -> bool:
     slash and let ``Fraction`` decide its exact value instead.
     """
     for match in _DIVISOR_LITERAL.finditer(claim):
-        token = match.group("token").strip().strip("()").strip()
+        token = (match.group("parenthesized") or match.group("bare")).strip().strip("()").strip()
         try:
             if Fraction(token) == 0:
                 return True
@@ -3443,6 +3444,15 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     normalized_equality = decimal_arithmetic_v2.normalize_claim(claim_for_math)
     normalized_equality = re.sub(r"\s+equals?\s+to\s+|\s+equal\s+to\s+|\s+is\s+equal\s+to\s+", " = ", normalized_equality, flags=re.IGNORECASE)
     if "=" in normalized_equality and re.fullmatch(r"[0-9.()+*/^ \t-]+=[0-9.()+*/^ \t-]+", normalized_equality):
+        try:
+            decimal_arithmetic_v2.check_arithmetic(normalized_equality)
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
         return _native_formalization(
             claim, case_id="rational-arithmetic", inputs={"claim": normalized_equality},
             meaning="Compare the two exact rational expressions in the question.", domain="exact rational arithmetic",
@@ -3503,7 +3513,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             return None
         try:
             value = decimal_arithmetic_v2._expression(expression)
-        except projection.ConnectRefusal:
+        except projection.ConnectRefusal as exc:
+            if exc.code == "ARITHMETIC_DIVISION_BY_ZERO":
+                return _review_formalization(
+                    "Division by zero is undefined, so I did not run a checker.",
+                    ["Use a nonzero denominator, for example 1/2, if you want an exact division checked."],
+                    plain_answer="Division by zero is undefined.",
+                )
             return None
         equality = f"{expression} = {value.numerator}/{value.denominator}"
         return _native_formalization(

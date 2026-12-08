@@ -174,6 +174,22 @@ class PipelineTests(unittest.TestCase):
                 state = pipeline.start_pipeline(question)["data"]["pipeline"]
                 self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
                 self.assertEqual(state["formalization"]["plain_answer"], "Division by zero is undefined.")
+        evaluated_denominators = {
+            "What is 1/(0+1)?": "1/(0 + 1) = 1",
+            "What is 6/(0+3)?": "6/(0 + 3) = 2",
+            "What is 8/(0*3+4)?": "8/(0 × 3 + 4) = 2",
+            "What is 1/(0.0+2)?": "1/(0.0 + 2) = 1/2 = 0.5",
+        }
+        for question, answer in evaluated_denominators.items():
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NATIVE_CHECKED")
+                self.assertEqual(state["formalization"]["plain_answer"], answer)
+        for question in ("What is 1/(2-2)?", "What is 5/(3-3)?", "What is 4/(0+0)?", "Is 1/(2-2) = 0?"):
+            with self.subTest(question=question):
+                state = pipeline.start_pipeline(question)["data"]["pipeline"]
+                self.assertEqual(state["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(state["formalization"]["plain_answer"], "Division by zero is undefined.")
 
     def test_front_door_accepts_bare_leadins_magnitudes_and_named_sqrt_decline(self):
         cases = {
