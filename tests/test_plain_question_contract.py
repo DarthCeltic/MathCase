@@ -193,6 +193,18 @@ EVERYDAY_DECLINES = (
 
 
 class EverydayHomeworkTests(unittest.TestCase):
+    def test_gcd_equal_to_claims_are_checked_as_claims(self):
+        cases = (
+            ("Is the GCF of 12 and 18 equal to 3?", "False — gcd(12, 18) = 6, not 3", "CONCRETE_FALSE"),
+            ("Is the GCF of 12 and 18 equal to 6?", "True — gcd(12, 18) = 6", "CONCRETE_TRUE"),
+        )
+        for question, expected_sentence, expected_verdict in cases:
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["answer_sentence"], expected_sentence)
+                self.assertEqual(data["receipt"]["verdict"], expected_verdict)
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
     def test_own_phrasings_answer_exactly_with_a_replayable_receipt(self):
         for question, sentence in EVERYDAY_PHRASINGS:
             with self.subTest(question=question):
