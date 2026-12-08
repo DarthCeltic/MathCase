@@ -116,6 +116,21 @@ class PlainQuestionRung0dTests(unittest.TestCase):
         kept = self._formalization("What is 3/4 / 2?")
         self.assertIn("3/8", kept["plain_answer"])
 
+    def test_mixed_numbers_and_decimal_fraction_division_decline_without_misquoting(self):
+        for question in ("What is 1 1/2 / 3/4?", "What is 2 1/2 / 1/2?"):
+            with self.subTest(question=question):
+                formalization = self._formalization(question)
+                self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
+                self.assertIn("mixed number", formalization["plain_answer"])
+                self.assertFalse(any("=" in item for item in formalization["questions"]))
+
+        for question in ("What is 0.5 / 1/4?", "What is 0.5/1/4?"):
+            with self.subTest(question=question):
+                formalization = self._formalization(question)
+                self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
+                self.assertIn("decimal divided by a fraction", formalization["plain_answer"])
+                self.assertFalse(any("Did you mean" in item for item in formalization["questions"]))
+
     def test_unit_rate_variants_keep_words_and_use_per(self):
         cases = {
             "A car goes 180 miles in 4 hours. What is the unit rate?": "Unit rate: 45 miles per hour",
