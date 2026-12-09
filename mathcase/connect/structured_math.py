@@ -400,6 +400,9 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     }:
         from mathcase.connect import complex_numbers
         return complex_numbers.check_complex(kind, problem, answer)
+    if kind == "finite_claim":
+        from mathcase.connect import finite_claims
+        return finite_claims.check_finite(kind, problem, answer)
     if kind not in {"evaluate", "identity", "simplify"}:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, number, calculus, trigonometry or complex kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):

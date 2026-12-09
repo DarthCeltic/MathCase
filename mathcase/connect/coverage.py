@@ -68,6 +68,16 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline",
     },
     {
+        "kind": "finite claims",
+        "state": "checked_structured_not_plain",
+        "examples": [
+            "kind=finite_claim, problem='n in range(0, 40)', answer='(n*n + n + 41) % 2 == 1'",
+            "kind=finite_claim, problem='x in range(1, 30); y in range(1, 30)', answer='x*x + y*y != 3*x*y'",
+        ],
+        "checked_by": "mathcase_check_math exhaustive evaluation of one claim at every point of a declared finite domain, with a replayable receipt",
+        "boundary": "at most four variables and 100,000 domain points, integers, tuples and sets only; a larger domain or an unsupported expression declines, and nothing outside the declared domain is claimed",
+    },
+    {
         "kind": "gcd and lcm certificates",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=gcd, problem='84,30', answer='6'", "kind=lcm, problem='4,6', answer='12'"],
