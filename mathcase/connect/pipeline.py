@@ -2257,7 +2257,7 @@ def _idoneal_formalization(claim: str, n: int) -> dict[str, Any] | None:
         meaning=f"Determine whether {n} is an idoneal number.", domain="integers",
         assumptions=[
             "A positive whole number n is idoneal exactly when it cannot be written as ab + bc + ca with whole numbers 0 < a < b < c.",
-            "Euler found 65 idoneal numbers; Weinberger (1973) showed there is no other if the generalized Riemann hypothesis for Dirichlet L-functions holds, which is proved.",
+            "Definition as in Kani (2011), Corollary 23: idoneal exactly when no such triple exists. This check makes no claim about how many idoneal numbers there are.",
         ],
         target=f"is_idoneal({n})",
     )

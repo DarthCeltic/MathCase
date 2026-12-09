@@ -230,10 +230,9 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
 # Euler's idoneal ("convenient") numbers.  A positive integer n is idoneal
 # exactly when it cannot be written as ab + bc + ca with integers 0 < a < b < c
 # (Kani, "Idoneal numbers and some generalizations", Ann. Sci. Math. Quebec 35
-# (2011), 197-227).  Euler found 65 of them; Weinberger (1973) showed that a
-# further one could exist only if the generalized Riemann hypothesis for
-# Dirichlet L-functions failed, and that hypothesis is proved (certified
-# November 21, 2026; see riemann-source-audit-v1).
+# (2011), 197-227: the definition as in Cox, p. 65, and Theorem 1, which lists
+# the 65 idoneal numbers up to 10,000; Corollary 23 gives the triple form).
+# Nothing here claims that the 65 are all of them.
 #
 # The search is exact.  With d = a + b and m = n + a^2, a triple needs d to
 # divide m with 2a < d and d * d < m; then b = d - a and c = m / d - a, and
