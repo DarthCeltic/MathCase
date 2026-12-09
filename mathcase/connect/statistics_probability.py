@@ -202,6 +202,8 @@ def _radical(value: Fraction) -> tuple[str, str]:
     """Simplest radical text of sqrt(value) (value >= 0) and the decimal to 3 places (rounded)."""
     if value < 0:
         raise _refusal("STATISTICS_INPUT_INVALID", "A variance cannot be negative.")
+    if value == 0:
+        return "0", "0.000"
     num, den = value.numerator, value.denominator
     product = num * den  # sqrt(num/den) = sqrt(num*den) / den
     square, rest, factor = 1, product, 2
@@ -234,6 +236,10 @@ def _show(value: Fraction) -> str:
         return _fraction_text(value)
     text = format(Decimal(value.numerator) / Decimal(value.denominator), "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def _join_and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def _plain_radical(text: str) -> str:
@@ -472,7 +478,10 @@ def plain_sentence(receipt: dict[str, Any], target: str | None = None) -> str:
         q1, q3 = _shown(other["q1"]), _shown(other["q3"])
         contrast = f"; other conventions give other values, for example linear interpolation gives Q1 = {q1}, Q3 = {q3}"
     if kind == "mode":
-        shown = " and ".join(_shown(item) for item in computed)
+        shown = _join_and([_shown(item) for item in computed])
+        if len(computed) > 1 and len(computed) == len(receipt["canonical_problem"]):
+            return (f"Mode of {values}: every value appears once. Most classes say there is no mode; "
+                    f"under the 'most frequent value' definition, all {len(computed)} tie ({shown}).")
         return f"Mode of {values} = {shown}" + (" (a tie, so there are several modes)" if len(computed) > 1 else "")
     if kind in {"median", "range", "mean", "iqr", "variance", "sample_variance"}:
         name = {"variance": "Population variance", "sample_variance": "Sample variance", "iqr": "IQR"}.get(kind, kind.capitalize())
@@ -522,3 +531,33 @@ def both_sentence(population: dict[str, Any], sample: dict[str, Any] | None, nou
     first_tail = "" if "sqrt" not in population["computed"] else f" ≈ {population['computed_decimal_3dp_rounded']} (rounded to 3 places)"
     return (f"Standard deviation of {values}: population σ = {first}{first_tail}; sample s = {second}{second_tail}. "
             "Some classes use one and some the other, so both are shown; say which one your class uses.")
+
+
+def _rounded_form(receipt: dict[str, Any], claimed: str) -> bool:
+    """True when ``claimed`` is a decimal that is the exact answer rounded to the places it shows."""
+    match = re.fullmatch(r"\s*[+-]?\d*\.(\d+)\s*", claimed)
+    if not match:
+        return False
+    places = len(match.group(1))
+    computed = receipt["computed"]
+    if isinstance(computed, str) and "sqrt" in computed:
+        return places == 3 and claimed.strip().lstrip("+") == receipt["computed_decimal_3dp_rounded"]
+    try:
+        exact = Fraction(computed)
+        value = Fraction(claimed.strip())
+    except (TypeError, ValueError, ZeroDivisionError):
+        return False
+    scale = Fraction(10) ** places
+    return exact != value and math.floor(exact * scale + Fraction(1, 2)) == value * scale
+
+
+def claim_sentence(receipt: dict[str, Any], claimed: str) -> str:
+    """Yes or no for a claimed value of one statistic, with the exact answer shown."""
+    base = plain_sentence(receipt)
+    shown = claimed.strip().lstrip("+")
+    if receipt["verdict"] == "STATISTICS_TRUE":
+        return f"Yes — {shown} is right. {base}"
+    label = LABELS[receipt["kind"]]
+    if _rounded_form(receipt, claimed):
+        return f"No, not as an exact value — {shown} is the {label} rounded, not equal to it. {base}"
+    return f"No — {shown} is not the {label}. {base}"

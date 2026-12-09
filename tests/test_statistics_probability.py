@@ -253,6 +253,49 @@ class IntroStatisticsTests(unittest.TestCase):
                 self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
                 self.assertIn("a judgement about wording or study design, not a calculation", data["answer_sentence"])
 
+    def test_a_mode_with_no_repeated_value_names_the_convention(self):
+        data, receipt = self._plain("What is the mode of 1, 2, 3?")
+        self.assertIn("every value appears once", data["answer_sentence"])
+        self.assertIn("Most classes say there is no mode", data["answer_sentence"])
+        self.assertIn("'most frequent value' definition, all 3 tie (1, 2 and 3)", data["answer_sentence"])
+        self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+        data, _ = self._plain("What is the mode of 1, 2, 2, 3, 3?")
+        self.assertIn("= 2 and 3 (a tie", data["answer_sentence"])
+
+    def test_a_perfect_square_variance_shows_an_exact_root_not_a_radical_of_zero(self):
+        data, _ = self._plain("What is the standard deviation of 5, 5, 5?")
+        self.assertIn("population σ = 0; sample s = 0", data["answer_sentence"])
+        self.assertNotIn("√", data["answer_sentence"])
+        self.assertNotIn("0.000", data["answer_sentence"])
+        data, receipt = self._plain("What is the population standard deviation of 2, 4, 4, 4, 5, 5, 7, 9?")
+        self.assertIn("= 2", data["answer_sentence"])
+        self.assertNotIn("≈", data["answer_sentence"])
+
+    def test_a_claimed_value_is_checked_and_a_rounded_one_is_not_an_exact_match(self):
+        data, receipt = self._plain("Is 2.138 the sample standard deviation of 2, 4, 4, 4, 5, 5, 7, 9?")
+        self.assertEqual(data["status"], "NATIVE_CHECKED")
+        self.assertEqual(receipt["verdict"], "STATISTICS_FALSE")
+        self.assertIn("not as an exact value", data["answer_sentence"])
+        self.assertIn("4√14/7 ≈ 2.138 (rounded to 3 places)", data["answer_sentence"])
+        self.assertNotIn("could not read", data["answer_sentence"])
+        for question, verdict, start in (
+            ("Is 4 the median of 3, 8, 1, 9, 4?", "STATISTICS_TRUE", "Yes — 4 is right."),
+            ("Is 7 the median of 3, 8, 1, 9, 4?", "STATISTICS_FALSE", "No — 7 is not the median."),
+            ("Is the median of 3, 8, 1, 9, 4 equal to 4?", "STATISTICS_TRUE", "Yes"),
+            ("The median of 3, 8, 1, 9, 4 is 5. True or false?", "STATISTICS_FALSE", "No — 5 is not the median."),
+            ("Is 2 the standard deviation of 2, 4, 4, 4, 5, 5, 7, 9?", "STATISTICS_TRUE", "Yes — 2 is right."),
+        ):
+            with self.subTest(question=question):
+                data, receipt = self._plain(question)
+                self.assertEqual(receipt["verdict"], verdict)
+                self.assertTrue(data["answer_sentence"].startswith(start), data["answer_sentence"])
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_a_statistics_wording_it_cannot_match_never_claims_the_numbers_were_unreadable(self):
+        data, receipt = self._plain("Please tell me roughly how spread out the data 3, 8, 1, 9, 4 is, in terms of standard deviation")
+        if receipt is None:
+            self.assertNotIn("could not read its exact numbers", data["answer_sentence"])
+
     def test_a_list_it_cannot_read_still_says_what_it_could_not_read(self):
         data, receipt = self._plain("What is the median of 3, eight, 1?")
         self.assertIsNone(receipt)
