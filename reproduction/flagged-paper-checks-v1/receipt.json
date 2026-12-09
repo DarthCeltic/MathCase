@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "arxiv": "2107.07912",
+      "exit_code": 0,
+      "script": "check_arxiv_2107_07912_ball_dixon.py",
+      "stdout_sha256": "949a66e5b1a0501f5729a5d1e818a74a478492f3ef2ba246851d5ba9d73cfdb3",
+      "verdict": "REPRODUCED: equivalent symbolwise, no semilinear equivalence"
+    },
+    {
+      "arxiv": "2205.13752",
+      "exit_code": 0,
+      "script": "check_arxiv_2205_13752_lyndon.py",
+      "stdout_sha256": "4ffdc1abfeaa733fac1bf793b54f21103d63c7199b2f5508e12ff51f67f00632",
+      "verdict": "REPRODUCED: the triangle of abc violates Lemma 2, and so do the counted words"
+    },
+    {
+      "arxiv": "2212.08288",
+      "exit_code": 0,
+      "script": "check_arxiv_2212_08288_ppt.py",
+      "stdout_sha256": "c93041b1f3906d2ee578beb7f6faebc16aeba18436b697a635346a428d348d8e",
+      "verdict": "REPRODUCED: the hypotheses hold and the claimed inequality fails at the first diagonal entry"
+    },
+    {
+      "arxiv": "2302.09660",
+      "exit_code": 0,
+      "script": "check_arxiv_2302_09660_ksymplectic.py",
+      "stdout_sha256": "8e783c1c8fa1c5193a9713682384bc2a08b4859ba48f982da18badac73828141",
+      "verdict": "REPRODUCED: T*sl(2,R) has these 2-forms satisfying all three conditions"
+    },
+    {
+      "arxiv": "2304.04001",
+      "exit_code": 0,
+      "script": "check_arxiv_2304_04001_padic.py",
+      "stdout_sha256": "5781bf8063f94ec7f5a0d36fbd0674a17c149a9a43961a4a872154b401e8220b",
+      "verdict": "REPRODUCED: f^n(0) does not converge p-adically to x1; it returns to 0 along n = p^m"
+    }
+  ],
+  "schema": "mathcase-flagged-paper-checks-receipt-v1"
+}

@@ -20,6 +20,10 @@ Pick a check you can repeat from public files. A failed run is worth reporting t
 
 The [fixed-density Ising package](ising-fixed-density-log-concavity-v1/README.md) shows both receipts and the written proof. [TheoremOS reported a successful outside replay of the Python checks](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). Its suggestion for a separate Lean receipt is part of the [release guidance](../CONTRIBUTING.md#evidence-for-a-lean-backed-release).
 
+### Checks of statements flagged in arXiv papers
+
+- [Flagged-paper checks](flagged-paper-checks-v1/README.md) holds five short standard-library scripts, one per paper, each with a one-command replay that exits non-zero on a mismatch. Each reads one arXiv version and checks one stated instance.
+
 ### Geometry and construction gates
 
 - [D5 5D kissing audit](kissing-5d-d5-local-max-v1/README.md) reconstructs all 40 roots, checks all 780 pairs, and proves that no single extra unit vector extends that fixed configuration. The unrestricted 5D kissing number remains open.

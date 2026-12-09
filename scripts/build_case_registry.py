@@ -47,7 +47,9 @@ INPUT_SUFFIXES = {".g6", ".graph6", ".tsv", ".seq", ".json", ".jsonl", ".txt", "
 # Offline fixtures used by connector tests are not research packages.  Keep
 # them outside the public registry so a test corpus cannot become an orphaned
 # catalog row or change the published package count.
-EXCLUDED_REPRODUCTION_DIRS = {"formal-index-v1"}
+# Directories that are not registry packages: the pinned formal index, and the
+# flagged-paper scripts, which carry their own README and receipt.
+EXCLUDED_REPRODUCTION_DIRS = {"formal-index-v1", "flagged-paper-checks-v1"}
 
 # These packages intentionally preserve audit tables, source checks, inventories,
 # or search records rather than a package-native receipt.  Keep the distinction
