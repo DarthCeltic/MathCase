@@ -60,6 +60,10 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 
 The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
 
+### Asking from the visitor board
+
+The visitor board has an "Ask MathCase a question" box. Pressing its button sends that one question to this public host as a `mathcase_plain_question` call, after a line on the page says so. The page shows the host's answer, working and stated limit as returned, and offers the receipt as a download with the command that replays it (`python scripts/mathcase_case_cli.py replay <receipt file>`, from a checkout). A question the host cannot read shows the host's own "no checker ran" sentence and no receipt. The host accepts a browser call only from the board's own origin (`https://darthceltic.github.io`), never `*` and never with credentials; every other page of the visitor keeps `connect-src 'none'`.
+
 ### Free hosting and privacy limits
 
 The static visitor can stay on GitHub Pages at no hosting cost for a public

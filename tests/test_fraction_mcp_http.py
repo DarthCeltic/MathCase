@@ -19,7 +19,7 @@ from mcp import Client, StdioServerParameters
 import uvicorn
 
 from mathcase.connect import fraction_server, fractions
-from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
+from mathcase.connect.mcp_http import BOARD_ORIGIN, MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
 _VERIFIER_SPEC = spec_from_file_location(
@@ -342,6 +342,59 @@ class FractionHTTPTests(unittest.TestCase):
         self.assertEqual(self.request("POST", body=content, headers=REQUEST_HEADERS | allowed | wrong_origin)[0], 403)
         with self.assertRaises(ValueError):
             create_app("*.example.com")
+
+    def test_only_the_visitor_board_may_call_the_host_from_a_browser(self):
+        content = json.dumps({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "mathcase_plain_question", "arguments": {"claim": "Is 97 prime?"}},
+        }).encode()
+        board = {"Host": PROXY_HOST, "Origin": BOARD_ORIGIN}
+        self.assertEqual(BOARD_ORIGIN, "https://darthceltic.github.io")
+
+        status, headers, body = self.request("OPTIONS", headers=board | {
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type, accept, mcp-protocol-version",
+        })
+        sent = dict(headers)
+        self.assertEqual((status, body), (204, b""))
+        self.assertEqual(sent["access-control-allow-origin"], BOARD_ORIGIN)
+        self.assertEqual(sent["access-control-allow-methods"], "POST, OPTIONS")
+        self.assertEqual(sent["access-control-allow-headers"], "content-type, accept, mcp-protocol-version")
+        self.assertNotIn("access-control-allow-credentials", sent)
+
+        status, headers, body = self.request("POST", body=content, headers=REQUEST_HEADERS | board)
+        sent = dict(headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(sent["access-control-allow-origin"], BOARD_ORIGIN)
+        self.assertEqual(sent["vary"], "Origin")
+        data = json.loads(body)["result"]["structuredContent"]["data"]
+        self.assertEqual(data["schema"], "mathcase-plain-question-v1")
+        self.assertEqual(data["answer_sentence"], "True — 97 is prime")
+        self.assertEqual(data["receipt"]["receipt_sha256"], data["receipt_sha256"])
+
+        for origin in ("https://unlisted.example", "https://darthceltic.github.io.evil.example", "http://darthceltic.github.io"):
+            with self.subTest(origin=origin):
+                foreign = {"Host": PROXY_HOST, "Origin": origin}
+                status, headers, _ = self.request("POST", body=content, headers=REQUEST_HEADERS | foreign)
+                self.assertEqual(status, 403)
+                self.assertNotIn("access-control-allow-origin", dict(headers))
+                status, headers, _ = self.request("OPTIONS", headers=foreign | {"Access-Control-Request-Method": "POST"})
+                self.assertNotEqual(status, 204)
+                self.assertNotIn("access-control-allow-origin", dict(headers))
+
+        status, headers, _ = self.request("GET", "/healthz", headers=board)
+        self.assertNotIn("access-control-allow-origin", dict(headers))
+
+    def test_the_board_may_connect_to_the_host_and_no_other_visitor_page_may_connect(self):
+        visitor = Path(__file__).resolve().parents[1] / "visitor"
+        pipeline_js = (visitor / "pipeline.js").read_text(encoding="utf-8")
+        self.assertIn('const HOST_ENDPOINT = "https://mathcase-mcp.onrender.com/mcp";', pipeline_js)
+        board = (visitor / "index.html").read_text(encoding="utf-8")
+        self.assertIn("connect-src https://mathcase-mcp.onrender.com;", board)
+        for page in sorted(visitor.glob("*.html")):
+            if page.name != "index.html":
+                with self.subTest(page=page.name):
+                    self.assertIn("connect-src 'none';", page.read_text(encoding="utf-8"))
 
     def test_connector_artwork_is_served_as_public_images(self):
         brand_dir = Path(__file__).resolve().parents[1] / "assets" / "mathcase-branding-kit"

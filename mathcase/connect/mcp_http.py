@@ -16,10 +16,19 @@ from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Respon
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mathcase.connect import fraction_server, pipeline, research_evidence
-from mathcase.connect.answer_printout import compact_tool_result
+from mathcase.connect.answer_printout import BOARD_URL, compact_tool_result
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
 
+# The one browser origin allowed to call /mcp: the page that BOARD_URL points at.
+BOARD_ORIGIN = "https://" + BOARD_URL.split("//", 1)[1].split("/", 1)[0]
+_BOARD_PREFLIGHT_HEADERS = {
+    "access-control-allow-origin": BOARD_ORIGIN,
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "content-type, accept, mcp-protocol-version",
+    "access-control-max-age": "600",
+    "vary": "Origin",
+}
 MAX_REQUEST_BYTES = 8 * 1024
 MAX_HTTP_TRANSITIONS = pipeline.MAX_TRANSITIONS
 # Room for the saved packet plus fresh tool arguments and JSON-RPC metadata.
@@ -139,7 +148,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     # Keep loopback available for local health checks and add only the actual public host.
     loopbacks = ("127.0.0.1", "localhost", "[::1]")
     allowed_hosts = [value for host in loopbacks for value in (host, f"{host}:*")]
-    allowed_origins = [f"http://{host}:*" for host in loopbacks]
+    allowed_origins = [f"http://{host}:*" for host in loopbacks] + [BOARD_ORIGIN]
     if public_host:
         allowed_hosts.append(public_host)
         allowed_origins.append(f"https://{public_host}")
@@ -204,7 +213,45 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         http_app.add_middleware(_TenantAuth, tenants=tenant_tokens)
     http_app.add_middleware(HTTPDiagnostics, security=security, toolset=toolset,
                             token=os.environ.get("MATHCASE_DEBUG_TOKEN", ""))
+    http_app.add_middleware(_BoardOrigin)
     return http_app
+
+
+class _BoardOrigin:
+    """Let the visitor board, and only it, call POST /mcp from a browser.
+
+    The allowed origin is never a wildcard and no credentials are allowed: a
+    page on any other origin gets no CORS header (and the transport check still
+    refuses its Origin).  The browser's preflight is answered before
+    authentication so it can ask; the call itself is checked as before.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] != "/mcp":
+            await self.app(scope, receive, send)
+            return
+        headers = {key.lower(): value for key, value in scope["headers"]}
+        if headers.get(b"origin") != BOARD_ORIGIN.encode("ascii"):
+            await self.app(scope, receive, send)
+            return
+        if scope["method"] == "OPTIONS" and b"access-control-request-method" in headers:
+            await Response(status_code=204, headers=_BOARD_PREFLIGHT_HEADERS)(scope, receive, send)
+            return
+
+        async def send_with_origin(message) -> None:
+            if message["type"] == "http.response.start":
+                message = dict(message)
+                message["headers"] = [
+                    *message.get("headers", []),
+                    (b"access-control-allow-origin", BOARD_ORIGIN.encode("ascii")),
+                    (b"vary", b"Origin"),
+                ]
+            await send(message)
+
+        await self.app(scope, receive, send_with_origin)
 
 
 class _PostOnlyMCP:
