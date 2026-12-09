@@ -30,13 +30,18 @@ RUN lean --version | grep -F "Lean (version 4.33.1," \
     && lean --stdin </dev/null >/dev/null
 
 COPY requirements-mcp.txt ./
-RUN python -m pip install --no-cache-dir -r requirements-mcp.txt
+RUN python -m pip install --no-cache-dir --require-hashes -r requirements-mcp.txt
 
 COPY LICENSE NOTICE SOURCE_NOTICE.md CITATION.cff ./
 COPY assets/mathcase-branding-kit/favicon.ico assets/mathcase-branding-kit/mathcase-icon-64.png assets/mathcase-branding-kit/mathcase-icon-256.png assets/mathcase-branding-kit/
 COPY deploy/mcp-http/logging.json /app/http-logging.json
 COPY --chmod=0555 deploy/mcp-http/start-render.sh /app/start-render.sh
 COPY mathcase/ mathcase/
+# Fetch the pinned formal index into the image.  The fetch compares each file with
+# its pinned SHA-256 and writes nothing on a mismatch or a failed download, so a
+# bad fetch fails the build instead of shipping a partial index.
+RUN python -c "from pathlib import Path; from mathcase.connect import research_evidence as r; r.fetch_formal_index(Path(r.FORMAL_INDEX_DIRECTORY))" \
+    && chmod -R a+rX /app/formal-index
 COPY --from=ising-build /mathcase-ising-low-boundary-transfer /usr/local/bin/mathcase-ising-low-boundary-transfer
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 COPY reproduction/CASE_REGISTRY.json reproduction/
@@ -45,6 +50,7 @@ COPY reproduction/prime-sqrt2-source-replay-v1/README.md reproduction/prime-sqrt
 COPY proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
 COPY reproduction/ising-d28-transition-v1/README.md reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json reproduction/ising-d28-transition-v1/
 COPY reproduction/ramsey-r66-paley101-v1/README.md reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json reproduction/ramsey-r66-paley101-v1/
+COPY reproduction/riemann-source-audit-v1/README.md reproduction/riemann-source-audit-v1/check_sources.py reproduction/riemann-source-audit-v1/source-check.json reproduction/riemann-source-audit-v1/
 COPY reproduction/ising-fixed-density-log-concavity-v1/README.md reproduction/ising-fixed-density-log-concavity-v1/verify.py reproduction/ising-fixed-density-log-concavity-v1/receipt.json reproduction/ising-fixed-density-log-concavity-v1/
 COPY research/public-mcp-evidence-v1/allowlist.json research/public-mcp-evidence-v1/
 COPY proofs/r0b/teaching-trace-v1/trace-receipt.json proofs/r0b/teaching-trace-v1/MathCaseR0b.lean proofs/r0b/teaching-trace-v1/replay.py proofs/r0b/teaching-trace-v1/R0bBroken.lean proofs/r0b/teaching-trace-v1/R0bBroken.lean.stdout.jsonl proofs/r0b/teaching-trace-v1/R0bTrace.lean proofs/r0b/teaching-trace-v1/R0bTrace.lean.stdout.jsonl proofs/r0b/teaching-trace-v1/R0bRewrite.lean proofs/r0b/teaching-trace-v1/R0bRewrite.lean.stdout.jsonl proofs/r0b/teaching-trace-v1/fresh-worker-receipt.json proofs/r0b/teaching-trace-v1/SHA256SUMS proofs/r0b/teaching-trace-v1/

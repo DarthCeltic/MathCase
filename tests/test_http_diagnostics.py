@@ -1,9 +1,11 @@
+import hashlib
 import json
 import os
 from pathlib import Path
 from secrets import token_urlsafe
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +16,7 @@ if find_spec("mcp") is None:
 
 from starlette.testclient import TestClient
 from starlette.routing import Route
+from mathcase.connect import research_evidence
 from mathcase.connect.http_diagnostics import LOG, MAX_COUNT, _increment, _rpc_outcome
 from mathcase.connect.mcp_http import create_app
 
@@ -27,10 +30,38 @@ class DiagnosticsTests(unittest.TestCase):
     def test_disabled_and_public_health(self):
         with self.client("") as client, self.assertNoLogs(LOG, level="INFO"):
             health = client.get("/healthz", headers={"X-Request-ID": "caller-supplied"})
-            self.assertEqual(health.json(), {"status": "ok", "version": "1.21.0", "commit": ""})
+            self.assertEqual(health.json(), {
+                "status": "ok", "version": "1.21.0", "commit": "",
+                "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
+            })
             self.assertRegex(health.headers["x-request-id"], r"^[0-9a-f]{32}$")
             hidden = client.get("/diagnostics", headers={"Authorization": "Bearer any"})
             self.assertEqual((hidden.status_code, hidden.content), (404, b""))
+
+    def test_health_reports_a_fetched_index_only_when_every_pinned_file_matches(self):
+        payloads = {
+            "SOURCES.json": json.dumps({"counts": {"upstream_works": 25024, "distinct_axioms_beyond_standard": 183}}).encode(),
+            "works.jsonl.gz": b"works",
+            "mathcase.jsonl": b"packages",
+            "axioms.jsonl": b"axioms",
+        }
+        pins = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            for name, data in payloads.items():
+                (directory / name).write_bytes(data)
+            with patch.object(research_evidence, "FORMAL_INDEX_DIRECTORY", directory),                     patch.object(research_evidence, "FORMAL_INDEX_FILES", pins):
+                with self.client("") as client:
+                    self.assertEqual(client.get("/healthz").json()["formal_index"], {
+                        "status": "fetched",
+                        "revision": research_evidence.FORMAL_INDEX_REVISION,
+                        "counts": {"upstream_works": 25024, "distinct_axioms_beyond_standard": 183},
+                    })
+                (directory / "axioms.jsonl").write_bytes(b"axiomS")
+                with self.client("") as client:
+                    self.assertEqual(client.get("/healthz").json()["formal_index"], {
+                        "status": "not-fetched", "revision": research_evidence.FORMAL_INDEX_REVISION,
+                    })
 
     def test_operator_auth_and_ip_independent_measurements(self):
         token = token_urlsafe(32)

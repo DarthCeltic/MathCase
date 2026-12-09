@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 import time
 
-from mathcase.connect import catalog, pipeline
+from mathcase.connect import algebra, catalog, pipeline
 
 
 def _formalization(question: str) -> dict:
@@ -374,6 +374,67 @@ class PlainQuestionM3Tests(unittest.TestCase):
         collatz = catalog.find_case("What happens to 7 under the Collatz map?")["data"]["matches"]
         self.assertTrue(collatz)
         self.assertTrue(any("collatz" in row["case_id"] for row in collatz))
+
+    def test_closed_comparisons_use_the_structured_inequality_receipt(self):
+        cases = {
+            "Is 7 less than 10?": ("True — 7 < 10", "ALGEBRA_TRUE"),
+            "Is 3/4 less than 7/8?": ("True — 3/4 < 7/8", "ALGEBRA_TRUE"),
+            "Is 2 + 2 less than 5?": ("True — 4 < 5", "ALGEBRA_TRUE"),
+            "Is 5 below 4?": ("False — 5 > 4", "ALGEBRA_FALSE"),
+            "Is 10 at least 10?": ("True — 10 ≥ 10", "ALGEBRA_TRUE"),
+            "Is 5 above 10?": ("False — 5 < 10", "ALGEBRA_FALSE"),
+            "Is 6 less than or equal to 6?": ("True — 6 ≤ 6", "ALGEBRA_TRUE"),
+            "Is 4 no greater than 9?": ("True — 4 ≤ 9", "ALGEBRA_TRUE"),
+            "Is 7 greater than or equal to 8?": ("False — 7 < 8", "ALGEBRA_FALSE"),
+        }
+        for question, (answer, verdict) in cases.items():
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self.assertEqual(formalization["deterministic_verdict"], verdict)
+                self.assertEqual(formalization["plain_answer"], answer)
+                self.assertEqual(formalization["native_receipt"]["schema"], "mathcase-algebra-v1")
+                self.assertEqual(formalization["native_receipt"]["kind"], "inequality")
+                self.assertEqual(catalog.replay(formalization["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(len(formalization["native_breakdown"]), 3)
+
+    def test_structured_closed_comparison_sentence_reflects_claim_and_fact(self):
+        cases = {
+            ("2 > 3", "false"): ("ALGEBRA_TRUE", "True — 2 > 3 is false, because 2 < 3"),
+            ("2 < 3", "false"): ("ALGEBRA_FALSE", "False — 2 < 3 is true"),
+            ("x - x > 1", "false"): ("ALGEBRA_TRUE", "True — 0 > 1 is false, because 0 < 1"),
+            ("2 > 3", "true"): ("ALGEBRA_FALSE", "False — 2 < 3"),
+            ("2 < 3", "true"): ("ALGEBRA_TRUE", "True — 2 < 3"),
+        }
+        for (problem, answer), (verdict, sentence) in cases.items():
+            with self.subTest(problem=problem, answer=answer):
+                data = algebra.check_algebra("inequality", problem, answer)["data"]
+                self.assertEqual(data["verdict"], verdict)
+                self.assertEqual(data["answer_sentence"], sentence)
+
+    def test_false_closed_comparisons_print_the_relation_that_holds(self):
+        cases = {
+            "Is 0.1 + 0.2 less than 0.3?": "False — 3/10 = 0.3",
+            "Is 1/3 at most 0.333?": "False — 1/3 > 0.333",
+            "Is 100 less than 99.99?": "False — 100 > 99.99",
+            "Is 2/3 greater than 0.6667?": "False — 2/3 < 0.6667",
+            "Is 1/7 less than 0.142857?": "False — 1/7 > 0.142857",
+        }
+        for question, answer in cases.items():
+            with self.subTest(question=question):
+                self.assertEqual(_formalization(question)["plain_answer"], answer)
+
+    def test_comparison_division_by_zero_has_specific_decline(self):
+        formalization = _formalization("Is 4/(2-2) greater than 1?")
+        self.assertEqual(formalization["plain_answer"], "Division by zero is undefined.")
+        self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+
+    def test_comparison_boundary_does_not_turn_subtraction_or_variables_into_checks(self):
+        subtraction = _formalization("What is 5 less than 12?")
+        self.assertIsNone(subtraction.get("native_receipt"))
+        self.assertIn("exact result", subtraction["teaching"])
+        variable = _formalization("Is x less than 5?")
+        self.assertIsNone(variable.get("native_receipt"))
+        self.assertIn("closed exact expressions", variable["plain_answer"])
 
 
 if __name__ == "__main__":
