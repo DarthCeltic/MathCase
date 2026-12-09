@@ -273,7 +273,17 @@ carries its certificate (the first base that fails, which needs no hypothesis, o
 every prime base up to 2 (ln n)^2, which proves the number prime because the
 generalized Riemann hypothesis for Dirichlet L-functions is proved upstream, and the
 step from it to the test is Bach 1990, a published proof that MathCase has not
-replayed). A prime is certified up to 85 digits; a larger number is answered only
+replayed). Below 3317044064679887385961981 the first 13 prime bases decide it
+with no hypothesis (Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1, the
+least composite that passes all 13); the Riemann route applies only above that
+bound. Every receipt for a Mersenne, primality-above-10^12 or prime-count answer
+carries a `rests_on` field in its evidence, and its sentence ends in a
+matching "Rests on:" clause, with exactly one of exact computation, a proved
+theorem, the certified Riemann proof or a stated assumption. A prime count up to
+1.1 × 10^26 rests on Johnston's theorem (Ramanujan J., 2022, after Büthe 2016),
+which proves Schoenfeld's bound with no unproved hypothesis from 2657 to
+1.101 × 10^26; above that it rests on the certified Riemann proof. A receipt saved
+before the field existed replays unchanged. A prime is certified up to 85 digits; a larger number is answered only
 when one of its first prime bases shows it composite, and otherwise it is
 declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence from

@@ -125,8 +125,12 @@ class ConcreteMathTests(unittest.TestCase):
                     self.assertEqual(receipt["result"], prime if operation == "is_prime" else not prime)
                     self.assertEqual(receipt["arguments"], {"n": str(n)})
                     self.assertEqual(receipt["evidence"]["prime"], prime)
-                    if prime:
+                    self.assertEqual(receipt["schema"], "mathcase-bounded-concrete-math-v2")
+                    if prime and n < number_theory.SORENSON_WEBSTER_PSI13:
+                        self.assertEqual(receipt["evidence"]["rests_on"], "proved theorem")
+                    elif prime:
                         self.assertEqual(receipt["evidence"]["base_bound"], number_theory.miller_base_bound(n))
+                        self.assertEqual(receipt["evidence"]["rests_on"], "certified Riemann proof")
                     else:
                         self.assertEqual(receipt["evidence"]["hypothesis"], "none")
                     self.assertEqual(concrete_math.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")

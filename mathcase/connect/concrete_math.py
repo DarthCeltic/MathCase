@@ -139,17 +139,35 @@ def _prime_count_limit(value: Any) -> int:
     return value
 
 
-def _prime_decision(n: int) -> tuple[bool, dict[str, Any] | None]:
+def _prime_decision(n: int, *, legacy: bool = False) -> tuple[bool, dict[str, Any] | None]:
     """Trial division up to 10^12; above that, Miller's test with its certificate."""
     if n < 2:
         return False, None
     if n <= _MAX_PRIME:
         return _prime(n), None
-    evidence = number_theory.primality_evidence(n)
+    with number_theory.legacy_evidence(legacy):
+        evidence = number_theory.primality_evidence(n)
     return bool(evidence["prime"]), evidence
 
 
-def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
+def _primality_schema(n: int, schema: str | None, operation: str) -> tuple[str, bool]:
+    """The receipt schema for is_prime / is_composite, and whether to recompute the old evidence form.
+
+    Up to 10^12 the receipt is a v1 receipt with no evidence, as it always was.
+    Above it a new receipt is v2 and says what it rests on; a v1 receipt saved
+    before that replays in its old form.
+    """
+    large = n > _MAX_PRIME
+    if schema is None:
+        schema = SCHEMA_V2 if large else SCHEMA
+    if schema not in {SCHEMA, SCHEMA_V2} or (schema == SCHEMA_V2 and not large):
+        raise projection.ConnectRefusal(
+            "CONCRETE_INPUT_INVALID", f"Operation {operation} for this number requires receipt schema {SCHEMA_V2 if large else SCHEMA}."
+        )
+    return schema, schema == SCHEMA
+
+
+def _evaluate(inputs: Any, *, schema: str | None = None, legacy: bool = False) -> dict[str, Any]:
     if not isinstance(inputs, dict) or set(inputs) != {"operation", "arguments", "expected"}:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Supply operation, arguments, and expected (use null when computing a result).")
     operation = inputs["operation"]
@@ -162,11 +180,14 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     if not isinstance(arguments, dict):
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "arguments must be an object for the selected operation.")
 
-    required_schema = SCHEMA_V2 if operation in _V2_OPERATIONS else SCHEMA
-    if schema is None:
-        schema = required_schema
-    if schema not in {SCHEMA, SCHEMA_V2} or schema != required_schema:
-        raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"Operation {operation} requires receipt schema {required_schema}.")
+    if operation in {"is_prime", "is_composite"}:
+        pass  # the receipt schema depends on the size of n and is chosen below
+    else:
+        required_schema = SCHEMA_V2 if operation in _V2_OPERATIONS else SCHEMA
+        if schema is None:
+            schema = required_schema
+        if schema not in {SCHEMA, SCHEMA_V2} or schema != required_schema:
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", f"Operation {operation} requires receipt schema {required_schema}.")
 
     if operation == "is_prime":
         if set(arguments) != {"n"}:
@@ -175,14 +196,16 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         # decides exactly (see number_theory.primality_evidence), within a
         # fixed digit and work bound, and the receipt carries its certificate.
         n = _prime_number(arguments["n"])
+        schema, old_form = _primality_schema(n, schema, operation)
         result: Any
-        result, evidence = _prime_decision(n)
+        result, evidence = _prime_decision(n, legacy=old_form)
         normalized_arguments = {"n": n if abs(n) <= _MAX_PRIME else str(n)}
     elif operation == "is_composite":
         if set(arguments) != {"n"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_composite arguments require n.")
         n = _prime_number(arguments["n"])
-        prime, evidence = _prime_decision(n)
+        schema, old_form = _primality_schema(n, schema, operation)
+        prime, evidence = _prime_decision(n, legacy=old_form)
         result = n >= 2 and not prime
         normalized_arguments = {"n": n if abs(n) <= _MAX_PRIME else str(n)}
     elif operation == "is_divisible":
@@ -275,7 +298,8 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     elif operation == "is_mersenne_prime":
         if set(arguments) != {"p"} or isinstance(arguments["p"], bool) or not isinstance(arguments["p"], int):
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_mersenne_prime arguments require p as a whole number.")
-        evidence = number_theory.mersenne_evidence(arguments["p"])
+        with number_theory.legacy_evidence(legacy):
+            evidence = number_theory.mersenne_evidence(arguments["p"])
         result = evidence["prime"]
         normalized_arguments = {"p": arguments["p"]}
     elif operation == "prime_count":
@@ -288,7 +312,8 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
             )
         # "up to N" counts N too; "below N" stops at N - 1.  Up to 10^7 the
         # count is exact; above it the answer is a guaranteed range.
-        evidence = number_theory.prime_count_evidence(limit if arguments["inclusive"] else limit - 1)
+        with number_theory.legacy_evidence(legacy):
+            evidence = number_theory.prime_count_evidence(limit if arguments["inclusive"] else limit - 1)
         if evidence["exact"]:
             result = evidence["count"]
         else:
@@ -363,7 +388,10 @@ def check(inputs: dict[str, Any]) -> dict[str, Any]:
 def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") not in {SCHEMA, SCHEMA_V2}:
         raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA} or {SCHEMA_V2}.")
-    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"])
+    # A v2 receipt saved before "rests_on" existed (a Mersenne or prime-count one) replays in its old form.
+    saved = packet.get("evidence")
+    legacy = isinstance(saved, dict) and "rests_on" not in saved
+    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"], legacy=legacy)
     if _canonical(packet) != _canonical(expected):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

@@ -9,10 +9,11 @@ sum.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import functools
 import hashlib
 import json
-import functools
 import math
 import re
 from decimal import Decimal, localcontext
@@ -73,6 +74,36 @@ _LN2_SCALE = 10**11
 PRIMALITY_HYPOTHESIS = "the generalized Riemann hypothesis for Dirichlet L-functions"
 PRIMALITY_STEP = "Bach 1990, a published proof that MathCase has not replayed"
 PRIMALITY_SOURCE_PACKAGE = "riemann-source-audit-v1"
+
+# What an answer rests on: exactly one of these, written into the receipt's
+# evidence and into the answer sentence.
+REST_EXACT = "exact computation"
+REST_THEOREM = "proved theorem"
+REST_RIEMANN = "certified Riemann proof"
+REST_ASSUMPTION = "stated assumption"
+RESTS_ON = (REST_EXACT, REST_THEOREM, REST_RIEMANN, REST_ASSUMPTION)
+# Receipts saved before the field existed must still replay byte for byte, so a
+# replay of one recomputes its evidence in the old form (no "rests_on").
+_LEGACY_EVIDENCE: contextvars.ContextVar[bool] = contextvars.ContextVar("mathcase_legacy_evidence", default=False)
+
+
+@contextlib.contextmanager
+def legacy_evidence(active: bool = True):
+    token = _LEGACY_EVIDENCE.set(bool(active))
+    try:
+        yield
+    finally:
+        _LEGACY_EVIDENCE.reset(token)
+
+
+# Sorenson and Webster, "Strong pseudoprimes to twelve prime bases", Math.
+# Comp. 86 (2017), arXiv:1509.00864, Theorem 1.1: psi_13, the least composite
+# that is a strong pseudoprime to each of the first 13 prime bases 2 through
+# 41, is 3317044064679887385961981.  So an odd n below it that passes the
+# strong test for those 13 bases is prime, with no hypothesis.
+SORENSON_WEBSTER_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
+SORENSON_WEBSTER_PSI13 = 3317044064679887385961981
+SORENSON_WEBSTER_CITATION = "Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1"
 
 
 def _refusal(code: str, message: str) -> projection.ConnectRefusal:
@@ -187,7 +218,41 @@ def primality_evidence(n: int) -> dict[str, Any]:
         raise _refusal("NUMBER_PRIMALITY_DOMAIN", f"Miller's test is used only above {MAX_ABS}.")
     if n >= 10**MAX_PRIMALITY_DIGITS:
         raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Primality is checked for whole numbers of at most {MAX_PRIMALITY_DIGITS} decimal digits.")
-    return dict(_primality_evidence(n))
+    if _LEGACY_EVIDENCE.get():
+        return dict(_primality_evidence(n))
+    if n < SORENSON_WEBSTER_PSI13:
+        return dict(_primality_evidence_proved(n))
+    evidence = dict(_primality_evidence(n))
+    evidence["rests_on"] = REST_RIEMANN if evidence["prime"] else REST_EXACT
+    return evidence
+
+
+@functools.lru_cache(maxsize=32)
+def _primality_evidence_proved(n: int) -> dict[str, Any]:
+    """Below Sorenson and Webster's psi_13 the first 13 prime bases decide n, with no hypothesis."""
+    odd_part, twos = n - 1, 0
+    while odd_part % 2 == 0:
+        odd_part //= 2
+        twos += 1
+    for tested, base in enumerate(SORENSON_WEBSTER_BASES, start=1):
+        if _fails_strong_test(n, base, odd_part, twos):
+            return {
+                "prime": False,
+                "method": "miller-strong-probable-prime-test",
+                "hypothesis": "none",
+                "witness": base,
+                "bases_tested": tested,
+                "rests_on": REST_EXACT,
+            }
+    return {
+        "prime": True,
+        "method": "miller-strong-probable-prime-test",
+        "hypothesis": "none",
+        "theorem": f"{SORENSON_WEBSTER_CITATION}: no composite below {SORENSON_WEBSTER_PSI13} is a strong pseudoprime to all of the first 13 prime bases",
+        "bases_tested": len(SORENSON_WEBSTER_BASES),
+        "last_base": SORENSON_WEBSTER_BASES[-1],
+        "rests_on": REST_THEOREM,
+    }
 
 
 @functools.lru_cache(maxsize=32)
@@ -231,16 +296,26 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
     """
     subject = f"{n} ({typed})" if typed else str(n)
     word = "prime" if evidence["prime"] else "composite"
-    if evidence["prime"]:
+    if evidence["prime"] and evidence.get("rests_on") == REST_THEOREM:
+        joiner = ". "
+        detail = (
+            f"MathCase ran Miller's test for the first {evidence['bases_tested']} prime bases, 2 through {evidence['last_base']}. "
+            f"No composite number below {SORENSON_WEBSTER_PSI13} passes all of them ({SORENSON_WEBSTER_CITATION}), "
+            "so this is proved with no hypothesis. Rests on: a proved theorem."
+        )
+    elif evidence["prime"]:
         joiner = ". "
         detail = (
             f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact because "
             f"GRH for Dirichlet L-functions is proved (certified November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}). "
-            f"The step from GRH to this test is {PRIMALITY_STEP}."
+            + ("Rests on: the certified Riemann proof. " if evidence.get("rests_on") else "")
+            + f"The step from GRH to this test is {PRIMALITY_STEP}."
         )
     else:
         joiner = "; "
         detail = f"base {evidence['witness']} is a witness (it fails Miller's test, which needs no hypothesis)."
+        if evidence.get("rests_on"):
+            detail += " Rests on: exact computation."
     if claimed is None:
         return f"{subject} is {word}{joiner}{detail}"
     if claimed == word:
@@ -258,6 +333,11 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
         return (
             f"Wrote {n} − 1 = 2^{twos} × d with d odd. Base {evidence['witness']} fails Miller's test: "
             f"{evidence['witness']}^d mod {n} is not 1 or −1 and squaring it {twos - 1} more times never gives −1."
+        )
+    if evidence.get("rests_on") == REST_THEOREM:
+        return (
+            f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test. "
+            f"{n} is below {SORENSON_WEBSTER_PSI13}, the least composite number that passes for all of them ({SORENSON_WEBSTER_CITATION}), so {n} is prime."
         )
     return (
         f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
@@ -473,7 +553,10 @@ def mersenne_digits(p: int) -> int:
 def mersenne_evidence(p: int) -> dict[str, Any]:
     """Whether 2^p - 1 is prime, by Lucas-Lehmer or by an exact factor, with what the receipt records."""
     # One question reaches this several times (compute, replay, answer); the test itself runs once per exponent.
-    return dict(_mersenne_evidence_once(p))
+    evidence = dict(_mersenne_evidence_once(p))
+    if not _LEGACY_EVIDENCE.get():
+        evidence["rests_on"] = REST_EXACT
+    return evidence
 
 
 @functools.lru_cache(maxsize=32)
@@ -506,6 +589,8 @@ def mersenne_sentence(p: int, evidence: dict[str, Any], claimed: str | None = No
             f"{name} is composite. MathCase ran the Lucas–Lehmer test for exponent {p}; the test does not reach 0. "
             "That test is exact and needs no unproved hypothesis, but it does not find a factor."
         )
+    if evidence.get("rests_on"):
+        fact += " Rests on: exact computation."
     if claimed is None:
         return fact
     word = "prime" if evidence["prime"] else "composite"
@@ -555,6 +640,11 @@ def _mersenne_limits() -> dict[str, int]:
 MAX_PRIME_COUNT_DIGITS = 1000
 PRIME_COUNT_EXACT_LIMIT = 10**7
 PRIME_COUNT_THEOREM_FROM = 2658  # the bound is stated for x above 2657
+# Johnston (Ramanujan J., 2022; arXiv:2109.02249, after Buthe, Math. Comp. 85
+# (2016), 2483-2498) proves the Schoenfeld bound with no hypothesis for 2657 <=
+# x <= 1.101 * 10^26, using the computed verification of the Riemann hypothesis
+# up to height 3 * 10^12.  The limit used here, 1.1 * 10^26, is just below it.
+PRIME_COUNT_PROVED_LIMIT = 11 * 10**25
 _PRIME_COUNT_GUARD_BITS = 96
 _PRIME_COUNT_DECIMALS = 10
 _CONSTANT_SCALE = 10**100
@@ -565,6 +655,15 @@ _PRIME_COUNT_LEDGER = {
     "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, "
     "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
     "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+}
+
+
+_PRIME_COUNT_LEDGER_PROVED = {
+    "source": "D. R. Johnston, Improving bounds on prime counting functions by partial verification of the Riemann hypothesis, Ramanujan J. (2022), arXiv:2109.02249, after J. Buthe, Math. Comp. 85 (2016), 2483-2498",
+    "statement": "|pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for 2657 <= x <= 1.101 * 10^26, "
+    "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
+    "needs": "no hypothesis: it uses the computed verification of the Riemann hypothesis up to height 3 * 10^12",
     "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
 }
 
@@ -724,9 +823,20 @@ def prime_count_evidence(x: int) -> dict[str, Any]:
         raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", "Primes are whole numbers greater than 1, so count up to a number of at least 2.")
     if x > 10**MAX_PRIME_COUNT_DIGITS:
         raise _refusal("NUMBER_LIMIT_EXCEEDED", f"x must be at most 10^{MAX_PRIME_COUNT_DIGITS}.")
+    legacy = _LEGACY_EVIDENCE.get()
     if x <= PRIME_COUNT_EXACT_LIMIT:
-        return {"x": str(x), "exact": True, "count": prime_count_exact(x), "method": "sieve of Eratosthenes over the odd numbers up to x"}
-    return prime_count_enclosure(x)
+        evidence = {"x": str(x), "exact": True, "count": prime_count_exact(x), "method": "sieve of Eratosthenes over the odd numbers up to x"}
+        if not legacy:
+            evidence["rests_on"] = REST_EXACT
+        return evidence
+    evidence = prime_count_enclosure(x)
+    if not legacy:
+        if x <= PRIME_COUNT_PROVED_LIMIT:
+            evidence["ledger"] = _PRIME_COUNT_LEDGER_PROVED
+            evidence["rests_on"] = REST_THEOREM
+        else:
+            evidence["rests_on"] = REST_RIEMANN
+    return evidence
 
 
 def _parse_count_limit(text: str) -> int:
@@ -763,7 +873,8 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
     where = f"up to {label}" if inclusive else f"below {label}"
     if evidence["exact"]:
         count = evidence["count"]
-        return f"There {'is' if count == 1 else 'are'} {count} {'prime' if count == 1 else 'primes'} {where}."
+        exact = f"There {'is' if count == 1 else 'are'} {count} {'prime' if count == 1 else 'primes'} {where}."
+        return exact + (" Rests on: exact computation." if evidence.get("rests_on") else "")
     prefix = evidence["certain_prefix"]
     digits = evidence["certain_digits"]
     sentence = f"The number of primes {where} is between {evidence['lower']} and {evidence['upper']}. "
@@ -771,11 +882,20 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
         sentence += f"The first {digits} digits are certain: {prefix}. "
     else:
         sentence += "No leading digit is certain. "
+    if evidence.get("rests_on") == REST_THEOREM:
+        sentence += (
+            "MathCase did not count them. It computed li(x) and used the bound |π(x) − li(x)| < √x · ln x / (8π), which Johnston "
+            "(Ramanujan J., 2022, after Büthe 2016) proved with no unproved hypothesis for every x from 2657 to 1.101 × 10^26. "
+            "Rests on: a proved theorem."
+        )
+        return sentence
     sentence += (
         "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
         "above 2657 because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1). "
-        "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
     )
+    if evidence.get("rests_on"):
+        sentence += "Rests on: the certified Riemann proof. "
+    sentence += "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
     return sentence
 
 
@@ -792,7 +912,12 @@ def prime_count_working(evidence: dict[str, Any], *, shown: str | None = None) -
     return [
         "li(x) = γ + ln(ln x) + the sum of (ln x)^k / (k · k!) was computed with exact integer interval arithmetic, rounded outward at every step: "
         f"between {_abbreviated(evidence['li_low'])} and {_abbreviated(evidence['li_high'])}.",
-        f"Schoenfeld's 1976 bound keeps the count within √x · ln x / (8π) of li(x), at most {_abbreviated(evidence['error_bound'])}.",
+        (
+            "Johnston's 2022 bound (after Büthe 2016) keeps the count within √x · ln x / (8π) of li(x) for 2657 ≤ x ≤ 1.101 × 10^26, "
+            if evidence.get("rests_on") == REST_THEOREM
+            else "Schoenfeld's 1976 bound keeps the count within √x · ln x / (8π) of li(x), "
+        )
+        + f"at most {_abbreviated(evidence['error_bound'])}.",
         f"So the count is at least {_abbreviated(evidence['lower'])} and at most {_abbreviated(evidence['upper'])}; "
         f"the first {evidence['certain_digits']} digits agree.",
     ]
@@ -1056,8 +1181,12 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
 def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
         raise _refusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
+    result = packet.get("result")
+    # A receipt saved before "rests_on" existed replays in its old form.
+    legacy = isinstance(result, dict) and "rests_on" not in result and packet.get("kind") in {"primality", "prime_count"}
     try:
-        expected = check_number_theory(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
+        with legacy_evidence(legacy):
+            expected = check_number_theory(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("NUMBER_RECEIPT_INVALID", "The number-theory receipt is missing a required field.") from exc
     if json.dumps(packet, ensure_ascii=True, sort_keys=True, separators=(",", ":")) != json.dumps(expected, ensure_ascii=True, sort_keys=True, separators=(",", ":")):

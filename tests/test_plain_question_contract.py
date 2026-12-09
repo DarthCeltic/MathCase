@@ -518,8 +518,8 @@ class EverydayHomeworkTests(unittest.TestCase):
 class MersenneQuestionTests(unittest.TestCase):
     def test_mersenne_questions_name_the_lucas_lehmer_test_and_replay(self):
         cases = {
-            "Is 2^127 - 1 prime?": "2^127 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis.",
-            "Is 2^91 - 1 a prime number?": "2^91 − 1 is composite: 91 = 7 × 13, so 2^7 − 1 = 127 divides it.",
+            "Is 2^127 - 1 prime?": "2^127 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis. Rests on: exact computation.",
+            "Is 2^91 - 1 a prime number?": "2^91 − 1 is composite: 91 = 7 × 13, so 2^7 − 1 = 127 divides it. Rests on: exact computation.",
         }
         for question, sentence in cases.items():
             with self.subTest(question=question):
@@ -540,22 +540,22 @@ class MersenneQuestionTests(unittest.TestCase):
 # How many primes are below / up to N?  The counts below 10^5 were taken from a plain list sieve
 # (see test_number_theory.py) and match the published values: 25 primes up to 100, 168 up to 1000.
 PRIME_COUNT_EXACT_QUESTIONS = (
-    ("How many primes are less than 1000?", "There are 168 primes below 1000."),
-    ("How many primes are there below 100?", "There are 25 primes below 100."),
-    ("How many primes are there up to 100?", "There are 25 primes up to 100."),
-    ("How many primes are up to 97?", "There are 25 primes up to 97."),
-    ("How many primes are below 97?", "There are 24 primes below 97."),
-    ("How many prime numbers are under 10?", "There are 4 primes below 10."),
-    ("What is the number of primes up to 1000?", "There are 168 primes up to 1000."),
-    ("how many primes are at most 2?", "There is 1 prime up to 2."),
-    ("How many primes are below 3?", "There is 1 prime below 3."),
-    ("How many primes are below 2?", "There are 0 primes below 2."),
-    ("How many primes up to 2656?", "There are 383 primes up to 2656."),
-    ("How many primes up to 2657?", "There are 384 primes up to 2657."),
-    ("How many primes are below a million?", "There are 78498 primes below 10^6."),
-    ("How many primes are there up to 1,000,000?", "There are 78498 primes up to 10^6."),
-    ("How many primes are below 10 million?", "There are 664579 primes below 10^7."),
-    ("How many primes are at most 10^7?", "There are 664579 primes up to 10^7."),
+    ("How many primes are less than 1000?", "There are 168 primes below 1000. Rests on: exact computation."),
+    ("How many primes are there below 100?", "There are 25 primes below 100. Rests on: exact computation."),
+    ("How many primes are there up to 100?", "There are 25 primes up to 100. Rests on: exact computation."),
+    ("How many primes are up to 97?", "There are 25 primes up to 97. Rests on: exact computation."),
+    ("How many primes are below 97?", "There are 24 primes below 97. Rests on: exact computation."),
+    ("How many prime numbers are under 10?", "There are 4 primes below 10. Rests on: exact computation."),
+    ("What is the number of primes up to 1000?", "There are 168 primes up to 1000. Rests on: exact computation."),
+    ("how many primes are at most 2?", "There is 1 prime up to 2. Rests on: exact computation."),
+    ("How many primes are below 3?", "There is 1 prime below 3. Rests on: exact computation."),
+    ("How many primes are below 2?", "There are 0 primes below 2. Rests on: exact computation."),
+    ("How many primes up to 2656?", "There are 383 primes up to 2656. Rests on: exact computation."),
+    ("How many primes up to 2657?", "There are 384 primes up to 2657. Rests on: exact computation."),
+    ("How many primes are below a million?", "There are 78498 primes below 10^6. Rests on: exact computation."),
+    ("How many primes are there up to 1,000,000?", "There are 78498 primes up to 10^6. Rests on: exact computation."),
+    ("How many primes are below 10 million?", "There are 664579 primes below 10^7. Rests on: exact computation."),
+    ("How many primes are at most 10^7?", "There are 664579 primes up to 10^7. Rests on: exact computation."),
 )
 PRIME_COUNT_DECLINES = (
     ("How many primes are below 10^1001?", "That number is above 10^1000, the most MathCase counts primes up to."),
