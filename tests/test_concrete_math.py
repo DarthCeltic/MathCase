@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from mathcase.connect import catalog, concrete_math, pipeline, projection
+from mathcase.connect import catalog, concrete_math, number_theory, pipeline, projection
 
 
 class ConcreteMathTests(unittest.TestCase):
@@ -103,10 +103,40 @@ class ConcreteMathTests(unittest.TestCase):
         self.assertEqual(refused.exception.code, "CONCRETE_UNIT_UNKNOWN")
 
     def test_prime_bound_and_bool_int_types_are_fail_closed(self):
-        with self.assertRaises(projection.ConnectRefusal):
-            concrete_math.check({"operation": "is_prime", "arguments": {"n": 10**12 + 1}, "expected": None})
+        for size_limit in (10**1000, -(10**1000), True, 1.5, "12x"):
+            with self.subTest(n=repr(size_limit)[:20]), self.assertRaises(projection.ConnectRefusal) as refused:
+                concrete_math.check({"operation": "is_prime", "arguments": {"n": size_limit}, "expected": None})
+            self.assertEqual(refused.exception.code, "CONCRETE_INPUT_INVALID")
+        with self.assertRaises(projection.ConnectRefusal) as too_big_to_certify:
+            concrete_math.check({"operation": "is_prime", "arguments": {"n": 2**1279 - 1}, "expected": None})
+        self.assertEqual(too_big_to_certify.exception.code, "NUMBER_LIMIT_EXCEEDED")
         false_claim = concrete_math.check({"operation": "is_prime", "arguments": {"n": 97}, "expected": 1})["data"]
         self.assertEqual(false_claim["verdict"], "CONCRETE_FALSE")
+
+    def test_primality_above_ten_to_the_twelve_carries_a_certificate_and_replays(self):
+        # Receipts at or below the trial-division bound keep their bytes (hashes taken on main).
+        small = concrete_math.check({"operation": "is_prime", "arguments": {"n": 97}, "expected": None})["data"]["receipt"]
+        self.assertEqual(small["receipt_sha256"], "ffaf6fba507ba5901f785db7578a04604039d15f1c7bdf432400a69f059d1155")
+        self.assertNotIn("evidence", small)
+        for n, prime in ((10**12 + 39, True), (10**12 + 1, False), (2**127 - 1, True), (2**128 + 1, False)):
+            for operation in ("is_prime", "is_composite"):
+                with self.subTest(n=n, operation=operation):
+                    receipt = concrete_math.check({"operation": operation, "arguments": {"n": n}, "expected": None})["data"]["receipt"]
+                    self.assertEqual(receipt["result"], prime if operation == "is_prime" else not prime)
+                    self.assertEqual(receipt["arguments"], {"n": str(n)})
+                    self.assertEqual(receipt["evidence"]["prime"], prime)
+                    if prime:
+                        self.assertEqual(receipt["evidence"]["base_bound"], number_theory.miller_base_bound(n))
+                    else:
+                        self.assertEqual(receipt["evidence"]["hypothesis"], "none")
+                    self.assertEqual(concrete_math.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                    forged = {**receipt, "evidence": {**receipt["evidence"], "bases_tested": 999999}}
+                    with self.assertRaises(projection.ConnectRefusal):
+                        concrete_math.replay(forged)
+        # A digit string and an integer give the same receipt.
+        as_text = concrete_math.check({"operation": "is_prime", "arguments": {"n": str(2**89 - 1)}, "expected": None})["data"]["receipt"]
+        as_int = concrete_math.check({"operation": "is_prime", "arguments": {"n": 2**89 - 1}, "expected": None})["data"]["receipt"]
+        self.assertEqual(as_text, as_int)
 
     def test_catalog_and_pipeline_use_the_same_typed_receipt(self):
         evidence = catalog.get_evidence(concrete_math.CASE_ID)["data"]

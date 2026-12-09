@@ -11,6 +11,7 @@ declared limit is refused, not sampled.
 from __future__ import annotations
 
 import ast
+import functools
 import hashlib
 import itertools
 import json
@@ -57,7 +58,11 @@ class _Work:
         self.steps = 0
 
     def tick(self) -> None:
-        self.steps += 1
+        self.add(1)
+
+    def add(self, amount: int) -> None:
+        """Charge ``amount`` steps; a function that builds or walks a collection pays once per element."""
+        self.steps += amount
         if self.steps > MAX_STEPS:
             raise _refusal("FINITE_WORK_EXCEEDED", f"The check needs more than {MAX_STEPS} evaluation steps; shrink the domain or the claim.")
 
@@ -96,10 +101,103 @@ def _key(value: Any) -> tuple:
     return (0, int(value))
 
 
+def _order(left: Any, right: Any) -> int:
+    """Order two integers (true/false count as integers) or two tuples element-wise; nothing else.
+
+    A whole number is not above or below a tuple, and a set has no order, so any other pairing is refused.
+    """
+    if isinstance(left, (bool, int)) and isinstance(right, (bool, int)):
+        return (int(left) > int(right)) - (int(left) < int(right))
+    if isinstance(left, tuple) and isinstance(right, tuple):
+        for a, b in zip(left, right):
+            if not _same(a, b):
+                return _order(a, b)
+        return (len(left) > len(right)) - (len(left) < len(right))
+    raise _refusal("FINITE_TYPE_ERROR", "Only two whole numbers, or two tuples, can be put in order; a number and a tuple cannot, and sets have no order.")
+
+
+def _same(left: Any, right: Any) -> bool:
+    if isinstance(left, (bool, int)) and isinstance(right, (bool, int)):
+        return int(left) == int(right)
+    return type(left) is type(right) and left == right
+
+
 def _bool(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     raise _refusal("FINITE_NOT_BOOLEAN", "A true/false value was expected here; compare with ==, <, in and so on.")
+
+
+def _size(value: Any) -> int:
+    """How many elements a value holds, counted through nesting (one for a whole number)."""
+    if isinstance(value, (tuple, frozenset)):
+        return 1 + sum(_size(item) for item in value)
+    return 1
+
+
+def _cost(name: str, args: list[Any], keywords: dict[str, Any]) -> int:
+    """The steps a call is charged before it runs: one per element it builds or walks.
+
+    A call that is about to be refused for its arguments costs one step; the function itself says why.
+    """
+    try:
+        sizes = [len(arg) for arg in args if isinstance(arg, (tuple, frozenset))]
+        if name == "range":
+            count = _range_count([_int(arg) for arg in args])
+            return count + 1 if count <= MAX_COLLECTION else 1
+        if name == "product":
+            if not sizes or len(sizes) != len(args):
+                return 1
+            count = math.prod(sizes) ** max(1, min(_int(keywords.get("repeat", 1)), 64))
+            return count + 1 if count <= MAX_COLLECTION else 1
+        if name == "permutations":
+            n, r = sizes[0], (sizes[0] if len(args) < 2 else _int(args[1]))
+            count = _capped_perm(n, r)
+            return count * max(1, r) + 1 if count <= MAX_COLLECTION else 1
+        if name == "combinations":
+            n, r = sizes[0], _int(args[1])
+            count = _capped_comb(n, r)
+            return count * max(1, r) + 1 if count <= MAX_COLLECTION else 1
+        if name == "subsets":
+            return 4 * 2 ** min(sizes[0], 17) + 1
+        if name == "sorted":
+            return sizes[0] * max(1, sizes[0].bit_length()) + 1
+        if name in ("len", "sum", "min", "max", "all", "any", "tuple", "set", "frozenset"):
+            return sizes[0] + 1
+    except (IndexError, TypeError, ValueError, OverflowError, MemoryError):
+        pass
+    return 1
+
+
+def _range_count(numbers: list[int]) -> int:
+    start, stop, step = (0, numbers[0], 1) if len(numbers) == 1 else (numbers[0], numbers[1], numbers[2] if len(numbers) == 3 else 1)
+    if step > 0:
+        return max(0, (stop - start + step - 1) // step)
+    return max(0, (start - stop - step - 1) // -step)
+
+
+def _capped_perm(n: int, r: int) -> int:
+    """n!/(n-r)!, or a number just above the collection limit as soon as it is past it."""
+    if not 0 <= r <= n:
+        return 0
+    count = 1
+    for index in range(r):
+        count *= n - index
+        if count > MAX_COLLECTION:
+            return MAX_COLLECTION + 1
+    return count
+
+
+def _capped_comb(n: int, r: int) -> int:
+    if not 0 <= r <= n:
+        return 0
+    r = min(r, n - r)
+    count = 1
+    for index in range(1, r + 1):
+        count = count * (n - r + index) // index
+        if count > MAX_COLLECTION:
+            return MAX_COLLECTION + 1
+    return count
 
 
 def _check_count(count: int) -> None:
@@ -111,13 +209,15 @@ def _range(*args: Any) -> tuple:
     numbers = [_int(item) for item in args]
     if not 1 <= len(numbers) <= 3 or (len(numbers) == 3 and numbers[2] == 0):
         raise _refusal("FINITE_TYPE_ERROR", "range takes one to three integers and a nonzero step.")
-    made = range(*numbers)
-    _check_count(len(made))
-    return tuple(made)
+    _check_count(_range_count(numbers))
+    return tuple(range(*numbers))
 
 
 def _product(*args: Any, repeat: int = 1) -> tuple:
-    parts = [_sequence(item) for item in args] * _int(repeat)
+    times = _int(repeat)
+    if times > 64:
+        raise _refusal("FINITE_COLLECTION_LIMIT", "product accepts repeat= up to 64.")
+    parts = [_sequence(item) for item in args] * max(0, times)
     _check_count(math.prod(len(part) for part in parts) if parts else 1)
     return tuple(itertools.product(*parts))
 
@@ -125,14 +225,14 @@ def _product(*args: Any, repeat: int = 1) -> tuple:
 def _permutations(sequence: Any, size: Any = None) -> tuple:
     items = _sequence(sequence)
     r = len(items) if size is None else _int(size)
-    _check_count(math.perm(len(items), r) if 0 <= r <= len(items) else 0)
+    _check_count(_capped_perm(len(items), r))
     return tuple(itertools.permutations(items, r))
 
 
 def _combinations(sequence: Any, size: Any) -> tuple:
     items = _sequence(sequence)
     r = _int(size)
-    _check_count(math.comb(len(items), r) if 0 <= r <= len(items) else 0)
+    _check_count(_capped_comb(len(items), r))
     return tuple(itertools.combinations(items, r))
 
 
@@ -155,7 +255,11 @@ def _extreme(function: Any, items: Any) -> Any:
     values = _sequence(items)
     if not values:
         raise _refusal("FINITE_TYPE_ERROR", "min and max need a non-empty collection.")
-    return function(values, key=_key)
+    return function(values, key=functools.cmp_to_key(_order))
+
+
+def _sorted(items: Any) -> tuple:
+    return tuple(sorted(_sequence(items), key=functools.cmp_to_key(_order)))
 
 
 def _freeze(value: Any) -> Any:
@@ -173,7 +277,7 @@ _FUNCTIONS = {
     "abs": lambda value: abs(_int(value)),
     "all": _all,
     "any": _any,
-    "sorted": lambda items: tuple(sorted(_sequence(items), key=_key)),
+    "sorted": _sorted,
     "tuple": lambda items: _sequence(items),
     "set": lambda items: frozenset(_sequence(items)),
     "frozenset": lambda items: frozenset(_sequence(items)),
@@ -242,8 +346,10 @@ class _Interpreter:
             raise _refusal("FINITE_UNSUPPORTED", "Use // for exact integer division; / is not part of the claim language.")
         left, right = self.run(node.left, scope), self.run(node.right, scope)
         if isinstance(left, tuple) and isinstance(right, tuple) and symbol == "+":
+            self.work.add(len(left) + len(right))
             return _collection(list(left + right))
         if isinstance(left, frozenset) and isinstance(right, frozenset) and symbol in "-&|^":
+            self.work.add(len(left) + len(right))
             return {"-": left - right, "&": left & right, "|": left | right, "^": left ^ right}[symbol]
         a, b = _int(left), _int(right)
         if symbol in ("//", "%") and b == 0:
@@ -276,19 +382,18 @@ class _Interpreter:
         left = self.run(node.left, scope)
         for operator, comparator in zip(node.ops, node.comparators):
             right = self.run(comparator, scope)
-            if isinstance(operator, ast.Eq):
-                ok = left == right
-            elif isinstance(operator, ast.NotEq):
-                ok = left != right
+            if isinstance(operator, (ast.Eq, ast.NotEq)):
+                self.work.add(_size(left) + _size(right))
+                ok = (left == right) == isinstance(operator, ast.Eq)
             elif isinstance(operator, (ast.In, ast.NotIn)):
                 if not isinstance(right, (tuple, frozenset)):
                     raise _refusal("FINITE_TYPE_ERROR", "in needs a tuple or set on its right.")
+                self.work.add(len(right))
                 ok = (left in right) == isinstance(operator, ast.In)
             elif isinstance(operator, (ast.Lt, ast.LtE, ast.Gt, ast.GtE)):
-                if isinstance(left, frozenset) or isinstance(right, frozenset):
-                    raise _refusal("FINITE_TYPE_ERROR", "Sets are compared with ==, !=, and in only.")
-                a, b = _key(left), _key(right)
-                ok = {ast.Lt: a < b, ast.LtE: a <= b, ast.Gt: a > b, ast.GtE: a >= b}[type(operator)]
+                self.work.add(min(_size(left), _size(right)))
+                order = _order(left, right)
+                ok = {ast.Lt: order < 0, ast.LtE: order <= 0, ast.Gt: order > 0, ast.GtE: order >= 0}[type(operator)]
             else:
                 raise _refusal("FINITE_UNSUPPORTED", "That comparison is not part of the claim language.")
             if not ok:
@@ -304,6 +409,7 @@ class _Interpreter:
             parts = [None if part is None else _int(self.run(part, scope)) for part in (node.slice.lower, node.slice.upper, node.slice.step)]
             if parts[2] == 0:
                 raise _refusal("FINITE_TYPE_ERROR", "A slice step cannot be zero.")
+            self.work.add(len(items))
             return items[slice(*parts)]
         index = _int(self.run(node.slice, scope))
         if not -len(items) <= index < len(items):
@@ -317,6 +423,7 @@ class _Interpreter:
             raise _refusal("FINITE_UNSUPPORTED", "Only product accepts a keyword, repeat=.")
         args = [self.run(arg, scope) for arg in node.args]
         keywords = {kw.arg: self.run(kw.value, scope) for kw in node.keywords}
+        self.work.add(_cost(node.func.id, args, keywords))
         try:
             return _FUNCTIONS[node.func.id](*args, **keywords)
         except TypeError as exc:

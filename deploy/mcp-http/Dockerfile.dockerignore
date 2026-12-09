@@ -51,3 +51,7 @@ mathcase/**/*.py[cod]
 !reproduction/ising-d28-transition-v1/README.md
 !reproduction/ising-d28-transition-v1/verify_receipt.py
 !reproduction/ising-d28-transition-v1/receipt.json
+!reproduction/riemann-source-audit-v1/
+!reproduction/riemann-source-audit-v1/README.md
+!reproduction/riemann-source-audit-v1/check_sources.py
+!reproduction/riemann-source-audit-v1/source-check.json

@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -29,6 +30,10 @@ TARGET_DESCRIPTION = "For all natural numbers n, m, and k, (n + m) + k equals n 
 DECLARATION = "theorem mathcaseNatAddAssoc (n m k : Nat) : (n + m) + k = n + (m + k) :="
 MAX_SOURCE_BYTES = 256 * 1024
 TIMEOUT_SECONDS = 30
+# Optional: a folder holding one subfolder per installed Lean toolchain, named as
+# elan names them (leanprover--lean4---v4.33.1). When set, the pinned toolchain
+# is taken from there instead of from PATH, so no elan link is needed.
+TOOLCHAINS_ENV = "MATHCASE_LEAN_TOOLCHAINS"
 
 
 class LeanRevisionError(ValueError):
@@ -57,7 +62,28 @@ def _toolchain() -> str:
     return value
 
 
+def _toolchain_folder_name(toolchain: str) -> str:
+    """The folder elan gives a toolchain: leanprover/lean4:v4.33.1 -> leanprover--lean4---v4.33.1."""
+    return toolchain.replace("/", "--").replace(":", "---")
+
+
+def _pinned_toolchain_lean(folder: str) -> Path:
+    toolchain = _toolchain()
+    name = _toolchain_folder_name(toolchain)
+    binaries = Path(folder).expanduser() / name / "bin"
+    for candidate in (binaries / "lean", binaries / "lean.exe"):
+        if candidate.is_file():
+            return candidate
+    raise LeanRevisionError(
+        f"LEAN_TOOLCHAIN_UNAVAILABLE: {TOOLCHAINS_ENV} names the folder {folder}, "
+        f"which has no {name}/bin/lean for the pinned toolchain {toolchain}."
+    )
+
+
 def _lean_command() -> list[str]:
+    folder = os.environ.get(TOOLCHAINS_ENV, "").strip()
+    if folder:
+        return [str(_pinned_toolchain_lean(folder)), "--stdin"]
     executable = shutil.which("lean")
     if not executable:
         raise LeanRevisionError("LEAN_EXECUTABLE_UNAVAILABLE")
