@@ -105,6 +105,7 @@ def check_question_contract(tool, path):
     rows = contract.get("questions")
     if not isinstance(rows, list) or not rows:
         raise ValueError("question contract must contain a non-empty questions list")
+    named = set()
     for row in rows:
         question = row.get("question")
         if not isinstance(question, str) or not question:
@@ -114,7 +115,59 @@ def check_question_contract(tool, path):
         expect(f"plain status {question}", data.get("status"), row["status"])
         observed = (data.get("receipt") or {}).get("verdict")
         expect(f"plain verdict {question}", observed, row.get("verdict"))
-    return {"schema": contract["schema"], "question_count": len(rows)}
+        named |= named_case_ids(row["answer_sentence"])
+    return {"schema": contract["schema"], "question_count": len(rows), "named_case_ids": sorted(named)}
+
+
+AUDIT_CASE = "riemann-source-audit-v1"
+# The questions a first visitor tries: a Mersenne number in notation, the same number in digits, a prime near
+# 2^255, and a prime count above the exact limit. Each is answered, and each receipt must replay.
+FLAGSHIP_QUESTIONS = (
+    "Is 2^127 - 1 prime?",
+    "Is 170141183460469231731687303715884105727 prime?",
+    "Is 2^255 - 19 prime?",
+    "How many primes are below 10^100?",
+)
+CASE_ID_IN_TEXT = re.compile(r"\b[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[0-9]+\b")
+
+
+def named_case_ids(sentence):
+    """Registered case ids that an answer sentence points the reader to."""
+    return set(CASE_ID_IN_TEXT.findall(sentence)) if isinstance(sentence, str) else set()
+
+
+def check_named_case_runs(tool, case_id):
+    """Run the case an answer names and require a pass, so that a pointer in a sentence never leads to a broken page."""
+    evidence = tool("get_evidence", case_id=case_id)
+    expect(f"named case {case_id} has evidence", "data" in evidence, True)
+    inputs = evidence["data"].get("example_input")
+    if not isinstance(inputs, dict):
+        inputs = {"action": "run"}
+    result = tool("check_case", case_id=case_id, inputs=inputs)
+    expect(f"named case {case_id} refused", result.get("refused"), None)
+    data = result["data"]
+    verdict = data.get("verdict", data.get("status"))
+    if data.get("status") == "PASS":
+        expect(f"named case {case_id} verdict", verdict, "REGISTERED_REPLAY_PASS")
+        replayed = tool("replay", packet=data["receipt"])["data"]
+        expect(f"named case {case_id} replay", replayed.get("verdict", replayed.get("status")), "REGISTERED_REPLAY_MATCH")
+    return {"case_id": case_id, "verdict": verdict}
+
+
+def check_hosted_pointers(tool, contract_ids):
+    """Run the Riemann source audit, ask the flagship questions, replay each receipt and run every case an answer names."""
+    named = set(contract_ids) | {AUDIT_CASE}
+    flagships = []
+    for question in FLAGSHIP_QUESTIONS:
+        data = tool("plain_question", claim=question)["data"]
+        expect(f"flagship status {question}", data.get("status"), "NATIVE_CHECKED")
+        replayed = tool("replay", packet=data["receipt"])["data"]
+        expect(f"flagship replay {question}", replayed.get("verdict"), "RECEIPT_VERIFIED")
+        named |= named_case_ids(data.get("answer_sentence"))
+        flagships.append({"question": question, "receipt_sha256": data["receipt"]["receipt_sha256"], "replay": replayed["verdict"]})
+    runs = [check_named_case_runs(tool, case_id) for case_id in sorted(named)]
+    expect("the Riemann source audit runs", AUDIT_CASE in {row["case_id"] for row in runs}, True)
+    return {"flagships": flagships, "named_cases_run": runs}
 
 
 def check_structured_contract(tool, path):
@@ -547,6 +600,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
         if "mathcase_plain_question" not in receipt["tool_names"]:
             raise ValueError("question contract requires mathcase_plain_question")
         receipt["question_contract"] = check_question_contract(tool, question_contract)
+    contract_case_ids = (receipt.get("question_contract") or {}).get("named_case_ids", [])
     if structured_contract is not None:
         if "mathcase_check_math" not in receipt["tool_names"]:
             raise ValueError("structured contract requires mathcase_check_math")
@@ -795,9 +849,10 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
 
     if catalog and release == CURRENT_RELEASE:
         receipt["reply_budgets"] = check_reply_budgets(tool, receipt)
+        receipt["hosted_pointers"] = check_hosted_pointers(tool, contract_case_ids)
 
     expected_called = set(TOOLS) | (CATALOG if catalog else set())
-    if question_contract is not None:
+    if question_contract is not None or (catalog and release == CURRENT_RELEASE):
         expected_called.add("plain_question")
     if structured_contract is not None:
         expected_called.update({"check_math", "replay"})
