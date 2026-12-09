@@ -2257,7 +2257,7 @@ def _idoneal_formalization(claim: str, n: int) -> dict[str, Any] | None:
         meaning=f"Determine whether {n} is an idoneal number.", domain="integers",
         assumptions=[
             "A positive whole number n is idoneal exactly when it cannot be written as ab + bc + ca with whole numbers 0 < a < b < c.",
-            "Definition as in Kani (2011), Corollary 23: idoneal exactly when no such triple exists. This check makes no claim about how many idoneal numbers there are.",
+            "Definition as in Kani (2011), after Cox p. 65; the triple form is Kani's Remark 35(b), p. 20 (Rains 2007, a restatement of Grube's Criterion): idoneal exactly when no such triple exists. This check makes no claim about how many idoneal numbers there are.",
         ],
         target=f"is_idoneal({n})",
     )

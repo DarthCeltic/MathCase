@@ -244,6 +244,9 @@ class IdonealTests(unittest.TestCase):
         wrong = _call("idoneal", "11", "idoneal")
         self.assertEqual(wrong["verdict"], "NUMBER_FALSE")
         self.assertTrue(wrong["answer_sentence"].startswith("False — 11 is not idoneal"))
+        self.assertTrue(wrong["answer_sentence"].endswith("; the claim was: idoneal."))
+        self.assertNotIn("not not", _call("idoneal", "1848", "not idoneal")["answer_sentence"])
+        self.assertIn("the claim was: not idoneal.", _call("idoneal", "1848", "not idoneal")["answer_sentence"])
         for n in (1, 1848):
             self.assertEqual(_call("idoneal", str(n), "idoneal")["verdict"], "NUMBER_TRUE")
             self.assertEqual(_call("idoneal", str(n), "not idoneal")["verdict"], "NUMBER_FALSE")

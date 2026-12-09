@@ -231,7 +231,8 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
 # exactly when it cannot be written as ab + bc + ca with integers 0 < a < b < c
 # (Kani, "Idoneal numbers and some generalizations", Ann. Sci. Math. Quebec 35
 # (2011), 197-227: the definition as in Cox, p. 65, and Theorem 1, which lists
-# the 65 idoneal numbers up to 10,000; Corollary 23 gives the triple form).
+# the 65 idoneal numbers up to 10,000.  The triple form is Kani's Remark 35(b),
+# p. 20: Rains 2007, "a restatement of Grube's Criterion (Proposition 17(a))").
 # Nothing here claims that the 65 are all of them.
 #
 # The search is exact.  With d = a + b and m = n + a^2, a triple needs d to
@@ -281,7 +282,7 @@ def idoneal_sentence(n: int, evidence: dict[str, Any], claimed: str | None = Non
     if claimed is None:
         return fact + "."
     word = "idoneal" if evidence["idoneal"] else "not idoneal"
-    return f"True — {fact}." if claimed == word else f"False — {fact}, not {claimed}."
+    return f"True — {fact}." if claimed == word else f"False — {fact}; the claim was: {claimed}."
 
 
 def idoneal_working(n: int, evidence: dict[str, Any]) -> list[str]:
@@ -289,12 +290,12 @@ def idoneal_working(n: int, evidence: dict[str, Any]) -> list[str]:
         return [
             f"Searched every a from 1 to {evidence['a_values_tried']} (the largest with a×b + b×c + c×a able to reach {n}), "
             "and for each every divisor d of n + a² between 2a and √(n + a²) that would give b = d − a and c = (n + a²) ÷ d − a.",
-            f"None of them gives ab + bc + ca = {n}, so {n} is idoneal (Kani 2011: idoneal exactly when no such a < b < c exist).",
+            f"None of them gives ab + bc + ca = {n}, so {n} is idoneal (Kani 2011, Remark 35(b): idoneal exactly when no such a < b < c exist).",
         ]
     a, b, c = evidence["witness"]
     return [
         f"{a}×{b} + {b}×{c} + {c}×{a} = {a * b} + {b * c} + {c * a} = {n}, with 0 < {a} < {b} < {c}.",
-        f"So {n} is written as ab + bc + ca with 0 < a < b < c, which means it is not idoneal (Kani 2011).",
+        f"So {n} is written as ab + bc + ca with 0 < a < b < c, which means it is not idoneal (Kani 2011, Remark 35(b)).",
     ]
 
 

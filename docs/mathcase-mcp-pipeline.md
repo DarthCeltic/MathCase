@@ -260,7 +260,7 @@ dimensions (`How many feet are in an hour?`) is declined with a sentence saying
 what each unit measures. An idoneal-number question (`Is 1848 an idoneal number?`) is
 answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
 the number: one triple shows it is not idoneal, and a finished search that finds none
-shows it is (the definition is Kani 2011's; the check says nothing about how many idoneal numbers
+shows it is (the definition is Kani 2011's, after Cox p. 65, and the triple form is his Remark 35(b); the check says nothing about how many idoneal numbers
 there are). The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
