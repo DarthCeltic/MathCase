@@ -15,6 +15,8 @@ import hashlib
 import itertools
 import json
 import math
+import os
+from pathlib import Path
 import re
 from typing import Any
 
@@ -50,6 +52,71 @@ _DECLARATION = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_]{0,15})\s+in\s+(.+?)\s*$", 
 
 def _refusal(code: str, message: str) -> projection.ConnectRefusal:
     return projection.ConnectRefusal(code, message)
+
+
+CACHE_ENV = "MATHCASE_OEIS_CACHE"
+MAX_BFILE_BYTES = 50 * 1024 * 1024
+MAX_BFILE_TERMS = 200_000
+EVIDENCE_NOTE = (
+    "Sequence data comes from a saved OEIS b-file, named in the receipt by its SHA-256. A claim that holds on it "
+    "is evidence up to the last term of that file, not a proof for larger n."
+)
+
+
+class _Data:
+    """Saved OEIS b-files a claim reads through oeis(A-number, n); read from disk, never fetched."""
+
+    def __init__(self) -> None:
+        self.loaded: dict[int, dict[str, Any]] = {}
+
+    def term(self, number: int, n: int) -> int:
+        if not 1 <= number <= 999_999:
+            raise _refusal("FINITE_DATA_UNAVAILABLE", "oeis takes an A-number between 1 and 999999, written without the A.")
+        entry = self.loaded.get(number) or self._load(number)
+        if n not in entry["terms"]:
+            raise _refusal(
+                "FINITE_DATA_RANGE",
+                f"A{number:06d}'s saved b-file holds n = {entry['first']} to {entry['last']}; n = {n} is outside it.",
+            )
+        return entry["terms"][n]
+
+    def _load(self, number: int) -> dict[str, Any]:
+        folder = os.environ.get(CACHE_ENV, "").strip()
+        name = f"b{number:06d}.txt"
+        path = Path(folder) / name if folder else None
+        if path is None or not path.is_file():
+            raise _refusal(
+                "FINITE_DATA_UNAVAILABLE",
+                f"This machine holds no saved b-file for A{number:06d} ({CACHE_ENV} names the folder). "
+                "Fetch it with scripts/oeis_bfile_sweep.py from a checkout; a hosted checker never downloads.",
+            )
+        if path.stat().st_size > MAX_BFILE_BYTES:
+            raise _refusal("FINITE_DATA_UNAVAILABLE", f"The saved b-file for A{number:06d} is larger than {MAX_BFILE_BYTES} bytes.")
+        raw = path.read_bytes()
+        terms: dict[int, int] = {}
+        for line in raw.decode("ascii", "replace").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            try:
+                index, value = int(parts[0]), int(parts[1])
+            except (ValueError, IndexError):
+                raise _refusal("FINITE_DATA_UNAVAILABLE", f"A line of the b-file for A{number:06d} is not 'n a(n)'.") from None
+            if value.bit_length() > MAX_INT_BITS or len(terms) >= MAX_BFILE_TERMS:
+                raise _refusal("FINITE_DATA_UNAVAILABLE", f"The b-file for A{number:06d} has terms or a length beyond this check's limits.")
+            terms[index] = value
+        if not terms:
+            raise _refusal("FINITE_DATA_UNAVAILABLE", f"The saved b-file for A{number:06d} holds no terms.")
+        entry = {"terms": terms, "first": min(terms), "last": max(terms), "sha256": hashlib.sha256(raw).hexdigest()}
+        self.loaded[number] = entry
+        return entry
+
+    def used(self) -> list[dict[str, Any]]:
+        return [
+            {"sequence": f"A{number:06d}", "bfile_sha256": entry["sha256"], "first_n": entry["first"], "last_n": entry["last"]}
+            for number, entry in sorted(self.loaded.items())
+        ]
 
 
 class _Work:
@@ -191,8 +258,9 @@ _BIN = {
 
 
 class _Interpreter:
-    def __init__(self, work: _Work) -> None:
+    def __init__(self, work: _Work, data: _Data | None = None) -> None:
         self.work = work
+        self.data = data or _Data()
 
     def run(self, node: ast.AST, scope: dict[str, Any]) -> Any:
         self.work.tick()
@@ -311,6 +379,10 @@ class _Interpreter:
         return items[index]
 
     def _Call(self, node: ast.Call, scope: dict[str, Any]) -> Any:
+        if isinstance(node.func, ast.Name) and node.func.id == "oeis" and "oeis" not in scope:
+            if len(node.args) != 2 or node.keywords:
+                raise _refusal("FINITE_TYPE_ERROR", "oeis takes an A-number and an index: oeis(45, n) is A000045 at n.")
+            return self.data.term(_int(self.run(node.args[0], scope)), _int(self.run(node.args[1], scope)))
         if not isinstance(node.func, ast.Name) or node.func.id not in _FUNCTIONS or node.func.id in scope:
             raise _refusal("FINITE_UNSUPPORTED", "Only the documented functions can be called.")
         if any(isinstance(arg, ast.Starred) for arg in node.args) or any(kw.arg != "repeat" or node.func.id != "product" for kw in node.keywords):
@@ -378,7 +450,7 @@ def _declarations(problem: Any) -> list[tuple[str, ast.Expression]]:
         if match is None or not _NAME.match(match.group(1)):
             raise _refusal("FINITE_INPUT_INVALID", "Declare each variable as 'name in <finite set>', separated by semicolons.")
         name = match.group(1)
-        if name in _FUNCTIONS or name in ("True", "False") or any(name == seen for seen, _ in found):
+        if name in _FUNCTIONS or name == "oeis" or name in ("True", "False") or any(name == seen for seen, _ in found):
             raise _refusal("FINITE_INPUT_INVALID", f"{name} is reserved or declared twice.")
         found.append((name, _parse(match.group(2), f"The domain of {name}")))
     if len(found) > MAX_VARIABLES:
@@ -424,7 +496,8 @@ def _check(kind: str, problem: str, answer: str) -> dict[str, Any]:
     declared = _declarations(problem)
     claim = _parse(answer, "The claim")
     work = _Work()
-    interpreter = _Interpreter(work)
+    data = _Data()
+    interpreter = _Interpreter(work, data)
     domains: list[tuple[Any, ...]] = []
     for name, expression in declared:
         values = _sequence(interpreter.run(expression, {}))
@@ -464,6 +537,9 @@ def _check(kind: str, problem: str, answer: str) -> dict[str, Any]:
         "scope": SCOPE,
         "limits": LIMITS,
     }
+    sources = data.used()
+    if sources:
+        core["data"] = sources
     receipt = {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
     if counterexample is None:
         sentence = f"True on the whole declared domain: {answer} held at all {points} points of {problem}."
@@ -486,7 +562,8 @@ def _check(kind: str, problem: str, answer: str) -> dict[str, Any]:
             "verdict": verdict,
             "answer_sentence": sentence,
             "how_worked": worked,
-            "not_checked": "Only the declared finite domain was checked; nothing outside it, and no English wording of the claim, was.",
+            "not_checked": "Only the declared finite domain was checked; nothing outside it, and no English wording of the claim, was."
+            + (" " + EVIDENCE_NOTE if sources else ""),
             "scope": SCOPE,
             "limits": LIMITS,
             "receipt": receipt,

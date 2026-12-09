@@ -676,6 +676,17 @@ piece is missing, if a description field is empty, or if the folder already hold
 The command contains no network code; a person reads the folder and decides whether to
 send anything, and to whom.
 
+A finite claim (`kind=finite_claim`) can also read a saved OEIS b-file with `oeis(<A-number>, n)`,
+for example `oeis(45, n) == oeis(45, n-1) + oeis(45, n-2)`. The file is read from the folder
+named by `MATHCASE_OEIS_CACHE`, never fetched by the checker; the receipt records the file's
+SHA-256 and its first and last `n`, and replays only against the same bytes. A claim that holds
+is evidence up to the file's last term, not a proof, and the answer says so.
+`python scripts/oeis_bfile_sweep.py links --snapshot <formal-conjectures folder>` lists the
+Erdős-problem / A-number pairs a local snapshot names; `fetch A005185 --cache <folder>` downloads
+b-files one request at a time (at least 2 seconds apart, at most 50 per run) with a hash manifest;
+`check --preset erdos-422` restates the side conditions of Erdős problem 422's
+`IsHofstadterQ` over A005185's saved terms. Only that script touches the network.
+
 The transport contract is [mathcase-registered-replay-v1](../schemas/mathcase-registered-replay-v1.schema.json).
 It is deliberately an envelope, not a replacement for package-native receipts:
 old receipt bytes remain unchanged, the adapter version is explicit, and a
