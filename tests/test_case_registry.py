@@ -88,6 +88,36 @@ class CaseRegistryTests(unittest.TestCase):
                 self.assertEqual(metadata["input_count"], len(manifest["inputs"]))
                 self.assertEqual(metadata["output_count"], len(manifest["outputs"]))
 
+    def test_external_ids_name_the_statement_a_case_checks_and_nothing_about_status(self):
+        crosswalk = json.loads((registry.PROJECT_ROOT / "reproduction" / "CASE_EXTERNAL_IDS.json").read_text(encoding="utf-8"))
+        commit = crosswalk["formal_conjectures"]["commit"]
+        self.assertRegex(commit, r"^[0-9a-f]{40}$")
+        by_id = {row["id"]: row for row in registry.entries()}
+        mapped = {package_id: row["external_ids"] for package_id, row in by_id.items() if "external_ids" in row}
+        self.assertEqual(
+            set(mapped),
+            {"egyptian-fractions-v9", "ramsey-r55-lean-v1", "ramsey-r66-lean-v1", "ramsey-r66-paley101-v1", "riemann-source-audit-v1"},
+        )
+        self.assertEqual(mapped["egyptian-fractions-v9"]["erdos_problem"], 242)
+        self.assertEqual(mapped["egyptian-fractions-v9"]["formal_conjectures"]["declaration"], "Erdos242.erdos_242")
+        self.assertEqual(mapped["egyptian-fractions-v9"]["relation"], "finite-instances")
+        self.assertEqual(mapped["riemann-source-audit-v1"]["relation"], "source-audit")
+        for package_id, ids in mapped.items():
+            with self.subTest(package_id):
+                self.assertEqual(set(ids), {"erdos_problem", "formal_conjectures", "arxiv", "oeis", "relation"})
+                self.assertEqual(ids["formal_conjectures"]["commit"], commit)
+                self.assertEqual(ids["formal_conjectures"]["repository"], "google-deepmind/formal-conjectures")
+                self.assertTrue(ids["formal_conjectures"]["file"].startswith("FormalConjectures/"))
+                self.assertIn(ids["relation"], crosswalk["relation_vocabulary"])
+                self.assertNotIn("status", json.dumps(ids).casefold())
+                self.assertNotIn("solved", json.dumps(ids).casefold())
+
+    def test_the_two_ramsey_r66_cases_name_the_same_declaration_as_the_lean_target(self):
+        for package_id in ("ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"):
+            ids = next(row for row in registry.entries() if row["id"] == package_id)["external_ids"]
+            self.assertEqual(ids["formal_conjectures"]["declaration"], "RamseyNumbers.ramsey_number_six_six_lower_bound")
+            self.assertEqual(ids["relation"], "same-statement")
+
     def test_generator_is_deterministic_at_the_pinned_revision(self):
         result = subprocess.run(
             [sys.executable, "-B", "scripts/build_case_registry.py", "--check"],
