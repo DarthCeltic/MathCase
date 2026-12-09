@@ -100,7 +100,14 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=primality, problem='97', answer='prime'"],
         "checked_by": "mathcase_check_math exact trial division and factorization",
-        "boundary": "whole numbers up to 10^12; no unrestricted prime theorem claim",
+        "boundary": "whole numbers up to 10^12, and numbers written 2^p - 1 (see Mersenne numbers); no unrestricted prime theorem claim",
+    },
+    {
+        "kind": "Mersenne numbers",
+        "state": "answers",
+        "examples": ["Is 2^127 - 1 prime?", "Is 2^67 - 1 prime?"],
+        "checked_by": "typed bounded-concrete-math receipt: the Lucas-Lehmer test, which is exact and needs no unproved hypothesis; a composite exponent gives its exact factor 2^a - 1",
+        "boundary": "2^p - 1 for whole numbers p from 2 to 14000, the limit measured at 0.5 CPU; below 10^12 the trial-division route answers; kind=primality also takes 2^p-1 or the digits of such a number",
     },
     {
         "kind": "integer factorization",

@@ -98,6 +98,14 @@
     {"question":"How many cups are in a gallon?","answer_sentence":"These units are not checked by the current exact conversion table.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"How many feet are in a mile?","answer_sentence":"1 mile = 5280 feet","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is 5 miles in kilometers?","answer_sentence":"5 miles = 8.04672 kilometers","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
-    {"question":"How many minutes are in 3 hours?","answer_sentence":"3 hours = 180 minutes","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"}
+    {"question":"How many minutes are in 3 hours?","answer_sentence":"3 hours = 180 minutes","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^127 - 1 prime?","answer_sentence":"2^127 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^67 - 1 prime?","answer_sentence":"2^67 − 1 is composite. MathCase ran the Lucas–Lehmer test for exponent 67; the test does not reach 0. That test is exact and needs no unproved hypothesis, but it does not find a factor.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^91 - 1 a prime number?","answer_sentence":"2^91 − 1 is composite: 91 = 7 × 13, so 2^7 − 1 = 127 divides it.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is the Mersenne number 2^521 - 1 prime?","answer_sentence":"2^521 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 521; that test is exact and needs no unproved hypothesis.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^11213 - 1 prime?","answer_sentence":"2^11213 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 11213; that test is exact and needs no unproved hypothesis.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^31 - 1 prime?","answer_sentence":"True — 2147483647 is prime","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
+    {"question":"Is 2^14009 - 1 prime?","answer_sentence":"That exponent is above 14000, the most MathCase checks with the Lucas–Lehmer test inside the time this service allows.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"Is 2^1 - 1 prime?","answer_sentence":"False — primes are whole numbers greater than 1","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"}
   ]
 }

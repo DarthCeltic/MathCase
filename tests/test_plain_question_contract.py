@@ -138,7 +138,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 98)
+        self.assertEqual(len(CONTRACT["questions"]), 106)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
@@ -509,6 +509,28 @@ class EverydayHomeworkTests(unittest.TestCase):
                 self.assertEqual(data["answer_sentence"], sentence)
                 self.assertNotIn("equation", sentence)
                 self.assertNotIn("units", sentence)
+
+
+class MersenneQuestionTests(unittest.TestCase):
+    def test_mersenne_questions_name_the_lucas_lehmer_test_and_replay(self):
+        cases = {
+            "Is 2^127 - 1 prime?": "2^127 − 1 is prime. MathCase ran the Lucas–Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis.",
+            "Is 2^91 - 1 a prime number?": "2^91 − 1 is composite: 91 = 7 × 13, so 2^7 − 1 = 127 divides it.",
+        }
+        for question, sentence in cases.items():
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertNotIn("Riemann", data["answer_sentence"])
+
+    def test_an_exponent_above_the_limit_is_declined_with_the_limit(self):
+        data = fraction_server.mathcase_plain_question("Is 2^14009 - 1 prime?")["data"]
+        self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertIsNone(data.get("receipt"))
+        self.assertIn("above 14000", data["answer_sentence"])
+        self.assertNotIn("prime.", data["answer_sentence"].replace("Lucas", ""))
 
 
 if __name__ == "__main__":

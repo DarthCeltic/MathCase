@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import functools
 import math
 import re
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -225,7 +227,124 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
     return residue, modulus
 
 
-def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str) -> dict[str, Any]:
+# --- Mersenne numbers: the Lucas-Lehmer test ----------------------------------
+#
+# For an odd prime p, 2^p - 1 is prime exactly when s_(p-2) is divisible by
+# 2^p - 1, where s_0 = 4 and s_(k+1) = s_k^2 - 2 (Lucas 1878, Lehmer 1930s).
+# The test is exact: it needs no unproved hypothesis, and unlike the Miller
+# test it does not depend on the generalized Riemann hypothesis. If p is
+# composite, a | p gives 2^a - 1 | 2^p - 1, a proper factor, so 2^p - 1 is
+# composite. 2^2 - 1 = 3 is prime.
+#
+# The largest exponent is measured, not chosen: the slowest case is a prime
+# exponent just under the limit. At 0.5 CPU in the Linux container the bare
+# test takes about 1.8 to 2.0 s at 14009, 2.2 to 2.3 s at 15013 and 2.5 s at
+# 15511; the whole plain question for 2^13999 - 1 takes 1.9 to 2.0 s.
+MERSENNE_MAX_EXPONENT = 14000
+MERSENNE_METHOD = "Lucas-Lehmer test"
+_MERSENNE_NOTATION = re.compile(r"\s*2\s*(?:\^|\*\*)\s*([0-9]+)\s*[-−–]\s*1\s*")
+_MERSENNE_FIRST_BEYOND_TRIAL_DIVISION = MAX_ABS.bit_length()  # 2^40 - 1 is the first above 10^12
+
+
+def mersenne_exponent(problem: str) -> int | None:
+    """p when the text is 2^p - 1, or a long whole number written out that is 2^p - 1; else None."""
+    if not isinstance(problem, str):
+        return None
+    match = _MERSENNE_NOTATION.fullmatch(problem)
+    if match:
+        return int(match.group(1))
+    text = problem.strip()
+    if re.fullmatch(r"[0-9]{13,500}", text):
+        value = int(text)
+        if value & (value + 1) == 0:
+            return (value + 1).bit_length() - 1
+    return None
+
+
+def _smallest_prime_factor(n: int) -> int:
+    for divisor in range(2, math.isqrt(n) + 1):
+        if n % divisor == 0:
+            return divisor
+    return n
+
+
+def _lucas_lehmer_residue(p: int) -> int:
+    modulus = (1 << p) - 1
+    residue = 4
+    for _ in range(p - 2):
+        square = residue * residue - 2
+        residue = (square & modulus) + (square >> p)
+        while residue >= modulus:
+            residue -= modulus
+    return residue
+
+
+def mersenne_digits(p: int) -> int:
+    with localcontext() as context:
+        context.prec = 40
+        return int((Decimal(p) * Decimal(2).log10()).to_integral_value(rounding="ROUND_FLOOR")) + 1
+
+
+def mersenne_evidence(p: int) -> dict[str, Any]:
+    """Whether 2^p - 1 is prime, by Lucas-Lehmer or by an exact factor, with what the receipt records."""
+    # One question reaches this several times (compute, replay, answer); the test itself runs once per exponent.
+    return dict(_mersenne_evidence_once(p))
+
+
+@functools.lru_cache(maxsize=32)
+def _mersenne_evidence_once(p: int) -> dict[str, Any]:
+    if not isinstance(p, int) or isinstance(p, bool) or p < 2:
+        raise _refusal("NUMBER_PRIMALITY_DOMAIN", "2^p - 1 is neither prime nor composite for p below 2; use a whole number p of at least 2.")
+    if p > MERSENNE_MAX_EXPONENT:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"The exponent must be at most {MERSENNE_MAX_EXPONENT}.")
+    base = {"exponent": p, "digits": mersenne_digits(p), "hypothesis": "none"}
+    if p == 2:
+        return {**base, "prime": True, "method": "direct", "value": "3"}
+    factor_exponent = _smallest_prime_factor(p)
+    if factor_exponent != p:
+        return {**base, "prime": False, "method": "algebraic factor", "factor_exponent": factor_exponent, "factor": str((1 << factor_exponent) - 1)}
+    residue = _lucas_lehmer_residue(p)
+    return {**base, "prime": residue == 0, "method": MERSENNE_METHOD, "iterations": p - 2, "final_residue_low_hex": f"{residue & ((1 << 64) - 1):016x}"}
+
+
+def mersenne_sentence(p: int, evidence: dict[str, Any], claimed: str | None = None) -> str:
+    name = f"2^{p} − 1"
+    if evidence["method"] == "direct":
+        fact = f"{name} = 3, which is prime."
+    elif evidence["method"] == "algebraic factor":
+        a = evidence["factor_exponent"]
+        fact = f"{name} is composite: {p} = {a} × {p // a}, so 2^{a} − 1 = {evidence['factor']} divides it."
+    elif evidence["prime"]:
+        fact = f"{name} is prime. MathCase ran the Lucas–Lehmer test for exponent {p}; that test is exact and needs no unproved hypothesis."
+    else:
+        fact = (
+            f"{name} is composite. MathCase ran the Lucas–Lehmer test for exponent {p}; the test does not reach 0. "
+            "That test is exact and needs no unproved hypothesis, but it does not find a factor."
+        )
+    if claimed is None:
+        return fact
+    word = "prime" if evidence["prime"] else "composite"
+    return f"True — {fact}" if claimed == word else f"False — {fact}"
+
+
+def mersenne_working(p: int, evidence: dict[str, Any]) -> list[str]:
+    if evidence["method"] == "direct":
+        return ["2^2 − 1 = 3, and 3 has no divisor from 2 to 1, so it is prime."]
+    if evidence["method"] == "algebraic factor":
+        a = evidence["factor_exponent"]
+        return [f"{a} divides {p}, so 2^{a} − 1 = {evidence['factor']} divides 2^{p} − 1; it is neither 1 nor 2^{p} − 1, so 2^{p} − 1 is composite."]
+    last = "0" if evidence["prime"] else "not 0 (its last 16 hex digits are " + evidence["final_residue_low_hex"] + ")"
+    return [
+        f"Started with s = 4 and replaced s by s² − 2 (mod 2^{p} − 1), {evidence['iterations']} times.",
+        f"The final s is {last}, so 2^{p} − 1 is {'prime' if evidence['prime'] else 'composite'} by the Lucas–Lehmer test, which needs no hypothesis.",
+    ]
+
+
+def _mersenne_limits() -> dict[str, int]:
+    return {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS, "mersenne_max_exponent": MERSENNE_MAX_EXPONENT}
+
+
+def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str, *, limits: dict[str, int] | None = None) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
         "interpretation_version": INTERPRETATION_VERSION,
@@ -236,7 +355,7 @@ def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str
         "verdict": verdict,
         "result": result,
         "scope": SCOPE,
-        "limits": {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
+        "limits": limits or {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
     }
     raw = json.dumps(core, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     receipt = {**core, "receipt_sha256": hashlib.sha256(raw).hexdigest()}
@@ -344,7 +463,17 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             else f"False — {fact} ({equation}), not the claim that {claimed_fact}"
         )
     elif kind == "primality":
-        value = _integer(problem, name="n")
+        exponent = mersenne_exponent(problem)
+        if exponent is not None and exponent >= _MERSENNE_FIRST_BEYOND_TRIAL_DIVISION:
+            claimed_text = answer.strip().lower()
+            if claimed_text not in {"prime", "composite"}:
+                raise _refusal("NUMBER_PRIMALITY_INVALID", "Answer with prime or composite.")
+            evidence = mersenne_evidence(exponent)
+            expected = evidence["prime"]
+            verdict = "NUMBER_TRUE" if (claimed_text == "prime") == expected else "NUMBER_FALSE"
+            result = {"n": f"2^{exponent}-1", "expected": "prime" if expected else "composite", "claimed": claimed_text, **{key: item for key, item in evidence.items() if key != "prime"}}
+            return _result(kind, problem, answer, verdict, result, mersenne_working(exponent, evidence), mersenne_sentence(exponent, evidence, claimed_text), limits=_mersenne_limits())
+        value = _integer(str((1 << exponent) - 1) if exponent is not None else problem, name="n")
         if value < 2:
             raise _refusal("NUMBER_PRIMALITY_DOMAIN", "Values below 2 are neither prime nor composite; use a whole number greater than 1.")
         expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1

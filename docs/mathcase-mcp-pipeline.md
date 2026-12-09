@@ -257,7 +257,9 @@ feet?` or `How many feet are in a mile?`; the exact table covers length, time
 and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
 already there), each unit carries its dimension, and a question across
 dimensions (`How many feet are in an hour?`) is declined with a sentence saying
-what each unit measures. The response carries the typed inputs, computed
+what each unit measures. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
+Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
+names the exact factor 2^a - 1 when the exponent is composite. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The Riemann hypothesis is not treated as an open

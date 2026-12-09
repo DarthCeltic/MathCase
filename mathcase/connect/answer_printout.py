@@ -12,7 +12,7 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured
+from mathcase.connect import calculus_structured, number_theory
 
 import pydantic_core
 from mcp.types import CallToolResult, TextContent
@@ -386,7 +386,7 @@ def _integer_factorization_sentence(n: int) -> str:
     return f"{n} has no divisor from 2 to {limit}, and {limit + 1} × {limit + 1} is more than {n}, so {n} is prime."
 
 
-def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any) -> list[str]:
+def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any, evidence: Any = None) -> list[str]:
     args = arguments if isinstance(arguments, dict) else {}
     result_text = _fraction_text(result)
     if operation == "percent":
@@ -437,6 +437,8 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
         return [f"{n} ÷ {divisor} has remainder {n % divisor}."]
     if operation in {"is_prime", "is_composite"}:
         return [_integer_factorization_sentence(int(args.get("n")))]
+    if operation == "is_mersenne_prime" and isinstance(evidence, dict):
+        return number_theory.mersenne_working(int(args["p"]), evidence)
     return [f"{operation} was evaluated exactly, giving {result_text}."]
 
 
@@ -582,7 +584,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             working = [_integer_factorization_sentence(n)]
             process = ["Parsed the integer input exactly.", "Ran the bounded primality checker."]
         else:
-            working = _concrete_working(operation, arguments, result, expected)
+            working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
             if what_is and operation in {"gcd", "lcm", "is_prime", "is_composite", "is_divisible"}:
                 answer = str(data.get("answer_sentence") or answer)
         if expected is not None and verdict == "CONCRETE_FALSE":

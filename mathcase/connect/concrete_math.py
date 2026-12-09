@@ -15,7 +15,7 @@ import math
 import re
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import number_theory, projection
 
 
 CASE_ID = "bounded-concrete-math"
@@ -35,7 +35,7 @@ _MAX_CHOOSE = 1000
 _MAX_MEAN_VALUES = 100
 _DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
 _V2_OPERATIONS = {
-    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate",
+    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime",
 }
 
 # Every unit is an exact multiple of one base unit of its dimension (metre,
@@ -122,6 +122,7 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     operation = inputs["operation"]
     arguments = inputs["arguments"]
     expected = inputs["expected"]
+    evidence: dict[str, Any] | None = None
     allowed_operations = {"is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", *_V2_OPERATIONS}
     if not isinstance(operation, str) or operation not in allowed_operations:
         raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "Use one of is_prime, is_composite, is_divisible, integer_sqrt, gcd, lcm, factorial, choose, percent, unit_convert, mean, or circle_area.")
@@ -236,6 +237,12 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "count must be positive for a unit rate.")
         result = _fraction_result(amount / count)
         normalized_arguments = {"amount": str(amount), "count": str(count)}
+    elif operation == "is_mersenne_prime":
+        if set(arguments) != {"p"} or isinstance(arguments["p"], bool) or not isinstance(arguments["p"], int):
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_mersenne_prime arguments require p as a whole number.")
+        evidence = number_theory.mersenne_evidence(arguments["p"])
+        result = evidence["prime"]
+        normalized_arguments = {"p": arguments["p"]}
     else:
         if set(arguments) != {"value", "from_unit", "to_unit"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "unit_convert arguments require value, from_unit, and to_unit.")
@@ -273,6 +280,9 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         "verdict": verdict,
         "scope": SCOPE,
     }
+    if evidence is not None:
+        # Only a Mersenne-number answer carries one; no other receipt changes.
+        core["evidence"] = evidence
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
 
@@ -329,12 +339,12 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"],
+            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime"],
             "schemas": [SCHEMA, SCHEMA_V2],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },

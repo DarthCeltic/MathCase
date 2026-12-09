@@ -34,6 +34,7 @@ from mathcase.connect import (
     integer_factors,
     integer_parity,
     kit_order,
+    number_theory,
     probability,
     projection,
     quadratic_roots,
@@ -113,6 +114,11 @@ _EQUALITY = re.compile(
 _VALUE_LEADIN = r"(?:what\s+is|what['’]?s|how\s+much\s+is|calculate|compute|work\s+out|evaluate)"
 _EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-9.(][0-9.\s()+*/^ -]*)\s*[?]?\s*$", re.IGNORECASE)
 _PRIME_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+# "Is 2^127 - 1 prime?", "Is the Mersenne number 2^521 - 1 a prime number?"
+_MERSENNE_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+mersenne\s+number\s+)?(?P<n>2\s*(?:\^|\*\*)\s*[0-9]+\s*[-−–]\s*1)\s+(?:a\s+)?(?:mersenne\s+)?prime(?:\s+number)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2235,6 +2241,35 @@ def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
     return None
 
 
+def _mersenne_formalization(claim: str, exponent: int) -> dict[str, Any] | None:
+    if exponent > number_theory.MERSENNE_MAX_EXPONENT:
+        sentence = (
+            f"That exponent is above {number_theory.MERSENNE_MAX_EXPONENT}, the most MathCase checks with the Lucas–Lehmer test "
+            "inside the time this service allows."
+        )
+        return _review_formalization(
+            sentence + " I did not run a checker.",
+            [f"Use an exponent of at most {number_theory.MERSENNE_MAX_EXPONENT}."],
+            plain_answer=sentence,
+        )
+    if exponent < number_theory._MERSENNE_FIRST_BEYOND_TRIAL_DIVISION:
+        n = (1 << exponent) - 1
+        inputs = {"operation": "is_prime", "arguments": {"n": n}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Determine whether 2^{exponent} - 1 = {n} is prime.", domain="integers",
+            assumptions=["The input is the exact integer 2^p - 1; primes are whole numbers greater than 1."],
+            target=f"is_prime({n})",
+        )
+    inputs = {"operation": "is_mersenne_prime", "arguments": {"p": exponent}, "expected": None}
+    return _native_formalization(
+        claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+        meaning=f"Determine whether 2^{exponent} - 1 is prime, by the Lucas–Lehmer test or an exact factor.", domain="integers",
+        assumptions=["The input is the exact integer 2^p - 1; primes are whole numbers greater than 1."],
+        target=f"is_mersenne_prime({exponent})",
+    )
+
+
 def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
@@ -2580,6 +2615,8 @@ def _plain_answer_for_native(
     result = receipt.get("result")
     if operation == "integer_sqrt":
         return f"√{arguments.get('n')} = {result}"
+    if operation == "is_mersenne_prime":
+        return number_theory.mersenne_sentence(int(arguments["p"]), receipt["evidence"])
     if operation in {"is_prime", "is_composite"}:
         noun = "prime" if operation == "is_prime" else "composite"
         if operation == "is_prime" and int(arguments.get("n", 0)) < 2:
@@ -3561,6 +3598,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The x or multiplication symbol separates two exact numeric factors."],
             target=native_claim,
         )
+    match = _MERSENNE_QUESTION.fullmatch(claim_for_math)
+    if match:
+        return _mersenne_formalization(claim, number_theory.mersenne_exponent(match.group("n")))
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = int(match.group("n"))
