@@ -30,7 +30,11 @@ class DiagnosticsTests(unittest.TestCase):
     def test_disabled_and_public_health(self):
         with self.client("") as client, self.assertNoLogs(LOG, level="INFO"):
             health = client.get("/healthz", headers={"X-Request-ID": "caller-supplied"})
-            self.assertEqual(health.json(), {
+            body = health.json()
+            self.assertEqual(set(body.pop("catalog")), {
+                "typed_cases", "registry_packages", "runnable_packages", "documented_packages", "cataloged_packages", "note",
+            })
+            self.assertEqual(body, {
                 "status": "ok", "version": "1.21.0", "commit": "",
                 "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
             })

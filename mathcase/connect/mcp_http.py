@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import fraction_server, pipeline, research_evidence
+from mathcase.connect import catalog, fraction_server, pipeline, research_evidence
 from mathcase.connect.answer_printout import compact_tool_result
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
@@ -135,6 +135,8 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
     # Read once at start: the image fetches the pinned index at build time, so a
     # file changing while the service runs is not something /healthz should chase.
     formal_index = research_evidence.formal_index_status()
+    # The same reason: the catalog and registry are files read at start.
+    catalog_counts = catalog.find_case("")["data"]["counts"]
 
     # Keep loopback available for local health checks and add only the actual public host.
     loopbacks = ("127.0.0.1", "localhost", "[::1]")
@@ -167,6 +169,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
             "version": fraction_server.VERSION,
             "commit": commit,
             "formal_index": formal_index,
+            "catalog": catalog_counts,
         })
 
     @mcp.custom_route("/", methods=["GET", "HEAD"])

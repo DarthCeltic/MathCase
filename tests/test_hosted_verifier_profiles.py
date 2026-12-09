@@ -81,6 +81,16 @@ class HostedVerifierProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique non-empty"):
             verifier.check_catalog(duplicate_tool, verifier.CURRENT_RELEASE, "released")
 
+    def test_health_and_discovery_must_give_the_same_named_counts(self):
+        counts = {"typed_cases": 2, "registry_packages": 82}
+        tool = Mock(return_value={"data": {"matches": [], "counts": dict(counts)}})
+        self.assertEqual(verifier.check_catalog_counts(tool, {"catalog": dict(counts)}, ["a", "b"]), counts)
+        tool.assert_called_once_with("find_case")
+        with self.assertRaises(ValueError):
+            verifier.check_catalog_counts(tool, {"catalog": {**counts, "registry_packages": 50}}, ["a", "b"])
+        with self.assertRaises(ValueError):
+            verifier.check_catalog_counts(tool, {"catalog": dict(counts)}, ["a", "b", "c"])
+
     def test_decimal_probe_report_is_candidate_only(self):
         from mathcase.connect import catalog
 
