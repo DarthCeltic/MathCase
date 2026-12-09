@@ -41,6 +41,28 @@ LINEAR = "linear-integer-implication"
 ARITHMETIC = "rational-arithmetic"
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
 
+# Reply budgets, in bytes on the wire (the JSON-RPC body as sent). The size
+# test, this script and the six-hourly host check all read these names.
+FIND_CASE_WIRE_BUDGET = 16_000
+TOOLS_LIST_WIRE_BUDGET = 24_000
+# A pipeline reply grows by its event history as a session goes on: the start
+# reply (and a fresh status reply) is capped, and each later reply may be at
+# most PIPELINE_STEP_GROWTH bytes larger than the one before it.
+PIPELINE_START_BUDGET = 26_000
+PIPELINE_STEP_GROWTH = 1_500
+CALL_SECONDS_BUDGET = 5
+FIND_CASE_QUESTIONS = ("", "fraction", "Is 91 prime?", "prove", "Collatz", "case", " ".join(["the"] * 20))
+PIPELINE_WALKS = (
+    ("What is 1/2 + 1/3?", (
+        ("accept_formalization", {}), ("run_check", {}), ("request_explanation", {}),
+    )),
+    ("Is every even number greater than 2 the sum of two primes?", (
+        ("request_explanation", {}),
+        ("add_result", {"note": "A reader's note on the explanation."}),
+        ("report_issue", {"note": "A reader's question about the wording."}),
+    )),
+)
+
 
 def source_version():
     """Read the release version from the source tree used to build the image."""
@@ -131,22 +153,85 @@ def check_structured_contract(tool, path):
     return {"schema": contract["schema"], "question_count": len(rows), "counts": counts}
 
 
+def within(label, size, budget):
+    if size > budget:
+        raise ValueError(f"{label}: {size} wire bytes is over the {budget} budget")
+    return size
+
+
+def check_reply_budgets(tool, receipt):
+    """Measure find_case and a pipeline session against the reply budgets."""
+    requests = receipt["requests"]
+
+    def wire():
+        return requests[-1]["wire_bytes"]
+
+    report = {"find_case": {}, "pipeline": []}
+    for question in FIND_CASE_QUESTIONS:
+        tool("find_case", **({"question": question} if question else {}))
+        report["find_case"][question or "{}"] = within(f"find_case {question!r}", wire(), FIND_CASE_WIRE_BUDGET)
+    for claim, steps in PIPELINE_WALKS:
+        started = tool("start_pipeline", claim=claim)
+        sizes = {"claim": claim, "start": within("start_pipeline", wire(), PIPELINE_START_BUDGET), "steps": []}
+        pipeline_id = started["data"]["pipeline"]["pipeline_id"]
+        last = sizes["start"]
+        tool("pipeline_status", pipeline_id=pipeline_id)
+        status = within("pipeline_status", wire(), PIPELINE_START_BUDGET)
+        within("pipeline_status growth", status - last, PIPELINE_STEP_GROWTH)
+        sizes["status"] = status
+        last = status
+        for action, extra in steps:
+            answer = tool("continue_pipeline", pipeline_id=pipeline_id, action=action, **extra)
+            if "data" not in answer:
+                raise ValueError(f"continue_pipeline {action} was refused: {answer.get('code')}")
+            size = wire()
+            within(f"continue_pipeline {action} growth", size - last, PIPELINE_STEP_GROWTH)
+            sizes["steps"].append({"action": action, "wire_bytes": size, "growth": size - last})
+            last = size
+        report["pipeline"].append(sizes)
+    return report
+
+
+# Where the most recent request() spent its time: the address reached and the
+# milliseconds to connect, to wait for the reply headers and to read the body.
+# Filled in as each phase ends, so a request that fails part-way still shows
+# the phase it was in.
+LAST_TIMING = {}
+
+
 def request(url, method, path, body=None, headers=None, max_response_bytes=MAX_RESPONSE_BYTES):
     transport = (
         http.client.HTTPSConnection
         if url.scheme == "https"
         else http.client.HTTPConnection
     )
+    LAST_TIMING.clear()
     connection = transport(url.hostname, url.port, timeout=120)
     try:
+        begin = monotonic()
+        connection.connect()
+        connected = monotonic()
+        LAST_TIMING.update(peer=connection.sock.getpeername()[0],
+                           connect_ms=round(1000 * (connected - begin)))
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
+        replied = monotonic()
+        LAST_TIMING["wait_ms"] = round(1000 * (replied - connected))
         payload = response.read(max_response_bytes + 1)
+        LAST_TIMING["read_ms"] = round(1000 * (monotonic() - replied))
         if len(payload) > max_response_bytes:
             raise ValueError(f"Response exceeds {max_response_bytes} bytes for {method} {path}")
         return response.status, payload, response.getheader("X-Request-ID")
     finally:
         connection.close()
+
+
+def timing_note(timing):
+    """Say in words where a slow request spent its time, or nothing if unknown."""
+    if not {"peer", "connect_ms", "wait_ms", "read_ms"} <= set(timing):
+        return ""
+    return (f" (connect {timing['connect_ms'] / 1000:.1f} s to {timing['peer']}, "
+            f"reply {timing['wait_ms'] / 1000:.1f} s, body {timing['read_ms'] / 1000:.1f} s)")
 
 
 def verify_icons(url, server, loopback):
@@ -387,15 +472,22 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
                 else MAX_RESPONSE_BYTES
             ),
         )
+        elapsed = monotonic() - start
+        timing = dict(LAST_TIMING)
         receipt["requests"].append(
             {
                 "method": label,
                 "http": status,
                 "request_id": request_id,
-                "elapsed_ms": round(1000 * (monotonic() - start)),
+                "elapsed_ms": round(1000 * elapsed),
+                "wire_bytes": len(raw),
+                **timing,
             }
         )
         expect(label, status, 202 if notification else 200)
+        if elapsed > CALL_SECONDS_BUDGET:
+            raise ValueError(
+                f"{label} took {elapsed:.1f} s; the limit is {CALL_SECONDS_BUDGET} s{timing_note(timing)}")
         if notification:
             return
         answer = json.loads(raw)
@@ -434,6 +526,10 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
     rpc("notifications/initialized", {}, True)
     listed = rpc("tools/list", {})["tools"]
     catalog = profile != "legacy" and release != "1.2.0"
+    if catalog and release == CURRENT_RELEASE:
+        receipt["tools_list_wire_bytes"] = within(
+            "tools/list", receipt["requests"][-1]["wire_bytes"], TOOLS_LIST_WIRE_BUDGET,
+        )
     surface = CATALOG_SURFACE if catalog else TOOLS
     expect(
         "complete discovery",
@@ -697,6 +793,9 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             "receipt_sha256": native_hash, "altered_receipt_code": rejection["code"],
         })
 
+    if catalog and release == CURRENT_RELEASE:
+        receipt["reply_budgets"] = check_reply_budgets(tool, receipt)
+
     expected_called = set(TOOLS) | (CATALOG if catalog else set())
     if question_contract is not None:
         expected_called.add("plain_question")
@@ -785,6 +884,8 @@ def main():
         http.client.HTTPException,
     ) as error:
         receipt["error"] = f"{type(error).__name__}: {error}"
+        if LAST_TIMING:
+            receipt["last_request_timing"] = dict(LAST_TIMING)
     print(json.dumps(receipt, indent=2))
     return 1 if receipt["status"] == "FAIL" else 0
 

@@ -2,7 +2,12 @@
 
 from pathlib import Path
 import re
+import shutil
+import tempfile
 import unittest
+from unittest.mock import patch
+
+from mathcase.connect import registered_replay
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +42,48 @@ class RenderManifestTests(unittest.TestCase):
         self.assertIn("lean --stdin </dev/null", dockerfile)
         self.assertIn("/var/lib/mathcase/pipeline", dockerfile)
 
+    def test_image_fetches_the_pinned_formal_index_into_the_directory_the_service_reads(self):
+        from mathcase.connect import research_evidence
+
+        dockerfile = (ROOT / "deploy" / "mcp-http" / "Dockerfile").read_text(encoding="utf-8")
+        directory = research_evidence.FORMAL_INDEX_DIRECTORY.as_posix()
+        fetch = "r.fetch_formal_index(Path(r.FORMAL_INDEX_DIRECTORY))"
+        self.assertEqual(dockerfile.count(fetch), 1)
+        self.assertIn("chmod -R a+rX " + directory, dockerfile)
+        # The fetch runs after the code that defines it is copied in, and before the
+        # service drops to its non-root user; a failed fetch fails the build.
+        self.assertLess(dockerfile.index("COPY mathcase/ mathcase/"), dockerfile.index(fetch))
+        self.assertLess(dockerfile.index(fetch), dockerfile.index("USER 1000:1000"))
+        workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        self.assertIn('"status":"fetched"', workflow)
+
+    def test_image_carries_the_scripts_of_exactly_the_packages_the_host_runs_live(self):
+        # Build the file tree the Dockerfile copies (the reproduction files only), point the replay
+        # adapter at it, and ask which packages it then calls live. A live package whose script is
+        # missing from the image used to fail on the host with "could not be normalized".
+        dockerfile = (ROOT / "deploy" / "mcp-http" / "Dockerfile").read_text(encoding="utf-8")
+        sources = []
+        for line in dockerfile.splitlines():
+            match = re.match(r"COPY\s+(?:--\S+\s+)*(.+)$", line.strip())
+            if match:
+                sources.extend(match.group(1).split()[:-1])
+        with tempfile.TemporaryDirectory() as raw:
+            image = Path(raw)
+            for source in sources:
+                path = ROOT / source
+                if source.startswith("reproduction/") and path.is_file():
+                    (image / source).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(path, image / source)
+            with patch.object(registered_replay, "ROOT", image):
+                live = {package_id for package_id in registered_replay.FLAGSHIPS if registered_replay.is_live(package_id)}
+                self.assertTrue((image / "reproduction" / "riemann-source-audit-v1" / "check_sources.py").is_file())
+        self.assertEqual(
+            live,
+            {"ising-fixed-density-log-concavity-v1", "ramsey-r66-paley101-v1", "riemann-source-audit-v1"},
+        )
+        ignore = (ROOT / "deploy" / "mcp-http" / "Dockerfile.dockerignore").read_text(encoding="utf-8")
+        self.assertIn("!reproduction/riemann-source-audit-v1/check_sources.py", ignore)
+
     def test_host_verification_workflow_waits_for_render_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_run:", workflow)
@@ -51,6 +98,18 @@ class RenderManifestTests(unittest.TestCase):
         self.assertIn("https://mathcase-mcp.onrender.com/healthz", workflow)
         self.assertIn("Render did not serve", workflow)
         self.assertIn("verify_hosted.py", workflow)
+
+    def test_host_verification_runs_every_six_hours_without_the_autodeploy_variable(self):
+        workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
+        self.assertIn("schedule:", workflow)
+        self.assertRegex(workflow, r"cron: '\d+ \*/6 \* \* \*'")
+        scheduled = workflow.split("\n  scheduled:\n", 1)[1]
+        self.assertIn("if: github.event_name == 'schedule'", scheduled)
+        self.assertNotIn("MATHCASE_HOST_AUTODEPLOY", scheduled)
+        self.assertIn("deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp", scheduled)
+        # The scheduled run is not the post-merge run: the first job must never fire for it.
+        first_job = workflow.split("\n  scheduled:\n", 1)[0]
+        self.assertNotIn("github.event_name == 'schedule'", first_job)
 
 
 if __name__ == "__main__":

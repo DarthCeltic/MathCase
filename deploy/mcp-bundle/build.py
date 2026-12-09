@@ -113,6 +113,25 @@ def json_bytes(value: dict) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode("utf-8")
 
 
+def _direct_runtime_pins(requirements: list[str]) -> list[str]:
+    """Return only package==version entries from a uv hash lock."""
+    pins: list[str] = []
+    for line in requirements:
+        text = line.strip()
+        if not text or text.startswith("#"):
+            continue
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s;]+)(?:\s*;.*)?(?:\s*\\)?", text)
+        if match:
+            pins.append(f"{match.group(1)}=={match.group(2)}")
+    return pins
+
+
+def _runtime_pins_match(project_dependencies: list[str], requirements: list[str]) -> bool:
+    """Ensure each release dependency has the same exact lock pin."""
+    locked = set(_direct_runtime_pins(requirements))
+    return all(dependency in locked for dependency in project_dependencies)
+
+
 def build(output: Path) -> dict[str, str]:
     if output.exists():
         raise FileExistsError(f"Choose a new output directory: {output}")
@@ -135,8 +154,7 @@ def build(output: Path) -> dict[str, str]:
             files[name] = git("show", f"{revision}:{name}")
         project = tomllib.loads(files["pyproject.toml"].decode("utf-8"))["project"]
         requirements = files["requirements-mcp.txt"].decode("utf-8").splitlines()
-        pins = [line.strip() for line in requirements if line.strip() and not line.lstrip().startswith("#")]
-        if project["version"] != version or project["dependencies"] != pins:
+        if project["version"] != version or not _runtime_pins_match(project["dependencies"], requirements):
             raise ValueError("The runtime project and release pins must agree")
         if manifest["server"]["entry_point"] not in files:
             raise ValueError("The bundle entry point is missing")

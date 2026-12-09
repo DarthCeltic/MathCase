@@ -44,7 +44,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - uses: ./.github/actions/setup-lean
-      - run: python -m pip install --disable-pip-version-check -r requirements-mcp.txt
+      - run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
       - name: Run the complete release gate
         run: python -I -B scripts/check_all.py
       - name: Check the committed portable package index
@@ -103,7 +103,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned runtime and audit tool
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-mcp.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
           python -m pip install --disable-pip-version-check pip-audit==2.9.0
       - name: Audit requirements
         run: python -m pip_audit -r requirements-mcp.txt --strict
@@ -131,6 +131,12 @@ jobs:
           done
           docker logs mathcase-mcp-ci
           exit 1
+      - name: Probe the fetched formal index and the service memory
+        run: |
+          health="$(curl --fail --silent http://127.0.0.1:17860/healthz)"
+          echo "$health"
+          echo "$health" | grep -q '"formal_index":{"status":"fetched"'
+          docker stats --no-stream --format 'resident memory with the index: {{.MemUsage}}' mathcase-mcp-ci
       - name: Run the source-tree host verifier and question contract
         run: >-
           python3 -I -B scripts/build_structured_question_contract.py --check &&
@@ -159,7 +165,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: python -m pip install --disable-pip-version-check -r requirements-mcp.txt
+      - run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
       - name: Rebuild and compare the shared registry
         shell: bash
         run: |
@@ -169,7 +175,10 @@ jobs:
         run: python -I -B scripts/build_go_command_list.py --check
       - name: Walk the same R0b record through both engines
         run: python -I -B scripts/end_to_end_walk.py --work-dir "$RUNNER_TEMP/mathcase-end-to-end"
-      - name: Go tests and vet
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - name: Go tests, vet and vulnerability scan
         run: |
           go test ./...
           go vet ./...
+          govulncheck ./...

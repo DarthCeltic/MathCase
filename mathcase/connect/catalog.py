@@ -223,6 +223,20 @@ def _symbolic_or_theorem_intent(query: str) -> bool:
     )
 
 
+def _closed_numeric_question(query: str) -> bool:
+    """Recognize "what is 3/4 + 1/8": a closed rational or decimal expression asked for."""
+    match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
+    if not match:
+        return False
+    expression = decimal_arithmetic_v2.normalize_claim(match.group(1).strip())
+    return bool(
+        re.fullmatch(r"[0-9.()+*/^ \t-]+", expression)
+        and re.search(r"\d\s*[-+*/^]\s*[(\d.]", expression)
+        and re.search(r"[/.]", expression)
+        and not _plain_integer_question(query)
+    )
+
+
 def _plain_integer_question(query: str) -> bool:
     match = re.fullmatch(r"what\s+is\s+(.+?)[?!. ]*", query.strip())
     if not match:
@@ -234,6 +248,19 @@ def _sqrt2_rationality_intent(query: str) -> bool:
     root_two = re.search(r"√\s*2|sqrt\s*\(?\s*2|square root of two", query)
     rationality = re.search(r"\b(rational|irrational|rationality|irrationality)\b", query)
     return bool(root_two and rationality)
+
+
+def _riemann_hypothesis_intent(query: str) -> bool:
+    """Riemann hypothesis wording, the bare abbreviation RH, or the zeta zeros it is about."""
+    return bool(
+        re.search(
+            r"\briemann\s+hypothesis\b|\bzeta(?:\s+function)?\s+zeros?\b|\bzeros?\s+of\s+(?:the\s+)?(?:riemann\s+)?zeta\b"
+            r"|\bnon-?trivial\s+zeros?\b",
+            query,
+        )
+        or re.fullmatch(r"\s*rh\s*[?!.]?\s*", query)
+        or re.fullmatch(r"\s*(?:is|has|was)\s+rh\s+(?:been\s+)?(?:still\s+)?(?:open|solved|proved|proven|true)\s*[?!.]?\s*", query)
+    )
 
 
 def _find_case_legacy(question: str = "") -> dict:
@@ -279,6 +306,75 @@ def _find_case_legacy(question: str = "") -> dict:
         "registry_cases": _registry_cases(),
         "flagship_replays": registered_replay.summary(),
     }, sources=["reproduction/CASE_REGISTRY.json"])
+
+
+# A discovery reply names at most this many registry packages. A focused
+# search (few packages) keeps every field; a broad one gets short rows. The
+# full inventory is read a page at a time through mathcase_get_coverage.
+REGISTRY_ROWS_PER_REPLY = 25
+FULL_ROWS_UP_TO = 2
+_DISCOVERY_ROW_FIELDS = ("case_id", "title", "availability", "tool", "live_checker")
+INVENTORY_POINTER = {
+    "tool": "mathcase_get_coverage",
+    "sections": ["registry", "replays", "session"],
+    "note": "Pass section to list every registry package or flagship replay, 10 rows per page (offset); read one with mathcase_get_evidence.",
+}
+
+
+def _bound_registry_rows(
+    matches: list[dict[str, Any]], registry_matches: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
+    """Keep discovery replies small without changing their order.
+
+    Returns the matches, the registry matches (at most 25 each) and how many
+    registry matches the question found before the cap.
+    """
+    shown = {row["case_id"] for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]}
+    package_rows = {row["case_id"] for row in matches if isinstance(row.get("package_id"), str)}
+    short_rows = len(shown | package_rows) > FULL_ROWS_UP_TO
+
+    def fit(row: dict[str, Any]) -> dict[str, Any]:
+        return {key: row[key] for key in _DISCOVERY_ROW_FIELDS if key in row} if short_rows else row
+
+    bounded: list[dict[str, Any]] = []
+    for row in matches:
+        if isinstance(row.get("package_id"), str):
+            # A registry package: only the rows the reply names directly.
+            if row["case_id"] not in shown and len(shown) >= REGISTRY_ROWS_PER_REPLY:
+                continue
+            shown.add(row["case_id"])
+            row = fit(row)
+        bounded.append(row)
+    listed = {row["case_id"] for row in bounded}
+    # A package is described once, in matches. registry_matches keeps the
+    # ranking and names each package that matches already lists by id.
+    ranked = [
+        {"case_id": row["case_id"]} if short_rows and row["case_id"] in listed else fit(row)
+        for row in registry_matches[:REGISTRY_ROWS_PER_REPLY]
+    ]
+    return bounded, ranked, len(registry_matches)
+
+
+INVENTORY_PAGE_ROWS = 10
+
+
+def inventory_page(section: str, offset: int = 0) -> dict:
+    """Return one page of the full registry inventory or the flagship replays."""
+    if section == "registry":
+        rows = _registry_cases()
+    elif section == "replays":
+        rows = registered_replay.summary()
+    else:
+        raise projection.ConnectRefusal(
+            "COVERAGE_SECTION_UNSUPPORTED", "Use section registry, replays or session, or leave it empty for the coverage map.",
+        )
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise projection.ConnectRefusal("COVERAGE_OFFSET_INVALID", "Use a whole-number offset of 0 or more.")
+    page = rows[offset:offset + INVENTORY_PAGE_ROWS]
+    data: dict[str, Any] = {"section": section, "total": len(rows), "offset": offset, "rows": page}
+    if offset + len(page) < len(rows):
+        data["next_offset"] = offset + len(page)
+    return projection.envelope(data, sources=["reproduction/CASE_REGISTRY.json"])
 
 
 def _registry_cases() -> list[dict[str, Any]]:
@@ -414,7 +510,10 @@ def find_case(question: str = "") -> dict:
             if re.search(r"\b(?:log|logarithm|logarithms)\s+(?:base|of)\b", query) or re.search(r"\blog\s*\d+\s*\(", query):
                 candidates.append(exponents_roots.CASE_ID)
             arithmetic_words = re.search(r"\b(arithmetic|rational equality|calculate)\b", query)
-            if ARITHMETIC in query or _closed_numeric_equality(query) or (arithmetic_words and not _symbolic_or_theorem_intent(query)):
+            if (
+                ARITHMETIC in query or _closed_numeric_equality(query) or _closed_numeric_question(query)
+                or (arithmetic_words and not _symbolic_or_theorem_intent(query))
+            ):
                 candidates.append(ARITHMETIC)
             explicit_integer_inequality = (
                 re.search(r"\b(integer|integers)\b", query)
@@ -427,10 +526,15 @@ def find_case(question: str = "") -> dict:
         preferred_short_case = _short_query_preference(query)
         if preferred_short_case and preferred_short_case not in candidates:
             candidates.insert(0, preferred_short_case)
-        if _closed_numeric_equality(query):
+        if _closed_numeric_equality(query) or _closed_numeric_question(query):
             registry_matches = []
         elif _sqrt2_rationality_intent(query):
             package = registry.get("prime-sqrt2-source-replay-v1")
+            registry_matches = [_registry_discovery_case(package)] if package is not None else []
+        elif _riemann_hypothesis_intent(query):
+            # "Is the Riemann hypothesis true?" and "Prove the Riemann hypothesis"
+            # name the one package that audits the upstream proof's sources.
+            package = registry.get("riemann-source-audit-v1")
             registry_matches = [_registry_discovery_case(package)] if package is not None else []
         elif ratio_shape:
             # A typed ratio is already routed to the structured ratio checker;
@@ -458,7 +562,11 @@ def find_case(question: str = "") -> dict:
         (_structured_discovery_case(key) if key in _STRUCTURED_DISCOVERY else _catalog_match(
             key,
             **({"routing_note": "Candidate only. Supply finite lower and upper bounds for every variable in the typed input; discovery does not infer them."} if key == LINEAR else {}),
-            **({"routing_note": "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."} if key == ARITHMETIC else {}),
+            **({"routing_note": (
+                "Closed arithmetic question. Start a pipeline with it for the exact value, or state an equality such as 3/4 + 1/8 = 7/8 and pass that as claim here; it does not claim a proof."
+                if _closed_numeric_question(query) else
+                "Closed numeric equality detected. Pass this exact question as claim for an exact true/false arithmetic receipt; it does not claim a proof."
+            )} if key == ARITHMETIC else {}),
         ))
         for key in candidates
     ]
@@ -478,14 +586,15 @@ def find_case(question: str = "") -> dict:
     matches.extend(row for row in saved_matches if row["case_id"] not in known)
     known = {row["case_id"] for row in matches}
     matches.extend(row for row in registry_matches if row["case_id"] not in known)
+    matches, registry_matches, registry_total = _bound_registry_rows(matches, registry_matches)
     data = {
         "matches": matches,
         "registry_matches": registry_matches,
         "registry": registry.summary(),
-        "registry_cases": _registry_cases(),
-        "flagship_replays": registered_replay.summary(),
+        "inventory": {**INVENTORY_POINTER, "sections": list(INVENTORY_POINTER["sections"])},
     }
-    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query):
+    data["registry_matches_total"] = registry_total
+    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {
             "status": "NO_TYPED_CHECKER_MATCH",
