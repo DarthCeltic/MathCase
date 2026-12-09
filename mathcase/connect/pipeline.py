@@ -142,6 +142,12 @@ _MERSENNE_QUESTION = re.compile(
     r"^\s*is\s+(?:the\s+mersenne\s+number\s+)?(?P<n>2\s*(?:\^|\*\*)\s*[0-9]+\s*[-−–]\s*1)\s+(?:a\s+)?(?:mersenne\s+)?prime(?:\s+number)?\s*[?!.]?\s*$",
     re.IGNORECASE,
 )
+# "Does Robin's inequality hold for 5040?", "Is Robin's inequality true for 10080?", "Does 5040 satisfy Robin's inequality?"
+_ROBIN_QUESTION = re.compile(
+    r"^\s*(?:(?:does|is)\s+robin['’]?s\s+(?:inequality|criterion)\s+(?:hold|true|satisfied|valid)\s+(?:for|at|of)\s+(?:n\s*=\s*)?(?P<n>[+-]?[0-9]+)"
+    r"|does\s+(?P<m>[+-]?[0-9]+)\s+satisfy\s+robin['’]?s\s+(?:inequality|criterion))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 # "Is 1848 an idoneal number?", "Is 11 idoneal?"
 _IDONEAL_QUESTION = re.compile(r"^\s*is\s+(?P<n>[+-]?[0-9]+)\s+(?:an?\s+)?idoneal(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2466,6 +2472,31 @@ def _prime_count_formalization(claim: str, match: re.Match[str]) -> dict[str, An
     )
 
 
+def _robin_formalization(claim: str, n: int) -> dict[str, Any] | None:
+    if n < 3:
+        sentence = (
+            "Robin's inequality compares sigma(n) with e^gamma n ln ln n. ln ln n is not defined for n = 1 (ln 1 = 0) and is negative for n = 2, "
+            "and a bound that is not positive says nothing here, so MathCase starts at n = 3."
+        )
+        return _review_formalization(sentence + " I did not run a checker.", ["Use a whole number from 3 to 10^12, such as 5040."], plain_answer=sentence)
+    if n > number_theory.ROBIN_MAX:
+        return _review_formalization(
+            f"That number is above {number_theory.ROBIN_MAX}, the most MathCase checks Robin's inequality for, so I did not run a checker.",
+            [f"Use a number of at most {number_theory.ROBIN_MAX}."],
+            plain_answer=f"That number is above {number_theory.ROBIN_MAX}, the most MathCase checks Robin's inequality for.",
+        )
+    inputs = {"operation": "robin_inequality", "arguments": {"n": n}, "expected": None}
+    return _native_formalization(
+        claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+        meaning=f"Compare sigma({n}) with e^gamma {n} ln ln {n}.", domain="integers",
+        assumptions=[
+            "sigma(n) is the sum of the divisors of n and gamma is Euler's constant.",
+            "Robin (1984): the inequality for every n above 5040 is equivalent to the Riemann hypothesis, which is proved.",
+        ],
+        target=f"robin_inequality({n})",
+    )
+
+
 def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
@@ -2818,6 +2849,8 @@ def _plain_answer_for_native(
     if operation == "prime_count":
         shown = number_theory._count_number_text(int(arguments["limit"]))
         return number_theory.prime_count_sentence(receipt["evidence"], shown=shown, inclusive=bool(arguments["inclusive"]))
+    if operation == "robin_inequality":
+        return number_theory.robin_sentence(int(arguments["n"]), receipt["evidence"])
     if operation in {"is_prime", "is_composite"}:
         noun = "prime" if operation == "is_prime" else "composite"
         if operation == "is_prime" and int(arguments.get("n", 0)) < 2:
@@ -3827,6 +3860,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     match = _PRIME_COUNT_QUESTION.fullmatch(claim_for_math)
     if match:
         return _prime_count_formalization(claim, match)
+    match = _ROBIN_QUESTION.fullmatch(claim_for_math)
+    if match:
+        return _robin_formalization(claim, int(match.group("n") or match.group("m")))
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = _exact_integer_from_text(match.group("n"))

@@ -407,6 +407,20 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "whole numbers from 1 to 10^12; answer is idoneal or not idoneal",
     },
     {
+        "kind": "Robin's inequality",
+        "state": "answers",
+        "examples": ["Does Robin's inequality hold for 5040?", "Does Robin's inequality hold for 10080?"],
+        "checked_by": "typed bounded-concrete-math receipt: sigma(n) from the exact factorization against e^gamma n ln ln n, enclosed between decimals with every step rounded outward",
+        "boundary": "whole numbers from 3 to 10^12; the bound is shown to 3 decimals; for n above 5040 the answer adds that the inequality holds for every such n, which is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem; 1 and 2 are declined with the reason",
+    },
+    {
+        "kind": "Robin's inequality, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=robin, problem='5040', answer='fails'"],
+        "checked_by": "mathcase_check_math: the same exact sigma and outward-rounded enclosure, with the claim tested against it",
+        "boundary": "whole numbers from 3 to 10^12; answer is holds or fails",
+    },
+    {
         "kind": "roots and factors",
         "state": "answers",
         "examples": ["What is the square root of 144?", "Factor 1001"],

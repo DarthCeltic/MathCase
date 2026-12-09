@@ -267,7 +267,11 @@ names the exact factor 2^a - 1 when the exponent is composite. An idoneal-number
 answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
 the number: one triple shows it is not idoneal, and a finished search that finds none
 shows it is (the definition is Kani 2011's, after Cox p. 65, and the triple form is his Remark 35(b); the check says nothing about how many idoneal numbers
-there are).  The response carries the typed inputs, computed
+there are). A question about Robin's inequality (`Does Robin's inequality hold for
+5040?`) compares sigma(n), summed exactly from the factorization, with e^gamma n ln ln n,
+enclosed between decimals with every step rounded outward and shown to 3 decimals; for n
+above 5040 the answer adds that the inequality holds for every such n, which is equivalent
+to the Riemann hypothesis (Robin 1984) and is now a theorem. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
