@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 11; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -19,7 +19,8 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; chec
 | modular arithmetic | ask in a set form | kind=modular, problem='14 mod 5', answer='4'<br>kind=modular_inverse, problem='3 mod 7', answer='5' | mathcase_check_math exact remainder, extended Euclidean inverse and CRT |
 | simultaneous congruences | ask in a set form | kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8' | mathcase_check_math exact two-row Chinese remainder calculation |
 | divisibility | ask in a set form | kind=divisibility, problem='6\|42', answer='true' | mathcase_check_math exact quotient and remainder certificate |
-| bounded primality | ask in a set form | kind=primality, problem='97', answer='prime' | mathcase_check_math exact trial division and factorization |
+| bounded primality | ask in a set form | kind=primality, problem='97', answer='prime'<br>kind=primality, problem='170141183460469231731687303715884105727', answer='prime' | mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2) |
+| Mersenne numbers | ask in plain words | Is 2^127 - 1 prime?<br>Is 2^67 - 1 prime? | typed bounded-concrete-math receipt: the Lucas-Lehmer test, which is exact and needs no unproved hypothesis; a composite exponent gives its exact factor 2^a - 1 |
 | integer factorization | ask in a set form | kind=integer_factorization, problem='360', answer='2^3 * 3^2 * 5' | mathcase_check_math exact prime factors multiplied back |
 | base conversion | ask in a set form | kind=base_conversion, problem='value=255; from=10; to=16', answer='FF' | mathcase_check_math exact repeated division in bases 2 through 36 |
 | factorials | ask in a set form | kind=factorial, problem='5', answer='120' | mathcase_check_math exact bounded factorial recurrence |
@@ -51,8 +52,8 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; chec
 | exact trigonometric values | ask in a set form | kind=sin, problem='{"angle":"30","unit":"degrees"}', answer='1/2'<br>kind=cos, problem='{"angle":"pi/4","unit":"radians"}', answer='sqrt(2)/2'<br>kind=tan, problem='{"angle":"60","unit":"degrees"}', answer='sqrt(3)' | mathcase-trigonometry-v1 exact standard-angle table and receipt recheck |
 | exact complex arithmetic | ask in a set form | kind=complex_add, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"4","imag":"1"}'<br>kind=complex_multiply, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"5","imag":"5"}'<br>kind=complex_divide, problem='{"left":{"real":"1","imag":"2"},"right":{"real":"3","imag":"-1"}}', answer='{"real":"1/10","imag":"7/10"}'<br>kind=complex_modulus_squared, problem='{"value":{"real":"3","imag":"4"}}', answer='25' | mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt recheck |
 | number properties | ask in plain words | Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80? | typed bounded-concrete-math receipt |
-| idoneal numbers | ask in plain words | Is 1848 an idoneal number?<br>Is 11 an idoneal number? | typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact |
-| idoneal numbers, typed claim | ask in a set form | kind=idoneal, problem='1848', answer='idoneal' | mathcase_check_math: the same exact search, with the claim tested against it |
+| prime counting | ask in plain words | How many primes are less than 1000?<br>How many primes are below a googol? | typed bounded-concrete-math receipt: an exact sieve up to 10^7, above it li(x) in integer interval arithmetic and Schoenfeld's 1976 bound |
+| prime counting, typed claim | ask in a set form | kind=prime_count, problem='1000', answer='168' | mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range |
 | roots and factors | ask in plain words | What is the square root of 144?<br>Factor 1001 | integer and quadratic root/factor receipts |
 | circle area | ask in plain words | What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3? | exact coefficient-of-pi receipt and replay |
 | geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |

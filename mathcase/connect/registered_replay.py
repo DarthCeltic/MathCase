@@ -85,8 +85,22 @@ BRIDGE_RECORDS = _load_bridge_records()
 FLAGSHIPS.update(BRIDGE_RECORDS)
 
 
+def _missing_scripts(row: dict[str, Any]) -> list[str]:
+    """Declared Python checker scripts that are not present in this deployment."""
+    return [
+        token
+        for token in row.get("command", [])
+        if isinstance(token, str) and token.endswith(".py") and "{" not in token and not (ROOT / token).is_file()
+    ]
+
+
 def is_live(package_id: str) -> bool:
-    """Return whether the bridge may present this package as a live checker."""
+    """Return whether the bridge may present this package as a live checker.
+
+    A package is live here only if this deployment holds its checker script. The
+    hosted image carries a few packages' files, not every package's, so a
+    package whose script is absent is a package replay, not a live checker.
+    """
     row = FLAGSHIPS.get(package_id)
     entry = registry.get(package_id)
     return bool(
@@ -95,6 +109,7 @@ def is_live(package_id: str) -> bool:
         and entry.get("status") == "runnable"
         and not row.get("package_replay_only")
         and not row.get("saved_native_receipt")
+        and not _missing_scripts(row)
     )
 
 
@@ -342,6 +357,13 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
         raise projection.ConnectRefusal("REGISTERED_CASE_NOT_RUNNABLE", "An orphaned package cannot be presented as a live checker.")
     if row.get("saved_native_receipt"):
         return _run_saved_native(package_id, row)
+    missing = _missing_scripts(row)
+    if missing:
+        raise projection.ConnectRefusal(
+            "REGISTERED_RUNTIME_MISSING",
+            f"This deployment does not include the checker script {missing[0]}, so it cannot run this package here; "
+            "a full checkout can. No download was attempted.",
+        )
     with tempfile.TemporaryDirectory(prefix=f"mathcase-{package_id}-") as raw_dir:
         output_dir = Path(raw_dir)
         environment = None

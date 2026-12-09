@@ -257,14 +257,29 @@ feet?` or `How many feet are in a mile?`; the exact table covers length, time
 and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
 already there), each unit carries its dimension, and a question across
 dimensions (`How many feet are in an hour?`) is declined with a sentence saying
-what each unit measures. An idoneal-number question (`Is 1848 an idoneal number?`) is
+what each unit measures. A prime count
+(`How many primes are below a googol?`) is answered exactly up to 10^7; above
+that the answer is a range with its certain leading digits, computed from
+li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
+is proved, and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
+Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
+names the exact factor 2^a - 1 when the exponent is composite. An idoneal-number question (`Is 1848 an idoneal number?`) is
 answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
 the number: one triple shows it is not idoneal, and a finished search that finds none
 shows it is (the definition is Kani 2011's, after Cox p. 65, and the triple form is his Remark 35(b); the check says nothing about how many idoneal numbers
-there are). The response carries the typed inputs, computed
+there are).  The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
-instead of being guessed. The Riemann hypothesis is not treated as an open
+instead of being guessed. A primality question may also give a power, as in
+`Is 2^127 - 1 prime?`, for any whole number of up to 1,000 digits: up to 10^12 the
+answer is trial division as before; above it Miller's test decides, and the receipt
+carries its certificate (the first base that fails, which needs no hypothesis, or
+every prime base up to 2 (ln n)^2, which proves the number prime because the
+generalized Riemann hypothesis for Dirichlet L-functions is proved upstream, and the
+step from it to the test is Bach 1990, a published proof that MathCase has not
+replayed). A prime is certified up to 85 digits; a larger number is answered only
+when one of its first prime bases shows it composite, and otherwise it is
+declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence from
 the saved upstream result (Levent Alpöge, working with Claude, released a Lean
 proof, certified by the Lean FRO and Mathlib Initiative) that says MathCase did
