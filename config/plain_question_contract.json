@@ -31,6 +31,7 @@
     {"question":"If I flip 10 coins what is the chance of exactly 5 heads?","answer_sentence":"Probability: 63/256","status":"NATIVE_CHECKED","verdict":"PROBABILITY_VERIFIED"},
     {"question":"Is there a largest prime number?","answer_sentence":"There is no largest prime; MathCase routes the general statement to its scoped Explore record.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is the derivative of 4x^5 - 2x?","answer_sentence":"Derivative of 4x^5 - 2x = 20x^4 - 2","status":"NATIVE_CHECKED","verdict":"SYMBOLIC_DERIVATIVE_VERIFIED"},
+    {"question":"Is 2^127 - 1 + 0 prime?","answer_sentence":"True — 170141183460469231731687303715884105727 (2^127 - 1 + 0) is prime. MathCase ran Miller's test for every prime base up to 15499; that test is exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1). The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed.","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is -7 * -8?","answer_sentence":"-7 × -8 = 56","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"What is -36 x -35?","answer_sentence":"-36 × -35 = 1260","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"-36 x -35 = 1260","answer_sentence":"True — -36 × -35 = 1260","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
