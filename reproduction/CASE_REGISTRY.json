@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 665,
+    "extra_files": 693,
     "groups": [
       {
         "count": 507,
@@ -747,8 +747,8 @@
         "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 82,
-    "participating_files": 747
+    "hash_groups": 96,
+    "participating_files": 789
   },
   "entries": [
     {
@@ -3109,6 +3109,18 @@
         "exact-finite-computation",
         "bounded-search"
       ],
+      "external_ids": {
+        "arxiv": [],
+        "erdos_problem": 242,
+        "formal_conjectures": {
+          "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "declaration": "Erdos242.erdos_242",
+          "file": "FormalConjectures/ErdosProblems/242.lean",
+          "repository": "google-deepmind/formal-conjectures"
+        },
+        "oeis": [],
+        "relation": "finite-instances"
+      },
       "id": "egyptian-fractions-v9",
       "indexed": true,
       "package_contract": null,
@@ -5833,6 +5845,18 @@
         "source-replay",
         "bounded-search"
       ],
+      "external_ids": {
+        "arxiv": [],
+        "erdos_problem": null,
+        "formal_conjectures": {
+          "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "declaration": "RamseyNumbers.ramsey_number_five_five_lower_bound",
+          "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+          "repository": "google-deepmind/formal-conjectures"
+        },
+        "oeis": [],
+        "relation": "same-statement"
+      },
       "id": "ramsey-r55-lean-v1",
       "indexed": true,
       "package_contract": {
@@ -5926,6 +5950,18 @@
         "source-replay",
         "bounded-search"
       ],
+      "external_ids": {
+        "arxiv": [],
+        "erdos_problem": null,
+        "formal_conjectures": {
+          "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "declaration": "RamseyNumbers.ramsey_number_six_six_lower_bound",
+          "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+          "repository": "google-deepmind/formal-conjectures"
+        },
+        "oeis": [],
+        "relation": "same-statement"
+      },
       "id": "ramsey-r66-lean-v1",
       "indexed": true,
       "package_contract": {
@@ -6015,6 +6051,18 @@
         "source-replay",
         "bounded-search"
       ],
+      "external_ids": {
+        "arxiv": [],
+        "erdos_problem": null,
+        "formal_conjectures": {
+          "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "declaration": "RamseyNumbers.ramsey_number_six_six_lower_bound",
+          "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+          "repository": "google-deepmind/formal-conjectures"
+        },
+        "oeis": [],
+        "relation": "same-statement"
+      },
       "id": "ramsey-r66-paley101-v1",
       "indexed": true,
       "package_contract": {
@@ -6085,6 +6133,18 @@
         "source-replay",
         "bounded-search"
       ],
+      "external_ids": {
+        "arxiv": [],
+        "erdos_problem": null,
+        "formal_conjectures": {
+          "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "declaration": "RiemannHypothesis.riemannHypothesis",
+          "file": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+          "repository": "google-deepmind/formal-conjectures"
+        },
+        "oeis": [],
+        "relation": "source-audit"
+      },
       "id": "riemann-source-audit-v1",
       "indexed": false,
       "package_contract": {

@@ -36,7 +36,7 @@ SCOPE = (
 KINDS = {
     "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
     "primality", "integer_factorization", "base_conversion", "factorial",
-    "choose", "permutations", "sequence_sum", "sequence_term", "robin", "prime_count",
+    "choose", "permutations", "sequence_sum", "sequence_term", "robin", "idoneal", "prime_count",
 }
 MAX_ABS = 10**12
 MAX_TERMS = 10000
@@ -502,6 +502,80 @@ def robin_working(n: int, evidence: dict[str, Any]) -> list[str]:
         f"Factored {n} and summed its divisors exactly: sigma({n}) = {evidence['sigma']}.",
         f"Enclosed e^gamma × {n} × ln ln {n} between two decimals at {evidence['precision_digits']} digits, rounding every step outward; it is {evidence['bound']} to 3 decimals.",
         f"{evidence['sigma']} is {'below' if evidence['holds'] else 'above'} the whole enclosure, so sigma({n}) {'<' if evidence['holds'] else '>'} e^gamma {n} ln ln {n}.",
+    ]
+
+
+# --- Idoneal numbers -----------------------------------------------------------
+#
+# Euler's idoneal ("convenient") numbers.  A positive integer n is idoneal
+# exactly when it cannot be written as ab + bc + ca with integers 0 < a < b < c
+# (Kani, "Idoneal numbers and some generalizations", Ann. Sci. Math. Quebec 35
+# (2011), 197-227: the definition as in Cox, p. 65, and Theorem 1, which lists
+# the 65 idoneal numbers up to 10,000.  The triple form is Kani's Remark 35(b),
+# p. 20: Rains 2007, "a restatement of Grube's Criterion (Proposition 17(a))").
+# Nothing here claims that the 65 are all of them.
+#
+# The search is exact.  With d = a + b and m = n + a^2, a triple needs d to
+# divide m with 2a < d and d * d < m; then b = d - a and c = m / d - a, and
+# ab + bc + ca = n.  Trying every a with 3a^2 + 6a + 2 <= n (the least value
+# ab + bc + ca can take) and every such d is a complete search.
+IDONEAL_MAX = 10**12
+_IDONEAL_SEARCH_LIMIT = 4_000_000
+
+
+def idoneal_evidence(n: int) -> dict[str, Any]:
+    """Decide whether n is idoneal, with a replayable certificate.
+
+    Not idoneal: the first triple found (smallest a, then smallest b); one line
+    of arithmetic re-checks it.  Idoneal: the search ran to the end and found
+    none.  Refuses when the search is not finished within its limit, so a
+    number is never called idoneal on a partial search.
+    """
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+        raise _refusal("NUMBER_IDONEAL_DOMAIN", "Idoneal numbers are positive whole numbers.")
+    if n > IDONEAL_MAX:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"n must be at most {IDONEAL_MAX}.")
+    trials = 0
+    a = 1
+    while 3 * a * a + 6 * a + 2 <= n:
+        m = n + a * a
+        top = math.isqrt(m - 1)
+        for d in range(2 * a + 1, top + 1):
+            trials += 1
+            if m % d == 0:
+                return {"idoneal": False, "witness": [a, d - a, m // d - a]}
+            if trials > _IDONEAL_SEARCH_LIMIT:
+                raise _refusal(
+                    "NUMBER_LIMIT_EXCEEDED",
+                    f"No way to write {n} as ab + bc + ca was found within the search limit, and the search for a number this size is too long to finish here, so MathCase gives no answer.",
+                )
+        a += 1
+    return {"idoneal": True, "search": "complete", "a_values_tried": a - 1}
+
+
+def idoneal_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None) -> str:
+    if evidence["idoneal"]:
+        fact = f"{n} is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = {n}"
+    else:
+        a, b, c = evidence["witness"]
+        fact = f"{n} is not idoneal: {n} = {a}×{b} + {b}×{c} + {c}×{a} (= {a * b} + {b * c} + {c * a}), with 0 < {a} < {b} < {c}"
+    if claimed is None:
+        return fact + "."
+    word = "idoneal" if evidence["idoneal"] else "not idoneal"
+    return f"True — {fact}." if claimed == word else f"False — {fact}; the claim was: {claimed}."
+
+
+def idoneal_working(n: int, evidence: dict[str, Any]) -> list[str]:
+    if evidence["idoneal"]:
+        return [
+            f"Searched every a from 1 to {evidence['a_values_tried']} (the largest with a×b + b×c + c×a able to reach {n}), "
+            "and for each every divisor d of n + a² between 2a and √(n + a²) that would give b = d − a and c = (n + a²) ÷ d − a.",
+            f"None of them gives ab + bc + ca = {n}, so {n} is idoneal (Kani 2011, Remark 35(b): idoneal exactly when no such a < b < c exist).",
+        ]
+    a, b, c = evidence["witness"]
+    return [
+        f"{a}×{b} + {b}×{c} + {c}×{a} = {a * b} + {b * c} + {c * a} = {n}, with 0 < {a} < {b} < {c}.",
+        f"So {n} is written as ab + bc + ca with 0 < a < b < c, which means it is not idoneal (Kani 2011, Remark 35(b)).",
     ]
 
 
@@ -1052,6 +1126,17 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         result = {"n": value, "expected": expected_text, "claimed": claimed_text, "sigma": evidence["sigma"], "bound": evidence["bound"], "precision_digits": evidence["precision_digits"]}
         worked = robin_working(value, evidence)
         sentence = robin_sentence(value, evidence, claimed_text)
+    elif kind == "idoneal":
+        value = _integer(problem, name="n")
+        claimed_text = answer.strip().lower()
+        if claimed_text not in {"idoneal", "not idoneal"}:
+            raise _refusal("NUMBER_IDONEAL_INVALID", "Answer with idoneal or not idoneal.")
+        evidence = idoneal_evidence(value)
+        expected_text = "idoneal" if evidence["idoneal"] else "not idoneal"
+        verdict = "NUMBER_TRUE" if claimed_text == expected_text else "NUMBER_FALSE"
+        result = {"n": value, "expected": expected_text, "claimed": claimed_text, **{k: v for k, v in evidence.items() if k != "idoneal"}}
+        worked = idoneal_working(value, evidence)
+        sentence = idoneal_sentence(value, evidence, claimed_text)
     elif kind == "integer_factorization":
         value = _integer(problem, name="n")
         if value < 1:

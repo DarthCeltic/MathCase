@@ -393,6 +393,20 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "x from 2 to 10^1000 as digits or base^exponent; above 10^7 a claim outside the guaranteed range is refuted and a claim inside it is declined, because the range does not confirm one exact count",
     },
     {
+        "kind": "idoneal numbers",
+        "state": "answers",
+        "examples": ["Is 1848 an idoneal number?", "Is 11 an idoneal number?"],
+        "checked_by": "typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact",
+        "boundary": "whole numbers from 1 to 10^12; not idoneal is shown by one triple a, b, c and needs no hypothesis; idoneal means a complete search found none, and a search that cannot finish is declined, never called idoneal",
+    },
+    {
+        "kind": "idoneal numbers, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=idoneal, problem='1848', answer='idoneal'"],
+        "checked_by": "mathcase_check_math: the same exact search, with the claim tested against it",
+        "boundary": "whole numbers from 1 to 10^12; answer is idoneal or not idoneal",
+    },
+    {
         "kind": "Robin's inequality",
         "state": "answers",
         "examples": ["Does Robin's inequality hold for 5040?", "Does Robin's inequality hold for 10080?"],

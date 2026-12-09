@@ -28,6 +28,7 @@ OUTPUT = ROOT / "reproduction" / "CASE_REGISTRY.json"
 DOC_OUTPUT = ROOT / "docs" / "CASE_REGISTRY.md"
 REGISTRY_SCHEMA = "mathcase-case-registry-v1"
 BRIDGE_RECORD_PATH = ROOT / "reproduction" / "CASE_BRIDGE.json"
+EXTERNAL_IDS_PATH = ROOT / "reproduction" / "CASE_EXTERNAL_IDS.json"
 
 REFERENCE_FILES = (
     "reproduction/CASE_CATALOG.md",
@@ -382,6 +383,32 @@ def _bridge_records() -> dict[str, dict]:
     }
 
 
+def _external_ids(package_ids: set[str]) -> dict[str, dict]:
+    """Read the read-only crosswalk to the same problem elsewhere (formal-conjectures, Erdos, arXiv, OEIS)."""
+    payload = json.loads(EXTERNAL_IDS_PATH.read_text(encoding="utf-8"))
+    source = payload["formal_conjectures"]
+    vocabulary = payload["relation_vocabulary"]
+    result: dict[str, dict] = {}
+    for package_id, row in payload["entries"].items():
+        if package_id not in package_ids:
+            raise SystemExit(f"EXTERNAL_IDS_UNKNOWN_PACKAGE {package_id}")
+        if row["relation"] not in vocabulary:
+            raise SystemExit(f"EXTERNAL_IDS_UNKNOWN_RELATION {package_id}")
+        result[package_id] = {
+            "erdos_problem": row.get("erdos_problem"),
+            "formal_conjectures": {
+                "repository": source["repository"],
+                "commit": source["commit"],
+                "declaration": row["declaration"],
+                "file": row["file"],
+            },
+            "arxiv": list(row.get("arxiv", [])),
+            "oeis": list(row.get("oeis", [])),
+            "relation": row["relation"],
+        }
+    return result
+
+
 def _replay_command(package_id: str, entrypoints: list[str]) -> str:
     if package_id == "prime-sqrt2-source-replay-v1":
         return (
@@ -412,6 +439,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
     reference_blobs = {relative: _read(ROOT / relative) for relative in REFERENCE_FILES}
     runner_blob = _search_blob(ROOT / relative for relative in RUNNER_FILES)
     bridge_records = _bridge_records()
+    external_ids = _external_ids({path.name for path in package_dirs})
     entries: list[dict] = []
 
     for package in package_dirs:
@@ -483,6 +511,8 @@ def build_registry(*, source_revision: str | None = None) -> dict:
                 "replay_command": _replay_command(package_id, entrypoints),
             },
         }
+        if package_id in external_ids:
+            entry["external_ids"] = external_ids[package_id]
         entries.append(entry)
 
     summary = {

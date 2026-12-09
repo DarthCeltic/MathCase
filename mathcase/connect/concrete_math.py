@@ -35,7 +35,7 @@ _MAX_CHOOSE = 1000
 _MAX_MEAN_VALUES = 100
 _DECIMAL = re.compile(r"^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$")
 _V2_OPERATIONS = {
-    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "robin_inequality", "prime_count",
+    "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "is_idoneal", "robin_inequality", "prime_count",
 }
 
 # Every unit is an exact multiple of one base unit of its dimension (metre,
@@ -278,6 +278,12 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         evidence = number_theory.robin_evidence(arguments["n"])
         result = evidence["holds"]
         normalized_arguments = {"n": arguments["n"]}
+    elif operation == "is_idoneal":
+        if set(arguments) != {"n"} or isinstance(arguments["n"], bool) or not isinstance(arguments["n"], int):
+            raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_idoneal arguments require n as a whole number.")
+        evidence = number_theory.idoneal_evidence(arguments["n"])
+        result = evidence["idoneal"]
+        normalized_arguments = {"n": arguments["n"]}
     elif operation == "is_mersenne_prime":
         if set(arguments) != {"p"} or isinstance(arguments["p"], bool) or not isinstance(arguments["p"], int):
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_mersenne_prime arguments require p as a whole number.")
@@ -342,7 +348,7 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         "scope": SCOPE,
     }
     if evidence is not None:
-        # Only a primality answer above 10^12, a Mersenne-number answer and a prime-count answer and an robin answer carry one; no other receipt changes.
+        # Only a primality answer above 10^12, a Mersenne-number answer and a prime-count answer, an idoneal answer and a robin answer carry one; no other receipt changes.
         core["evidence"] = evidence
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 
@@ -400,12 +406,12 @@ def get_evidence(case_id: str) -> dict[str, Any]:
         {
             "case_id": CASE_ID,
             "scope": SCOPE,
-            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "robin_inequality", "prime_count"],
+            "operations": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "is_idoneal", "robin_inequality", "prime_count"],
             "schemas": [SCHEMA, SCHEMA_V2],
             "input_schema": {
                 "type": "object",
                 "properties": {
-                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "robin_inequality", "prime_count"]},
+                    "operation": {"type": "string", "enum": ["is_prime", "is_composite", "is_divisible", "integer_sqrt", "gcd", "lcm", "factorial", "choose", "percent", "unit_convert", "mean", "circle_area", "rectangle_area", "rectangle_perimeter", "triangle_area", "ratio_simplify", "unit_rate", "is_mersenne_prime", "is_idoneal", "robin_inequality", "prime_count"]},
                     "arguments": {"type": "object", "description": "Typed fields depend on operation; no arbitrary expressions or code."},
                     "expected": {"description": "Use null to compute; otherwise compare the exact typed result."},
                 },

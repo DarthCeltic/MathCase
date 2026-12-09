@@ -359,7 +359,7 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind in {
         "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
         "primality", "integer_factorization", "base_conversion", "factorial",
-        "choose", "permutations", "sequence_sum", "sequence_term", "robin", "prime_count",
+        "choose", "permutations", "sequence_sum", "sequence_term", "idoneal", "robin", "prime_count",
     }:
         from mathcase.connect import number_theory
         return number_theory.check_number_theory(kind, problem, answer)

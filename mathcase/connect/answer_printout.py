@@ -445,6 +445,8 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
         return number_theory.mersenne_working(int(args["p"]), evidence)
     if operation == "prime_count" and isinstance(evidence, dict):
         return number_theory.prime_count_working(evidence, shown=number_theory._count_number_text(int(args["limit"])))
+    if operation == "is_idoneal" and isinstance(evidence, dict):
+        return number_theory.idoneal_working(int(args["n"]), evidence)
     if operation == "robin_inequality" and isinstance(evidence, dict):
         return number_theory.robin_working(int(args["n"]), evidence)
     return [f"{operation} was evaluated exactly, giving {result_text}."]
