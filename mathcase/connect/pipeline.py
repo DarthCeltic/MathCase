@@ -311,10 +311,25 @@ def _riemann_scope(claim: str) -> str | None:
             return "finite_field"
         if re.search(
             r"\b(?:curves?|varieties|variety|elliptic|dedekind|hecke|automorphic|artin|selberg|ihara|graphs?|"
-            r"number\s+fields?|modular\s+forms?)\b",
+            r"number\s+fields?|modular\s+forms?|motives?|motivic|abelian|galois|representations?|symmetric|schemes?|"
+            r"surfaces?|jacobians?|zeta\s+functions?\s+of)\b",
             lowered,
         ):
             return "other_family"
+        # Safe by default: only the zeta function, Dirichlet L-functions or characters, or no qualifier
+        # at all, may get the proof's sentence. Anything else named after "for", "of", "over" or "about"
+        # is a different object.
+        end = max(match.end() for match in re.finditer(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered))
+        qualifier = re.search(r"\b(?:for|of|over|about|concerning|regarding|on)\s+(?P<q>.+?)\s*[?!.]*\s*$", lowered[end:])
+        if qualifier:
+            named = qualifier.group("q")
+            harmless = re.match(
+                r"(?:sure|good|certain(?:ty)?|today|now|real|true|this|that|me|us|everyone|math(?:ematics)?|lean|claude|alp[oö]ge|"
+                r"the\s+proof|a\s+proof|proof)\b",
+                named,
+            )
+            if not harmless and not re.search(r"\b(?:dirichlet|zeta)\b", named):
+                return "other_family"
     if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
         return "extended"
     if re.search(

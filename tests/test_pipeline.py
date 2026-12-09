@@ -525,6 +525,26 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("a theorem of Weil (1948)", weil_answer)
         self.assertIn("Deligne", weil_answer)
         self.assertIn("MathCase has not checked it", weil_answer)
+        # Any other named object is a different statement: the proof sentence is only for the zeta
+        # function, Dirichlet L-functions or characters, or no qualifier at all.
+        for question in (
+            "Is the Riemann hypothesis for motives proved?",
+            "Is the Riemann hypothesis for elliptic curves over Q true?",
+            "Has the Riemann hypothesis been proved for abelian varieties?",
+            "Is the Riemann hypothesis true for Galois representations?",
+            "Is the generalized Riemann hypothesis proved for symmetric powers?",
+            "Is the Riemann hypothesis proved for L-functions?",
+            "Is the Riemann hypothesis proved for quaternions?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "other_family")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("Not covered by the certified proof, which is about"), question)
+                self.assertNotIn("has been proved", answer)
+                self.assertNotIn("Alpöge", answer)
+        self.assertEqual(pipeline._riemann_scope("Is the generalized Riemann hypothesis true for Dirichlet L-functions of real characters?"), "generalized")
+        for question in ("Is the Riemann hypothesis proved for the Riemann zeta function?", "Is there a proof of the Riemann hypothesis?", "Was the Riemann hypothesis proven in Lean?"):
+            self.assertEqual(pipeline._riemann_scope(question), "riemann", question)
         # Questions that mention a graph, a curve or a field without asking the hypothesis are not touched.
         for question in ("Explain this graph claim", "Is every elliptic curve over the rationals modular?"):
             self.assertIsNone(pipeline._riemann_scope(question), question)
