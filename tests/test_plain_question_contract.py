@@ -36,7 +36,7 @@ UNIT_CONVERSION_ROWS = (
 )
 _SENTENCE_NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:/\d+)?")
 # Receipts that carry no single number to compare with the sentence.
-_NO_SCALAR_CASES = {"polynomial-derivative", "integer-primality-factorization"}
+_NO_SCALAR_CASES = {"polynomial-derivative", "integer-primality-factorization", "structured-calculus"}
 _NO_SCALAR_VERDICTS = {"PARITY_VERIFIED"}
 
 
@@ -155,7 +155,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 164)
+        self.assertEqual(len(CONTRACT["questions"]), 167)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)

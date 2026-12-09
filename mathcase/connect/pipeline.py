@@ -28,6 +28,7 @@ from mathcase.connect import (
     algebra,
     calculus,
     statistics_probability,
+    calculus_structured,
     concrete_math,
     decimal_arithmetic,
     decimal_arithmetic_v2,
@@ -299,8 +300,12 @@ _GUIDED_PROOF_QUESTION = re.compile(
     r"gcd\s+certificate\s*\(\s*TS14\s*\))\s*$",
     re.IGNORECASE,
 )
+_DERIVATIVE_OF_EXPRESSION = re.compile(
+    r"^\s*(?:(?:what\s+is|find|compute|calculate)\s+the\s+derivative\s+of|differentiate|d\s*/\s*dx(?:\s+of)?)\s+(?P<e>.+?)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _UNSUPPORTED_SYMBOLIC_DERIVATIVE = re.compile(
-    r"\b(?:sin|cos|tan|exp|log|ln)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^",
+    r"\b(?:sin|cos|tan|exp|log|ln|sqrt)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^|(?<![\w.])\d+(?:\.\d+)?\s*/\s*(?:\(|[a-z]\b)|\b[a-z]\s*/\s*[0-9a-z(]",
     re.IGNORECASE,
 )
 _STAT_NUMBER = r"[+-]?(?:\d+(?:\.\d+)?(?:\s*/\s*\d+)?|\.\d+)"
@@ -1501,6 +1506,8 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
         return calculus.check(inputs)
     if case_id == statistics_probability.CASE_ID:
         return statistics_probability.check_statistics(inputs["kind"], inputs["problem"], inputs["answer"])
+    if case_id == calculus_structured.CASE_ID:
+        return calculus_structured.check_calculus(inputs["kind"], inputs["problem"], inputs["answer"])
     if case_id == exponents_roots.CASE_ID:
         return exponents_roots.check_exponents(
             inputs["kind"], inputs["problem"], inputs["answer"]
@@ -2813,6 +2820,8 @@ def _plain_answer_for_native(
         if inputs.get("claimed") is not None:
             return statistics_probability.claim_sentence(receipt, inputs["claimed"])
         return statistics_probability.plain_sentence(receipt, inputs.get("target_value"))
+    if case_id == calculus_structured.CASE_ID:
+        return f"Derivative of {receipt.get('problem')} = {receipt.get('computed')}"
     if case_id == calculus.CASE_ID:
         if "computed_coefficients" in receipt:
             return f"Derivative of {_display_expression(_value_question_expression(claim).replace('the derivative of ', ''))} = {receipt.get('computed_polynomial')}"
@@ -3802,23 +3811,45 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             title="receipt-linked guided session",
             reason="The guided loop records caller wording and replays linked checker receipts; it never interprets a proof claim by keywords.",
         )
-    if re.search(r"\b(?:sin|cos|tan|exp|log|ln)\s*\(", claim_for_math, re.IGNORECASE) and not re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE):
+    if re.search(r"\b(?:sin|cos|tan|exp|log|ln)\s*\(", claim_for_math, re.IGNORECASE) and not re.search(r"\b(?:derivative|differentiate)\b|d\s*/\s*dx", claim_for_math, re.IGNORECASE):
         return _review_formalization(
-            "I cannot check trigonometric or other non-polynomial values here, so I did not run a checker.",
+            "I cannot check this through the plain route, so I did not run a checker.",
             [
-                "Can you rewrite this as a finite polynomial in x?",
-                "Or would you like a supported exact example such as 'What is the area of a circle with radius 3?'",
+                "Can you state an exact claim, or ask for a derivative such as 'What is the derivative of sin(x^2)?'",
             ],
-            plain_answer="This trigonometric or non-polynomial expression is not checked yet.",
+            plain_answer="I do not check values of trigonometric, exponential or logarithmic expressions here, so I did not run a checker.",
         )
-    if re.search(r"\b(?:derivative|differentiate)\b", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
+    if re.search(r"\b(?:derivative|differentiate)\b|^\s*d\s*/\s*dx", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
+        # The same exact symbolic checker the structured door uses; if it cannot parse or guards the
+        # expression, the plain route still says so below.
+        wide = _DERIVATIVE_OF_EXPRESSION.fullmatch(claim_for_math)
+        if wide is not None:
+            expression = wide.group("e").strip().replace("**", "^")
+            # The checker writes the exponential as exp(...): read e^x and e^(2x) the same way.
+            expression = re.sub(r"\be\s*\^\s*\(([^()]*)\)", r"exp(\1)", expression)
+            expression = re.sub(r"\be\s*\^\s*([A-Za-z0-9.]+)", r"exp(\1)", expression)
+            try:
+                answer = calculus_structured.derivative_text(expression)
+            except projection.ConnectRefusal:
+                answer = None
+            if answer is not None:
+                native = _native_formalization(
+                    claim, case_id=calculus_structured.CASE_ID,
+                    inputs={"kind": "derivative", "problem": expression, "answer": answer},
+                    meaning=f"Differentiate {expression} symbolically and exactly.",
+                    domain="exact symbolic differentiation",
+                    assumptions=["The expression is in x; exp, ln, sin, cos, tan and sqrt are differentiated by their exact rules."],
+                    target=f"derivative({expression}) = {answer}",
+                )
+                if native is not None:
+                    return native
         return _review_formalization(
-            "I can differentiate polynomials in x only; this expression needs a wider symbolic-calculus check.",
+            "I could not read or differentiate this expression exactly. I can differentiate expressions in x built from numbers, powers, sin, cos, tan, exp, ln and sqrt.",
             [
-                "Can you rewrite the expression as a finite polynomial in x?",
+                "Can you write it with those pieces, for example 'What is the derivative of sin(x^2)?'",
                 "Or would you like a supported example such as 'What is the derivative of x^3?'",
             ],
-            plain_answer="I can differentiate polynomials in x only.",
+            plain_answer="I could not read or differentiate that expression exactly, so I did not run a checker.",
         )
     word_operation = _WORD_ARITHMETIC_QUESTION.fullmatch(claim_for_math)
     half_of = _HALF_OF_QUESTION.fullmatch(claim_for_math)
@@ -4640,14 +4671,31 @@ def _statistics_native(claim: str) -> dict[str, Any] | None:
 def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
     """Give a recognized kind a concrete boundary instead of a generic decline."""
     lowered = claim.casefold()
-    if re.search(r"\b(?:integral|limit|sin\s*\(|cos\s*\(|tan\s*\(|exp\s*\(|log\s*\(|ln\s*\(|e\s*\^)", lowered):
+    if re.search(r"\b(?:integral|limit)\b", lowered):
         return _review_formalization(
-            "I recognize a calculus expression, but this plain route checks finite polynomial derivatives only.",
+            "I recognize an integral or limit, but this plain route does not check those, so I did not run a checker.",
             [
-                "Can you rewrite it as a finite polynomial in x?",
-                "For a working example, try 'What is the derivative of x^3?'",
+                "Use the structured form for an integral or limit, with a problem and an answer.",
+                "For a working plain example, try 'What is the derivative of x^3?'",
             ],
-            plain_answer="I can differentiate polynomials in x only; this expression is not checked yet.",
+            plain_answer="I do not check integrals or limits through this plain route.",
+        )
+    if re.search(r"\b(?:derivative|differentiate)\b|d\s*/\s*dx", lowered):
+        return _review_formalization(
+            "I recognize a derivative, but I could not read the expression exactly, so I did not run a checker. I can differentiate expressions in x built from numbers, powers, sin, cos, tan, exp, ln and sqrt.",
+            [
+                "Can you write it with those pieces, for example 'What is the derivative of sin(x^2)?'",
+                "Or would you like a supported example such as 'What is the derivative of x^3?'",
+            ],
+            plain_answer="I could not read or differentiate that expression exactly, so I did not run a checker.",
+        )
+    if re.search(r"\b(?:sin|cos|tan|exp|log|ln)\s*\(|\be\s*\^", lowered):
+        return _review_formalization(
+            "I cannot check this through the plain route, so I did not run a checker.",
+            [
+                "Can you state an exact claim, or ask for a derivative such as 'What is the derivative of sin(x^2)?'",
+            ],
+            plain_answer="I do not check values of trigonometric, exponential or logarithmic expressions here, so I did not run a checker.",
         )
     if re.search(r"\b(?:area|perimeter|volume|hypotenuse|angle|triangle|rectangle|circle)\b", lowered):
         return _review_formalization(

@@ -981,6 +981,15 @@ def _result(
     return projection.envelope(payload, sources=[SOURCE], untrusted=["problem", "answer", "answer_sentence", "how_worked", "not_checked"])
 
 
+def derivative_text(problem: str) -> str:
+    """The exact derivative of ``problem`` in the checker's own written form (the plain question has no answer to supply)."""
+    if not isinstance(problem, str) or not problem.strip():
+        raise _refusal("CALCULUS_INPUT_INVALID", "problem must be a non-empty formal string.")
+    expression = _parse(problem)
+    _validate_constant_domains(expression)
+    return _format(_derivative(expression))
+
+
 def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind not in KINDS:
         raise _refusal("CALCULUS_KIND_UNSUPPORTED", "Use derivative, antiderivative, definite_integral, limit or tangent_line.")
