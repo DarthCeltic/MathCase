@@ -523,6 +523,13 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "other_family")
         self.assertIsNone(pipeline._riemann_scope("Is the first zeta zero on the Riemann hypothesis line, 14.13?"))
+        # A bare modulus is never the proof's statement: mod 7 stays declined, and mod p is the finite-field version.
+        self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true mod 7?"))
+        self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true modulo 5?"))
+        self.assertEqual(pipeline._riemann_scope("Is the Riemann hypothesis true mod p?"), "finite_field")
+        for question in ("Is the Riemann hypothesis true mod 7?", "Is the Riemann hypothesis true mod p?"):
+            answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"].get("plain_answer", "")
+            self.assertNotIn("has been proved: Levent", answer)
 
     def test_riemann_hypothesis_in_another_setting_never_gets_the_proof_sentence(self):
         weil = (

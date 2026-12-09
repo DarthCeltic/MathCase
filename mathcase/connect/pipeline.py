@@ -320,10 +320,19 @@ def _riemann_scope(claim: str) -> str | None:
     the proof's sentence.
     """
     lowered = claim.casefold()
-    # "the character mod 7" names a modulus, not a numeric instance of the hypothesis.
-    without_modulus = re.sub(r"\(\s*mod(?:ulo)?\s*\d+\s*\)|\bmod(?:ulo)?\s*\d+\b|\bq\s*=\s*\d+\b", " ", lowered)
+    # "the character mod 7" names a modulus, not a numeric instance of the hypothesis. A modulus is only
+    # set aside when the claim also names a character, a Dirichlet or L-function, or a conductor; a bare
+    # "mod 7" stays a numeric reading (declined), and a bare "mod p" is the finite-field statement.
+    names_character = re.search(r"\b(?:characters?|dirichlet|conductor)\b|χ|\bl\s*\(\s*s\s*,", lowered)
+    without_modulus = (
+        re.sub(r"\(\s*mod(?:ulo)?\s*\d+\s*\)|\bmod(?:ulo)?\s*\d+\b|\bq\s*=\s*\d+\b", " ", lowered)
+        if names_character
+        else lowered
+    )
     if re.search(r"\b\d+\b", without_modulus):
         return None
+    if not names_character and re.search(r"\bmod(?:ulo)?\s+p\b", lowered):
+        return "finite_field"
     if re.search(r"\bgrand\s+riemann\b", lowered):
         return None
     if re.search(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered):
