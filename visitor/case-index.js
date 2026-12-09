@@ -1741,7 +1741,7 @@ window.MathCaseRegistryIndex = {
         "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
         "path": "reproduction/collatz-two-window-first-drop-2026-11-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "a2d7ed6a0f1f85d13410135f368d4b63feada685d208c7212c6889dd80d0e5e5",
+        "sha256": "c670ea4ceb7e3a1d3b9fc02acde72f87c2d2ee2abac1bd079b117ce3c2dafe84",
         "version": "v1"
       },
       "path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
@@ -5253,7 +5253,7 @@ window.MathCaseRegistryIndex = {
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "2d1f3f5849fe82ae079f751ac65e0820ecdcad5290adda244d14da716554aa50",
+  "registry_sha256": "e42ba3cbf6cc3dac046b1c1c53c19e717cf793317f31b6d155a9e15a83921ab1",
   "schema": "mathcase-visitor-case-index-v1",
   "source_revision": "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76"
 };

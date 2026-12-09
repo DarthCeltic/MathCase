@@ -1763,14 +1763,14 @@
       ]
     },
     {
-      "package_id": "collatz-two-window-first-drop-v1",
+      "package_id": "collatz-two-window-first-drop-2026-11-v1",
       "version": "v1",
       "statement": "Exact finite comparison of three 24-step accelerated-Collatz parity filters: 9+6, 6+9, and first-window-only 6+12. The Python dynamic program, affine all-start bounds, finite small-start checks, witnesses, and independent residue scan establish only the stated bounded first-drop maxima; no global convergence claim follows.",
       "claim_scope": "bounded_computation",
       "evidence_class": "historical_saved_receipt",
       "package_path": "reproduction/collatz-two-window-first-drop-2026-11-v1",
       "manifest_path": "reproduction/collatz-two-window-first-drop-2026-11-v1/mathcase-package.json",
-      "manifest_sha256": "a2d7ed6a0f1f85d13410135f368d4b63feada685d208c7212c6889dd80d0e5e5",
+      "manifest_sha256": "c670ea4ceb7e3a1d3b9fc02acde72f87c2d2ee2abac1bd079b117ce3c2dafe84",
       "integrity_status": "PASS_INTEGRITY",
       "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
       "checker": {
