@@ -654,12 +654,13 @@ def find_case(question: str = "") -> dict:
     lookup = _external_id_lookup(question) if query else None
     if lookup is not None:
         data["external_id_lookup"] = lookup
-        listed = {row["case_id"] for row in data["matches"]}
-        data["matches"] = [
-            _registry_discovery_case(registry.get(case["case_id"]))
-            for case in lookup["cases"]
-            if case["case_id"] not in listed
-        ] + data["matches"]
+        # The question names an external problem, so the matches are exactly the
+        # cases that carry that ID: a word in the question ("Erdős") must not
+        # pull in unrelated cases that merely share it.
+        wanted = [case["case_id"] for case in lookup["cases"]]
+        data["matches"] = [_registry_discovery_case(registry.get(case_id)) for case_id in wanted]
+        data["registry_matches"] = [_registry_discovery_case(registry.get(case_id)) for case_id in wanted]
+        data["registry_matches_total"] = len(wanted)
         candidates = candidates or ["external-id-lookup"]
         if not lookup["cases"]:
             data["question_routing"] = {

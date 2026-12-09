@@ -83,6 +83,21 @@ class OverviewTests(unittest.TestCase):
                 self.assertEqual(data["question_routing"]["reason_code"], "EXTERNAL_PROBLEM_NO_CASE")
                 self.assertNotIn("solved", json.dumps(data["question_routing"]).casefold())
 
+    def test_an_external_id_query_returns_only_the_cases_carrying_that_id(self):
+        for question in ("Erdős 1", "Erdős problem 1", "erdos #7", "erdos 422", "Erdős problem 24", "Erdős 2420"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["external_id_lookup"]["status"], "NO_MATHCASE_CASE_YET")
+                self.assertEqual(data["matches"], [])
+                self.assertEqual(data["registry_matches"], [])
+                self.assertEqual(data["registry_matches_total"], 0)
+        for question in ("Erdős 242", "Erdos problem 242", "erdos #242"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual([row["case_id"] for row in data["matches"]], ["egyptian-fractions-v9"])
+                self.assertEqual([row["case_id"] for row in data["registry_matches"]], ["egyptian-fractions-v9"])
+                self.assertEqual(data["registry_matches_total"], 1)
+
     def test_questions_that_only_look_like_an_erdos_number_are_left_alone(self):
         for question in ("Erdős–Straus 4/n", "erdos 4/n = 1/x + 1/y + 1/z", "is 7 prime"):
             with self.subTest(question):
