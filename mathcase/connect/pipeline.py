@@ -137,6 +137,11 @@ _PRIME_COUNT_QUESTION = re.compile(
 )
 _PRIME_COUNT_INCLUSIVE = re.compile(r"^(?:up|through|at|no|not\s+more|not\s+exceeding|less\s+than\s+or)", re.IGNORECASE)
 _MAGNITUDE_WORDS = {"thousand": 10**3, "million": 10**6, "billion": 10**9, "trillion": 10**12}
+# "Is 2^127 - 1 prime?", "Is the Mersenne number 2^521 - 1 a prime number?"
+_MERSENNE_QUESTION = re.compile(
+    r"^\s*is\s+(?:the\s+mersenne\s+number\s+)?(?P<n>2\s*(?:\^|\*\*)\s*[0-9]+\s*[-−–]\s*1)\s+(?:a\s+)?(?:mersenne\s+)?prime(?:\s+number)?\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2336,6 +2341,35 @@ def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
     return None
 
 
+def _mersenne_formalization(claim: str, exponent: int) -> dict[str, Any] | None:
+    if exponent > number_theory.MERSENNE_MAX_EXPONENT:
+        sentence = (
+            f"That exponent is above {number_theory.MERSENNE_MAX_EXPONENT}, the most MathCase checks with the Lucas–Lehmer test "
+            "inside the time this service allows."
+        )
+        return _review_formalization(
+            sentence + " I did not run a checker.",
+            [f"Use an exponent of at most {number_theory.MERSENNE_MAX_EXPONENT}."],
+            plain_answer=sentence,
+        )
+    if exponent < number_theory._MERSENNE_FIRST_BEYOND_TRIAL_DIVISION:
+        n = (1 << exponent) - 1
+        inputs = {"operation": "is_prime", "arguments": {"n": n}, "expected": None}
+        return _native_formalization(
+            claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+            meaning=f"Determine whether 2^{exponent} - 1 = {n} is prime.", domain="integers",
+            assumptions=["The input is the exact integer 2^p - 1; primes are whole numbers greater than 1."],
+            target=f"is_prime({n})",
+        )
+    inputs = {"operation": "is_mersenne_prime", "arguments": {"p": exponent}, "expected": None}
+    return _native_formalization(
+        claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+        meaning=f"Determine whether 2^{exponent} - 1 is prime, by the Lucas–Lehmer test or an exact factor.", domain="integers",
+        assumptions=["The input is the exact integer 2^p - 1; primes are whole numbers greater than 1."],
+        target=f"is_mersenne_prime({exponent})",
+    )
+
+
 def _prime_count_limit_from_text(text: str) -> int | None:
     """Read the number a prime count stops at; None when it is beyond 10^1000.
 
@@ -2739,6 +2773,8 @@ def _plain_answer_for_native(
     result = receipt.get("result")
     if operation == "integer_sqrt":
         return f"√{arguments.get('n')} = {result}"
+    if operation == "is_mersenne_prime":
+        return number_theory.mersenne_sentence(int(arguments["p"]), receipt["evidence"])
     if operation == "prime_count":
         shown = number_theory._count_number_text(int(arguments["limit"]))
         return number_theory.prime_count_sentence(receipt["evidence"], shown=shown, inclusive=bool(arguments["inclusive"]))
@@ -3742,6 +3778,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The x or multiplication symbol separates two exact numeric factors."],
             target=native_claim,
         )
+    match = _MERSENNE_QUESTION.fullmatch(claim_for_math)
+    if match:
+        return _mersenne_formalization(claim, number_theory.mersenne_exponent(match.group("n")))
     match = _PRIME_COUNT_QUESTION.fullmatch(claim_for_math)
     if match:
         return _prime_count_formalization(claim, match)

@@ -226,6 +226,111 @@ class NumberTheoryTests(unittest.TestCase):
                     catalog.replay(forged)
 
 
+
+MERSENNE_PRIME_EXPONENTS = (2, 3, 5, 7, 13, 17, 19, 31, 61, 89, 107, 127, 521, 607, 1279, 2203, 2281, 3217, 4253, 4423, 9689, 9941, 11213)
+
+
+def _is_prime_by_trial(n: int) -> bool:
+    return n > 1 and all(n % d for d in range(2, math.isqrt(n) + 1))
+
+
+def _strong_probable_prime(n: int, base: int) -> bool:
+    d, s = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    x = pow(base, d, n)
+    if x in (1, n - 1):
+        return True
+    return any((x := x * x % n) == n - 1 for _ in range(s - 1))
+
+
+class MersenneTests(unittest.TestCase):
+    def test_every_exponent_below_2000_agrees_with_the_known_list_of_mersenne_prime_exponents(self):
+        for p in range(2, 2000):
+            self.assertEqual(number_theory.mersenne_evidence(p)["prime"], p in MERSENNE_PRIME_EXPONENTS, p)
+
+    def test_the_larger_known_exponents_and_the_primes_next_to_them(self):
+        for p in (2203, 2281, 3217, 4253, 4423, 9689, 9941, 11213):
+            self.assertTrue(number_theory.mersenne_evidence(p)["prime"], p)
+        for p in (2207, 2287, 3221, 4259, 4441, 9697, 9949, 11239):
+            self.assertTrue(_is_prime_by_trial(p) and p not in MERSENNE_PRIME_EXPONENTS, p)
+            evidence = number_theory.mersenne_evidence(p)
+            self.assertFalse(evidence["prime"], p)
+            self.assertEqual(evidence["method"], "Lucas-Lehmer test")
+
+    def test_an_independent_strong_probable_prime_check_agrees_up_to_exponent_200(self):
+        bases = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
+        for p in range(2, 200):
+            n = 2**p - 1
+            independent = all(_strong_probable_prime(n, b) for b in bases if b < n)
+            self.assertEqual(number_theory.mersenne_evidence(p)["prime"], independent, p)
+
+    def test_a_composite_exponent_gives_an_exact_proper_factor(self):
+        for p in range(4, 600):
+            if _is_prime_by_trial(p):
+                continue
+            evidence = number_theory.mersenne_evidence(p)
+            factor = int(evidence["factor"])
+            self.assertEqual(evidence["method"], "algebraic factor")
+            self.assertEqual((2**p - 1) % factor, 0, p)
+            self.assertTrue(1 < factor < 2**p - 1, p)
+
+    def test_digit_count_matches_the_written_number(self):
+        for p in (2, 3, 31, 127, 521, 1279, 4423):
+            self.assertEqual(number_theory.mersenne_digits(p), len(str(2**p - 1)), p)
+
+    def test_the_typed_door_uses_lucas_lehmer_beyond_10_to_the_12_and_says_so(self):
+        data = _call("primality", "2^127-1", "prime")
+        self.assertEqual(data["verdict"], "NUMBER_TRUE")
+        self.assertEqual(
+            data["answer_sentence"],
+            "True \u2014 2^127 \u2212 1 is prime. MathCase ran the Lucas\u2013Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis.",
+        )
+        result = data["receipt"]["result"]
+        self.assertEqual(result["method"], "Lucas-Lehmer test")
+        self.assertEqual(result["hypothesis"], "none")
+        self.assertEqual(result["final_residue_low_hex"], "0000000000000000")
+        self.assertEqual(data["receipt"]["limits"]["mersenne_max_exponent"], number_theory.MERSENNE_MAX_EXPONENT)
+        self.assertEqual(_call("primality", "2^127-1", "composite")["verdict"], "NUMBER_FALSE")
+        composite = _call("primality", "2^67-1", "composite")
+        self.assertEqual(composite["verdict"], "NUMBER_TRUE")
+        self.assertNotEqual(composite["receipt"]["result"]["final_residue_low_hex"], "0000000000000000")
+        self.assertIn("does not find a factor", composite["answer_sentence"])
+        # The same number written out in digits keeps the Miller-test receipt it has always had.
+        self.assertEqual(_call("primality", str(2**127 - 1), "prime")["receipt"]["result"]["method"], "miller-strong-probable-prime-test")
+
+    def test_small_mersenne_numbers_keep_the_trial_division_receipt(self):
+        by_notation = _call("primality", "2^31-1", "prime")
+        by_digits = _call("primality", "2147483647", "prime")
+        self.assertEqual(by_notation["answer_sentence"], by_digits["answer_sentence"])
+        self.assertEqual(by_notation["receipt"]["result"], by_digits["receipt"]["result"])
+        self.assertEqual(by_notation["receipt"]["limits"], {"integer_absolute_value": number_theory.MAX_ABS, "sequence_terms": number_theory.MAX_TERMS})
+        self.assertIn("factors", by_notation["receipt"]["result"])
+
+    def test_limits_and_domain(self):
+        too_big = number_theory.MERSENNE_MAX_EXPONENT + 1
+        self.assertEqual(fraction_server.mathcase_check_math("primality", f"2^{too_big}-1", "prime")["code"], "NUMBER_LIMIT_EXCEEDED")
+        self.assertEqual(fraction_server.mathcase_check_math("primality", "2^1-1", "prime")["code"], "NUMBER_PRIMALITY_DOMAIN")
+        self.assertEqual(fraction_server.mathcase_check_math("primality", "2^127-1", "maybe")["code"], "NUMBER_PRIMALITY_INVALID")
+        with self.assertRaises(projection.ConnectRefusal):
+            number_theory.mersenne_evidence(too_big)
+
+    def test_replay_and_forged_receipts(self):
+        for exponent, claim in ((127, "prime"), (67, "composite"), (91, "composite")):
+            data = _call("primality", f"2^{exponent}-1", claim)
+            self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+        receipt = _call("primality", "2^67-1", "composite")["receipt"]
+        for forged in (
+            {**receipt, "result": {**receipt["result"], "final_residue_low_hex": "0000000000000000"}},
+            {**receipt, "result": {**receipt["result"], "expected": "prime"}},
+            {**receipt, "result": {**receipt["result"], "hypothesis": "generalized Riemann hypothesis"}},
+        ):
+            with self.assertRaises(Exception):
+                catalog.replay(forged)
+
+
+
 def _lucas_lehmer(exponent: int) -> bool:
     """An independent exact test for 2^p - 1 (p an odd prime)."""
     modulus = 2**exponent - 1

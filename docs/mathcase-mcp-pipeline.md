@@ -261,7 +261,9 @@ what each unit measures. A prime count
 (`How many primes are below a googol?`) is answered exactly up to 10^7; above
 that the answer is a range with its certain leading digits, computed from
 li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
-is proved, and never a single count. The response carries the typed inputs, computed
+is proved, and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
+Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
+names the exact factor 2^a - 1 when the exponent is composite. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
