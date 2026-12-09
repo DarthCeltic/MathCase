@@ -118,7 +118,23 @@ def search(query: str = "") -> list[dict[str, Any]]:
     ]
 
 
+# What a visitor is told about the registry.  The other counters in the summary are the
+# maintainers' audit of the packages (missing READMEs, receiptless packages, manifest ids);
+# they stay in the registry file and in audit_counters(), not in a public reply.
+PUBLIC_SUMMARY_KEYS = ("packages", "runnable", "documented", "orphaned", "cataloged", "indexed", "runner_wired")
+
+
 def summary() -> dict[str, Any]:
+    registry = load()
+    return {
+        "schema": registry["schema"],
+        "source_revision": registry["source_revision"],
+        **{key: registry["summary"][key] for key in PUBLIC_SUMMARY_KEYS},
+    }
+
+
+def audit_counters() -> dict[str, Any]:
+    """The full maintainers' summary, for tests and the registry builder; never put in a reply."""
     registry = load()
     return {
         "schema": registry["schema"],
