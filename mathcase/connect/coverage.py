@@ -372,6 +372,20 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "allowlisted finite inputs and exact integer arithmetic",
     },
     {
+        "kind": "prime counting",
+        "state": "answers",
+        "examples": ["How many primes are less than 1000?", "How many primes are below a googol?"],
+        "checked_by": "typed bounded-concrete-math receipt: an exact sieve up to 10^7, above it li(x) in integer interval arithmetic and Schoenfeld's 1976 bound",
+        "boundary": "x from 2 to 10^1000; exact up to 10^7, above that a guaranteed range with its certain leading digits, never a single count; the range rests on the Riemann hypothesis, certified upstream (riemann-source-audit-v1), and MathCase has not replayed Schoenfeld's step from it",
+    },
+    {
+        "kind": "prime counting, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=prime_count, problem='1000', answer='168'"],
+        "checked_by": "mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range",
+        "boundary": "x from 2 to 10^1000 as digits or base^exponent; above 10^7 a claim outside the guaranteed range is refuted and a claim inside it is declined, because the range does not confirm one exact count",
+    },
+    {
         "kind": "roots and factors",
         "state": "answers",
         "examples": ["What is the square root of 144?", "Factor 1001"],

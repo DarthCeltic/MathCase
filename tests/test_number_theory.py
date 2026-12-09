@@ -6,9 +6,10 @@ import json
 import math
 import random
 import unittest
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from mathcase.connect import catalog, fraction_server, number_theory
+from mathcase.connect import catalog, fraction_server, number_theory, projection
 
 
 def _call(kind: str, problem: str, answer: str):
@@ -29,6 +30,24 @@ def _factor(n: int) -> list[tuple[int, int]]:
     if n > 1:
         result.append((n, 1))
     return result
+
+
+def _pi_table(limit: int) -> list[int]:
+    """pi(n) for every n up to limit, from a plain list sieve (the oracle for the sieve in the module)."""
+    flags = [True] * (limit + 1)
+    flags[0:2] = [False, False]
+    for number in range(2, int(limit**0.5) + 1):
+        if flags[number]:
+            for multiple in range(number * number, limit + 1, number):
+                flags[multiple] = False
+    table, running = [], 0
+    for flag in flags:
+        running += flag
+        table.append(running)
+    return table
+
+
+_SMALL_PI = _pi_table(200_001)
 
 
 def _factor_text(factors):
@@ -179,6 +198,12 @@ class NumberTheoryTests(unittest.TestCase):
             self.assertEqual(_call("sequence_term", term_problem, str(expected_term))["verdict"], "NUMBER_TRUE")
             self.assertEqual(_call("sequence_term", term_problem, str(expected_term + 1))["verdict"], "NUMBER_FALSE")
             counts["sequence_term"] += 2
+
+            below = 2 + (i * 4999) % 200000
+            expected_pi = _SMALL_PI[below]
+            self.assertEqual(_call("prime_count", str(below), str(expected_pi))["verdict"], "NUMBER_TRUE")
+            self.assertEqual(_call("prime_count", str(below), str(expected_pi + 1))["verdict"], "NUMBER_FALSE")
+            counts["prime_count"] += 2
         self.assertTrue(all(count >= 200 for count in counts.values()), counts)
 
     def test_every_rung3_receipt_replays_and_forgery_refuses(self):
@@ -409,6 +434,221 @@ class MillerPrimalityTests(unittest.TestCase):
         self.assertIn("factors", data["receipt"]["result"])
         self.assertEqual(data["limits"], {"integer_absolute_value": 10**12, "sequence_terms": 10000})
         self.assertEqual(_call("primality", str(10**12 + 39), "prime")["limits"]["primality_digits"], 1000)
+
+
+# pi(10^n): OEIS A006880.  The integer nearest li(10^n), li being the
+# principal-value integral of dt/ln t from 0: OEIS A057754.
+OEIS_PI_OF_POWERS_OF_TEN = {1: 4, 2: 25, 3: 168, 4: 1229, 5: 9592, 6: 78498, 7: 664579, 8: 5761455, 9: 50847534, 10: 455052511, 11: 4118054813, 12: 37607912018, 13: 346065536839, 14: 3204941750802, 15: 29844570422669, 16: 279238341033925, 17: 2623557157654233, 18: 24739954287740860, 19: 234057667276344607, 20: 2220819602560918840, 21: 21127269486018731928, 22: 201467286689315906290, 23: 1925320391606803968923, 24: 18435599767349200867866, 25: 176846309399143769411680, 26: 1699246750872437141327603, 27: 16352460426841680446427399, 28: 157589269275973410412739598, 29: 1520698109714272166094258063}
+OEIS_NEAREST_LI_OF_POWERS_OF_TEN = {8: 5762209, 9: 50849235, 10: 455055615, 11: 4118066401, 12: 37607950281, 13: 346065645810, 14: 3204942065692, 15: 29844571475288, 16: 279238344248557, 17: 2623557165610822, 18: 24739954309690415, 19: 234057667376222382, 20: 2220819602783663484, 21: 21127269486616126182, 22: 201467286691248261498, 23: 1925320391614054155139, 24: 18435599767366347775144, 25: 176846309399198930392619, 26: 1699246750872593033005724, 27: 16352460426842189113085405, 28: 157589269275974838158399972, 29: 1520698109714276717287880527, 30: 14692398897720447639079087669, 31: 142115097348080932014151407892, 32: 1376110866993766004917522323514, 33: 13338384833104449976987996079882, 34: 129408626505158942694528690454892, 35: 1256635328818316477984258713989890, 36: 12212914297619365454914525220396542, 37: 118788158912168251751964753230428581, 38: 1156251261026516898117818363873334559, 39: 11262619405559203146275209663402371852, 40: 109778913489828302828088665405117758934}
+
+
+def _decimal_pi(places: int) -> Decimal:
+    """Machin: pi = 16 atan(1/5) - 4 atan(1/239), summed in decimal arithmetic (call inside a wide enough context)."""
+    def arctan_inverse(n: int) -> Decimal:
+        total = term = Decimal(1) / n
+        square, k, sign = n * n, 1, 1
+        while abs(term) > Decimal(10) ** -(places + 10):
+            term /= square
+            k += 2
+            sign = -sign
+            total += sign * term / k
+        return total
+    with localcontext() as context:
+        context.prec = places + 20
+        return +(16 * arctan_inverse(5) - 4 * arctan_inverse(239))
+
+
+def _decimal_euler_gamma(places: int) -> Decimal:
+    """Brent-McMillan algorithm B1: gamma = U / V - ln n, with error about e^(-4n)."""
+    with localcontext() as context:
+        context.prec = places + 30
+        n = int(places * 0.58) + 5
+        a = -Decimal(n).ln()
+        b = Decimal(1)
+        u, v = a, b
+        n2 = Decimal(n * n)
+        for k in range(1, 4 * n + 10):
+            b = b * n2 / (k * k)
+            a = (a * n2 / k + b) / k
+            u += a
+            v += b
+        return +(u / v)
+
+
+def _scaled(value_function, places: int, scale: int) -> int:
+    """floor(constant * 10**scale), multiplied in a context wide enough not to round it."""
+    with localcontext() as context:
+        context.prec = places + scale + 40
+        return int(value_function(places) * Decimal(10) ** scale)
+
+
+def _decimal_enclosure(x: int) -> tuple[int, int]:
+    """ceil(li - E) and floor(li + E) from a 60-digit-margin decimal run (the oracle for the module)."""
+    digits = len(str(x)) + 60
+    with localcontext() as context:
+        context.prec = digits
+        t = Decimal(x).ln()
+        total = term = t
+        k = 1
+        while True:
+            k += 1
+            term = term * t / k
+            total += term / k
+            if k > 2 * t and term / k < Decimal(10) ** -30:
+                break
+        li = _decimal_euler_gamma(digits) + t.ln() + total
+        error = Decimal(x).sqrt() * t / (8 * _decimal_pi(digits))
+        low, high = li - error, li + error
+        return int(low.to_integral_value(rounding="ROUND_CEILING")), int(high.to_integral_value(rounding="ROUND_FLOOR"))
+
+
+class PrimeCountTests(unittest.TestCase):
+    def test_the_two_constants_match_an_independent_recomputation(self):
+        # Machin's formula and the Brent-McMillan algorithm, in decimal arithmetic.
+        self.assertEqual(_scaled(_decimal_pi, 110, 100), number_theory._PI_SCALED)
+        self.assertEqual(_scaled(_decimal_euler_gamma, 110, 100), number_theory._EULER_SCALED)
+
+    def test_exact_counts_agree_with_a_plain_sieve_and_the_published_counts(self):
+        for x in list(range(1, 3000)) + [9973, 10007, 99991, 100000, 200001]:
+            self.assertEqual(number_theory.prime_count_exact(x), _SMALL_PI[x], x)
+        for power in range(1, 8):
+            evidence = number_theory.prime_count_evidence(10**power)
+            self.assertTrue(evidence["exact"])
+            self.assertEqual(evidence["count"], OEIS_PI_OF_POWERS_OF_TEN[power], power)
+
+    def test_both_sides_of_the_theorem_threshold_are_exact(self):
+        for x, expected in ((2656, 383), (2657, 384)):
+            evidence = number_theory.prime_count_evidence(x)
+            self.assertEqual((evidence["exact"], evidence["count"]), (True, expected))
+            self.assertNotIn("ledger", evidence)
+
+    def test_receipts_saved_before_the_prime_count_kind_still_replay_byte_for_byte(self):
+        pinned = (
+            ("primality", "97", "prime", "ad8fa9d04420efacd9d506eb1bb5b9ff023e531ce6e5e3e45a9f0665160306b8"),
+            ("primality", "97", "composite", "35287a7c6a95e1310d7c15b0fcd7aded397a2af69936da059081b64a5d477dd3"),
+            ("gcd", "12,18", "6", "869c0dfd3e67dba8ab0ea37f193f7bb4caecce3bc64fb11e2ecf9fb3f5aea1b0"),
+            ("factorial", "10", "3628800", "60cb5d4be1f50ce85954e78b4a6134239005c7ec4c1418294ce3924287a78152"),
+            ("integer_factorization", "360", "2^3 * 3^2 * 5", "d957948eb0ca318d35be60614292e8b6846e1df42addc27cf802c01a1d462ce7"),
+        )
+        for kind, problem, answer, digest in pinned:
+            with self.subTest(kind=kind, problem=problem):
+                self.assertEqual(_call(kind, problem, answer)["receipt"]["receipt_sha256"], digest)
+
+    def test_the_range_is_not_offered_at_or_below_2657(self):
+        for x in (2, 1000, 2656, 2657):
+            with self.subTest(x=x):
+                with self.assertRaises(projection.ConnectRefusal) as caught:
+                    number_theory.prime_count_enclosure(x)
+                self.assertEqual(caught.exception.code, "NUMBER_PRIME_COUNT_DOMAIN")
+
+    def test_every_published_count_lies_inside_the_guaranteed_range(self):
+        for power in range(8, 30):
+            evidence = number_theory.prime_count_evidence(10**power)
+            self.assertFalse(evidence["exact"])
+            self.assertLessEqual(int(evidence["lower"]), OEIS_PI_OF_POWERS_OF_TEN[power], power)
+            self.assertGreaterEqual(int(evidence["upper"]), OEIS_PI_OF_POWERS_OF_TEN[power], power)
+
+    def test_the_enclosure_holds_pi_of_x_for_many_x_between_the_threshold_and_a_million(self):
+        table = _pi_table(1_000_000)
+        rng = random.Random(2657)
+        sample = [2658, 2659, 3000, 10_000, 99_999, 100_000, 999_999, 1_000_000] + [rng.randint(2658, 1_000_000) for _ in range(300)]
+        for x in sample:
+            evidence = number_theory.prime_count_enclosure(x)
+            self.assertLessEqual(int(evidence["lower"]), table[x], x)
+            self.assertGreaterEqual(int(evidence["upper"]), table[x], x)
+
+    def test_li_matches_the_published_nearest_integer_to_li_of_a_power_of_ten(self):
+        for power, nearest in OEIS_NEAREST_LI_OF_POWERS_OF_TEN.items():
+            evidence = number_theory.prime_count_evidence(10**power)
+            low = Fraction(*number_theory._decimal_to_integer_ratio(evidence["li_low"]))
+            high = Fraction(*number_theory._decimal_to_integer_ratio(evidence["li_high"]))
+            self.assertLessEqual(low, nearest + Fraction(1, 2), power)
+            self.assertGreaterEqual(high, nearest - Fraction(1, 2), power)
+            self.assertLess(high - low, Fraction(1, 10**6), power)  # a tight enclosure, not a loose one
+
+    def test_a_googol_gives_46_certain_digits(self):
+        evidence = number_theory.prime_count_evidence(10**100)
+        # the leading digits were also worked out in a separate 200-digit decimal run
+        self.assertTrue(evidence["lower"].startswith("436197198714070315909950911322916461153875721162"))
+        self.assertTrue(evidence["upper"].startswith("436197198714070315909950911322916461153875721180"))
+        self.assertEqual(evidence["digits"], 98)
+        self.assertEqual(evidence["certain_digits"], 46)
+        self.assertEqual(evidence["certain_prefix"], "4361971987140703159099509113229164611538757211")
+
+    def test_ten_to_the_twentieth_gives_seven_certain_digits(self):
+        evidence = number_theory.prime_count_evidence(10**20)
+        # li(10^20) = 2220819602783663483.548... and E = 18323389971.985..., so
+        # li - E = ...273511.56 (ceil ...512) and li + E = ...053455.53 (floor ...455).
+        self.assertEqual((evidence["lower"], evidence["upper"]), ("2220819584460273512", "2220819621107053455"))
+        self.assertEqual((evidence["certain_digits"], evidence["certain_prefix"]), (7, "2220819"))
+
+    def test_the_enclosure_matches_a_separate_decimal_run_for_awkward_x(self):
+        for x in (10**8 + 7, 3 * 10**9 + 1, 2**200 + 1, 7 * 10**50 + 3, 10**100 - 1, 10**300 + 12345, 2**1200 - 3):
+            decimal_low, decimal_high = _decimal_enclosure(x)
+            evidence = number_theory.prime_count_evidence(x)
+            # The module uses pi to 100 decimals as an enclosure, so its error term E is loose by a
+            # relative 10^-100; for x up to 10^50 that is less than one unit.
+            slack = 1 + (int(evidence["upper"]) - int(evidence["lower"])) // 10**99
+            self.assertLessEqual(int(evidence["lower"]), decimal_low, x)
+            self.assertLessEqual(decimal_low - int(evidence["lower"]), slack, x)
+            self.assertGreaterEqual(int(evidence["upper"]), decimal_high, x)
+            self.assertLessEqual(int(evidence["upper"]) - decimal_high, slack, x)
+
+    def test_the_top_of_the_range_is_accepted_and_one_above_it_refused(self):
+        evidence = number_theory.prime_count_evidence(10**1000)
+        self.assertEqual(evidence["digits"], 997)
+        self.assertGreater(evidence["certain_digits"], 480)
+        self.assertLess(len(str(evidence)), 8000)
+        for problem in ("10^1001", "10^99999999", "9" * 1002, "2^4000"):
+            with self.subTest(problem=problem):
+                with self.assertRaises(projection.ConnectRefusal) as caught:
+                    number_theory.check_number_theory("prime_count", problem, "1")
+                self.assertEqual(caught.exception.code, "NUMBER_LIMIT_EXCEEDED")
+        for problem, code in (("1", "NUMBER_PRIME_COUNT_DOMAIN"), ("0", "NUMBER_PRIME_COUNT_DOMAIN"), ("-5", "NUMBER_NOTATION_INVALID"), ("1e5", "NUMBER_NOTATION_INVALID"), ("ten", "NUMBER_NOTATION_INVALID")):
+            with self.subTest(problem=problem):
+                with self.assertRaises(projection.ConnectRefusal) as caught:
+                    number_theory.check_number_theory("prime_count", problem, "1")
+                self.assertEqual(caught.exception.code, code)
+
+    def test_the_sentence_says_up_to_or_below_and_one_prime_not_one_primes(self):
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(2)), "There is 1 prime up to 2.")
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1), inclusive=False), "There are 0 primes below 1.")
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1000)), "There are 168 primes up to 1000.")
+        sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**20))
+        self.assertTrue(sentence.startswith("The number of primes up to 10^20 is between 2220819584460273512 and 2220819621107053455. The first 7 digits are certain: 2220819. MathCase did not count them."))
+        self.assertIn("because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1)", sentence)
+        self.assertIn("Schoenfeld's published proof, which MathCase has not replayed", sentence)
+
+    def test_the_formal_door_checks_a_claimed_count(self):
+        self.assertEqual(_call("prime_count", "1000", "168")["answer_sentence"], "True — there are 168 primes up to 1000")
+        self.assertEqual(_call("prime_count", "10^3", "169")["answer_sentence"], "False — there are 168 primes up to 1000, not 169")
+        evidence = number_theory.prime_count_evidence(10**20)
+        lower, upper = int(evidence["lower"]), int(evidence["upper"])
+        for claim in (lower - 1, upper + 1, 0):
+            data = _call("prime_count", "10^20", str(claim))
+            self.assertEqual(data["verdict"], "NUMBER_FALSE")
+            self.assertIn(f"between {lower} and {upper}", data["answer_sentence"])
+        for claim in (lower, OEIS_PI_OF_POWERS_OF_TEN[20], upper):
+            with self.assertRaises(projection.ConnectRefusal) as caught:
+                number_theory.check_number_theory("prime_count", "10^20", str(claim))
+            self.assertEqual(caught.exception.code, "NUMBER_PRIME_COUNT_UNDECIDED")
+        with self.assertRaises(projection.ConnectRefusal):
+            number_theory.check_number_theory("prime_count", "1000", "about 168")
+
+    def test_prime_count_receipts_replay_and_forgery_refuses(self):
+        for problem, answer in (("1000", "168"), ("10^20", "0"), ("10^100", "5")):
+            with self.subTest(problem=problem):
+                packet = _call("prime_count", problem, answer)["receipt"]
+                self.assertEqual(catalog.replay(packet)["data"]["verdict"], "RECEIPT_VERIFIED")
+                changes = [("receipt_sha256", "0" * 64)]
+                if packet["result"]["exact"]:
+                    changes.append(("result", {**packet["result"], "count": packet["result"]["count"] + 1}))
+                else:
+                    changes.append(("result", {**packet["result"], "lower": str(int(packet["result"]["lower"]) + 1)}))
+                    changes.append(("result", {**packet["result"], "li_low": packet["result"]["li_high"]}))
+                for field, value in changes:
+                    with self.assertRaises(Exception):
+                        catalog.replay({**packet, field: value})
 
 
 if __name__ == "__main__":

@@ -120,6 +120,23 @@ _EXACT_INTEGER_TEXT = (
 )
 _EXACT_UNSIGNED_INTEGER_TEXT = _EXACT_INTEGER_TEXT.replace("[+-]?[0-9]{1,1100}", "[0-9]{1,1100}", 1)
 _PRIME_QUESTION = re.compile(rf"^\s*is\s+(?P<n>{_EXACT_INTEGER_TEXT})\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
+# "How many primes are below a googol?", "...up to 10^20?", "...less than 1000?"
+_PRIME_COUNT_BOUND = (
+    r"(?P<word>up\s+to(?:\s+and\s+including)?|up\s+through|through|at\s+most|no\s+more\s+than|not\s+more\s+than|"
+    r"not\s+exceeding|less\s+than\s+or\s+equal\s+to|below|under|less\s+than|before|smaller\s+than|lower\s+than)"
+)
+_PRIME_COUNT_NUMBER = (
+    r"(?:(?:a|one)\s+googol|googol|(?:(?:a|one)|[0-9]+(?:\.[0-9]+)?)\s+(?:thousand|million|billion|trillion)|"
+    r"[0-9]{1,1100}(?:\s*(?:\^|\*\*)\s*[0-9]{1,12})?)"
+)
+_PRIME_COUNT_QUESTION = re.compile(
+    r"^\s*(?:how\s+many\s+(?:prime\s+numbers|primes)\s+(?:(?:are|exist|is)\s+(?:there\s+)?)?|"
+    r"(?:what\s+is\s+)?the\s+(?:number|count)\s+of\s+(?:prime\s+numbers|primes)\s+(?:(?:are\s+)?there\s+)?)"
+    rf"{_PRIME_COUNT_BOUND}\s+(?P<n>{_PRIME_COUNT_NUMBER})\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_PRIME_COUNT_INCLUSIVE = re.compile(r"^(?:up|through|at|no|not\s+more|not\s+exceeding|less\s+than\s+or)", re.IGNORECASE)
+_MAGNITUDE_WORDS = {"thousand": 10**3, "million": 10**6, "billion": 10**9, "trillion": 10**12}
 _GCD_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:gcd|gcf|hcf|(?:greatest|highest)\s+common\s+(?:divisor|factor))\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
 _GCD_PAREN_QUESTION = re.compile(r"^\s*(?:what\s+is\s+)?gcd\s*\(\s*(?P<a>-?[0-9]+)\s*,\s*(?P<b>-?[0-9]+)\s*\)\s*[?!.]?\s*$", re.IGNORECASE)
 _LCM_QUESTION = re.compile(r"^\s*(?:(?:what\s+is|what['’]?s|find|calculate|compute)\s+)?(?:the\s+)?(?:lcm|(?:least|lowest|smallest)\s+common\s+multiple)\s+of\s+(?P<a>-?[0-9]+)\s+and\s+(?P<b>-?[0-9]+)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -2284,6 +2301,64 @@ def _match_unit_rate_question(claim: str) -> re.Match[str] | None:
     return None
 
 
+def _prime_count_limit_from_text(text: str) -> int | None:
+    """Read the number a prime count stops at; None when it is beyond 10^1000.
+
+    A power is computed only after its size is known, so a huge exponent never
+    becomes a huge computation.
+    """
+    compact = re.sub(r"\s+", " ", text.strip().casefold())
+    if compact in {"googol", "a googol", "one googol"}:
+        return 10**100
+    word = re.fullmatch(r"(a|one|[0-9]+(?:\.[0-9]+)?) (thousand|million|billion|trillion)", compact)
+    if word:
+        amount = Fraction(1) if word.group(1) in {"a", "one"} else Fraction(word.group(1))
+        scaled = amount * _MAGNITUDE_WORDS[word.group(2)]
+        return int(scaled) if scaled.denominator == 1 else 0
+    power = re.fullmatch(r"([0-9]+) ?(?:\^|\*\*) ?([0-9]+)", compact)
+    if power:
+        base, exponent = int(power.group(1)), int(power.group(2))
+        if base >= 2 and exponent * (base.bit_length() - 1) > 3400:
+            return None
+        value = base**exponent
+    else:
+        value = int(compact)
+    return value if value <= 10 ** (number_theory.MAX_PRIME_COUNT_DIGITS + 1) else None
+
+
+def _prime_count_formalization(claim: str, match: re.Match[str]) -> dict[str, Any]:
+    inclusive = _PRIME_COUNT_INCLUSIVE.match(match.group("word")) is not None
+    limit = _prime_count_limit_from_text(match.group("n"))
+    if limit is None or limit > 10**number_theory.MAX_PRIME_COUNT_DIGITS:
+        reason = (
+            f"That number is above 10^{number_theory.MAX_PRIME_COUNT_DIGITS}, the most MathCase counts primes up to, "
+            "so I did not run a checker."
+        )
+        return _review_formalization(
+            reason,
+            [f"Use a number of at most 10^{number_theory.MAX_PRIME_COUNT_DIGITS}, such as a googol (10^100)."],
+            plain_answer=f"That number is above 10^{number_theory.MAX_PRIME_COUNT_DIGITS}, the most MathCase counts primes up to.",
+        )
+    if limit < 2:
+        return _review_formalization(
+            "Primes are whole numbers greater than 1, so there is nothing to count up to a number below 2. I did not run a checker.",
+            ["Use a number of at least 2, for example 'How many primes are below 100?'."],
+            plain_answer="Primes are whole numbers greater than 1, so count up to a number of at least 2.",
+        )
+    label = number_theory._count_number_text(limit)
+    inputs = {"operation": "prime_count", "arguments": {"limit": str(limit), "inclusive": inclusive}, "expected": None}
+    return _native_formalization(
+        claim, case_id=concrete_math.CASE_ID, inputs=inputs,
+        meaning=f"Count the primes {'up to' if inclusive else 'below'} {label}.", domain="integers",
+        assumptions=[
+            "A prime is a whole number greater than 1 with no divisors other than 1 and itself.",
+            f"Up to {number_theory.PRIME_COUNT_EXACT_LIMIT} the count is exact. Above it the answer is a range guaranteed by "
+            "Schoenfeld's 1976 bound, which holds because the Riemann hypothesis is proved.",
+        ],
+        target=f"prime_count({label})",
+    )
+
+
 def _singular_unit(word: str) -> str:
     return _UNIT_SINGULARS.get(word.casefold(), word)
 
@@ -2629,6 +2704,9 @@ def _plain_answer_for_native(
     result = receipt.get("result")
     if operation == "integer_sqrt":
         return f"√{arguments.get('n')} = {result}"
+    if operation == "prime_count":
+        shown = number_theory._count_number_text(int(arguments["limit"]))
+        return number_theory.prime_count_sentence(receipt["evidence"], shown=shown, inclusive=bool(arguments["inclusive"]))
     if operation in {"is_prime", "is_composite"}:
         noun = "prime" if operation == "is_prime" else "composite"
         if operation == "is_prime" and int(arguments.get("n", 0)) < 2:
@@ -3617,6 +3695,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The x or multiplication symbol separates two exact numeric factors."],
             target=native_claim,
         )
+    match = _PRIME_COUNT_QUESTION.fullmatch(claim_for_math)
+    if match:
+        return _prime_count_formalization(claim, match)
     match = _PRIME_QUESTION.fullmatch(claim_for_math)
     if match:
         n = _exact_integer_from_text(match.group("n"))
