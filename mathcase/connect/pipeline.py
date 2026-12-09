@@ -249,8 +249,7 @@ _RIEMANN_PLAIN_ANSWERS = {
         "For other L-functions this proof does not apply, so that part stays open."
     ),
     "extended": (
-        "Not covered by the certified proof: Alpöge's announcement only expects the extended Riemann "
-        "hypothesis to follow. MathCase has no proof of it and did not check it."
+        "Not covered by the certified proof; MathCase has no released proof of it to check."
     ),
     "finite_field": (
         "That is a different statement from the Riemann hypothesis for the zeta function, and the certified proof "
@@ -3397,8 +3396,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         return result
     if riemann_scope == "extended":
         result = _review_formalization(
-            "The extended Riemann hypothesis is not covered by the certified proof; the announcement only expects it. "
-            "MathCase has no proof of it and did not check it.",
+            "The extended Riemann hypothesis is not covered by the certified proof; MathCase has no released proof of it to check.",
             ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? The certified proof covers both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS["extended"],
         )
