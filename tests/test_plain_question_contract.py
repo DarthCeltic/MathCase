@@ -36,7 +36,7 @@ UNIT_CONVERSION_ROWS = (
 )
 _SENTENCE_NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?:/\d+)?")
 # Receipts that carry no single number to compare with the sentence.
-_NO_SCALAR_CASES = {"polynomial-derivative", "integer-primality-factorization"}
+_NO_SCALAR_CASES = {"polynomial-derivative", "integer-primality-factorization", "structured-calculus"}
 _NO_SCALAR_VERDICTS = {"PARITY_VERIFIED"}
 
 

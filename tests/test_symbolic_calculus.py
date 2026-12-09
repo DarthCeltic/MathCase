@@ -44,7 +44,7 @@ class SymbolicCalculusTests(unittest.TestCase):
         with self.assertRaises(ConnectRefusal):
             catalog.replay(forged)
         for claim in (
-            "What is the derivative of x^3 + sin(x)?",
+            "What is the derivative of x^3 + ln(0)?",
             "What is the derivative of x^21?",
             "What is the derivative of x/2?",
         ):
