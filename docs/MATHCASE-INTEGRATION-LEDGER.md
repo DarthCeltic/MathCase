@@ -666,6 +666,16 @@ then replay the returned `data.receipt` with the same command. Package-local
 entries outside the bridge remain explain/replay-only and refuse as
 `PACKAGE_NOT_LIVE`.
 
+`python -B scripts/mathcase_case_cli.py package receipt.json --out <new folder> --target erdos-problems|formal-conjectures|palomar --statement ... --source-wording ... --source-ref ... --found-by ...`
+prepares a review folder for a confirmed check: the statement, the source's wording
+and where it is (with its version), the original receipt bytes, the one replay command,
+a counterexample object (for `erdos-problems`) or a Lean file passed with `--lean-file`
+(for `formal-conjectures` and `palomar`), a hash manifest, and a README marked "NOT sent".
+It first replays the receipt and refuses if it does not replay, if the target's required
+piece is missing, if a description field is empty, or if the folder already holds files.
+The command contains no network code; a person reads the folder and decides whether to
+send anything, and to whom.
+
 The transport contract is [mathcase-registered-replay-v1](../schemas/mathcase-registered-replay-v1.schema.json).
 It is deliberately an envelope, not a replacement for package-native receipts:
 old receipt bytes remain unchanged, the adapter version is explicit, and a
