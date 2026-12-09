@@ -118,6 +118,23 @@ class BFileTests(unittest.TestCase):
             code = sweep.main(["check", "--cache", str(self.cache), "--preset", "erdos-422"])
         self.assertEqual(code, 2)
 
+    def test_the_preset_also_checks_the_two_starting_terms_it_states(self):
+        (self.cache / "b005185.txt").write_text(hofstadter_bfile().replace("2 1\n", "2 2\n", 1), encoding="ascii")
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            code = sweep.main(["check", "--cache", str(self.cache), "--preset", "erdos-422"])
+        self.assertEqual(code, 2, shown.getvalue())
+        self.assertIn("FINITE_FALSE", shown.getvalue())
+
+    def test_a_long_b_file_is_usable_for_its_small_terms_and_refused_only_where_a_huge_term_is_read(self):
+        (self.cache / "b000045.txt").write_text(fibonacci_bfile(1001), encoding="ascii")
+        data = finite_claims.check_finite("finite_claim", "n in range(2, 60)", "oeis(45, n) == oeis(45, n-1) + oeis(45, n-2)")["data"]
+        self.assertEqual(data["verdict"], "FINITE_TRUE")
+        self.assertEqual(data["receipt"]["data"][0]["last_n"], 1000)
+        with self.assertRaises(projection.ConnectRefusal) as caught:
+            finite_claims.check_finite("finite_claim", "n in range(990, 1000)", "oeis(45, n) > 0")
+        self.assertEqual(caught.exception.code, "FINITE_ARITHMETIC_LIMIT")
+
     def test_links_reads_the_erdos_files_of_a_snapshot(self):
         folder = self.root / "snap" / "FormalConjectures" / "ErdosProblems"
         folder.mkdir(parents=True)

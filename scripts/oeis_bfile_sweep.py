@@ -47,7 +47,7 @@ PRESETS = {
             "f(n-1) < n, f(n-2) < n and f(n) = f(n - f(n-1)) + f(n - f(n-2))."
         ),
         "domain": "n in range(3, {last} + 1)",
-        "claim": "oeis(5185, n-1) < n and oeis(5185, n-2) < n and oeis(5185, n) == oeis(5185, n - oeis(5185, n-1)) + oeis(5185, n - oeis(5185, n-2))",
+        "claim": "oeis(5185, 1) == 1 and oeis(5185, 2) == 1 and oeis(5185, n-1) < n and oeis(5185, n-2) < n and oeis(5185, n) == oeis(5185, n - oeis(5185, n-1)) + oeis(5185, n - oeis(5185, n-2))",
     },
 }
 

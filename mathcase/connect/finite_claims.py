@@ -79,7 +79,10 @@ class _Data:
                 "FINITE_DATA_RANGE",
                 f"A{number:06d}'s saved b-file holds n = {entry['first']} to {entry['last']}; n = {n} is outside it.",
             )
-        return entry["terms"][n]
+        value = entry["terms"][n]
+        if value is None:
+            raise _refusal("FINITE_ARITHMETIC_LIMIT", f"A{number:06d}(n = {n}) is an integer past {MAX_INT_BITS} bits, which the claim language does not hold.")
+        return value
 
     def _load(self, number: int) -> dict[str, Any]:
         folder = os.environ.get(CACHE_ENV, "").strip()
@@ -101,11 +104,17 @@ class _Data:
                 continue
             parts = line.split()
             try:
-                index, value = int(parts[0]), int(parts[1])
+                index = int(parts[0])
+                digits = parts[1].lstrip("+-")
+                # A term too large for the claim language is kept as None and refused only if a claim reads it,
+                # so a long b-file (Fibonacci to n = 1000) is still usable for its small terms.
+                value = int(parts[1]) if len(digits) <= 100 else None
+                if value is not None and value.bit_length() > MAX_INT_BITS:
+                    value = None
             except (ValueError, IndexError):
                 raise _refusal("FINITE_DATA_UNAVAILABLE", f"A line of the b-file for A{number:06d} is not 'n a(n)'.") from None
-            if value.bit_length() > MAX_INT_BITS or len(terms) >= MAX_BFILE_TERMS:
-                raise _refusal("FINITE_DATA_UNAVAILABLE", f"The b-file for A{number:06d} has terms or a length beyond this check's limits.")
+            if len(terms) >= MAX_BFILE_TERMS:
+                raise _refusal("FINITE_DATA_UNAVAILABLE", f"The b-file for A{number:06d} has more than {MAX_BFILE_TERMS} terms.")
             terms[index] = value
         if not terms:
             raise _refusal("FINITE_DATA_UNAVAILABLE", f"The saved b-file for A{number:06d} holds no terms.")
