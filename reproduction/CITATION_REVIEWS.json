@@ -7,7 +7,7 @@
       "case_id": "bounded-concrete-math",
       "locator": "mathcase/connect/concrete_math.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "79b3f5af3c6f85973b892e23a7a07564628c85b06c5681178e61057e9f84fbc9",
+      "source_sha256": "2bb6bfc48d2a8d1fa9de2b7d2097839c79d41823716fc748dcdde7c5983dc9a6",
       "source_title": "MathCase bounded concrete connector",
       "authors": ["MathCase contributors"],
       "support_note": "Defines the allowlisted exact integer, rational, percentage, unit, geometry, ratio and circle-coefficient operations named by the connector scope."

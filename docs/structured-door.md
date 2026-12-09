@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 11; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 10; chec
 | simultaneous congruences | ask in a set form | kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8' | mathcase_check_math exact two-row Chinese remainder calculation |
 | divisibility | ask in a set form | kind=divisibility, problem='6\|42', answer='true' | mathcase_check_math exact quotient and remainder certificate |
 | bounded primality | ask in a set form | kind=primality, problem='97', answer='prime'<br>kind=primality, problem='170141183460469231731687303715884105727', answer='prime' | mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2) |
+| Mersenne numbers | ask in plain words | Is 2^127 - 1 prime?<br>Is 2^67 - 1 prime? | typed bounded-concrete-math receipt: the Lucas-Lehmer test, which is exact and needs no unproved hypothesis; a composite exponent gives its exact factor 2^a - 1 |
 | integer factorization | ask in a set form | kind=integer_factorization, problem='360', answer='2^3 * 3^2 * 5' | mathcase_check_math exact prime factors multiplied back |
 | base conversion | ask in a set form | kind=base_conversion, problem='value=255; from=10; to=16', answer='FF' | mathcase_check_math exact repeated division in bases 2 through 36 |
 | factorials | ask in a set form | kind=factorial, problem='5', answer='120' | mathcase_check_math exact bounded factorial recurrence |

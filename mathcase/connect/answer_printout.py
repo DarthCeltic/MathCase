@@ -441,6 +441,8 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
         return [f"{n} ÷ {divisor} has remainder {n % divisor}."]
     if operation in {"is_prime", "is_composite"}:
         return [_integer_factorization_sentence(int(args.get("n")), evidence)]
+    if operation == "is_mersenne_prime" and isinstance(evidence, dict):
+        return number_theory.mersenne_working(int(args["p"]), evidence)
     if operation == "prime_count" and isinstance(evidence, dict):
         return number_theory.prime_count_working(evidence, shown=number_theory._count_number_text(int(args["limit"])))
     return [f"{operation} was evaluated exactly, giving {result_text}."]
