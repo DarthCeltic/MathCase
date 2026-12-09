@@ -436,18 +436,14 @@ _MERSENNE_FIRST_BEYOND_TRIAL_DIVISION = MAX_ABS.bit_length()  # 2^40 - 1 is the 
 
 
 def mersenne_exponent(problem: str) -> int | None:
-    """p when the text is 2^p - 1, or a long whole number written out that is 2^p - 1; else None."""
+    """p when the text is written 2^p - 1; else None.
+
+    A number written out in digits is not read this way: it keeps the Miller-test receipt it has always had.
+    """
     if not isinstance(problem, str):
         return None
     match = _MERSENNE_NOTATION.fullmatch(problem)
-    if match:
-        return int(match.group(1))
-    text = problem.strip()
-    if re.fullmatch(r"[0-9]{13,500}", text):
-        value = int(text)
-        if value & (value + 1) == 0:
-            return (value + 1).bit_length() - 1
-    return None
+    return int(match.group(1)) if match else None
 
 
 def _smallest_prime_factor(n: int) -> int:
@@ -935,7 +931,7 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             verdict = "NUMBER_TRUE" if (claimed_text == "prime") == expected else "NUMBER_FALSE"
             result = {"n": f"2^{exponent}-1", "expected": "prime" if expected else "composite", "claimed": claimed_text, **{key: item for key, item in evidence.items() if key != "prime"}}
             return _result(kind, problem, answer, verdict, result, mersenne_working(exponent, evidence), mersenne_sentence(exponent, evidence, claimed_text), limits=_mersenne_limits())
-        value = _primality_integer(problem)
+        value = _primality_integer(str((1 << exponent) - 1) if exponent is not None else problem)
         if value < 2:
             raise _refusal("NUMBER_PRIMALITY_DOMAIN", "Values below 2 are neither prime nor composite; use a whole number greater than 1.")
         claimed_text = answer.strip().lower()

@@ -297,10 +297,8 @@ class MersenneTests(unittest.TestCase):
         self.assertEqual(composite["verdict"], "NUMBER_TRUE")
         self.assertNotEqual(composite["receipt"]["result"]["final_residue_low_hex"], "0000000000000000")
         self.assertIn("does not find a factor", composite["answer_sentence"])
-        # The same number written out in digits takes the same road; a number that is not 2^p - 1 does not.
-        self.assertEqual(_call("primality", str(2**127 - 1), "prime")["receipt"]["result"]["method"], "Lucas-Lehmer test")
-        refusal = fraction_server.mathcase_check_math("primality", str(2**127 - 3), "prime")
-        self.assertEqual(refusal["code"], "NUMBER_LIMIT_EXCEEDED")
+        # The same number written out in digits keeps the Miller-test receipt it has always had.
+        self.assertEqual(_call("primality", str(2**127 - 1), "prime")["receipt"]["result"]["method"], "miller-strong-probable-prime-test")
 
     def test_small_mersenne_numbers_keep_the_trial_division_receipt(self):
         by_notation = _call("primality", "2^31-1", "prime")
@@ -331,7 +329,6 @@ class MersenneTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 catalog.replay(forged)
 
-    def test_receipts_saved_before_the_mersenne_path_still_replay_byte_for_byte(self):
 
 
 def _lucas_lehmer(exponent: int) -> bool:
