@@ -338,13 +338,20 @@ def _riemann_scope(claim: str) -> str | None:
                 r"the\s+proof|a\s+proof|proof)\b",
                 named,
             )
-            if not harmless and not re.search(r"\b(?:dirichlet|zeta)\b", named):
+            covered = re.search(
+                r"\b(?:dirichlet|zeta|characters?|primes?|prime\s+numbers|q|rationals?|integers?)\b|ℚ|χ|\bl\s*\(\s*s\s*,",
+                named,
+            )
+            if not harmless and not covered:
                 return "other_family"
     if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
         return "extended"
     if re.search(
         r"\bgenerali[sz]ed\s+riemann\s+hypothesis\b|\bgrh\b|\briemann\s+hypothesis\s+for\s+dirichlet\b", lowered
     ):
+        return "generalized"
+    # Dirichlet L-functions and their characters (quadratic, real, primitive, mod q) are the generalized hypothesis.
+    if re.search(r"\bdirichlet\b|\bcharacters?\b|χ|\bl\s*\(\s*s\s*,", lowered):
         return "generalized"
     if re.search(r"\briemann\s+hypothesis\b", lowered) or re.fullmatch(
         r"\s*(?:is|has|was)\s+rh\s+(?:been\s+)?(?:still\s+)?(?:open|solved|proved|proven|true)\s*[?!.]?\s*", lowered

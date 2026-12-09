@@ -543,6 +543,31 @@ class PipelineTests(unittest.TestCase):
                 self.assertNotIn("has been proved", answer)
                 self.assertNotIn("Alpöge", answer)
         self.assertEqual(pipeline._riemann_scope("Is the generalized Riemann hypothesis true for Dirichlet L-functions of real characters?"), "generalized")
+        # Wording about the primes or the rationals is the ordinary hypothesis; wording about characters is the generalized one.
+        ordinary = (
+            "Is the Riemann hypothesis about prime numbers true?",
+            "Is the Riemann hypothesis true for the primes?",
+            "Has the Riemann hypothesis about the distribution of primes been proved?",
+            "Is the Riemann hypothesis true over Q?",
+            "Is the Riemann hypothesis true over the rationals?",
+        )
+        characters = (
+            "Is the Riemann hypothesis for quadratic characters proved?",
+            "Is the Riemann hypothesis for Dirichlet L-functions of real characters true?",
+            "Is the Riemann hypothesis true for all Dirichlet characters?",
+            "Is the Riemann hypothesis true for primitive characters mod q?",
+        )
+        for question in ordinary:
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "riemann")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertNotIn("different object", answer)
+                self.assertFalse(answer.startswith("Not covered"), answer)
+        for question in characters:
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "generalized")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"), answer)
         for question in ("Is the Riemann hypothesis proved for the Riemann zeta function?", "Is there a proof of the Riemann hypothesis?", "Was the Riemann hypothesis proven in Lean?"):
             self.assertEqual(pipeline._riemann_scope(question), "riemann", question)
         # Questions that mention a graph, a curve or a field without asking the hypothesis are not touched.
