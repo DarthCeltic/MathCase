@@ -320,8 +320,19 @@ def _riemann_scope(claim: str) -> str | None:
     the proof's sentence.
     """
     lowered = claim.casefold()
-    if re.search(r"\b\d+\b", lowered):
+    # "the character mod 7" names a modulus, not a numeric instance of the hypothesis. A modulus is only
+    # set aside when the claim also names a character, a Dirichlet or L-function, or a conductor; a bare
+    # "mod 7" stays a numeric reading (declined), and a bare "mod p" is the finite-field statement.
+    names_character = re.search(r"\b(?:characters?|dirichlet|conductor)\b|χ|\bl\s*\(\s*s\s*,", lowered)
+    without_modulus = (
+        re.sub(r"\(\s*mod(?:ulo)?\s*\d+\s*\)|\bmod(?:ulo)?\s*\d+\b|\bq\s*=\s*\d+\b", " ", lowered)
+        if names_character
+        else lowered
+    )
+    if re.search(r"\b\d+\b", without_modulus):
         return None
+    if not names_character and re.search(r"\bmod(?:ulo)?\s+(?:p|q|ℓ|l)\b", lowered):
+        return "finite_field"
     if re.search(r"\bgrand\s+riemann\b", lowered):
         return None
     if re.search(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered):
@@ -330,7 +341,7 @@ def _riemann_scope(claim: str) -> str | None:
         if re.search(
             r"\b(?:curves?|varieties|variety|elliptic|dedekind|hecke|automorphic|artin|selberg|ihara|graphs?|"
             r"number\s+fields?|modular\s+forms?|motives?|motivic|abelian|galois|representations?|symmetric|schemes?|"
-            r"surfaces?|jacobians?|zeta\s+functions?\s+of)\b",
+            r"surfaces?|jacobians?|zeta\s+functions?\s+of(?!\s+(?:the\s+)?(?:q(?![\w(\[])|ℚ(?![(\[])|rationals?\b|rational\s+numbers\b|integers?\b)))\b",
             lowered,
         ):
             return "other_family"
@@ -354,6 +365,9 @@ def _riemann_scope(claim: str) -> str | None:
                 return "other_family"
     if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
         return "extended"
+    # Primes in arithmetic progressions are governed by Dirichlet L-functions: the generalized statement.
+    if re.search(r"\barithmetic\s+progressions?\b", lowered):
+        return "generalized"
     if re.search(
         r"\bgenerali[sz]ed\s+riemann\s+hypothesis\b|\bgrh\b|\briemann\s+hypothesis\s+for\s+dirichlet\b", lowered
     ):
