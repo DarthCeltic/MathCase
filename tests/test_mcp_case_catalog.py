@@ -687,6 +687,22 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(replayed["status"], "REGISTERED_REPLAY_MATCH")
         self.refusal("REGISTERED_INPUT_INVALID", catalog.check_case, package_id, {})
 
+    def test_the_published_input_schema_of_a_live_package_is_what_check_case_accepts(self):
+        for row in catalog._registry_cases():
+            if not row["live_checker"] or row["package_id"] not in registered_replay.BRIDGE_RECORDS:
+                continue
+            with self.subTest(package=row["package_id"]):
+                evidence = catalog.get_evidence(row["package_id"])["data"]
+                schema = evidence["bridge"]["input_schema"]
+                self.assertEqual(schema["required"], ["action"])
+                self.assertEqual(schema["properties"]["action"]["enum"], ["run"])
+                self.assertFalse(schema["additionalProperties"])
+                self.assertEqual(evidence["example_input"], {"action": "run"})
+                self.assertIn("package_native_inputs", evidence["bridge"])
+                # The empty object the old schema allowed is refused, and the object the new one names is not.
+                self.refusal("REGISTERED_INPUT_INVALID", catalog.check_case, row["package_id"], {})
+                self.refusal("REGISTERED_INPUT_INVALID", catalog.check_case, row["package_id"], {"action": "run", "extra": 1})
+
     def test_changed_implication_witness_rechecked_even_if_rehashed(self):
         from mathcase.connect import formal_verifier
 

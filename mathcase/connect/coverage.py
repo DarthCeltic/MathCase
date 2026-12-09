@@ -224,19 +224,19 @@ _ROWS: tuple[dict[str, Any], ...] = (
     {
         "kind": "linear systems and rational eigenpairs",
         "state": "recognised_not_yet_checkable",
-        "examples": ["kind=linear_solve, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'", "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"],
+        "examples": ["kind=linear_system, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'", "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"],
         "checked_by": "mathcase_check_math exact RREF substitution and Av = lambda v",
-        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search",
+        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search; kind=linear_solve still works as an alias of linear_system for one release",
     },
     {
         "kind": "exact 2x2 and 3x3 linear systems",
         "state": "recognised_not_yet_checkable",
         "examples": [
-            "kind=linear_systems, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
-            "kind=linear_systems, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'",
+            "kind=linear_system, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
+            "kind=linear_system, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'",
         ],
         "checked_by": "mathcase_check_math exact Gaussian elimination followed by substitution into every row",
-        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline",
+        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline; kind=linear_systems still works as an alias of linear_system for one release",
     },
     {
         "kind": "descriptive statistics",
