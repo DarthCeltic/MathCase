@@ -260,8 +260,16 @@ _RIEMANN_PLAIN_ANSWERS = {
         "For other L-functions this proof does not apply, so that part stays open."
     ),
     "extended": (
-        "Not covered by the certified proof: Alpöge's announcement only expects the extended Riemann "
-        "hypothesis to follow. MathCase has no proof of it and did not check it."
+        "Not covered by the certified proof; MathCase has no released proof of it to check."
+    ),
+    "finite_field": (
+        "That is a different statement from the Riemann hypothesis for the zeta function, and the certified proof "
+        "does not cover it. For curves over finite fields it is a theorem of Weil (1948), and Deligne proved it "
+        "for smooth projective varieties over finite fields (1974). That comes from the literature; MathCase has not checked it."
+    ),
+    "other_family": (
+        "Not covered by the certified proof, which is about the Riemann zeta function and Dirichlet L-functions. "
+        "This question names a different object, so MathCase did not check it and says nothing about whether it is proved."
     ),
 }
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
@@ -295,21 +303,55 @@ _CIRCLE_AREA_QUESTIONS = (
 
 
 def _riemann_scope(claim: str) -> str | None:
-    """Which Riemann question is being asked: "riemann", "generalized", "extended" or None.
+    """Which Riemann question is being asked: "riemann", "generalized", "extended",
+    "finite_field", "other_family" or None.
 
-    A numeric instance is not the whole hypothesis, and wording that names
-    another L-function family is left to the generic path.
+    A numeric instance is not the whole hypothesis. Wording that names another
+    setting (curves over finite fields, Dedekind or Hecke L-functions, ...) is a
+    different statement from the one the certified proof covers, so it never gets
+    the proof's sentence.
     """
     lowered = claim.casefold()
     if re.search(r"\b\d+\b", lowered):
         return None
     if re.search(r"\bgrand\s+riemann\b", lowered):
         return None
+    if re.search(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered):
+        if re.search(r"\b(?:finite\s+fields?|function\s+fields?|weil)\b", lowered):
+            return "finite_field"
+        if re.search(
+            r"\b(?:curves?|varieties|variety|elliptic|dedekind|hecke|automorphic|artin|selberg|ihara|graphs?|"
+            r"number\s+fields?|modular\s+forms?|motives?|motivic|abelian|galois|representations?|symmetric|schemes?|"
+            r"surfaces?|jacobians?|zeta\s+functions?\s+of)\b",
+            lowered,
+        ):
+            return "other_family"
+        # Safe by default: only the zeta function, Dirichlet L-functions or characters, or no qualifier
+        # at all, may get the proof's sentence. Anything else named after "for", "of", "over" or "about"
+        # is a different object.
+        end = max(match.end() for match in re.finditer(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered))
+        qualifier = re.search(r"\b(?:for|of|over|about|concerning|regarding|on)\s+(?P<q>.+?)\s*[?!.]*\s*$", lowered[end:])
+        if qualifier:
+            named = qualifier.group("q")
+            harmless = re.match(
+                r"(?:sure|good|certain(?:ty)?|today|now|real|true|this|that|me|us|everyone|math(?:ematics)?|lean|claude|alp[oö]ge|"
+                r"the\s+proof|a\s+proof|proof)\b",
+                named,
+            )
+            covered = re.search(
+                r"\b(?:dirichlet|zeta|characters?|primes?|prime\s+numbers|q|rationals?|integers?)\b|ℚ|χ|\bl\s*\(\s*s\s*,",
+                named,
+            )
+            if not harmless and not covered:
+                return "other_family"
     if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
         return "extended"
     if re.search(
         r"\bgenerali[sz]ed\s+riemann\s+hypothesis\b|\bgrh\b|\briemann\s+hypothesis\s+for\s+dirichlet\b", lowered
     ):
+        return "generalized"
+    # Dirichlet L-functions and their characters (quadratic, real, primitive, mod q) are the generalized hypothesis.
+    if re.search(r"\bdirichlet\b|\bcharacters?\b|χ|\bl\s*\(\s*s\s*,", lowered):
         return "generalized"
     if re.search(r"\briemann\s+hypothesis\b", lowered) or re.fullmatch(
         r"\s*(?:is|has|was)\s+rh\s+(?:been\s+)?(?:still\s+)?(?:open|solved|proved|proven|true)\s*[?!.]?\s*", lowered
@@ -3437,10 +3479,22 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         result["explore_label"] = "Explore the saved number-theory evidence"
         return result
     riemann_scope = _riemann_scope(claim_for_math)
+    if riemann_scope in {"finite_field", "other_family"}:
+        result = _review_formalization(
+            "This is a different statement from the one the certified proof covers, and MathCase has not checked it.",
+            ["Did you mean the Riemann hypothesis for the zeta function, or the generalized Riemann hypothesis for Dirichlet L-functions? The certified proof covers both."],
+            plain_answer=_RIEMANN_PLAIN_ANSWERS[riemann_scope],
+        )
+        result["breakdown"] = [
+            "Read the question as a Riemann-type statement about a different object than the zeta function or Dirichlet L-functions",
+            "Compared it with what the certified proof covers",
+            "No checker ran; that statement is not part of the proof",
+        ]
+        result["model_note"] = "MathCase has no check of this statement and the certified proof does not cover it."
+        return result
     if riemann_scope == "extended":
         result = _review_formalization(
-            "The extended Riemann hypothesis is not covered by the certified proof; the announcement only expects it. "
-            "MathCase has no proof of it and did not check it.",
+            "The extended Riemann hypothesis is not covered by the certified proof; MathCase has no released proof of it to check.",
             ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? The certified proof covers both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS["extended"],
         )
