@@ -116,6 +116,18 @@ def _prime(value: int) -> bool:
     return True
 
 
+def _prime_number(value: Any) -> int:
+    """Read n for is_prime / is_composite: an integer, or its digits as text."""
+    if isinstance(value, str) and re.fullmatch(r"[+-]?[0-9]{1,%d}" % (number_theory.MAX_PRIMALITY_DIGITS + 1), value.strip()):
+        value = int(value.strip())
+    limit = 10 ** number_theory.MAX_PRIMALITY_DIGITS
+    if isinstance(value, bool) or not isinstance(value, int) or not -limit < value < limit:
+        raise projection.ConnectRefusal(
+            "CONCRETE_INPUT_INVALID", f"n must be a whole number of at most {number_theory.MAX_PRIMALITY_DIGITS} decimal digits."
+        )
+    return value
+
+
 def _prime_count_limit(value: Any) -> int:
     """Read the number to count primes up to: digits, as text or a whole number."""
     if isinstance(value, str) and re.fullmatch(r"[0-9]{1,%d}" % (number_theory.MAX_PRIME_COUNT_DIGITS + 1), value.strip()):
@@ -125,6 +137,16 @@ def _prime_count_limit(value: Any) -> int:
             "CONCRETE_INPUT_INVALID", f"limit must be a whole number of at most {number_theory.MAX_PRIME_COUNT_DIGITS + 1} digits."
         )
     return value
+
+
+def _prime_decision(n: int) -> tuple[bool, dict[str, Any] | None]:
+    """Trial division up to 10^12; above that, Miller's test with its certificate."""
+    if n < 2:
+        return False, None
+    if n <= _MAX_PRIME:
+        return _prime(n), None
+    evidence = number_theory.primality_evidence(n)
+    return bool(evidence["prime"]), evidence
 
 
 def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
@@ -149,18 +171,20 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
     if operation == "is_prime":
         if set(arguments) != {"n"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_prime arguments require n.")
-        # Trial division is intentionally bounded. A plain-question front
-        # door must decline a huge primality request rather than turning a
-        # cheap local route into an unbounded computation.
-        n = _integer(arguments["n"], "n", minimum=-_MAX_PRIME, maximum=_MAX_PRIME)
-        result: Any = _prime(n)
-        normalized_arguments = {"n": n}
+        # Trial division up to 10^12 is unchanged. Above it, Miller's test
+        # decides exactly (see number_theory.primality_evidence), within a
+        # fixed digit and work bound, and the receipt carries its certificate.
+        n = _prime_number(arguments["n"])
+        result: Any
+        result, evidence = _prime_decision(n)
+        normalized_arguments = {"n": n if abs(n) <= _MAX_PRIME else str(n)}
     elif operation == "is_composite":
         if set(arguments) != {"n"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_composite arguments require n.")
-        n = _integer(arguments["n"], "n", minimum=-_MAX_PRIME, maximum=_MAX_PRIME)
-        result = n >= 2 and not _prime(n)
-        normalized_arguments = {"n": n}
+        n = _prime_number(arguments["n"])
+        prime, evidence = _prime_decision(n)
+        result = n >= 2 and not prime
+        normalized_arguments = {"n": n if abs(n) <= _MAX_PRIME else str(n)}
     elif operation == "is_divisible":
         if set(arguments) != {"a", "b"}:
             raise projection.ConnectRefusal("CONCRETE_INPUT_INVALID", "is_divisible arguments require a and b.")
@@ -306,7 +330,7 @@ def _evaluate(inputs: Any, *, schema: str | None = None) -> dict[str, Any]:
         "scope": SCOPE,
     }
     if evidence is not None:
-        # Only a prime-count answer carries one; no other receipt changes.
+        # Only a primality answer above 10^12 and a prime-count answer carry one; no other receipt changes.
         core["evidence"] = evidence
     return {**core, "receipt_sha256": hashlib.sha256(_canonical(core)).hexdigest()}
 

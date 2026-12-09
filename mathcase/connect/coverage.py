@@ -98,9 +98,9 @@ _ROWS: tuple[dict[str, Any], ...] = (
     {
         "kind": "bounded primality",
         "state": "recognised_not_yet_checkable",
-        "examples": ["kind=primality, problem='97', answer='prime'"],
-        "checked_by": "mathcase_check_math exact trial division and factorization",
-        "boundary": "whole numbers up to 10^12; no unrestricted prime theorem claim",
+        "examples": ["kind=primality, problem='97', answer='prime'", "kind=primality, problem='170141183460469231731687303715884105727', answer='prime'"],
+        "checked_by": "mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2)",
+        "boundary": "whole numbers up to 1000 digits; a prime is certified up to 85 digits (the slowest case, measured, takes about 2 seconds at half a CPU) and a composite of any listed size by its witness; above 85 digits only the first prime bases are tried, and a number with no witness among them is declined, never called prime; the prime answer rests on the generalized Riemann hypothesis for Dirichlet L-functions, certified upstream (riemann-source-audit-v1), and the step from it to Miller's test is Bach 1990, a published proof that MathCase has not replayed",
     },
     {
         "kind": "integer factorization",
