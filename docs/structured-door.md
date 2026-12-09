@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 11; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 12; checked in set form: 41; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -54,6 +54,8 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 11; chec
 | number properties | ask in plain words | Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80? | typed bounded-concrete-math receipt |
 | prime counting | ask in plain words | How many primes are less than 1000?<br>How many primes are below a googol? | typed bounded-concrete-math receipt: an exact sieve up to 10^7, above it li(x) in integer interval arithmetic and Schoenfeld's 1976 bound |
 | prime counting, typed claim | ask in a set form | kind=prime_count, problem='1000', answer='168' | mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range |
+| idoneal numbers | ask in plain words | Is 1848 an idoneal number?<br>Is 11 an idoneal number? | typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact |
+| idoneal numbers, typed claim | ask in a set form | kind=idoneal, problem='1848', answer='idoneal' | mathcase_check_math: the same exact search, with the claim tested against it |
 | roots and factors | ask in plain words | What is the square root of 144?<br>Factor 1001 | integer and quadratic root/factor receipts |
 | circle area | ask in plain words | What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3? | exact coefficient-of-pi receipt and replay |
 | geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |
