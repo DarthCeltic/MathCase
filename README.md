@@ -24,7 +24,7 @@ Run the complete provider-free release gate with `uv run --no-project --with-req
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | The latest published bundle is [1.20.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.20.0). This checkout prepares 1.21.0; its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Downloadable MCP bundle | 11 | The latest published bundle is [1.21.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.21.0). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 19 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and tools for checking Lean proof revisions. |
 
 In a new connected chat, ask the following question.
@@ -54,9 +54,9 @@ and [the two-engine walk](docs/END-TO-END.md#two-engine-ci-walk).
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-6 of the 52 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+6 of the 55 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 9; checked in set form: 40; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 11; checked in set form: 41; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ For a separate formal check, see the [saved Anthropic proof comparison](reproduc
 | What happens on an 8×8 Ising grid at half filling? | At boundary lengths 116, 118 and 120, a separate row transfer counts 37,504, 2,048 and 1,920 arrangements. [One-command recount and altered-count check](docs/ising-8x8-replay.md) · [Flagship receipt](reproduction/ising-fixed-density-log-concavity-v1/receipt.json) · [Outside replay of the flagship Python checker](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216) |
 | When must a Collatz trajectory drop? | A Lean-checked sufficient condition for a first drop under a specified parity condition. [23-step result and replay](reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) |
 
-[All replay packages](reproduction/README.md) · [Machine-readable case registry](reproduction/CASE_REGISTRY.json) · [Portable package index](reproduction/PACKAGE_INDEX.json) · [Registry view](docs/CASE_REGISTRY.md) · [Integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md) · [Replay envelope schema](schemas/mathcase-registered-replay-v1.schema.json) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
+[All replay packages](reproduction/README.md) · [Machine-readable case registry](reproduction/CASE_REGISTRY.json) · [Portable package index](reproduction/PACKAGE_INDEX.json) · [Registry view](docs/CASE_REGISTRY.md) · [Replay envelope schema](schemas/mathcase-registered-replay-v1.schema.json) · [Datasets](DATASETS.md) · [Research atlas](paper/mathcase-research-atlas-v1/README.md) · [Public wiki and roadmap](docs/MATHCASE-WIKI.md)
 
 The live connector source/citation inventory is also checked offline by
 [`scripts/check_citations.py`](scripts/check_citations.py) against the
@@ -123,4 +123,4 @@ Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for you
 
 ## Portable package index
 
-The repository currently exposes 60 `mathcase-package-v1` manifests through the committed [portable package index](reproduction/PACKAGE_INDEX.json). From a clean checkout, run `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json` to verify that the checked-in index can be rebuilt exactly, or omit `--check` to inspect a freshly generated copy. This discovery step rehashes every bound file without executing a checker. Run `go run ./cmd/mathcase verify PACKAGE` for hash-only verification, or add `--run-checker` to opt into the package's recorded checker. A package pass confirms the saved bytes and declared scope; it does not silently turn a saved receipt into a new proof. See [the package format](docs/PACKAGE_FORMAT.md), [the registry view](docs/CASE_REGISTRY.md) and [the integration ledger](docs/MATHCASE-INTEGRATION-LEDGER.md).
+The repository currently exposes 60 `mathcase-package-v1` manifests through the committed [portable package index](reproduction/PACKAGE_INDEX.json). From a clean checkout, run `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json` to verify that the checked-in index can be rebuilt exactly, or omit `--check` to inspect a freshly generated copy. This discovery step rehashes every bound file without executing a checker. Run `go run ./cmd/mathcase verify PACKAGE` for hash-only verification, or add `--run-checker` to opt into the package's recorded checker. A package pass confirms the saved bytes and declared scope; it does not silently turn a saved receipt into a new proof. See [the package format](docs/PACKAGE_FORMAT.md) and [the registry view](docs/CASE_REGISTRY.md).

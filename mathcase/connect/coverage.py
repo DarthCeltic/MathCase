@@ -108,9 +108,16 @@ _ROWS: tuple[dict[str, Any], ...] = (
     {
         "kind": "bounded primality",
         "state": "recognised_not_yet_checkable",
-        "examples": ["kind=primality, problem='97', answer='prime'"],
-        "checked_by": "mathcase_check_math exact trial division and factorization",
-        "boundary": "whole numbers up to 10^12; no unrestricted prime theorem claim",
+        "examples": ["kind=primality, problem='97', answer='prime'", "kind=primality, problem='170141183460469231731687303715884105727', answer='prime'"],
+        "checked_by": "mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2)",
+        "boundary": "whole numbers up to 1000 digits; a prime is certified up to 85 digits (the slowest case, measured, takes about 2 seconds at half a CPU) and a composite of any listed size by its witness; above 85 digits only the first prime bases are tried, and a number with no witness among them is declined, never called prime; the prime answer rests on the generalized Riemann hypothesis for Dirichlet L-functions, certified upstream (riemann-source-audit-v1), and the step from it to Miller's test is Bach 1990, a published proof that MathCase has not replayed; numbers written 2^p - 1 are answered by the Lucas-Lehmer test instead (see Mersenne numbers)",
+    },
+    {
+        "kind": "Mersenne numbers",
+        "state": "answers",
+        "examples": ["Is 2^127 - 1 prime?", "Is 2^67 - 1 prime?"],
+        "checked_by": "typed bounded-concrete-math receipt: the Lucas-Lehmer test, which is exact and needs no unproved hypothesis; a composite exponent gives its exact factor 2^a - 1",
+        "boundary": "2^p - 1 for whole numbers p from 2 to 14000, the limit measured at 0.5 CPU; below 10^12 the trial-division route answers; kind=primality also takes 2^p-1 or the digits of such a number",
     },
     {
         "kind": "integer factorization",
@@ -380,6 +387,20 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "examples": ["Is 91 prime?", "What is the gcd of 84 and 126?", "What is 15% of 80?"],
         "checked_by": "typed bounded-concrete-math receipt",
         "boundary": "allowlisted finite inputs and exact integer arithmetic",
+    },
+    {
+        "kind": "prime counting",
+        "state": "answers",
+        "examples": ["How many primes are less than 1000?", "How many primes are below a googol?"],
+        "checked_by": "typed bounded-concrete-math receipt: an exact sieve up to 10^7, above it li(x) in integer interval arithmetic and Schoenfeld's 1976 bound",
+        "boundary": "x from 2 to 10^1000; exact up to 10^7, above that a guaranteed range with its certain leading digits, never a single count; the range rests on the Riemann hypothesis, certified upstream (riemann-source-audit-v1), and MathCase has not replayed Schoenfeld's step from it",
+    },
+    {
+        "kind": "prime counting, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=prime_count, problem='1000', answer='168'"],
+        "checked_by": "mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range",
+        "boundary": "x from 2 to 10^1000 as digits or base^exponent; above 10^7 a claim outside the guaranteed range is refuted and a claim inside it is declined, because the range does not confirm one exact count",
     },
     {
         "kind": "roots and factors",

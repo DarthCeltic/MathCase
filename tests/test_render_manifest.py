@@ -2,7 +2,12 @@
 
 from pathlib import Path
 import re
+import shutil
+import tempfile
 import unittest
+from unittest.mock import patch
+
+from mathcase.connect import registered_replay
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +56,33 @@ class RenderManifestTests(unittest.TestCase):
         self.assertLess(dockerfile.index(fetch), dockerfile.index("USER 1000:1000"))
         workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
         self.assertIn('"status":"fetched"', workflow)
+
+    def test_image_carries_the_scripts_of_exactly_the_packages_the_host_runs_live(self):
+        # Build the file tree the Dockerfile copies (the reproduction files only), point the replay
+        # adapter at it, and ask which packages it then calls live. A live package whose script is
+        # missing from the image used to fail on the host with "could not be normalized".
+        dockerfile = (ROOT / "deploy" / "mcp-http" / "Dockerfile").read_text(encoding="utf-8")
+        sources = []
+        for line in dockerfile.splitlines():
+            match = re.match(r"COPY\s+(?:--\S+\s+)*(.+)$", line.strip())
+            if match:
+                sources.extend(match.group(1).split()[:-1])
+        with tempfile.TemporaryDirectory() as raw:
+            image = Path(raw)
+            for source in sources:
+                path = ROOT / source
+                if source.startswith("reproduction/") and path.is_file():
+                    (image / source).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(path, image / source)
+            with patch.object(registered_replay, "ROOT", image):
+                live = {package_id for package_id in registered_replay.FLAGSHIPS if registered_replay.is_live(package_id)}
+                self.assertTrue((image / "reproduction" / "riemann-source-audit-v1" / "check_sources.py").is_file())
+        self.assertEqual(
+            live,
+            {"ising-fixed-density-log-concavity-v1", "ramsey-r66-paley101-v1", "riemann-source-audit-v1"},
+        )
+        ignore = (ROOT / "deploy" / "mcp-http" / "Dockerfile.dockerignore").read_text(encoding="utf-8")
+        self.assertIn("!reproduction/riemann-source-audit-v1/check_sources.py", ignore)
 
     def test_host_verification_workflow_waits_for_render_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")

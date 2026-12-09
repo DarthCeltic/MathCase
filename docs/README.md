@@ -9,10 +9,8 @@ documents and scoreboards are frozen: their bytes are never regenerated.
 2. [Plain-question scoreboard](MATHCASE-SCOREBOARD.md) — the reproducible
    front-door baseline.
 3. [Case registry](CASE_REGISTRY.md) — the generated catalog view.
-4. [Integration ledger](MATHCASE-INTEGRATION-LEDGER.md) — dated release
-   checkpoints and controls.
-5. [Local development](LOCAL_DEVELOPMENT.md) — run the source and tests.
-6. [Hosted MCP](hosted-mcp.md) — connection, limits and wake-up behavior.
+4. [Local development](LOCAL_DEVELOPMENT.md) — run the source and tests.
+5. [Hosted MCP](hosted-mcp.md) — connection, limits and wake-up behavior.
 
 ## Reference
 
