@@ -496,6 +496,88 @@ class PipelineTests(unittest.TestCase):
                 self.assertNotIn("Proved", answer)
                 self.assertNotIn("remains open", answer)
 
+    def test_riemann_hypothesis_in_another_setting_never_gets_the_proof_sentence(self):
+        weil = (
+            "Is the Riemann hypothesis for curves over finite fields true?",
+            "Was the Riemann hypothesis for function fields proved?",
+            "Is the Weil Riemann hypothesis proved?",
+        )
+        other = (
+            "Is the Riemann hypothesis for elliptic curves true?",
+            "Is the generalized Riemann hypothesis for Dedekind zeta functions proved?",
+            "Is the Riemann hypothesis for Hecke L-functions true?",
+            "Is the generalized Riemann hypothesis for number fields proved?",
+        )
+        for question in weil + other:
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                answer = formalization["plain_answer"]
+                self.assertNotIn("Alpöge", answer)
+                self.assertNotIn("Lean", answer)
+                self.assertNotIn("has been proved", answer)
+                self.assertNotIn("case_suggestions", formalization)
+                self.assertEqual(
+                    answer.startswith("That is a different statement from the Riemann hypothesis for the zeta function"),
+                    question in weil,
+                )
+                self.assertEqual(answer.startswith("Not covered by the certified proof, which is about"), question in other)
+        weil_answer = pipeline.start_pipeline(weil[0])["data"]["pipeline"]["formalization"]["plain_answer"]
+        self.assertIn("a theorem of Weil (1948)", weil_answer)
+        self.assertIn("Deligne", weil_answer)
+        self.assertIn("MathCase has not checked it", weil_answer)
+        # Any other named object is a different statement: the proof sentence is only for the zeta
+        # function, Dirichlet L-functions or characters, or no qualifier at all.
+        for question in (
+            "Is the Riemann hypothesis for motives proved?",
+            "Is the Riemann hypothesis for elliptic curves over Q true?",
+            "Has the Riemann hypothesis been proved for abelian varieties?",
+            "Is the Riemann hypothesis true for Galois representations?",
+            "Is the generalized Riemann hypothesis proved for symmetric powers?",
+            "Is the Riemann hypothesis proved for L-functions?",
+            "Is the Riemann hypothesis proved for quaternions?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "other_family")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("Not covered by the certified proof, which is about"), question)
+                self.assertNotIn("has been proved", answer)
+                self.assertNotIn("Alpöge", answer)
+        self.assertEqual(pipeline._riemann_scope("Is the generalized Riemann hypothesis true for Dirichlet L-functions of real characters?"), "generalized")
+        # Wording about the primes or the rationals is the ordinary hypothesis; wording about characters is the generalized one.
+        ordinary = (
+            "Is the Riemann hypothesis about prime numbers true?",
+            "Is the Riemann hypothesis true for the primes?",
+            "Has the Riemann hypothesis about the distribution of primes been proved?",
+            "Is the Riemann hypothesis true over Q?",
+            "Is the Riemann hypothesis true over the rationals?",
+        )
+        characters = (
+            "Is the Riemann hypothesis for quadratic characters proved?",
+            "Is the Riemann hypothesis for Dirichlet L-functions of real characters true?",
+            "Is the Riemann hypothesis true for all Dirichlet characters?",
+            "Is the Riemann hypothesis true for primitive characters mod q?",
+        )
+        for question in ordinary:
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "riemann")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertNotIn("different object", answer)
+                self.assertFalse(answer.startswith("Not covered"), answer)
+        for question in characters:
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "generalized")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"), answer)
+        for question in ("Is the Riemann hypothesis proved for the Riemann zeta function?", "Is there a proof of the Riemann hypothesis?", "Was the Riemann hypothesis proven in Lean?"):
+            self.assertEqual(pipeline._riemann_scope(question), "riemann", question)
+        # Questions that mention a graph, a curve or a field without asking the hypothesis are not touched.
+        for question in ("Explain this graph claim", "Is every elliptic curve over the rationals modular?"):
+            self.assertIsNone(pipeline._riemann_scope(question), question)
+        # The settings the proof does cover are unchanged.
+        for question in ("Is the Riemann hypothesis for Dirichlet L-functions true?", "Is the generalized Riemann hypothesis true?"):
+            answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+            self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"), question)
+
     def test_named_problem_spellings_share_open_routes_and_settled_prime_rows_do_not(self):
         open_questions = (
             "Prove the Collatz conjecture",
