@@ -28,6 +28,19 @@ def load() -> dict[str, Any]:
     for entry in registry["entries"]:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             raise RuntimeError("MathCase case registry contains an invalid entry")
+        external_ids = entry.get("external_ids")
+        if external_ids is not None:
+            source = external_ids.get("formal_conjectures") if isinstance(external_ids, dict) else None
+            if (
+                not isinstance(source, dict)
+                or not all(isinstance(source.get(key), str) and source[key] for key in ("repository", "commit", "declaration", "file"))
+                or not re.fullmatch(r"[0-9a-f]{40}", source["commit"])
+                or not isinstance(external_ids.get("arxiv"), list)
+                or not isinstance(external_ids.get("oeis"), list)
+                or not isinstance(external_ids.get("relation"), str)
+                or not (external_ids.get("erdos_problem") is None or isinstance(external_ids["erdos_problem"], int))
+            ):
+                raise RuntimeError("MathCase case registry contains invalid external IDs")
         package_contract = entry.get("package_contract")
         if package_contract is not None:
             required = {

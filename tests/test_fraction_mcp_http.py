@@ -18,7 +18,7 @@ import anyio
 from mcp import Client, StdioServerParameters
 import uvicorn
 
-from mathcase.connect import fraction_server, fractions
+from mathcase.connect import catalog, fraction_server, fractions
 from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
@@ -359,13 +359,22 @@ class FractionHTTPTests(unittest.TestCase):
         with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "a" * 40}):
             status, _headers, body = self.request("GET", "/healthz")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {
+        health = json.loads(body)
+        counts = health.pop("catalog")
+        self.assertEqual(health, {
             "status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40,
             "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })
+        listed = catalog.find_case("")["data"]
+        self.assertEqual(counts, listed["counts"])
+        self.assertEqual(counts["typed_cases"], len(listed["matches"]))
+        self.assertEqual(counts["registry_packages"], listed["registry"]["packages"])
+        self.assertGreater(counts["registry_packages"], counts["typed_cases"])
         with patch.dict(os.environ, {"RENDER_GIT_COMMIT": "not-a-commit"}):
             status, _headers, body = self.request("GET", "/healthz")
-        self.assertEqual(json.loads(body), {
+        health = json.loads(body)
+        health.pop("catalog")
+        self.assertEqual(health, {
             "status": "ok", "version": fraction_server.VERSION, "commit": "",
             "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })

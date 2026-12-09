@@ -292,6 +292,14 @@ def check_catalog(tool, release, profile):
     return advertised_ids, verdicts
 
 
+def check_catalog_counts(tool, health, case_ids):
+    """/healthz and find_case give the same named counts, and typed_cases is the discovered case IDs."""
+    counts = tool("find_case")["data"].get("counts")
+    expect("health catalog counts", health["catalog"], counts)
+    expect("health typed cases", health["catalog"]["typed_cases"], len(case_ids))
+    return health["catalog"]
+
+
 def catalog_replays(tool, release, profile):
     advertised_ids, verdicts = check_catalog(tool, release, profile)
     discovery = {
@@ -566,6 +574,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             receipt["input_description_count"] = expected_descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
         receipt["catalog_replays"], receipt["catalog_case_ids"] = catalog_replays(tool, release, profile)
+        if release == CURRENT_RELEASE and "catalog" in health:
+            receipt["catalog_counts"] = check_catalog_counts(tool, health, receipt["catalog_case_ids"])
 
     def check_board(data, route, fragment, digest):
         link = urlsplit(data["board_url"])
