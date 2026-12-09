@@ -321,6 +321,25 @@ INVENTORY_POINTER = {
 }
 
 
+def _catalog_counts(typed_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The numbers a reader meets for "the catalog", each named for what it counts."""
+    summary = registry.summary()
+    return {
+        "typed_cases": len(typed_rows),
+        "registry_packages": summary["packages"],
+        "runnable_packages": summary["runnable"],
+        "documented_packages": summary["documented"],
+        "cataloged_packages": summary["cataloged"],
+        "note": (
+            "typed_cases are the checks mathcase_check_case runs from typed input. "
+            "registry_packages are evidence packages in the repository; list them with mathcase_get_coverage. "
+            "runnable_packages are named by a top-level public runner, documented_packages by the reference files "
+            "(each keeps its own checker where it has one), and cataloged_packages are those listed in "
+            "reproduction/CASE_CATALOG.md. These count different things and are not the same list."
+        ),
+    }
+
+
 def _bound_registry_rows(
     matches: list[dict[str, Any]], registry_matches: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
@@ -594,6 +613,8 @@ def find_case(question: str = "") -> dict:
         "inventory": {**INVENTORY_POINTER, "sections": list(INVENTORY_POINTER["sections"])},
     }
     data["registry_matches_total"] = registry_total
+    if not query:
+        data["counts"] = _catalog_counts([row for row in matches if not isinstance(row.get("package_id"), str)])
     if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {
