@@ -76,6 +76,19 @@ def _receipt_numbers(receipt):
     if isinstance(result, dict) and set(result) == {"lower", "upper"}:
         # a guaranteed range: the sentence must show both ends
         return [Fraction(int(result["lower"])), Fraction(int(result["upper"]))]
+    computed = receipt.get("computed")
+    if isinstance(computed, list):
+        # a list result (mode, quartiles, five-number summary, outliers): every entry must be shown
+        entries = [_as_fraction(item) for item in computed]
+        if None in entries:
+            return None
+        if not entries and isinstance(receipt.get("details"), dict):
+            # no outliers: the sentence must show the quartiles its fences came from
+            entries = [_as_fraction(receipt["details"][name]) for name in ("q1", "q3")]
+        return entries or None
+    if isinstance(computed, str) and "sqrt" in computed and "computed_decimal_3dp_rounded" in receipt:
+        # an exact radical: the sentence shows it and its rounded decimal
+        return [Fraction(receipt["computed_decimal_3dp_rounded"])]
     for key in ("result", "computed", "left", "exact_probability"):
         if key in receipt:
             value = _as_fraction(receipt[key])
