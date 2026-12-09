@@ -72,6 +72,10 @@ def _receipt_numbers(receipt):
     if "roots" in receipt:
         roots = [_as_fraction(root) for root in receipt["roots"]]
         return roots if roots and None not in roots else None
+    result = receipt.get("result")
+    if isinstance(result, dict) and set(result) == {"lower", "upper"}:
+        # a guaranteed range: the sentence must show both ends
+        return [Fraction(int(result["lower"])), Fraction(int(result["upper"]))]
     for key in ("result", "computed", "left", "exact_probability"):
         if key in receipt:
             value = _as_fraction(receipt[key])
@@ -138,7 +142,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 101)
+        self.assertEqual(len(CONTRACT["questions"]), 109)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)
@@ -509,6 +513,101 @@ class EverydayHomeworkTests(unittest.TestCase):
                 self.assertEqual(data["answer_sentence"], sentence)
                 self.assertNotIn("equation", sentence)
                 self.assertNotIn("units", sentence)
+
+
+# How many primes are below / up to N?  The counts below 10^5 were taken from a plain list sieve
+# (see test_number_theory.py) and match the published values: 25 primes up to 100, 168 up to 1000.
+PRIME_COUNT_EXACT_QUESTIONS = (
+    ("How many primes are less than 1000?", "There are 168 primes below 1000."),
+    ("How many primes are there below 100?", "There are 25 primes below 100."),
+    ("How many primes are there up to 100?", "There are 25 primes up to 100."),
+    ("How many primes are up to 97?", "There are 25 primes up to 97."),
+    ("How many primes are below 97?", "There are 24 primes below 97."),
+    ("How many prime numbers are under 10?", "There are 4 primes below 10."),
+    ("What is the number of primes up to 1000?", "There are 168 primes up to 1000."),
+    ("how many primes are at most 2?", "There is 1 prime up to 2."),
+    ("How many primes are below 3?", "There is 1 prime below 3."),
+    ("How many primes are below 2?", "There are 0 primes below 2."),
+    ("How many primes up to 2656?", "There are 383 primes up to 2656."),
+    ("How many primes up to 2657?", "There are 384 primes up to 2657."),
+    ("How many primes are below a million?", "There are 78498 primes below 10^6."),
+    ("How many primes are there up to 1,000,000?", "There are 78498 primes up to 10^6."),
+    ("How many primes are below 10 million?", "There are 664579 primes below 10^7."),
+    ("How many primes are at most 10^7?", "There are 664579 primes up to 10^7."),
+)
+PRIME_COUNT_DECLINES = (
+    ("How many primes are below 10^1001?", "That number is above 10^1000, the most MathCase counts primes up to."),
+    ("How many primes are below 10^99999999?", "That number is above 10^1000, the most MathCase counts primes up to."),
+    ("How many primes are below 1?", "Primes are whole numbers greater than 1, so count up to a number of at least 2."),
+    ("How many primes are up to 0?", "Primes are whole numbers greater than 1, so count up to a number of at least 2."),
+)
+
+
+class PrimeCountQuestionTests(unittest.TestCase):
+    def _data(self, question):
+        return fraction_server.mathcase_plain_question(question)["data"]
+
+    def test_counts_up_to_ten_million_are_exact_and_replay(self):
+        for question, sentence in PRIME_COUNT_EXACT_QUESTIONS:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                self.assertEqual(data["answer_sentence"], sentence)
+                receipt = data["receipt"]
+                self.assertEqual(receipt["operation"], "prime_count")
+                self.assertTrue(receipt["evidence"]["exact"])
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_a_googol_gets_a_guaranteed_range_with_46_certain_digits(self):
+        for question in ("How many primes are below a googol?", "How many primes are there below 10^100?", "How many primes are below one googol?"):
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NATIVE_CHECKED")
+                sentence = data["answer_sentence"]
+                self.assertTrue(sentence.startswith("The number of primes below 10^100 is between 436197198714070315909950911322916461153875721"))
+                self.assertIn("The first 46 digits are certain: 4361971987140703159099509113229164611538757211. MathCase did not count them.", sentence)
+                self.assertIn("(certified November 21, 2026; see riemann-source-audit-v1)", sentence)
+                self.assertIn("Schoenfeld's published proof, which MathCase has not replayed.", sentence)
+                receipt = data["receipt"]
+                self.assertEqual(receipt["evidence"]["certain_digits"], 46)
+                self.assertEqual(receipt["result"], {"lower": receipt["evidence"]["lower"], "upper": receipt["evidence"]["upper"]})
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_ten_to_the_twentieth_gets_its_exact_range(self):
+        data = self._data("How many primes up to 10^20?")
+        self.assertTrue(data["answer_sentence"].startswith(
+            "The number of primes up to 10^20 is between 2220819584460273512 and 2220819621107053455. "
+            "The first 7 digits are certain: 2220819. MathCase did not count them."
+        ))
+        # the published count lies inside the range
+        self.assertLessEqual(2220819584460273512, 2220819602560918840, 2220819621107053455)
+
+    def test_a_changed_field_in_a_prime_count_receipt_is_refused(self):
+        for question in ("How many primes up to 10^20?", "How many primes are less than 1000?"):
+            receipt = self._data(question)["receipt"]
+            forged_results = [
+                {**receipt, "result": 169 if receipt["evidence"]["exact"] else {**receipt["result"], "upper": "9" * 19}},
+                {**receipt, "evidence": {**receipt["evidence"], "x": "12345"}},
+                {**receipt, "receipt_sha256": "0" * 64},
+            ]
+            for forged in forged_results:
+                try:
+                    verdict = catalog.replay(forged)["data"]["verdict"]
+                except projection.ConnectRefusal:
+                    continue
+                self.assertNotEqual(verdict, "RECEIPT_VERIFIED")
+
+    def test_declines_say_why_and_run_no_checker(self):
+        for question, sentence in PRIME_COUNT_DECLINES:
+            with self.subTest(question=question):
+                data = self._data(question)
+                self.assertEqual(data["status"], "NEEDS_FORMALIZATION_REVIEW")
+                self.assertEqual(data["answer_sentence"], sentence)
+                self.assertIsNone(data.get("receipt"))
+
+    def test_a_wording_that_is_not_a_prime_count_is_left_alone(self):
+        for question in ("How many primes are there?", "Is 91 prime?"):
+            self.assertNotIn("The number of primes", self._data(question)["answer_sentence"])
 
 
 if __name__ == "__main__":

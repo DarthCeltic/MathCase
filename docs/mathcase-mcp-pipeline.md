@@ -257,7 +257,11 @@ feet?` or `How many feet are in a mile?`; the exact table covers length, time
 and mass (yard, centimetre, minute, week, gram, pound, ounce and the units
 already there), each unit carries its dimension, and a question across
 dimensions (`How many feet are in an hour?`) is declined with a sentence saying
-what each unit measures. The response carries the typed inputs, computed
+what each unit measures. A prime count
+(`How many primes are below a googol?`) is answered exactly up to 10^7; above
+that the answer is a range with its certain leading digits, computed from
+li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
+is proved, and never a single count. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. The Riemann hypothesis is not treated as an open

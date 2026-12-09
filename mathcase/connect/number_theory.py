@@ -28,10 +28,12 @@ SCOPE = (
     "divisibility, bounded primality/factorization, base conversion, factorials, "
     "counting, and bounded arithmetic/geometric sequences."
 )
+# SCOPE is part of every receipt's hashed core, so its words never change: a
+# receipt saved before a new kind existed must still replay byte for byte.
 KINDS = {
     "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
     "primality", "integer_factorization", "base_conversion", "factorial",
-    "choose", "permutations", "sequence_sum", "sequence_term",
+    "choose", "permutations", "sequence_sum", "sequence_term", "prime_count",
 }
 MAX_ABS = 10**12
 MAX_TERMS = 10000
@@ -225,6 +227,275 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
     return residue, modulus
 
 
+# --- How many primes are there up to x? -------------------------------------
+#
+# Up to PRIME_COUNT_EXACT_LIMIT the count is exact (a sieve).  Above it the
+# answer is a range that is guaranteed, not a count:
+#
+#   Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18): if the
+#   Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for
+#   every x above 2657 (the scan reads 2,657 < x; the bound is used only for
+#   x > 2657, which holds whether the printed sign is < or <=), where li(x) is
+#   the principal-value integral of dt / ln t from 0 to x, as in Rosser and
+#   Schoenfeld (1962), not Li(x) = li(x) - li(2).
+#
+# The Riemann hypothesis is proved (certified November 21, 2026; see
+# riemann-source-audit-v1), so the bound holds for every such x.  li(x) is
+# computed from its convergent series
+#
+#   li(x) = gamma + ln(ln x) + sum over k >= 1 of (ln x)^k / (k * k!)
+#
+# in integer fixed-point arithmetic.  Every quantity is an interval with
+# integer ends, rounded outward at each step; no floating-point number is used.
+# The Euler constant and pi enter as 100-decimal enclosures from OEIS A001620
+# and A000796 (the tests recompute both independently).
+
+MAX_PRIME_COUNT_DIGITS = 1000
+PRIME_COUNT_EXACT_LIMIT = 10**7
+PRIME_COUNT_THEOREM_FROM = 2658  # the bound is stated for x above 2657
+_PRIME_COUNT_GUARD_BITS = 96
+_PRIME_COUNT_DECIMALS = 10
+_CONSTANT_SCALE = 10**100
+_PI_SCALED = 31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679
+_EULER_SCALED = 5772156649015328606065120900824024310421593359399235988057672348848677267776646709369470632917467495
+_PRIME_COUNT_LEDGER = {
+    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
+    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, "
+    "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
+    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+}
+
+
+def _ceil_div(numerator: int, denominator: int) -> int:
+    return -((-numerator) // denominator)
+
+
+def _atanh_interval(numerator: int, denominator: int, bits: int) -> tuple[int, int]:
+    """Enclose atanh(numerator/denominator) * 2**bits, for 0 <= numerator/denominator <= 1/3."""
+    one = 1 << bits
+    z_low, z_high = (numerator << bits) // denominator, _ceil_div(numerator << bits, denominator)
+    z2_low, z2_high = (z_low * z_low) >> bits, _ceil_div(z_high * z_high, one)
+    power_low, power_high = z_low, z_high
+    total_low = total_high = 0
+    for j in range(bits // 3 + 8):  # z^2 <= 1/9, so each term is at least 3.1 bits smaller
+        divisor = 2 * j + 1
+        total_low += power_low // divisor
+        total_high += _ceil_div(power_high, divisor)
+        power_low = (power_low * z2_low) >> bits
+        power_high = _ceil_div(power_high * z2_high, one)
+    return total_low, total_high + 1
+
+
+_LN2_CACHE: dict[int, tuple[int, int]] = {}
+
+
+def _ln2_interval(bits: int) -> tuple[int, int]:
+    """ln 2 = 2 atanh(1/3), enclosed and scaled by 2**bits."""
+    if bits not in _LN2_CACHE:
+        low, high = _atanh_interval(1, 3, bits)
+        _LN2_CACHE[bits] = (2 * low, 2 * high)
+    return _LN2_CACHE[bits]
+
+
+def _ln_integer_interval(n: int, bits: int) -> tuple[int, int]:
+    """Enclose ln(n) * 2**bits for a whole number n >= 1."""
+    guard = 16
+    work = bits + guard
+    exponent = n.bit_length() - 1
+    ln2_low, ln2_high = _ln2_interval(work)
+    atanh_low, atanh_high = _atanh_interval(n - (1 << exponent), n + (1 << exponent), work)
+    low = exponent * ln2_low + 2 * atanh_low
+    high = exponent * ln2_high + 2 * atanh_high
+    return low >> guard, _ceil_div(high, 1 << guard)
+
+
+def _li_series_interval(t_low: int, t_high: int, bits: int) -> tuple[int, int]:
+    """Enclose the sum of t^k / (k * k!) for k >= 1, with t scaled by 2**bits.
+
+    Every term grows with t, so the lower end uses t_low rounded down and the
+    upper end t_high rounded up.  Past k = 2t the terms at least halve, so
+    what is left after the last term added is at most that last term.
+    """
+    one = 1 << bits
+    target = one >> 24  # stop once a term is below 2^-24
+    floor_k = 2 * _ceil_div(t_high, one) + 2
+    term_low = t_low
+    term_high = t_high
+    total_low = total_high = 0
+    k = 1
+    while True:
+        total_low += term_low // k
+        last_high = _ceil_div(term_high, k)
+        total_high += last_high
+        if k >= floor_k and last_high <= target:
+            return total_low, total_high + last_high
+        k += 1
+        term_low = ((term_low * t_low) >> bits) // k
+        term_high = _ceil_div(_ceil_div(term_high * t_high, one), k)
+
+
+def _fixed_text(scaled: int, bits: int, places: int, *, up: bool) -> str:
+    """Write scaled / 2**bits as a decimal with `places` decimals, rounded up or down."""
+    unit = 10**places
+    value = scaled * unit
+    number = _ceil_div(value, 1 << bits) if up else value >> bits
+    return f"{number // unit}.{number % unit:0{places}d}"
+
+
+def _decimal_to_integer_ratio(text: str) -> tuple[int, int]:
+    whole, _, fraction = text.partition(".")
+    return int(whole + fraction), 10 ** len(fraction)
+
+
+def prime_count_exact(x: int) -> int:
+    """Number of primes p <= x, by a sieve of the odd numbers."""
+    if x < 2:
+        return 0
+    size = (x - 1) // 2  # the odd numbers 3, 5, ..., up to x
+    sieve = bytearray(b"\x01") * size
+    for index in range(size):
+        prime = 2 * index + 3
+        square_index = (prime * prime - 3) // 2
+        if square_index >= size:
+            break
+        if sieve[index]:
+            sieve[square_index::prime] = bytes(len(range(square_index, size, prime)))
+    return 1 + sum(sieve)
+
+
+def prime_count_enclosure(x: int) -> dict[str, Any]:
+    """Lower and upper bounds for the number of primes up to x, from Schoenfeld's Corollary 1."""
+    if x < PRIME_COUNT_THEOREM_FROM:
+        raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", f"The bound is stated for x of at least {PRIME_COUNT_THEOREM_FROM}.")
+    bits = x.bit_length() + _PRIME_COUNT_GUARD_BITS
+    one = 1 << bits
+    t_low, t_high = _ln_integer_interval(x, bits)  # ln x
+    ln_t_low = _ln_integer_interval(t_low, bits)[0] - bits * _ln2_interval(bits)[1]
+    ln_t_high = _ln_integer_interval(t_high, bits)[1] - bits * _ln2_interval(bits)[0]
+    series_low, series_high = _li_series_interval(t_low, t_high, bits)
+    euler_low = (_EULER_SCALED << bits) // _CONSTANT_SCALE
+    euler_high = _ceil_div((_EULER_SCALED + 1) << bits, _CONSTANT_SCALE)
+    li_low = euler_low + ln_t_low + series_low
+    li_high = euler_high + ln_t_high + series_high
+    # E = sqrt(x) * ln(x) / (8 * pi), rounded up
+    pi_low = (_PI_SCALED << bits) // _CONSTANT_SCALE
+    root_high = math.isqrt(x << (2 * bits)) + 1
+    error_high = _ceil_div(root_high * t_high, 8 * pi_low)
+    places = _PRIME_COUNT_DECIMALS
+    li_low_text = _fixed_text(li_low, bits, places, up=False)
+    li_high_text = _fixed_text(li_high, bits, places, up=True)
+    error_text = _fixed_text(error_high, bits, places, up=True)
+    # The ledger row is applied to the printed decimals, so the receipt can be rechecked by hand.
+    low_num, unit = _decimal_to_integer_ratio(li_low_text)
+    high_num, _ = _decimal_to_integer_ratio(li_high_text)
+    error_num, _ = _decimal_to_integer_ratio(error_text)
+    lower = _ceil_div(low_num - error_num, unit)
+    upper = (high_num + error_num) // unit
+    lower_text, upper_text = str(lower), str(upper)
+    shared = 0
+    if len(lower_text) == len(upper_text):
+        while shared < len(lower_text) and lower_text[shared] == upper_text[shared]:
+            shared += 1
+    return {
+        "x": str(x),
+        "exact": False,
+        "lower": lower_text,
+        "upper": upper_text,
+        "certain_digits": shared,
+        "certain_prefix": lower_text[:shared],
+        "digits": len(lower_text) if len(lower_text) == len(upper_text) else None,
+        "li_low": li_low_text,
+        "li_high": li_high_text,
+        "error_bound": error_text,
+        "decimals": places,
+        "working_bits": bits,
+        "ledger": _PRIME_COUNT_LEDGER,
+    }
+
+
+def prime_count_evidence(x: int) -> dict[str, Any]:
+    """The exact count up to the exact limit, and the guaranteed range above it."""
+    if not isinstance(x, int) or isinstance(x, bool):
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use a whole number.")
+    if x < 1:
+        raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", "Primes are whole numbers greater than 1, so count up to a number of at least 2.")
+    if x > 10**MAX_PRIME_COUNT_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"x must be at most 10^{MAX_PRIME_COUNT_DIGITS}.")
+    if x <= PRIME_COUNT_EXACT_LIMIT:
+        return {"x": str(x), "exact": True, "count": prime_count_exact(x), "method": "sieve of Eratosthenes over the odd numbers up to x"}
+    return prime_count_enclosure(x)
+
+
+def _parse_count_limit(text: str) -> int:
+    """Read x as digits or as base^exponent, without computing a power that is too large."""
+    compact = re.sub(r"\s+", "", text) if isinstance(text, str) else ""
+    match = re.fullmatch(r"(\d{1,1100})(?:(?:\^|\*\*)(\d{1,12}))?", compact)
+    if not match:
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use a whole number such as 1000000 or a power such as 10^100.")
+    base = int(match.group(1))
+    if match.group(2) is None:
+        return base
+    exponent = int(match.group(2))
+    if base >= 2 and exponent * (base.bit_length() - 1) > 3400:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"x must be at most 10^{MAX_PRIME_COUNT_DIGITS}.")
+    return base**exponent
+
+
+def _count_number_text(x: int) -> str:
+    """10^k for an exact power of ten of at least a million, otherwise the digits."""
+    text = str(x)
+    if x >= 10**6 and text[0] == "1" and set(text[1:]) == {"0"}:
+        return f"10^{len(text) - 1}"
+    return text
+
+
+def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, inclusive: bool = True) -> str:
+    """The plain sentence for a prime-count result.
+
+    `shown` is the number as the person wrote it, and `inclusive` says whether
+    the question counted that number too (up to) or stopped before it (below).
+    """
+    x = int(evidence["x"])
+    label = shown if shown is not None else _count_number_text(x)
+    where = f"up to {label}" if inclusive else f"below {label}"
+    if evidence["exact"]:
+        count = evidence["count"]
+        return f"There {'is' if count == 1 else 'are'} {count} {'prime' if count == 1 else 'primes'} {where}."
+    prefix = evidence["certain_prefix"]
+    digits = evidence["certain_digits"]
+    sentence = f"The number of primes {where} is between {evidence['lower']} and {evidence['upper']}. "
+    if digits:
+        sentence += f"The first {digits} digits are certain: {prefix}. "
+    else:
+        sentence += "No leading digit is certain. "
+    sentence += (
+        "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
+        "above 2657 because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1). "
+        "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
+    )
+    return sentence
+
+
+def _abbreviated(text: str, keep: int = 24) -> str:
+    return text if len(text) <= 60 else f"{text[:keep]}…{text[-keep:]} ({len(text)} characters)"
+
+
+def prime_count_working(evidence: dict[str, Any], *, shown: str | None = None) -> list[str]:
+    """The working lines for a prime-count result; long numbers are shortened here and kept whole in the receipt."""
+    x = int(evidence["x"])
+    label = shown if shown is not None else _count_number_text(x)
+    if evidence["exact"]:
+        return [f"Sieved the odd numbers up to {label} and counted the primes found, plus 2: {evidence['count']}."]
+    return [
+        "li(x) = γ + ln(ln x) + the sum of (ln x)^k / (k · k!) was computed with exact integer interval arithmetic, rounded outward at every step: "
+        f"between {_abbreviated(evidence['li_low'])} and {_abbreviated(evidence['li_high'])}.",
+        f"Schoenfeld's 1976 bound keeps the count within √x · ln x / (8π) of li(x), at most {_abbreviated(evidence['error_bound'])}.",
+        f"So the count is at least {_abbreviated(evidence['lower'])} and at most {_abbreviated(evidence['upper'])}; "
+        f"the first {evidence['certain_digits']} digits agree.",
+    ]
+
+
 def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
@@ -263,8 +534,9 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "Use one of the documented exact whole-number kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str) or not problem.strip() or not answer.strip():
         raise _refusal("NUMBER_INPUT_INVALID", "problem and answer must be non-empty formal strings.")
-    if len(problem) > 500 or len(answer) > 500:
-        raise _refusal("NUMBER_LIMIT_EXCEEDED", "Formal whole-number fields are limited to 500 characters.")
+    field_limit = 1100 if kind == "prime_count" else 500  # a count up to 10^1000 has 1,000 digits
+    if len(problem) > field_limit or len(answer) > field_limit:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Formal whole-number fields are limited to {field_limit} characters.")
 
     verdict = "NUMBER_TRUE"
     result: dict[str, Any]
@@ -426,6 +698,33 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         result = {"sequence_type": sequence_type, "index": index, "expected": _fraction_text(expected), "claimed": _fraction_text(claimed)}
         worked = [f"Used the exact {sequence_type} nth-term rule at zero-based index {index}.", f"Computed the term as {_fraction_text(expected)}."]
         sentence = f"True — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}" if verdict == "NUMBER_TRUE" else f"False — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}, not {_fraction_text(claimed)}"
+    elif kind == "prime_count":
+        x = _parse_count_limit(problem)
+        if x < 2:
+            raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", "Primes are whole numbers greater than 1, so count up to a number of at least 2.")
+        claimed_text = answer.strip()
+        if not re.fullmatch(r"[0-9]{1,1100}", claimed_text):
+            raise _refusal("NUMBER_NOTATION_INVALID", "Answer with the claimed number of primes, written in digits.")
+        claimed = int(claimed_text)
+        evidence = prime_count_evidence(x)
+        label = _count_number_text(x)
+        if evidence["exact"]:
+            expected = evidence["count"]
+            verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
+            worked = prime_count_working(evidence, shown=label)
+            sentence = f"True — there are {expected} primes up to {label}" if verdict == "NUMBER_TRUE" else f"False — there are {expected} primes up to {label}, not {claimed}"
+        else:
+            lower, upper = int(evidence["lower"]), int(evidence["upper"])
+            if lower <= claimed <= upper:
+                raise _refusal(
+                    "NUMBER_PRIME_COUNT_UNDECIDED",
+                    f"{claimed} lies inside the guaranteed range {lower} to {upper} for the primes up to {label}. "
+                    f"Above {PRIME_COUNT_EXACT_LIMIT} MathCase can narrow the count to a range but cannot confirm one exact number.",
+                )
+            verdict = "NUMBER_FALSE"
+            worked = prime_count_working(evidence, shown=label)
+            sentence = f"False — the number of primes up to {label} is between {lower} and {upper}, and {claimed} is outside that range"
+        result = {**evidence, "claimed": claimed_text}
     else:  # pragma: no cover - KINDS is exhaustive
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "This whole-number kind is not enabled.")
     return _result(kind, problem, answer, verdict, result, worked, sentence)
