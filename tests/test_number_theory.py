@@ -240,6 +240,12 @@ class MillerPrimalityTests(unittest.TestCase):
                 self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
                 self.assertIn("Dirichlet L-functions only (not Dedekind or Hecke L-functions)", result["hypothesis"])
                 self.assertIn("not Dedekind or Hecke L-functions", " ".join(data["how_worked"]))
+                self.assertIn("Theorem 2", result["hypothesis"])
+                self.assertIn("By Bach (1990, Theorem 2)", " ".join(data["how_worked"]))
+                self.assertEqual(result["last_base"], max(number_theory._primes_through(result["base_bound"])))
+                # Bach's bound is strict, p < 2 (ln n)^2; every prime up to the integer bound is run, which includes those.
+                self.assertGreaterEqual(result["base_bound"], 2 * math.log(n) ** 2)
+                self.assertEqual(result["bases_tested"], len(number_theory._primes_through(result["base_bound"])))
                 self.assertIn("exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1)", data["answer_sentence"])
                 self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
