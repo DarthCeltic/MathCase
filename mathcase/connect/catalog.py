@@ -677,6 +677,15 @@ def get_evidence(case_id: str) -> dict:
     return _label_result(result, case_id)
 
 
+_REGISTERED_RUN_SCHEMA = {
+    "type": "object",
+    "description": "Send exactly {\"action\": \"run\"}; an empty object is refused with REGISTERED_INPUT_INVALID.",
+    "properties": {"action": {"type": "string", "enum": ["run"]}},
+    "required": ["action"],
+    "additionalProperties": False,
+}
+
+
 def _package_evidence(case_id: str) -> dict:
     package = registry.get(case_id)
     if package is None:
@@ -688,7 +697,10 @@ def _package_evidence(case_id: str) -> dict:
     if bridge is not None:
         bridge_contract = {
             "command": bridge["command"],
-            "input_schema": bridge.get("input_schema"),
+            # What check_case accepts for a registered package is exactly {"action": "run"}; the
+            # package's own inputs (usually none) are kept apart, so the two never read as one.
+            "input_schema": _REGISTERED_RUN_SCHEMA if live else bridge.get("input_schema"),
+            "package_native_inputs": bridge.get("input_schema"),
             "receipt_format": bridge.get("receipt_format"),
             "evidence_class": bridge.get("evidence_class"),
             "claim_class": package["claim_class"],
