@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from mathcase.connect import concrete_math, decimal_arithmetic, pipeline, projection, structured_math
+from mathcase.connect import calculus_structured, catalog, concrete_math, decimal_arithmetic, pipeline, projection, structured_math
 from mathcase.connect.answer_printout import render_printout
 from mathcase.connect import fraction_server
 
@@ -369,6 +369,41 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertTrue(formalization.get("questions"))
 
+    def test_a_plain_derivative_question_uses_the_same_symbolic_checker_as_the_structured_door(self):
+        for question, expected in (
+            ("What is the derivative of sin(x^2)?", "2 * cos(x^2) * x"),
+            ("What is the derivative of ln(x)?", "1 / x"),
+            ("What is the derivative of e^x?", "exp(x)"),
+            ("Differentiate cos(x)", "-1 * sin(x)"),
+            ("What is the derivative of tan(x^2)?", "(2 * x) / cos(x^2)^2"),
+            ("What is the derivative of sqrt(x)?", "1 / (2 * sqrt(x))"),
+            ("Differentiate sqrt(x)", "1 / (2 * sqrt(x))"),
+            ("d/dx sqrt(x)", "1 / (2 * sqrt(x))"),
+            ("What is the derivative of 1/x?", "-1 / x^2"),
+        ):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertEqual(formalization["native_case_id"], "structured-calculus")
+                receipt = formalization["native_receipt"]
+                self.assertEqual((receipt["verdict"], receipt["computed"]), ("CALCULUS_TRUE", expected))
+                self.assertTrue(formalization["plain_answer"].endswith(f"= {expected}"))
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                structured = calculus_structured.check_calculus("derivative", receipt["problem"], expected)["data"]["receipt"]
+                self.assertEqual(structured["receipt_sha256"], receipt["receipt_sha256"])
+
+    def test_a_question_that_is_not_a_derivative_never_gets_derivative_or_polynomial_only_wording(self):
+        for question in ("Is sigma(5040) < e^gamma * 5040 * ln ln 5040?", "What is sin(1)?", "What is the integral of sin(x)?",
+                         "What is the derivative of ln(0)?"):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                text = " ".join([formalization.get("plain_answer") or "", formalization.get("teaching", ""), *formalization.get("questions", [])])
+                self.assertNotIn("polynomials in x only", text)
+                self.assertNotIn("polynomials only", text)
+                self.assertNotIn("polynomial derivatives only", text)
+                if "derivative" not in question:
+                    self.assertNotIn("differentiate", text.casefold().replace("derivative such as", ""))
+
     def test_a_plus_zero_is_read_and_a_known_kind_asks_only_for_the_missing_numbers(self):
         for question, expected in (("Is 2^127 - 1 + 0 prime?", "is prime"), ("Is 91 + 0 prime?", "91 is not prime"), ("Is 100 - 3 prime?", "is prime")):
             with self.subTest(question=question):
@@ -385,7 +420,7 @@ class PipelineTests(unittest.TestCase):
     def test_recognized_declines_name_a_reason_and_next_step(self):
         for question, reason in {
             "What is 1/0?": "Division by zero is undefined",
-            "What is the derivative of sin(x)?": "polynomials in x only",
+            "What is the derivative of ln(0)?": "could not read or differentiate",
             "What is the area of a rectangle?": "geometry question",
         }.items():
             with self.subTest(question=question):
@@ -401,10 +436,10 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
             self.assertEqual(formalization["explore_url"], "https://darthceltic.github.io/mathcase/explore-archive.html")
             self.assertTrue(any("Explore" in question for question in formalization["questions"]))
-        for question in ("What is the derivative of sin(x)?", "What is the derivative of e^x?", "What is the derivative of (x+1)^2?"):
+        for question in ("What is the derivative of ln(0)?", "What is the derivative of tan(pi/2)?", "What is the derivative of sin(x, 2)?"):
             formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
             self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
-            self.assertIn("polynomials in x only", formalization["teaching"])
+            self.assertIn("could not read or differentiate", formalization["teaching"])
 
     def test_named_open_problems_are_explicit_explore_routes_without_structured_followups(self):
         questions = (
