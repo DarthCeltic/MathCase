@@ -27,6 +27,7 @@ from typing import Any
 from mathcase.connect import (
     algebra,
     calculus,
+    statistics_probability,
     calculus_structured,
     concrete_math,
     decimal_arithmetic,
@@ -305,6 +306,43 @@ _DERIVATIVE_OF_EXPRESSION = re.compile(
 )
 _UNSUPPORTED_SYMBOLIC_DERIVATIVE = re.compile(
     r"\b(?:sin|cos|tan|exp|log|ln|sqrt)\s*\(|\be\s*\^|\([^)]*[+*/-][^)]*\)\s*\^|(?<![\w.])\d+(?:\.\d+)?\s*/\s*(?:\(|[a-z]\b)|\b[a-z]\s*/\s*[0-9a-z(]",
+    re.IGNORECASE,
+)
+_STAT_NUMBER = r"[+-]?(?:\d+(?:\.\d+)?(?:\s*/\s*\d+)?|\.\d+)"
+_STAT_NAME = (
+    r"(?P<stat>sample\s+standard\s+deviation|population\s+standard\s+deviation|sample\s+variance|population\s+variance|"
+    r"standard\s+deviation|variance|median|modes?|range|interquartile\s+range|iqr|five[- ]number\s+summary|quartiles?|"
+    r"(?:first|lower|third|upper)\s+quartile|q1|q3)"
+)
+_STATS_QUESTION = re.compile(
+    rf"^\s*(?:(?:what|which)\s+(?:is|are)|find|compute|calculate|determine|give\s+me)?\s*(?:the\s+)?{_STAT_NAME}\s+(?:of|for)\s+(?P<values>.+?)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_OUTLIER_QUESTION = re.compile(
+    rf"^\s*is\s+(?P<x>{_STAT_NUMBER})\s+an?\s+outlier\s+(?:in|of|for|from|among)\s+(?P<values>.+?)\s*[?!.]?\s*$|"
+    r"^\s*(?:are\s+there\s+any|what\s+are\s+the|find\s+the|list\s+the|identify\s+the)\s+outliers?\s+(?:in|of|for|from|among)\s+(?P<values2>.+?)\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_ZSCORE_QUESTION = re.compile(
+    rf"^\s*(?:what\s+is\s+)?(?:the\s+)?z[- ]?score\s+(?:of|for)\s+(?:x\s*=\s*)?(?P<x>{_STAT_NUMBER})\s*[,;]?\s*(?:with|if|when|given|where)?\s*(?:and\s+)?(?:a\s+|the\s+)?mean\s*(?:of|is|=)?\s*(?P<m>{_STAT_NUMBER})\s*[,;]?\s*(?:and\s+|with\s+)?(?:a\s+|the\s+)?"
+    rf"(?:sd|s\.d\.|std|standard\s+deviation)\s*(?:of|is|=)?\s*(?P<s>{_STAT_NUMBER})\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_CLAIM_STAT = (
+    r"(?:sample\s+standard\s+deviation|population\s+standard\s+deviation|sample\s+variance|population\s+variance|"
+    r"standard\s+deviation|variance|mean|average|median|modes?|range|interquartile\s+range|iqr|five[- ]number\s+summary|quartiles?)"
+)
+_STATS_CLAIM = re.compile(
+    r"^\s*is\s+(?P<x>" + _STAT_NUMBER + r")\s+the\s+(?P<stat>" + _CLAIM_STAT + r")\s+(?:of|for)\s+(?P<values>.+?)\s*[?!.]?\s*$|"
+    r"^\s*is\s+the\s+(?P<stat2>" + _CLAIM_STAT + r")\s+(?:of|for)\s+(?P<values2>.+?)\s+(?:equal\s+to|equals|=)\s+(?P<x2>" + _STAT_NUMBER + r")\s*[?!.]?\s*$|"
+    r"^\s*(?:the\s+)?(?P<stat3>" + _CLAIM_STAT + r")\s+(?:of|for)\s+(?P<values3>.+?)\s+(?:is|=|equals)\s+(?P<x3>" + _STAT_NUMBER + r")\s*[.,;]?\s*"
+    r"(?:true\s+or\s+false|is\s+(?:that|this|it)\s+(?:right|correct|true))\s*[?!.]?\s*$",
+    re.IGNORECASE,
+)
+_STATS_JUDGEMENT = re.compile(
+    r"\bstatistical\s+question\b|\b(?:which|what)\s+sampling\s+method\b|\bsampling\s+(?:method|bias)\b|\bbiased\b|\bbias\s+in\b|"
+    r"\bobservational\s+(?:study\s+)?or\s+(?:an?\s+)?(?:experiment|study)\b|\b(?:experiment|study)\s+or\s+(?:an?\s+)?observational\b|"
+    r"\b(?:which|what|best|better)\s+(?:measures?\s+of\s+)?(?:centre|center|spread)\b|\b(?:convenience|stratified|cluster|systematic|voluntary\s+response)\s+(?:sample|sampling)\b",
     re.IGNORECASE,
 )
 _SQRT2_RATIONALITY_QUESTION = re.compile(r"^\s*is\s+(?:the\s+)?(?:square\s+root\s+of\s+2|sqrt\s*\(?\s*2\s*\)?)\s+(?:a\s+)?(?:rational|irrational)\s*[?!.]?\s*$", re.IGNORECASE)
@@ -1187,7 +1225,7 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             structured_kind_hint = "tangent_line"
         elif re.search(r"\b(?:matrix|matrices|determinant|eigenvalue|eigenvector|rank|inverse matrix)\b", lowered):
             structured_kind_hint = "matrix_sum"
-        elif re.search(r"\b(?:mean|average|median|mode|range|variance|standard deviation|probability|binomial)\b", lowered):
+        elif re.search(r"\b(?:mean|average|median|mode|range|variance|standard deviation|probability|binomial|iqr|quartiles?|outliers?|z-score|five-number summary)\b", lowered):
             structured_kind_hint = "mean"
         elif re.search(r"\b(?:system|equations|simultaneous)\b", lowered) and re.search(r"\bx\d*\s*=|\by\d*\s*=|\bz\d*\s*=|\bmatrix\b", lowered):
             structured_kind_hint = "linear_systems"
@@ -1285,17 +1323,22 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
                 "gcd": "for example 'What is the greatest common factor of 36 and 48?'",
                 "lcm": "for example 'What is the least common multiple of 4 and 6?'",
                 "factorial": "for example 'What is 5 factorial?'",
+                "mean": "for example 'What is the median of 3, 8, 1, 9, 4?' or 'Is 4 the median of 3, 8, 1, 9, 4?'",
             }.get(structured_kind_hint)
+            reason = (
+                "could not match this wording to a statistic and a list of numbers I can read exactly"
+                if structured_kind_hint == "mean" else "could not read its exact numbers from this wording"
+            )
             generic = ("Which kind is this", "What inputs, domain, or assumptions", "What exact result should I check")
             questions = [item for item in questions if not str(item).startswith(generic)]
             questions.insert(
                 0,
-                f"I recognised a {label} question, but I could not read its exact numbers from this wording. "
+                f"I recognised a {label} question, but I {reason}. "
                 f"Please write it with the numbers spelled out{', ' + example if example else ''}.",
             )
             formalization = {
                 **formalization,
-                "teaching": f"I recognised a {label} question, but I could not read its exact numbers from this wording, so I did not run a checker.",
+                "teaching": f"I recognised a {label} question, but I {reason}, so I did not run a checker.",
             }
         open_statement = bool(
             re.search(r"\b(?:prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", lowered)
@@ -1461,6 +1504,8 @@ def _native_check(case_id: str, inputs: dict[str, Any]) -> dict[str, Any]:
         return integer_parity.check(inputs)
     if case_id == calculus.CASE_ID:
         return calculus.check(inputs)
+    if case_id == statistics_probability.CASE_ID:
+        return statistics_probability.check_statistics(inputs["kind"], inputs["problem"], inputs["answer"])
     if case_id == calculus_structured.CASE_ID:
         return calculus_structured.check_calculus(inputs["kind"], inputs["problem"], inputs["answer"])
     if case_id == exponents_roots.CASE_ID:
@@ -2771,6 +2816,10 @@ def _plain_answer_for_native(
                 return f"True — {label} = {computed}{suffix}"
             return f"False — {label} = {computed}{suffix}, not {claimed}"
         return f"{label} = {computed}{suffix}"
+    if case_id == statistics_probability.CASE_ID:
+        if inputs.get("claimed") is not None:
+            return statistics_probability.claim_sentence(receipt, inputs["claimed"])
+        return statistics_probability.plain_sentence(receipt, inputs.get("target_value"))
     if case_id == calculus_structured.CASE_ID:
         return f"Derivative of {receipt.get('problem')} = {receipt.get('computed')}"
     if case_id == calculus.CASE_ID:
@@ -4072,6 +4121,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             assumptions=["The named units use MathCase's allowlisted exact factors; the displayed decimal is rounded, not an exact equality."],
             target=f"convert({value}, {from_unit}, {to_unit})",
         )
+    statistics_native = _statistics_native(claim_for_math)
+    if statistics_native is not None:
+        return statistics_native
     match = _MEAN_QUESTION.fullmatch(claim_for_math)
     if match:
         original_mean = _MEAN_QUESTION.fullmatch(claim)
@@ -4458,6 +4510,162 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             target=equality,
         )
     return None
+
+
+def _stat_values(text: str) -> list[str] | None:
+    """Read 3, 8, 1, 9 and 4 (with or without 'and', brackets or a leading 'the data') as exact values, else None."""
+    text = re.sub(r"^\s*(?:the\s+)?(?:(?:data\s*set|data|numbers?|values?|scores?|set|list)\s*[:\-]?\s*)+", "", text, flags=re.IGNORECASE)
+    text = text.strip().strip("{}[]()").strip()
+    parts = [part.strip() for part in re.split(r",|;|&|\band\b", text, flags=re.IGNORECASE) if part.strip()]
+    if not parts or len(parts) > 200 or not all(re.fullmatch(_STAT_NUMBER, part) for part in parts):
+        return None
+    return [re.sub(r"\s+", "", part).lstrip("+") for part in parts]
+
+
+def _stat_kind(stat: str) -> tuple[str, str | None]:
+    """The checker kind for a written statistic name, and 'standard deviation' or 'variance' when it was not said which one."""
+    name = re.sub(r"\s+", " ", stat.casefold()).replace("-", " ")
+    qualifier = "sample" if name.startswith("sample") else "population" if name.startswith("population") else None
+    if name.endswith("standard deviation"):
+        return ("sample_standard_deviation" if qualifier == "sample" else "standard_deviation"), ("standard deviation" if qualifier is None else None)
+    if name.endswith("variance"):
+        return ("sample_variance" if qualifier == "sample" else "variance"), ("variance" if qualifier is None else None)
+    if name in {"mean", "average", "median", "range"}:
+        return ("mean" if name == "average" else name), None
+    if name in {"mode", "modes"}:
+        return "mode", None
+    if name in {"interquartile range", "iqr"}:
+        return "iqr", None
+    if name.startswith("five number"):
+        return "five_number_summary", None
+    return "quartiles", None
+
+
+def _statistics_claim(claim: str, match: re.Match[str]) -> dict[str, Any] | None:
+    """'Is 4 the median of 3, 8, 1, 9, 4?' and 'Is the median of ... equal to 4?': checked, never a 'could not read'."""
+    values = _stat_values(match.group("values") or match.group("values2") or match.group("values3") or "")
+    stat = match.group("stat") or match.group("stat2") or match.group("stat3")
+    claimed = re.sub(r"\s+", "", match.group("x") or match.group("x2") or match.group("x3")).lstrip("+")
+    kind, both = _stat_kind(stat)
+    if values is None:
+        return None
+    if kind in {"mode", "quartiles", "five_number_summary"}:
+        message = (
+            "That claims a list-valued statistic (a mode, the quartiles or the five-number summary). "
+            "Ask it as 'What is the ... of ...?' and MathCase gives the exact answer to compare with."
+        )
+        return _review_formalization(message, ["Which statistic and which list of numbers?"], plain_answer=message)
+    if kind == "iqr" and len(values) < 2:
+        return None
+    problem = json.dumps(values, separators=(",", ":"))
+    kinds = [kind]
+    if both is not None and len(values) >= 2:
+        kinds = [kind, "sample_standard_deviation" if both == "standard deviation" else "sample_variance"]
+    results = []
+    for candidate in kinds:
+        try:
+            results.append((candidate, statistics_probability.check_statistics(candidate, problem, claimed)["data"]["receipt"]))
+        except projection.ConnectRefusal:
+            return None
+    chosen = next((item for item in results if item[1]["verdict"] == "STATISTICS_TRUE"), results[0])
+    native = _native_formalization(
+        claim, case_id=statistics_probability.CASE_ID, inputs={"kind": chosen[0], "problem": problem, "answer": claimed, "claimed": claimed},
+        meaning=f"Whether {claimed} is the {chosen[0].replace('_', ' ')} of {', '.join(values)}.", domain="exact descriptive statistics",
+        assumptions=["Each listed value is exact; a decimal claim is compared exactly, not rounded."], target=f"{chosen[0]}({', '.join(values)}) = {claimed}",
+    )
+    if native is not None and len(results) > 1:
+        other = next(item for item in results if item is not chosen)
+        native["plain_answer"] = native["plain_answer"] + ". The other figure: " + statistics_probability.plain_sentence(other[1]) + "."
+    return native
+
+
+def _statistics_native(claim: str) -> dict[str, Any] | None:
+    """Plain statistics questions over a written list, answered by the same exact checker the structured door uses."""
+    if _STATS_JUDGEMENT.search(claim):
+        message = "That is a judgement about wording or study design, not a calculation; MathCase checks calculations."
+        return _review_formalization(
+            message,
+            [
+                "Is there a calculation inside it, for example a median, a mean or a standard deviation of a list of numbers?",
+                "If so, write the list, for example 'What is the median of 3, 8, 1, 9, 4?'",
+            ],
+            plain_answer=message,
+        )
+    zmatch = _ZSCORE_QUESTION.fullmatch(claim)
+    if zmatch:
+        x, mean, sd = (re.sub(r"\s+", "", zmatch.group(name)).lstrip("+") for name in ("x", "m", "s"))
+        try:
+            if Fraction(sd) <= 0:
+                return None
+        except (ValueError, ZeroDivisionError):
+            return None
+        problem = json.dumps({"x": x, "mean": mean, "sd": sd}, separators=(",", ":"))
+        try:
+            answer = statistics_probability.compute_answer("z_score", problem)
+        except projection.ConnectRefusal:
+            return None
+        return _native_formalization(
+            claim, case_id=statistics_probability.CASE_ID, inputs={"kind": "z_score", "problem": problem, "answer": answer},
+            meaning=f"The z-score of {x} for mean {mean} and standard deviation {sd}.", domain="exact descriptive statistics",
+            assumptions=["The mean and standard deviation are the given exact numbers."], target=f"({x} - {mean}) / {sd}",
+        )
+    omatch = _OUTLIER_QUESTION.fullmatch(claim)
+    if omatch:
+        values = _stat_values(omatch.group("values") or omatch.group("values2") or "")
+        if values is None or len(values) < 2:
+            return None
+        target_value = omatch.group("x")
+        problem = json.dumps(values, separators=(",", ":"))
+        try:
+            answer = statistics_probability.compute_answer("outliers", problem)
+        except projection.ConnectRefusal:
+            return None
+        inputs: dict[str, Any] = {"kind": "outliers", "problem": problem, "answer": answer}
+        if target_value is not None:
+            inputs["target_value"] = re.sub(r"\s+", "", target_value).lstrip("+")
+        return _native_formalization(
+            claim, case_id=statistics_probability.CASE_ID, inputs=inputs,
+            meaning="Find the values outside the 1.5 x IQR fences, with quartiles by the median-of-halves method.",
+            domain="exact descriptive statistics",
+            assumptions=["Quartiles use the median-of-halves method; other conventions give other fences."],
+            target=f"outliers({', '.join(values)})",
+        )
+    claimed_match = _STATS_CLAIM.fullmatch(claim)
+    if claimed_match:
+        return _statistics_claim(claim, claimed_match)
+    match = _STATS_QUESTION.fullmatch(claim)
+    if not match:
+        return None
+    values = _stat_values(match.group("values"))
+    if values is None:
+        return None
+    kind, both = _stat_kind(match.group("stat"))
+    if kind in {"quartiles", "iqr", "five_number_summary"} and len(values) < 2:
+        return None
+    problem = json.dumps(values, separators=(",", ":"))
+    try:
+        answer = statistics_probability.compute_answer(kind, problem)
+    except projection.ConnectRefusal:
+        return None
+    meaning = f"The {kind.replace('_', ' ')} of {', '.join(values)}."
+    assumptions = ["Each listed value is exact; the list is the whole data set it is asked about."]
+    if kind in {"quartiles", "iqr", "five_number_summary"}:
+        assumptions.append("Quartiles use the median-of-halves method; other conventions give other values.")
+    native = _native_formalization(
+        claim, case_id=statistics_probability.CASE_ID, inputs={"kind": kind, "problem": problem, "answer": answer},
+        meaning=meaning, domain="exact descriptive statistics", assumptions=assumptions, target=f"{kind}({', '.join(values)})",
+    )
+    if native is not None and both is not None:
+        population = native["native_receipt"]
+        sample_kind = "sample_standard_deviation" if both == "standard deviation" else "sample_variance"
+        sample = None
+        if len(values) >= 2:
+            sample = statistics_probability.check_statistics(
+                sample_kind, problem, statistics_probability.compute_answer(sample_kind, problem)
+            )["data"]["receipt"]
+            native["also_receipts"] = [sample]
+        native["plain_answer"] = statistics_probability.both_sentence(population, sample, both)
+    return native
 
 
 def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:

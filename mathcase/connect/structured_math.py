@@ -420,8 +420,8 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     if kind in {"matrix_sum", "matrix_product", "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair"}:
         from mathcase.connect import matrices
         return matrices.check_matrices(kind, problem, answer)
-    if kind in {"mean", "median", "mode", "range", "variance", "binomial_probability"}:
-        from mathcase.connect import statistics_probability
+    from mathcase.connect import statistics_probability
+    if kind in statistics_probability.KINDS:
         return statistics_probability.check_statistics(kind, problem, answer)
     if kind in {
         "circle_area", "circle_circumference", "rectangle_area", "rectangle_perimeter",
