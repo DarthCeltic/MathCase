@@ -264,7 +264,7 @@ def _robin_bound_enclosure(n: int, precision: int) -> tuple[Decimal, Decimal]:
     lnln_low = ln_low.ln(nearest).next_minus(nearest)
     lnln_high = ln_high.ln(nearest).next_plus(nearest)
     exp_low = _ROBIN_GAMMA.exp(nearest).next_minus(nearest)
-    exp_high = (_ROBIN_GAMMA + _ROBIN_GAMMA_ERROR).exp(nearest).next_plus(nearest)
+    exp_high = up.add(_ROBIN_GAMMA, _ROBIN_GAMMA_ERROR).exp(nearest).next_plus(nearest)
     low = down.multiply(down.multiply(exp_low, Decimal(n)), lnln_low)
     high = up.multiply(up.multiply(exp_high, Decimal(n)), lnln_high)
     return low, high

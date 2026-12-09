@@ -269,6 +269,23 @@ class RobinTests(unittest.TestCase):
                     self.assertGreaterEqual(high, exact, (n, precision))
                     self.assertLess(high - low, exact * Decimal(10) ** (3 - precision), (n, precision))
 
+    def test_the_enclosure_and_verdicts_do_not_depend_on_the_ambient_decimal_context(self):
+        from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_DOWN, ROUND_UP
+        reference = {n: number_theory.robin_evidence(n) for n in (5040, 5041)}
+        for rounding in (ROUND_FLOOR, ROUND_CEILING, ROUND_DOWN, ROUND_UP, ROUND_HALF_EVEN):
+            for prec in (5, 28, 200):
+                with localcontext() as context:
+                    context.rounding = rounding
+                    context.prec = prec
+                    for n in (5040, 5041, 10**12):
+                        for precision in (30, 60, 120):
+                            low, high = number_theory._robin_bound_enclosure(n, precision)
+                            self.assertLessEqual(low, high, (rounding, prec, n, precision))
+                    for n in (5040, 5041):
+                        self.assertEqual(number_theory.robin_evidence(n), reference[n], (rounding, prec, n))
+        self.assertFalse(reference[5040]["holds"])
+        self.assertTrue(reference[5041]["holds"])
+
     def test_the_sentence_and_the_formal_door(self):
         data = _call("robin", "5040", "fails")
         self.assertEqual(data["verdict"], "NUMBER_TRUE")
