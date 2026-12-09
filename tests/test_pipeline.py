@@ -369,6 +369,19 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertTrue(formalization.get("questions"))
 
+    def test_a_plus_zero_is_read_and_a_known_kind_asks_only_for_the_missing_numbers(self):
+        for question, expected in (("Is 2^127 - 1 + 0 prime?", "is prime"), ("Is 91 + 0 prime?", "91 is not prime"), ("Is 100 - 3 prime?", "is prime")):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertIn(expected, formalization["plain_answer"])
+        self.assertEqual(pipeline._exact_integer_from_text("2^127 - 1 + 0"), 2**127 - 1)
+        formalization = pipeline.start_pipeline("Is 97 prime and also odd?")["data"]["pipeline"]["formalization"]
+        text = " ".join([formalization["teaching"], *formalization["questions"]])
+        self.assertIn("prime-number check", text)
+        self.assertNotIn("Which kind is this", text)
+        self.assertNotIn("geometry", text)
+
     def test_recognized_declines_name_a_reason_and_next_step(self):
         for question, reason in {
             "What is 1/0?": "Division by zero is undefined",
