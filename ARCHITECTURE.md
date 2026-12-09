@@ -24,6 +24,16 @@ uses the same catalog from a local command. The MCP server exposes that
 path without calling a provider or running Lean for an individual plain
 question.
 
+`python -B scripts/mathcase_case_cli.py package receipt.json --out <new folder> --target erdos-problems|formal-conjectures|palomar --statement <text>`
+prepares a review folder for a confirmed check: the statement, the source's wording
+and where it is (with its version), the original receipt bytes, the one replay command,
+a counterexample object (for `erdos-problems`) or a Lean file passed with `--lean-file`
+(for `formal-conjectures` and `palomar`), a hash manifest, and a README marked "NOT sent".
+It first replays the receipt and refuses if it does not replay, if the target's required
+piece is missing, if a description field is empty, or if the folder already holds files.
+The command contains no network code; a person reads the folder and decides whether to
+send anything, and to whom.
+
 The Go path is explicit local work. `cmd/mathcase/main.go` dispatches the
 catalog build and validation handlers, `cmd/mathcase/case_init.go` records an
 intake dossier, `cmd/mathcase/dossier_store.go` stores it immutably,

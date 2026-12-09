@@ -170,7 +170,7 @@ StructuredKind = Annotated[
         "evaluate", "identity", "simplify", "roots", "factorization", "linear_system", "inequality",
         "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
         "primality", "integer_factorization", "base_conversion", "factorial", "choose",
-        "permutations", "sequence_sum", "sequence_term", "prime_count", "recurrence_term", "recurrence_sum", "derivative", "antiderivative",
+        "permutations", "sequence_sum", "sequence_term", "idoneal", "robin", "prime_count", "recurrence_term", "recurrence_sum", "derivative", "antiderivative",
         "definite_integral", "limit", "tangent_line", "matrix_sum", "matrix_product",
         "determinant", "matrix_inverse", "linear_solve", "matrix_rank", "eigenpair",
         "mean", "median", "mode", "range", "variance", "binomial_probability",
@@ -180,7 +180,7 @@ StructuredKind = Annotated[
         "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
         "power", "root", "log", "power_identity", "sin", "cos", "tan",
         "complex_add", "complex_subtract", "complex_multiply", "complex_divide",
-        "complex_conjugate", "complex_modulus_squared",
+        "complex_conjugate", "complex_modulus_squared", "finite_claim",
     ],
     Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms, trigonometry or rectangular complex arithmetic documented in the coverage map."),
 ]

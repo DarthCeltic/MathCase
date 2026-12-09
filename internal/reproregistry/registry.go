@@ -91,6 +91,26 @@ type PackageContractChecker struct {
 	ExpectedStderrSHA string   `json:"expected_stderr_sha256,omitempty"`
 }
 
+// FormalConjecturesRef names the declaration, in a pinned snapshot of the
+// formal-conjectures repository, that a case's statement corresponds to.
+type FormalConjecturesRef struct {
+	Repository  string `json:"repository"`
+	Commit      string `json:"commit"`
+	Declaration string `json:"declaration"`
+	File        string `json:"file"`
+}
+
+// ExternalIDs is the read-only crosswalk from a case to the same problem
+// elsewhere. It records which statement a case checks and nothing about
+// whether a problem is open or solved.
+type ExternalIDs struct {
+	ErdosProblem      *int                 `json:"erdos_problem"`
+	FormalConjectures FormalConjecturesRef `json:"formal_conjectures"`
+	Arxiv             []string             `json:"arxiv"`
+	OEIS              []string             `json:"oeis"`
+	Relation          string               `json:"relation"`
+}
+
 type Entry struct {
 	ID              string           `json:"id"`
 	Path            string           `json:"path"`
@@ -105,6 +125,7 @@ type Entry struct {
 	Indexed         bool             `json:"indexed"`
 	RunnerWired     bool             `json:"runner_wired"`
 	PackageContract *PackageContract `json:"package_contract"`
+	ExternalIDs     *ExternalIDs     `json:"external_ids,omitempty"`
 	Pointers        Pointers         `json:"pointers"`
 }
 

@@ -37,6 +37,7 @@ SOURCES = (
     "mathcase/connect/complex_numbers.py",
     "mathcase/connect/concrete_math.py",
     "mathcase/connect/coverage.py",
+    "mathcase/connect/finite_claims.py",
     "mathcase/connect/decimal_arithmetic.py",
     "mathcase/connect/decimal_arithmetic_v2.py",
     "mathcase/connect/exponents_roots.py",

@@ -68,6 +68,16 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline",
     },
     {
+        "kind": "finite claims",
+        "state": "checked_structured_not_plain",
+        "examples": [
+            "kind=finite_claim, problem='n in range(0, 40)', answer='(n*n + n + 41) % 2 == 1'",
+            "kind=finite_claim, problem='x in range(1, 30); y in range(1, 30)', answer='x*x + y*y != 3*x*y'",
+        ],
+        "checked_by": "mathcase_check_math exhaustive evaluation of one claim at every point of a declared finite domain, with a replayable receipt",
+        "boundary": "at most four variables and 100,000 domain points, integers, tuples and sets only; a larger domain or an unsupported expression declines, and nothing outside the declared domain is claimed",
+    },
+    {
         "kind": "gcd and lcm certificates",
         "state": "recognised_not_yet_checkable",
         "examples": ["kind=gcd, problem='84,30', answer='6'", "kind=lcm, problem='4,6', answer='12'"],
@@ -214,19 +224,19 @@ _ROWS: tuple[dict[str, Any], ...] = (
     {
         "kind": "linear systems and rational eigenpairs",
         "state": "recognised_not_yet_checkable",
-        "examples": ["kind=linear_solve, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'", "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"],
+        "examples": ["kind=linear_system, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'", "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"],
         "checked_by": "mathcase_check_math exact RREF substitution and Av = lambda v",
-        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search",
+        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search; kind=linear_solve still works as an alias of linear_system for one release",
     },
     {
         "kind": "exact 2x2 and 3x3 linear systems",
         "state": "recognised_not_yet_checkable",
         "examples": [
-            "kind=linear_systems, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
-            "kind=linear_systems, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'",
+            "kind=linear_system, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
+            "kind=linear_system, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'",
         ],
         "checked_by": "mathcase_check_math exact Gaussian elimination followed by substitution into every row",
-        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline",
+        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline; kind=linear_systems still works as an alias of linear_system for one release",
     },
     {
         "kind": "descriptive statistics",
@@ -391,6 +401,34 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "examples": ["kind=prime_count, problem='1000', answer='168'"],
         "checked_by": "mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range",
         "boundary": "x from 2 to 10^1000 as digits or base^exponent; above 10^7 a claim outside the guaranteed range is refuted and a claim inside it is declined, because the range does not confirm one exact count",
+    },
+    {
+        "kind": "idoneal numbers",
+        "state": "answers",
+        "examples": ["Is 1848 an idoneal number?", "Is 11 an idoneal number?"],
+        "checked_by": "typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact",
+        "boundary": "whole numbers from 1 to 10^12; not idoneal is shown by one triple a, b, c and needs no hypothesis; idoneal means a complete search found none, and a search that cannot finish is declined, never called idoneal",
+    },
+    {
+        "kind": "idoneal numbers, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=idoneal, problem='1848', answer='idoneal'"],
+        "checked_by": "mathcase_check_math: the same exact search, with the claim tested against it",
+        "boundary": "whole numbers from 1 to 10^12; answer is idoneal or not idoneal",
+    },
+    {
+        "kind": "Robin's inequality",
+        "state": "answers",
+        "examples": ["Does Robin's inequality hold for 5040?", "Does Robin's inequality hold for 10080?"],
+        "checked_by": "typed bounded-concrete-math receipt: sigma(n) from the exact factorization against e^gamma n ln ln n, enclosed between decimals with every step rounded outward",
+        "boundary": "whole numbers from 3 to 10^12; the bound is shown to 3 decimals; for n above 5040 the answer adds that the inequality holds for every such n, which is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem; 1 and 2 are declined with the reason",
+    },
+    {
+        "kind": "Robin's inequality, typed claim",
+        "state": "recognised_not_yet_checkable",
+        "examples": ["kind=robin, problem='5040', answer='fails'"],
+        "checked_by": "mathcase_check_math: the same exact sigma and outward-rounded enclosure, with the claim tested against it",
+        "boundary": "whole numbers from 3 to 10^12; answer is holds or fails",
     },
     {
         "kind": "roots and factors",
