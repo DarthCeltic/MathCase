@@ -496,6 +496,34 @@ class PipelineTests(unittest.TestCase):
                 self.assertNotIn("Proved", answer)
                 self.assertNotIn("remains open", answer)
 
+    def test_a_character_mod_n_and_primes_in_progressions_get_the_generalized_sentence_and_zeta_of_q_is_the_zeta_function(self):
+        for question in (
+            "Is the Riemann hypothesis true for the character mod 7?",
+            "Does the Riemann hypothesis hold for the nontrivial character mod 7?",
+            "Is the generalized Riemann hypothesis true for the character mod 7?",
+            "Is the Riemann hypothesis true for primes in arithmetic progressions?",
+            "Does the generalized Riemann hypothesis hold for primes in arithmetic progressions?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "generalized")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"))
+        for question in (
+            "Is the Riemann hypothesis true for the zeta function of Q?",
+            "Is the Riemann hypothesis true for the zeta function of the rational numbers?",
+            "Is the Riemann hypothesis true for zeta of Q?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "riemann")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The Riemann hypothesis has been proved:"))
+                self.assertNotIn("different object", answer)
+        # A zeta function of any other field is still a different object, and a numeric instance is still not the whole statement.
+        for question in ("Is the Riemann hypothesis true for the zeta function of Q(i)?",):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "other_family")
+        self.assertIsNone(pipeline._riemann_scope("Is the first zeta zero on the Riemann hypothesis line, 14.13?"))
+
     def test_riemann_hypothesis_in_another_setting_never_gets_the_proof_sentence(self):
         weil = (
             "Is the Riemann hypothesis for curves over finite fields true?",
