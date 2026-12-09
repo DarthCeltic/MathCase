@@ -349,9 +349,57 @@ def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result:
     return f"I could not find a bounded rational witness that distinguishes {problem} and {answer}."
 
 
+_LINEAR_KINDS = {"linear_system", "linear_systems", "linear_solve"}
+_LINEAR_ALIAS_NOTE = (
+    "{alias} is an alias, kept for one release, for linear_system, the one kind to ask a linear system with; "
+    "the checker and the receipt are unchanged."
+)
+
+
+def _linear_target(problem: str) -> str:
+    """Which exact checker a linear_system problem belongs to, from its written form."""
+    text = problem.strip() if isinstance(problem, str) else ""
+    if not text.startswith("{"):
+        return "linear_system"
+    try:
+        shape = json.loads(text)
+    except ValueError:
+        shape = None
+    if isinstance(shape, dict) and "matrix" in shape:
+        return "linear_systems"
+    if isinstance(shape, dict) and "A" in shape:
+        return "linear_solve"
+    raise _refusal(
+        "STRUCTURED_INPUT_INVALID",
+        'A linear_system problem is either equations such as "x+y=5; x-y=1", or JSON with "matrix" and "rhs", or JSON with "A" and "b".',
+    )
+
+
+def _check_linear(kind: str, problem: str, answer: str) -> dict[str, Any]:
+    target = _linear_target(problem) if kind == "linear_system" else kind
+    if target == "linear_system":
+        from mathcase.connect import algebra
+        result = algebra.check_algebra("linear_system", problem, answer)
+    elif target == "linear_systems":
+        from mathcase.connect import linear_systems
+        result = linear_systems.check_linear_systems("linear_systems", problem, answer)
+    else:
+        from mathcase.connect import matrices
+        result = matrices.check_matrices("linear_solve", problem, answer)
+    data = result["data"]
+    data["canonical_kind"] = "linear_system"
+    if kind != "linear_system":
+        data["kind_note"] = _LINEAR_ALIAS_NOTE.format(alias=kind)
+    elif target != "linear_system":
+        data["checked_by_kind"] = target
+    return result
+
+
 def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
     """Check evaluate, identity or simplify in the structured exact grammar."""
-    if kind in {"roots", "factorization", "linear_system", "inequality"}:
+    if kind in _LINEAR_KINDS:
+        return _check_linear(kind, problem, answer)
+    if kind in {"roots", "factorization", "inequality"}:
         # Lazy import keeps the Rung 1 parser independent while letting the
         # shared MCP door carry the Rung 2 receipt schema.
         from mathcase.connect import algebra

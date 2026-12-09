@@ -84,6 +84,42 @@
       "source": "tests/test_* structured independent oracle vectors"
     },
     {
+      "kind": "linear_system",
+      "problem": "{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}",
+      "answer": "{\"x\":\"2\",\"y\":\"1\"}",
+      "expected": {
+        "verdict": "LINEAR_SYSTEM_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_system",
+      "problem": "{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}",
+      "answer": "{\"x\":\"3\",\"y\":\"1\"}",
+      "expected": {
+        "verdict": "LINEAR_SYSTEM_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_system",
+      "problem": "{\"A\":[[2,0],[0,3]],\"b\":[4,9]}",
+      "answer": "[2,3]",
+      "expected": {
+        "verdict": "MATRIX_TRUE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
+      "kind": "linear_system",
+      "problem": "{\"A\":[[2,0],[0,3]],\"b\":[4,9]}",
+      "answer": "[2,4]",
+      "expected": {
+        "verdict": "MATRIX_FALSE"
+      },
+      "source": "tests/test_* structured independent oracle vectors"
+    },
+    {
       "kind": "inequality",
       "problem": "2*x+3 < 11",
       "answer": "x < 4",

@@ -71,5 +71,49 @@ class LinearSystemsTests(unittest.TestCase):
             self.assertTrue(result["code"].startswith("LINEAR_SYSTEM_"))
 
 
+class OneLinearKindTests(unittest.TestCase):
+    """linear_system is the one kind; linear_systems and linear_solve stay as aliases for one release."""
+
+    MATRIX = json.dumps({"matrix": [[2, 1], [1, -1]], "rhs": [5, 1], "variables": ["x", "y"]})
+    MATRIX_ANSWER = json.dumps({"x": "2", "y": "1"})
+    SQUARE = json.dumps({"A": [[2, 0], [0, 3]], "b": [4, 9]})
+
+    def _check(self, kind, problem, answer):
+        return fraction_server.mathcase_check_math(kind, problem, answer)["data"]
+
+    def test_the_canonical_kind_takes_all_three_written_forms(self):
+        text = self._check("linear_system", "x+y=5; x-y=1", "x=3; y=2")
+        matrix = self._check("linear_system", self.MATRIX, self.MATRIX_ANSWER)
+        square = self._check("linear_system", self.SQUARE, "[2,3]")
+        self.assertEqual((text["verdict"], matrix["verdict"], square["verdict"]),
+                         ("ALGEBRA_TRUE", "LINEAR_SYSTEM_TRUE", "MATRIX_TRUE"))
+        self.assertEqual({d["canonical_kind"] for d in (text, matrix, square)}, {"linear_system"})
+        self.assertEqual((matrix["checked_by_kind"], square["checked_by_kind"]), ("linear_systems", "linear_solve"))
+        self.assertNotIn("checked_by_kind", text)
+        self.assertEqual(self._check("linear_system", self.SQUARE, "[2,4]")["verdict"], "MATRIX_FALSE")
+
+    def test_the_two_aliases_still_work_and_say_they_are_aliases(self):
+        for kind, problem, answer in (("linear_systems", self.MATRIX, self.MATRIX_ANSWER), ("linear_solve", self.SQUARE, "[2,3]")):
+            data = self._check(kind, problem, answer)
+            self.assertEqual(data["canonical_kind"], "linear_system")
+            self.assertIn(f"{kind} is an alias", data["kind_note"])
+            self.assertIn("for one release", data["kind_note"])
+            self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_an_alias_and_the_canonical_kind_give_the_same_receipt_bytes(self):
+        alias = self._check("linear_systems", self.MATRIX, self.MATRIX_ANSWER)["receipt"]
+        canonical = self._check("linear_system", self.MATRIX, self.MATRIX_ANSWER)["receipt"]
+        self.assertEqual(json.dumps(alias, sort_keys=True), json.dumps(canonical, sort_keys=True))
+        alias = self._check("linear_solve", self.SQUARE, "[2,3]")["receipt"]
+        canonical = self._check("linear_system", self.SQUARE, "[2,3]")["receipt"]
+        self.assertEqual(json.dumps(alias, sort_keys=True), json.dumps(canonical, sort_keys=True))
+
+    def test_a_json_problem_that_is_neither_form_is_refused_with_the_two_forms(self):
+        result = fraction_server.mathcase_check_math("linear_system", json.dumps({"foo": 1}), "x")
+        self.assertTrue(result["refused"])
+        self.assertEqual(result["code"], "STRUCTURED_INPUT_INVALID")
+        self.assertIn('JSON with "matrix" and "rhs"', result["why"])
+
+
 if __name__ == "__main__":
     unittest.main()
