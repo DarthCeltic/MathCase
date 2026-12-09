@@ -3728,7 +3728,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             [
                 "Can you state an exact claim, or ask for a derivative such as 'What is the derivative of sin(x^2)?'",
             ],
-            plain_answer="I do not check values of sin, cos, tan, exp or log here, so I did not run a checker.",
+            plain_answer="I do not check values of trigonometric, exponential or logarithmic expressions here, so I did not run a checker.",
         )
     if re.search(r"\b(?:derivative|differentiate)\b|^\s*d\s*/\s*dx", claim_for_math, re.IGNORECASE) and _UNSUPPORTED_SYMBOLIC_DERIVATIVE.search(claim_for_math):
         # The same exact symbolic checker the structured door uses; if it cannot parse or guards the
@@ -4447,7 +4447,7 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
             [
                 "Can you state an exact claim, or ask for a derivative such as 'What is the derivative of sin(x^2)?'",
             ],
-            plain_answer="I do not check values of sin, cos, tan, exp or log here, so I did not run a checker.",
+            plain_answer="I do not check values of trigonometric, exponential or logarithmic expressions here, so I did not run a checker.",
         )
     if re.search(r"\b(?:area|perimeter|volume|hypotenuse|angle|triangle|rectangle|circle)\b", lowered):
         return _review_formalization(

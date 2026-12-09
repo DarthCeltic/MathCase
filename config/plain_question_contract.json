@@ -40,7 +40,7 @@
     {"question":"Solve x^2 = 4","answer_sentence":"Roots: -2 and 2","status":"NATIVE_CHECKED","verdict":"EXACT_RATIONAL_SOLUTIONS"},
     {"question":"What is the unit rate of 60 kilometers in 2 hours?","answer_sentence":"Unit rate: 30 kilometers per hour","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
     {"question":"What is the area of a rectangle with length 6 and width 4?","answer_sentence":"Area of rectangle 6 × 4 = 24","status":"NATIVE_CHECKED","verdict":"CONCRETE_COMPUTED"},
-    {"question":"What is cos(60 degrees)?","answer_sentence":"This trigonometric or non-polynomial expression is not checked yet.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
+    {"question":"What is cos(60 degrees)?","answer_sentence":"I do not check values of trigonometric, exponential or logarithmic expressions here, so I did not run a checker.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"Is 7/8 = 0.875?","answer_sentence":"True — 7/8 = 0.875","status":"NATIVE_CHECKED","verdict":"ARITHMETIC_TRUE"},
     {"question":"What is 1/2 / 1/4?","answer_sentence":"I did not check this spaced fraction division because the slash grouping is ambiguous.","status":"NEEDS_FORMALIZATION_REVIEW","verdict":null},
     {"question":"What is 0^0?","answer_sentence":"0^0 = 1 by convention","status":"READY_FOR_LEAN_CHECK","verdict":"ARITHMETIC_TRUE"},
