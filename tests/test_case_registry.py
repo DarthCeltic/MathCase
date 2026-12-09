@@ -12,8 +12,19 @@ from mathcase.connect import catalog, registry
 
 
 class CaseRegistryTests(unittest.TestCase):
+    def test_public_summary_leaves_out_the_maintainers_audit_counters(self):
+        self.assertEqual(
+            set(registry.summary()) - {"schema", "source_revision"},
+            {"packages", "runnable", "documented", "orphaned", "cataloged", "indexed", "runner_wired"},
+        )
+        self.assertEqual(registry.audit_counters()["package_manifest_id_mismatches"], 0)
+        for question in ("collatz", "riemann", "prime"):
+            text = json.dumps(catalog.find_case(question), sort_keys=True)
+            for hidden in ("package_manifest_id_mismatches", "packages_without_native_receipts", "receiptless_with", "packages_without_root_readme", "package_manifests\""):
+                self.assertNotIn(hidden, text)
+
     def test_production_package_counts_and_orphans_are_bound(self):
-        summary = registry.summary()
+        summary = registry.audit_counters()
         self.assertEqual(summary["packages"], 82)
         self.assertEqual(summary["cataloged"], 50)
         self.assertEqual(summary["indexed"], 50)
