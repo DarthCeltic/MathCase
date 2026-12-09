@@ -45,6 +45,19 @@ def rehash(receipt):
 
 
 class OverviewTests(unittest.TestCase):
+    def test_an_empty_search_names_each_count_for_what_it_counts(self):
+        data = catalog.find_case("")["data"]
+        counts = data["counts"]
+        self.assertEqual(counts["typed_cases"], len(data["matches"]))
+        self.assertTrue(all(not isinstance(row.get("package_id"), str) for row in data["matches"]))
+        self.assertEqual(counts["registry_packages"], data["registry"]["packages"])
+        self.assertEqual(counts["runnable_packages"], data["registry"]["runnable"])
+        self.assertEqual(counts["documented_packages"], data["registry"]["documented"])
+        self.assertEqual(counts["cataloged_packages"], data["registry"]["cataloged"])
+        self.assertEqual(counts["runnable_packages"] + counts["documented_packages"], counts["registry_packages"])
+        self.assertIn("not the same list", counts["note"])
+        self.assertNotIn("counts", catalog.find_case("is 7 prime")["data"])
+
     def test_decimal_equalities_are_exact_and_replayable(self):
         for claim, verdict, left, right in (
             ("0.1 + 0.2 = 0.3", "ARITHMETIC_TRUE", "3/10", "3/10"),
