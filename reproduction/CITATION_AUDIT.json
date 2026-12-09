@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "9de0083f00cce85ebd40aa0e81c465872f7f9656444579368824f25ebc2c5534",
+  "review_record_sha256": "35f58ef45920877e0a2bca40f4ed78db4ede84ba101df35708b5dbfd3986a670",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -31,12 +31,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "b4824c812b71b34105d56e726ffb650bc3a1184555695e1e0001ad89442c6268",
+            "source_sha256": "d987b2e7d609431275d0302f8752a382ec3a6c315178859f117a76007a6a47ad",
             "source_title": "MathCase bounded concrete connector",
             "support_note": "Defines the allowlisted exact integer, rational, percentage, unit, geometry, ratio and circle-coefficient operations named by the connector scope."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "b4824c812b71b34105d56e726ffb650bc3a1184555695e1e0001ad89442c6268",
+          "sha256": "d987b2e7d609431275d0302f8752a382ec3a6c315178859f117a76007a6a47ad",
           "status": "located"
         }
       ],
@@ -203,7 +203,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "1bb10e0660a37f0ea54d9a2ed4e96f48f9db79967af100fcd24468210804052f",
+          "sha256": "79e4c69f7478136d23c3d1348c10be245f6c2d8925383c763f82cd81b890b0b7",
           "status": "located"
         }
       ],
@@ -418,7 +418,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "1bb10e0660a37f0ea54d9a2ed4e96f48f9db79967af100fcd24468210804052f",
+          "sha256": "79e4c69f7478136d23c3d1348c10be245f6c2d8925383c763f82cd81b890b0b7",
           "status": "located"
         }
       ],
@@ -504,7 +504,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "1bb10e0660a37f0ea54d9a2ed4e96f48f9db79967af100fcd24468210804052f",
+          "sha256": "79e4c69f7478136d23c3d1348c10be245f6c2d8925383c763f82cd81b890b0b7",
           "status": "located"
         }
       ],

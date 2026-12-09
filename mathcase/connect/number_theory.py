@@ -9,11 +9,13 @@ sum.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import functools
 import math
 import re
-from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
 from typing import Any
 
@@ -29,13 +31,48 @@ SCOPE = (
     "divisibility, bounded primality/factorization, base conversion, factorials, "
     "counting, and bounded arithmetic/geometric sequences."
 )
+# SCOPE is part of every receipt's hashed core, so its words never change: a
+# receipt saved before a new kind existed must still replay byte for byte.
 KINDS = {
     "gcd", "lcm", "modular", "modular_inverse", "congruences", "divisibility",
     "primality", "integer_factorization", "base_conversion", "factorial",
-    "choose", "permutations", "sequence_sum", "sequence_term", "robin",
+    "choose", "permutations", "sequence_sum", "sequence_term", "robin", "prime_count",
 }
 MAX_ABS = 10**12
 MAX_TERMS = 10000
+# Primality above MAX_ABS is decided by Miller's strong-probable-prime test.
+# Bach (1990, Math. Comp. 55, 355-380, Theorem 2) showed that, assuming the
+# extended Riemann hypothesis for Dirichlet L-functions only, a composite n
+# always fails the test for some prime base a < 2 (ln n)^2 (strict).  Every
+# prime up to the integer bound B >= 2 (ln n)^2 is run, which includes them
+# all.  Only prime bases are run.  The bases that pass are contained in one
+# proper subgroup H of the units mod n (Miller's argument; the set of strong
+# liars is not itself a subgroup in general), and a subgroup is closed under
+# products: if every prime up to the bound were in H, every integer up to the
+# bound would be, against Bach's theorem.  So some prime up to the bound is a
+# witness.  A prime base that divides n is not a unit and is itself a witness.  That hypothesis was
+# certified on 2026-11-21 (package riemann-source-audit-v1).  A composite is
+# certified by its witness alone and needs no hypothesis.
+MAX_PRIMALITY_DIGITS = 1000
+# A prime needs every prime base up to the bound.  Measured on the worst case
+# (the largest prime below 10^D) in a Linux container held to 0.5 CPU: 80
+# digits 1.7-1.8 s, 85 digits 2.0-2.2 s, 88 to 90 digits 2.3-2.7 s, 91 digits
+# 3.0-3.2 s, 100 digits 3.5 s.  Primes are certified up to 85 digits, which
+# keeps the slowest answer under 2.5 s there with room for run-to-run noise.
+PRIMALITY_CERTIFIED_DIGITS = 85
+# Above that size the first prime bases are tried and nothing is certified
+# unless one is a witness.  The count is fixed by the size of n (never by a
+# clock), so the same question always runs the same bases and its receipt
+# replays.  It falls with the cost of one modular power (about bits^2.5): about
+# 5,500 bases just above 85 digits, 12 at 1000 digits (about 1.7 s at 0.5 CPU).
+_PRIMALITY_WORK_UNITS = 7_600_000_000
+_PRIMALITY_MIN_PROBES = 10
+# ln 2 < 0.69314718056, so ln n < bit_length(n) * 0.69314718056 for every n.
+_LN2_UPPER_SCALED = 69314718056
+_LN2_SCALE = 10**11
+PRIMALITY_HYPOTHESIS = "the generalized Riemann hypothesis for Dirichlet L-functions"
+PRIMALITY_STEP = "Bach 1990, a published proof that MathCase has not replayed"
+PRIMALITY_SOURCE_PACKAGE = "riemann-source-audit-v1"
 
 
 def _refusal(code: str, message: str) -> projection.ConnectRefusal:
@@ -92,6 +129,159 @@ def _factor(value: int) -> list[tuple[int, int]]:
     if remaining > 1:
         result.append((remaining, 1))
     return result
+
+
+def miller_base_bound(n: int) -> int:
+    """Return an integer B with B >= 2 (ln n)^2, using integer arithmetic only.
+
+    ln n < bit_length(n) * ln 2 < bit_length(n) * 0.69314718056, so the bound
+    is rounded up and never down, and no floating point is involved.
+    """
+    scaled = n.bit_length() * _LN2_UPPER_SCALED
+    return -(-(2 * scaled * scaled) // (_LN2_SCALE * _LN2_SCALE))
+
+
+def _primes_through(limit: int) -> list[int]:
+    if limit < 2:
+        return []
+    sieve = bytearray([1]) * (limit + 1)
+    sieve[0:2] = b"\x00\x00"
+    for candidate in range(2, math.isqrt(limit) + 1):
+        if sieve[candidate]:
+            sieve[candidate * candidate::candidate] = bytearray(len(sieve[candidate * candidate::candidate]))
+    return [index for index, flag in enumerate(sieve) if flag]
+
+
+def _fails_strong_test(n: int, base: int, odd_part: int, twos: int) -> bool:
+    """True when `base` is a witness that odd n is composite (Miller's test)."""
+    x = pow(base, odd_part, n)
+    if x == 1 or x == n - 1:
+        return False
+    for _ in range(twos - 1):
+        x = x * x % n
+        if x == n - 1:
+            return False
+    return True
+
+
+def primality_probe_count(n: int) -> int:
+    """How many prime bases are tried for an n too large to certify as prime."""
+    bits = n.bit_length()
+    return max(_PRIMALITY_MIN_PROBES, _PRIMALITY_WORK_UNITS // (bits * bits * math.isqrt(bits)))
+
+
+def primality_decline_sentence(bases: int) -> str:
+    return f"No witness among the first {bases} prime bases. A full proof for a number this size takes longer than this service allows."
+
+
+def primality_evidence(n: int) -> dict[str, Any]:
+    """Decide primality of n above MAX_ABS exactly, with a replayable certificate.
+
+    Composite: the smallest prime base that fails Miller's test (a witness; one
+    modular power re-checks it, with no hypothesis).  Prime: every prime base up
+    to miller_base_bound(n) passes; exact because the generalized Riemann
+    hypothesis for Dirichlet L-functions is proved.  Raises a refusal when n has
+    more than MAX_PRIMALITY_DIGITS digits or is too large to certify as prime.
+    """
+    if not isinstance(n, int) or isinstance(n, bool) or n <= MAX_ABS:
+        raise _refusal("NUMBER_PRIMALITY_DOMAIN", f"Miller's test is used only above {MAX_ABS}.")
+    if n >= 10**MAX_PRIMALITY_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Primality is checked for whole numbers of at most {MAX_PRIMALITY_DIGITS} decimal digits.")
+    return dict(_primality_evidence(n))
+
+
+@functools.lru_cache(maxsize=32)
+def _primality_evidence(n: int) -> dict[str, Any]:
+    # Cached: one plain question runs the same exact check more than once
+    # (the answer, its control and a replay), and the sweep is the slow part.
+    odd_part, twos = n - 1, 0
+    while odd_part % 2 == 0:
+        odd_part //= 2
+        twos += 1
+    certified = len(str(n)) <= PRIMALITY_CERTIFIED_DIGITS
+    bound = miller_base_bound(n)
+    bases = _primes_through(bound) if certified else _primes_through(70_000)[:primality_probe_count(n)]
+    for tested, base in enumerate(bases, start=1):
+        if _fails_strong_test(n, base, odd_part, twos):
+            return {
+                "prime": False,
+                "method": "miller-strong-probable-prime-test",
+                "hypothesis": "none",
+                "witness": base,
+                "bases_tested": tested,
+            }
+    if not certified:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", primality_decline_sentence(len(bases)))
+    return {
+        "prime": True,
+        "method": "miller-strong-probable-prime-test",
+        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+        "package": PRIMALITY_SOURCE_PACKAGE,
+        "base_bound": bound,
+        "bases_tested": len(bases),
+        "last_base": bases[-1],
+    }
+
+
+def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None, *, typed: str | None = None) -> str:
+    """One plain sentence that says what was run and what it rests on.
+
+    `typed` is the expression the person wrote (such as 2^127 - 1) when it is
+    not the digits themselves; it is shown beside the exact value.
+    """
+    subject = f"{n} ({typed})" if typed else str(n)
+    word = "prime" if evidence["prime"] else "composite"
+    if evidence["prime"]:
+        joiner = ". "
+        detail = (
+            f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact because "
+            f"GRH for Dirichlet L-functions is proved (certified November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}). "
+            f"The step from GRH to this test is {PRIMALITY_STEP}."
+        )
+    else:
+        joiner = "; "
+        detail = f"base {evidence['witness']} is a witness (it fails Miller's test, which needs no hypothesis)."
+    if claimed is None:
+        return f"{subject} is {word}{joiner}{detail}"
+    if claimed == word:
+        return f"True — {subject} is {word}{joiner}{detail}"
+    return f"False — {subject} is {word}, not {claimed}{joiner}{detail}"
+
+
+def primality_work(n: int, evidence: dict[str, Any]) -> str:
+    """The working line for a primality receipt above MAX_ABS."""
+    twos, odd_part = 0, n - 1
+    while odd_part % 2 == 0:
+        odd_part //= 2
+        twos += 1
+    if not evidence["prime"]:
+        return (
+            f"Wrote {n} − 1 = 2^{twos} × d with d odd. Base {evidence['witness']} fails Miller's test: "
+            f"{evidence['witness']}^d mod {n} is not 1 or −1 and squaring it {twos - 1} more times never gives −1."
+        )
+    return (
+        f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
+        f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990, Theorem 2), if {PRIMALITY_HYPOTHESIS} holds, "
+        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. That hypothesis is certified (November 21, 2026; see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
+    )
+
+
+def _primality_limits() -> dict[str, int]:
+    return {
+        "integer_absolute_value": MAX_ABS,
+        "sequence_terms": MAX_TERMS,
+        "primality_digits": MAX_PRIMALITY_DIGITS,
+        "primality_certified_digits": PRIMALITY_CERTIFIED_DIGITS,
+    }
+
+
+def _primality_integer(text: str) -> int:
+    if not isinstance(text, str) or not re.fullmatch(r"[+-]?\d+", text.strip()):
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use one exact n literal.")
+    value = int(text.strip())
+    if len(str(abs(value))) > MAX_PRIMALITY_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"n must have at most {MAX_PRIMALITY_DIGITS} decimal digits.")
+    return value
 
 
 def _factor_text(factors: list[tuple[int, int]]) -> str:
@@ -315,7 +505,389 @@ def robin_working(n: int, evidence: dict[str, Any]) -> list[str]:
     ]
 
 
-def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str) -> dict[str, Any]:
+# --- Mersenne numbers: the Lucas-Lehmer test ----------------------------------
+#
+# For an odd prime p, 2^p - 1 is prime exactly when s_(p-2) is divisible by
+# 2^p - 1, where s_0 = 4 and s_(k+1) = s_k^2 - 2 (Lucas 1878, Lehmer 1930s).
+# The test is exact: it needs no unproved hypothesis, and unlike the Miller
+# test it does not depend on the generalized Riemann hypothesis. If p is
+# composite, a | p gives 2^a - 1 | 2^p - 1, a proper factor, so 2^p - 1 is
+# composite. 2^2 - 1 = 3 is prime.
+#
+# The largest exponent is measured, not chosen: the slowest case is a prime
+# exponent just under the limit. At 0.5 CPU in the Linux container the bare
+# test takes about 1.8 to 2.0 s at 14009, 2.2 to 2.3 s at 15013 and 2.5 s at
+# 15511; the whole plain question for 2^13999 - 1 takes 1.9 to 2.0 s.
+MERSENNE_MAX_EXPONENT = 14000
+MERSENNE_METHOD = "Lucas-Lehmer test"
+_MERSENNE_NOTATION = re.compile(r"\s*2\s*(?:\^|\*\*)\s*([0-9]+)\s*[-−–]\s*1\s*")
+_MERSENNE_FIRST_BEYOND_TRIAL_DIVISION = MAX_ABS.bit_length()  # 2^40 - 1 is the first above 10^12
+
+
+def mersenne_exponent(problem: str) -> int | None:
+    """p when the text is written 2^p - 1; else None.
+
+    A number written out in digits is not read this way: it keeps the Miller-test receipt it has always had.
+    """
+    if not isinstance(problem, str):
+        return None
+    match = _MERSENNE_NOTATION.fullmatch(problem)
+    return int(match.group(1)) if match else None
+
+
+def _smallest_prime_factor(n: int) -> int:
+    for divisor in range(2, math.isqrt(n) + 1):
+        if n % divisor == 0:
+            return divisor
+    return n
+
+
+def _lucas_lehmer_residue(p: int) -> int:
+    modulus = (1 << p) - 1
+    residue = 4
+    for _ in range(p - 2):
+        square = residue * residue - 2
+        residue = (square & modulus) + (square >> p)
+        while residue >= modulus:
+            residue -= modulus
+    return residue
+
+
+def mersenne_digits(p: int) -> int:
+    with localcontext() as context:
+        context.prec = 40
+        return int((Decimal(p) * Decimal(2).log10()).to_integral_value(rounding="ROUND_FLOOR")) + 1
+
+
+def mersenne_evidence(p: int) -> dict[str, Any]:
+    """Whether 2^p - 1 is prime, by Lucas-Lehmer or by an exact factor, with what the receipt records."""
+    # One question reaches this several times (compute, replay, answer); the test itself runs once per exponent.
+    return dict(_mersenne_evidence_once(p))
+
+
+@functools.lru_cache(maxsize=32)
+def _mersenne_evidence_once(p: int) -> dict[str, Any]:
+    if not isinstance(p, int) or isinstance(p, bool) or p < 2:
+        raise _refusal("NUMBER_PRIMALITY_DOMAIN", "2^p - 1 is neither prime nor composite for p below 2; use a whole number p of at least 2.")
+    if p > MERSENNE_MAX_EXPONENT:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"The exponent must be at most {MERSENNE_MAX_EXPONENT}.")
+    base = {"exponent": p, "digits": mersenne_digits(p), "hypothesis": "none"}
+    if p == 2:
+        return {**base, "prime": True, "method": "direct", "value": "3"}
+    factor_exponent = _smallest_prime_factor(p)
+    if factor_exponent != p:
+        return {**base, "prime": False, "method": "algebraic factor", "factor_exponent": factor_exponent, "factor": str((1 << factor_exponent) - 1)}
+    residue = _lucas_lehmer_residue(p)
+    return {**base, "prime": residue == 0, "method": MERSENNE_METHOD, "iterations": p - 2, "final_residue_low_hex": f"{residue & ((1 << 64) - 1):016x}"}
+
+
+def mersenne_sentence(p: int, evidence: dict[str, Any], claimed: str | None = None) -> str:
+    name = f"2^{p} − 1"
+    if evidence["method"] == "direct":
+        fact = f"{name} = 3, which is prime."
+    elif evidence["method"] == "algebraic factor":
+        a = evidence["factor_exponent"]
+        fact = f"{name} is composite: {p} = {a} × {p // a}, so 2^{a} − 1 = {evidence['factor']} divides it."
+    elif evidence["prime"]:
+        fact = f"{name} is prime. MathCase ran the Lucas–Lehmer test for exponent {p}; that test is exact and needs no unproved hypothesis."
+    else:
+        fact = (
+            f"{name} is composite. MathCase ran the Lucas–Lehmer test for exponent {p}; the test does not reach 0. "
+            "That test is exact and needs no unproved hypothesis, but it does not find a factor."
+        )
+    if claimed is None:
+        return fact
+    word = "prime" if evidence["prime"] else "composite"
+    return f"True — {fact}" if claimed == word else f"False — {fact}"
+
+
+def mersenne_working(p: int, evidence: dict[str, Any]) -> list[str]:
+    if evidence["method"] == "direct":
+        return ["2^2 − 1 = 3, and 3 has no divisor from 2 to 1, so it is prime."]
+    if evidence["method"] == "algebraic factor":
+        a = evidence["factor_exponent"]
+        return [f"{a} divides {p}, so 2^{a} − 1 = {evidence['factor']} divides 2^{p} − 1; it is neither 1 nor 2^{p} − 1, so 2^{p} − 1 is composite."]
+    last = "0" if evidence["prime"] else "not 0 (its last 16 hex digits are " + evidence["final_residue_low_hex"] + ")"
+    return [
+        f"Started with s = 4 and replaced s by s² − 2 (mod 2^{p} − 1), {evidence['iterations']} times.",
+        f"The final s is {last}, so 2^{p} − 1 is {'prime' if evidence['prime'] else 'composite'} by the Lucas–Lehmer test, which needs no hypothesis.",
+    ]
+
+
+def _mersenne_limits() -> dict[str, int]:
+    return {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS, "mersenne_max_exponent": MERSENNE_MAX_EXPONENT}
+
+
+# --- How many primes are there up to x? -------------------------------------
+#
+# Up to PRIME_COUNT_EXACT_LIMIT the count is exact (a sieve).  Above it the
+# answer is a range that is guaranteed, not a count:
+#
+#   Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18): if the
+#   Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for
+#   every x above 2657 (the scan reads 2,657 < x; the bound is used only for
+#   x > 2657, which holds whether the printed sign is < or <=), where li(x) is
+#   the principal-value integral of dt / ln t from 0 to x, as in Rosser and
+#   Schoenfeld (1962), not Li(x) = li(x) - li(2).
+#
+# The Riemann hypothesis is proved (certified November 21, 2026; see
+# riemann-source-audit-v1), so the bound holds for every such x.  li(x) is
+# computed from its convergent series
+#
+#   li(x) = gamma + ln(ln x) + sum over k >= 1 of (ln x)^k / (k * k!)
+#
+# in integer fixed-point arithmetic.  Every quantity is an interval with
+# integer ends, rounded outward at each step; no floating-point number is used.
+# The Euler constant and pi enter as 100-decimal enclosures from OEIS A001620
+# and A000796 (the tests recompute both independently).
+
+MAX_PRIME_COUNT_DIGITS = 1000
+PRIME_COUNT_EXACT_LIMIT = 10**7
+PRIME_COUNT_THEOREM_FROM = 2658  # the bound is stated for x above 2657
+_PRIME_COUNT_GUARD_BITS = 96
+_PRIME_COUNT_DECIMALS = 10
+_CONSTANT_SCALE = 10**100
+_PI_SCALED = 31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679
+_EULER_SCALED = 5772156649015328606065120900824024310421593359399235988057672348848677267776646709369470632917467495
+_PRIME_COUNT_LEDGER = {
+    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
+    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, "
+    "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
+    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+}
+
+
+def _ceil_div(numerator: int, denominator: int) -> int:
+    return -((-numerator) // denominator)
+
+
+def _atanh_interval(numerator: int, denominator: int, bits: int) -> tuple[int, int]:
+    """Enclose atanh(numerator/denominator) * 2**bits, for 0 <= numerator/denominator <= 1/3."""
+    one = 1 << bits
+    z_low, z_high = (numerator << bits) // denominator, _ceil_div(numerator << bits, denominator)
+    z2_low, z2_high = (z_low * z_low) >> bits, _ceil_div(z_high * z_high, one)
+    power_low, power_high = z_low, z_high
+    total_low = total_high = 0
+    for j in range(bits // 3 + 8):  # z^2 <= 1/9, so each term is at least 3.1 bits smaller
+        divisor = 2 * j + 1
+        total_low += power_low // divisor
+        total_high += _ceil_div(power_high, divisor)
+        power_low = (power_low * z2_low) >> bits
+        power_high = _ceil_div(power_high * z2_high, one)
+    return total_low, total_high + 1
+
+
+_LN2_CACHE: dict[int, tuple[int, int]] = {}
+
+
+def _ln2_interval(bits: int) -> tuple[int, int]:
+    """ln 2 = 2 atanh(1/3), enclosed and scaled by 2**bits."""
+    if bits not in _LN2_CACHE:
+        low, high = _atanh_interval(1, 3, bits)
+        _LN2_CACHE[bits] = (2 * low, 2 * high)
+    return _LN2_CACHE[bits]
+
+
+def _ln_integer_interval(n: int, bits: int) -> tuple[int, int]:
+    """Enclose ln(n) * 2**bits for a whole number n >= 1."""
+    guard = 16
+    work = bits + guard
+    exponent = n.bit_length() - 1
+    ln2_low, ln2_high = _ln2_interval(work)
+    atanh_low, atanh_high = _atanh_interval(n - (1 << exponent), n + (1 << exponent), work)
+    low = exponent * ln2_low + 2 * atanh_low
+    high = exponent * ln2_high + 2 * atanh_high
+    return low >> guard, _ceil_div(high, 1 << guard)
+
+
+def _li_series_interval(t_low: int, t_high: int, bits: int) -> tuple[int, int]:
+    """Enclose the sum of t^k / (k * k!) for k >= 1, with t scaled by 2**bits.
+
+    Every term grows with t, so the lower end uses t_low rounded down and the
+    upper end t_high rounded up.  Past k = 2t the terms at least halve, so
+    what is left after the last term added is at most that last term.
+    """
+    one = 1 << bits
+    target = one >> 24  # stop once a term is below 2^-24
+    floor_k = 2 * _ceil_div(t_high, one) + 2
+    term_low = t_low
+    term_high = t_high
+    total_low = total_high = 0
+    k = 1
+    while True:
+        total_low += term_low // k
+        last_high = _ceil_div(term_high, k)
+        total_high += last_high
+        if k >= floor_k and last_high <= target:
+            return total_low, total_high + last_high
+        k += 1
+        term_low = ((term_low * t_low) >> bits) // k
+        term_high = _ceil_div(_ceil_div(term_high * t_high, one), k)
+
+
+def _fixed_text(scaled: int, bits: int, places: int, *, up: bool) -> str:
+    """Write scaled / 2**bits as a decimal with `places` decimals, rounded up or down."""
+    unit = 10**places
+    value = scaled * unit
+    number = _ceil_div(value, 1 << bits) if up else value >> bits
+    return f"{number // unit}.{number % unit:0{places}d}"
+
+
+def _decimal_to_integer_ratio(text: str) -> tuple[int, int]:
+    whole, _, fraction = text.partition(".")
+    return int(whole + fraction), 10 ** len(fraction)
+
+
+def prime_count_exact(x: int) -> int:
+    """Number of primes p <= x, by a sieve of the odd numbers."""
+    if x < 2:
+        return 0
+    size = (x - 1) // 2  # the odd numbers 3, 5, ..., up to x
+    sieve = bytearray(b"\x01") * size
+    for index in range(size):
+        prime = 2 * index + 3
+        square_index = (prime * prime - 3) // 2
+        if square_index >= size:
+            break
+        if sieve[index]:
+            sieve[square_index::prime] = bytes(len(range(square_index, size, prime)))
+    return 1 + sum(sieve)
+
+
+def prime_count_enclosure(x: int) -> dict[str, Any]:
+    """Lower and upper bounds for the number of primes up to x, from Schoenfeld's Corollary 1."""
+    if x < PRIME_COUNT_THEOREM_FROM:
+        raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", f"The bound is stated for x of at least {PRIME_COUNT_THEOREM_FROM}.")
+    bits = x.bit_length() + _PRIME_COUNT_GUARD_BITS
+    one = 1 << bits
+    t_low, t_high = _ln_integer_interval(x, bits)  # ln x
+    ln_t_low = _ln_integer_interval(t_low, bits)[0] - bits * _ln2_interval(bits)[1]
+    ln_t_high = _ln_integer_interval(t_high, bits)[1] - bits * _ln2_interval(bits)[0]
+    series_low, series_high = _li_series_interval(t_low, t_high, bits)
+    euler_low = (_EULER_SCALED << bits) // _CONSTANT_SCALE
+    euler_high = _ceil_div((_EULER_SCALED + 1) << bits, _CONSTANT_SCALE)
+    li_low = euler_low + ln_t_low + series_low
+    li_high = euler_high + ln_t_high + series_high
+    # E = sqrt(x) * ln(x) / (8 * pi), rounded up
+    pi_low = (_PI_SCALED << bits) // _CONSTANT_SCALE
+    root_high = math.isqrt(x << (2 * bits)) + 1
+    error_high = _ceil_div(root_high * t_high, 8 * pi_low)
+    places = _PRIME_COUNT_DECIMALS
+    li_low_text = _fixed_text(li_low, bits, places, up=False)
+    li_high_text = _fixed_text(li_high, bits, places, up=True)
+    error_text = _fixed_text(error_high, bits, places, up=True)
+    # The ledger row is applied to the printed decimals, so the receipt can be rechecked by hand.
+    low_num, unit = _decimal_to_integer_ratio(li_low_text)
+    high_num, _ = _decimal_to_integer_ratio(li_high_text)
+    error_num, _ = _decimal_to_integer_ratio(error_text)
+    lower = _ceil_div(low_num - error_num, unit)
+    upper = (high_num + error_num) // unit
+    lower_text, upper_text = str(lower), str(upper)
+    shared = 0
+    if len(lower_text) == len(upper_text):
+        while shared < len(lower_text) and lower_text[shared] == upper_text[shared]:
+            shared += 1
+    return {
+        "x": str(x),
+        "exact": False,
+        "lower": lower_text,
+        "upper": upper_text,
+        "certain_digits": shared,
+        "certain_prefix": lower_text[:shared],
+        "digits": len(lower_text) if len(lower_text) == len(upper_text) else None,
+        "li_low": li_low_text,
+        "li_high": li_high_text,
+        "error_bound": error_text,
+        "decimals": places,
+        "working_bits": bits,
+        "ledger": _PRIME_COUNT_LEDGER,
+    }
+
+
+def prime_count_evidence(x: int) -> dict[str, Any]:
+    """The exact count up to the exact limit, and the guaranteed range above it."""
+    if not isinstance(x, int) or isinstance(x, bool):
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use a whole number.")
+    if x < 1:
+        raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", "Primes are whole numbers greater than 1, so count up to a number of at least 2.")
+    if x > 10**MAX_PRIME_COUNT_DIGITS:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"x must be at most 10^{MAX_PRIME_COUNT_DIGITS}.")
+    if x <= PRIME_COUNT_EXACT_LIMIT:
+        return {"x": str(x), "exact": True, "count": prime_count_exact(x), "method": "sieve of Eratosthenes over the odd numbers up to x"}
+    return prime_count_enclosure(x)
+
+
+def _parse_count_limit(text: str) -> int:
+    """Read x as digits or as base^exponent, without computing a power that is too large."""
+    compact = re.sub(r"\s+", "", text) if isinstance(text, str) else ""
+    match = re.fullmatch(r"(\d{1,1100})(?:(?:\^|\*\*)(\d{1,12}))?", compact)
+    if not match:
+        raise _refusal("NUMBER_NOTATION_INVALID", "Use a whole number such as 1000000 or a power such as 10^100.")
+    base = int(match.group(1))
+    if match.group(2) is None:
+        return base
+    exponent = int(match.group(2))
+    if base >= 2 and exponent * (base.bit_length() - 1) > 3400:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", f"x must be at most 10^{MAX_PRIME_COUNT_DIGITS}.")
+    return base**exponent
+
+
+def _count_number_text(x: int) -> str:
+    """10^k for an exact power of ten of at least a million, otherwise the digits."""
+    text = str(x)
+    if x >= 10**6 and text[0] == "1" and set(text[1:]) == {"0"}:
+        return f"10^{len(text) - 1}"
+    return text
+
+
+def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, inclusive: bool = True) -> str:
+    """The plain sentence for a prime-count result.
+
+    `shown` is the number as the person wrote it, and `inclusive` says whether
+    the question counted that number too (up to) or stopped before it (below).
+    """
+    x = int(evidence["x"])
+    label = shown if shown is not None else _count_number_text(x)
+    where = f"up to {label}" if inclusive else f"below {label}"
+    if evidence["exact"]:
+        count = evidence["count"]
+        return f"There {'is' if count == 1 else 'are'} {count} {'prime' if count == 1 else 'primes'} {where}."
+    prefix = evidence["certain_prefix"]
+    digits = evidence["certain_digits"]
+    sentence = f"The number of primes {where} is between {evidence['lower']} and {evidence['upper']}. "
+    if digits:
+        sentence += f"The first {digits} digits are certain: {prefix}. "
+    else:
+        sentence += "No leading digit is certain. "
+    sentence += (
+        "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
+        "above 2657 because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1). "
+        "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
+    )
+    return sentence
+
+
+def _abbreviated(text: str, keep: int = 24) -> str:
+    return text if len(text) <= 60 else f"{text[:keep]}…{text[-keep:]} ({len(text)} characters)"
+
+
+def prime_count_working(evidence: dict[str, Any], *, shown: str | None = None) -> list[str]:
+    """The working lines for a prime-count result; long numbers are shortened here and kept whole in the receipt."""
+    x = int(evidence["x"])
+    label = shown if shown is not None else _count_number_text(x)
+    if evidence["exact"]:
+        return [f"Sieved the odd numbers up to {label} and counted the primes found, plus 2: {evidence['count']}."]
+    return [
+        "li(x) = γ + ln(ln x) + the sum of (ln x)^k / (k · k!) was computed with exact integer interval arithmetic, rounded outward at every step: "
+        f"between {_abbreviated(evidence['li_low'])} and {_abbreviated(evidence['li_high'])}.",
+        f"Schoenfeld's 1976 bound keeps the count within √x · ln x / (8π) of li(x), at most {_abbreviated(evidence['error_bound'])}.",
+        f"So the count is at least {_abbreviated(evidence['lower'])} and at most {_abbreviated(evidence['upper'])}; "
+        f"the first {evidence['certain_digits']} digits agree.",
+    ]
+
+
+def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], worked: list[str], sentence: str, *, limits: dict[str, int] | None = None) -> dict[str, Any]:
     core = {
         "schema": SCHEMA,
         "interpretation_version": INTERPRETATION_VERSION,
@@ -326,7 +898,7 @@ def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str
         "verdict": verdict,
         "result": result,
         "scope": SCOPE,
-        "limits": {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
+        "limits": limits or {"integer_absolute_value": MAX_ABS, "sequence_terms": MAX_TERMS},
     }
     raw = json.dumps(core, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     receipt = {**core, "receipt_sha256": hashlib.sha256(raw).hexdigest()}
@@ -353,8 +925,12 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "Use one of the documented exact whole-number kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str) or not problem.strip() or not answer.strip():
         raise _refusal("NUMBER_INPUT_INVALID", "problem and answer must be non-empty formal strings.")
-    if len(problem) > 500 or len(answer) > 500:
-        raise _refusal("NUMBER_LIMIT_EXCEEDED", "Formal whole-number fields are limited to 500 characters.")
+    if kind == "prime_count":
+        field_limit = 1100  # a count up to 10^1000 has 1,000 digits
+        if len(problem) > field_limit or len(answer) > field_limit:
+            raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Formal whole-number fields are limited to {field_limit} characters.")
+    elif len(problem) > (MAX_PRIMALITY_DIGITS + 10 if kind == "primality" else 500) or len(answer) > 500:
+        raise _refusal("NUMBER_LIMIT_EXCEEDED", "Formal whole-number fields are limited to 500 characters (a primality number, to 1000 digits).")
 
     verdict = "NUMBER_TRUE"
     result: dict[str, Any]
@@ -434,14 +1010,32 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             else f"False — {fact} ({equation}), not the claim that {claimed_fact}"
         )
     elif kind == "primality":
-        value = _integer(problem, name="n")
+        exponent = mersenne_exponent(problem)
+        if exponent is not None and exponent >= _MERSENNE_FIRST_BEYOND_TRIAL_DIVISION:
+            claimed_text = answer.strip().lower()
+            if claimed_text not in {"prime", "composite"}:
+                raise _refusal("NUMBER_PRIMALITY_INVALID", "Answer with prime or composite.")
+            evidence = mersenne_evidence(exponent)
+            expected = evidence["prime"]
+            verdict = "NUMBER_TRUE" if (claimed_text == "prime") == expected else "NUMBER_FALSE"
+            result = {"n": f"2^{exponent}-1", "expected": "prime" if expected else "composite", "claimed": claimed_text, **{key: item for key, item in evidence.items() if key != "prime"}}
+            return _result(kind, problem, answer, verdict, result, mersenne_working(exponent, evidence), mersenne_sentence(exponent, evidence, claimed_text), limits=_mersenne_limits())
+        value = _primality_integer(str((1 << exponent) - 1) if exponent is not None else problem)
         if value < 2:
             raise _refusal("NUMBER_PRIMALITY_DOMAIN", "Values below 2 are neither prime nor composite; use a whole number greater than 1.")
-        expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
         claimed_text = answer.strip().lower()
         if claimed_text not in {"prime", "composite"}:
             raise _refusal("NUMBER_PRIMALITY_INVALID", "Answer with prime or composite.")
         claimed = claimed_text == "prime"
+        if value > MAX_ABS:
+            evidence = primality_evidence(value)
+            expected = evidence["prime"]
+            verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
+            result = {"n": str(value), "expected": "prime" if expected else "composite", "claimed": claimed_text, **{key: item for key, item in evidence.items() if key != "prime"}}
+            worked = [primality_work(value, evidence)]
+            sentence = primality_sentence(value, evidence, claimed_text)
+            return _result(kind, problem, answer, verdict, result, worked, sentence, limits=_primality_limits())
+        expected = len(_factor(value)) == 1 and _factor(value)[0][1] == 1
         verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
         factors = _factor(value)
         result = {"n": value, "expected": "prime" if expected else "composite", "claimed": claimed_text, "factors": _factor_text(factors)}
@@ -527,6 +1121,33 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
         result = {"sequence_type": sequence_type, "index": index, "expected": _fraction_text(expected), "claimed": _fraction_text(claimed)}
         worked = [f"Used the exact {sequence_type} nth-term rule at zero-based index {index}.", f"Computed the term as {_fraction_text(expected)}."]
         sentence = f"True — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}" if verdict == "NUMBER_TRUE" else f"False — the term at index {index} (indexing starts at 0) is {_fraction_text(expected)}, not {_fraction_text(claimed)}"
+    elif kind == "prime_count":
+        x = _parse_count_limit(problem)
+        if x < 2:
+            raise _refusal("NUMBER_PRIME_COUNT_DOMAIN", "Primes are whole numbers greater than 1, so count up to a number of at least 2.")
+        claimed_text = answer.strip()
+        if not re.fullmatch(r"[0-9]{1,1100}", claimed_text):
+            raise _refusal("NUMBER_NOTATION_INVALID", "Answer with the claimed number of primes, written in digits.")
+        claimed = int(claimed_text)
+        evidence = prime_count_evidence(x)
+        label = _count_number_text(x)
+        if evidence["exact"]:
+            expected = evidence["count"]
+            verdict = "NUMBER_TRUE" if claimed == expected else "NUMBER_FALSE"
+            worked = prime_count_working(evidence, shown=label)
+            sentence = f"True — there are {expected} primes up to {label}" if verdict == "NUMBER_TRUE" else f"False — there are {expected} primes up to {label}, not {claimed}"
+        else:
+            lower, upper = int(evidence["lower"]), int(evidence["upper"])
+            if lower <= claimed <= upper:
+                raise _refusal(
+                    "NUMBER_PRIME_COUNT_UNDECIDED",
+                    f"{claimed} lies inside the guaranteed range {lower} to {upper} for the primes up to {label}. "
+                    f"Above {PRIME_COUNT_EXACT_LIMIT} MathCase can narrow the count to a range but cannot confirm one exact number.",
+                )
+            verdict = "NUMBER_FALSE"
+            worked = prime_count_working(evidence, shown=label)
+            sentence = f"False — the number of primes up to {label} is between {lower} and {upper}, and {claimed} is outside that range"
+        result = {**evidence, "claimed": claimed_text}
     else:  # pragma: no cover - KINDS is exhaustive
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "This whole-number kind is not enabled.")
     return _result(kind, problem, answer, verdict, result, worked, sentence)
