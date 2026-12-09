@@ -663,7 +663,7 @@ _PRIME_COUNT_LEDGER_PROVED = {
     "source": "D. R. Johnston, Improving bounds on prime counting functions by partial verification of the Riemann hypothesis, Ramanujan J. (2022), arXiv:2109.02249, after J. Buthe, Math. Comp. 85 (2016), 2483-2498",
     "statement": "|pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for 2657 <= x <= 1.101 * 10^26, "
     "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
-    "needs": "no hypothesis: it uses the computed verification of the Riemann hypothesis up to height 3 * 10^12",
+    "needs": "no hypothesis: it uses Platt and Trudgian's 2021 computed verification of the Riemann hypothesis up to height 3 * 10^12",
     "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
 }
 
@@ -885,7 +885,8 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
     if evidence.get("rests_on") == REST_THEOREM:
         sentence += (
             "MathCase did not count them. It computed li(x) and used the bound |π(x) − li(x)| < √x · ln x / (8π), which Johnston "
-            "(Ramanujan J., 2022, after Büthe 2016) proved with no unproved hypothesis for every x from 2657 to 1.101 × 10^26. "
+            "(Ramanujan J., 2022, after Büthe 2016) proved with no unproved hypothesis for every x from 2657 to 1.101 × 10^26, "
+            "using Platt and Trudgian's 2021 verification of the Riemann hypothesis up to height 3 × 10^12. "
             "Rests on: a proved theorem."
         )
         return sentence
