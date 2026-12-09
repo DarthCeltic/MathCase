@@ -376,6 +376,10 @@ class PipelineTests(unittest.TestCase):
             ("What is the derivative of e^x?", "exp(x)"),
             ("Differentiate cos(x)", "-1 * sin(x)"),
             ("What is the derivative of tan(x^2)?", "(2 * x) / cos(x^2)^2"),
+            ("What is the derivative of sqrt(x)?", "1 / (2 * sqrt(x))"),
+            ("Differentiate sqrt(x)", "1 / (2 * sqrt(x))"),
+            ("d/dx sqrt(x)", "1 / (2 * sqrt(x))"),
+            ("What is the derivative of 1/x?", "-1 / x^2"),
         ):
             with self.subTest(question=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
@@ -387,6 +391,18 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
                 structured = calculus_structured.check_calculus("derivative", receipt["problem"], expected)["data"]["receipt"]
                 self.assertEqual(structured["receipt_sha256"], receipt["receipt_sha256"])
+
+    def test_a_question_that_is_not_a_derivative_never_gets_derivative_or_polynomial_only_wording(self):
+        for question in ("Is sigma(5040) < e^gamma * 5040 * ln ln 5040?", "What is sin(1)?", "What is the integral of sin(x)?",
+                         "What is the derivative of ln(0)?"):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                text = " ".join([formalization.get("plain_answer") or "", formalization.get("teaching", ""), *formalization.get("questions", [])])
+                self.assertNotIn("polynomials in x only", text)
+                self.assertNotIn("polynomials only", text)
+                self.assertNotIn("polynomial derivatives only", text)
+                if "derivative" not in question:
+                    self.assertNotIn("differentiate", text.casefold().replace("derivative such as", ""))
 
     def test_recognized_declines_name_a_reason_and_next_step(self):
         for question, reason in {
