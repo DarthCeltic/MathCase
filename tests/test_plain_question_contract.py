@@ -142,7 +142,7 @@ class PlainQuestionContractTests(unittest.TestCase):
 
     def test_direct_contract_has_expected_sentences_and_verdicts(self):
         self.assertEqual(CONTRACT["schema"], "mathcase-question-contract-v1")
-        self.assertEqual(len(CONTRACT["questions"]), 145)
+        self.assertEqual(len(CONTRACT["questions"]), 149)
         for row in CONTRACT["questions"]:
             with self.subTest(question=row["question"]):
                 self._direct(row)

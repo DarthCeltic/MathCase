@@ -369,6 +369,19 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["formalization_status"], "NEEDS_REVIEW")
                 self.assertTrue(formalization.get("questions"))
 
+    def test_a_plus_zero_is_read_and_a_known_kind_asks_only_for_the_missing_numbers(self):
+        for question, expected in (("Is 2^127 - 1 + 0 prime?", "is prime"), ("Is 91 + 0 prime?", "91 is not prime"), ("Is 100 - 3 prime?", "is prime")):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertEqual(formalization["formalization_status"], "NATIVE_CHECKED")
+                self.assertIn(expected, formalization["plain_answer"])
+        self.assertEqual(pipeline._exact_integer_from_text("2^127 - 1 + 0"), 2**127 - 1)
+        formalization = pipeline.start_pipeline("Is 97 prime and also odd?")["data"]["pipeline"]["formalization"]
+        text = " ".join([formalization["teaching"], *formalization["questions"]])
+        self.assertIn("prime-number check", text)
+        self.assertNotIn("Which kind is this", text)
+        self.assertNotIn("geometry", text)
+
     def test_recognized_declines_name_a_reason_and_next_step(self):
         for question, reason in {
             "What is 1/0?": "Division by zero is undefined",
@@ -495,6 +508,44 @@ class PipelineTests(unittest.TestCase):
                 answer = formalization.get("plain_answer") or formalization.get("teaching", "")
                 self.assertNotIn("Proved", answer)
                 self.assertNotIn("remains open", answer)
+
+    def test_a_character_mod_n_and_primes_in_progressions_get_the_generalized_sentence_and_zeta_of_q_is_the_zeta_function(self):
+        for question in (
+            "Is the Riemann hypothesis true for the character mod 7?",
+            "Does the Riemann hypothesis hold for the nontrivial character mod 7?",
+            "Is the generalized Riemann hypothesis true for the character mod 7?",
+            "Is the Riemann hypothesis true for primes in arithmetic progressions?",
+            "Does the generalized Riemann hypothesis hold for primes in arithmetic progressions?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "generalized")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"))
+        for question in (
+            "Is the Riemann hypothesis true for the zeta function of Q?",
+            "Is the Riemann hypothesis true for the zeta function of the rational numbers?",
+            "Is the Riemann hypothesis true for zeta of Q?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "riemann")
+                answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
+                self.assertTrue(answer.startswith("The Riemann hypothesis has been proved:"))
+                self.assertNotIn("different object", answer)
+        # A zeta function of any other field is still a different object, and a numeric instance is still not the whole statement.
+        for question in ("Is the Riemann hypothesis true for the zeta function of Q(i)?",):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "other_family")
+        self.assertIsNone(pipeline._riemann_scope("Is the first zeta zero on the Riemann hypothesis line, 14.13?"))
+        # A bare modulus is never the proof's statement: mod 7 stays declined, and mod p is the finite-field version.
+        self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true mod 7?"))
+        self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true modulo 5?"))
+        for question in ("Is the Riemann hypothesis true mod p?", "Is the Riemann hypothesis true modulo p?",
+                         "Is the Riemann hypothesis true mod q?"):
+            self.assertEqual(pipeline._riemann_scope(question), "finite_field", question)
+        self.assertEqual(pipeline._riemann_scope("Is the Riemann hypothesis true for the character of conductor q = 7?"), "generalized")
+        for question in ("Is the Riemann hypothesis true mod 7?", "Is the Riemann hypothesis true mod p?", "Is the Riemann hypothesis true mod q?"):
+            answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"].get("plain_answer", "")
+            self.assertNotIn("has been proved: Levent", answer)
 
     def test_riemann_hypothesis_in_another_setting_never_gets_the_proof_sentence(self):
         weil = (

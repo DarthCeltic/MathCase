@@ -1,6 +1,6 @@
 {
   "schema": "mathcase-package-v1",
-  "package_id": "collatz-two-window-first-drop-v1",
+  "package_id": "collatz-two-window-first-drop-2026-11-v1",
   "version": "v1",
   "statement": "Exact finite comparison of three 24-step accelerated-Collatz parity filters: 9+6, 6+9, and first-window-only 6+12. The Python dynamic program, affine all-start bounds, finite small-start checks, witnesses, and independent residue scan establish only the stated bounded first-drop maxima; no global convergence claim follows.",
   "claim_scope": "bounded_computation",

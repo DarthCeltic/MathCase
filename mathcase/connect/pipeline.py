@@ -116,7 +116,7 @@ _EXPRESSION_QUESTION = re.compile(rf"^\s*(?:{_VALUE_LEADIN})\s+(?P<expr>[+-]?[0-
 # One whole number written in digits, or as an exact power such as 2^127 - 1 or
 # 10^12 + 39 (a power of a whole number, plus or minus a whole number).
 _EXACT_INTEGER_TEXT = (
-    r"(?:[+-]?[0-9]{1,1100}|\(?\s*[0-9]{1,6}\s*(?:\^|\*\*)\s*[0-9]{1,6}\s*\)?(?:\s*[+\-−–]\s*[0-9]{1,6})?)"
+    r"(?:(?:[+-]?[0-9]{1,1100}|\(?\s*[0-9]{1,6}\s*(?:\^|\*\*)\s*[0-9]{1,6}\s*\)?)(?:\s*[+\-−–]\s*[0-9]{1,6}){0,2})"
 )
 _EXACT_UNSIGNED_INTEGER_TEXT = _EXACT_INTEGER_TEXT.replace("[+-]?[0-9]{1,1100}", "[0-9]{1,1100}", 1)
 _PRIME_QUESTION = re.compile(rf"^\s*is\s+(?P<n>{_EXACT_INTEGER_TEXT})\s+(?:a\s+)?prime(?:\s+number)?\s*[?!.]?\s*$", re.IGNORECASE)
@@ -320,8 +320,19 @@ def _riemann_scope(claim: str) -> str | None:
     the proof's sentence.
     """
     lowered = claim.casefold()
-    if re.search(r"\b\d+\b", lowered):
+    # "the character mod 7" names a modulus, not a numeric instance of the hypothesis. A modulus is only
+    # set aside when the claim also names a character, a Dirichlet or L-function, or a conductor; a bare
+    # "mod 7" stays a numeric reading (declined), and a bare "mod p" is the finite-field statement.
+    names_character = re.search(r"\b(?:characters?|dirichlet|conductor)\b|χ|\bl\s*\(\s*s\s*,", lowered)
+    without_modulus = (
+        re.sub(r"\(\s*mod(?:ulo)?\s*\d+\s*\)|\bmod(?:ulo)?\s*\d+\b|\bq\s*=\s*\d+\b", " ", lowered)
+        if names_character
+        else lowered
+    )
+    if re.search(r"\b\d+\b", without_modulus):
         return None
+    if not names_character and re.search(r"\bmod(?:ulo)?\s+(?:p|q|ℓ|l)\b", lowered):
+        return "finite_field"
     if re.search(r"\bgrand\s+riemann\b", lowered):
         return None
     if re.search(r"\briemann\s+hypothesis\b|\bgrh\b|\berh\b|\brh\b", lowered):
@@ -330,7 +341,7 @@ def _riemann_scope(claim: str) -> str | None:
         if re.search(
             r"\b(?:curves?|varieties|variety|elliptic|dedekind|hecke|automorphic|artin|selberg|ihara|graphs?|"
             r"number\s+fields?|modular\s+forms?|motives?|motivic|abelian|galois|representations?|symmetric|schemes?|"
-            r"surfaces?|jacobians?|zeta\s+functions?\s+of)\b",
+            r"surfaces?|jacobians?|zeta\s+functions?\s+of(?!\s+(?:the\s+)?(?:q(?![\w(\[])|ℚ(?![(\[])|rationals?\b|rational\s+numbers\b|integers?\b)))\b",
             lowered,
         ):
             return "other_family"
@@ -354,6 +365,9 @@ def _riemann_scope(claim: str) -> str | None:
                 return "other_family"
     if re.search(r"\bextended\s+riemann\s+hypothesis\b|\berh\b", lowered):
         return "extended"
+    # Primes in arithmetic progressions are governed by Dirichlet L-functions: the generalized statement.
+    if re.search(r"\barithmetic\s+progressions?\b", lowered):
+        return "generalized"
     if re.search(
         r"\bgenerali[sz]ed\s+riemann\s+hypothesis\b|\bgrh\b|\briemann\s+hypothesis\s+for\s+dirichlet\b", lowered
     ):
@@ -1258,6 +1272,26 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
             "evaluate": "exact expression evaluation",
         }
         label = recognized_label or structured_labels.get(structured_kind_hint, "the requested mathematical kind")
+        if structured_kind_hint and str(formalization.get("teaching", "")).startswith("I could not identify the mathematical kind"):
+            # The kind is already known, so ask only for the piece that is missing: the exact numbers.
+            example = {
+                "primality": "for example 'Is 97 prime?' or 'Is 2^127 - 1 prime?'",
+                "derivative": "for example 'What is the derivative of x^3?'",
+                "gcd": "for example 'What is the greatest common factor of 36 and 48?'",
+                "lcm": "for example 'What is the least common multiple of 4 and 6?'",
+                "factorial": "for example 'What is 5 factorial?'",
+            }.get(structured_kind_hint)
+            generic = ("Which kind is this", "What inputs, domain, or assumptions", "What exact result should I check")
+            questions = [item for item in questions if not str(item).startswith(generic)]
+            questions.insert(
+                0,
+                f"I recognised a {label} question, but I could not read its exact numbers from this wording. "
+                f"Please write it with the numbers spelled out{', ' + example if example else ''}.",
+            )
+            formalization = {
+                **formalization,
+                "teaching": f"I recognised a {label} question, but I could not read its exact numbers from this wording, so I did not run a checker.",
+            }
         open_statement = bool(
             re.search(r"\b(?:prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", lowered)
             or "largest prime" in lowered
@@ -2020,17 +2054,23 @@ def _exact_integer_from_text(text: str) -> int | None:
     huge exponent never turns into a huge computation.
     """
     compact = re.sub(r"\s+", "", text).replace("−", "-").replace("–", "-")
-    match = re.fullmatch(r"\(?(\d+)(?:\^|\*\*)(\d+)\)?(?:([+-])(\d+))?", compact)
     limit = 10 ** number_theory.MAX_PRIMALITY_DIGITS
-    if match is None:
-        value = int(compact)
-        return value if -limit < value < limit else None
-    base, exponent = int(match.group(1)), int(match.group(2))
-    if base >= 2 and exponent * (base.bit_length() - 1) > 3400:
-        return None
-    value = base**exponent
-    if match.group(3):
-        value = value + int(match.group(4)) if match.group(3) == "+" else value - int(match.group(4))
+    head = re.match(r"\(?(\d+)(?:\^|\*\*)(\d+)\)?", compact)
+    if head is not None:
+        base, exponent = int(head.group(1)), int(head.group(2))
+        if base >= 2 and exponent * (base.bit_length() - 1) > 3400:
+            return None
+        value = base**exponent
+    else:
+        head = re.match(r"[+-]?\d+", compact)
+        if head is None:
+            return None
+        value = int(head.group(0))
+        if not -limit < value < limit:
+            return None
+    # up to two further small additions or subtractions: 2^127 - 1 + 0
+    for sign, digits in re.findall(r"([+-])(\d+)", compact[head.end():]):
+        value = value + int(digits) if sign == "+" else value - int(digits)
     return value if -limit < value < limit else None
 
 
