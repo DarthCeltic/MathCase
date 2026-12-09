@@ -526,8 +526,11 @@ class PipelineTests(unittest.TestCase):
         # A bare modulus is never the proof's statement: mod 7 stays declined, and mod p is the finite-field version.
         self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true mod 7?"))
         self.assertIsNone(pipeline._riemann_scope("Is the Riemann hypothesis true modulo 5?"))
-        self.assertEqual(pipeline._riemann_scope("Is the Riemann hypothesis true mod p?"), "finite_field")
-        for question in ("Is the Riemann hypothesis true mod 7?", "Is the Riemann hypothesis true mod p?"):
+        for question in ("Is the Riemann hypothesis true mod p?", "Is the Riemann hypothesis true modulo p?",
+                         "Is the Riemann hypothesis true mod q?"):
+            self.assertEqual(pipeline._riemann_scope(question), "finite_field", question)
+        self.assertEqual(pipeline._riemann_scope("Is the Riemann hypothesis true for the character of conductor q = 7?"), "generalized")
+        for question in ("Is the Riemann hypothesis true mod 7?", "Is the Riemann hypothesis true mod p?", "Is the Riemann hypothesis true mod q?"):
             answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"].get("plain_answer", "")
             self.assertNotIn("has been proved: Levent", answer)
 

@@ -331,7 +331,7 @@ def _riemann_scope(claim: str) -> str | None:
     )
     if re.search(r"\b\d+\b", without_modulus):
         return None
-    if not names_character and re.search(r"\bmod(?:ulo)?\s+p\b", lowered):
+    if not names_character and re.search(r"\bmod(?:ulo)?\s+(?:p|q|ℓ|l)\b", lowered):
         return "finite_field"
     if re.search(r"\bgrand\s+riemann\b", lowered):
         return None
