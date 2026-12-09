@@ -51,6 +51,8 @@ TOOLS_LIST_WIRE_BUDGET = 24_000
 PIPELINE_START_BUDGET = 26_000
 PIPELINE_STEP_GROWTH = 1_500
 CALL_SECONDS_BUDGET = 5
+# A registered package's own checker may take longer than a plain call; it still has a limit.
+PACKAGE_RUN_SECONDS_BUDGET = 120
 FIND_CASE_QUESTIONS = ("", "fraction", "Is 91 prime?", "prove", "Collatz", "case", " ".join(["the"] * 20))
 PIPELINE_WALKS = (
     ("What is 1/2 + 1/3?", (
@@ -143,20 +145,36 @@ def check_named_case_runs(tool, case_id):
     inputs = evidence["data"].get("example_input")
     if not isinstance(inputs, dict):
         inputs = {"action": "run"}
-    result = tool("check_case", case_id=case_id, inputs=inputs)
+    result = tool("check_case", _budget=PACKAGE_RUN_SECONDS_BUDGET, case_id=case_id, inputs=inputs)
     expect(f"named case {case_id} refused", result.get("refused"), None)
     data = result["data"]
     verdict = data.get("verdict", data.get("status"))
     if data.get("status") == "PASS":
         expect(f"named case {case_id} verdict", verdict, "REGISTERED_REPLAY_PASS")
-        replayed = tool("replay", packet=data["receipt"])["data"]
+        reply = tool("replay", _budget=PACKAGE_RUN_SECONDS_BUDGET, packet=data["receipt"])
+        expect(f"named case {case_id} replay refusal", reply.get("code"), None)
+        replayed = reply["data"]
         expect(f"named case {case_id} replay", replayed.get("verdict", replayed.get("status")), "REGISTERED_REPLAY_MATCH")
     return {"case_id": case_id, "verdict": verdict}
 
 
+def live_package_ids(tool):
+    """Every registered package this deployment declares live, read from its own replay coverage pages."""
+    found, offset = [], 0
+    while offset is not None:
+        page = tool("get_coverage", section="replays", offset=offset)["data"]
+        found += [row["package_id"] for row in page["rows"] if row.get("availability") == "live"]
+        offset = page.get("next_offset")
+        if offset is not None and offset >= page["total"]:
+            break
+    return found
+
+
 def check_hosted_pointers(tool, contract_ids):
-    """Run the Riemann source audit, ask the flagship questions, replay each receipt and run every case an answer names."""
-    named = set(contract_ids) | {AUDIT_CASE}
+    """Run every package the deployment declares live (and the Riemann source audit), ask the flagship questions, replay each receipt and run every case an answer names."""
+    live = live_package_ids(tool)
+    expect("the Riemann source audit is declared live", AUDIT_CASE in live, True)
+    named = set(contract_ids) | set(live)
     flagships = []
     for question in FLAGSHIP_QUESTIONS:
         data = tool("plain_question", claim=question)["data"]
@@ -167,7 +185,8 @@ def check_hosted_pointers(tool, contract_ids):
         flagships.append({"question": question, "receipt_sha256": data["receipt"]["receipt_sha256"], "replay": replayed["verdict"]})
     runs = [check_named_case_runs(tool, case_id) for case_id in sorted(named)]
     expect("the Riemann source audit runs", AUDIT_CASE in {row["case_id"] for row in runs}, True)
-    return {"flagships": flagships, "named_cases_run": runs}
+    expect("every live package passes", [row["case_id"] for row in runs if row["verdict"] != "REGISTERED_REPLAY_PASS" and row["case_id"] in live], [])
+    return {"flagships": flagships, "live_packages": sorted(live), "named_cases_run": runs}
 
 
 def check_structured_contract(tool, path):
@@ -505,7 +524,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
     serial = itertools.count(1)
     called = set()
 
-    def rpc(method, params, notification=False):
+    def rpc(method, params, notification=False, budget=CALL_SECONDS_BUDGET):
         message = {"jsonrpc": "2.0", "method": method, "params": params}
         if not notification:
             message["id"] = next(serial)
@@ -538,9 +557,9 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             }
         )
         expect(label, status, 202 if notification else 200)
-        if elapsed > CALL_SECONDS_BUDGET:
+        if elapsed > budget:
             raise ValueError(
-                f"{label} took {elapsed:.1f} s; the limit is {CALL_SECONDS_BUDGET} s{timing_note(timing)}")
+                f"{label} took {elapsed:.1f} s; the limit is {budget} s{timing_note(timing)}")
         if notification:
             return
         answer = json.loads(raw)
@@ -549,8 +568,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             raise ValueError(f"{label} returned a protocol error")
         return answer["result"]
 
-    def tool(name, **args):
-        result = rpc("tools/call", {"name": "mathcase_" + name, "arguments": args})
+    def tool(name, _budget=CALL_SECONDS_BUDGET, **args):
+        result = rpc("tools/call", {"name": "mathcase_" + name, "arguments": args}, budget=_budget)
         expect(name + " protocol error", result.get("isError", False), False)
         called.add(name)
         return result["structuredContent"]
@@ -852,6 +871,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
         receipt["hosted_pointers"] = check_hosted_pointers(tool, contract_case_ids)
 
     expected_called = set(TOOLS) | (CATALOG if catalog else set())
+    if catalog and release == CURRENT_RELEASE:
+        expected_called.add("get_coverage")
     if question_contract is not None or (catalog and release == CURRENT_RELEASE):
         expected_called.add("plain_question")
     if structured_contract is not None:

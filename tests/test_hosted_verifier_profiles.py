@@ -240,6 +240,28 @@ class HostedPointerChecks(unittest.TestCase):
         self.assertIn("Is 2^127 - 1 prime?", verifier.FLAGSHIP_QUESTIONS)
         self.assertIn("How many primes are below 10^100?", verifier.FLAGSHIP_QUESTIONS)
 
+    def test_every_package_the_deployment_declares_live_is_listed_from_all_pages(self):
+        pages = {
+            0: {"rows": [{"package_id": "a", "availability": "live"}, {"package_id": "b", "availability": "package-replay"}], "total": 3, "next_offset": 2},
+            2: {"rows": [{"package_id": "c", "availability": "live"}], "total": 3, "next_offset": None},
+        }
+        tool = Mock(side_effect=lambda name, **args: {"data": pages[args["offset"]]})
+        self.assertEqual(verifier.live_package_ids(tool), ["a", "c"])
+
+    def test_a_declared_live_package_that_does_not_pass_fails_the_verifier(self):
+        def tool(name, **args):
+            if name == "get_coverage":
+                return {"data": {"rows": [{"package_id": "riemann-source-audit-v1", "availability": "live"}], "total": 1, "next_offset": None}}
+            if name == "plain_question":
+                return {"data": {"status": "NATIVE_CHECKED", "answer_sentence": "x", "receipt": {"receipt_sha256": "0"}}}
+            if name == "get_evidence":
+                return {"data": {"example_input": {"action": "run"}}}
+            if name == "check_case":
+                return {"refused": True, "code": "PACKAGE_NOT_LIVE"}
+            return {"data": {"verdict": "RECEIPT_VERIFIED"}}
+        with self.assertRaises(ValueError):
+            verifier.check_hosted_pointers(tool, [])
+
     def test_a_named_case_that_fails_to_run_fails_the_verifier(self):
         def tool(name, **args):
             if name == "get_evidence":
