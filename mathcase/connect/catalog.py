@@ -321,6 +321,63 @@ INVENTORY_POINTER = {
 }
 
 
+_ERDOS_PROBLEM = re.compile(
+    r"\berd[oő]s(?:\s+problems?)?[\s_#:]*(\d{1,5})(?![\d/^*+=.\-])|erdosproblems\.com/(\d{1,5})\b",
+    re.IGNORECASE,
+)
+_NO_CASE_YET = "No MathCase case for that problem yet."
+
+
+def _external_id_lookup(question: str) -> dict[str, Any] | None:
+    """Answer an Erdős problem number or a formal-conjectures declaration with the matching cases.
+
+    Returns None when the question names neither. Otherwise the report lists
+    the registry cases whose external_ids match, or says plainly that there is
+    no case yet. It says which statement a case checks and nothing about
+    whether the problem is open or solved.
+    """
+    erdos_numbers = {int(group) for match in _ERDOS_PROBLEM.finditer(question) for group in match.groups() if group}
+    tokens = {token.casefold() for token in re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", question)}
+    arxiv_ids = set(re.findall(r"\b\d{4}\.\d{4,5}\b", question))
+    oeis_ids = {token.upper() for token in re.findall(r"\bA\d{6}\b", question, re.IGNORECASE)}
+    cases = []
+    for row in registry.entries():
+        ids = row.get("external_ids")
+        if not ids:
+            continue
+        source = ids["formal_conjectures"]
+        declaration = source["declaration"].casefold()
+        reasons = []
+        if ids["erdos_problem"] in erdos_numbers:
+            reasons.append(f"Erdős problem {ids['erdos_problem']}")
+        if declaration in tokens or declaration.rsplit(".", 1)[-1] in tokens:
+            reasons.append(f"formal-conjectures declaration {source['declaration']}")
+        reasons += [f"arXiv {value}" for value in ids["arxiv"] if value in arxiv_ids]
+        reasons += [f"OEIS {value}" for value in ids["oeis"] if value.upper() in oeis_ids]
+        if reasons:
+            cases.append({
+                "case_id": row["id"],
+                "matched": reasons,
+                "relation": ids["relation"],
+                "erdos_problem": ids["erdos_problem"],
+                "formal_conjectures": dict(source),
+            })
+    if not cases and not erdos_numbers:
+        return None
+    report: dict[str, Any] = {
+        "status": "MATCH" if cases else "NO_MATHCASE_CASE_YET",
+        "cases": cases,
+        "note": (
+            "The relation says which statement the case checks (same-statement, finite-instances or source-audit). "
+            "It says nothing about whether the problem is open or solved."
+        ),
+    }
+    if not cases:
+        report["message"] = _NO_CASE_YET
+        report["asked_erdos_problems"] = sorted(erdos_numbers)
+    return report
+
+
 def _catalog_counts(typed_rows: list[dict[str, Any]]) -> dict[str, Any]:
     """The numbers a reader meets for "the catalog", each named for what it counts."""
     summary = registry.summary()
@@ -613,6 +670,23 @@ def find_case(question: str = "") -> dict:
         "inventory": {**INVENTORY_POINTER, "sections": list(INVENTORY_POINTER["sections"])},
     }
     data["registry_matches_total"] = registry_total
+    lookup = _external_id_lookup(question) if query else None
+    if lookup is not None:
+        data["external_id_lookup"] = lookup
+        # The question names an external problem, so the matches are exactly the
+        # cases that carry that ID: a word in the question ("Erdős") must not
+        # pull in unrelated cases that merely share it.
+        wanted = [case["case_id"] for case in lookup["cases"]]
+        data["matches"] = [_registry_discovery_case(registry.get(case_id)) for case_id in wanted]
+        data["registry_matches"] = [_registry_discovery_case(registry.get(case_id)) for case_id in wanted]
+        data["registry_matches_total"] = len(wanted)
+        candidates = candidates or ["external-id-lookup"]
+        if not lookup["cases"]:
+            data["question_routing"] = {
+                "status": "NO_MATHCASE_CASE_YET",
+                "reason_code": "EXTERNAL_PROBLEM_NO_CASE",
+                "next_step": _NO_CASE_YET + " No checker ran.",
+            }
     if not query:
         data["counts"] = _catalog_counts([row for row in matches if not isinstance(row.get("package_id"), str)])
     if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):

@@ -45,6 +45,64 @@ def rehash(receipt):
 
 
 class OverviewTests(unittest.TestCase):
+    def test_an_erdos_number_or_a_declaration_name_finds_the_matching_case(self):
+        for question in ("Erdős 242", "Erdos problem 242", "erdos_242", "https://www.erdosproblems.com/242", "Is there a case for Erdos #242?"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                lookup = data["external_id_lookup"]
+                self.assertEqual(lookup["status"], "MATCH")
+                self.assertEqual([case["case_id"] for case in lookup["cases"]], ["egyptian-fractions-v9"])
+                self.assertEqual(lookup["cases"][0]["relation"], "finite-instances")
+                self.assertEqual(data["matches"][0]["case_id"], "egyptian-fractions-v9")
+                self.assertNotIn("question_routing", data)
+        for question, expected in (
+            ("ramsey_number_five_five_lower_bound", ["ramsey-r55-lean-v1"]),
+            ("RamseyNumbers.ramsey_number_six_six_lower_bound", ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]),
+            ("riemannHypothesis", ["riemann-source-audit-v1"]),
+        ):
+            with self.subTest(question):
+                lookup = catalog.find_case(question)["data"]["external_id_lookup"]
+                self.assertEqual([case["case_id"] for case in lookup["cases"]], expected)
+                self.assertEqual(lookup["cases"][0]["formal_conjectures"]["commit"], "90d18f666eb98adec4eee4d12f1d37e30b4eb204")
+                self.assertEqual(
+                    set(lookup["cases"][0]),
+                    {"case_id", "matched", "relation", "erdos_problem", "formal_conjectures"},
+                )
+                self.assertEqual(set(lookup["cases"][0]["formal_conjectures"]), {"repository", "commit", "declaration", "file"})
+
+    def test_an_erdos_problem_without_a_case_gets_a_plain_no(self):
+        for question in ("Erdős 307", "erdos problem 307", "erdos_307"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                lookup = data["external_id_lookup"]
+                self.assertEqual(lookup["status"], "NO_MATHCASE_CASE_YET")
+                self.assertEqual(lookup["message"], "No MathCase case for that problem yet.")
+                self.assertEqual(lookup["asked_erdos_problems"], [307])
+                self.assertEqual(lookup["cases"], [])
+                self.assertEqual(data["matches"], [])
+                self.assertEqual(data["question_routing"]["reason_code"], "EXTERNAL_PROBLEM_NO_CASE")
+                self.assertNotIn("solved", json.dumps(data["question_routing"]).casefold())
+
+    def test_an_external_id_query_returns_only_the_cases_carrying_that_id(self):
+        for question in ("Erdős 1", "Erdős problem 1", "erdos #7", "erdos 422", "Erdős problem 24", "Erdős 2420"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["external_id_lookup"]["status"], "NO_MATHCASE_CASE_YET")
+                self.assertEqual(data["matches"], [])
+                self.assertEqual(data["registry_matches"], [])
+                self.assertEqual(data["registry_matches_total"], 0)
+        for question in ("Erdős 242", "Erdos problem 242", "erdos #242"):
+            with self.subTest(question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual([row["case_id"] for row in data["matches"]], ["egyptian-fractions-v9"])
+                self.assertEqual([row["case_id"] for row in data["registry_matches"]], ["egyptian-fractions-v9"])
+                self.assertEqual(data["registry_matches_total"], 1)
+
+    def test_questions_that_only_look_like_an_erdos_number_are_left_alone(self):
+        for question in ("Erdős–Straus 4/n", "erdos 4/n = 1/x + 1/y + 1/z", "is 7 prime"):
+            with self.subTest(question):
+                self.assertNotIn("external_id_lookup", catalog.find_case(question)["data"])
+
     def test_an_empty_search_names_each_count_for_what_it_counts(self):
         data = catalog.find_case("")["data"]
         counts = data["counts"]

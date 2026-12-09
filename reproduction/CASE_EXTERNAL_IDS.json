@@ -1,0 +1,41 @@
+{
+  "schema": "mathcase-case-external-ids-v1",
+  "note": "Read-only crosswalk from a MathCase case to the same problem elsewhere. It says which statement a case checks; it says nothing about whether a problem is open or solved. A case appears here only where it is that problem or a stated piece of it.",
+  "relation_vocabulary": {
+    "same-statement": "The case checks the statement the declaration states, as written.",
+    "finite-instances": "The case checks finitely many instances of the statement, not the statement for all values.",
+    "source-audit": "The case compares an external claim's sources and statement; it does not check the statement itself."
+  },
+  "formal_conjectures": {
+    "repository": "google-deepmind/formal-conjectures",
+    "commit": "90d18f666eb98adec4eee4d12f1d37e30b4eb204"
+  },
+  "entries": {
+    "egyptian-fractions-v9": {
+      "erdos_problem": 242,
+      "declaration": "Erdos242.erdos_242",
+      "file": "FormalConjectures/ErdosProblems/242.lean",
+      "relation": "finite-instances"
+    },
+    "ramsey-r55-lean-v1": {
+      "declaration": "RamseyNumbers.ramsey_number_five_five_lower_bound",
+      "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+      "relation": "same-statement"
+    },
+    "ramsey-r66-lean-v1": {
+      "declaration": "RamseyNumbers.ramsey_number_six_six_lower_bound",
+      "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+      "relation": "same-statement"
+    },
+    "ramsey-r66-paley101-v1": {
+      "declaration": "RamseyNumbers.ramsey_number_six_six_lower_bound",
+      "file": "FormalConjectures/Wikipedia/RamseyNumbers.lean",
+      "relation": "same-statement"
+    },
+    "riemann-source-audit-v1": {
+      "declaration": "RiemannHypothesis.riemannHypothesis",
+      "file": "FormalConjectures/Millennium/RiemannHypothesis.lean",
+      "relation": "source-audit"
+    }
+  }
+}

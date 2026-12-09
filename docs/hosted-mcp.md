@@ -122,6 +122,8 @@ Use the catalog and replay path like this:
 3. Pass the ID and example as `inputs` to `mathcase_check_case`, then give the returned receipt or an exact-case packet to `mathcase_replay` to check it again.
 4. For formal notation, use `mathcase_check_math` with an exact `kind`, `problem` and `answer`. It supports the algebra, whole-number, sequence, calculus, matrix, statistics, probability, geometry, unit, ratio, rate, linear-system, power, root, logarithm, trigonometry and rectangular-complex kinds listed in [the structured door](structured-door.md); it does not interpret English.
 
+To find the MathCase case for a problem named elsewhere, ask `mathcase_find_case` with an Erdős problem number (`Erdős 242`) or a formal-conjectures declaration name (`ramsey_number_five_five_lower_bound`). The reply's `external_id_lookup` lists the matching registry cases with the declaration, its file and the pinned snapshot commit, or says `No MathCase case for that problem yet.` Each case's `relation` says which statement it checks (`same-statement`, `finite-instances` or `source-audit`); it says nothing about whether the problem is open or solved. The crosswalk is `reproduction/CASE_EXTERNAL_IDS.json`, built into each registry entry's `external_ids`.
+
 The guided-session tools remain source-stdio only until their receipt-linking acceptance gate is released. The compatibility `legacy-extended` profile retains its historical surface. The other tools open the interactive fraction card or work with a pipeline.
 
 | Case ID | Question the checker answers |
