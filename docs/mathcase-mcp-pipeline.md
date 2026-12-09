@@ -263,7 +263,11 @@ that the answer is a range with its certain leading digits, computed from
 li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
 is proved, and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
 Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
-names the exact factor 2^a - 1 when the exponent is composite. The response carries the typed inputs, computed
+names the exact factor 2^a - 1 when the exponent is composite. An idoneal-number question (`Is 1848 an idoneal number?`) is
+answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
+the number: one triple shows it is not idoneal, and a finished search that finds none
+shows it is (the definition is Kani 2011's, after Cox p. 65, and the triple form is his Remark 35(b); the check says nothing about how many idoneal numbers
+there are).  The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
