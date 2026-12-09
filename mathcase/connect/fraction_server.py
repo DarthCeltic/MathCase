@@ -180,7 +180,7 @@ StructuredKind = Annotated[
         "ratio_simplify", "ratio_equal", "proportion", "unit_rate", "percent_change", "simple_interest", "linear_systems",
         "power", "root", "log", "power_identity", "sin", "cos", "tan",
         "complex_add", "complex_subtract", "complex_multiply", "complex_divide",
-        "complex_conjugate", "complex_modulus_squared",
+        "complex_conjugate", "complex_modulus_squared", "finite_claim",
     ],
     Field(description="Formal exact kind: algebra, number theory, counting, sequence, calculus, matrix, statistics, geometry, ratios, rates, units, powers, roots, logarithms, trigonometry or rectangular complex arithmetic documented in the coverage map."),
 ]

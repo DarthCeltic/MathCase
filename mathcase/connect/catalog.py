@@ -47,6 +47,7 @@ from mathcase.connect import (
     sequences_series,
     trigonometry,
     complex_numbers,
+    finite_claims,
 )
 
 
@@ -1107,6 +1108,8 @@ def replay(packet: dict[str, Any]) -> dict:
         return labeled(trigonometry.replay(packet))
     if schema == complex_numbers.SCHEMA:
         return labeled(complex_numbers.replay(packet))
+    if schema == finite_claims.SCHEMA:
+        return labeled(finite_claims.replay(packet))
     if schema == integer_parity.SCHEMA:
         return labeled(integer_parity.replay(packet))
     if schema == modular_descent.SCHEMA:

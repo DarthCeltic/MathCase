@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; checked in set form: 42; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; checked in set form: 43; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; chec
 | factorization | ask in a set form | kind=factorization, problem='x^2 - 5*x + 6', answer='(x - 2)*(x - 3)' | mathcase_check_math exact expansion and standard-form comparison |
 | linear systems | ask in a set form | kind=linear_system, problem='x+y=5; x-y=1', answer='x=3; y=2' | mathcase_check_math exact determinant and substitution |
 | linear inequalities | ask in a set form | kind=inequality, problem='2*x+3 < 11', answer='x < 4'<br>case=linear-integer-implication, inputs='{"kind":"universally_quantified_affine_integer_inequality","variables":[{"name":"x","type":"Int","lower":0,"upper":4},{"name":"y","type":"Int","lower":0,"upper":2}],"premises":[{"type":"affine_integer_inequality","coefficients":{"x":1},"relation":"<","constant":5},{"type":"affine_integer_inequality","coefficients":{"y":1},"relation":"<","constant":3}],"conclusion":{"type":"affine_integer_inequality","coefficients":{"x":1,"y":1},"relation":"<","constant":8}}' | mathcase_check_math exact coefficient sign and limit comparison; linear SMT checker for explicit integer bounds |
+| finite claims | ask in a set form | kind=finite_claim, problem='n in range(0, 40)', answer='(n*n + n + 41) % 2 == 1'<br>kind=finite_claim, problem='x in range(1, 30); y in range(1, 30)', answer='x*x + y*y != 3*x*y' | mathcase_check_math exhaustive evaluation of one claim at every point of a declared finite domain, with a replayable receipt |
 | gcd and lcm certificates | ask in a set form | kind=gcd, problem='84,30', answer='6'<br>kind=lcm, problem='4,6', answer='12' | mathcase_check_math exact Euclidean algorithm and Bezout certificate |
 | modular arithmetic | ask in a set form | kind=modular, problem='14 mod 5', answer='4'<br>kind=modular_inverse, problem='3 mod 7', answer='5' | mathcase_check_math exact remainder, extended Euclidean inverse and CRT |
 | simultaneous congruences | ask in a set form | kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8' | mathcase_check_math exact two-row Chinese remainder calculation |
