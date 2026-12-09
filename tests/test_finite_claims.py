@@ -70,6 +70,35 @@ class FiniteClaimTests(unittest.TestCase):
         )
         self.assertLess(time.monotonic() - started, 20)
 
+    def test_building_or_walking_a_collection_is_charged_per_element_and_refused_quickly(self):
+        for claim in (
+            "len(subsets(range(16))) > 0",
+            "sum(range(100000)) > 0",
+            "len(sorted(range(100000))) > 0",
+            "len(set(range(100000))) > 0",
+            "len(tuple(range(100000))) > 0",
+            "len(product(range(300), range(300))) > 0",
+            "len(permutations(range(8))) > 0",
+            "x in range(0, 100000)",
+        ):
+            with self.subTest(claim=claim):
+                started = time.monotonic()
+                self.assertEqual(refusal_code("x in range(0, 100)", claim), "FINITE_WORK_EXCEEDED")
+                self.assertLess(time.monotonic() - started, 1.5)
+
+    def test_a_whole_number_is_never_above_or_below_a_tuple(self):
+        for claim in ("x < (0,)", "(x,) > 100", "(0,) >= x", "(x, 1) <= 7", "min([1, (2,)]) == 1", "max([(1,), 2]) == 2",
+                      "sorted([(1,), 2]) == ((1,), 2)", "sorted([x, (x,)]) == ((x,), x)", "(1, x) < (1, (2,))"):
+            with self.subTest(claim=claim):
+                self.assertEqual(refusal_code("x in range(0, 5)", claim), "FINITE_TYPE_ERROR")
+
+    def test_tuples_and_integers_are_still_ordered_like_python_does_among_their_own_kind(self):
+        data = finite_claims.check_finite(
+            "finite_claim", "x in range(0, 5)",
+            "(1, 2) < (1, 3) and (1,) < (1, 0) and (x,) < (x + 1,) and True <= 1 and min([(2, 1), (1, 9)]) == (1, 9) and sorted([3, 1, 2]) == (1, 2, 3)",
+        )["data"]
+        self.assertEqual(data["verdict"], "FINITE_TRUE")
+
     def test_anything_outside_the_small_language_is_refused(self):
         cases = {
             "n.__class__": "FINITE_UNSUPPORTED",
