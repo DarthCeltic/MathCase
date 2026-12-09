@@ -4,12 +4,10 @@ This map is generated from the top-level tree of the public source checkout. It 
 
 | Path | What it is | Used by | Frozen history? |
 | --- | --- | --- | --- |
-| `.agents` | User-discovered agent skills and verification helpers | contributors, CI or site readers | no |
 | `.devcontainer` | Development container configuration for CI/local setup | contributors, CI or site readers | no |
 | `.gitattributes` | Git normalization and attribute policy | contributors, CI or site readers | no |
 | `.github` | Workflows, issue forms and repository automation | contributors, CI or site readers | no |
 | `.gitignore` | Ignored local caches and generated scratch output | contributors, CI or site readers | no |
-| `.kiro` | Kiro-discovered skills and verification helpers | contributors, CI or site readers | no |
 | `.nojekyll` | Static-site marker for the case desk | contributors, CI or site readers | no |
 | `.vscode` | Editor settings and launch helpers | contributors, CI or site readers | no |
 | `ARCHITECTURE.md` | Architecture facts for readers and maintainers | contributors, CI or site readers | no |

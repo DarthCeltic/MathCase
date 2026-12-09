@@ -330,6 +330,21 @@ class RegisteredReplayTests(unittest.TestCase):
             catalog.check_case(package_id, {"action": "run"})
         self.assertEqual(error.exception.code, "PACKAGE_NOT_LIVE")
 
+    def test_a_package_whose_checker_script_is_not_in_this_deployment_is_not_live_and_refuses_truthfully(self):
+        package_id = "riemann-source-audit-v1"
+        self.assertTrue(registered_replay.is_live(package_id))
+        with TemporaryDirectory() as empty, patch.object(registered_replay, "ROOT", Path(empty)):
+            self.assertFalse(registered_replay.is_live(package_id))
+            self.assertEqual(
+                next(item for item in registered_replay.summary() if item["package_id"] == package_id)["availability"],
+                "package-replay",
+            )
+            with self.assertRaises(ConnectRefusal) as error:
+                registered_replay.run(package_id)
+        self.assertEqual(error.exception.code, "REGISTERED_RUNTIME_MISSING")
+        self.assertIn("reproduction/riemann-source-audit-v1/check_sources.py", str(error.exception))
+        self.assertNotIn("normalized", str(error.exception))
+
     def test_coordinate_midpoint_package_replay_is_not_advertised_live(self):
         package_id = "coordinate-right-triangle-midpoint-v1"
         row = registered_replay.describe(package_id)

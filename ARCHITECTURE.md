@@ -24,6 +24,27 @@ uses the same catalog from a local command. The MCP server exposes that
 path without calling a provider or running Lean for an individual plain
 question.
 
+`python -B scripts/mathcase_case_cli.py package receipt.json --out <new folder> --target erdos-problems|formal-conjectures|palomar --statement <text>`
+prepares a review folder for a confirmed check: the statement, the source's wording
+and where it is (with its version), the original receipt bytes, the one replay command,
+a counterexample object (for `erdos-problems`) or a Lean file passed with `--lean-file`
+(for `formal-conjectures` and `palomar`), a hash manifest, and a README marked "NOT sent".
+It first replays the receipt and refuses if it does not replay, if the target's required
+piece is missing, if a description field is empty, or if the folder already holds files.
+The command contains no network code; a person reads the folder and decides whether to
+send anything, and to whom.
+
+A finite claim (`kind=finite_claim`) can also read a saved OEIS b-file with `oeis(<A-number>, n)`,
+for example `oeis(45, n) == oeis(45, n-1) + oeis(45, n-2)`. The file is read from the folder
+named by `MATHCASE_OEIS_CACHE`, never fetched by the checker; the receipt records the file's
+SHA-256 and its first and last `n`, and replays only against the same bytes. A claim that holds
+is evidence up to the file's last term, not a proof, and the answer says so.
+`python scripts/oeis_bfile_sweep.py links --snapshot <formal-conjectures folder>` lists the
+Erdős-problem / A-number pairs a local snapshot names; `fetch A005185 --cache <folder>` downloads
+b-files one request at a time (at least 2 seconds apart, at most 50 per run) with a hash manifest;
+`check --preset erdos-422` restates the side conditions of Erdős problem 422's
+`IsHofstadterQ` over A005185's saved terms. Only that script touches the network.
+
 The Go path is explicit local work. `cmd/mathcase/main.go` dispatches the
 catalog build and validation handlers, `cmd/mathcase/case_init.go` records an
 intake dossier, `cmd/mathcase/dossier_store.go` stores it immutably,

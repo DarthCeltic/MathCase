@@ -14,7 +14,7 @@ class DocumentationIndexTests(unittest.TestCase):
         self.assertIn("## Reference", text)
         self.assertIn("## History (frozen)", text)
         start = text.split("## Start here", 1)[1].split("## Reference", 1)[0]
-        self.assertEqual(sum(1 for line in start.splitlines() if re.match(r"^\d+\. ", line)), 6)
+        self.assertEqual(sum(1 for line in start.splitlines() if re.match(r"^\d+\. ", line)), 5)
 
     def test_moved_historical_pair_is_byte_exact(self):
         # SHA-256 of each file at docs/<name> on main 8ca38810, before the move.
