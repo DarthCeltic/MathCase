@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "1d6ef9d7321c62c64b80aa87e1c70fa0582f68bd93e46b55d0a2a4d91e72fb8d",
+  "review_record_sha256": "95d90f2eb24c2f9eb13f6a7eb374a1f4338a4bf6cb1f26af13330660ee02a891",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -31,12 +31,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "b1993e6a0ebe86a40036f526b3e5fa8ca860f43323702dec0a357167a9870d17",
+            "source_sha256": "6e316a3f94546b3c840440c98cb77b94702207de102497e43c7e800a556b6d8d",
             "source_title": "MathCase bounded concrete connector",
             "support_note": "Defines the allowlisted exact integer, rational, percentage, unit, geometry, ratio and circle-coefficient operations named by the connector scope."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "b1993e6a0ebe86a40036f526b3e5fa8ca860f43323702dec0a357167a9870d17",
+          "sha256": "6e316a3f94546b3c840440c98cb77b94702207de102497e43c7e800a556b6d8d",
           "status": "located"
         }
       ],

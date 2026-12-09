@@ -299,7 +299,7 @@ class MersenneTests(unittest.TestCase):
         self.assertEqual(data["verdict"], "NUMBER_TRUE")
         self.assertEqual(
             data["answer_sentence"],
-            "True \u2014 2^127 \u2212 1 is prime. MathCase ran the Lucas\u2013Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis.",
+            "True \u2014 2^127 \u2212 1 is prime. MathCase ran the Lucas\u2013Lehmer test for exponent 127; that test is exact and needs no unproved hypothesis. Rests on: exact computation.",
         )
         result = data["receipt"]["result"]
         self.assertEqual(result["method"], "Lucas-Lehmer test")
@@ -381,6 +381,19 @@ class MillerPrimalityTests(unittest.TestCase):
                 result = data["receipt"]["result"]
                 self.assertEqual(result["n"], str(n))
                 self.assertEqual(result["expected"], "prime")
+                if n < number_theory.SORENSON_WEBSTER_PSI13:
+                    # Below psi_13 the first 13 prime bases decide it, with no hypothesis.
+                    self.assertEqual(result["rests_on"], "proved theorem")
+                    self.assertEqual(result["hypothesis"], "none")
+                    self.assertEqual((result["bases_tested"], result["last_base"]), (13, 41))
+                    self.assertNotIn("base_bound", result)
+                    self.assertIn("Sorenson and Webster", data["answer_sentence"])
+                    self.assertTrue(data["answer_sentence"].endswith("Rests on: a proved theorem."))
+                    self.assertNotIn("GRH", data["answer_sentence"])
+                    self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
+                    self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+                    continue
+                self.assertEqual(result["rests_on"], "certified Riemann proof")
                 self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
                 self.assertIn("Dirichlet L-functions only (not Dedekind or Hecke L-functions)", result["hypothesis"])
                 self.assertIn("not Dedekind or Hecke L-functions", " ".join(data["how_worked"]))
@@ -391,6 +404,7 @@ class MillerPrimalityTests(unittest.TestCase):
                 self.assertGreaterEqual(result["base_bound"], 2 * math.log(n) ** 2)
                 self.assertEqual(result["bases_tested"], len(number_theory._primes_through(result["base_bound"])))
                 self.assertIn("exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1)", data["answer_sentence"])
+                self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
                 self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
                 self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
@@ -730,12 +744,23 @@ class PrimeCountTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, code)
 
     def test_the_sentence_says_up_to_or_below_and_one_prime_not_one_primes(self):
-        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(2)), "There is 1 prime up to 2.")
-        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1), inclusive=False), "There are 0 primes below 1.")
-        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1000)), "There are 168 primes up to 1000.")
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(2)), "There is 1 prime up to 2. Rests on: exact computation.")
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1), inclusive=False), "There are 0 primes below 1. Rests on: exact computation.")
+        self.assertEqual(number_theory.prime_count_sentence(number_theory.prime_count_evidence(1000)), "There are 168 primes up to 1000. Rests on: exact computation.")
         sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**20))
         self.assertTrue(sentence.startswith("The number of primes up to 10^20 is between 2220819584460273512 and 2220819621107053455. The first 7 digits are certain: 2220819. MathCase did not count them."))
+        # Up to 1.101 x 10^26 Johnston's theorem makes the bound unconditional, so nothing here rests on the Riemann hypothesis.
+        self.assertIn("Johnston", sentence)
+        self.assertTrue(sentence.endswith("Rests on: a proved theorem."))
+        self.assertNotIn("Riemann hypothesis is proved", sentence)
+        self.assertEqual(number_theory.prime_count_evidence(10**20)["rests_on"], "proved theorem")
+        self.assertEqual(number_theory.prime_count_evidence(number_theory.PRIME_COUNT_PROVED_LIMIT)["rests_on"], "proved theorem")
+        # Above that the bound rests on the certified Riemann proof.
+        above = number_theory.prime_count_evidence(number_theory.PRIME_COUNT_PROVED_LIMIT + 1)
+        self.assertEqual(above["rests_on"], "certified Riemann proof")
+        sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**30))
         self.assertIn("because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1)", sentence)
+        self.assertIn("Rests on: the certified Riemann proof.", sentence)
         self.assertIn("Schoenfeld's published proof, which MathCase has not replayed", sentence)
 
     def test_the_formal_door_checks_a_claimed_count(self):
@@ -770,6 +795,96 @@ class PrimeCountTests(unittest.TestCase):
                         catalog.replay({**packet, field: value})
 
 
+class RestsOnTests(unittest.TestCase):
+    """Every number-theory answer says what it rests on, and receipts saved before that replay unchanged."""
+
+    PSI13 = 3317044064679887385961981  # Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1
+    JAESCHKE = 341550071728321  # a strong pseudoprime to the first seven prime bases, 2 through 17
+
+    def _primality(self, n, word):
+        return _call("primality", str(n), word)
+
+    def test_the_bound_is_the_published_number(self):
+        self.assertEqual(number_theory.SORENSON_WEBSTER_PSI13, self.PSI13)
+        self.assertEqual(number_theory.SORENSON_WEBSTER_BASES, (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41))
+
+    def test_primes_below_the_bound_rest_on_a_proved_theorem(self):
+        for n in (999999999999989, 10**12 + 39, 3317044064679887385961813):  # the last is the largest prime below psi_13
+            with self.subTest(n=n):
+                data = self._primality(n, "prime")
+                self.assertEqual(data["verdict"], "NUMBER_TRUE")
+                result = data["receipt"]["result"]
+                self.assertEqual((result["rests_on"], result["hypothesis"], result["bases_tested"], result["last_base"]), ("proved theorem", "none", 13, 41))
+                self.assertIn("Rests on: a proved theorem.", data["answer_sentence"])
+                self.assertNotIn("GRH", data["answer_sentence"])
+                self.assertNotIn("Riemann", data["answer_sentence"])
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_a_prime_just_above_the_bound_rests_on_the_certified_riemann_proof(self):
+        n = 3317044064679887385962123  # the least prime above psi_13
+        data = self._primality(n, "prime")
+        result = data["receipt"]["result"]
+        self.assertEqual(result["rests_on"], "certified Riemann proof")
+        self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
+        self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
+        self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_the_bound_itself_and_the_jaeschke_pseudoprime_are_composites_found_by_exact_computation(self):
+        for n, base in ((self.PSI13, 43), (self.JAESCHKE, 23), (self.PSI13 - 2, 2)):
+            with self.subTest(n=n):
+                data = self._primality(n, "composite")
+                self.assertEqual(data["verdict"], "NUMBER_TRUE")
+                result = data["receipt"]["result"]
+                self.assertEqual((result["expected"], result["witness"], result["rests_on"]), ("composite", base, "exact computation"))
+                self.assertIn("Rests on: exact computation.", data["answer_sentence"])
+                self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_every_rests_on_value_is_one_of_the_four(self):
+        values = {
+            number_theory.primality_evidence(n)["rests_on"] for n in (10**12 + 39, 10**12 + 1, 2**127 - 1, 2**128 + 1)
+        } | {number_theory.mersenne_evidence(127)["rests_on"], number_theory.prime_count_evidence(1000)["rests_on"],
+             number_theory.prime_count_evidence(10**20)["rests_on"], number_theory.prime_count_evidence(10**30)["rests_on"]}
+        self.assertEqual(values, {"exact computation", "proved theorem", "certified Riemann proof"})
+        self.assertTrue(values <= set(number_theory.RESTS_ON))
+
+    def test_receipts_saved_before_the_field_existed_still_replay_byte_for_byte(self):
+        from pathlib import Path
+        from mathcase.connect import concrete_math
+
+        saved = json.loads((Path(__file__).parent / "fixtures" / "receipts_before_rests_on.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(saved), 13)
+        for name, receipt in saved.items():
+            with self.subTest(name=name):
+                self.assertNotIn("rests_on", json.dumps(receipt))
+                replay = number_theory.replay if receipt["schema"] == number_theory.SCHEMA else concrete_math.replay
+                result = replay(receipt)["data"]
+                self.assertEqual(result["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(result["receipt"]["receipt_sha256"], receipt["receipt_sha256"])
+
+    def test_a_new_digit_string_receipt_is_a_different_receipt_from_the_saved_one(self):
+        from pathlib import Path
+        from mathcase.connect import concrete_math
+
+        saved = json.loads((Path(__file__).parent / "fixtures" / "receipts_before_rests_on.json").read_text(encoding="utf-8"))
+        old = saved["v1_is_prime_above_1e12"]
+        self.assertEqual(old["schema"], "mathcase-bounded-concrete-math-v1")
+        new = concrete_math.check({"operation": "is_prime", "arguments": {"n": 10**12 + 39}, "expected": None})["data"]["receipt"]
+        self.assertEqual(new["schema"], "mathcase-bounded-concrete-math-v2")
+        self.assertEqual(new["evidence"]["rests_on"], "proved theorem")
+        self.assertNotEqual(new["receipt_sha256"], old["receipt_sha256"])
+        # Numbers up to 10^12 keep their v1 receipts, with no evidence.
+        small = concrete_math.check({"operation": "is_prime", "arguments": {"n": 97}, "expected": None})["data"]["receipt"]
+        self.assertEqual(small["schema"], "mathcase-bounded-concrete-math-v1")
+        self.assertNotIn("evidence", small)
+        with self.assertRaises(projection.ConnectRefusal):
+            concrete_math.replay({**small, "schema": "mathcase-bounded-concrete-math-v2"})
+
+    def test_an_edited_rests_on_does_not_replay(self):
+        data = self._primality(10**12 + 39, "prime")
+        packet = data["receipt"]
+        forged = {**packet, "result": {**packet["result"], "rests_on": "exact computation"}}
+        with self.assertRaises(Exception):
+            catalog.replay(forged)
 
 ROBIN_FAILS = (3, 4, 5, 6, 8, 9, 10, 12, 16, 18, 20, 24, 30, 36, 48, 60, 72, 84, 120, 180, 240, 360, 720, 840, 2520, 5040)
 
