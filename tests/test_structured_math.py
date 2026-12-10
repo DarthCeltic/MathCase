@@ -121,5 +121,36 @@ class StructuredMathTests(unittest.TestCase):
         self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE")
 
 
+class IdentitySentenceNamesWhereItHoldsTests(unittest.TestCase):
+    """An identity with a variable denominator holds only where both sides are defined."""
+
+    def _sentence(self, kind, problem, answer):
+        result = fraction_server.mathcase_check_math(kind, problem, answer)
+        self.assertFalse(result.get("refused"), result)
+        self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE", result)
+        return result["data"]["answer_sentence"]
+
+    def test_variable_denominators_name_the_excluded_values(self):
+        for kind, problem, answer, excluded in (
+            ("identity", "x/x", "1", "x ≠ 0"),
+            ("simplify", "x/x", "1", "x ≠ 0"),
+            ("identity", "(x^2-1)/(x-1)", "x + 1", "x ≠ 1"),
+            ("identity", "x^2/x", "x", "x ≠ 0"),
+            ("identity", "(x^2-4)/(x+2)", "x - 2", "x ≠ -2"),
+        ):
+            with self.subTest(problem=problem):
+                sentence = self._sentence(kind, problem, answer)
+                self.assertIn("wherever both sides are defined", sentence)
+                self.assertIn(excluded, sentence)
+                self.assertNotIn("for all rational variables", sentence)
+
+    def test_identity_without_a_variable_denominator_invents_no_exclusion(self):
+        for problem, answer in (("x + 1", "1 + x"), ("(x + 1)^2", "x^2 + 2*x + 1"), ("x/2", "x*1/2")):
+            with self.subTest(problem=problem):
+                sentence = self._sentence("identity", problem, answer)
+                self.assertIn("for all rational variables", sentence)
+                self.assertNotIn("≠", sentence)
+
+
 if __name__ == "__main__":
     unittest.main()

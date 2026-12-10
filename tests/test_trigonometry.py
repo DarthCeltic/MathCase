@@ -128,5 +128,28 @@ class TrigonometryTests(unittest.TestCase):
             catalog.replay({"schema": "mathcase-trigonometry-unknown-v1"})
 
 
+class TrigonometrySurdSpellingTests(unittest.TestCase):
+    """The answer is a value; any spelling the shared surd reader accepts is compared by value."""
+
+    def _check(self, kind, angle, answer):
+        return fraction_server.mathcase_check_math(kind, json.dumps({"angle": angle, "unit": "degrees"}), answer)
+
+    def test_equal_spellings_are_true_and_receipts_keep_the_table_spelling(self):
+        for spelling in ("1/sqrt(2)", "1/2*sqrt(2)", "sqrt(1/2)", "sqrt(8)/4", "sqrt(2)/2"):
+            with self.subTest(spelling=spelling):
+                result = self._check("sin", "45", spelling)
+                self.assertEqual(result["data"]["verdict"], "TRIG_TRUE", result)
+                self.assertEqual(result["data"]["receipt"]["answer"], "sqrt(2)/2")
+
+    def test_unequal_readable_values_are_false_not_refused(self):
+        result = self._check("sin", "30", "1/sqrt(2)")
+        self.assertEqual(result["data"]["verdict"], "TRIG_FALSE", result)
+        self.assertEqual(result["data"]["receipt"]["answer"], "sqrt(2)/2")
+        self.assertEqual(self._check("sin", "30", "sqrt(5)")["data"]["verdict"], "TRIG_FALSE")
+
+    def test_unreadable_spelling_keeps_the_trig_refusal_code(self):
+        self.assertEqual(self._check("sin", "45", "2^(1/2)/2").get("code"), "TRIG_ANSWER_INVALID")
+
+
 if __name__ == "__main__":
     unittest.main()

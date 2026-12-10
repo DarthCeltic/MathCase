@@ -7,7 +7,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from mathcase.connect import catalog, fraction_server
+from mathcase.connect import catalog, fraction_server, projection
 
 
 def _text(value: Fraction | int) -> str:
@@ -474,6 +474,103 @@ class CalculusStructuredTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 result = fraction_server.mathcase_check_math(kind, problem, answer)
                 self.assertEqual(catalog.replay(result["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+
+# --- Domain of the typed expression -------------------------------------
+# A function's domain comes from the expression as typed, before the parser
+# cancels anything: 0/x has no value at 0 even though it simplifies to 0.
+
+# Receipt the live service (revision before 2026-12-10-domain-surd) gave for
+# the tangent line of 0/x at 0.  It is internally consistent and wrong.
+_OLD_TANGENT_0_OVER_X = '{"answer":"0","case_id":"structured-calculus","computed":"0","details":{"point":"0","slope":"0","value":"0"},"kind":"tangent_line","limits":{"coefficient_absolute_value":1000000000000000000,"expression_characters":500,"polynomial_degree":12},"problem":"0/x; at=0","receipt_sha256":"f52f43148957b5d44114be1e72b58402f2c6abe8cbb302491482e0038413bdf7","schema":"mathcase-calculus-v1","scope":"Exact symbolic differentiation and rational polynomial calculus. exp, ln, sin, cos, tan, sqrt, pi and e are parsed for derivative rules; integrals, limits and tangent lines use an exact rational polynomial boundary.","verdict":"CALCULUS_TRUE"}'
+
+
+def _outcome(kind: str, problem: str, answer: str) -> tuple[str, str, dict]:
+    result = fraction_server.mathcase_check_math(kind, problem, answer)
+    if result.get("refused"):
+        return "REFUSED", result.get("why", ""), result
+    data = result["data"]
+    word = "TRUE" if data["verdict"].endswith("_TRUE") else "FALSE"
+    return word, data["answer_sentence"], result
+
+
+class DomainOfTheTypedExpressionTests(unittest.TestCase):
+    def test_defined_cases_stay_true(self):
+        for kind, problem, answer in (
+            ("tangent_line", "0/x; at=1", "0"),
+            ("limit", "0/x; at=0", "0"),
+            ("limit", "(x^2-1)/(x-1); at=1", "2"),
+            ("tangent_line", "0*ln(x); at=1", "0"),
+            ("limit", "x/x; at=0", "1"),
+            ("definite_integral", "0/x; a=1; b=2", "0"),
+            ("definite_integral", "0*ln(x); a=1; b=2", "0"),
+            ("tangent_line", "x^2 + 1; at=1", "2*x"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                self.assertEqual(_outcome(kind, problem, answer)[0], "TRUE")
+
+    def test_undefined_cases_are_never_true(self):
+        for kind, problem, answer, says in (
+            ("tangent_line", "0/x; at=0", "0", "has no value at x = 0"),
+            ("tangent_line", "0*ln(x); at=-1", "0", "has no value at x = -1"),
+            ("tangent_line", "0*sqrt(x); at=-1", "0", "has no value at x = -1"),
+            ("definite_integral", "0/x; a=-1; b=1", "0", "has no value at x = 0"),
+            ("definite_integral", "0*ln(x); a=-2; b=-1", "0", "has no value"),
+            ("limit", "0*ln(x); at=-1", "0", "no real values"),
+            ("tangent_line", "x/x; at=0", "1", None),
+            ("tangent_line", "(x^2-1)/(x-1); at=1", "y = x + 1", None),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                word, sentence, _ = _outcome(kind, problem, answer)
+                self.assertNotEqual(word, "TRUE", sentence)
+                if says:
+                    self.assertEqual(word, "REFUSED", sentence)
+                    self.assertIn(says, sentence)
+
+    def test_refusal_uses_the_existing_domain_code(self):
+        _word, _sentence, result = _outcome("tangent_line", "0/x; at=0", "0")
+        self.assertEqual(result.get("code"), "CALCULUS_DOMAIN_UNDEFINED")
+
+    def test_derivative_names_where_it_is_defined(self):
+        for problem in ("x/x", "0/x"):
+            with self.subTest(problem=problem):
+                word, sentence, _ = _outcome("derivative", problem, "0")
+                self.assertEqual(word, "TRUE")
+                self.assertIn("x ≠ 0", sentence)
+                self.assertNotIn("(-1 * x + x)", sentence)
+        word, sentence, _ = _outcome("derivative", "x^2 + 1", "2*x")
+        self.assertEqual(word, "TRUE")
+        self.assertNotIn("≠", sentence)
+
+    def test_superseded_receipt_is_not_verified(self):
+        old = _OLD_TANGENT_0_OVER_X
+        import json
+        packet = json.loads(old)
+        self.assertEqual(packet["receipt_sha256"][:12], "f52f43148957")
+        replayed = fraction_server.mathcase_replay(packet)
+        self.assertTrue(replayed.get("refused"), replayed)
+        self.assertEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+        self.assertEqual(replayed["engine_revision"], projection.ENGINE_REVISION)
+        self.assertEqual(replayed["issued_verdict"], "CALCULUS_TRUE")
+        self.assertIn("CALCULUS_DOMAIN_UNDEFINED", replayed["current_result"])
+        self.assertIn("not verified", replayed["why"])
+
+    def test_tampering_with_a_new_receipt_is_still_refused(self):
+        import copy
+        for kind, problem, answer in (
+            ("tangent_line", "0/x; at=1", "0"),
+            ("limit", "(x^2-1)/(x-1); at=1", "2"),
+            ("derivative", "x/x", "0"),
+        ):
+            receipt = fraction_server.mathcase_check_math(kind, problem, answer)["data"]["receipt"]
+            self.assertEqual(fraction_server.mathcase_replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+            for field in ("answer", "computed", "verdict", "problem", "kind", "details"):
+                forged = copy.deepcopy(receipt)
+                forged[field] = "tampered" if field != "details" else {"point": "9"}
+                with self.subTest(kind=kind, field=field):
+                    replayed = fraction_server.mathcase_replay(forged)
+                    self.assertTrue(replayed.get("refused"), replayed)
+                    self.assertNotEqual(replayed["code"], "RECEIPT_SUPERSEDED")
 
 
 if __name__ == "__main__":

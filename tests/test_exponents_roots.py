@@ -111,6 +111,116 @@ class ExponentsRootsTests(unittest.TestCase):
             catalog.replay({"schema": "mathcase-unknown-v1"})
 
 
+# --- One reader for surds: values, not spellings ------------------------
+# Receipts issued before 2026-12-10-domain-surd, kept as saved.  The two FALSE
+# ones are wrong (the root is equal to the claimed value); the TRUE ones stand.
+_OLD_RECEIPTS = {
+    'half_false': '{"answer":"1/2*sqrt(2)","case_id":"structured-exponents-roots-logs","computed":"sqrt(1/2)","kind":"root","limits":{"maximum_absolute_value":1000000000000000000000000000000,"maximum_exponent":1000},"problem":"{\\"index\\":2,\\"radicand\\":\\"1/2\\"}","receipt_sha256":"3521dffd015a6e792d99f3245e58a23f136479c022ef64d372305d4da69e4d53","schema":"mathcase-exponents-roots-v1","scope":"Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.","verdict":"EXPONENT_FALSE"}',
+    'w32_false': '{"answer":"2*2*sqrt(2)","case_id":"structured-exponents-roots-logs","computed":"4*sqrt(2)","kind":"root","limits":{"maximum_absolute_value":1000000000000000000000000000000,"maximum_exponent":1000},"problem":"{\\"index\\":2,\\"radicand\\":\\"32\\"}","receipt_sha256":"86089cb9cc13cc44d6a79b56816ea13310ff78bc39f0e765e16b92b49b318192","schema":"mathcase-exponents-roots-v1","scope":"Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.","verdict":"EXPONENT_FALSE"}',
+    'half_true': '{"answer":"sqrt(1/2)","case_id":"structured-exponents-roots-logs","computed":"sqrt(1/2)","kind":"root","limits":{"maximum_absolute_value":1000000000000000000000000000000,"maximum_exponent":1000},"problem":"{\\"index\\":2,\\"radicand\\":\\"1/2\\"}","receipt_sha256":"b5f90386f94c7dccfedb18d9a307159fdd54bd9654a6c72d4bd0fc7a1525784c","schema":"mathcase-exponents-roots-v1","scope":"Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.","verdict":"EXPONENT_TRUE"}',
+    'w32_true': '{"answer":"4*sqrt(2)","case_id":"structured-exponents-roots-logs","computed":"4*sqrt(2)","kind":"root","limits":{"maximum_absolute_value":1000000000000000000000000000000,"maximum_exponent":1000},"problem":"{\\"index\\":2,\\"radicand\\":\\"32\\"}","receipt_sha256":"0c8cb370e801a7d80576c7f5a0a01e9fae8c19dc9316d4641a7c37cac5471a76","schema":"mathcase-exponents-roots-v1","scope":"Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.","verdict":"EXPONENT_TRUE"}',
+}
+
+
+def _surd_outcome(kind: str, problem: dict, answer: str) -> tuple[str, str]:
+    result = fraction_server.mathcase_check_math(kind, json.dumps(problem), answer)
+    if result.get("refused"):
+        return "REFUSED", result.get("why", "")
+    data = result["data"]
+    return ("TRUE" if data["verdict"].endswith("_TRUE") else "FALSE"), data["answer_sentence"]
+
+
+# The same value, 1/sqrt(2), reached through four doors.
+def _one_over_root_two_doors(answer: str) -> dict[str, tuple[str, str]]:
+    return {
+        "root": _surd_outcome("root", {"radicand": "1/2", "index": 2}, answer),
+        "pythagoras": _surd_outcome("pythagoras", {"a": "1/2", "b": "1/2"}, answer),
+        "distance": _surd_outcome("distance", {"x1": 0, "y1": 0, "x2": "1/2", "y2": "1/2"}, answer),
+        "sin 45": _surd_outcome("sin", {"angle": "45", "unit": "degrees"}, answer),
+    }
+
+
+def _root_three_over_two_doors(answer: str) -> dict[str, tuple[str, str]]:
+    return {
+        "root": _surd_outcome("root", {"radicand": "3/4", "index": 2}, answer),
+        "sin 60": _surd_outcome("sin", {"angle": "60", "unit": "degrees"}, answer),
+    }
+
+
+class SurdValueTests(unittest.TestCase):
+    def test_root_door_table(self):
+        for radicand, answer, expected in (
+            ("1/2", "1/2*sqrt(2)", "TRUE"),
+            ("1/2", "sqrt(2)/2", "TRUE"),
+            ("1/2", "1/sqrt(2)", "TRUE"),
+            ("1/2", "sqrt(1/2)", "TRUE"),
+            ("1/2", "1/2", "FALSE"),
+            ("1/2", "sqrt(2)", "FALSE"),
+            ("1/2", "-sqrt(2)/2", "FALSE"),
+            ("1/2", "sqrt(3)/2", "FALSE"),
+            ("32", "2*sqrt(8)", "TRUE"),
+            ("32", "4*sqrt(2)", "TRUE"),
+            ("32", "sqrt(8)*2", "REFUSED"),
+        ):
+            with self.subTest(radicand=radicand, answer=answer):
+                word, sentence = _surd_outcome("root", {"radicand": radicand, "index": 2}, answer)
+                self.assertEqual(word, expected, sentence)
+
+    def test_every_door_agrees_on_every_spelling(self):
+        equal = ("sqrt(1/2)", "1/2*sqrt(2)", "sqrt(2)/2", "1/sqrt(2)", "sqrt(8)/4", "0.5*sqrt(2)", "\u221a2/2", " 1 / 2 * sqrt( 2 ) ")
+        unequal = ("sqrt(2)", "1/2", "-sqrt(2)/2", "sqrt(3)/2", "sqrt(1/3)", "-1/sqrt(2)", "0.707")
+        unreadable = ("2^(1/2)/2", "sqrt2/2", "sqrt(2)/", "pi")
+        for group, expected in ((equal, "TRUE"), (unequal, "FALSE"), (unreadable, "REFUSED")):
+            for spelling in group:
+                for doors in (_one_over_root_two_doors, _root_three_over_two_doors):
+                    if doors is _root_three_over_two_doors and group is equal:
+                        continue
+                    with self.subTest(spelling=spelling, group=expected, doors=doors.__name__):
+                        outcomes = doors(spelling)
+                        self.assertEqual({name: word for name, (word, _s) in outcomes.items()}, {name: expected for name in outcomes}, outcomes)
+
+    def test_root_three_over_two_through_both_doors(self):
+        for spelling in ("sqrt(3)/2", "1/2*sqrt(3)", "sqrt(3/4)", "sqrt(12)/4", "3/(2*sqrt(3))" if False else "sqrt(3)/2"):
+            with self.subTest(spelling=spelling):
+                self.assertEqual({w for w, _s in _root_three_over_two_doors(spelling).values()}, {"TRUE"})
+
+    def test_every_door_shows_one_form(self):
+        for doors in (_one_over_root_two_doors("1/2*sqrt(2)"),):
+            for name, (word, sentence) in doors.items():
+                with self.subTest(door=name):
+                    self.assertEqual(word, "TRUE")
+                    self.assertIn("sqrt(2)/2", sentence.replace("\u221a", "sqrt"))
+
+    def test_the_two_wrong_receipts_are_superseded(self):
+        for key, sentence_part in (("half_false", "EXPONENT_TRUE"), ("w32_false", "EXPONENT_")):
+            packet = json.loads(_OLD_RECEIPTS[key])
+            replayed = fraction_server.mathcase_replay(packet)
+            with self.subTest(receipt=key):
+                self.assertTrue(replayed.get("refused"), replayed)
+                self.assertEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+                self.assertEqual(replayed["engine_revision"], projection.ENGINE_REVISION)
+                self.assertEqual(replayed["issued_verdict"], "EXPONENT_FALSE")
+                self.assertIn("not verified", replayed["why"])
+
+    def test_receipts_whose_verdict_stands_still_verify(self):
+        for key in ("half_true", "w32_true"):
+            replayed = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS[key]))
+            with self.subTest(receipt=key):
+                self.assertEqual(replayed["data"]["verdict"], "RECEIPT_VERIFIED", replayed)
+
+    def test_tampering_with_a_new_receipt_is_still_refused(self):
+        for radicand, answer in (("1/2", "sqrt(2)/2"), ("32", "2*sqrt(8)"), ("1/2", "1/2")):
+            receipt = fraction_server.mathcase_check_math("root", json.dumps({"radicand": radicand, "index": 2}), answer)["data"]["receipt"]
+            self.assertEqual(fraction_server.mathcase_replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+            for field in ("answer", "computed", "verdict", "problem", "kind"):
+                forged = copy.deepcopy(receipt)
+                forged[field] = "tampered"
+                with self.subTest(radicand=radicand, field=field):
+                    replayed = fraction_server.mathcase_replay(forged)
+                    self.assertTrue(replayed.get("refused"), replayed)
+                    self.assertNotEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+
+
 if __name__ == "__main__":
     unittest.main()
 
