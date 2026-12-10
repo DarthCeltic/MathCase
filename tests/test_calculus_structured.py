@@ -1052,10 +1052,20 @@ class SentenceAgreesWithReceiptTests(unittest.TestCase):
                         answer = form.format(base=base, g=g)
                         with self.subTest(kind=kind, answer=answer):
                             result = _door(kind, problem, answer)
+                            if form.startswith("{base} + 0/(") and g_template.startswith("x^2"):
+                                # the divisor is 0 only at an irrational point: no witness the checker can name, so no verdict
+                                self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+                                continue
                             self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
-                            restriction = result["data"]["receipt"]["details"]["restriction"]
+                            details = result["data"]["receipt"]["details"]
+                            restriction = details["restriction"]
                             self.assertIn(", ".join(restriction) + " only", result["data"]["answer_sentence"])
                             _stated_set_matches(self, restriction, lambda x: predicate(g_value(a, x)), answer)
+                            # a witness is named in the receipt and the sentence, and the oracle confirms the answer has no value there
+                            self.assertTrue(details["witness"])
+                            for point in details["witness"]:
+                                self.assertFalse(predicate(g_value(a, Fraction(point))), (answer, point))
+                                self.assertIn(f"x = {point}", result["data"]["answer_sentence"])
 
     def test_an_exact_result_in_a_false_antiderivative_holds_on_the_whole_claim(self):
         # ln(abs(x)) is an antiderivative of 1/x for every x except 0, the whole domain of 1/x
@@ -1090,9 +1100,202 @@ class SentenceAgreesWithReceiptTests(unittest.TestCase):
         sentence = result["data"]["answer_sentence"]
         self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
         self.assertIn("x > 0 only", sentence)
-        self.assertIn("undefined", sentence)
+        self.assertIn("it has no value at x = ", sentence)
         for suggestion in re.findall(r"(?:ln|abs)\(abs\([^)]*\)\)", sentence):
             self.assertFalse(_door("antiderivative", "1/x", suggestion).get("refused"), suggestion)
+
+
+class RestrictedVerdictNeedsProofTests(unittest.TestCase):
+    """A restricted verdict is issued only with a point of the claim's domain where the answer is undefined."""
+
+    def test_an_answer_defined_everywhere_the_claim_is_gets_true(self):
+        for kind, problem, answer in (
+            ("derivative", "x^2", "2*x+0*sqrt(x^2)"),
+            ("derivative", "x^2", "2*x+0*sqrt(x^2+1)"),
+            ("derivative", "x^2", "2*x+0/(x^2+1)"),
+            ("antiderivative", "1/x", "ln(x^2)/2"),
+            ("antiderivative", "1/x", "ln(abs(x))+0*ln(x^2)"),
+            ("antiderivative", "1/x", "ln(abs(x))+0*ln(x^4)"),
+            ("antiderivative", "1", "x+0*ln(x^2+1)"),
+        ):
+            with self.subTest(problem=problem, answer=answer):
+                result = _door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE", result)
+                self.assertTrue(_replays(result))
+
+    def test_a_restricted_verdict_names_a_witness_and_the_simplest_exact_set(self):
+        for kind, problem, answer, excluded in (
+            ("derivative", "x^2", "2*x+0/x", ["x ≠ 0"]),
+            ("antiderivative", "1", "x+0*ln(x^2)", ["x ≠ 0"]),
+            ("antiderivative", "1/x", "ln(x)", ["x > 0"]),
+            ("derivative", "x^2", "2*x+0/(x-3)", ["x ≠ 3"]),
+        ):
+            with self.subTest(answer=answer):
+                result = _door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
+                details = result["data"]["receipt"]["details"]
+                self.assertEqual(details["restriction"], excluded)
+                # the witness is a point the claim is defined at and the stated set leaves out
+                for point in details["witness"]:
+                    self.assertFalse(_all_hold(excluded, Fraction(point)), (answer, point))
+                    self.assertIn(f"x = {point}", result["data"]["answer_sentence"])
+                self.assertTrue(_replays(result))
+
+    def test_no_witness_means_no_verdict(self):
+        # the divisor is 0 only at an irrational point of the claim's domain: unproved, so declined
+        result = _door("antiderivative", "1", "x+0/(x^2-2)")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+
+    def test_a_forged_witness_or_restriction_is_not_verified(self):
+        import copy
+
+        result = _door("derivative", "x^2", "2*x+0/x")
+        for field, value in (("witness", ["7"]), ("restriction", ["x ≠ 1"])):
+            receipt = copy.deepcopy(result["data"]["receipt"])
+            receipt["details"][field] = value
+            with self.assertRaises(projection.ConnectRefusal):
+                catalog.replay(receipt)
+
+
+class EndpointTests(unittest.TestCase):
+    """At an endpoint of the domain a limit exists from one side only, and a tangent line does not exist."""
+
+    def test_a_limit_at_an_endpoint_is_true_only_as_a_named_one_sided_limit(self):
+        for problem, side, below in (
+            ("0*sqrt(x); at=0", "right", True),
+            ("0*sqrt(-x); at=0", "left", False),
+            ("0*ln(sqrt(x)-sqrt(2)); at=2", "right", True),
+            ("0*ln(x^2-1); at=1", "right", True),
+            ("0*sqrt(x-1)*sqrt(3-x); at=3", "left", False),
+        ):
+            with self.subTest(problem=problem):
+                result = _door("limit", problem, "0")
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE", result)
+                self.assertEqual(result["data"]["receipt"]["details"]["side"], side)
+                sentence = result["data"]["answer_sentence"]
+                self.assertIn(f"limit from the {side} only", sentence)
+                self.assertIn("just below" if below else "just above", sentence)
+                self.assertTrue(_replays(result))
+                wrong = _door("limit", problem, "1")
+                self.assertEqual(wrong["data"]["verdict"], "CALCULUS_FALSE", wrong)
+                self.assertIn(f"limit from the {side} is 0", wrong["data"]["answer_sentence"])
+
+    def test_the_sentence_agrees_with_the_receipt_field_and_the_oracle(self):
+        import re
+
+        for a in range(1, 6):
+            for template, side_for in (("0*sqrt(x-{a})", "right"), ("0*sqrt({a}-x)", "left"), ("0*ln(x-{a})", "right")):
+                problem = template.format(a=a) + f"; at={a}"
+                with self.subTest(problem=problem):
+                    result = _door("limit", problem, "0")
+                    receipt = result["data"]["receipt"]
+                    sentence = result["data"]["answer_sentence"]
+                    self.assertEqual(receipt["details"]["side"], side_for)
+                    self.assertEqual(re.search(r"limit from the (right|left) only", sentence).group(1), receipt["details"]["side"])
+                    # the oracle: the function has values just on the named side and none on the other
+                    values = lambda x: (x - a >= 0) if "x-{a}" in template else (a - x >= 0)
+                    near = Fraction(1, 1000) if side_for == "right" else Fraction(-1, 1000)
+                    self.assertTrue(values(a + near))
+                    self.assertFalse(values(a - near))
+                    self.assertIn("just below" if side_for == "right" else "just above", sentence)
+
+    def test_a_forged_side_is_not_verified(self):
+        import copy
+
+        result = _door("limit", "0*sqrt(x); at=0", "0")
+        receipt = copy.deepcopy(result["data"]["receipt"])
+        receipt["details"]["side"] = "left"
+        with self.assertRaises(projection.ConnectRefusal):
+            catalog.replay(receipt)
+        receipt = copy.deepcopy(result["data"]["receipt"])
+        del receipt["details"]["side"]
+        with self.assertRaises(projection.ConnectRefusal):
+            catalog.replay(receipt)
+
+    def test_an_isolated_point_or_an_unproved_side_gives_no_limit(self):
+        for problem in ("0*sqrt(x)*sqrt(-x); at=0", "0*ln(sin(x^2)); at=0"):
+            with self.subTest(problem=problem):
+                result = _door("limit", problem, "0")
+                self.assertTrue(result.get("refused"), result)
+                self.assertNotIn("limit from the", str(result))
+
+    def test_a_two_sided_limit_is_unchanged_and_names_no_side(self):
+        for problem in ("0*sqrt(x); at=1", "(x^2-1)/(x-1); at=1", "0/x; at=2"):
+            with self.subTest(problem=problem):
+                result = _door("limit", problem, "0" if problem[0] == "0" else "2")
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE", result)
+                self.assertNotIn("side", result["data"]["receipt"]["details"])
+
+    def test_a_tangent_at_an_endpoint_is_declined_with_the_true_reason(self):
+        for problem in ("0*sqrt(x); at=0", "0*sqrt(-x); at=0", "0*sqrt(x-3); at=3"):
+            with self.subTest(problem=problem):
+                result = _door("tangent_line", problem, "0")
+                self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDEFINED", result)
+                self.assertIn("is an endpoint of the domain; a tangent line needs the function defined on both sides", result["why"])
+        # inside the domain it is unchanged
+        self.assertEqual(_door("tangent_line", "0*sqrt(x); at=1", "0")["data"]["verdict"], "CALCULUS_TRUE")
+
+    def test_an_old_endpoint_tangent_receipt_replays_as_superseded(self):
+        import copy
+        import hashlib
+        import json
+
+        core = {
+            "schema": "mathcase.calculus_structured/1", "case_id": None, "kind": "tangent_line",
+            "problem": "0*sqrt(x); at=0", "answer": "0", "verdict": "CALCULUS_TRUE", "computed": "0",
+            "details": {}, "scope": None, "limits": {},
+        }
+        live = _door("tangent_line", "0*sqrt(x); at=1", "0")["data"]["receipt"]
+        for key in ("schema", "case_id", "scope", "limits"):
+            core[key] = live[key]
+        packet = {**core, "receipt_sha256": hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()}
+        with self.assertRaises(projection.ConnectRefusal) as caught:
+            catalog.replay(copy.deepcopy(packet))
+        self.assertEqual(caught.exception.code, "RECEIPT_SUPERSEDED")
+
+
+class StatedReasonIsARecordedConditionTests(unittest.TestCase):
+    """A reason in an undefined-point sentence names a condition the engine recorded for that expression."""
+
+    CASES = (
+        ("tangent_line", "0/x; at=0", "it divides by x, which is 0 there"),
+        ("tangent_line", "0*ln(abs(x)); at=0", "ln needs a positive number, and abs(x) is 0 there"),
+        ("tangent_line", "0*ln(x); at=0", "ln needs a positive number, and x is not positive there"),
+        ("tangent_line", "0*sqrt(x-1); at=0", "sqrt needs a number that is zero or more, and x-1 is negative there"),
+        ("limit", "0*ln(abs(x-2)); at=2", None),
+    )
+
+    def test_the_stated_reason_is_one_of_the_recorded_conditions(self):
+        import re
+        from mathcase.connect import calculus_structured as engine
+
+        for kind, problem, expected in self.CASES:
+            if expected is None:
+                continue
+            with self.subTest(problem=problem):
+                result = _door(kind, problem, "0")
+                self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDEFINED", result)
+                reason = re.search(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)\.?$", result["why"]).group(1)
+                self.assertEqual(reason, expected)
+                expression = problem.split(";")[0]
+                _parsed, atoms = engine._parse_domain(expression)
+                kinds = {"it divides by": "ne0", "ln needs": None, "sqrt needs": "nonneg"}
+                named = [atom for atom in atoms if atom[2] in reason or engine._format(atom[1]) in reason]
+                self.assertTrue(named, (reason, atoms))
+                if reason.startswith("ln needs a positive number, and abs("):
+                    self.assertTrue(any(a[0] == "ne0" and a[2].startswith("abs(") for a in atoms))
+                elif reason.startswith("ln needs"):
+                    self.assertTrue(any(a[0] == "pos" for a in atoms))
+                elif reason.startswith("sqrt"):
+                    self.assertTrue(any(a[0] == "nonneg" for a in atoms))
+                else:
+                    self.assertTrue(any(a[0] == "ne0" and not a[2].startswith("abs(") for a in atoms))
+
+    def test_an_abs_point_is_never_said_to_divide(self):
+        for kind in ("tangent_line", "limit"):
+            result = _door(kind, "0*ln(abs(x)); at=0" if kind == "tangent_line" else "0*ln(abs(x-1)); at=1", "0")
+            text = str(result)
+            self.assertNotIn("divides", text)
 
 
 if __name__ == "__main__":

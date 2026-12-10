@@ -451,7 +451,7 @@ class ReceiptRoundTripTests(unittest.TestCase):
         return data
 
     def test_receipts_saved_after_a_real_node_round_trip_still_replay(self):
-        for name in ("node_roundtrip_receipts_before_round2.json", "node_roundtrip_receipts_round2.json"):
+        for name in ("node_roundtrip_receipts_before_round2.json", "node_roundtrip_receipts_round2.json", "node_roundtrip_receipts_round2_pass2.json"):
             data = self._fixture(name)
             self.assertGreaterEqual(len(data["receipts"]), 80)
             for text in data["receipts"]:
