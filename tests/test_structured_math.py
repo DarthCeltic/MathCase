@@ -167,7 +167,14 @@ class StoredReceiptsStillReplayTests(unittest.TestCase):
     )
     # Issued by an earlier revision with a verdict the engine no longer gives
     # (an undefined point called a tangent line); kept as test input.
-    SUPERSEDED = {"f52f43148957"}
+    # f52f43148957 and 3521dffd015a are receipts of the 265f836 engine, kept in
+    # tests/fixtures/superseded_refusal_inputs.json: a tangent line at an undefined point, and
+    # the root of 1/2 answered 1/2*sqrt(2) (an exact surd comparison the engine now judges differently).
+    SUPERSEDED = {"f52f43148957", "3521dffd015a"}
+    # Not a receipt any engine issued: a derivative of x^2 answered 2*x, hand-edited to the verdict
+    # CALCULUS_FALSE with the digest recomputed. It is stored in the same fixture to test that a
+    # self-consistent packet is still refused; it carries no issuer or engine-revision field.
+    FORGED = {"4d418103bd11"}
     SUFFIXES = (".json", ".md", ".py", ".html", ".js", ".txt", ".yml", ".yaml", ".ipynb")
 
     def _stored(self):
@@ -225,10 +232,15 @@ class StoredReceiptsStillReplayTests(unittest.TestCase):
                     verdict = catalog.replay(packet)["data"]["verdict"]
                 except ConnectRefusal as refusal:
                     self.assertEqual(refusal.code, "RECEIPT_SUPERSEDED", refusal.why)
-                    self.assertIn(digest[:12], self.SUPERSEDED)
+                    if digest[:12] in self.FORGED:
+                        self.assertEqual(refusal.fields["submitted_verdict"], "CALCULUS_FALSE")
+                        self.assertNotIn("issuer", packet)
+                        self.assertNotIn("engine_revision", packet)
+                    else:
+                        self.assertIn(digest[:12], self.SUPERSEDED)
                 else:
                     self.assertEqual(verdict, "RECEIPT_VERIFIED")
-                    self.assertNotIn(digest[:12], self.SUPERSEDED)
+                    self.assertNotIn(digest[:12], self.SUPERSEDED | self.FORGED)
 
 
 class RestrictedIdentityTests(unittest.TestCase):

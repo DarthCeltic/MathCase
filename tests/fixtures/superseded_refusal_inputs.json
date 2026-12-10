@@ -1,0 +1,106 @@
+[
+ {
+  "name": "saved 265f836 receipt: tangent_line | 0/x; at=0 | 0",
+  "packet": {
+   "schema": "mathcase-calculus-v1",
+   "case_id": "structured-calculus",
+   "kind": "tangent_line",
+   "problem": "0/x; at=0",
+   "answer": "0",
+   "verdict": "CALCULUS_TRUE",
+   "computed": "0",
+   "details": {
+    "point": "0",
+    "value": "0",
+    "slope": "0"
+   },
+   "scope": "Exact symbolic differentiation and rational polynomial calculus. exp, ln, sin, cos, tan, sqrt, pi and e are parsed for derivative rules; integrals, limits and tangent lines use an exact rational polynomial boundary.",
+   "limits": {
+    "expression_characters": 500,
+    "polynomial_degree": 12,
+    "coefficient_absolute_value": 1000000000000000000
+   },
+   "receipt_sha256": "f52f43148957b5d44114be1e72b58402f2c6abe8cbb302491482e0038413bdf7"
+  },
+  "expected_local_and_mcp": {
+   "contract": "mathcase-connect-v1",
+   "refused": true,
+   "code": "RECEIPT_SUPERSEDED",
+   "why": "The fields of this receipt agree with its digest, but the current engine (revision 2026-12-10-domain-surd-r3) does not give the verdict CALCULUS_TRUE for this input; it gives CALCULUS_DOMAIN_UNDEFINED. So it is not verified.",
+   "engine_revision": "2026-12-10-domain-surd-r3",
+   "submitted_verdict": "CALCULUS_TRUE",
+   "current_result": "CALCULUS_DOMAIN_UNDEFINED"
+  }
+ },
+ {
+  "name": "saved 265f836 receipt: root | {\"radicand\":\"1/2\",\"index\":2} | 1/2*sqrt(2)",
+  "packet": {
+   "schema": "mathcase-exponents-roots-v1",
+   "case_id": "structured-exponents-roots-logs",
+   "kind": "root",
+   "problem": "{\"index\":2,\"radicand\":\"1/2\"}",
+   "answer": "1/2*sqrt(2)",
+   "computed": "sqrt(1/2)",
+   "verdict": "EXPONENT_FALSE",
+   "scope": "Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.",
+   "limits": {
+    "maximum_exponent": 1000,
+    "maximum_absolute_value": 1000000000000000000000000000000
+   },
+   "receipt_sha256": "3521dffd015a6e792d99f3245e58a23f136479c022ef64d372305d4da69e4d53"
+  },
+  "expected_local_and_mcp": {
+   "contract": "mathcase-connect-v1",
+   "refused": true,
+   "code": "RECEIPT_SUPERSEDED",
+   "why": "The fields of this receipt agree with its digest, but the current engine (revision 2026-12-10-domain-surd-r3) does not give the verdict EXPONENT_FALSE for this input; it gives EXPONENT_TRUE. So it is not verified.",
+   "engine_revision": "2026-12-10-domain-surd-r3",
+   "submitted_verdict": "EXPONENT_FALSE",
+   "current_result": "EXPONENT_TRUE"
+  }
+ },
+ {
+  "name": "forged self-consistent: derivative x^2 answer 2*x, verdict set to CALCULUS_FALSE, digest recomputed (sha256 of the canonical core: sort_keys, separators (',',':'), ensure_ascii)",
+  "packet": {
+   "schema": "mathcase-calculus-v1",
+   "case_id": "structured-calculus",
+   "kind": "derivative",
+   "problem": "x^2",
+   "answer": "2*x",
+   "verdict": "CALCULUS_FALSE",
+   "computed": "2 * x",
+   "details": {
+    "derivative": [
+     "mul",
+     [
+      [
+       "const",
+       2,
+       1
+      ],
+      [
+       "var",
+       "x"
+      ]
+     ]
+    ]
+   },
+   "scope": "Exact symbolic differentiation and rational polynomial calculus. exp, ln, sin, cos, tan, sqrt, pi and e are parsed for derivative rules; integrals, limits and tangent lines use an exact rational polynomial boundary.",
+   "limits": {
+    "expression_characters": 500,
+    "polynomial_degree": 12,
+    "coefficient_absolute_value": "1000000000000000000"
+   },
+   "receipt_sha256": "4d418103bd1197a3a4a7b14ec4b87e9157df414f1ca1f89970c8f894dfe4300f"
+  },
+  "expected_local_and_mcp": {
+   "contract": "mathcase-connect-v1",
+   "refused": true,
+   "code": "RECEIPT_SUPERSEDED",
+   "why": "The fields of this receipt agree with its digest, but the current engine (revision 2026-12-10-domain-surd-r3) does not give the verdict CALCULUS_FALSE for this input; it gives CALCULUS_TRUE. So it is not verified.",
+   "engine_revision": "2026-12-10-domain-surd-r3",
+   "submitted_verdict": "CALCULUS_FALSE",
+   "current_result": "CALCULUS_TRUE"
+  }
+ }
+]

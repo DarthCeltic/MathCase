@@ -91,12 +91,23 @@ class Success(Payload, Generic[T]):
     data: T
 
 
+def _bare(schema: dict) -> None:
+    """Keep the schema of an optional refusal field to its type: the tool list has a size budget."""
+    schema.pop("title", None)
+    schema.pop("default", None)
+
+
 class Refusal(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     contract: Literal["mathcase-connect-v1"]
     refused: Literal[True]
     code: str
     why: str
+    # RECEIPT_SUPERSEDED says which verdict the packet carried and what the engine gives now.
+    # Other refusals leave these out, and an unknown field is still refused.
+    engine_revision: str = Field(None, json_schema_extra=_bare)
+    submitted_verdict: str = Field(None, json_schema_extra=_bare)
+    current_result: str = Field(None, json_schema_extra=_bare)
 
 
 class Result(RootModel[Success[T] | Refusal], Generic[T]):
