@@ -14,7 +14,7 @@ import re
 from fractions import Fraction
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import exponents_roots, projection
 
 
 CASE_ID = "structured-geometry-units"
@@ -85,51 +85,22 @@ def _fields(raw: Any, required: tuple[str, ...]) -> dict[str, Fraction]:
 def _sqrt_fraction(value: Fraction) -> str:
     if value < 0:
         raise _refusal("GEOMETRY_DOMAIN_INVALID", "A square root requires a non-negative radicand.")
-    numerator_root = math.isqrt(value.numerator)
-    denominator_root = math.isqrt(value.denominator)
-    if numerator_root * numerator_root == value.numerator and denominator_root * denominator_root == value.denominator:
-        return _fraction_text(Fraction(numerator_root, denominator_root))
-    numerator, denominator = value.numerator, value.denominator
-    outside_n = outside_d = 1
-    factor = 2
-    while factor * factor <= numerator:
-        while numerator % (factor * factor) == 0:
-            numerator //= factor * factor
-            outside_n *= factor
-        factor += 1
-    factor = 2
-    while factor * factor <= denominator:
-        while denominator % (factor * factor) == 0:
-            denominator //= factor * factor
-            outside_d *= factor
-        factor += 1
-    outside = Fraction(outside_n, outside_d)
-    inner = Fraction(numerator, denominator)
-    radical = f"sqrt({_fraction_text(inner)})"
-    return radical if outside == 1 else f"{_fraction_text(outside)}*{radical}"
+    return exponents_roots.surd_receipt_text(exponents_roots.Surd(1 if value else 0, value))
 
 
 def _parse_sqrt_answer(value: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise _refusal("GEOMETRY_INPUT_INVALID", "answer must be an exact square-root value.")
-    text = value.strip().lower().replace("√", "sqrt")
-    match = re.fullmatch(r"sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
-    if match:
-        return _sqrt_fraction(_parse_fraction(match.group(1), "answer"))
-    product = re.fullmatch(r"([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\*\s*sqrt\(\s*([+-]?(?:\d+(?:/\d+)?|\d+\.\d+))\s*\)", text)
-    if product:
-        coefficient = _parse_fraction(product.group(1), "answer coefficient")
-        radicand = _parse_fraction(product.group(2), "answer radicand")
-        if radicand < 0:
-            raise _refusal("GEOMETRY_DOMAIN_INVALID", "A real square root requires a non-negative radicand.")
-        if coefficient == 0 or radicand == 0:
-            return "0"
-        # Compare the number represented by c*sqrt(r), rather than its
-        # spelling.  The square is c^2*r and the sign is the sign of c, so
-        # sqrt(1/2), (1/2)*sqrt(2), and sqrt(8)/4 share one canonical form.
-        canonical = _sqrt_fraction(coefficient * coefficient * radicand)
-        return canonical if coefficient > 0 else f"-{canonical}"
-    return _fraction_text(_parse_fraction(text, "answer"))
+    # One shared reader compares the number a spelling stands for, so sqrt(1/2),
+    # 1/2*sqrt(2), sqrt(2)/2, 1/sqrt(2) and sqrt(8)/4 are the same answer.
+    try:
+        return exponents_roots.surd_receipt_text(exponents_roots.read_surd(value))
+    except exponents_roots.SurdProblem as problem:
+        if problem.kind == "negative":
+            raise _refusal("GEOMETRY_DOMAIN_INVALID", "A real square root requires a non-negative radicand.") from problem
+        if problem.kind == "large":
+            raise _refusal("GEOMETRY_LIMIT_EXCEEDED", "Exact values exceed the declared rational size limit.") from problem
+        raise _refusal("GEOMETRY_INPUT_INVALID", f"answer must be an exact value ({problem.detail}); use a number, a fraction or a square root such as sqrt(2)/2 or 3*sqrt(2).") from problem
 
 
 def _parse_pi_answer(value: str) -> str:
@@ -248,6 +219,9 @@ def _parse_claim(kind: str, answer: str) -> str:
 
 
 def _display(value: str) -> str:
+    if "sqrt(" in value:
+        # One rationalized spelling for a root, whichever way it was typed.
+        value = exponents_roots.surd_display_text(exponents_roots.read_surd(value))
     text = value.replace("*pi", "π").replace("sqrt(", "√(")
     if text == "1π":
         return "π"
@@ -286,9 +260,12 @@ def check_geometry(kind: str, problem: str, answer: str) -> dict[str, Any]:
 def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA: raise _refusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
     try:
-        expected = check_geometry(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
+        expected = projection.replay_receipt(
+            packet,
+            lambda: check_geometry(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"],
+            "REPLAY_MISMATCH",
+            "The saved geometry receipt differs from exact recomputation.",
+        )
     except KeyError as exc:
         raise _refusal("GEOMETRY_RECEIPT_INVALID", "The geometry receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(expected, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
-        raise _refusal("REPLAY_MISMATCH", "The saved geometry receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

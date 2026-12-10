@@ -73,3 +73,47 @@ The checker performs no provider calls and spends no paid credits.
 This record is a local release candidate. Hosted deployment and public
 publication remain separate approval steps; no claim here means that Render
 has already been redeployed.
+
+## 2026-12-10: where an expression has a value, and equal square roots
+
+Two wrong verdicts were found in the structured checkers, and both are
+corrected by engine revision `2026-12-10-domain-surd`.
+
+**An expression is defined where it was typed, not where it simplifies.** The
+parser cancelled `0/x` to the constant `0` before the checks ran, so the
+tangent line of `0/x` at `x = 0` was certified true (receipt `f52f43148957`)
+although `0/x` has no value at 0. The same happened for `0*ln(x)` and
+`0*sqrt(x)` outside their domains, for integrals across a point where the typed
+expression is undefined, and for limits where it has no real values at all.
+The checkers now record every divisor and every `ln` and `sqrt` argument as
+typed, and decline with `CALCULUS_DOMAIN_UNDEFINED` and a plain sentence such as
+"f(x) = 0/x has no value at x = 0, so it has no tangent line there". A limit
+at a point where the expression is defined on both sides of it, such as
+`x/x` at 0, is still answered. The derivative of `x/x` is still `0`, now stated
+as true wherever it is defined (x ≠ 0), and an identity such as `x/x = 1` or
+`(x^2-1)/(x-1) = x+1` is stated as true wherever both sides are defined, naming
+the excluded values, instead of "for all rational variables".
+
+**Equal square roots are equal in every spelling.** The root checker compared
+the spelling of an answer, so the square root of 1/2 was judged different from
+`1/2*sqrt(2)` (receipt `3521dffd015a`), and `2*sqrt(8)` was judged different
+from the square root of 32. One shared reader now compares the number a
+spelling stands for: `sqrt(1/2)`, `1/2*sqrt(2)`, `sqrt(2)/2`, `1/sqrt(2)` and
+`sqrt(8)/4` are the same answer in the root, distance, hypotenuse and
+trigonometry checkers, and an unequal value is false, not refused. A spelling
+the reader does not accept is declined by every checker. Sentences show one
+rationalized spelling, such as `sqrt(2)/2`.
+
+**Old receipts.** A receipt whose verdict is still right keeps its bytes and
+still verifies. A receipt that is internally consistent but whose verdict the
+current engine no longer gives, or whose input it now declines, is not verified:
+replay returns `RECEIPT_SUPERSEDED` with the issued verdict, the current result
+and the engine revision (shown on the health page). A receipt whose bytes were
+changed is still refused as a mismatch, never reported as superseded. The two
+receipts named above, and any other receipt for an undefined point, are
+superseded.
+
+The controls are in `tests/test_calculus_structured.py`,
+`tests/test_exponents_roots.py`, `tests/test_geometry_units.py`,
+`tests/test_trigonometry.py` and `tests/test_structured_math.py`; the last also
+replays every stored receipt of these five checkers in the repository.

@@ -13,7 +13,7 @@ import re
 from fractions import Fraction
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import exponents_roots, projection
 
 
 CASE_ID = "exact-trigonometry"
@@ -123,22 +123,14 @@ def _degree_from_problem(raw: dict[str, Any]) -> tuple[int, str]:
     return int(degrees) % 360, "radians"
 
 
-def _canonical_answer(value: str) -> str:
+def _answer_value(value: str) -> exponents_roots.Surd:
+    """Read the answer as a number; any spelling the shared surd reader accepts is compared by value."""
     if not isinstance(value, str) or not value.strip() or len(value) > 80:
         raise _refusal("TRIG_INPUT_INVALID", "answer must be an exact symbolic value.")
-    text = value.strip().lower().replace("√", "sqrt")
-    text = re.sub(r"\s+", "", text)
-    aliases = {
-        "0": "0", "1": "1", "+1": "1", "-1": "-1", "-0": "0",
-        "1/2": "1/2", "-1/2": "-1/2", "sqrt(2)/2": "sqrt(2)/2", "-sqrt(2)/2": "-sqrt(2)/2",
-        "sqrt(3)/2": "sqrt(3)/2", "-sqrt(3)/2": "-sqrt(3)/2", "sqrt(3)/3": "sqrt(3)/3",
-        "-sqrt(3)/3": "-sqrt(3)/3", "sqrt(3)": "sqrt(3)", "-sqrt(3)": "-sqrt(3)",
-        "1/sqrt(2)": "sqrt(2)/2", "-1/sqrt(2)": "-sqrt(2)/2",
-        "1/sqrt(3)": "sqrt(3)/3", "-1/sqrt(3)": "-sqrt(3)/3",
-    }
-    if text not in aliases:
-        raise _refusal("TRIG_ANSWER_INVALID", "Use the exact standard value, such as 1/2 or sqrt(3)/2.")
-    return aliases[text]
+    try:
+        return exponents_roots.read_surd(value, decimals=False)
+    except exponents_roots.SurdProblem as problem:
+        raise _refusal("TRIG_ANSWER_INVALID", "Use an exact value such as 1/2, sqrt(3)/2 or 1/sqrt(2).") from problem
 
 
 def _canonical_problem(degree: int, unit: str) -> str:
@@ -154,9 +146,10 @@ def check_trigonometry(kind: str, problem: str, answer: str) -> dict[str, Any]:
     expected = _VALUES[degree].get(kind)
     if expected is None:
         raise _refusal("TRIG_UNDEFINED", f"{kind} is undefined at this angle.")
-    claimed = _canonical_answer(answer)
+    claimed_value = _answer_value(answer)
+    claimed = exponents_roots.surd_display_text(claimed_value)
     canonical_problem = _canonical_problem(degree, unit)
-    verdict = "TRIG_TRUE" if claimed == expected else "TRIG_FALSE"
+    verdict = "TRIG_TRUE" if claimed_value == exponents_roots.read_surd(expected) else "TRIG_FALSE"
     angle_text = f"{degree}°" if unit == "degrees" else _RADIAN_NAMES[degree]
     label = f"{kind}({angle_text})"
     sentence = f"True — {label} = {expected}" if verdict == "TRIG_TRUE" else f"False — {label} = {expected}, not {claimed}"
@@ -201,9 +194,12 @@ def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
         raise _refusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
     try:
-        fresh = check_trigonometry(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
+        fresh = projection.replay_receipt(
+            packet,
+            lambda: check_trigonometry(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"],
+            "TRIG_REPLAY_MISMATCH",
+            "The saved trigonometric receipt differs from exact recomputation.",
+        )
     except KeyError as exc:
         raise _refusal("TRIG_RECEIPT_INVALID", "The trigonometric receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(fresh, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
-        raise _refusal("TRIG_REPLAY_MISMATCH", "The saved trigonometric receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": fresh, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

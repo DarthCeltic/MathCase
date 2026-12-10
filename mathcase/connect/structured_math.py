@@ -7,11 +7,13 @@ arithmetic and canonical polynomial/rational-function comparison.
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
 import itertools
 import json
+import math
 import re
 from typing import Any
 
@@ -132,9 +134,18 @@ def _pow(value: _Poly, exponent: int) -> _Poly:
     return result
 
 
+# While a typed expression is being parsed, every divisor that contains a variable
+# is kept here, as typed.  The parser cancels nothing, but the typed form is what
+# says where the expression has a value: x/x is not defined at 0 although it equals 1.
+_DIVISORS: ContextVar[list[_Poly] | None] = ContextVar("mathcase_structured_divisors", default=None)
+
+
 def _divide(left: _Rational, right: _Rational) -> _Rational:
     if not right.numerator.terms:
         raise _refusal("STRUCTURED_DIVISION_BY_ZERO", "Division by zero is undefined in the structured notation.")
+    divisors = _DIVISORS.get()
+    if divisors is not None and any(monomial for monomial in right.numerator.terms):
+        divisors.append(right.numerator)
     return _Rational(_mul(left.numerator, right.denominator), _mul(left.denominator, right.numerator))
 
 
@@ -249,6 +260,109 @@ def _parse(text: str) -> _Rational:
     return _Parser(text).parse()
 
 
+def _parse_with_divisors(text: str) -> tuple[_Rational, list[_Poly]]:
+    divisors: list[_Poly] = []
+    token = _DIVISORS.set(divisors)
+    try:
+        return _Parser(text).parse(), divisors
+    finally:
+        _DIVISORS.reset(token)
+
+
+_ROOT_SEARCH_LIMIT = 10**9
+
+
+def _divisors_of(number: int) -> list[int]:
+    found: set[int] = set()
+    for candidate in range(1, math.isqrt(number) + 1):
+        if number % candidate == 0:
+            found.update((candidate, number // candidate))
+    return sorted(found)
+
+
+def _poly_text(poly: _Poly) -> str:
+    pieces: list[tuple[bool, str]] = []
+    for monomial, coefficient in sorted(poly.terms.items(), key=lambda item: (-len(item[0]), item[0])):
+        powers: dict[str, int] = {}
+        for name in monomial:
+            powers[name] = powers.get(name, 0) + 1
+        body = "*".join(name if power == 1 else f"{name}^{power}" for name, power in sorted(powers.items()))
+        magnitude = abs(coefficient)
+        if not body:
+            text = _fraction_text(magnitude)
+        else:
+            text = body if magnitude == 1 else f"{_fraction_text(magnitude)}*{body}"
+        pieces.append((coefficient < 0, text))
+    if not pieces:
+        return "0"
+    out = ("-" if pieces[0][0] else "") + pieces[0][1]
+    for negative, text in pieces[1:]:
+        out += (" - " if negative else " + ") + text
+    return out
+
+
+def _excluded_values(divisors: list[_Poly]) -> list[str]:
+    """Plain statements such as ``x ≠ 0`` for every typed divisor, without repeats."""
+    statements: list[str] = []
+    seen: set[str] = set()
+
+    def add(text: str) -> None:
+        if text not in seen:
+            seen.add(text)
+            statements.append(text)
+
+    for divisor in divisors:
+        names = sorted(_variables(divisor))
+        degrees: dict[int, Fraction] | None = {} if len(names) == 1 else None
+        if degrees is not None:
+            for monomial, coefficient in divisor.terms.items():
+                degrees[len(monomial)] = degrees.get(len(monomial), Fraction(0)) + coefficient
+        if degrees is None:
+            add(f"{_poly_text(divisor)} ≠ 0")
+            continue
+        name = names[0]
+        lowest = min(degrees)
+        if lowest > 0:
+            add(f"{name} ≠ 0")
+        shifted = {degree - lowest: coefficient for degree, coefficient in degrees.items()}
+        top = max(shifted)
+        scale = math.lcm(*(coefficient.denominator for coefficient in shifted.values()))
+        integers = {degree: int(coefficient * scale) for degree, coefficient in shifted.items()}
+        constant, leading = abs(integers[0]), abs(integers[top])
+        roots: list[Fraction] = []
+        if top >= 1 and constant <= _ROOT_SEARCH_LIMIT and leading <= _ROOT_SEARCH_LIMIT:
+            for p in _divisors_of(constant):
+                for q in _divisors_of(leading):
+                    for candidate in (Fraction(p, q), Fraction(-p, q)):
+                        if candidate not in roots and sum(Fraction(c) * candidate**d for d, c in integers.items()) == 0:
+                            roots.append(candidate)
+        remainder = {degree: Fraction(coefficient) for degree, coefficient in integers.items()}
+        for root in sorted(roots):
+            add(f"{name} ≠ {_fraction_text(root)}")
+            while len(remainder) > 1 or remainder.get(0, 0) != 0:
+                high = max(remainder)
+                if high == 0:
+                    break
+                quotient = {}
+                carry = Fraction(0)
+                for degree in range(high, -1, -1):
+                    carry = remainder.get(degree, Fraction(0)) + carry * root
+                    if degree > 0:
+                        quotient[degree - 1] = carry
+                if carry != 0:
+                    break
+                remainder = {degree: value for degree, value in quotient.items()}
+        high = max(remainder) if remainder else 0
+        if high >= 1:
+            if high == 2:
+                a, b, c = remainder.get(2, Fraction(0)), remainder.get(1, Fraction(0)), remainder.get(0, Fraction(0))
+                if b * b - 4 * a * c < 0:
+                    continue  # no real value makes it zero
+            rest = _Poly({tuple([name] * degree): value for degree, value in remainder.items() if value})
+            add(f"{_poly_text(rest)} ≠ 0")
+    return statements
+
+
 def _variables(value: _Poly) -> set[str]:
     return {name for monomial in value.terms for name in monomial}
 
@@ -336,11 +450,13 @@ def _receipt(core: dict[str, Any]) -> dict[str, Any]:
     return {**core, "receipt_sha256": hashlib.sha256(canonical).hexdigest()}
 
 
-def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any]) -> str:
+def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result: dict[str, Any], excluded: list[str] | None = None) -> str:
     if kind == "evaluate":
         computed = result["computed"]
         return f"True — {problem} = {answer}" if verdict == "STRUCTURED_TRUE" else f"False — {problem} = {computed}, not {answer}"
     if verdict == "STRUCTURED_TRUE":
+        if excluded:
+            return f"True — {problem} = {answer} wherever both sides are defined ({', '.join(excluded)})"
         return f"True — {problem} = {answer} for all rational variables"
     witness = result.get("witness")
     if witness:
@@ -455,8 +571,8 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("STRUCTURED_KIND_UNSUPPORTED", "Use one of the documented exact algebra, number, calculus, trigonometry or complex kinds.")
     if not isinstance(problem, str) or not isinstance(answer, str):
         raise _refusal("STRUCTURED_INPUT_INVALID", "problem and answer must be formal-expression strings.")
-    left = _parse(problem)
-    right = _parse(answer)
+    left, left_divisors = _parse_with_divisors(problem)
+    right, right_divisors = _parse_with_divisors(answer)
     variables = sorted(_all_variables(left) | _all_variables(right))
     if len(variables) > MAX_VARIABLES:
         raise _refusal("STRUCTURED_LIMIT_EXCEEDED", "A check supports at most six variables.")
@@ -505,7 +621,7 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
             "case_id": CASE_ID,
             "kind": kind,
             "verdict": verdict,
-            "answer_sentence": _answer_sentence(kind, problem, answer, verdict, result),
+            "answer_sentence": _answer_sentence(kind, problem, answer, verdict, result, _excluded_values(left_divisors + right_divisors) if kind != "evaluate" else None),
             "how_worked": worked,
             "not_checked": "Only this exact formal statement was checked; no English meaning, floating-point approximation, or broader theorem was inferred.",
             "scope": SCOPE,
@@ -522,10 +638,21 @@ def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
         raise _refusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
     try:
-        expected = check_math(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
+        expected = projection.replay_receipt(
+            packet,
+            lambda: check_math(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"],
+            "STRUCTURED_RECEIPT_MISMATCH",
+            "The saved structured receipt differs from exact recomputation.",
+        )
     except KeyError as exc:
         raise _refusal("STRUCTURED_RECEIPT_INVALID", "The structured receipt is missing a required field.") from exc
-    if json.dumps(packet, ensure_ascii=True, sort_keys=True, separators=(",", ":")) != json.dumps(expected, ensure_ascii=True, sort_keys=True, separators=(",", ":")):
-        raise _refusal("STRUCTURED_RECEIPT_MISMATCH", "The saved structured receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": "https://darthceltic.github.io/mathcase/visitor/", "scope": SCOPE}, sources=[SOURCE])
 
+
+
+def excluded_values_for_x(polys: list[dict[int, Fraction]]) -> list[str]:
+    """The same plain statements (``x ≠ 0``) for divisors given as ascending coefficient maps in x."""
+    return _excluded_values([
+        _Poly({tuple("x" for _ in range(degree)): coefficient for degree, coefficient in poly.items() if coefficient})
+        for poly in polys
+    ])

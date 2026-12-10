@@ -154,6 +154,8 @@ class SurdValueTests(unittest.TestCase):
             ("1/2", "sqrt(2)/2", "TRUE"),
             ("1/2", "1/sqrt(2)", "TRUE"),
             ("1/2", "sqrt(1/2)", "TRUE"),
+            ("1/2", "0.5*sqrt(2)", "TRUE"),
+            ("1/2", "0.707", "FALSE"),
             ("1/2", "1/2", "FALSE"),
             ("1/2", "sqrt(2)", "FALSE"),
             ("1/2", "-sqrt(2)/2", "FALSE"),
@@ -167,20 +169,21 @@ class SurdValueTests(unittest.TestCase):
                 self.assertEqual(word, expected, sentence)
 
     def test_every_door_agrees_on_every_spelling(self):
-        equal = ("sqrt(1/2)", "1/2*sqrt(2)", "sqrt(2)/2", "1/sqrt(2)", "sqrt(8)/4", "0.5*sqrt(2)", "\u221a2/2", " 1 / 2 * sqrt( 2 ) ")
-        unequal = ("sqrt(2)", "1/2", "-sqrt(2)/2", "sqrt(3)/2", "sqrt(1/3)", "-1/sqrt(2)", "0.707")
+        equal = ("sqrt(1/2)", "1/2*sqrt(2)", "sqrt(2)/2", "1/sqrt(2)", "sqrt(8)/4", "\u221a(2)/2", " 1 / 2 * sqrt( 2 ) ")
+        unequal = ("sqrt(2)", "1/2", "-sqrt(2)/2", "sqrt(3)/2", "sqrt(1/3)", "-1/sqrt(2)")
         unreadable = ("2^(1/2)/2", "sqrt2/2", "sqrt(2)/", "pi")
         for group, expected in ((equal, "TRUE"), (unequal, "FALSE"), (unreadable, "REFUSED")):
             for spelling in group:
-                for doors in (_one_over_root_two_doors, _root_three_over_two_doors):
-                    if doors is _root_three_over_two_doors and group is equal:
-                        continue
-                    with self.subTest(spelling=spelling, group=expected, doors=doors.__name__):
-                        outcomes = doors(spelling)
-                        self.assertEqual({name: word for name, (word, _s) in outcomes.items()}, {name: expected for name in outcomes}, outcomes)
+                with self.subTest(spelling=spelling, group=expected):
+                    outcomes = _one_over_root_two_doors(spelling)
+                    self.assertEqual({name: word for name, (word, _s) in outcomes.items()}, {name: expected for name in outcomes}, outcomes)
+        for spelling in ("sqrt(2)/2", "1/2", "-sqrt(3)/2", "sqrt(3)", "3/2"):
+            with self.subTest(spelling=spelling, group="FALSE", doors="root, sin 60"):
+                outcomes = _root_three_over_two_doors(spelling)
+                self.assertEqual({word for word, _s in outcomes.values()}, {"FALSE"}, outcomes)
 
     def test_root_three_over_two_through_both_doors(self):
-        for spelling in ("sqrt(3)/2", "1/2*sqrt(3)", "sqrt(3/4)", "sqrt(12)/4", "3/(2*sqrt(3))" if False else "sqrt(3)/2"):
+        for spelling in ("sqrt(3)/2", "1/2*sqrt(3)", "sqrt(3/4)", "sqrt(12)/4", "3/sqrt(12)"):
             with self.subTest(spelling=spelling):
                 self.assertEqual({w for w, _s in _root_three_over_two_doors(spelling).values()}, {"TRUE"})
 

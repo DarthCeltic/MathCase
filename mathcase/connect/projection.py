@@ -24,13 +24,77 @@ MAX_SYSTEM_MAP_BYTES = 256_000
 class ConnectRefusal(RuntimeError):
     """A refusal with a stable code and a reason the caller can relay."""
 
-    def __init__(self, code: str, why: str) -> None:
+    def __init__(self, code: str, why: str, **fields: Any) -> None:
         super().__init__(why)
         self.code = code
         self.why = why
+        self.fields = fields
 
     def as_dict(self) -> dict[str, Any]:
-        return {"refused": True, "code": self.code, "why": self.why}
+        return {"refused": True, "code": self.code, "why": self.why, **self.fields}
+
+
+# The revision of the checking engine.  A receipt is the engine's answer to one
+# input; when a later revision corrects an answer, replaying an older receipt
+# with the old answer must say so instead of verifying it.
+ENGINE_REVISION = "2026-12-10-domain-surd"
+
+
+def _canonical_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+
+
+def receipt_matches_its_own_core(packet: dict[str, Any]) -> bool:
+    """True when ``receipt_sha256`` is the digest of every other field, as issued."""
+    digest = packet.get("receipt_sha256")
+    if not isinstance(digest, str):
+        return False
+    core = {key: value for key, value in packet.items() if key != "receipt_sha256"}
+    try:
+        return hashlib.sha256(_canonical_json(core).encode("utf-8")).hexdigest() == digest
+    except (TypeError, ValueError):
+        return False
+
+
+def replay_receipt(
+    packet: dict[str, Any],
+    recompute: Any,
+    mismatch_code: str,
+    mismatch_why: str,
+) -> dict[str, Any]:
+    """Recompute a saved receipt and return the fresh one when every byte agrees.
+
+    Any byte difference is a mismatch, except one case: a receipt that is
+    internally consistent (its digest matches its own fields) but that the
+    current engine answers differently, or now refuses, was issued by an earlier
+    revision.  It is not verified; it is reported as superseded.  A receipt whose
+    digest does not match its fields is never superseded, only refused.
+    """
+    consistent = receipt_matches_its_own_core(packet)
+    try:
+        fresh = recompute()
+    except ConnectRefusal as refusal:
+        if consistent and refusal.code not in {"REPLAY_UNSUPPORTED", "RECEIPT_SUPERSEDED"}:
+            raise _superseded(packet, refusal.code) from refusal
+        raise
+    if _canonical_json(packet) == _canonical_json(fresh):
+        return fresh
+    if consistent and packet.get("verdict") != fresh.get("verdict"):
+        raise _superseded(packet, str(fresh.get("verdict")))
+    raise ConnectRefusal(mismatch_code, mismatch_why)
+
+
+def _superseded(packet: dict[str, Any], current_result: str) -> ConnectRefusal:
+    issued = str(packet.get("verdict"))
+    return ConnectRefusal(
+        "RECEIPT_SUPERSEDED",
+        "This receipt is internally consistent, but the current engine "
+        f"(revision {ENGINE_REVISION}) gives {current_result} for this input, so it is not verified. "
+        "Receipts like this were issued by an earlier revision.",
+        engine_revision=ENGINE_REVISION,
+        issued_verdict=issued,
+        current_result=current_result,
+    )
 
 
 def envelope(

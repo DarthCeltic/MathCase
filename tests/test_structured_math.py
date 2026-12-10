@@ -152,5 +152,79 @@ class IdentitySentenceNamesWhereItHoldsTests(unittest.TestCase):
                 self.assertNotIn("≠", sentence)
 
 
+class StoredReceiptsStillReplayTests(unittest.TestCase):
+    """Every receipt of these five checkers kept anywhere in the repository verifies,
+    except the ones a correction deliberately retired."""
+
+    SCHEMAS = (
+        "mathcase-calculus-v1", "mathcase-exponents-roots-v1", "mathcase-geometry-units-v1",
+        "mathcase-trigonometry-v1", "mathcase-structured-math-v1",
+    )
+    # Issued by an earlier revision with a verdict the engine no longer gives
+    # (an undefined point called a tangent line); kept as test input.
+    SUPERSEDED = {"f52f43148957"}
+    SUFFIXES = (".json", ".md", ".py", ".html", ".js", ".txt", ".yml", ".yaml", ".ipynb")
+
+    def _stored(self):
+        import json
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        decoder = json.JSONDecoder()
+        found = {}
+
+        def walk(value, where):
+            if isinstance(value, dict):
+                if value.get("schema") in self.SCHEMAS and "receipt_sha256" in value:
+                    found.setdefault(value["receipt_sha256"], (where, value))
+                for item in value.values():
+                    walk(item, where)
+            elif isinstance(value, list):
+                for item in value:
+                    walk(item, where)
+
+        for folder, names, files in os.walk(root):
+            names[:] = [name for name in names if name not in {".git", "node_modules", "__pycache__"}]
+            for name in files:
+                path = Path(folder) / name
+                if path.suffix not in self.SUFFIXES or path.stat().st_size > 5_000_000:
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                if "receipt_sha256" not in text or not any(schema in text for schema in self.SCHEMAS):
+                    continue
+                try:
+                    walk(json.loads(text), path.name)
+                    continue
+                except ValueError:
+                    pass
+                position = text.find("{")
+                while position != -1:
+                    try:
+                        value, _end = decoder.raw_decode(text, position)
+                        walk(value, path.name)
+                    except ValueError:
+                        pass
+                    position = text.find("{", position + 1)
+        return found
+
+    def test_every_stored_receipt_verifies_or_is_listed_as_superseded(self):
+        stored = self._stored()
+        self.assertTrue(stored, "no stored receipt found; the scan is not looking in the right place")
+        for digest, (where, packet) in stored.items():
+            with self.subTest(receipt=digest[:12], file=where):
+                try:
+                    verdict = catalog.replay(packet)["data"]["verdict"]
+                except ConnectRefusal as refusal:
+                    self.assertEqual(refusal.code, "RECEIPT_SUPERSEDED", refusal.why)
+                    self.assertIn(digest[:12], self.SUPERSEDED)
+                else:
+                    self.assertEqual(verdict, "RECEIPT_VERIFIED")
+                    self.assertNotIn(digest[:12], self.SUPERSEDED)
+
+
 if __name__ == "__main__":
     unittest.main()

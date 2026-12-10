@@ -18,7 +18,7 @@ import anyio
 from mcp import Client, StdioServerParameters
 import uvicorn
 
-from mathcase.connect import catalog, fraction_server, fractions
+from mathcase.connect import catalog, fraction_server, fractions, projection
 from mathcase.connect.mcp_http import MAX_HTTP_TRANSITIONS, MAX_REQUEST_BYTES, create_app
 
 
@@ -362,7 +362,7 @@ class FractionHTTPTests(unittest.TestCase):
         health = json.loads(body)
         counts = health.pop("catalog")
         self.assertEqual(health, {
-            "status": "ok", "version": fraction_server.VERSION, "commit": "a" * 40,
+            "status": "ok", "version": fraction_server.VERSION, "engine_revision": projection.ENGINE_REVISION, "commit": "a" * 40,
             "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })
         listed = catalog.find_case("")["data"]
@@ -375,7 +375,7 @@ class FractionHTTPTests(unittest.TestCase):
         health = json.loads(body)
         health.pop("catalog")
         self.assertEqual(health, {
-            "status": "ok", "version": fraction_server.VERSION, "commit": "",
+            "status": "ok", "version": fraction_server.VERSION, "engine_revision": projection.ENGINE_REVISION, "commit": "",
             "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
         })
         status, headers, _body = self.request("GET", headers={"Accept": "text/event-stream"})
