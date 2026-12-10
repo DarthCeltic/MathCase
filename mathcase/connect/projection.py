@@ -37,23 +37,91 @@ class ConnectRefusal(RuntimeError):
 # The revision of the checking engine.  A receipt is the engine's answer to one
 # input; when a later revision corrects an answer, replaying an older receipt
 # with the old answer must say so instead of verifying it.
-ENGINE_REVISION = "2026-12-10-domain-surd"
+# The revision names the rules a receipt was judged under.  Round 2 (this
+# revision) writes every number a JavaScript reader could change as a string.
+ENGINE_REVISION = "2026-12-10-domain-surd-r2"
+
+# Receipts the project holds that an earlier engine really issued, each beside the
+# copy it came from.  Only these digests get the historical wording; for any other
+# packet the engine knows nothing about who issued it.
+ARCHIVED_RECEIPTS: dict[str, dict[str, str]] = {
+    "f52f43148957b5d44114be1e72b58402f2c6abe8cbb302491482e0038413bdf7": {
+        "copy": "tests/test_calculus_structured.py",
+        "issued_by": "version 1.21.0, source 265f836",
+    },
+    "3521dffd015a6e792d99f3245e58a23f136479c022ef64d372305d4da69e4d53": {
+        "copy": "tests/test_exponents_roots.py",
+        "issued_by": "version 1.21.0, source 265f836",
+    },
+}
+
+SAFE_INTEGER = 2**53 - 1
+# Limits older receipts wrote as plain integers.  A JavaScript JSON round trip
+# turns 10**30 into 1e+30; a float that is exactly one of these is read back as
+# the integer that was issued (the documented migration).
+_KNOWN_LIMITS = (10**18, 10**30)
 
 
 def _canonical_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
 
 
+def restore_round_trip(value: Any) -> Any:
+    """Put back the integer limits a JavaScript round trip wrote as floats (1e+30 is 10**30)."""
+    if isinstance(value, float):
+        for known in _KNOWN_LIMITS:
+            if value == float(known):
+                return known
+        return value
+    if isinstance(value, dict):
+        return {key: restore_round_trip(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [restore_round_trip(item) for item in value]
+    return value
+
+
+def stringify_large(value: Any) -> Any:
+    """Every integer beyond a safe integer as a decimal string, the form a receipt now carries."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and abs(value) > SAFE_INTEGER:
+        return str(value)
+    if isinstance(value, dict):
+        return {key: stringify_large(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [stringify_large(item) for item in value]
+    return value
+
+
+def _digest_of(core: dict[str, Any]) -> str | None:
+    try:
+        return hashlib.sha256(_canonical_json(core).encode("utf-8")).hexdigest()
+    except (TypeError, ValueError):
+        return None
+
+
 def receipt_matches_its_own_core(packet: dict[str, Any]) -> bool:
-    """True when ``receipt_sha256`` is the digest of every other field, as issued."""
+    """True when ``receipt_sha256`` is the digest of every other field, as issued.
+
+    A receipt that went through a JavaScript JSON round trip is read back to the
+    spelling it was issued in first (see ``restore_round_trip``).
+    """
     digest = packet.get("receipt_sha256")
     if not isinstance(digest, str):
         return False
     core = {key: value for key, value in packet.items() if key != "receipt_sha256"}
-    try:
-        return hashlib.sha256(_canonical_json(core).encode("utf-8")).hexdigest() == digest
-    except (TypeError, ValueError):
+    return digest in {_digest_of(core), _digest_of(restore_round_trip(core))}
+
+
+def same_receipt(packet: dict[str, Any], fresh: dict[str, Any]) -> bool:
+    """A consistent saved receipt that says what a fresh recomputation says, whatever spelling its limits use."""
+    if not receipt_matches_its_own_core(packet):
         return False
+
+    def shape(receipt: dict[str, Any]) -> str:
+        return _canonical_json(stringify_large(restore_round_trip({k: v for k, v in receipt.items() if k != "receipt_sha256"})))
+
+    return shape(packet) == shape(fresh)
 
 
 def replay_receipt(
@@ -62,13 +130,18 @@ def replay_receipt(
     mismatch_code: str,
     mismatch_why: str,
 ) -> dict[str, Any]:
-    """Recompute a saved receipt and return the fresh one when every byte agrees.
+    """Recompute a saved receipt and return the fresh one when everything it says agrees.
 
-    Any byte difference is a mismatch, except one case: a receipt that is
+    A byte difference is a mismatch, except one case: a receipt that is
     internally consistent (its digest matches its own fields) but that the
-    current engine answers differently, or now refuses, was issued by an earlier
-    revision.  It is not verified; it is reported as superseded.  A receipt whose
-    digest does not match its fields is never superseded, only refused.
+    current engine answers differently, or now refuses.  Such a packet is not
+    verified, and it is reported as superseded: the engine does not give this
+    verdict today.  That says nothing about who issued the packet or when,
+    because the digest only shows that the fields agree with each other, and
+    anyone can write a consistent packet.  Only a digest on ``ARCHIVED_RECEIPTS``
+    (receipts the project holds from an engine that really issued them) is
+    described as issued, and by whom.  A receipt whose digest does not match its
+    fields is never superseded, only refused.
     """
     consistent = receipt_matches_its_own_core(packet)
     try:
@@ -77,7 +150,7 @@ def replay_receipt(
         if consistent and refusal.code not in {"REPLAY_UNSUPPORTED", "RECEIPT_SUPERSEDED"}:
             raise _superseded(packet, refusal.code) from refusal
         raise
-    if _canonical_json(packet) == _canonical_json(fresh):
+    if same_receipt(packet, fresh):
         return fresh
     if consistent and packet.get("verdict") != fresh.get("verdict"):
         raise _superseded(packet, str(fresh.get("verdict")))
@@ -85,14 +158,25 @@ def replay_receipt(
 
 
 def _superseded(packet: dict[str, Any], current_result: str) -> ConnectRefusal:
-    issued = str(packet.get("verdict"))
+    submitted = str(packet.get("verdict"))
+    why = (
+        f"The fields of this receipt agree with its digest, but the current engine (revision {ENGINE_REVISION}) "
+        f"does not give the verdict {submitted} for this input; it gives {current_result}. So it is not verified."
+    )
+    archived = ARCHIVED_RECEIPTS.get(str(packet.get("receipt_sha256")))
+    if archived is not None:
+        return ConnectRefusal(
+            "RECEIPT_SUPERSEDED",
+            why + f" The project holds this receipt as one issued by {archived['issued_by']}.",
+            engine_revision=ENGINE_REVISION,
+            issued_verdict=submitted,
+            current_result=current_result,
+        )
     return ConnectRefusal(
         "RECEIPT_SUPERSEDED",
-        "This receipt is internally consistent, but the current engine "
-        f"(revision {ENGINE_REVISION}) gives {current_result} for this input, so it is not verified. "
-        "Receipts like this were issued by an earlier revision.",
+        why,
         engine_revision=ENGINE_REVISION,
-        issued_verdict=issued,
+        submitted_verdict=submitted,
         current_result=current_result,
     )
 

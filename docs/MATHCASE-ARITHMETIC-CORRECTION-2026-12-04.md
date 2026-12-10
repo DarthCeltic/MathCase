@@ -76,8 +76,11 @@ has already been redeployed.
 
 ## 2026-12-10: where an expression has a value, and equal square roots
 
-Two wrong verdicts were found in the structured checkers, and both are
-corrected by engine revision `2026-12-10-domain-surd`.
+Two wrong verdicts were found in the structured checkers, and a second review
+found that the first correction still gave a wrong verdict for other
+expressions of the same kind. Both are corrected by engine revision
+`2026-12-10-domain-surd-r2`. The version that first shipped the two wrong
+verdicts was 1.21.0, source `265f836`.
 
 **An expression is defined where it was typed, not where it simplifies.** The
 parser cancelled `0/x` to the constant `0` before the checks ran, so the
@@ -85,35 +88,70 @@ tangent line of `0/x` at `x = 0` was certified true (receipt `f52f43148957`)
 although `0/x` has no value at 0. The same happened for `0*ln(x)` and
 `0*sqrt(x)` outside their domains, for integrals across a point where the typed
 expression is undefined, and for limits where it has no real values at all.
-The checkers now record every divisor and every `ln` and `sqrt` argument as
-typed, and decline with `CALCULUS_DOMAIN_UNDEFINED` and a plain sentence such as
-"f(x) = 0/x has no value at x = 0, so it has no tangent line there". A limit
-at a point where the expression is defined on both sides of it, such as
-`x/x` at 0, is still answered. The derivative of `x/x` is still `0`, now stated
-as true wherever it is defined (x ≠ 0), and an identity such as `x/x = 1` or
-`(x^2-1)/(x-1) = x+1` is stated as true wherever both sides are defined, naming
-the excluded values, instead of "for all rational variables".
+The checkers now record every divisor, every `ln` and `sqrt` argument and every
+`tan` argument as typed, and decide each condition by exact arithmetic or by
+bounds that cannot be wrong. A condition that is false gives
+`CALCULUS_DOMAIN_UNDEFINED`, with a plain sentence such as "f(x) = 0/x has no
+value at x = 0, so it has no tangent line there". A condition the checker
+cannot settle gives `CALCULUS_DOMAIN_UNDECIDED`, naming the condition; it never
+gives a verdict, because an undecided condition is not a proved one. A limit at
+a point where the expression is defined on a side of it, such as `x/x` at 0,
+is still answered; a point that is the only point of the domain has no limit
+and no tangent line.
+
+**What the answer is defined on counts too.** A derivative, an antiderivative,
+an identity or a simplification says two functions agree. When the answer is
+defined wherever the problem is, the verdict is true, and it names where
+("wherever it is defined (x ≠ 0)"). When the answer is defined on less, for
+example `ln(x)` for the integral of `1/x`, `x+0/x` for the integral of `1`,
+`2*x+0/x` for the derivative of `x^2`, or `x/x = 1`, the verdict is
+`CALCULUS_TRUE_ON_SMALLER_DOMAIN` (`STRUCTURED_TRUE_ON_SMALLER_DOMAIN` for an
+identity). It states the values left out, and the receipt carries them as
+`restriction`, which replay checks. It is neither a true nor a false: the
+functions agree wherever both are defined. If the left-out values cannot be
+stated exactly, the checker declines with `CALCULUS_DOMAIN_UNDECIDED`. A wrong
+answer is still false. A tangent-line answer must be a line, with no hole.
 
 **Equal square roots are equal in every spelling.** The root checker compared
 the spelling of an answer, so the square root of 1/2 was judged different from
 `1/2*sqrt(2)` (receipt `3521dffd015a`), and `2*sqrt(8)` was judged different
 from the square root of 32. One shared reader now compares the number a
-spelling stands for: `sqrt(1/2)`, `1/2*sqrt(2)`, `sqrt(2)/2`, `1/sqrt(2)` and
-`sqrt(8)/4` are the same answer in the root, distance, hypotenuse and
-trigonometry checkers, and an unequal value is false, not refused. A spelling
-the reader does not accept is declined by every checker. Sentences show one
+spelling stands for: `sqrt(1/2)`, `1/2*sqrt(2)`, `sqrt(2)/2`, `1/sqrt(2)`,
+`0.5*sqrt(2)`, `sqrt(8)/4` and the radical sign forms `√2/2` and
+`√(2)/2` are the same answer in the root, distance, hypotenuse, sine,
+cosine and tangent checkers, and an unequal value is false, not refused. A
+terminating decimal is read as the exact fraction it spells (`0.5` is `1/2`).
+A spelling the reader does not accept, such as two numbers split by a space,
+is declined by every checker with the same sentence. Sentences show one
 rationalized spelling, such as `sqrt(2)/2`.
 
 **Old receipts.** A receipt whose verdict is still right keeps its bytes and
 still verifies. A receipt that is internally consistent but whose verdict the
 current engine no longer gives, or whose input it now declines, is not verified:
-replay returns `RECEIPT_SUPERSEDED` with the issued verdict, the current result
-and the engine revision (shown on the health page). A receipt whose bytes were
-changed is still refused as a mismatch, never reported as superseded. The two
-receipts named above, and any other receipt for an undefined point, are
-superseded.
+replay returns `RECEIPT_SUPERSEDED`, the verdict it was submitted with, the
+current result and the engine revision (shown on the health page). Only the
+receipts on the project's archived list, whose copy and origin are known, are
+also described as issued by version 1.21.0, source `265f836`. A receipt whose
+bytes were changed is still refused as a mismatch, never reported as
+superseded. The two receipts named above, and any other receipt for an undefined
+point, are superseded.
+
+**Large numbers in new receipts.** A limit of 10^30 printed as `1e+30` after a
+round trip through JavaScript, which broke the digest. New receipts carry every
+number that can pass 2^53 - 1 as a string, and replay compares the canonical
+form of both sides, so a receipt saved after a real Node round trip still
+verifies. Receipts issued before this revision still verify.
 
 The controls are in `tests/test_calculus_structured.py`,
 `tests/test_exponents_roots.py`, `tests/test_geometry_units.py`,
-`tests/test_trigonometry.py` and `tests/test_structured_math.py`; the last also
-replays every stored receipt of these five checkers in the repository.
+`tests/test_trigonometry.py` and `tests/test_structured_math.py`; the first and
+last also hold a generated test class that issues many typed expressions and
+checks every outcome, and `tests/test_exponents_roots.py` holds the Node round
+trip fixtures and the cross-door test that sends every spelling through every
+door. They also replay every stored receipt of these checkers in the repository.
+
+**Not covered.** The checker declines, rather than guesses, when a domain
+condition cannot be settled: sums of unlike roots inside a divisor, `ln` or
+`sqrt` of a non-polynomial argument over a long interval, and an answer that
+uses `abs`, which is not in the supported notation (so `ln(abs(x))` for the
+integral of `1/x` is declined as notation, not certified).

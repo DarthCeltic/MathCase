@@ -153,7 +153,7 @@ def check_linear_systems(kind: str, problem: str, answer: str) -> dict[str, Any]
         "substitution": [_fraction_text(value) for value in substitution],
         "verdict": verdict,
         "scope": SCOPE,
-        "limits": {"maximum_dimension": MAX_DIMENSION, "coefficient_absolute_value": MAX_ABS},
+        "limits": {"maximum_dimension": MAX_DIMENSION, "coefficient_absolute_value": str(MAX_ABS)},
     }
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}
@@ -182,6 +182,6 @@ def replay(packet: object) -> dict[str, Any]:
         expected = check_linear_systems(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("LINEAR_SYSTEM_RECEIPT_INVALID", "The receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(expected, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
+    if not projection.same_receipt(packet, expected):
         raise _refusal("LINEAR_SYSTEM_REPLAY_MISMATCH", "The saved linear-system receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

@@ -84,7 +84,7 @@ class Surd(NamedTuple):
 
     ``square`` is the exact square of the number; ``sign`` is -1, 0 or 1.  Every
     spelling the reader accepts (``sqrt(1/2)``, ``1/2*sqrt(2)``, ``sqrt(2)/2``,
-    ``1/sqrt(2)``, ``0.5*sqrt(2)``, plain rationals) lands on one value.
+    ``1/sqrt(2)``, ``0.5*sqrt(2)``, plain rationals, decimals) lands on one value.
     """
 
     sign: int
@@ -107,7 +107,9 @@ class SurdProblem(ValueError):
 _SURD_NUMBER = r"(?:\d{1,30}(?:\.\d{1,30})?|\.\d{1,30})"
 _SURD_RATIONAL = rf"{_SURD_NUMBER}(?:/\d{{1,30}})?"
 _SURD_TIMES = re.compile(rf"([+-])?(?:({_SURD_RATIONAL})\*)?sqrt\(([+-]?{_SURD_RATIONAL})\)(?:/({_SURD_NUMBER}))?")
-_SURD_OVER = re.compile(rf"([+-])?({_SURD_NUMBER})/sqrt\(([+-]?{_SURD_RATIONAL})\)")
+_SURD_OVER = re.compile(rf"([+-])?({_SURD_RATIONAL})/sqrt\(([+-]?{_SURD_RATIONAL})\)")
+_SURD_PLAIN = re.compile(rf"[+-]?{_SURD_RATIONAL}")
+_SURD_RADICAL_NUMBER = re.compile(r"√\s*(\d{1,30}(?:\.\d{1,30})?|\.\d{1,30})")
 _FACTOR_LIMIT = 10**6
 
 
@@ -124,21 +126,26 @@ def _surd_of_rational(value: Fraction) -> Surd:
     return Surd((value > 0) - (value < 0), value * value)
 
 
-def read_surd(value: Any, *, decimals: bool = True) -> Surd:
+def read_surd(value: Any) -> Surd:
     """Read an exact real value written as a rational or with one square root.
 
     Accepted: ``q``, ``sqrt(a)``, ``c*sqrt(a)``, ``sqrt(a)/d``, ``c*sqrt(a)/d`` and
     ``c/sqrt(a)`` with an optional leading sign; ``q``, ``a`` and ``c`` are
-    integers, decimals or fractions and ``d`` is an integer or decimal.  A door
-    that declines decimal points passes ``decimals=False``.  Anything else raises
-    ``SurdProblem``.
+    integers, terminating decimals or fractions and ``d`` is an integer or
+    decimal.  The radical sign may stand for ``sqrt`` (``√2``, ``√(2)``).
+    Spaces between tokens are ignored; a space between two digits is not one number.
+    Anything else raises ``SurdProblem``.  Every door reads its answers here.
     """
     if not isinstance(value, str) or not value.strip() or len(value) > 120:
         raise SurdProblem("unreadable", "an exact value is required")
-    text = re.sub(r"\s+", "", value.strip().lower().replace("√", "sqrt"))
-    if not decimals and "." in text:
-        raise SurdProblem("unreadable", "decimal points are not accepted here")
+    text = value.strip().lower()
+    if re.search(r"[\d.]\s+[\d.]", text):
+        raise SurdProblem("unreadable", "a space inside a number")
+    text = re.sub(r"\s+", "", text)
+    text = _SURD_RADICAL_NUMBER.sub(r"sqrt(\1)", text).replace("√", "sqrt")
     if "sqrt" not in text:
+        if not _SURD_PLAIN.fullmatch(text):
+            raise SurdProblem("unreadable", "it is not a number or a single square root")
         return _surd_of_rational(_surd_fraction(text))
     sign: str | None
     match = _SURD_TIMES.fullmatch(text)
@@ -153,7 +160,7 @@ def read_surd(value: Any, *, decimals: bool = True) -> Surd:
     else:
         match = _SURD_OVER.fullmatch(text)
         if not match:
-            raise SurdProblem("unreadable", "not a form such as sqrt(2)/2 or 3*sqrt(2)")
+            raise SurdProblem("unreadable", "it is not a number or a single square root")
         sign, numerator, radicand, _unused = (*match.groups(), None)
         radicand_value = _surd_fraction(radicand)
         if radicand_value < 0:
@@ -166,6 +173,8 @@ def read_surd(value: Any, *, decimals: bool = True) -> Surd:
     if radicand_value < 0:
         raise SurdProblem("negative", "a real root requires a non-negative radicand")
     square = scale * scale * radicand_value
+    if square.numerator > MAX_ABS**4 or square.denominator > MAX_ABS**4:
+        raise SurdProblem("large", "exact values exceed the declared rational size limit")
     if square == 0:
         return Surd(0, Fraction(0))
     return Surd(-1 if sign == "-" else 1, square)
@@ -224,12 +233,17 @@ def surd_display_text(value: Surd) -> str:
     return text if value.sign > 0 else f"-{text}"
 
 
+def surd_refusal_text(problem: SurdProblem) -> str:
+    """The one sentence every door gives for an answer the shared reader cannot read."""
+    return f"The answer is not in a form this checker reads ({problem.detail}); use a number, a fraction or a square root such as sqrt(2)/2 or 3*sqrt(2)."
+
+
 def _surd_refusal(problem: SurdProblem) -> projection.ConnectRefusal:
     if problem.kind == "negative":
         return _refusal("ROOT_DOMAIN_INVALID", "A real root requires a non-negative radicand.")
     if problem.kind == "large":
         return _refusal("EXPONENT_LIMIT_EXCEEDED", "Exact values exceed the declared rational size limit.")
-    return _refusal("EXPONENT_INPUT_INVALID", f"answer must be an exact value ({problem.detail}); use a number, a fraction or a square root such as sqrt(2)/2 or 3*sqrt(2).")
+    return _refusal("EXPONENT_INPUT_INVALID", surd_refusal_text(problem))
 
 
 def _parse_answer(value: str, *, symbolic: bool = False) -> str:
@@ -386,7 +400,7 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
             sentence = "False — the identity does not hold; the claim said it does."
     else:
         sentence = f"True — {label} = {computed_shown}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed_shown}, not {claimed_shown}"
-    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": MAX_ABS}}
+    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": str(MAX_ABS)}}
     if kind == "power" and _fraction(raw.get("base"), "base") == 0 and _integer(raw.get("exponent"), "exponent") == 0:
         # The plain-language 0^0 route is an explicit product convention.  It
         # is receipt-bound so removing or changing this field invalidates the

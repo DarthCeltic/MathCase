@@ -31,7 +31,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "examples": [
             "kind=evaluate, problem='1/2 + 1/3', answer='5/6'",
             "kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'",
-            "kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1'",
+            "kind=simplify, problem='(x + 1)*(x - 1)', answer='x^2 - 1'",
         ],
         "checked_by": "mathcase_check_math exact rational parser, standard polynomial comparison and bounded rational examples",
         "boundary": "formal notation only; evaluate is closed, identity/simplify support up to six variables, degree 12 and bounded example values",

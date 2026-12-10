@@ -125,7 +125,6 @@ class CalculusStructuredTests(unittest.TestCase):
                 self._valid_and_forged("limit", problem, answer, wrong)
         for problem, answer in (
             ("exp(x)", "exp(x)"),
-            ("1/x", "ln(x)"),
             ("2*x*cos(x^2)", "sin(x^2)"),
             ("1/x^2", "-1/x"),
         ):
@@ -650,7 +649,8 @@ class RoundTwoFaultTableTests(unittest.TestCase):
                 self.assertTrue(_replays(result))
                 forged = copy.deepcopy(receipt)
                 forged["details"]["restriction"] = []
-                self.assertNotEqual(catalog.replay(forged).get("data", {}).get("verdict"), "RECEIPT_VERIFIED")
+                with self.assertRaises(projection.ConnectRefusal):
+                    catalog.replay(forged)
 
     def test_ln_x_for_one_over_x_is_neither_true_nor_false(self):
         result = _door("antiderivative", "1/x", "ln(x)")
@@ -840,6 +840,62 @@ class GeneratedDomainClassTests(unittest.TestCase):
                     if outcome == "TRUE":
                         self.assertIn("wherever", result["data"]["answer_sentence"])
                         self.assertTrue(_replays(result))
+
+
+_OUTCOME = {"TRUE": "T", "RESTRICTED": "R", "FALSE": "F"}
+
+
+def _outcome_letter(result: dict) -> str:
+    if result.get("refused"):
+        return {"CALCULUS_DOMAIN_UNDEFINED": "U", "CALCULUS_DOMAIN_UNDECIDED": "D"}.get(result.get("code"), "X")
+    return _OUTCOME[_classify(result)]
+
+
+_HAND_WORKED_SET_3 = [  # kind, problem, answer, the outcomes a correct engine may give (T true, R restricted, F false, U undefined, D undecided, X refused)
+("limit","x/x; at=0","1","T"),("limit","(x^2-4)/(x-2); at=2","4","T"),("limit","(x^2-1)/(x-1); at=1","2","T"),
+("limit","0*sqrt(x-1); at=3","0","T"),("limit","0*sqrt(x-3)*sqrt(3-x); at=3","0","UD"),
+("limit","x/x; at=0","2","F"),
+("tangent_line","x^2; at=3","6*x-9","T"),("tangent_line","x^2; at=3","6*x-8","F"),
+("tangent_line","0/(x-1); at=1","0","UD"),("tangent_line","0/(x-1); at=2","0","T"),
+("tangent_line","0*ln(x); at=-1","0","UD"),("tangent_line","0*ln(x); at=1","0","T"),
+("tangent_line","x^2; at=1","2*x-1+0/(x-5)","XD"),
+("definite_integral","0*ln(x); a=1; b=2","0","T"),("definite_integral","0*ln(x); a=-1; b=2","0","UD"),
+("definite_integral","0*ln(x-2); a=2; b=3","0","UD"),("definite_integral","0/(x-1); a=0; b=2","0","UD"),
+("definite_integral","0/(x-1); a=2; b=3","0","T"),("definite_integral","0*tan(x); a=0; b=1","0","T"),
+("definite_integral","0*tan(x); a=0; b=2","0","UD"),("definite_integral","x^2; a=0; b=3","9","T"),
+("derivative","x^3","3*x^2","T"),("derivative","x^3","3*x^2 + 0/x","R"),("derivative","x^3","3*x^2+1","F"),
+("derivative","1/x","-1/x^2","T"),("derivative","x^2","2*x + 0/(x^2+1)","T"),
+("antiderivative","2*x","x^2 + 0/(x-1)","R"),("antiderivative","1/x","ln(x)","R"),("antiderivative","1/x","ln(x)+1","R"),
+("antiderivative","x","x^2/2 + 7","T"),("antiderivative","x","x^2","F"),
+("identity","(x^2-9)/(x-3)","x+3","R"),("identity","x/x","2","F"),("simplify","x^2 + 0/(x^2+1)","x^2","T"),
+("identity","x + 1","1 + x","T"),
+("root",'{"index":2,"radicand":"1/8"}',"sqrt(2)/4","T"),("root",'{"index":2,"radicand":"1/8"}',"1/2/sqrt(2)","TX"),
+("root",'{"index":2,"radicand":"1/8"}',"1/(2*sqrt(2))","TX"),("root",'{"index":2,"radicand":"12"}',"2*sqrt(3)","T"),
+("root",'{"index":2,"radicand":"12"}',"sqrt(12)","T"),("root",'{"index":2,"radicand":"12"}',"3*sqrt(2)","F"),
+("root",'{"index":2,"radicand":"2"}',"sqrt(2) / 2","F"),("root",'{"index":2,"radicand":"1/2"}',"sqrt(2) / 2","T"),
+("root",'{"index":2,"radicand":"1/2"}',"1 2","X"),("root",'{"index":2,"radicand":"1/2"}',"\u221a2/2","T"),
+("root",'{"index":2,"radicand":"1/2"}',"\u221a(2)/2","T"),("root",'{"index":2,"radicand":"1/2"}',"0.5*sqrt(2)","T"),
+("distance",'{"x1":0,"y1":0,"x2":1,"y2":1}',"sqrt(2)","T"),("distance",'{"x1":0,"y1":0,"x2":1,"y2":1}',"1.5","F"),
+("distance",'{"x1":0,"y1":0,"x2":1,"y2":1}',"\u221a2","T"),("pythagoras",'{"a":1,"b":1}',"sqrt(2)","T"),
+("sin",'{"angle":"45","unit":"degrees"}',"0.5*sqrt(2)","T"),("cos",'{"angle":"60","unit":"degrees"}',"0.5","T"),
+("cos",'{"angle":"60","unit":"degrees"}',"1/2","T"),("tan",'{"angle":"30","unit":"degrees"}',"sqrt(3)/3","T"),
+("tan",'{"angle":"30","unit":"degrees"}',"1/sqrt(3)","T"),("sin",'{"angle":"60","unit":"degrees"}',"sqrt(3)/2","T"),
+("sin",'{"angle":"60","unit":"degrees"}',"0.866","FX"),
+]
+
+
+class HandWorkedSetThreeTests(unittest.TestCase):
+    """A third set, worked by hand before the engine was run on it: every row states the outcomes a correct checker may give."""
+
+    def test_no_row_is_wrong_and_every_issued_receipt_replays(self):
+        wrong = []
+        for kind, problem, answer, allowed in _HAND_WORKED_SET_3:
+            with self.subTest(kind=kind, problem=problem, answer=answer):
+                result = _door(kind, problem, answer)
+                outcome = _outcome_letter(result)
+                self.assertIn(outcome, allowed, result)
+                if outcome in {"T", "R", "F"}:
+                    self.assertTrue(_replays(result))
 
 
 if __name__ == "__main__":

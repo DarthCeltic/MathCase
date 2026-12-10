@@ -309,7 +309,7 @@ def _canonical_core(kind: str, problem: str, answer: str, result: Fraction | lis
         "claimed": _canonical_answer(claimed),
         "verdict": "STATISTICS_TRUE" if result == claimed else "STATISTICS_FALSE",
         "scope": SCOPE,
-        "limits": {"items": MAX_ITEMS, "rational_absolute_value": MAX_ABS, "binomial_n": 100},
+        "limits": {"items": MAX_ITEMS, "rational_absolute_value": str(MAX_ABS), "binomial_n": 100},
     }
     if kind in SD_KINDS:
         # The computed value is the exact radical; the decimal is a rounded aid, never the checked value.
@@ -451,7 +451,7 @@ def replay(packet: object) -> dict[str, Any]:
         expected = check_statistics(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("STATISTICS_RECEIPT_INVALID", "The statistics receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(expected, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
+    if not projection.same_receipt(packet, expected):
         raise _refusal("REPLAY_MISMATCH", "The saved statistics receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])
 

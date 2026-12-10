@@ -270,6 +270,7 @@ def _parse_with_divisors(text: str) -> tuple[_Rational, list[_Poly]]:
 
 
 _ROOT_SEARCH_LIMIT = 10**9
+_ROOT_SEARCH_PAIRS = 20000  # candidate roots tried at most; beyond it the divisor is stated as a polynomial
 
 
 def _divisors_of(number: int) -> list[int]:
@@ -301,6 +302,17 @@ def _poly_text(poly: _Poly) -> str:
     return out
 
 
+def _has_no_real_root(divisor: _Poly) -> bool:
+    """True for a one-variable divisor that is never 0 for a real value, such as x^2 + 1."""
+    from mathcase.connect import calculus_structured
+
+    coefficients: dict[int, Fraction] = {}
+    for monomial, coefficient in divisor.terms.items():
+        coefficients[len(monomial)] = coefficients.get(len(monomial), Fraction(0)) + coefficient
+    coefficients = {degree: value for degree, value in coefficients.items() if value}
+    return bool(coefficients) and calculus_structured._no_real_roots(coefficients)
+
+
 def _excluded_values(divisors: list[_Poly]) -> list[str]:
     """Plain statements such as ``x ≠ 0`` for every typed divisor, without repeats."""
     statements: list[str] = []
@@ -314,6 +326,8 @@ def _excluded_values(divisors: list[_Poly]) -> list[str]:
     for divisor in divisors:
         names = sorted(_variables(divisor))
         degrees: dict[int, Fraction] | None = {} if len(names) == 1 else None
+        if degrees is not None and _has_no_real_root(divisor):
+            continue  # such as x^2 + 1: it excludes nothing, so it is not a restriction
         if degrees is not None:
             for monomial, coefficient in divisor.terms.items():
                 degrees[len(monomial)] = degrees.get(len(monomial), Fraction(0)) + coefficient
@@ -331,11 +345,13 @@ def _excluded_values(divisors: list[_Poly]) -> list[str]:
         constant, leading = abs(integers[0]), abs(integers[top])
         roots: list[Fraction] = []
         if top >= 1 and constant <= _ROOT_SEARCH_LIMIT and leading <= _ROOT_SEARCH_LIMIT:
-            for p in _divisors_of(constant):
-                for q in _divisors_of(leading):
-                    for candidate in (Fraction(p, q), Fraction(-p, q)):
-                        if candidate not in roots and sum(Fraction(c) * candidate**d for d, c in integers.items()) == 0:
-                            roots.append(candidate)
+            tops, bottoms = _divisors_of(constant), _divisors_of(leading)
+            if len(tops) * len(bottoms) <= _ROOT_SEARCH_PAIRS:
+                for p in tops:
+                    for q in bottoms:
+                        for candidate in (Fraction(p, q), Fraction(-p, q)):
+                            if candidate not in roots and sum(Fraction(c) * candidate**d for d, c in integers.items()) == 0:
+                                roots.append(candidate)
         remainder = {degree: Fraction(coefficient) for degree, coefficient in integers.items()}
         for root in sorted(roots):
             add(f"{name} ≠ {_fraction_text(root)}")
@@ -454,6 +470,9 @@ def _answer_sentence(kind: str, problem: str, answer: str, verdict: str, result:
     if kind == "evaluate":
         computed = result["computed"]
         return f"True — {problem} = {answer}" if verdict == "STRUCTURED_TRUE" else f"False — {problem} = {computed}, not {answer}"
+    if verdict == "STRUCTURED_TRUE_ON_SMALLER_DOMAIN":
+        where = ", ".join(result.get("restriction", []))
+        return f"True for {where} only — {problem} = {answer} wherever both sides are defined, but the two sides are not defined for the same values of the variable"
     if verdict == "STRUCTURED_TRUE":
         if excluded:
             return f"True — {problem} = {answer} wherever both sides are defined ({', '.join(excluded)})"
@@ -573,6 +592,10 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
         raise _refusal("STRUCTURED_INPUT_INVALID", "problem and answer must be formal-expression strings.")
     left, left_divisors = _parse_with_divisors(problem)
     right, right_divisors = _parse_with_divisors(answer)
+    # Each divisor list is built once: the same statements serve the verdict, the receipt and the sentence.
+    left_excluded = _excluded_values(left_divisors) if kind != "evaluate" else []
+    right_excluded = _excluded_values(right_divisors) if kind != "evaluate" else []
+    excluded_all = list(dict.fromkeys(left_excluded + right_excluded))
     variables = sorted(_all_variables(left) | _all_variables(right))
     if len(variables) > MAX_VARIABLES:
         raise _refusal("STRUCTURED_LIMIT_EXCEEDED", "A check supports at most six variables.")
@@ -597,6 +620,10 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
         if not cross_difference.terms:
             verdict = "STRUCTURED_TRUE"
             result = {"canonical_difference": _poly_json(cross_difference)}
+            if set(left_excluded) != set(right_excluded):
+                # One side is defined where the other is not: the sides agree only where both are defined.
+                verdict = "STRUCTURED_TRUE_ON_SMALLER_DOMAIN"
+                result["restriction"] = excluded_all
             worked = [
                 "Parsed both expressions over the rationals.",
                 "Expanded them to canonical numerator/denominator forms.",
@@ -621,7 +648,7 @@ def check_math(kind: str, problem: str, answer: str) -> dict[str, Any]:
             "case_id": CASE_ID,
             "kind": kind,
             "verdict": verdict,
-            "answer_sentence": _answer_sentence(kind, problem, answer, verdict, result, _excluded_values(left_divisors + right_divisors) if kind != "evaluate" else None),
+            "answer_sentence": _answer_sentence(kind, problem, answer, verdict, result, excluded_all if kind != "evaluate" else None),
             "how_worked": worked,
             "not_checked": "Only this exact formal statement was checked; no English meaning, floating-point approximation, or broader theorem was inferred.",
             "scope": SCOPE,

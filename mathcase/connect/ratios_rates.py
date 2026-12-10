@@ -245,7 +245,7 @@ def check_ratios(kind: str, problem: str, answer: str) -> dict[str, Any]:
         "schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical,
         "answer": claimed_text, "computed": computed_text,
         "verdict": verdict, "scope": SCOPE,
-        "limits": {"rational_absolute_value": MAX_ABS, "kinds": sorted(KINDS)},
+        "limits": {"rational_absolute_value": str(MAX_ABS), "kinds": sorted(KINDS)},
     }
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}
@@ -264,6 +264,6 @@ def replay(packet: object) -> dict[str, Any]:
         expected = check_ratios(packet["kind"], json.dumps(packet["problem"], separators=(",", ":"), sort_keys=True), packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("RATIO_RECEIPT_INVALID", "The ratio receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(expected, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
+    if not projection.same_receipt(packet, expected):
         raise _refusal("REPLAY_MISMATCH", "The saved ratio receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

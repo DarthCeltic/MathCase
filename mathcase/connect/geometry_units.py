@@ -100,7 +100,7 @@ def _parse_sqrt_answer(value: str) -> str:
             raise _refusal("GEOMETRY_DOMAIN_INVALID", "A real square root requires a non-negative radicand.") from problem
         if problem.kind == "large":
             raise _refusal("GEOMETRY_LIMIT_EXCEEDED", "Exact values exceed the declared rational size limit.") from problem
-        raise _refusal("GEOMETRY_INPUT_INVALID", f"answer must be an exact value ({problem.detail}); use a number, a fraction or a square root such as sqrt(2)/2 or 3*sqrt(2).") from problem
+        raise _refusal("GEOMETRY_INPUT_INVALID", exponents_roots.surd_refusal_text(problem)) from problem
 
 
 def _parse_pi_answer(value: str) -> str:
@@ -222,7 +222,7 @@ def _display(value: str) -> str:
     if "sqrt(" in value:
         # One rationalized spelling for a root, whichever way it was typed.
         value = exponents_roots.surd_display_text(exponents_roots.read_surd(value))
-    text = value.replace("*pi", "π").replace("sqrt(", "√(")
+    text = value.replace("*pi", "π")
     if text == "1π":
         return "π"
     match = re.fullmatch(r"(-?\d+/\d+)π", text)
@@ -251,7 +251,7 @@ def check_geometry(kind: str, problem: str, answer: str) -> dict[str, Any]:
     computed_display = _vector_display(computed) if kind == "midpoint" else _display(computed)
     claimed_display = _vector_display(claimed) if kind == "midpoint" else _display(claimed)
     sentence = f"True — {label} = {computed_display}" if verdict == "GEOMETRY_TRUE" else f"False — {label} = {computed_display}, not {claimed_display}"
-    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"rational_absolute_value": MAX_ABS, "maximum_dimension": 8, "unit_table": sorted(_unit_table())}}
+    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"rational_absolute_value": str(MAX_ABS), "maximum_dimension": 8, "unit_table": sorted(_unit_table())}}
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
     receipt = {**core, "receipt_sha256": digest}
     return projection.envelope({"case_id": CASE_ID, "kind": kind, "verdict": verdict, "answer_sentence": sentence, "how_worked": worked, "not_checked": "Only the supplied exact dimensions, coordinates or pinned unit conversion were checked; no diagram, measured-world uncertainty or broader theorem was inferred.", "scope": SCOPE, "limits": core["limits"], "receipt": receipt, "board_url": BOARD_URL}, sources=[SOURCE], untrusted=["problem", "answer", "answer_sentence", "how_worked", "not_checked"])

@@ -109,7 +109,6 @@ class TrigonometryTests(unittest.TestCase):
             ("sin", '{"angle":"pi/7","unit":"radians"}', "0"),
             ("sin", '{"angle":"30","unit":"gradians"}', "1/2"),
             ("sec", '{"angle":"30","unit":"degrees"}', "2/sqrt(3)"),
-            ("sin", '{"angle":"30","unit":"degrees"}', "0.5"),
             ("sin", '{"angle":"30","unit":"degrees"}', "1/0"),
         )
         for kind, problem, answer in cases:

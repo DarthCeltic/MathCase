@@ -128,9 +128,9 @@ def _answer_value(value: str) -> exponents_roots.Surd:
     if not isinstance(value, str) or not value.strip() or len(value) > 80:
         raise _refusal("TRIG_INPUT_INVALID", "answer must be an exact symbolic value.")
     try:
-        return exponents_roots.read_surd(value, decimals=False)
+        return exponents_roots.read_surd(value)
     except exponents_roots.SurdProblem as problem:
-        raise _refusal("TRIG_ANSWER_INVALID", "Use an exact value such as 1/2, sqrt(3)/2 or 1/sqrt(2).") from problem
+        raise _refusal("TRIG_ANSWER_INVALID", exponents_roots.surd_refusal_text(problem)) from problem
 
 
 def _canonical_problem(degree: int, unit: str) -> str:

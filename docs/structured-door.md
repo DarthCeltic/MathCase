@@ -10,7 +10,7 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; chec
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
 | exact arithmetic | ask in plain words | What is 2 + 2?<br>Is 7 times 8 equal to 54? | bounded-concrete-math and decimal-rational receipt replay |
-| formal rational expressions | ask in a set form | kind=evaluate, problem='1/2 + 1/3', answer='5/6'<br>kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'<br>kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1' | mathcase_check_math exact rational parser, standard polynomial comparison and bounded rational examples |
+| formal rational expressions | ask in a set form | kind=evaluate, problem='1/2 + 1/3', answer='5/6'<br>kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'<br>kind=simplify, problem='(x + 1)*(x - 1)', answer='x^2 - 1' | mathcase_check_math exact rational parser, standard polynomial comparison and bounded rational examples |
 | polynomial roots | ask in a set form | kind=roots, problem='x^2 - 5*x + 6', answer='2, 3' | mathcase_check_math exact substitution and quadratic discriminant |
 | factorization | ask in a set form | kind=factorization, problem='x^2 - 5*x + 6', answer='(x - 2)*(x - 3)' | mathcase_check_math exact expansion and standard-form comparison |
 | linear systems | ask in a set form | kind=linear_system, problem='x+y=5; x-y=1', answer='x=3; y=2' | mathcase_check_math exact determinant and substitution |
