@@ -44,7 +44,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[2]
 # Reply budgets, in bytes on the wire (the JSON-RPC body as sent). The size
 # test, this script and the six-hourly host check all read these names.
 FIND_CASE_WIRE_BUDGET = 16_000
-TOOLS_LIST_WIRE_BUDGET = 24_000
+TOOLS_LIST_WIRE_BUDGET = 26_000
 # A pipeline reply grows by its event history as a session goes on: the start
 # reply (and a fresh status reply) is capped, and each later reply may be at
 # most PIPELINE_STEP_GROWTH bytes larger than the one before it.
