@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-import random
+import copy
 import math
+import os
+import random
 import unittest
 from fractions import Fraction
 
@@ -571,6 +573,273 @@ class DomainOfTheTypedExpressionTests(unittest.TestCase):
                     replayed = fraction_server.mathcase_replay(forged)
                     self.assertTrue(replayed.get("refused"), replayed)
                     self.assertNotEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+
+
+# --- Round 2: default deny on every typed domain condition ----------------------
+
+def _classify(result: dict) -> str:
+    """REFUSED, TRUE, RESTRICTED (true on a smaller domain) or FALSE."""
+    if result.get("refused"):
+        return "REFUSED"
+    verdict = result["data"]["verdict"]
+    if verdict.endswith("_TRUE"):
+        return "TRUE"
+    if verdict.endswith("_TRUE_ON_SMALLER_DOMAIN"):
+        return "RESTRICTED"
+    return "FALSE"
+
+
+def _door(kind: str, problem: str, answer: str) -> dict:
+    return fraction_server.mathcase_check_math(kind, problem, answer)
+
+
+def _replays(result: dict) -> bool:
+    return catalog.replay(result["data"]["receipt"])["data"]["verdict"] == "RECEIPT_VERIFIED"
+
+
+class RoundTwoFaultTableTests(unittest.TestCase):
+    """The eight faults of the second review, with the outcome each one needs."""
+
+    def test_d1_to_d6_are_never_true(self):
+        for label, kind, problem, answer in (
+            ("D1", "tangent_line", "0/(sqrt(x)-sqrt(2)); at=2", "0"),
+            ("D2", "definite_integral", "0*ln(x-sqrt(2)); a=0; b=1", "0"),
+            ("D3", "definite_integral", "0*ln(sin(x)); a=-1; b=1", "0"),
+            ("D4", "limit", "0*sqrt(x)*sqrt(-x); at=0", "0"),
+            ("D5", "tangent_line", "0*sqrt(x)*sqrt(-x); at=0", "0"),
+            ("D6", "tangent_line", "x^2; at=0", "0+0/x"),
+        ):
+            with self.subTest(fault=label):
+                result = _door(kind, problem, answer)
+                self.assertEqual(_classify(result), "REFUSED", result)
+                self.assertTrue(result["code"].startswith("CALCULUS_"), result)
+
+    def test_d1_d2_d3_name_a_domain_code(self):
+        for kind, problem in (
+            ("tangent_line", "0/(sqrt(x)-sqrt(2)); at=2"),
+            ("definite_integral", "0*ln(x-sqrt(2)); a=0; b=1"),
+            ("definite_integral", "0*ln(sin(x)); a=-1; b=1"),
+        ):
+            with self.subTest(problem=problem):
+                self.assertIn(_door(kind, problem, "0")["code"], {"CALCULUS_DOMAIN_UNDEFINED", "CALCULUS_DOMAIN_UNDECIDED"})
+
+    def test_an_isolated_point_has_no_limit_and_no_tangent(self):
+        for kind in ("limit", "tangent_line"):
+            result = _door(kind, "0*sqrt(x)*sqrt(-x); at=0", "0")
+            with self.subTest(kind=kind):
+                self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDEFINED", result)
+                self.assertIn("only at x = 0", result["why"])
+
+    def test_a_domain_with_no_nearby_points_has_no_limit(self):
+        for problem in ("0*sqrt(x-1)*sqrt(1-x); at=1", "0*ln(x)*ln(-x); at=0", "0*sqrt(x)*sqrt(-x-1); at=-1"):
+            with self.subTest(problem=problem):
+                self.assertEqual(_classify(_door("limit", problem, "0")), "REFUSED")
+
+    def test_d7_and_d8_are_true_on_a_smaller_domain_with_the_restriction_in_the_receipt(self):
+        for kind, problem, answer in (
+            ("derivative", "x^2", "2*x+0/x"),
+            ("antiderivative", "1", "x+0/x"),
+        ):
+            with self.subTest(kind=kind):
+                result = _door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
+                self.assertIn("x ≠ 0", result["data"]["answer_sentence"])
+                self.assertIn("only", result["data"]["answer_sentence"])
+                receipt = result["data"]["receipt"]
+                self.assertEqual(receipt["details"]["restriction"], ["x ≠ 0"])
+                self.assertTrue(_replays(result))
+                forged = copy.deepcopy(receipt)
+                forged["details"]["restriction"] = []
+                self.assertNotEqual(catalog.replay(forged).get("data", {}).get("verdict"), "RECEIPT_VERIFIED")
+
+    def test_ln_x_for_one_over_x_is_neither_true_nor_false(self):
+        result = _door("antiderivative", "1/x", "ln(x)")
+        self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
+        self.assertIn("x > 0", result["data"]["answer_sentence"])
+        self.assertEqual(result["data"]["receipt"]["details"]["restriction"], ["x > 0"])
+        self.assertTrue(_replays(result))
+
+    def test_a_derivative_defined_wherever_the_problem_is_stays_true(self):
+        for kind, problem, answer in (
+            ("derivative", "ln(x)", "1/x"),
+            ("derivative", "1/x", "-1/x^2"),
+            ("derivative", "x^2", "2*x"),
+            ("antiderivative", "1/x^2", "-1/x"),
+            ("antiderivative", "1", "x"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = _door(kind, problem, answer)
+                self.assertEqual(_classify(result), "TRUE", result)
+                self.assertTrue(_replays(result))
+
+    def test_the_controls_do_not_move(self):
+        self.assertEqual(_door("tangent_line", "0/x; at=0", "0")["code"], "CALCULUS_DOMAIN_UNDEFINED")
+        for kind, problem, answer in (
+            ("tangent_line", "0/x; at=1", "0"),
+            ("limit", "0/x; at=0", "0"),
+            ("limit", "(x^2-1)/(x-1); at=1", "2"),
+            ("derivative", "x^2", "2*x"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = _door(kind, problem, answer)
+                self.assertEqual(_classify(result), "TRUE", result)
+                self.assertTrue(_replays(result))
+
+    def test_an_undecidable_condition_declines_with_its_own_code(self):
+        result = _door("limit", "0*ln(sin(x)); at=0", "0")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+        self.assertIn("sin(x)", result["why"])
+        result = _door("derivative", "x^2", "2*x + 0/(sqrt(x)-sqrt(3))")
+        self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+
+    def test_defined_twins_are_not_declined(self):
+        for kind, problem, answer in (
+            ("tangent_line", "0/(sqrt(x)-sqrt(2)); at=1", "0"),
+            ("tangent_line", "0*sqrt(x); at=1", "0"),
+            ("definite_integral", "0*ln(x-sqrt(2)); a=2; b=3", "0"),
+            ("definite_integral", "0*ln(sin(x)); a=1/10; b=3/2", "0"),
+            ("limit", "0*sqrt(x); at=1", "0"),
+            ("limit", "0/(sqrt(x)-sqrt(3)); at=1", "0"),
+            ("definite_integral", "x + 0/tan(x); a=1/4; b=1", "15/32"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = _door(kind, problem, answer)
+                self.assertEqual(_classify(result), "TRUE", result)
+                self.assertTrue(_replays(result))
+
+    def test_the_tangent_answer_must_be_a_line(self):
+        for answer in ("2*x - 1 + 0/x", "2*x - 1 + 0/(x-3)", "2*x - 1 + 0*ln(x)", "(2*x - 1)*x/x"):
+            with self.subTest(answer=answer):
+                self.assertEqual(_classify(_door("tangent_line", "x^2; at=1", answer)), "REFUSED")
+
+    def test_a_number_with_a_space_or_underscore_inside_is_not_one_number(self):
+        for kind, problem, answer in (
+            ("limit", "x^2; at=1", "1 0"),
+            ("limit", "x^2; at=1", "1_0"),
+            ("definite_integral", "x; a=0; b=2", "1 2"),
+            ("definite_integral", "x; a=0; b=2", "2e0"),
+        ):
+            with self.subTest(answer=answer):
+                self.assertNotEqual(_classify(_door(kind, problem, answer)), "TRUE")
+
+
+# Each g vanishes ("zero") or has no value ("undef") at the places listed, and is
+# defined and non-zero ("ok") at the others.
+_G_TABLE = (
+    ("x-1", {1: "zero", 2: "ok", 0: "ok"}, {(0, 2): "zero", (2, 3): "ok"}),
+    ("x^2-2", {0: "ok", 3: "ok", 1: "ok"}, {(1, 2): "zero", (2, 3): "ok"}),
+    ("sqrt(x)-sqrt(3)", {3: "zero", 1: "ok", 4: "ok", -1: "undef"}, {(1, 4): "zero", (4, 5): "ok", (-1, 1): "undef"}),
+    ("ln(x-1)", {1: "edge", 0: "undef", 2: "zero", 3: "ok", 4: "ok"}, {(0, 3): "undef", (Fraction(5, 2), 4): "ok", (2, 3): "zero"}),
+    ("sqrt(x-sqrt(5))", {2: "undef", 3: "ok", 5: "ok"}, {(2, 3): "undef", (3, 4): "ok"}),
+    ("cos(x)", {0: "ok", 1: "ok"}, {(1, 2): "zero", (0, 1): "ok"}),
+    ("tan(x)", {0: "zero", 1: "ok"}, {(Fraction(-1, 2), Fraction(1, 2)): "zero", (1, 2): "undef", (Fraction(1, 4), 1): "ok"}),
+)
+# shape -> does a zero of g make the typed expression undefined?  (0*g only breaks where g has no value)
+_SHAPES = (
+    ("0*g", "0*({g})", False, "0"),
+    ("f+0/g", "x^2 + 0/({g})", True, "x^2"),
+    ("g/g", "({g})/({g})", True, "1"),
+    ("f*g/g", "x^2*({g})/({g})", True, "x^2"),
+)
+
+
+def _line(point: Fraction) -> str:
+    return f"({2 * point})*x - ({point * point})"
+
+
+class GeneratedDomainClassTests(unittest.TestCase):
+    """Expressions 0*g, f+0/g, g/g, f*g/g where g vanishes or is undefined, and their defined twins."""
+
+    def _rows(self):
+        for g, points, intervals in _G_TABLE:
+            for shape, template, zero_breaks, _base in _SHAPES:
+                expression = template.format(g=g)
+                for where, status in points.items():
+                    yield "point", g, shape, expression, Fraction(where), status, zero_breaks
+                for (low, high), status in intervals.items():
+                    yield "interval", g, shape, expression, (Fraction(low), Fraction(high)), status, zero_breaks
+
+    def test_no_defect_is_ever_true_and_no_twin_is_wrongly_false(self):
+        tally = {"defect": {"TRUE": 0, "FALSE": 0, "REFUSED": 0}, "twin": {"TRUE": 0, "FALSE": 0, "REFUSED": 0}, "neutral": {"TRUE": 0, "FALSE": 0, "REFUSED": 0}}
+        simple_twins = {"TRUE": 0, "total": 0}
+        for scope, g, shape, expression, where, status, zero_breaks in self._rows():
+            kinds = []
+            if scope == "point":
+                point = where
+                base = {"0*g": Fraction(0), "f+0/g": point * point, "g/g": Fraction(1), "f*g/g": point * point}[shape]
+                if status == "undef":
+                    limit_class = "defect"
+                elif status == "ok":
+                    limit_class = "twin"
+                else:
+                    limit_class = "neutral"
+                if status in ("undef", "edge") or (status == "zero" and zero_breaks):
+                    tangent_class = "defect"
+                else:
+                    tangent_class = "twin"
+                tangent_answer = "0" if shape == "0*g" else "0*x + 1" if shape == "g/g" else _line(point)
+                kinds.append(("limit", f"{expression}; at={_text(point)}", _text(base), limit_class))
+                kinds.append(("tangent_line", f"{expression}; at={_text(point)}", tangent_answer, tangent_class))
+            else:
+                low, high = where
+                if shape == "0*g":
+                    answer = "0"
+                elif shape == "g/g":
+                    answer = _text(high - low)
+                else:
+                    answer = _text((high ** 3 - low ** 3) / 3)
+                klass = "defect" if status == "undef" or (status == "zero" and zero_breaks) else "twin"
+                kinds.append(("definite_integral", f"{expression}; a={_text(low)}; b={_text(high)}", answer, klass))
+            for kind, problem, answer, klass in kinds:
+                result = _door(kind, problem, answer)
+                outcome = _classify(result)
+                tally[klass][outcome if outcome in tally[klass] else "FALSE"] += 1
+                with self.subTest(kind=kind, problem=problem, expected=klass):
+                    self.assertNotEqual(outcome, "FALSE", result)
+                    if klass == "defect":
+                        self.assertNotEqual(outcome, "TRUE", result)
+                    if outcome == "TRUE":
+                        self.assertTrue(_replays(result))
+                    if klass == "twin" and shape in ("0*g", "f+0/g"):
+                        simple_twins["total"] += 1
+                        simple_twins["TRUE"] += outcome == "TRUE"
+        if os.environ.get("MATHCASE_PRINT_COUNTS"):
+            print("generated domain class counts:", tally, simple_twins)
+        self.assertGreaterEqual(simple_twins["TRUE"] * 10, simple_twins["total"] * 7, (tally, simple_twins))
+
+    def test_holes_in_the_claimed_answer_are_never_plain_true_and_never_false(self):
+        counts = {"RESTRICTED": 0, "REFUSED": 0}
+        for g, _points, _intervals in _G_TABLE:
+            for kind, problem, base in (("derivative", "x^2", "2*x"), ("antiderivative", "1", "x")):
+                for answer in (
+                    f"{base} + 0/({g})",
+                    f"{base} + 0*ln({g})",
+                    f"{base} + 0*sqrt({g})",
+                    f"({base})*({g})/({g})",
+                ):
+                    result = _door(kind, problem, answer)
+                    outcome = _classify(result)
+                    counts[outcome if outcome in counts else "FALSE"] = counts.get(outcome, 0) + 1
+                    with self.subTest(kind=kind, answer=answer):
+                        self.assertIn(outcome, {"RESTRICTED", "REFUSED"}, result)
+                        if outcome == "RESTRICTED":
+                            self.assertTrue(result["data"]["receipt"]["details"]["restriction"])
+                            self.assertTrue(_replays(result))
+                        else:
+                            self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+        if os.environ.get("MATHCASE_PRINT_COUNTS"):
+            print("claimed-answer hole counts:", counts)
+
+    def test_holes_in_the_problem_are_named_or_declined(self):
+        for g, _points, _intervals in _G_TABLE:
+            for problem in (f"x^2 + 0/({g})", f"x^2 + 0*ln({g})", f"x^2*({g})/({g})"):
+                result = _door("derivative", problem, "2*x")
+                with self.subTest(problem=problem):
+                    outcome = _classify(result)
+                    self.assertNotEqual(outcome, "FALSE", result)
+                    if outcome == "TRUE":
+                        self.assertIn("wherever", result["data"]["answer_sentence"])
+                        self.assertTrue(_replays(result))
 
 
 if __name__ == "__main__":

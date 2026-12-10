@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 from mathcase.connect import catalog, fraction_server, projection
 
@@ -222,6 +224,252 @@ class SurdValueTests(unittest.TestCase):
                     replayed = fraction_server.mathcase_replay(forged)
                     self.assertTrue(replayed.get("refused"), replayed)
                     self.assertNotEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+
+
+# --- Round 2: one reader, one answer grammar, five doors -------------------------
+_RAD = chr(0x221A)
+
+
+def _five_doors_for_root_two_over_two(answer: str) -> dict[str, tuple[str, str]]:
+    doors = _one_over_root_two_doors(answer)
+    doors["cos 45"] = _surd_outcome("cos", {"angle": "45", "unit": "degrees"}, answer)
+    return doors
+
+
+def _three_doors_for_root_three_over_two(answer: str) -> dict[str, tuple[str, str]]:
+    doors = _root_three_over_two_doors(answer)
+    doors["cos 30"] = _surd_outcome("cos", {"angle": "30", "unit": "degrees"}, answer)
+    return doors
+
+
+def _three_doors_for_root_two_over_four(answer: str) -> dict[str, tuple[str, str]]:
+    return {
+        "root": _surd_outcome("root", {"radicand": "1/8", "index": 2}, answer),
+        "pythagoras": _surd_outcome("pythagoras", {"a": "1/4", "b": "1/4"}, answer),
+        "distance": _surd_outcome("distance", {"x1": 0, "y1": 0, "x2": "1/4", "y2": "1/4"}, answer),
+    }
+
+
+class OneAnswerGrammarTests(unittest.TestCase):
+    """Every spelling of every value has one outcome, whichever door is asked."""
+
+    def _agree(self, doors, spelling, expected):
+        outcomes = doors(spelling)
+        self.assertEqual({name: word for name, (word, _s) in outcomes.items()}, {name: expected for name in outcomes}, (spelling, outcomes))
+
+    def test_one_over_root_two_through_all_five_doors(self):
+        equal = (
+            "sqrt(1/2)", "1/2*sqrt(2)", "sqrt(2)/2", "1/sqrt(2)", "sqrt(8)/4", "0.5*sqrt(2)", ".5*sqrt(2)", "0.50*sqrt(2)",
+            _RAD + "2/2", _RAD + "(2)/2", " 1 / 2 * sqrt( 2 ) ",
+        )
+        unequal = ("sqrt(2)", "1/2", "-sqrt(2)/2", "sqrt(3)/2", "sqrt(1/3)", "-1/sqrt(2)", "0.707", "0.5")
+        unreadable = ("2^(1/2)/2", "sqrt2/2", "sqrt(2)/", "pi", "1 2", "1_2", "sqrt(2) sqrt(2)")
+        for group, expected in ((equal, "TRUE"), (unequal, "FALSE"), (unreadable, "REFUSED")):
+            for spelling in group:
+                with self.subTest(spelling=spelling, expected=expected):
+                    self._agree(_five_doors_for_root_two_over_two, spelling, expected)
+
+    def test_root_three_over_two_through_root_sin_and_cos(self):
+        equal = ("sqrt(3)/2", "1/2*sqrt(3)", "sqrt(3/4)", "sqrt(12)/4", "3/sqrt(12)", "0.5*sqrt(3)", _RAD + "3/2", _RAD + "(3)/2")
+        unequal = ("sqrt(2)/2", "1/2", "-sqrt(3)/2", "sqrt(3)", "3/2", "0.866")
+        unreadable = ("sqrt3/2", "3^(1/2)/2", "1 2")
+        for group, expected in ((equal, "TRUE"), (unequal, "FALSE"), (unreadable, "REFUSED")):
+            for spelling in group:
+                with self.subTest(spelling=spelling, expected=expected):
+                    self._agree(_three_doors_for_root_three_over_two, spelling, expected)
+
+    def test_a_rational_numerator_over_a_square_root(self):
+        equal = ("sqrt(2)/4", "1/4*sqrt(2)", "1/2/sqrt(2)", "sqrt(1/8)", "0.25*sqrt(2)", "0.5/sqrt(2)")
+        for spelling in equal:
+            with self.subTest(spelling=spelling):
+                self._agree(_three_doors_for_root_two_over_four, spelling, "TRUE")
+        for spelling in ("sqrt(2)/2", "1/4", "-sqrt(2)/4"):
+            with self.subTest(spelling=spelling):
+                self._agree(_three_doors_for_root_two_over_four, spelling, "FALSE")
+
+    def test_a_space_inside_a_number_is_not_one_number(self):
+        for kind, problem, answer in (
+            ("root", {"radicand": "144", "index": 2}, "1 2"),
+            ("pythagoras", {"a": 5, "b": 12}, "1 3"),
+            ("distance", {"x1": 0, "y1": 0, "x2": 5, "y2": 12}, "1 3"),
+            ("sin", {"angle": "30", "unit": "degrees"}, "0 .5"),
+            ("root", {"radicand": "144", "index": 2}, "1_2"),
+        ):
+            with self.subTest(kind=kind, answer=answer):
+                self.assertEqual(_surd_outcome(kind, problem, answer)[0], "REFUSED")
+        # spaces between tokens are still ignored
+        self.assertEqual(_surd_outcome("root", {"radicand": "144", "index": 2}, " 12 ")[0], "TRUE")
+        self.assertEqual(_surd_outcome("root", {"radicand": "2", "index": 2}, " sqrt ( 2 ) ")[0], "TRUE")
+
+    def test_a_true_decimal_value_is_read_exactly_in_every_door(self):
+        for kind, problem, answer, expected in (
+            ("sin", {"angle": "30", "unit": "degrees"}, "0.5", "TRUE"),
+            ("cos", {"angle": "60", "unit": "degrees"}, ".5", "TRUE"),
+            ("sin", {"angle": "30", "unit": "degrees"}, "0.5000000000000000000001", "FALSE"),
+            ("root", {"radicand": "1/4", "index": 2}, "0.5", "TRUE"),
+            ("pythagoras", {"a": "0.3", "b": "0.4"}, "0.5", "TRUE"),
+            ("distance", {"x1": 0, "y1": 0, "x2": "0.3", "y2": "0.4"}, "0.5", "TRUE"),
+        ):
+            with self.subTest(kind=kind, answer=answer):
+                self.assertEqual(_surd_outcome(kind, problem, answer)[0], expected)
+
+    def test_every_door_shows_sqrt_not_the_radical_sign(self):
+        for name, (word, sentence) in _five_doors_for_root_two_over_two("0.5*sqrt(2)").items():
+            with self.subTest(door=name):
+                self.assertEqual(word, "TRUE")
+                self.assertIn("sqrt(2)/2", sentence)
+                self.assertNotIn(_RAD, sentence)
+
+    def test_an_unreadable_answer_gets_a_sentence_that_does_not_contradict_itself(self):
+        for kind, problem in (
+            ("root", {"radicand": "1/2", "index": 2}),
+            ("distance", {"x1": 0, "y1": 0, "x2": "1/2", "y2": "1/2"}),
+            ("pythagoras", {"a": "1/2", "b": "1/2"}),
+            ("sin", {"angle": "45", "unit": "degrees"}),
+        ):
+            word, why = _surd_outcome(kind, problem, "2^(1/2)/2")
+            with self.subTest(kind=kind):
+                self.assertEqual(word, "REFUSED")
+                self.assertNotIn("not a form such as", why)
+                self.assertIn("sqrt(2)/2", why)
+
+
+# --- Round 2: what a superseded receipt says --------------------------------------
+
+def _forge(receipt: dict, **changes) -> dict:
+    forged = {key: value for key, value in copy.deepcopy(receipt).items() if key != "receipt_sha256"}
+    forged.update(changes)
+    forged["receipt_sha256"] = hashlib.sha256(projection._canonical_json(forged).encode("utf-8")).hexdigest()
+    return forged
+
+
+class SupersededWordingTests(unittest.TestCase):
+    def test_a_packet_no_engine_issued_is_not_said_to_be_issued(self):
+        receipt = fraction_server.mathcase_check_math("root", json.dumps({"radicand": "1/2", "index": 2}), "sqrt(2)/2")["data"]["receipt"]
+        forged = _forge(receipt, verdict="EXPONENT_FALSE")
+        replayed = fraction_server.mathcase_replay(forged)
+        self.assertEqual(replayed["code"], "RECEIPT_SUPERSEDED", replayed)
+        self.assertEqual(replayed["submitted_verdict"], "EXPONENT_FALSE")
+        self.assertNotIn("issued_verdict", replayed)
+        self.assertEqual(replayed["current_result"], "EXPONENT_TRUE")
+        for word in ("issued", "earlier revision", "version 1."):
+            self.assertNotIn(word, replayed["why"])
+        self.assertIn("does not give", replayed["why"])
+        self.assertIn("EXPONENT_TRUE", replayed["why"])
+
+    def test_only_archived_receipts_get_the_historical_wording(self):
+        self.assertTrue(hasattr(projection, "ARCHIVED_RECEIPTS"))
+        archived = projection.ARCHIVED_RECEIPTS
+        digests = {key[:12] for key in archived}
+        self.assertTrue({"f52f43148957", "3521dffd015a"} <= digests, digests)
+        root = Path(__file__).resolve().parents[1]
+        for digest, source in archived.items():
+            with self.subTest(digest=digest[:12]):
+                self.assertEqual(len(digest), 64)
+                self.assertTrue((root / source["copy"]).is_file(), source)
+                self.assertIn(digest, (root / source["copy"]).read_text(encoding="utf-8"))
+        half_false = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS["half_false"]))
+        self.assertEqual(half_false["code"], "RECEIPT_SUPERSEDED")
+        self.assertEqual(half_false["issued_verdict"], "EXPONENT_FALSE")
+        self.assertIn("1.21.0", half_false["why"])
+        self.assertIn("265f836", half_false["why"])
+        not_archived = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS["w32_false"]))
+        self.assertEqual(not_archived["code"], "RECEIPT_SUPERSEDED")
+        self.assertEqual(not_archived["submitted_verdict"], "EXPONENT_FALSE")
+        self.assertNotIn("1.21.0", not_archived["why"])
+
+
+# --- Round 2: a JavaScript round trip must not break an honest receipt -------------
+
+def _js_round_trip(text: str) -> str:
+    """JSON.stringify(JSON.parse(text)) as a JavaScript engine writes it, for the numbers a receipt carries."""
+    value = json.loads(text, parse_int=float)
+
+    def number(item: float) -> str:
+        if item == int(item) and abs(item) < 1e21:
+            return str(int(item))
+        return repr(item)
+
+    def write(item) -> str:
+        if isinstance(item, bool):
+            return "true" if item else "false"
+        if item is None:
+            return "null"
+        if isinstance(item, float):
+            return number(item)
+        if isinstance(item, str):
+            return json.dumps(item, ensure_ascii=False)
+        if isinstance(item, list):
+            return "[" + ",".join(write(part) for part in item) + "]"
+        return "{" + ",".join(json.dumps(key, ensure_ascii=False) + ":" + write(part) for key, part in item.items()) + "}"
+
+    return write(value)
+
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _contract_receipts():
+    rows = json.loads((_REPO_ROOT / "config" / "structured_question_contract.json").read_text(encoding="utf-8"))["questions"]
+    for row in rows:
+        result = fraction_server.mathcase_check_math(row["kind"], row["problem"], row["answer"])
+        receipt = (result.get("data") or {}).get("receipt")
+        if isinstance(receipt, dict):
+            yield row["kind"], receipt
+
+
+def _numbers_beyond_a_safe_integer(value, path=""):
+    if isinstance(value, bool):
+        return
+    if isinstance(value, float) or (isinstance(value, int) and abs(value) > 2 ** 53 - 1):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _numbers_beyond_a_safe_integer(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _numbers_beyond_a_safe_integer(item, f"{path}[{index}]")
+
+
+class ReceiptRoundTripTests(unittest.TestCase):
+    def test_no_receipt_carries_a_number_a_javascript_reader_would_change(self):
+        found = {}
+        for kind, receipt in _contract_receipts():
+            for path, value in _numbers_beyond_a_safe_integer(receipt):
+                found.setdefault((receipt["schema"], path), value)
+        self.assertEqual(found, {})
+
+    def test_every_honest_receipt_replays_after_a_javascript_round_trip(self):
+        checked = set()
+        for kind, receipt in _contract_receipts():
+            text = _js_round_trip(json.dumps(receipt, sort_keys=True))
+            packet = json.loads(text)
+            with self.subTest(schema=receipt["schema"], kind=kind):
+                replayed = fraction_server.mathcase_replay(packet)
+                self.assertEqual(replayed.get("data", {}).get("verdict"), "RECEIPT_VERIFIED", replayed)
+                forged = copy.deepcopy(packet)
+                forged["verdict"] = forged["verdict"] + "_X"
+                self.assertNotEqual(fraction_server.mathcase_replay(forged).get("data", {}).get("verdict"), "RECEIPT_VERIFIED")
+            checked.add(receipt["schema"])
+        self.assertGreaterEqual(len(checked), 15, checked)
+
+    def _fixture(self, name):
+        data = json.loads((_REPO_ROOT / "tests" / "fixtures" / name).read_text(encoding="utf-8"))
+        self.assertIn("Node", data["made_with"])
+        return data
+
+    def test_receipts_saved_after_a_real_node_round_trip_still_replay(self):
+        for name in ("node_roundtrip_receipts_before_round2.json", "node_roundtrip_receipts_round2.json"):
+            data = self._fixture(name)
+            self.assertGreaterEqual(len(data["receipts"]), 80)
+            for text in data["receipts"]:
+                packet = json.loads(text)
+                with self.subTest(fixture=name, schema=packet["schema"], kind=packet.get("kind")):
+                    replayed = fraction_server.mathcase_replay(packet)
+                    self.assertEqual(replayed.get("data", {}).get("verdict"), "RECEIPT_VERIFIED", replayed)
+                    forged = copy.deepcopy(packet)
+                    forged["computed"] = "tampered"
+                    self.assertNotEqual(fraction_server.mathcase_replay(forged).get("data", {}).get("verdict"), "RECEIPT_VERIFIED")
 
 
 if __name__ == "__main__":
