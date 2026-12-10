@@ -2003,7 +2003,7 @@ def _decline_unproved(claim_atoms: list[tuple[str, Expr, str]], answer_atoms: li
     if outcome == "undecided":
         return _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"This checker could not prove whether the answer is defined everywhere the claim is, or where it is not: it could not settle where {found} is defined. So it gives no verdict.",
+            f"This checker could not prove whether the answer is defined everywhere the claim is, or where it is not: it could not settle exactly where {found} equals 0, so the answer's domain is not decided. So it gives no verdict.",
         )
     return _refusal("CALCULUS_NOT_PROVABLY_EQUAL", why)
 
@@ -2026,7 +2026,7 @@ def _agreement(
     if outcome == "undecided":
         raise _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"This checker could not prove whether the answer {answer} is defined everywhere the claim is, or where it is not: it could not settle where {found} is defined. So it gives no verdict.",
+            f"This checker could not prove whether the answer {answer} is defined everywhere the claim is, or where it is not: it could not settle exactly where {found} equals 0, so the answer's domain is not decided. So it gives no verdict.",
         )
     if outcome == "restricted":
         where = ", ".join(found)

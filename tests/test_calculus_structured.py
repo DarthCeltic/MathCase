@@ -1145,6 +1145,24 @@ class RestrictedVerdictNeedsProofTests(unittest.TestCase):
         # the divisor is 0 only at an irrational point of the claim's domain: unproved, so declined
         result = _door("antiderivative", "1", "x+0/(x^2-2)")
         self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
+        self.assertIn("could not settle exactly where x^2-2 equals 0, so the answer's domain is not decided", result["why"])
+        self.assertNotIn("is defined. So", result["why"])
+        # the same message from the derivative path
+        other = _door("derivative", "x^2", "2*x+0/(x^2-3)")
+        self.assertIn("could not settle exactly where x^2-3 equals 0, so the answer's domain is not decided", other["why"])
+
+    def test_no_sentence_prints_an_absolute_value_bar(self):
+        for kind, problem, answer in (
+            ("antiderivative", "1/x", "ln(abs(x))"), ("antiderivative", "1/x", "ln(x)"), ("antiderivative", "1/x", "2*ln(x)"),
+            ("derivative", "ln(abs(x))", "1/x"), ("tangent_line", "0*ln(abs(x)); at=0", "0"), ("limit", "0*ln(abs(x-1)); at=1", "0"),
+            ("derivative", "x^2", "2*x+0*ln(abs(x))"),
+        ):
+            with self.subTest(problem=problem, answer=answer):
+                result = _door(kind, problem, answer)
+                text = str(result)
+                self.assertNotIn("|", text)
+        for kind, problem, answer in (("antiderivative", "1/x", "|x|"), ("antiderivative", "1/x", "ln(|x|)")):
+            self.assertTrue(_door(kind, problem, answer).get("refused"), answer)
 
     def test_a_forged_witness_or_restriction_is_not_verified(self):
         import copy
