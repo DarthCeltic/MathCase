@@ -294,6 +294,32 @@ class RestrictedIdentityTests(unittest.TestCase):
                 self.assertTrue(result.get("refused"), result)
 
 
+class StructuredSentenceAgreesWithReceiptTests(unittest.TestCase):
+    """The values a sentence leaves out are the receipt's restriction, and are exactly where a divisor is 0."""
+
+    def test_the_stated_exclusions_are_exactly_the_zeros_of_the_divisors(self):
+        from fractions import Fraction
+
+        for a in range(1, 8):
+            for problem, answer, zero in (
+                (f"(x^2-{a * a})/(x-{a})", f"x + {a}", lambda x, a=a: x == a),
+                (f"(x^2-{a * a})/(x+{a})", f"x - {a}", lambda x, a=a: x == -a),
+                (f"x/(x-{a})*(x-{a})", "x", lambda x, a=a: x == a),
+            ):
+                with self.subTest(problem=problem):
+                    result = fraction_server.mathcase_check_math("identity", problem, answer)
+                    self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE_ON_SMALLER_DOMAIN", result)
+                    restriction = result["data"]["receipt"]["result"]["restriction"]
+                    self.assertIn(", ".join(restriction) + " only", result["data"]["answer_sentence"])
+                    for k in range(-20, 21):
+                        x = Fraction(k, 2)
+                        stated_ok = all(
+                            (x != Fraction(item.split("≠")[1].strip())) if item.startswith("x ≠") else False
+                            for item in restriction
+                        )
+                        self.assertEqual(stated_ok, not zero(x), (restriction, x))
+
+
 class RootSearchCostTests(unittest.TestCase):
     """The rational-root search is bounded before it allocates, and each divisor list is built once."""
 

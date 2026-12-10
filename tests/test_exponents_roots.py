@@ -197,9 +197,8 @@ class SurdValueTests(unittest.TestCase):
                     self.assertIn("sqrt(2)/2", sentence.replace("\u221a", "sqrt"))
 
     def test_the_two_wrong_receipts_are_superseded(self):
-        # half_false is on projection.ARCHIVED_RECEIPTS and is described as issued; w32_false is not,
-        # so it carries only what the engine knows (the verdict it was submitted with).
-        for key, field in (("half_false", "issued_verdict"), ("w32_false", "submitted_verdict")):
+        # Neither receipt is credited to an issuer: the packet carries only the verdict it was submitted with.
+        for key, field in (("half_false", "submitted_verdict"), ("w32_false", "submitted_verdict")):
             packet = json.loads(_OLD_RECEIPTS[key])
             replayed = fraction_server.mathcase_replay(packet)
             with self.subTest(receipt=key):
@@ -359,26 +358,17 @@ class SupersededWordingTests(unittest.TestCase):
         self.assertIn("does not give", replayed["why"])
         self.assertIn("EXPONENT_TRUE", replayed["why"])
 
-    def test_only_archived_receipts_get_the_historical_wording(self):
-        self.assertTrue(hasattr(projection, "ARCHIVED_RECEIPTS"))
-        archived = projection.ARCHIVED_RECEIPTS
-        digests = {key[:12] for key in archived}
-        self.assertTrue({"f52f43148957", "3521dffd015a"} <= digests, digests)
-        root = Path(__file__).resolve().parents[1]
-        for digest, source in archived.items():
-            with self.subTest(digest=digest[:12]):
-                self.assertEqual(len(digest), 64)
-                self.assertTrue((root / source["copy"]).is_file(), source)
-                self.assertIn(digest, (root / source["copy"]).read_text(encoding="utf-8"))
-        half_false = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS["half_false"]))
-        self.assertEqual(half_false["code"], "RECEIPT_SUPERSEDED")
-        self.assertEqual(half_false["issued_verdict"], "EXPONENT_FALSE")
-        self.assertIn("1.21.0", half_false["why"])
-        self.assertIn("265f836", half_false["why"])
-        not_archived = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS["w32_false"]))
-        self.assertEqual(not_archived["code"], "RECEIPT_SUPERSEDED")
-        self.assertEqual(not_archived["submitted_verdict"], "EXPONENT_FALSE")
-        self.assertNotIn("1.21.0", not_archived["why"])
+    def test_no_receipt_is_credited_to_an_issuer_or_a_time(self):
+        self.assertFalse(hasattr(projection, "ARCHIVED_RECEIPTS"))
+        for key in ("half_false", "w32_false"):
+            replayed = fraction_server.mathcase_replay(json.loads(_OLD_RECEIPTS[key]))
+            with self.subTest(receipt=key):
+                self.assertEqual(replayed["code"], "RECEIPT_SUPERSEDED")
+                self.assertEqual(replayed["submitted_verdict"], "EXPONENT_FALSE")
+                self.assertNotIn("issued_verdict", replayed)
+                for word in ("issued", "1.21.0", "265f836", "version"):
+                    self.assertNotIn(word, replayed["why"])
+                self.assertIn("does not give", replayed["why"])
 
 
 # --- Round 2: a JavaScript round trip must not break an honest receipt -------------

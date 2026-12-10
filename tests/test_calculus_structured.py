@@ -125,6 +125,7 @@ class CalculusStructuredTests(unittest.TestCase):
                 self._valid_and_forged("limit", problem, answer, wrong)
         for problem, answer in (
             ("exp(x)", "exp(x)"),
+            ("1/x", "ln(abs(x))"),
             ("2*x*cos(x^2)", "sin(x^2)"),
             ("1/x^2", "-1/x"),
         ):
@@ -552,7 +553,10 @@ class DomainOfTheTypedExpressionTests(unittest.TestCase):
         self.assertTrue(replayed.get("refused"), replayed)
         self.assertEqual(replayed["code"], "RECEIPT_SUPERSEDED")
         self.assertEqual(replayed["engine_revision"], projection.ENGINE_REVISION)
-        self.assertEqual(replayed["issued_verdict"], "CALCULUS_TRUE")
+        self.assertEqual(replayed["submitted_verdict"], "CALCULUS_TRUE")
+        self.assertNotIn("issued_verdict", replayed)
+        for word in ("issued", "version 1.", "265f836"):
+            self.assertNotIn(word, replayed["why"])
         self.assertIn("CALCULUS_DOMAIN_UNDEFINED", replayed["current_result"])
         self.assertIn("not verified", replayed["why"])
 
@@ -686,9 +690,9 @@ class RoundTwoFaultTableTests(unittest.TestCase):
                 self.assertTrue(_replays(result))
 
     def test_an_undecidable_condition_declines_with_its_own_code(self):
-        result = _door("limit", "0*ln(sin(x)); at=0", "0")
+        result = _door("limit", "0*ln(sin(x^2)); at=0", "0")
         self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
-        self.assertIn("sin(x)", result["why"])
+        self.assertIn("sin(x^2)", result["why"])
         result = _door("derivative", "x^2", "2*x + 0/(sqrt(x)-sqrt(3))")
         self.assertEqual(result["code"], "CALCULUS_DOMAIN_UNDECIDED", result)
 
@@ -896,6 +900,199 @@ class HandWorkedSetThreeTests(unittest.TestCase):
                 self.assertIn(outcome, allowed, result)
                 if outcome in {"T", "R", "F"}:
                     self.assertTrue(_replays(result))
+
+
+class SentencesNameWhereTheyHoldTests(unittest.TestCase):
+    """A sentence that names an exact result or a domain must be true on the whole claim and name the right domain."""
+
+    def _sentence(self, kind, problem, answer, verdict):
+        result = _door(kind, problem, answer)
+        self.assertFalse(result.get("refused"), result)
+        self.assertEqual(result["data"]["verdict"], verdict, result)
+        return result["data"]["answer_sentence"]
+
+    def test_an_exact_result_that_holds_on_less_than_the_claim_names_where(self):
+        # The sentence writer itself: ln(x) is an antiderivative of 1/x only for x > 0, so naming it alone is false for x < 0.
+        from mathcase.connect import calculus_structured as engine
+
+        problem_expr, problem_atoms = engine._parse_domain("1/x")
+        for expected_text, outcome in (("ln(x)", "for x > 0 only"), ("ln(abs(x))", None), ("x^2", None)):
+            expected = engine._parse(expected_text)
+            sentence = engine._antiderivative_sentence(problem_atoms, expected, expected_text, "1/x", "2*ln(x)")
+            with self.subTest(expected=expected_text):
+                if outcome:
+                    self.assertIn(outcome, sentence)
+                else:
+                    self.assertEqual(sentence, f"False — exact result is {expected_text}, not 2*ln(x)")
+
+    def test_a_false_derivative_names_where_the_derivative_exists(self):
+        for problem, answer, domain in (
+            ("sqrt(x-1)", "1/(2*sqrt(x-1)) + 1", "x > 1"),
+            ("sqrt(x)", "x", "x > 0"),
+            ("1/(x-2)", "x", "x ≠ 2"),
+        ):
+            with self.subTest(problem=problem):
+                sentence = self._sentence("derivative", problem, answer, "CALCULUS_FALSE")
+                self.assertIn(domain, sentence)
+
+    def test_true_derivative_names_where_the_derivative_and_the_answer_are_defined(self):
+        for problem, answer, domain, wrong in (
+            ("sqrt(x-1)", "1/(2*sqrt(x-1))", "x > 1", "x ≥ 1"),
+            ("sqrt(x)", "1/(2*sqrt(x))", "x > 0", "x ≥ 0"),
+            ("ln(x)", "1/x", "x > 0", "x ≥"),
+            ("1/(x-2)", "-1/(x-2)^2", "x ≠ 2", "x > 2"),
+        ):
+            with self.subTest(problem=problem):
+                sentence = self._sentence("derivative", problem, answer, "CALCULUS_TRUE")
+                self.assertIn(domain, sentence)
+                self.assertNotIn(wrong, sentence)
+
+    def test_the_class_for_every_shift(self):
+        from mathcase.connect import answer_printout
+
+        for a in range(1, 10):
+            with self.subTest(shift=a):
+                problem, answer = f"sqrt(x-{a})", f"1/(2*sqrt(x-{a}))"
+                result = _door("derivative", problem, answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE", result)
+                self.assertIn(f"x > {a}", result["data"]["answer_sentence"])
+                self.assertNotIn("≥", result["data"]["answer_sentence"])
+                self.assertIn(f"x > {a}", answer_printout.render_printout(result))
+
+    def test_a_sentence_without_a_domain_says_nothing_about_one(self):
+        for kind, problem, answer, verdict in (
+            ("derivative", "x^2", "2*x", "CALCULUS_TRUE"),
+            ("derivative", "x^2", "3*x", "CALCULUS_FALSE"),
+            ("antiderivative", "x", "x^2/2", "CALCULUS_TRUE"),
+            ("antiderivative", "x", "x^2", "CALCULUS_FALSE"),
+        ):
+            with self.subTest(problem=problem, answer=answer):
+                sentence = self._sentence(kind, problem, answer, verdict)
+                for word in ("only", "wherever", "≠", ">", "≥"):
+                    self.assertNotIn(word, sentence)
+
+
+_GRID = [Fraction(k, 2) for k in range(-24, 25)]  # includes every shift a used below, and its neighbours
+
+
+def _statement_holds(statement: str, x: Fraction) -> bool:
+    """Evaluate a stated condition such as 'x > 3', 'x ≠ 2' or 'x^2 - 2 > 0' at one rational value."""
+    import re
+
+    match = re.fullmatch(r"([x0-9^*+\-/ ()]+) (≠|>|≥|<|≤) (-?[0-9/]+)", statement)
+    if not match:
+        raise AssertionError(f"a statement the test cannot read: {statement!r}")
+    left = eval(match.group(1).replace("^", "**"), {"__builtins__": {}}, {"x": x})
+    right = Fraction(match.group(3))
+    return {"≠": left != right, ">": left > right, "≥": left >= right, "<": left < right, "≤": left <= right}[match.group(2)]
+
+
+def _all_hold(statements, x: Fraction) -> bool:
+    return all(_statement_holds(item, x) for item in statements)
+
+
+def _stated_set_matches(testcase, statements, oracle, context) -> None:
+    for x in _GRID:
+        testcase.assertEqual(_all_hold(statements, x), oracle(x), (context, statements, x))
+
+
+# problem, answer, where the derivative and the answer are defined
+_DERIVATIVE_DOMAINS = (
+    ("sqrt(x-{a})", "1/(2*sqrt(x-{a}))", lambda a, x: x > a),
+    ("ln(x-{a})", "1/(x-{a})", lambda a, x: x > a),
+    ("1/(x-{a})", "-1/(x-{a})^2", lambda a, x: x != a),
+    ("sqrt({a}-x)", "-1/(2*sqrt({a}-x))", lambda a, x: x < a),
+    ("ln({a}-x)", "1/(x-{a})", lambda a, x: x < a),
+)
+# a typed hole in the answer, and where it is defined
+_HOLE_FORMS = (
+    ("{base} + 0/({g})", lambda v: v != 0),
+    ("{base} + 0*ln({g})", lambda v: v > 0),
+    ("{base} + 0*sqrt({g})", lambda v: v >= 0),
+)
+_HOLE_G = (("x-{a}", lambda a, x: x - a), ("{a}-x", lambda a, x: a - x), ("x^2-{a}", lambda a, x: x * x - a))
+
+
+class SentenceAgreesWithReceiptTests(unittest.TestCase):
+    """Every domain a sentence states is compared with the receipt and with an independent oracle: any mismatch fails."""
+
+    def test_a_stated_domain_of_a_derivative_is_where_it_and_the_answer_exist(self):
+        import re
+
+        for template, answer_template, oracle in _DERIVATIVE_DOMAINS:
+            for a in range(1, 7):
+                problem, answer = template.format(a=a), answer_template.format(a=a)
+                with self.subTest(problem=problem, answer=answer):
+                    result = _door("derivative", problem, answer)
+                    self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE", result)
+                    sentence = result["data"]["answer_sentence"]
+                    match = re.search(r"wherever it is defined \(([^)]*)\)", sentence)
+                    self.assertIsNotNone(match, sentence)
+                    _stated_set_matches(self, [match.group(1)], lambda x: oracle(a, x), sentence)
+                    # the same clause in a false verdict, so a wrong answer is not told a wrong domain
+                    wrong = _door("derivative", problem, f"({answer}) + 1")
+                    self.assertEqual(wrong["data"]["verdict"], "CALCULUS_FALSE", wrong)
+                    match = re.search(r"wherever it is defined \(([^)]*)\)", wrong["data"]["answer_sentence"])
+                    self.assertIsNotNone(match, wrong["data"]["answer_sentence"])
+                    _stated_set_matches(self, [match.group(1)], lambda x: oracle(a, x), wrong["data"]["answer_sentence"])
+
+    def test_the_endpoint_of_a_square_root_derivative_is_not_in_the_stated_domain(self):
+        result = _door("derivative", "sqrt(x-1)", "1/(2*sqrt(x-1))")
+        sentence = result["data"]["answer_sentence"]
+        self.assertFalse(_statement_holds("x > 1", Fraction(1)))
+        self.assertIn("x > 1", sentence)
+        self.assertNotIn("≥", sentence)
+
+    def test_a_restricted_verdict_states_what_the_receipt_holds_and_what_the_oracle_says(self):
+        for kind, problem, base in (("derivative", "x^2", "2*x"), ("antiderivative", "1", "x")):
+            for form, predicate in _HOLE_FORMS:
+                for g_template, g_value in _HOLE_G:
+                    for a in (2, 3, 5):
+                        g = g_template.format(a=a)
+                        answer = form.format(base=base, g=g)
+                        with self.subTest(kind=kind, answer=answer):
+                            result = _door(kind, problem, answer)
+                            self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
+                            restriction = result["data"]["receipt"]["details"]["restriction"]
+                            self.assertIn(", ".join(restriction) + " only", result["data"]["answer_sentence"])
+                            _stated_set_matches(self, restriction, lambda x: predicate(g_value(a, x)), answer)
+
+    def test_an_exact_result_in_a_false_antiderivative_holds_on_the_whole_claim(self):
+        # ln(abs(x)) is an antiderivative of 1/x for every x except 0, the whole domain of 1/x
+        for answer in ("2*ln(x)", "2*ln(abs(x))", "ln(abs(x)) + x"):
+            with self.subTest(answer=answer):
+                result = _door("antiderivative", "1/x", answer)
+                self.assertEqual(result["data"]["verdict"], "CALCULUS_FALSE", result)
+                self.assertIn("exact result is ln(abs(x)), not", result["data"]["answer_sentence"])
+
+    def test_abs_is_read_inside_ln_and_declined_elsewhere(self):
+        for kind, problem, answer, verdict in (
+            ("antiderivative", "1/x", "ln(abs(x))", "CALCULUS_TRUE"),
+            ("antiderivative", "1/x", "ln(abs(x)) + 3", "CALCULUS_TRUE"),
+            ("derivative", "ln(abs(x-1))", "1/(x-1)", "CALCULUS_TRUE"),
+            ("antiderivative", "1/x", "ln(x)", "CALCULUS_TRUE_ON_SMALLER_DOMAIN"),
+        ):
+            with self.subTest(problem=problem, answer=answer):
+                result = _door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], verdict, result)
+                self.assertTrue(_replays(result))
+        for problem, answer in (("1/x", "abs(x)"), ("abs(x)", "x"), ("1/x", "ln(abs(abs(x)))")):
+            with self.subTest(problem=problem, answer=answer):
+                self.assertTrue(_door("antiderivative", problem, answer).get("refused"))
+        # the point where abs(x) is 0 is not in the domain
+        self.assertEqual(_door("definite_integral", "0*ln(abs(x)); a=-1; b=2", "0")["code"], "CALCULUS_DOMAIN_UNDEFINED")
+        self.assertEqual(_classify(_door("definite_integral", "0*ln(abs(x)); a=1; b=2", "0")), "TRUE")
+
+    def test_a_restricted_verdict_recommends_nothing_the_door_refuses(self):
+        import re
+
+        result = _door("antiderivative", "1/x", "ln(x)")
+        sentence = result["data"]["answer_sentence"]
+        self.assertEqual(result["data"]["verdict"], "CALCULUS_TRUE_ON_SMALLER_DOMAIN", result)
+        self.assertIn("x > 0 only", sentence)
+        self.assertIn("undefined", sentence)
+        for suggestion in re.findall(r"(?:ln|abs)\(abs\([^)]*\)\)", sentence):
+            self.assertFalse(_door("antiderivative", "1/x", suggestion).get("refused"), suggestion)
 
 
 if __name__ == "__main__":
