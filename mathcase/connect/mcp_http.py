@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from mathcase.connect import catalog, fraction_server, pipeline, research_evidence
+from mathcase.connect import catalog, fraction_server, pipeline, projection, research_evidence
 from mathcase.connect.answer_printout import compact_tool_result
 from mathcase.connect.http_diagnostics import HTTPDiagnostics
 
@@ -167,6 +167,7 @@ def create_app(public_host: str = "", *, toolset: str = "core") -> Starlette:
         return JSONResponse({
             "status": "ok",
             "version": fraction_server.VERSION,
+            "engine_revision": projection.ENGINE_REVISION,
             "commit": commit,
             "formal_index": formal_index,
             "catalog": catalog_counts,

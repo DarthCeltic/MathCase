@@ -141,7 +141,7 @@ def _core(
         "verdict": verdict,
         "result": result,
         "scope": SCOPE,
-        "limits": {"maximum_index_or_terms": MAX_TERMS, "maximum_absolute_value": MAX_ABS},
+        "limits": {"maximum_index_or_terms": MAX_TERMS, "maximum_absolute_value": str(MAX_ABS)},
     }
 
 
@@ -222,7 +222,7 @@ def replay(packet: object) -> dict[str, Any]:
         fresh = check_sequences(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("SEQUENCE_RECEIPT_INVALID", "The sequence receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(fresh, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
+    if not projection.same_receipt(packet, fresh):
         raise _refusal("SEQUENCE_REPLAY_MISMATCH", "The saved sequence receipt differs from exact recomputation.")
     return projection.envelope(
         {"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": fresh, "board_url": BOARD_URL, "scope": SCOPE},

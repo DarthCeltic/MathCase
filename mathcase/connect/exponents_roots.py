@@ -13,7 +13,7 @@ import json
 import math
 import re
 from fractions import Fraction
-from typing import Any
+from typing import Any, NamedTuple
 
 from mathcase.connect import projection
 
@@ -79,52 +79,188 @@ def _integer(value: Any, field: str, *, minimum: int | None = None, maximum: int
     return value
 
 
+class Surd(NamedTuple):
+    """A real number of the form sign * sqrt(square), compared by value, not by spelling.
+
+    ``square`` is the exact square of the number; ``sign`` is -1, 0 or 1.  Every
+    spelling the reader accepts (``sqrt(1/2)``, ``1/2*sqrt(2)``, ``sqrt(2)/2``,
+    ``1/sqrt(2)``, ``0.5*sqrt(2)``, plain rationals, decimals) lands on one value.
+    """
+
+    sign: int
+    square: Fraction
+
+
+class SurdProblem(ValueError):
+    """The text is not a surd the shared reader accepts.
+
+    ``kind`` is ``unreadable``, ``negative`` (a negative radicand) or ``large``.
+    Each door maps it onto its own refusal code.
+    """
+
+    def __init__(self, kind: str, detail: str) -> None:
+        super().__init__(detail)
+        self.kind = kind
+        self.detail = detail
+
+
+_SURD_NUMBER = r"(?:\d{1,30}(?:\.\d{1,30})?|\.\d{1,30})"
+_SURD_RATIONAL = rf"{_SURD_NUMBER}(?:/\d{{1,30}})?"
+_SURD_TIMES = re.compile(rf"([+-])?(?:({_SURD_RATIONAL})\*)?sqrt\(([+-]?{_SURD_RATIONAL})\)(?:/({_SURD_NUMBER}))?")
+_SURD_OVER = re.compile(rf"([+-])?({_SURD_RATIONAL})/sqrt\(([+-]?{_SURD_RATIONAL})\)")
+_SURD_PLAIN = re.compile(rf"[+-]?{_SURD_RATIONAL}")
+_SURD_RADICAL_NUMBER = re.compile(r"√\s*(\d{1,30}(?:\.\d{1,30})?|\.\d{1,30})")
+_FACTOR_LIMIT = 10**6
+
+
+def _surd_fraction(text: str) -> Fraction:
+    try:
+        return Fraction(text)
+    except (ValueError, ZeroDivisionError) as exc:
+        raise SurdProblem("unreadable", "not an exact number") from exc
+
+
+def _surd_of_rational(value: Fraction) -> Surd:
+    if abs(value.numerator) > MAX_ABS or value.denominator > MAX_ABS:
+        raise SurdProblem("large", "exact values exceed the declared rational size limit")
+    return Surd((value > 0) - (value < 0), value * value)
+
+
+def read_surd(value: Any) -> Surd:
+    """Read an exact real value written as a rational or with one square root.
+
+    Accepted: ``q``, ``sqrt(a)``, ``c*sqrt(a)``, ``sqrt(a)/d``, ``c*sqrt(a)/d`` and
+    ``c/sqrt(a)`` with an optional leading sign; ``q``, ``a`` and ``c`` are
+    integers, terminating decimals or fractions and ``d`` is an integer or
+    decimal.  The radical sign may stand for ``sqrt`` (``√2``, ``√(2)``).
+    Spaces between tokens are ignored; a space between two digits is not one number.
+    Anything else raises ``SurdProblem``.  Every door reads its answers here.
+    """
+    if not isinstance(value, str) or not value.strip() or len(value) > 120:
+        raise SurdProblem("unreadable", "an exact value is required")
+    text = value.strip().lower()
+    if re.search(r"[\d.]\s+[\d.]", text):
+        raise SurdProblem("unreadable", "a space inside a number")
+    text = re.sub(r"\s+", "", text)
+    text = _SURD_RADICAL_NUMBER.sub(r"sqrt(\1)", text).replace("√", "sqrt")
+    if "sqrt" not in text:
+        if not _SURD_PLAIN.fullmatch(text):
+            raise SurdProblem("unreadable", "it is not a number or a single square root")
+        return _surd_of_rational(_surd_fraction(text))
+    sign: str | None
+    match = _SURD_TIMES.fullmatch(text)
+    if match:
+        sign, coefficient, radicand, divisor = match.groups()
+        scale = _surd_fraction(coefficient) if coefficient else Fraction(1)
+        if divisor is not None:
+            divisor_value = _surd_fraction(divisor)
+            if divisor_value == 0:
+                raise SurdProblem("unreadable", "division by zero")
+            scale /= divisor_value
+    else:
+        match = _SURD_OVER.fullmatch(text)
+        if not match:
+            raise SurdProblem("unreadable", "it is not a number or a single square root")
+        sign, numerator, radicand, _unused = (*match.groups(), None)
+        radicand_value = _surd_fraction(radicand)
+        if radicand_value < 0:
+            raise SurdProblem("negative", "a real root requires a non-negative radicand")
+        if radicand_value == 0:
+            raise SurdProblem("unreadable", "division by zero")
+        # c/sqrt(a) = (c/a) * sqrt(a)
+        scale = _surd_fraction(numerator) / radicand_value
+    radicand_value = _surd_fraction(radicand)
+    if radicand_value < 0:
+        raise SurdProblem("negative", "a real root requires a non-negative radicand")
+    square = scale * scale * radicand_value
+    if square.numerator > MAX_ABS**4 or square.denominator > MAX_ABS**4:
+        raise SurdProblem("large", "exact values exceed the declared rational size limit")
+    if square == 0:
+        return Surd(0, Fraction(0))
+    return Surd(-1 if sign == "-" else 1, square)
+
+
+def _perfect_square_root(value: Fraction) -> Fraction | None:
+    numerator_root, denominator_root = math.isqrt(value.numerator), math.isqrt(value.denominator)
+    if numerator_root * numerator_root == value.numerator and denominator_root * denominator_root == value.denominator:
+        return Fraction(numerator_root, denominator_root)
+    return None
+
+
+def _split_square(number: int) -> tuple[int, int]:
+    """Return (outside, inside) with number == outside**2 * inside, by bounded trial division."""
+    outside = 1
+    factor = 2
+    while factor * factor <= number and factor <= _FACTOR_LIMIT:
+        while number % (factor * factor) == 0:
+            number //= factor * factor
+            outside *= factor
+        factor += 1 if factor == 2 else 2
+    return outside, number
+
+
+def surd_receipt_text(value: Surd) -> str:
+    """The text a receipt keeps for a value: ``3``, ``sqrt(1/2)``, ``4*sqrt(2)``, ``-2*sqrt(3)``.
+
+    It is the historical canonical spelling, so verdicts that stand keep their receipts.
+    """
+    if value.sign == 0:
+        return "0"
+    exact = _perfect_square_root(value.square)
+    if exact is not None:
+        return _fraction_text(exact * value.sign)
+    outside_n, inside_n = _split_square(value.square.numerator)
+    outside_d, inside_d = _split_square(value.square.denominator)
+    outside = Fraction(outside_n, outside_d)
+    radical = f"sqrt({_fraction_text(Fraction(inside_n, inside_d))})"
+    text = radical if outside == 1 else f"{_fraction_text(outside)}*{radical}"
+    return text if value.sign > 0 else f"-{text}"
+
+
+def surd_display_text(value: Surd) -> str:
+    """The one rationalized spelling every door shows: ``3``, ``sqrt(2)/2``, ``4*sqrt(2)``, ``2*sqrt(2)/3``."""
+    if value.sign == 0:
+        return "0"
+    exact = _perfect_square_root(value.square)
+    if exact is not None:
+        return _fraction_text(exact * value.sign)
+    # sqrt(n/d) = sqrt(n*d)/d
+    outside, inside = _split_square(value.square.numerator * value.square.denominator)
+    scale = Fraction(outside, value.square.denominator)
+    radical = f"sqrt({inside})"
+    top = radical if scale.numerator == 1 else f"{scale.numerator}*{radical}"
+    text = top if scale.denominator == 1 else f"{top}/{scale.denominator}"
+    return text if value.sign > 0 else f"-{text}"
+
+
+def surd_refusal_text(problem: SurdProblem) -> str:
+    """The one sentence every door gives for an answer the shared reader cannot read."""
+    return f"The answer is not in a form this checker reads ({problem.detail}); use a number, a fraction or a square root such as sqrt(2)/2 or 3*sqrt(2)."
+
+
+def _surd_refusal(problem: SurdProblem) -> projection.ConnectRefusal:
+    if problem.kind == "negative":
+        return _refusal("ROOT_DOMAIN_INVALID", "A real root requires a non-negative radicand.")
+    if problem.kind == "large":
+        return _refusal("EXPONENT_LIMIT_EXCEEDED", "Exact values exceed the declared rational size limit.")
+    return _refusal("EXPONENT_INPUT_INVALID", surd_refusal_text(problem))
+
+
 def _parse_answer(value: str, *, symbolic: bool = False) -> str:
     if not isinstance(value, str) or not value.strip():
         raise _refusal("EXPONENT_INPUT_INVALID", "answer must be an exact value.")
-    text = value.strip().lower().replace("√", "sqrt")
     if symbolic:
-        text = re.sub(r"\s+", "", text)
-        if re.fullmatch(r"sqrt\([+-]?\d+(?:/\d+)?\)", text):
-            radicand = text[text.index("(") + 1 : -1]
-            return _sqrt_symbol(_fraction(radicand, "answer"))
-        if re.fullmatch(r"[+-]?\d+(?:/\d+)?(?:\*sqrt\([+-]?\d+(?:/\d+)?\))?", text):
-            if "*sqrt(" in text:
-                coefficient, inner = text.split("*sqrt(", 1)
-                return f"{_fraction_text(_fraction(coefficient, 'answer'))}*{_sqrt_symbol(_fraction(inner[:-1], 'answer'))}"
-            return _fraction_text(_fraction(text, "answer"))
-    return _fraction_text(_fraction(text, "answer"))
+        try:
+            return surd_receipt_text(read_surd(value))
+        except SurdProblem as problem:
+            raise _surd_refusal(problem) from problem
+    return _fraction_text(_fraction(value.strip().lower().replace("√", "sqrt"), "answer"))
 
 
 def _sqrt_symbol(value: Fraction) -> str:
     if value < 0:
         raise _refusal("ROOT_DOMAIN_INVALID", "A real root requires a non-negative radicand.")
-    if value == 0:
-        return "0"
-    n, d = value.numerator, value.denominator
-    nr, dr = math.isqrt(n), math.isqrt(d)
-    if nr * nr == n and dr * dr == d:
-        return _fraction_text(Fraction(nr, dr))
-    # Pull out square factors for a compact exact symbolic form.
-    outside_n = outside_d = 1
-    factor = 2
-    while factor * factor <= n:
-        while n % (factor * factor) == 0:
-            n //= factor * factor
-            outside_n *= factor
-        factor += 1
-    factor = 2
-    while factor * factor <= d:
-        while d % (factor * factor) == 0:
-            d //= factor * factor
-            outside_d *= factor
-        factor += 1
-    outside = Fraction(outside_n, outside_d)
-    inner = Fraction(n, d)
-    radical = f"sqrt({_fraction_text(inner)})"
-    if outside == 1:
-        return radical
-    return f"{_fraction_text(outside)}*{radical}"
+    return surd_receipt_text(Surd(1 if value else 0, value))
 
 
 def _nth_perfect_root(value: Fraction, index: int) -> Fraction | None:
@@ -246,7 +382,15 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
     claimed = _parse_answer(answer, symbolic=symbolic) if kind != "power_identity" else str(answer).strip().lower()
     if kind == "power_identity" and claimed not in {"true", "false"}:
         raise _refusal("EXPONENT_INPUT_INVALID", "power_identity answer must be true or false.")
-    verdict = "EXPONENT_TRUE" if claimed == computed else "EXPONENT_FALSE"
+    computed_shown, claimed_shown = computed, claimed
+    if symbolic:
+        # Roots are numbers, so equal values are equal whatever the spelling; the
+        # receipt keeps the historical canonical text, the sentence one rationalized form.
+        computed_value, claimed_value = read_surd(computed), read_surd(claimed)
+        computed_shown, claimed_shown = surd_display_text(computed_value), surd_display_text(claimed_value)
+        verdict = "EXPONENT_TRUE" if claimed_value == computed_value else "EXPONENT_FALSE"
+    else:
+        verdict = "EXPONENT_TRUE" if claimed == computed else "EXPONENT_FALSE"
     if kind == "power_identity":
         if verdict == "EXPONENT_TRUE":
             sentence = f"True — {label}"
@@ -255,8 +399,8 @@ def check_exponents(kind: str, problem: str, answer: str) -> dict[str, Any]:
         else:
             sentence = "False — the identity does not hold; the claim said it does."
     else:
-        sentence = f"True — {label} = {computed}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed}, not {claimed}"
-    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": MAX_ABS}}
+        sentence = f"True — {label} = {computed_shown}" if verdict == "EXPONENT_TRUE" else f"False — {label} = {computed_shown}, not {claimed_shown}"
+    core = {"schema": SCHEMA, "case_id": CASE_ID, "kind": kind, "problem": canonical_problem, "answer": claimed, "computed": computed, "verdict": verdict, "scope": SCOPE, "limits": {"maximum_exponent": MAX_EXPONENT, "maximum_absolute_value": str(MAX_ABS)}}
     if kind == "power" and _fraction(raw.get("base"), "base") == 0 and _integer(raw.get("exponent"), "exponent") == 0:
         # The plain-language 0^0 route is an explicit product convention.  It
         # is receipt-bound so removing or changing this field invalidates the
@@ -272,9 +416,12 @@ def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") != SCHEMA:
         raise _refusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA}.")
     try:
-        expected = check_exponents(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
+        expected = projection.replay_receipt(
+            packet,
+            lambda: check_exponents(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"],
+            "EXPONENT_REPLAY_MISMATCH",
+            "The saved exponent receipt differs from exact recomputation.",
+        )
     except KeyError as exc:
         raise _refusal("EXPONENT_RECEIPT_INVALID", "The exponent receipt is missing a required field.") from exc
-    if json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=True) != json.dumps(expected, sort_keys=True, separators=(",", ":"), ensure_ascii=True):
-        raise _refusal("EXPONENT_REPLAY_MISMATCH", "The saved exponent receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

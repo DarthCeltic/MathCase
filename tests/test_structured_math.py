@@ -121,5 +121,229 @@ class StructuredMathTests(unittest.TestCase):
         self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE")
 
 
+class IdentitySentenceNamesWhereItHoldsTests(unittest.TestCase):
+    """An identity with a variable denominator holds only where both sides are defined."""
+
+    def _sentence(self, kind, problem, answer, verdict="STRUCTURED_TRUE"):
+        result = fraction_server.mathcase_check_math(kind, problem, answer)
+        self.assertFalse(result.get("refused"), result)
+        self.assertEqual(result["data"]["verdict"], verdict, result)
+        return result["data"]["answer_sentence"]
+
+    def test_variable_denominators_name_the_excluded_values(self):
+        for kind, problem, answer, excluded in (
+            ("identity", "x/x", "1", "x ≠ 0"),
+            ("simplify", "x/x", "1", "x ≠ 0"),
+            ("identity", "(x^2-1)/(x-1)", "x + 1", "x ≠ 1"),
+            ("identity", "x^2/x", "x", "x ≠ 0"),
+            ("identity", "(x^2-4)/(x+2)", "x - 2", "x ≠ -2"),
+        ):
+            with self.subTest(problem=problem):
+                sentence = self._sentence(kind, problem, answer, "STRUCTURED_TRUE_ON_SMALLER_DOMAIN")
+                self.assertIn("only", sentence)
+                self.assertIn(excluded, sentence)
+                self.assertNotIn("for all rational variables", sentence)
+
+    def test_the_same_divisor_on_both_sides_keeps_the_plain_verdict(self):
+        sentence = self._sentence("identity", "1/x + 1/x", "2/x")
+        self.assertIn("wherever both sides are defined", sentence)
+        self.assertIn("x ≠ 0", sentence)
+
+    def test_identity_without_a_variable_denominator_invents_no_exclusion(self):
+        for problem, answer in (("x + 1", "1 + x"), ("(x + 1)^2", "x^2 + 2*x + 1"), ("x/2", "x*1/2")):
+            with self.subTest(problem=problem):
+                sentence = self._sentence("identity", problem, answer)
+                self.assertIn("for all rational variables", sentence)
+                self.assertNotIn("≠", sentence)
+
+
+class StoredReceiptsStillReplayTests(unittest.TestCase):
+    """Every receipt of these five checkers kept anywhere in the repository verifies,
+    except the ones a correction deliberately retired."""
+
+    SCHEMAS = (
+        "mathcase-calculus-v1", "mathcase-exponents-roots-v1", "mathcase-geometry-units-v1",
+        "mathcase-trigonometry-v1", "mathcase-structured-math-v1",
+    )
+    # Issued by an earlier revision with a verdict the engine no longer gives
+    # (an undefined point called a tangent line); kept as test input.
+    SUPERSEDED = {"f52f43148957"}
+    SUFFIXES = (".json", ".md", ".py", ".html", ".js", ".txt", ".yml", ".yaml", ".ipynb")
+
+    def _stored(self):
+        import json
+        import os
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        decoder = json.JSONDecoder()
+        found = {}
+
+        def walk(value, where):
+            if isinstance(value, dict):
+                if value.get("schema") in self.SCHEMAS and "receipt_sha256" in value:
+                    found.setdefault(value["receipt_sha256"], (where, value))
+                for item in value.values():
+                    walk(item, where)
+            elif isinstance(value, list):
+                for item in value:
+                    walk(item, where)
+
+        for folder, names, files in os.walk(root):
+            names[:] = [name for name in names if name not in {".git", "node_modules", "__pycache__"}]
+            for name in files:
+                path = Path(folder) / name
+                if path.suffix not in self.SUFFIXES or path.stat().st_size > 5_000_000:
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                if "receipt_sha256" not in text or not any(schema in text for schema in self.SCHEMAS):
+                    continue
+                try:
+                    walk(json.loads(text), path.name)
+                    continue
+                except ValueError:
+                    pass
+                position = text.find("{")
+                while position != -1:
+                    try:
+                        value, _end = decoder.raw_decode(text, position)
+                        walk(value, path.name)
+                    except ValueError:
+                        pass
+                    position = text.find("{", position + 1)
+        return found
+
+    def test_every_stored_receipt_verifies_or_is_listed_as_superseded(self):
+        stored = self._stored()
+        self.assertTrue(stored, "no stored receipt found; the scan is not looking in the right place")
+        for digest, (where, packet) in stored.items():
+            with self.subTest(receipt=digest[:12], file=where):
+                try:
+                    verdict = catalog.replay(packet)["data"]["verdict"]
+                except ConnectRefusal as refusal:
+                    self.assertEqual(refusal.code, "RECEIPT_SUPERSEDED", refusal.why)
+                    self.assertIn(digest[:12], self.SUPERSEDED)
+                else:
+                    self.assertEqual(verdict, "RECEIPT_VERIFIED")
+                    self.assertNotIn(digest[:12], self.SUPERSEDED)
+
+
+class RestrictedIdentityTests(unittest.TestCase):
+    """An identity that holds only where both sides are defined is true on a smaller domain, not plain true."""
+
+    def _door(self, kind, problem, answer):
+        return fraction_server.mathcase_check_math(kind, problem, answer)
+
+    def _replays(self, result):
+        return catalog.replay(result["data"]["receipt"])["data"]["verdict"] == "RECEIPT_VERIFIED"
+
+    def test_a_variable_divisor_makes_the_verdict_restricted(self):
+        import copy
+
+        for kind, problem, answer, excluded in (
+            ("identity", "x/x", "1", "x ≠ 0"),
+            ("simplify", "x/x", "1", "x ≠ 0"),
+            ("simplify", "(x^2-1)/(x-1)", "x + 1", "x ≠ 1"),
+            ("identity", "x^2/x", "x", "x ≠ 0"),
+            ("identity", "x + 0/x", "x", "x ≠ 0"),
+            ("identity", "x", "x + 0/(x-2)", "x ≠ 2"),
+        ):
+            with self.subTest(problem=problem, answer=answer):
+                result = self._door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE_ON_SMALLER_DOMAIN", result)
+                self.assertIn(excluded, result["data"]["answer_sentence"])
+                self.assertIn("only", result["data"]["answer_sentence"])
+                self.assertNotIn("for all rational variables", result["data"]["answer_sentence"])
+                self.assertEqual(result["data"]["receipt"]["result"]["restriction"], [excluded])
+                self.assertTrue(self._replays(result))
+                forged = copy.deepcopy(result["data"]["receipt"])
+                forged["result"]["restriction"] = []
+                with self.assertRaises(ConnectRefusal):
+                    catalog.replay(forged)
+
+    def test_without_a_divisor_it_stays_plainly_true(self):
+        for kind, problem, answer in (
+            ("identity", "x + 1", "1 + x"),
+            ("identity", "(x + 1)^2", "x^2 + 2*x + 1"),
+            ("simplify", "x/2", "x*1/2"),
+            ("evaluate", "2 + 2", "4"),
+        ):
+            with self.subTest(problem=problem):
+                result = self._door(kind, problem, answer)
+                self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE", result)
+                self.assertTrue(self._replays(result))
+
+    def test_a_wrong_identity_with_a_divisor_is_still_false(self):
+        result = self._door("identity", "x/x", "2")
+        self.assertEqual(result["data"]["verdict"], "STRUCTURED_FALSE", result)
+
+    def test_algebra_kinds_refuse_a_variable_divisor_whatever_it_is(self):
+        for kind, problem, answer in (
+            ("roots", "x*(x-1)/(x-1)", "0"),
+            ("roots", "x + 0/(x^2-2)", "0"),
+            ("roots", "0/x", "0"),
+            ("inequality", "x + 0/x > 0", "x > 0"),
+            ("inequality", "1/(x-1) > 0", "x > 1"),
+            ("factorization", "(x^2-1)/(x-1)", "x + 1"),
+        ):
+            with self.subTest(kind=kind, problem=problem):
+                result = self._door(kind, problem, answer)
+                self.assertTrue(result.get("refused"), result)
+
+
+class StructuredSentenceAgreesWithReceiptTests(unittest.TestCase):
+    """The values a sentence leaves out are the receipt's restriction, and are exactly where a divisor is 0."""
+
+    def test_the_stated_exclusions_are_exactly_the_zeros_of_the_divisors(self):
+        from fractions import Fraction
+
+        for a in range(1, 8):
+            for problem, answer, zero in (
+                (f"(x^2-{a * a})/(x-{a})", f"x + {a}", lambda x, a=a: x == a),
+                (f"(x^2-{a * a})/(x+{a})", f"x - {a}", lambda x, a=a: x == -a),
+                (f"x/(x-{a})*(x-{a})", "x", lambda x, a=a: x == a),
+            ):
+                with self.subTest(problem=problem):
+                    result = fraction_server.mathcase_check_math("identity", problem, answer)
+                    self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE_ON_SMALLER_DOMAIN", result)
+                    restriction = result["data"]["receipt"]["result"]["restriction"]
+                    self.assertIn(", ".join(restriction) + " only", result["data"]["answer_sentence"])
+                    for k in range(-20, 21):
+                        x = Fraction(k, 2)
+                        stated_ok = all(
+                            (x != Fraction(item.split("≠")[1].strip())) if item.startswith("x ≠") else False
+                            for item in restriction
+                        )
+                        self.assertEqual(stated_ok, not zero(x), (restriction, x))
+
+
+class RootSearchCostTests(unittest.TestCase):
+    """The rational-root search is bounded before it allocates, and each divisor list is built once."""
+
+    def test_worst_divisor_inside_the_size_limit_stays_cheap(self):
+        calls = []
+        original = structured_math._divisors_of
+
+        def counting(number):
+            found = original(number)
+            calls.append(len(found))
+            return found
+
+        # 735134400 has 1344 divisors, the most below 10^9; x^2 + 735134400 has no real root.
+        divisor = "x^2 + 735134400*x + 735134400"
+        structured_math._divisors_of = counting
+        try:
+            result = fraction_server.mathcase_check_math("identity", f"x/({divisor})*({divisor})", "x")
+        finally:
+            structured_math._divisors_of = original
+        self.assertEqual(result["data"]["verdict"], "STRUCTURED_TRUE_ON_SMALLER_DOMAIN", result)
+        # one list for the constant term and one for the leading coefficient, never rebuilt per candidate
+        self.assertLessEqual(len(calls), 4, calls)
+        self.assertLessEqual(sum(calls[i] * calls[j] for i in range(len(calls)) for j in range(len(calls)) if i < j), 2_000_000, calls)
+
+
 if __name__ == "__main__":
     unittest.main()

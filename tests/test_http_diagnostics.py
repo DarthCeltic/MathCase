@@ -35,7 +35,7 @@ class DiagnosticsTests(unittest.TestCase):
                 "typed_cases", "registry_packages", "runnable_packages", "documented_packages", "cataloged_packages", "note",
             })
             self.assertEqual(body, {
-                "status": "ok", "version": "1.21.0", "commit": "",
+                "status": "ok", "version": "1.21.0", "engine_revision": "2026-12-10-domain-surd-r3", "commit": "",
                 "formal_index": {"status": "not-fetched", "revision": "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a"},
             })
             self.assertRegex(health.headers["x-request-id"], r"^[0-9a-f]{32}$")

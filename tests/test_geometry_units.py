@@ -130,5 +130,25 @@ class GeometryUnitsTests(unittest.TestCase):
                         catalog.replay(forged)
 
 
+class GeometrySurdSpellingTests(unittest.TestCase):
+    """Distances and hypotenuses are compared by value through the shared surd reader."""
+
+    def test_distance_accepts_every_spelling_of_one_value(self):
+        problem = '{"x1":0,"y1":0,"x2":"1/2","y2":"1/2"}'
+        for spelling in ("sqrt(1/2)", "1/2*sqrt(2)", "sqrt(2)/2", "1/sqrt(2)", "sqrt(8)/4"):
+            with self.subTest(spelling=spelling):
+                result = fraction_server.mathcase_check_math("distance", problem, spelling)
+                self.assertEqual(result["data"]["verdict"], "GEOMETRY_TRUE", result)
+                self.assertEqual(result["data"]["receipt"]["computed"], "sqrt(1/2)")
+                self.assertEqual(result["data"]["receipt"]["answer"], "sqrt(1/2)")
+
+    def test_unequal_values_are_false_and_unreadable_ones_keep_the_geometry_code(self):
+        problem = '{"x1":0,"y1":0,"x2":"1/2","y2":"1/2"}'
+        for spelling in ("-sqrt(2)/2", "sqrt(3)/2", "1/2"):
+            with self.subTest(spelling=spelling):
+                self.assertEqual(fraction_server.mathcase_check_math("distance", problem, spelling)["data"]["verdict"], "GEOMETRY_FALSE")
+        self.assertEqual(fraction_server.mathcase_check_math("distance", problem, "2^(1/2)/2").get("code"), "GEOMETRY_INPUT_INVALID")
+
+
 if __name__ == "__main__":
     unittest.main()
