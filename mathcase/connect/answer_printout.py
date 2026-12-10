@@ -506,11 +506,13 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         polynomial = _polynomial_working(data.get("parsed_problem"), derivative_ast)
         computed_display = polynomial[0] if polynomial is not None else _engine_expression_text(derivative_ast, computed)
         claimed = str((receipt or {}).get("answer", data.get("answer", "")))
+        where_match = re.search(r"wherever it is defined(?: \([^)]*\))?", str(data.get("answer_sentence") or ""))
+        where = f" {where_match.group(0)}" if where_match else ""
         if verdict == "CALCULUS_TRUE":
-            answer = f"True — the derivative of {problem} is {computed_display}."
+            answer = f"True — the derivative of {problem} is {computed_display}{where}."
         elif verdict == "CALCULUS_FALSE":
             claimed_display = _safe_claim_text(claimed)
-            answer = f"False — the derivative of {problem} is {computed_display}, not {claimed_display}."
+            answer = f"False — the derivative of {problem} is {computed_display}{where}, not {claimed_display}."
         working = _engine_working(data.get("parsed_problem"), derivative_ast, computed_display)
         process = ["Read the caller's expression through the engine parser.", "Applied the exact derivative rules represented in the receipt.", "Ran the exact symbolic derivative checker."]
     elif data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality":

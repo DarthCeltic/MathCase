@@ -94,7 +94,10 @@ bounds that cannot be wrong. A condition that is false gives
 `CALCULUS_DOMAIN_UNDEFINED`, with a plain sentence such as "f(x) = 0/x has no
 value at x = 0, so it has no tangent line there". A condition the checker
 cannot settle gives `CALCULUS_DOMAIN_UNDECIDED`, naming the condition; it never
-gives a verdict, because an undecided condition is not a proved one. A limit at
+gives a verdict, because an undecided condition is not a proved one. Square
+roots are compared exactly at a point (`sqrt(2) - sqrt(2)` is 0 and
+`sqrt(3) - sqrt(2)` is not), and where such a value is 0 the sign of the
+derivative near the point decides each side. A limit at
 a point where the expression is defined on a side of it, such as `x/x` at 0,
 is still answered; a point that is the only point of the domain has no limit
 and no tangent line.
@@ -129,11 +132,11 @@ rationalized spelling, such as `sqrt(2)/2`.
 still verifies. A receipt that is internally consistent but whose verdict the
 current engine no longer gives, or whose input it now declines, is not verified:
 replay returns `RECEIPT_SUPERSEDED`, the verdict it was submitted with, the
-current result and the engine revision (shown on the health page). Only the
-receipts on the project's archived list, whose copy and origin are known, are
-also described as issued by version 1.21.0, source `265f836`. A receipt whose
-bytes were changed is still refused as a mismatch, never reported as
-superseded. The two receipts named above, and any other receipt for an undefined
+current result and the engine revision (shown on the health page). The refusal
+says only that the engine does not give that verdict today; it says nothing
+about who issued the packet or when, because a digest only shows that the
+fields agree with each other. A receipt whose bytes were changed is still
+refused as a mismatch, never reported as superseded. The two receipts named above, and any other receipt for an undefined
 point, are superseded.
 
 **Large numbers in new receipts.** A limit of 10^30 printed as `1e+30` after a
@@ -150,8 +153,19 @@ checks every outcome, and `tests/test_exponents_roots.py` holds the Node round
 trip fixtures and the cross-door test that sends every spelling through every
 door. They also replay every stored receipt of these checkers in the repository.
 
-**Not covered.** The checker declines, rather than guesses, when a domain
-condition cannot be settled: sums of unlike roots inside a divisor, `ln` or
-`sqrt` of a non-polynomial argument over a long interval, and an answer that
-uses `abs`, which is not in the supported notation (so `ln(abs(x))` for the
-integral of `1/x` is declined as notation, not certified).
+**Some correct earlier verdicts are now declined.** An earlier version answered
+inputs whose domain it never checked, and some of those answers happened to be
+right. Where the conditions cannot be settled exactly the checker now declines.
+For example, the limit of `0*ln(sin(x^2))` at 0 was answered 0, which is
+correct; it is now declined as undecided because the checker cannot prove that
+`sin(x^2)` is positive next to 0. The same happens for a sign condition on an
+argument it cannot bound, for a sum of unlike roots inside a divisor, and for
+an answer whose extra condition is not a polynomial (`ln(x-1)` or `cos(x)` as a
+divisor in the answer), which it reports as undecided rather than as a
+restriction. A sentence that names an exact result, or a domain, is checked
+against the receipt and against an independent oracle in the tests.
+
+**Not covered.** `abs` is read only inside `ln` (`ln(abs(x))` is true for the
+antiderivative of `1/x`; `abs(x)` alone is declined as notation). Tangent lines
+and integrals of non-polynomial expressions are still limited to what the
+polynomial engine can compute.

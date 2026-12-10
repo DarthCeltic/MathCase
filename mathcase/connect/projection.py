@@ -41,20 +41,6 @@ class ConnectRefusal(RuntimeError):
 # revision) writes every number a JavaScript reader could change as a string.
 ENGINE_REVISION = "2026-12-10-domain-surd-r2"
 
-# Receipts the project holds that an earlier engine really issued, each beside the
-# copy it came from.  Only these digests get the historical wording; for any other
-# packet the engine knows nothing about who issued it.
-ARCHIVED_RECEIPTS: dict[str, dict[str, str]] = {
-    "f52f43148957b5d44114be1e72b58402f2c6abe8cbb302491482e0038413bdf7": {
-        "copy": "tests/test_calculus_structured.py",
-        "issued_by": "version 1.21.0, source 265f836",
-    },
-    "3521dffd015a6e792d99f3245e58a23f136479c022ef64d372305d4da69e4d53": {
-        "copy": "tests/test_exponents_roots.py",
-        "issued_by": "version 1.21.0, source 265f836",
-    },
-}
-
 SAFE_INTEGER = 2**53 - 1
 # Limits older receipts wrote as plain integers.  A JavaScript JSON round trip
 # turns 10**30 into 1e+30; a float that is exactly one of these is read back as
@@ -138,10 +124,10 @@ def replay_receipt(
     verified, and it is reported as superseded: the engine does not give this
     verdict today.  That says nothing about who issued the packet or when,
     because the digest only shows that the fields agree with each other, and
-    anyone can write a consistent packet.  Only a digest on ``ARCHIVED_RECEIPTS``
-    (receipts the project holds from an engine that really issued them) is
-    described as issued, and by whom.  A receipt whose digest does not match its
-    fields is never superseded, only refused.
+    anyone can write a consistent packet.  So the refusal names the verdict the
+    packet was submitted with and the verdict the engine gives now, never an
+    issuer.  A receipt whose digest does not match its fields is never
+    superseded, only refused.
     """
     consistent = receipt_matches_its_own_core(packet)
     try:
@@ -163,15 +149,6 @@ def _superseded(packet: dict[str, Any], current_result: str) -> ConnectRefusal:
         f"The fields of this receipt agree with its digest, but the current engine (revision {ENGINE_REVISION}) "
         f"does not give the verdict {submitted} for this input; it gives {current_result}. So it is not verified."
     )
-    archived = ARCHIVED_RECEIPTS.get(str(packet.get("receipt_sha256")))
-    if archived is not None:
-        return ConnectRefusal(
-            "RECEIPT_SUPERSEDED",
-            why + f" The project holds this receipt as one issued by {archived['issued_by']}.",
-            engine_revision=ENGINE_REVISION,
-            issued_verdict=submitted,
-            current_result=current_result,
-        )
     return ConnectRefusal(
         "RECEIPT_SUPERSEDED",
         why,
