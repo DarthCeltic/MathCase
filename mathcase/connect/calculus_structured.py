@@ -332,7 +332,7 @@ class _Parser:
                 argument_text = self.text[opening.end:closing.start].strip()
                 _guard_function_domain(token.value, argument, argument_text)
                 if token.value == "ln" and argument[0] == "func" and argument[1] == "abs":
-                    _note_domain("ne0", argument[2], _format(argument[2]))
+                    _note_domain("ne0", argument[2], f"abs({_format(argument[2])})")
                 elif token.value == "ln":
                     _note_domain("pos", argument, argument_text)
                 elif token.value == "sqrt":
@@ -1557,6 +1557,8 @@ _PHRASES = {
 
 
 def _why_undefined(condition: str, shown: str) -> str:
+    if condition == "ne0" and shown.startswith("abs("):
+        return f"ln needs a positive number, and {shown} is 0 there"
     if condition == "ne0":
         return f"it divides by {shown}, which is 0 there"
     if condition == "pos":
@@ -1608,9 +1610,34 @@ def _require_defined_at_and_near(atoms: list[tuple[str, Expr, str]], expression:
     _require_defined_near(atoms, expression, point, what, consequence, _HOLDS)
 
 
-def _require_limit_domain(atoms: list[tuple[str, Expr, str]], expression: str, point: Fraction) -> None:
+def _require_both_sides(atoms: list[tuple[str, Expr, str]], expression: str, point: Fraction, what: str) -> None:
+    """A tangent line needs the function defined on a whole interval on each side of the point."""
+    sides = {side: _decide_side(atoms, point, side) for side in (1, -1)}
+    place = f"x = {_fraction_text(point)}"
+    for status, atom in sides.values():
+        if status == _UNKNOWN:
+            raise _undecided_refusal(expression, f"on both sides of {place}", what, atom[0], atom[2])
+    for status, atom in sides.values():
+        if status == _FAILS:
+            raise _refusal(
+                "CALCULUS_DOMAIN_UNDEFINED",
+                f"{place} is an endpoint of the domain; a tangent line needs the function defined on both sides. "
+                f"f(x) = {expression} is not defined on a whole interval on one side of it ({_why_undefined(atom[0], atom[2])}).",
+            )
+
+
+def _require_limit_domain(atoms: list[tuple[str, Expr, str]], expression: str, point: Fraction) -> str | None:
+    """None for a two-sided limit; "right" or "left" when the function lives on that side only (proved on both sides)."""
     here, _atom = _decide_at(atoms, point)
     _require_defined_near(atoms, expression, point, "the limit", "it has no limit there", here)
+    sides = {side: _decide_side(atoms, point, side) for side in (1, -1)}
+    if all(status == _HOLDS for status, _atom in sides.values()):
+        return None
+    place = f"x = {_fraction_text(point)}"
+    for status, atom in sides.values():
+        if status == _UNKNOWN:
+            raise _undecided_refusal(expression, f"on both sides of {place}", "the limit", atom[0], atom[2])
+    return "right" if sides[1][0] == _HOLDS else "left"
 
 
 def _require_defined_at_infinity(atoms: list[tuple[str, Expr, str]], expression: str) -> None:
@@ -1643,9 +1670,9 @@ def _walk_atoms(expr: Expr) -> list[tuple[str, Expr, str]]:
     """The domain conditions of a built expression (the derivative the checker computed)."""
     found: list[tuple[str, Expr, str]] = []
 
-    def add(condition: str, inner: Expr) -> None:
+    def add(condition: str, inner: Expr, shown: str | None = None) -> None:
         if _contains_variable(inner):
-            found.append((condition, inner, _format(inner)))
+            found.append((condition, inner, shown or _format(inner)))
 
     def walk(node: Expr) -> None:
         kind = node[0]
@@ -1660,7 +1687,7 @@ def _walk_atoms(expr: Expr) -> list[tuple[str, Expr, str]]:
             walk(node[1])
         elif kind == "func":
             if node[1] == "ln" and node[2][0] == "func" and node[2][1] == "abs":
-                add("ne0", node[2][2])
+                add("ne0", node[2][2], f"abs({_format(node[2][2])})")
             elif node[1] == "ln":
                 add("pos", node[2])
             elif node[1] == "sqrt":
@@ -1732,27 +1759,62 @@ def _positive_multiple(first: dict[int, Fraction], second: dict[int, Fraction]) 
     return ratio > 0 and all(first[key] == ratio * second[key] for key in first)
 
 
+def _sign_pattern(poly: dict[int, Fraction]) -> int | None:
+    """1 if the polynomial is >= 0 for every real x, -1 if it is <= 0 for every real x, 0 if it changes sign, None if unsettled."""
+    if not poly:
+        return None
+    if _is_constant(poly):
+        return 1 if poly[0] > 0 else -1
+    bound = 1 + max(abs(value / poly[max(poly)]) for value in poly.values())
+    markers = _root_markers(poly, -bound, bound)
+    if markers is None:
+        return None
+    samples = [-bound, bound]
+    previous = -bound
+    for left_end, right_end in sorted(_marker_ends(marker) for marker in markers):
+        samples.append((previous + left_end) / 2)
+        previous = right_end
+    samples.append((previous + bound) / 2)
+    signs = {_sign(_poly_eval(poly, sample)) for sample in samples} - {0}
+    if signs == {1}:
+        return 1
+    if signs == {-1}:
+        return -1
+    return 0 if signs == {1, -1} else None
+
+
+def _roots_excluded_by(poly: dict[int, Fraction], claim: list[tuple[str, dict[int, Fraction]]]) -> bool:
+    """Whether every real root of poly is a value the claim already leaves out."""
+    rest = _p_squarefree(poly)
+    for other_kind, other in claim:
+        if other_kind in {"ne", "pos"} and not _is_constant(rest):
+            rest = _p_divmod(rest, _p_gcd(rest, other))[0]
+    return _is_constant(rest) or _no_real_roots(rest)
+
+
 def _implied(constraint: tuple[str, dict[int, Fraction]], claim: list[tuple[str, dict[int, Fraction]]]) -> bool:
-    """Whether every x the claim allows satisfies this constraint, by cancelling shared roots or matching signs."""
+    """Whether every x the claim allows satisfies this constraint (proved), by cancelling shared roots, matching signs or constant sign."""
     kind, poly = constraint
     if kind == "ne":
-        rest = _p_squarefree(poly)
-        for other_kind, other in claim:
-            if other_kind in {"ne", "pos"} and not _is_constant(rest):
-                rest = _p_divmod(rest, _p_gcd(rest, other))[0]
-        return _is_constant(rest) or _no_real_roots(rest)
+        return _roots_excluded_by(poly, claim)
     for other_kind, other in claim:
         if (other_kind == "pos" or (other_kind == "nonneg" and kind == "nonneg")) and _positive_multiple(poly, other):
             return True
-    return _no_real_roots(poly) and _poly_eval(poly, Fraction(0)) > 0
+    pattern = _sign_pattern(poly)
+    if kind == "nonneg":
+        return pattern == 1
+    return pattern == 1 and _roots_excluded_by(poly, claim)
 
 
 def _restriction_for(constraint: tuple[str, dict[int, Fraction]]) -> list[str] | None:
-    """The values a constraint leaves out, said exactly, or None when the engine cannot say them."""
+    """The values a constraint leaves out, in the simplest exact form, or None when the engine cannot say them."""
     from mathcase.connect import structured_math
 
     kind, poly = constraint
     if kind == "ne":
+        return structured_math.excluded_values_for_x([_p_squarefree(poly)])
+    if kind == "pos" and _sign_pattern(poly) == 1:
+        # p > 0 where p is never negative is exactly "p is not 0"
         return structured_math.excluded_values_for_x([_p_squarefree(poly)])
     if max(poly, default=0) != 1:
         if max(poly, default=0) < 2:
@@ -1765,8 +1827,39 @@ def _restriction_for(constraint: tuple[str, dict[int, Fraction]]) -> list[str] |
     return [f"x {symbol} {_fraction_text(root)}"]
 
 
-def _compare_domains(claim_atoms: list[tuple[str, Expr, str]], answer_atoms: list[tuple[str, Expr, str]]) -> tuple[str, list[str] | str]:
-    """('same', []) when the answer is defined wherever the claim is, ('restricted', where) when it is defined on less, ('undecided', shown) when that cannot be said."""
+def _witness_candidates(poly: dict[int, Fraction]) -> list[Fraction]:
+    found: list[Fraction] = []
+    root = _rational_root_between(poly, Fraction(-10**6), Fraction(10**6))
+    if root is not None:
+        found.append(root)
+    found.extend(sorted((Fraction(k, 2) for k in range(-24, 25)), key=lambda value: (abs(value), value)))
+    return found
+
+
+def _fails_at(constraint: tuple[str, dict[int, Fraction]], x0: Fraction) -> bool:
+    kind, poly = constraint
+    value = _poly_eval(poly, x0)
+    return value == 0 if kind == "ne" else value <= 0 if kind == "pos" else value < 0
+
+
+def _witness_for(constraint: tuple[str, dict[int, Fraction]], claim_atoms: list[tuple[str, Expr, str]]) -> Fraction | None:
+    """A rational point where the claim is defined and this constraint fails, or None."""
+    for x0 in _witness_candidates(constraint[1]):
+        if _fails_at(constraint, x0) and all(_atom_at(atom, x0) == _HOLDS for atom in claim_atoms):
+            return x0
+    return None
+
+
+def _compare_domains(
+    claim_atoms: list[tuple[str, Expr, str]], answer_atoms: list[tuple[str, Expr, str]]
+) -> tuple[str, list[str] | str, list[str]]:
+    """What the answer's domain is next to the claim's, proved either way or declined.
+
+    ('same', [], []): the answer is defined wherever the claim is (proved).
+    ('restricted', where, witnesses): there is a point of the claim's domain where the answer is undefined
+        (each witness is such a point), and ``where`` is the excluded set in its simplest exact form.
+    ('undecided', shown, []): neither could be proved.
+    """
     claim: list[tuple[str, dict[int, Fraction]]] = []
     for atom in claim_atoms:
         constraints = _constraints(atom)
@@ -1774,20 +1867,24 @@ def _compare_domains(claim_atoms: list[tuple[str, Expr, str]], answer_atoms: lis
             claim.extend(constraints)
     claim_keys = {(atom[0], _key(atom[1])) for atom in claim_atoms}
     restriction: list[str] = []
+    witnesses: list[str] = []
     for atom in answer_atoms:
         if (atom[0], _key(atom[1])) in claim_keys:
             continue
         constraints = _constraints(atom)
         if constraints is None:
-            return "undecided", atom[2]
+            return "undecided", atom[2], []
         for constraint in constraints:
             if _implied(constraint, claim):
                 continue
+            point = _witness_for(constraint, claim_atoms)
             statements = _restriction_for(constraint)
-            if statements is None:
-                return "undecided", atom[2]
+            if point is None or statements is None:
+                return "undecided", atom[2], []
             restriction.extend(item for item in statements if item not in restriction)
-    return ("restricted", restriction) if restriction else ("same", [])
+            if _fraction_text(point) not in witnesses:
+                witnesses.append(_fraction_text(point))
+    return ("restricted", restriction, witnesses) if restriction else ("same", [], [])
 
 
 def _simplified_text(expr: Expr) -> str:
@@ -1863,7 +1960,7 @@ def _where_defined(atoms: list[tuple[str, Expr, str]]) -> str:
 
 def _antiderivative_sentence(problem_atoms: list[tuple[str, Expr, str]], expected: Expr, expected_text: str, problem: str, answer: str) -> str:
     """The sentence for a wrong antiderivative: the exact result is named only with the values it holds for."""
-    outcome, where = _compare_domains(problem_atoms, _walk_atoms(expected))
+    outcome, where, _witnesses = _compare_domains(problem_atoms, _walk_atoms(expected))
     if outcome == "same":
         return f"False — exact result is {expected_text}, not {answer}"
     if outcome == "restricted":
@@ -1902,11 +1999,11 @@ def _cancel_common(expr: Expr) -> Expr:
 
 def _decline_unproved(claim_atoms: list[tuple[str, Expr, str]], answer_atoms: list[tuple[str, Expr, str]], why: str) -> projection.ConnectRefusal:
     """No true or false could be shown: say so, naming an answer-side condition the checker could not state when that is the reason."""
-    outcome, found = _compare_domains(claim_atoms, answer_atoms)
+    outcome, found, _witnesses = _compare_domains(claim_atoms, answer_atoms)
     if outcome == "undecided":
         return _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"The answer may be defined on a smaller domain than the claim, and this checker cannot say exactly where: it could not state where {found} is defined. So it gives no verdict.",
+            f"This checker could not prove whether the answer is defined everywhere the claim is, or where it is not: it could not settle where {found} is defined. So it gives no verdict.",
         )
     return _refusal("CALCULUS_NOT_PROVABLY_EQUAL", why)
 
@@ -1925,19 +2022,23 @@ def _agreement(
     parsed_problem: Expr | None = None,
 ) -> dict[str, Any]:
     """The verdict for 'these two functions agree': true, true only on a smaller domain, or declined."""
-    outcome, found = _compare_domains(claim_atoms, answer_atoms)
+    outcome, found, witnesses = _compare_domains(claim_atoms, answer_atoms)
     if outcome == "undecided":
         raise _refusal(
             "CALCULUS_DOMAIN_UNDECIDED",
-            f"The answer {answer} may be defined on a smaller domain than the claim, and this checker cannot say exactly where: it could not state where {found} is defined. So it gives no verdict.",
+            f"This checker could not prove whether the answer {answer} is defined everywhere the claim is, or where it is not: it could not settle where {found} is defined. So it gives no verdict.",
         )
     if outcome == "restricted":
         where = ", ".join(found)
-        sentence = f"True for {where} only — the answer {answer} agrees with the claim wherever it is defined; for the rest of the claim's domain it is undefined."
+        example = witnesses[0]
+        sentence = (
+            f"True for {where} only — the answer {answer} agrees with the claim wherever it is defined; "
+            f"it has no value at x = {example}, where the claim does."
+        )
         return _result(
             kind, problem, answer, "CALCULUS_TRUE_ON_SMALLER_DOMAIN", computed,
-            worked + [f"The answer is defined only where {where}, which is less than the problem's domain."],
-            {**details, "restriction": found}, parsed_problem=parsed_problem, true_sentence=sentence,
+            worked + [f"The answer is defined only where {where}; at x = {example} the claim is defined and the answer is not."],
+            {**details, "restriction": found, "witness": witnesses}, parsed_problem=parsed_problem, true_sentence=sentence,
         )
     return _result(kind, problem, answer, "CALCULUS_TRUE", computed, worked, details, parsed_problem=parsed_problem, true_sentence=lead + _where_defined(claim_atoms) if claim_atoms else None)
 
@@ -2178,6 +2279,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
         parsed, atoms = _parse_domain(expression)
         _validate_constant_domains(parsed)
         numerator, denominator = _poly_rational(_cancel_common(parsed))
+        only_side = None
         if location.casefold() in {"inf", "+inf", "infinity", "+infinity"}:
             _require_defined_at_infinity(atoms, expression.strip())
             if not numerator:
@@ -2194,7 +2296,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
                     expected = numerator[n_degree] / denominator[d_degree]
         else:
             point = _parse_fraction(location)
-            _require_limit_domain(atoms, expression.strip(), point)
+            only_side = _require_limit_domain(atoms, expression.strip(), point)
             numerator, denominator = _cancel_at_point(numerator, denominator, point)
             den = _poly_eval(denominator, point)
             if den == 0:
@@ -2202,7 +2304,17 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
             expected = _poly_eval(numerator, point) / den
         claimed = _parse_fraction(answer)
         verdict = "CALCULUS_TRUE" if expected == claimed else "CALCULUS_FALSE"
-        return _result(kind, problem, answer, verdict, _fraction_text(expected), ["Parsed the expression as an exact rational function.", f"Evaluated the rational limit at {location} without floating point.", f"The exact limit is {_fraction_text(expected)}."], {"expected": _fraction_text(expected), "claimed": _fraction_text(claimed), "location": location})
+        limit_details = {"expected": _fraction_text(expected), "claimed": _fraction_text(claimed), "location": location}
+        true_sentence = false_sentence = None
+        worked = ["Parsed the expression as an exact rational function.", f"Evaluated the rational limit at {location} without floating point.", f"The exact limit is {_fraction_text(expected)}."]
+        if only_side is not None:
+            limit_details["side"] = only_side
+            below = only_side == "right"
+            gap = f"f(x) = {expression.strip()} is undefined just {'below' if below else 'above'} x = {_fraction_text(point)}"
+            true_sentence = f"True — {_fraction_text(expected)}, as a limit from the {only_side} only; {gap}."
+            false_sentence = f"False — the limit from the {only_side} is {_fraction_text(expected)}, not {answer}; it exists from that side only, because {gap}."
+            worked.append(f"Only the limit from the {only_side} exists: {gap}.")
+        return _result(kind, problem, answer, verdict, _fraction_text(expected), worked, limit_details, true_sentence=true_sentence, false_sentence=false_sentence)
     expression, fields = _field_problem(problem)
     if "at" not in fields and "x" not in fields:
         raise _refusal("CALCULUS_INPUT_INVALID", "Use expression; at=2 for a tangent line.")
@@ -2210,6 +2322,7 @@ def check_calculus(kind: str, problem: str, answer: str) -> dict[str, Any]:
     parsed, atoms = _parse_domain(expression)
     _validate_constant_domains(parsed)
     _require_defined_at_and_near(atoms, expression.strip(), point, "it has no tangent line there", "the tangent line")
+    _require_both_sides(atoms, expression.strip(), point, "the tangent line")
     parsed = _cancel_common(parsed)
     polynomial = _poly_exact(parsed)
     value = _poly_eval(polynomial, point)

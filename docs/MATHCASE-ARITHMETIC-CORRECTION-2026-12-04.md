@@ -79,7 +79,7 @@ has already been redeployed.
 Two wrong verdicts were found in the structured checkers, and a second review
 found that the first correction still gave a wrong verdict for other
 expressions of the same kind. Both are corrected by engine revision
-`2026-12-10-domain-surd-r2`. The version that first shipped the two wrong
+`2026-12-10-domain-surd-r3`. The version that first shipped the two wrong
 verdicts was 1.21.0, source `265f836`.
 
 **An expression is defined where it was typed, not where it simplifies.** The
@@ -102,6 +102,18 @@ a point where the expression is defined on a side of it, such as `x/x` at 0,
 is still answered; a point that is the only point of the domain has no limit
 and no tangent line.
 
+**An endpoint of the domain.** The tangent line of `0*sqrt(x)` at 0 was
+certified true, using the function on one side only. A tangent line needs the
+function defined on both sides, so it is now declined with "x = 0 is an
+endpoint of the domain; a tangent line needs the function defined on both
+sides"; this is a corrected verdict, and the old receipt is superseded. A
+limit at an endpoint is still answered, but only as a named one-sided limit:
+for `0*ln(sqrt(x)-sqrt(2))` at 2 the sentence says "limit from the right only"
+and that the function is undefined just below 2, and the receipt carries
+`side`. Both facts are proved (the function is defined on a whole interval on
+that side and undefined on a whole interval on the other); if either is not
+proved, or the point is the only point of the domain, there is no verdict.
+
 **What the answer is defined on counts too.** A derivative, an antiderivative,
 an identity or a simplification says two functions agree. When the answer is
 defined wherever the problem is, the verdict is true, and it names where
@@ -109,10 +121,16 @@ defined wherever the problem is, the verdict is true, and it names where
 example `ln(x)` for the integral of `1/x`, `x+0/x` for the integral of `1`,
 `2*x+0/x` for the derivative of `x^2`, or `x/x = 1`, the verdict is
 `CALCULUS_TRUE_ON_SMALLER_DOMAIN` (`STRUCTURED_TRUE_ON_SMALLER_DOMAIN` for an
-identity). It states the values left out, and the receipt carries them as
-`restriction`, which replay checks. It is neither a true nor a false: the
-functions agree wherever both are defined. If the left-out values cannot be
-stated exactly, the checker declines with `CALCULUS_DOMAIN_UNDECIDED`. A wrong
+identity), but only when the checker proves a point of the problem's domain
+where the answer has no value. The sentence names that point, the receipt
+carries it as `witness` and the values left out as `restriction` (in the
+simplest exact form, `x ≠ 0` rather than `x^2 > 0`), and replay checks both.
+When it proves the answer is defined everywhere the problem is, for example
+`ln(x^2)/2` for the integral of `1/x`, or `2*x+0*sqrt(x^2)` for the derivative
+of `x^2`, the verdict is plain true. It is neither a true nor a false: the
+functions agree wherever both are defined. If neither is proved, or the
+left-out values cannot be stated exactly, the checker declines with
+`CALCULUS_DOMAIN_UNDECIDED`. A wrong
 answer is still false. A tangent-line answer must be a line, with no hole.
 
 **Equal square roots are equal in every spelling.** The root checker compared
@@ -137,7 +155,7 @@ says only that the engine does not give that verdict today; it says nothing
 about who issued the packet or when, because a digest only shows that the
 fields agree with each other. A receipt whose bytes were changed is still
 refused as a mismatch, never reported as superseded. The two receipts named above, and any other receipt for an undefined
-point, are superseded.
+point or for a tangent line at an endpoint of the domain, are superseded.
 
 **Large numbers in new receipts.** A limit of 10^30 printed as `1e+30` after a
 round trip through JavaScript, which broke the digest. New receipts carry every

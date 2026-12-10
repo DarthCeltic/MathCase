@@ -39,7 +39,7 @@ class ConnectRefusal(RuntimeError):
 # with the old answer must say so instead of verifying it.
 # The revision names the rules a receipt was judged under.  Round 2 (this
 # revision) writes every number a JavaScript reader could change as a string.
-ENGINE_REVISION = "2026-12-10-domain-surd-r2"
+ENGINE_REVISION = "2026-12-10-domain-surd-r3"
 
 SAFE_INTEGER = 2**53 - 1
 # Limits older receipts wrote as plain integers.  A JavaScript JSON round trip
