@@ -79,8 +79,8 @@ has already been redeployed.
 Two wrong verdicts were found in the structured checkers, and a second review
 found that the first correction still gave a wrong verdict for other
 expressions of the same kind. Both are corrected by engine revision
-`2026-12-10-domain-surd-r3`. The version that first shipped the two wrong
-verdicts was 1.21.0, source `265f836`.
+`2026-12-10-domain-surd-r3`. The two wrong verdicts were found in version
+1.21.0, source `265f836`.
 
 **An expression is defined where it was typed, not where it simplifies.** The
 parser cancelled `0/x` to the constant `0` before the checks ran, so the
@@ -122,13 +122,14 @@ example `ln(x)` for the integral of `1/x`, `x+0/x` for the integral of `1`,
 `2*x+0/x` for the derivative of `x^2`, or `x/x = 1`, the verdict is
 `CALCULUS_TRUE_ON_SMALLER_DOMAIN` (`STRUCTURED_TRUE_ON_SMALLER_DOMAIN` for an
 identity), but only when the checker proves a point of the problem's domain
-where the answer has no value. The sentence names that point, the receipt
-carries it as `witness` and the values left out as `restriction` (in the
-simplest exact form, `x ≠ 0` rather than `x^2 > 0`), and replay checks both.
-When it proves the answer is defined everywhere the problem is, for example
-`ln(x^2)/2` for the integral of `1/x`, or `2*x+0*sqrt(x^2)` for the derivative
-of `x^2`, the verdict is plain true. It is neither a true nor a false: the
-functions agree wherever both are defined. If neither is proved, or the
+where the answer has no value. A restricted verdict is neither a plain true nor
+a false: the functions agree wherever both are defined. The sentence names that
+point, the receipt carries it as `witness` and the values left out as
+`restriction` (in the simplest exact form, `x ≠ 0` rather than `x^2 > 0`), and
+replay checks both. When the checker proves the answer is defined everywhere
+the problem is, for example `ln(x^2)/2` for the integral of `1/x`, or
+`2*x+0*sqrt(x^2)` for the derivative of `x^2`, the verdict is plain true. If
+neither is proved, or the
 left-out values cannot be stated exactly, the checker declines with
 `CALCULUS_DOMAIN_UNDECIDED`. A wrong
 answer is still false. A tangent-line answer must be a line, with no hole.
@@ -184,6 +185,7 @@ restriction. A sentence that names an exact result, or a domain, is checked
 against the receipt and against an independent oracle in the tests.
 
 **Not covered.** `abs` is read only inside `ln` (`ln(abs(x))` is true for the
-antiderivative of `1/x`; `abs(x)` alone is declined as notation). Tangent lines
+antiderivative of `1/x`); elsewhere it is declined as notation, except where a
+factor 0 removes it before the check (`0*abs(x)`). Tangent lines
 and integrals of non-polynomial expressions are still limited to what the
 polynomial engine can compute.
