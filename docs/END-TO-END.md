@@ -51,9 +51,10 @@ docker run --rm \
   bash -c 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-pip && python3 -m pip install --break-system-packages -q -r requirements-mcp.txt && python3 scripts/end_to_end_walk.py --work-dir /tmp/mathcase-end-to-end-run'
 ```
 
-The image used for the walk was `golang:1.27.5`; the earlier walk used
-`golang:1.27.4` with digest
+The walk recorded below was run on `golang:1.27.4` with digest
 `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`.
+The pinned toolchain is now Go 1.27.5, for the standard-library security fixes
+GO-2026-7038, 7049, 7051 and 7052; the walk has not been re-recorded on it.
 The script writes only to the supplied temporary work directory and exits
 non-zero when a command that it owns fails. A small Linux image has no Lean
 executable, so its fresh Lean check and fresh replay are reported as
@@ -67,9 +68,6 @@ below are relative to the temporary work directory unless marked otherwise.
 ```text
 go version
 go version go1.27.4 linux/amd64
-
-That earlier walk was recorded on Go 1.27.4. The current pinned toolchain is
-Go 1.27.5 for the standard-library security fixes.
 
 go build -o /tmp/mathcase-end-to-end-run/mathcase ./cmd/mathcase
 exit 0
