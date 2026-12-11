@@ -4818,7 +4818,10 @@ def _motion_trailing_traveler(
                     speed_index
                     for speed_index, speed in enumerate((first, second))
                     if speed.start() > object_end
-                    and re.search(r"\b(?:that|which|who)\b", text[object_end:speed.start()])
+                    and re.search(
+                        r"\b(?:that|which|who)\b|^\s*(?:going|driving|riding|sailing|moving|travelling)\b",
+                        text[object_end:speed.start()],
+                    )
                 ),
                 None,
             )
@@ -5066,6 +5069,23 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     first_trails = None
     assumptions = ["Both travelers start at the same time and keep constant speeds on one straight route."]
     if catch_up:
+        leader_question = re.search(
+            rf"\b(?:when|where)\s+(?:does|will)\s+(?:the\s+)?(?P<actor>{_MOTION_TRAVELER})\s+"
+            rf"(?:catch|overtake)\s+(?:the\s+)?(?P<target>{_MOTION_TRAVELER})\b",
+            text,
+        )
+        leader_relation = re.search(
+            rf"\b(?P<trailing>{_MOTION_TRAVELER})\b[^.!?;]*?\bbehind\b\s+(?:the\s+)?(?P<leading>{_MOTION_TRAVELER})\b",
+            text,
+        )
+        if leader_question and leader_relation:
+            if (
+                leader_question["actor"] == leader_relation["leading"]
+                and leader_question["target"] == leader_relation["trailing"]
+            ):
+                return _motion_review(
+                    "The named traveler starts ahead, so this route does not compute that catch-up direction."
+                )
         first_trails = _motion_trailing_traveler(text, first, second, speed_first, speed_second)
         if first_trails is None:
             return _motion_review("Which traveler starts behind? The two starting positions must be clear.")
@@ -5092,13 +5112,15 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     )
     if named_relation:
         names = (named_relation["subject"].casefold(), named_relation["object"].casefold())
-        for speed in (first, second):
-            occurrences = [
-                match.group(0).casefold()
-                for match in re.finditer(r"\b[a-z][a-z'-]*\b", text[:speed.start()], re.I)
-                if match.group(0).casefold() in names
-            ]
-            named_labels.append(occurrences[-1] if occurrences else "")
+        common_nouns = any(re.fullmatch(_MOTION_TRAVELER, name, re.I) for name in names)
+        if not common_nouns:
+            for speed in (first, second):
+                occurrences = [
+                    match.group(0).casefold()
+                    for match in re.finditer(r"\b[a-z][a-z'-]*\b", text[:speed.start()], re.I)
+                    if match.group(0).casefold() in names
+                ]
+                named_labels.append(occurrences[-1] if occurrences else "")
         if len(named_labels) != 2 or not all(named_labels) or named_labels[0] == named_labels[1]:
             named_labels = []
 
@@ -5125,7 +5147,10 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
                     speed_index
                     for speed_index, speed in enumerate((first, second))
                     if speed.start() > object_end
-                    and re.search(r"\b(?:that|which|who)\b", text[object_end:speed.start()])
+                    and re.search(
+                        r"\b(?:that|which|who)\b|^\s*(?:going|driving|riding|sailing|moving|travelling)\b",
+                        text[object_end:speed.start()],
+                    )
                 ),
                 None,
             )
