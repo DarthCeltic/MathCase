@@ -569,7 +569,7 @@ def robin_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None)
     if n > ROBIN_THEOREM_FROM:
         fact += (
             f" It holds for every number above {ROBIN_THEOREM_FROM}; that statement is equivalent to the Riemann hypothesis "
-            "(Robin 1984) and is now a theorem."
+            "(Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase)."
         )
     if claimed is None:
         return fact
