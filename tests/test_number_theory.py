@@ -952,7 +952,7 @@ class RobinTests(unittest.TestCase):
         self.assertEqual(data["answer_sentence"], "True — sigma(5040) = 19344. The bound e^gamma 5040 ln ln 5040 is 19237.062 (to 3 decimals). The inequality fails.")
         self.assertEqual(_call("robin", "5040", "holds")["verdict"], "NUMBER_FALSE")
         above = _call("robin", "10080", "holds")["answer_sentence"]
-        self.assertTrue(above.endswith("It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem."))
+        self.assertTrue(above.endswith("It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase)."))
         self.assertNotIn("equivalent to the Riemann hypothesis", _call("robin", "5040", "fails")["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 

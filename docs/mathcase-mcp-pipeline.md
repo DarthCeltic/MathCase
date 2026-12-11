@@ -271,7 +271,7 @@ there are). A question about Robin's inequality (`Does Robin's inequality hold f
 5040?`) compares sigma(n), summed exactly from the factorization, with e^gamma n ln ln n,
 enclosed between decimals with every step rounded outward and shown to 3 decimals; for n
 above 5040 the answer adds that the inequality holds for every such n, which is equivalent
-to the Riemann hypothesis (Robin 1984) and is now a theorem. The response carries the typed inputs, computed
+to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase). The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in

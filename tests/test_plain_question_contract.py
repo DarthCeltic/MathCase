@@ -655,7 +655,7 @@ ROBIN_QUESTIONS = (
 
 ROBIN_ABOVE_5040 = (
     "sigma(10080) = 39312. The bound e^gamma 10080 ln ln 10080 is 39877.519 (to 3 decimals). The inequality holds. "
-    "It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem."
+    "It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase)."
 )
 
 
