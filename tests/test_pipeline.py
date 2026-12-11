@@ -287,6 +287,90 @@ class MotionPipelineTests(unittest.TestCase):
         self.assertTrue(ordinary["motion_review"])
         self.assertIn("ordinary use", ordinary["teaching"])
 
+    def test_participle_speed_clauses_bind_object_and_mirrors(self):
+        participles = ("going", "driving", "riding", "sailing", "moving", "travelling")
+        for participle in participles:
+            question = (
+                f"A van that is 12 km behind a lorry {participle} 40 km/h is {participle} 64 km/h. "
+                "When does the van catch the lorry?"
+            )
+            with self.subTest(participle=participle, mirror=False):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
+                self.assertEqual(formalization["native_result"]["time"], "1/2")
+                self.assertEqual(formalization["native_result"]["first_distance"], "20")
+                self.assertEqual(formalization["native_result"]["second_distance"], "32")
+
+            mirror = (
+                f"A van that is 12 km behind a lorry {participle} 64 km/h is {participle} 40 km/h. "
+                "When does the van catch the lorry?"
+            )
+            with self.subTest(participle=participle, mirror=True):
+                formalization = self.state(mirror)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_NO_MEETING")
+                self.assertIn("never meet", formalization["plain_answer"])
+
+    def test_leader_catch_question_does_not_drop_direction_premise(self):
+        formalization = self.state(
+            "The car drives 90 km/h and the truck drives 60 km/h. The car is 30 km behind the truck. "
+            "When does the truck catch the car?"
+        )["formalization"]
+        self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertIn("starts ahead", formalization["teaching"])
+
+    def test_motion_participle_object_speeds_bind_or_decline(self):
+        cases = (
+            (
+                "A car 30 km behind a truck driving 60 km/h drives 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1",
+            ),
+            (
+                "A car 30 km behind a truck going 60 km/h goes 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1",
+            ),
+            (
+                "A car 30 km behind a truck riding at 60 km/h rides at 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1",
+            ),
+            (
+                "A boat 30 km behind a ferry sailing at 60 km/h sails at 90 km/h. When does the boat catch the ferry?",
+                "MOTION_COMPUTED", "1",
+            ),
+            (
+                "A car 30 km behind a truck moving at 60 km/h moves at 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1",
+            ),
+            (
+                "A car 30 km behind a truck travelling at 60 km/h travels at 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1",
+            ),
+        )
+        for question, verdict, time in cases:
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], verdict)
+                self.assertEqual(formalization["native_result"]["time"], time)
+
+        mirrors = (
+            "A car 30 km behind a truck driving 90 km/h drives 60 km/h. When does the car catch the truck?",
+            "A car 30 km behind a truck going 90 km/h goes 60 km/h. When does the car catch the truck?",
+            "A car 30 km behind a truck riding at 90 km/h rides at 60 km/h. When does the car catch the truck?",
+            "A boat 30 km behind a ferry sailing at 90 km/h sails at 60 km/h. When does the boat catch the ferry?",
+            "A car 30 km behind a truck moving at 90 km/h moves at 60 km/h. When does the car catch the truck?",
+            "A car 30 km behind a truck travelling at 90 km/h travels at 60 km/h. When does the car catch the truck?",
+        )
+        for question in mirrors:
+            with self.subTest(mirror=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_NO_MEETING")
+
+    def test_leader_catch_question_declines_instead_of_reversing_the_premise(self):
+        formalization = self.state(
+            "The car is 30 km behind the truck. The car drives 90 km/h and the truck drives 60 km/h. When does the truck catch the car?"
+        )["formalization"]
+        self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertIn("starts ahead", formalization["teaching"])
+
     def test_restore_retries_legacy_profile_after_current_action_refusal(self):
         state = pipeline._initial_state(
             "00000000-0000-0000-0000-000000000003", self.OWNER_QUESTION,
