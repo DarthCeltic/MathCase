@@ -1,0 +1,9 @@
+import Papers.arxiv_2203_07568.Counterexamples
+#check @Papers.arxiv_2203_07568.exists_counterexample_corollary_3_2_and_3_4
+#print axioms Papers.arxiv_2203_07568.exists_counterexample_corollary_3_2_and_3_4
+#check @Papers.arxiv_2203_07568.exists_counterexample_section_4_1_to_4_4
+#print axioms Papers.arxiv_2203_07568.exists_counterexample_section_4_1_to_4_4
+#check @Papers.arxiv_2203_07568.exists_counterexample_theorem_3_1_and_3_3
+#print axioms Papers.arxiv_2203_07568.exists_counterexample_theorem_3_1_and_3_3
+#check @Papers.arxiv_2203_07568.exists_counterexample_theorem_4_5_and_corollary_4_6
+#print axioms Papers.arxiv_2203_07568.exists_counterexample_theorem_4_5_and_corollary_4_6

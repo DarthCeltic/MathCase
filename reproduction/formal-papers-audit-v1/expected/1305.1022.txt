@@ -1,0 +1,49 @@
+COMPUTED: alpha^7 = 1
+COMPUTED: L = [alpha^0..alpha^6] = [1, 2, 4, 3, 6, 7, 5]
+COMPUTED: L are the 7 nonzero elements of GF(8): True
+COMPUTED: g(x) for x=0..7: [1, 1, 7, 7, 3, 3, 5, 5]
+COMPUTED: roots of g in GF(8): []  no root: True
+COMPUTED: g(L_i)^-1 for i=0..6: [1, 4, 6, 4, 2, 2, 6]
+COMPUTED: error e = 1000000  position k = 0
+COMPUTED:   S_0..S_6 = [1, 1, 1, 1, 1, 1, 1]
+COMPUTED:   paper variant output     = 1000000  correct: True
+COMPUTED:   reversed variant output  = 1000000  correct: True
+COMPUTED:   control output           = 1000000  correct: True
+COMPUTED: error e = 0100000  position k = 1
+COMPUTED:   S_0..S_6 = [4, 3, 6, 7, 5, 1, 2]
+COMPUTED:   paper variant output     = 0110100  correct: False
+COMPUTED:   reversed variant output  = 0001011  correct: False
+COMPUTED:   control output           = 0100000  correct: True
+COMPUTED: error e = 0010000  position k = 2
+COMPUTED:   S_0..S_6 = [6, 5, 2, 3, 7, 1, 4]
+COMPUTED:   paper variant output     = 0110100  correct: False
+COMPUTED:   reversed variant output  = 0001011  correct: False
+COMPUTED:   control output           = 0010000  correct: True
+COMPUTED: error e = 0001000  position k = 3
+COMPUTED:   S_0..S_6 = [4, 7, 2, 6, 1, 3, 5]
+COMPUTED:   paper variant output     = 0001011  correct: False
+COMPUTED:   reversed variant output  = 0110100  correct: False
+COMPUTED:   control output           = 0001000  correct: True
+COMPUTED: error e = 0000100  position k = 4
+COMPUTED:   S_0..S_6 = [2, 7, 4, 5, 3, 1, 6]
+COMPUTED:   paper variant output     = 0110100  correct: False
+COMPUTED:   reversed variant output  = 0001011  correct: False
+COMPUTED:   control output           = 0000100  correct: True
+COMPUTED: error e = 0000010  position k = 5
+COMPUTED:   S_0..S_6 = [2, 5, 6, 4, 1, 7, 3]
+COMPUTED:   paper variant output     = 0001011  correct: False
+COMPUTED:   reversed variant output  = 0110100  correct: False
+COMPUTED:   control output           = 0000010  correct: True
+COMPUTED: error e = 0000001  position k = 6
+COMPUTED:   S_0..S_6 = [6, 3, 4, 2, 1, 5, 7]
+COMPUTED:   paper variant output     = 0001011  correct: False
+COMPUTED:   reversed variant output  = 0110100  correct: False
+COMPUTED:   control output           = 0000001  correct: True
+COMPUTED: control correct for all 7 weight-one errors: True
+COMPUTED: paper variant wrong for at least one weight-one error: True
+COMPUTED: reversed variant wrong for at least one weight-one error: True
+COMPUTED: paper variant: e_hat(alpha^k)==e_hat(alpha^(2k)) on weight-one outputs: True
+COMPUTED: reversed variant: e_hat(alpha^k)==e_hat(alpha^(2k)) on weight-one outputs: True
+COMPUTED: paper variant: symmetry holds on all 128 error vectors: True
+COMPUTED: reversed variant: symmetry holds on all 128 error vectors: True
+VERDICT: COUNTEREXAMPLE HOLDS

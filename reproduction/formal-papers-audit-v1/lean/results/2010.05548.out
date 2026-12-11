@@ -1,0 +1,23 @@
+@Papers.arxiv_2010_05548.not_isSemiParallelHypersurface_of_covDeriv_xi : ∀ {E_M : Type u_1} {H_M : Type u_2}
+  {M : Type u_3} {E_N : Type u_4} {H_N : Type u_5} {N : Type u_6} [inst : NormedAddCommGroup E_M]
+  [inst_1 : NormedSpace ℝ E_M] [inst_2 : FiniteDimensional ℝ E_M] [inst_3 : TopologicalSpace H_M]
+  (I_M : ModelWithCorners ℝ E_M H_M) [inst_4 : TopologicalSpace M] [inst_5 : ChartedSpace H_M M] [I_M.Boundaryless]
+  [T2Space M] [inst_8 : IsManifold I_M (↑⊤) M] [inst_9 : Bundle.RiemannianBundle fun x => TangentSpace I_M x]
+  [inst_10 : IsContMDiffRiemannianBundle I_M (↑⊤) E_M fun x => TangentSpace I_M x] [inst_11 : NormedAddCommGroup E_N]
+  [inst_12 : NormedSpace ℝ E_N] [inst_13 : FiniteDimensional ℝ E_N] [inst_14 : TopologicalSpace H_N]
+  {I_N : ModelWithCorners ℝ E_N H_N} [inst_15 : TopologicalSpace N] [inst_16 : ChartedSpace H_N N] [inst_17 : T2Space N]
+  [inst_18 : IsManifold I_N (↑⊤) N] [inst_19 : Bundle.RiemannianBundle fun y => TangentSpace I_N y]
+  [inst_20 : IsContMDiffRiemannianBundle I_N (↑⊤) E_N fun y => TangentSpace I_N y] {s : ℕ}
+  {S : FramedGeometry.MetricFPKStructure I_N N s} {F₁ F₂ : N → ℝ} {F : Fin s → Fin s → N → ℝ},
+  FramedGeometry.IsGeneralizedFPKSpaceForm S F₁ F₂ F →
+    ∀ {φ : ContMDiffMap I_M I_N M N ↑⊤},
+      Papers.arxiv_2010_05548.IsTangentialHypersurface I_M S ⇑φ →
+        ∀ (k : Fin s) (x : M),
+          F k k (φ x) ≠ 0 →
+            (∀ (v : TangentSpace I_N (φ x)),
+                (↑(CovariantDerivative.leviCivitaConnection I_N N) (S.ξ k) (φ x)) v = -(S.φ (φ x)) v) →
+              ¬Papers.arxiv_2010_05548.IsSemiParallelHypersurface I_M I_N ⇑φ
+'Papers.arxiv_2010_05548.not_isSemiParallelHypersurface_of_covDeriv_xi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=17 build_secs=2849

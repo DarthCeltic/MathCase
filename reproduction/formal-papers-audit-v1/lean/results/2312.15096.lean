@@ -1,0 +1,14 @@
+import Papers.arxiv_2312_15096.Refutations
+import Papers.arxiv_2312_15096.RefuteLemma12
+import Papers.arxiv_2312_15096.OperationH
+import Papers.arxiv_2312_15096.LocalMoves
+#check @Papers.arxiv_2312_15096.counterexample_operationH_literal_increases_potential
+#print axioms Papers.arxiv_2312_15096.counterexample_operationH_literal_increases_potential
+#check @Papers.arxiv_2312_15096.counterexample_unlock_potential_unchanged
+#print axioms Papers.arxiv_2312_15096.counterexample_unlock_potential_unchanged
+#check @Papers.arxiv_2312_15096.disproof_lemma_j_sum_of_coords
+#print axioms Papers.arxiv_2312_15096.disproof_lemma_j_sum_of_coords
+#check @Papers.arxiv_2312_15096.disproof_lemma_pillar_surrounded
+#print axioms Papers.arxiv_2312_15096.disproof_lemma_pillar_surrounded
+#check @Papers.arxiv_2312_15096.disproof_low_component_size_bound
+#print axioms Papers.arxiv_2312_15096.disproof_low_component_size_bound

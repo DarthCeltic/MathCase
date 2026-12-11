@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class TwoEngineContractTests(unittest.TestCase):
     def test_registry_source_revision_and_shared_diagram_are_declared(self) -> None:
         registry = json.loads((ROOT / "reproduction" / "CASE_REGISTRY.json").read_text(encoding="utf-8"))
-        self.assertEqual(registry["source_revision"], "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76")
+        self.assertEqual(registry["source_revision"], "formal-papers-audit-v1")
         self.assertIn("question -> checker -> receipt", (ROOT / "README.md").read_text(encoding="utf-8"))
         architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
         self.assertIn("question -> checker -> receipt", architecture)

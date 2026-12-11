@@ -1,0 +1,132 @@
+Papers.arxiv_2312_15096.counterexample_operationH_literal_increases_potential : have C :=
+  Papers.arxiv_2312_15096.opHStrictCounterexample;
+have P := { x := 5, y := 0, zb := 1, zt := 1, hle := ⋯ };
+Papers.arxiv_2312_15096.IsValidConfig C ∧
+  (0, 0, 0) ∈ C ∧
+    ¬Papers.arxiv_2312_15096.IsFinished C ∧
+      ¬Papers.arxiv_2312_15096.AdmitsAtoE C ∧
+        ¬Papers.arxiv_2312_15096.AppliesF C ∧
+          ¬Papers.arxiv_2312_15096.AppliesFWith Papers.arxiv_2312_15096.repairedConfigPotential C ∧
+            (∃ R L,
+                Papers.arxiv_2312_15096.IsRoot C R ∧
+                  Papers.arxiv_2312_15096.IsLocallyFurthest C R (Sum.inl L) ∧
+                    (Papers.arxiv_2312_15096.lowHighGraph C).dist (Sum.inl R) (Sum.inl L) = 2 ∧
+                      Papers.arxiv_2312_15096.IsClearLow C R L ∧
+                        Papers.arxiv_2312_15096.IsClearingSubpillar C L P ∧
+                          (5, 0, 0) ∈ Papers.arxiv_2312_15096.lowCompCubes C L ∧
+                            ¬Papers.arxiv_2312_15096.AppliesG C (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                              ¬Papers.arxiv_2312_15096.AppliesGWith Papers.arxiv_2312_15096.repairedConfigPotential C
+                                    (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                                ∀ (q : Papers.arxiv_2312_15096.Coord),
+                                  Papers.arxiv_2312_15096.InClearingNeighborhood C P q → q ∈ C) ∧
+              have e := (4, 9, 0);
+              e ∉ C ∧
+                Papers.arxiv_2312_15096.InBoundingBox C e ∧
+                  (e.1 < P.x ∨ e.2.1 < P.y) ∧
+                    (∀ (e' : Papers.arxiv_2312_15096.Coord),
+                        e'.2.2 = 0 →
+                          e' ∉ C →
+                            Papers.arxiv_2312_15096.InBoundingBox C e' →
+                              e'.1 < P.x ∨ e'.2.1 < P.y → e'.2.1 < e.2.1 ∨ e'.2.1 = e.2.1 ∧ e'.1 ≤ e.1) ∧
+                      Papers.arxiv_2312_15096.configPotential C <
+                          Papers.arxiv_2312_15096.configPotential (Papers.arxiv_2312_15096.applyMove C (5, 0, 0) e) ∧
+                        Papers.arxiv_2312_15096.repairedConfigPotential C <
+                          Papers.arxiv_2312_15096.repairedConfigPotential
+                            (Papers.arxiv_2312_15096.applyMove C (5, 0, 0) e)
+'Papers.arxiv_2312_15096.counterexample_operationH_literal_increases_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_15096.counterexample_unlock_potential_unchanged : ∃ C C₁ C' P P',
+  Papers.arxiv_2312_15096.IsValidConfig C ∧
+    C.card = 3 ∧
+      ¬Papers.arxiv_2312_15096.IsFinished C ∧
+        Papers.arxiv_2312_15096.IsMaxSubpillar C P ∧
+          Papers.arxiv_2312_15096.IsNonCutSet C P.cubes ∧
+            Papers.arxiv_2312_15096.IsLocked C P ∧
+              ¬Papers.arxiv_2312_15096.AppliesA C P ∧
+                ¬Papers.arxiv_2312_15096.AppliesB C P ∧
+                  ¬Papers.arxiv_2312_15096.AppliesC C P ∧
+                    Papers.arxiv_2312_15096.AppliesD C P ∧
+                      Papers.arxiv_2312_15096.IsBottommostAdjSubpillar C P P' ∧
+                        P.zb = P'.zb ∧
+                          0 < P.zb ∧
+                            Papers.arxiv_2312_15096.IsMove C (P.x, P.y, P.zt) (P'.x, P'.y, P.zt) ∧
+                              C₁ = Papers.arxiv_2312_15096.applyMove C (P.x, P.y, P.zt) (P'.x, P'.y, P.zt) ∧
+                                Papers.arxiv_2312_15096.IsMove C₁ (P.x, P.y, P.zb) (P'.x, P'.y, P'.zb - 1) ∧
+                                  C' = Papers.arxiv_2312_15096.applyMove C₁ (P.x, P.y, P.zb) (P'.x, P'.y, P'.zb - 1) ∧
+                                    Papers.arxiv_2312_15096.IsMoveSeq 2 C C' ∧
+                                      Papers.arxiv_2312_15096.IsNonneg C' ∧
+                                        Papers.arxiv_2312_15096.coordSumZ C' = Papers.arxiv_2312_15096.coordSumZ C - 1 ∧
+                                          Papers.arxiv_2312_15096.configPotential C' =
+                                              Papers.arxiv_2312_15096.configPotential C ∧
+                                            Papers.arxiv_2312_15096.repairedConfigPotential C' <
+                                              Papers.arxiv_2312_15096.repairedConfigPotential C
+'Papers.arxiv_2312_15096.counterexample_unlock_potential_unchanged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_15096.disproof_lemma_j_sum_of_coords : ∀ (K : ℕ),
+  ∃ C R L P,
+    Papers.arxiv_2312_15096.IsValidConfig C ∧
+      ¬Papers.arxiv_2312_15096.IsFinished C ∧
+        ¬Papers.arxiv_2312_15096.AdmitsAtoE C ∧
+          (∀ (pot : Finset Papers.arxiv_2312_15096.Coord → ℤ), ¬Papers.arxiv_2312_15096.AppliesFWith pot C) ∧
+            Papers.arxiv_2312_15096.IsRoot C R ∧
+              Papers.arxiv_2312_15096.IsLocallyFurthest C R (Sum.inl L) ∧
+                (Papers.arxiv_2312_15096.lowHighGraph C).dist (Sum.inl R) (Sum.inl L) = 2 ∧
+                  Papers.arxiv_2312_15096.IsClearLow C R L ∧
+                    Papers.arxiv_2312_15096.IsClearingSubpillar C L P ∧
+                      4 ≤ P.cubes.card ∧
+                        ¬Papers.arxiv_2312_15096.AppliesG C (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                          ¬Papers.arxiv_2312_15096.AppliesGWith Papers.arxiv_2312_15096.repairedConfigPotential C
+                                (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                            (∀ (q : Papers.arxiv_2312_15096.Coord),
+                                Papers.arxiv_2312_15096.InClearingNeighborhood C P q → q ∉ C) ∧
+                              (2, 1, P.zt) ∈ C ∧
+                                ∀ (m : ℕ),
+                                  Papers.arxiv_2312_15096.IsMoveSeqPreserving (0, 0, 0) m C
+                                      (Papers.arxiv_2312_15096.shove C P 2 1) →
+                                    ↑K *
+                                          (Papers.arxiv_2312_15096.configPotential C -
+                                            Papers.arxiv_2312_15096.configPotential
+                                              (Papers.arxiv_2312_15096.shove C P 2 1)) <
+                                        ↑m ∧
+                                      ↑K *
+                                          (Papers.arxiv_2312_15096.repairedConfigPotential C -
+                                            Papers.arxiv_2312_15096.repairedConfigPotential
+                                              (Papers.arxiv_2312_15096.shove C P 2 1)) <
+                                        ↑m
+'Papers.arxiv_2312_15096.disproof_lemma_j_sum_of_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2312_15096.disproof_lemma_pillar_surrounded : have C := Papers.arxiv_2312_15096.counterexample12;
+Papers.arxiv_2312_15096.IsValidConfig C ∧
+  ¬Papers.arxiv_2312_15096.IsFinished C ∧
+    ¬Papers.arxiv_2312_15096.AdmitsAtoE C ∧
+      (∀ (pot : Finset Papers.arxiv_2312_15096.Coord → ℤ), ¬Papers.arxiv_2312_15096.AppliesFWith pot C) ∧
+        ∃ R L P,
+          Papers.arxiv_2312_15096.IsRoot C R ∧
+            Papers.arxiv_2312_15096.IsLocallyFurthest C R (Sum.inl L) ∧
+              (Papers.arxiv_2312_15096.lowHighGraph C).dist (Sum.inl R) (Sum.inl L) = 2 ∧
+                Papers.arxiv_2312_15096.IsClearLow C R L ∧
+                  Papers.arxiv_2312_15096.IsClearingSubpillar C L P ∧
+                    ¬Papers.arxiv_2312_15096.AppliesG C (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                      ¬Papers.arxiv_2312_15096.AppliesGWith Papers.arxiv_2312_15096.repairedConfigPotential C
+                            (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                        (∃ c₁ ∈ C, Papers.arxiv_2312_15096.InClearingNeighborhood C P c₁) ∧
+                          ∃ c₂ ∉ C, Papers.arxiv_2312_15096.InClearingNeighborhood C P c₂
+'Papers.arxiv_2312_15096.disproof_lemma_pillar_surrounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2312_15096.disproof_low_component_size_bound : ∀ (K : ℕ),
+  ∃ C R L P,
+    Papers.arxiv_2312_15096.IsValidConfig C ∧
+      ¬Papers.arxiv_2312_15096.IsFinished C ∧
+        ¬Papers.arxiv_2312_15096.AdmitsAtoE C ∧
+          (∀ (pot : Finset Papers.arxiv_2312_15096.Coord → ℤ), ¬Papers.arxiv_2312_15096.AppliesFWith pot C) ∧
+            Papers.arxiv_2312_15096.IsRoot C R ∧
+              Papers.arxiv_2312_15096.IsClearLow C R L ∧
+                Papers.arxiv_2312_15096.IsClearingSubpillar C L P ∧
+                  ¬Papers.arxiv_2312_15096.AppliesG C (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                    ¬Papers.arxiv_2312_15096.AppliesGWith Papers.arxiv_2312_15096.repairedConfigPotential C
+                          (Papers.arxiv_2312_15096.lowCompCubes C L) ∧
+                      (∀ (q : Papers.arxiv_2312_15096.Coord),
+                          Papers.arxiv_2312_15096.InClearingNeighborhood C P q → q ∉ C) ∧
+                        ↑K * (P.x + P.y + P.zt) < ↑(Papers.arxiv_2312_15096.lowCompCubes C L).card
+'Papers.arxiv_2312_15096.disproof_low_component_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=16 build_secs=217

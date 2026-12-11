@@ -1,0 +1,433 @@
+{
+  "schema": "mathcase-formal-papers-audit-include-v1",
+  "rows": [
+    {
+      "arxiv": "2107.07912",
+      "rank": "1",
+      "script": "scripts/2107.07912.py",
+      "label": "pending",
+      "class": "A",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun: standard 3 axioms",
+        "independent_check": "holds (earlier batch)",
+        "fidelity": "EXACT vs arXiv v1 Thm 1 (audit reviewers); TauCeti defs quoted by the second reviewer; standing-assumption search: none binding",
+        "journal": "Theorem 1's statement is the same in v1 and the accepted version (the journal version has text v1 lacks, e.g. an acknowledgement); journal abstract states it unconditionally; journal body unread",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, web search)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun: standard 3 axioms; script: holds (earlier batch)"
+      }
+    },
+    {
+      "arxiv": "2302.09660",
+      "rank": "6",
+      "script": "scripts/2302.09660.py",
+      "label": "defence failed",
+      "class": "A",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun: standard 3 axioms",
+        "independent_check": "holds; independent check fully computed, rejecting and accepting controls",
+        "fidelity": "EXACT vs arXiv v1 (audit reviewers); search done",
+        "journal": "stands in the latest arXiv version; journal version not read",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, web search)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun: standard 3 axioms; script: holds; independent check fully computed, rejecting and accepting controls"
+      }
+    },
+    {
+      "arxiv": "2304.04001",
+      "rank": "7",
+      "script": "scripts/2304.04001.py",
+      "label": "pending",
+      "class": "A? (role unchecked)",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun (file fetched from GitHub, SHA match, target recompiled): standard 3 axioms",
+        "independent_check": "holds (earlier batch)",
+        "fidelity": "EXACT vs arXiv v1 (audit reviewers); search done",
+        "journal": "the journal abstract does not state Theorem 10, so nothing is settled (journal body not read)",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, web search)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun (file fetched from GitHub, SHA match, target recompiled): standard 3 axioms; script: holds (earlier batch)"
+      }
+    },
+    {
+      "arxiv": "2212.08288",
+      "rank": "10",
+      "script": "scripts/2212.08288.py",
+      "label": "pending",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun (same method): standard 3 axioms",
+        "independent_check": "holds (earlier batch)",
+        "fidelity": "EXACT vs arXiv v1 (audit reviewers); geometricMean def quoted by the second reviewer; search done",
+        "journal": "stands in the journal version (Oper. Matrices 18(1), 2024, Proposition 3.1, same statement; read from the publisher's open PDF)",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, two web searches; 2 of the citing works read, the rest listed by title only)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun (same method): standard 3 axioms; script: holds (earlier batch)"
+      }
+    },
+    {
+      "arxiv": "2205.13752",
+      "rank": "23",
+      "script": "scripts/2205.13752.py",
+      "label": "pending",
+      "class": "A? (role unchecked)",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms",
+        "independent_check": "holds (earlier batch)",
+        "fidelity": "NARROWER: Lean refutes the three-letter alphabet only, so the printed lemma is still false; wording: \"fails for three letters\" (audit reviewers)",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds (earlier batch)"
+      }
+    },
+    {
+      "arxiv": "2403.16360",
+      "rank": "20",
+      "script": "scripts/2403.16360.py",
+      "label": "strong, pending",
+      "class": "A",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "not yet",
+        "independent_check": "holds: orbits 12, 12, 20, 20, none a power of 2 (rerun 2026-12-09)",
+        "fidelity": "an audit reviewer's reading; search pending",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: orbits 12, 12, 20, 20, none a power of 2 (rerun 2026-12-09)"
+      }
+    },
+    {
+      "arxiv": "2205.06515",
+      "rank": "28",
+      "script": "scripts/2205.06515.py",
+      "label": "strong, pending",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds: eigenvector minimum 29/56, non-eigenvector 1/2 (rerun)",
+        "fidelity": "an audit reviewer's reading; search pending",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: eigenvector minimum 29/56, non-eigenvector 1/2 (rerun)"
+      }
+    },
+    {
+      "arxiv": "1305.1022",
+      "rank": "33",
+      "script": "scripts/1305.1022.py",
+      "label": "holds, low weight",
+      "class": "A? (role unchecked)",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger)",
+        "independent_check": "holds: split decoder wrong on 6 of 7 in both orders, control right on 7 of 7 (rerun)",
+        "fidelity": "EXACT (audit reviewers, r2): the garbled algorithm was reconstructed; the Frobenius argument does not depend on it; text-only check",
+        "journal": "unknown (IJCSIS)",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: split decoder wrong on 6 of 7 in both orders, control right on 7 of 7 (rerun)"
+      }
+    },
+    {
+      "arxiv": "2102.10836",
+      "rank": "34",
+      "script": "scripts/2102.10836.py",
+      "label": "weak",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds for the literal sentence: 0 of 16 edge sets strongly connected (rerun)",
+        "fidelity": "needs a second reader: the physical constraints are not checked",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds for the literal sentence: 0 of 16 edge sets strongly connected (rerun)"
+      }
+    },
+    {
+      "arxiv": "2102.03576",
+      "rank": "12",
+      "script": "scripts/2102.03576.py",
+      "label": "replay and reading",
+      "class": "A",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger)",
+        "independent_check": "arithmetic only: 4/27 < 1/4 and four more (rerun)",
+        "fidelity": "EXACT (r2): M_z = multiplication by z_1⋯z_N, per the paper's weight formulas; hypotheses equal",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: arithmetic only: 4/27 < 1/4 and four more (rerun)"
+      }
+    },
+    {
+      "arxiv": "2312.16651",
+      "rank": "16",
+      "script": "scripts/2312.16651.py",
+      "label": "strong, pending",
+      "class": "A",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "not yet",
+        "independent_check": "holds: Paley tournament on Z_7, α = 3, formula gives 3, κ = 2; controls satisfy the formula (rerun)",
+        "fidelity": "quotes a reader report; search pending",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: Paley tournament on Z_7, α = 3, formula gives 3, κ = 2; controls satisfy the formula (rerun)"
+      }
+    },
+    {
+      "arxiv": "2406.07878",
+      "rank": "9",
+      "script": "scripts/2406.07878.py",
+      "label": "strong, wording limit",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds: 0 of 512 profiles at γ = 1, 99/100, 999/1000 under the all-starts reading (eq. 14); fixed start (1,2,1) refuted, starts (1,1,2) and (2,1,1) leave 2 each (rerun)",
+        "fidelity": "quotes reader-reported; wording limit: never \"no equilibrium from any start\"; discounted claim refuted only near γ = 1",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: 0 of 512 profiles at γ = 1, 99/100, 999/1000 under the all-starts reading (eq. 14); fixed start (1,2,1) refuted, starts (1,1,2) and (2,1,1) leave 2 each (rerun)"
+      }
+    },
+    {
+      "arxiv": "1502.01824",
+      "rank": "24",
+      "script": "scripts/1502.01824.py",
+      "label": "strong via Prop 2.4 (was weak); Def 2.2 cannot tell",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger)",
+        "independent_check": "holds under the reader's reading: K3 grog number 2 on all 48 pairs; P3 control gives 2 and 4 (rerun)",
+        "fidelity": "EXACT for Thm 2.6, Prop 2.4 and Cor 2.8; CANNOT TELL for the Def 2.2 'greedy' claim. **Lead with Prop 2.4** (a parity argument shows its '+n' is impossible under any reading) (r2)",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds under the reader's reading: K3 grog number 2 on all 48 pairs; P3 control gives 2 and 4 (rerun)"
+      }
+    },
+    {
+      "arxiv": "2312.15096",
+      "rank": "2",
+      "script": "scripts/2312.15096.py",
+      "label": "holds, figure check needed; wording: \"Lemma 11 as printed fails on this configuration\" only",
+      "class": "B",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger). Second reviewer rerun of rank 2 matches.",
+        "independent_check": "holds: 12-cube induced path, four standing assumptions true, 0 admissible moves of types (a)–(g), clearing pillar of height 1, N mixed (1 occupied, 3 empty) under all four readings; both controls pass (rerun)",
+        "fidelity": "figure-dependent: move types (a)–(e) are drawn in Figs 2–3, so a reader must check the figures; quotes reader-reported (a model reader)",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "Lean: first replayer replay: standard 3 axioms, SHA = GitHub (ledger). Second reviewer rerun of rank 2 matches.; script: holds: 12-cube induced path, four standing assumptions true, 0 admissible moves of types (a)–(g), clearing pillar of height 1, N mixed (1 occupied, 3 empty) under all four readings; both controls pass (rerun)"
+      }
+    },
+    {
+      "arxiv": "2408.07073",
+      "rank": "A-r40",
+      "script": "scripts/2408.07073.py",
+      "label": "class D",
+      "class": "D-reading-or-heuristic",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds: R_R hollow, two proper submodules summing to the whole module (corank ≥ 2 vs 1); δ = 0 control fails to build Q (rerun)",
+        "fidelity": "a model reader single reader; an audit reviewer judged",
+        "journal": "unknown",
+        "defence": "partly holds (a compatibility hypothesis of Theorem 3.3 is omitted in Theorem 4.7)",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: R_R hollow, two proper submodules summing to the whole module (corank ≥ 2 vs 1); δ = 0 control fails to build Q (rerun)"
+      }
+    },
+    {
+      "arxiv": "2403.10247",
+      "rank": "A-r40",
+      "script": "scripts/2403.10247.py",
+      "label": "class E, acknowledged by the authors (arXiv 2412.20906 v2, Remark 3.6)",
+      "class": "E-acknowledged",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds: T = I, U = −I gives ρ(U⁺V) = 2 vs the formula's 2/3; U = 2I controls give 1/2 (rerun)",
+        "fidelity": "arXiv v1 only; hypothesis is L⁺ ∩ K",
+        "journal": "JMAA 2025 version unread: **version-of-record check first**",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds: T = I, U = −I gives ρ(U⁺V) = 2 vs the formula's 2/3; U = 2I controls give 1/2 (rerun)"
+      }
+    },
+    {
+      "arxiv": "2304.08864",
+      "rank": "A-r40",
+      "script": "scripts/2304.08864.py",
+      "label": "class B, reading named",
+      "class": "B-supporting",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay: standard 3 axioms, SHA = GitHub (ledger).",
+        "independent_check": "holds under the weighted reading: weights (60, 40), one item, 1/80 vs 1/120; the equal-weight control has no envy (rerun)",
+        "fidelity": "must name the reading: ex-ante envy-freeness is defined only inside Thm 11's proof (the unweighted counterexample is weights (1, 2) with three items)",
+        "journal": "unknown",
+        "defence": "not recorded",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "script: holds under the weighted reading: weights (60, 40), one item, 1/80 vs 1/120; the equal-weight control has no envy (rerun)"
+      }
+    },
+    {
+      "arxiv": "2305.03690",
+      "rank": "A-r40",
+      "script": "scripts/2305.03690.py",
+      "label": "class A, pending",
+      "class": "A-main",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun: standard 3 axioms, SHA = GitHub (ledger)",
+        "independent_check": "holds: t = 1 exact value l/(2l−1) (8/15 at l = 8) vs the claimed limit 1/4; brute-force brackets contain it for l ≤ 8 (rerun)",
+        "fidelity": "EXACT for part (i) (second, blind read; refutes it only when p1 > 0); the other parts not compared",
+        "journal": "no journal version found (arXiv, Crossref, web search)",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, web search)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun: standard 3 axioms, SHA = GitHub (ledger); script: holds: t = 1 exact value l/(2l−1) (8/15 at l = 8) vs the claimed limit 1/4; brute-force brackets contain it for l ≤ 8 (rerun)"
+      }
+    },
+    {
+      "arxiv": "2204.10489",
+      "rank": "A-r40",
+      "script": "scripts/2204.10489.py",
+      "label": "class A, pending",
+      "class": "A-main",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun: standard 3 axioms",
+        "independent_check": "holds: 24×24 matrix exactly symmetric for m = 0..3 with a0 = 1/4, a1 = 1/16; controls pass (rerun)",
+        "fidelity": "converse read literally, as the paper's own proof reads it",
+        "journal": "stands in the journal version (Oper. Matrices 17(4), 2023, Theorem 1, same statement; only a redundant \"or both are 0\" clause dropped; read from the publisher's open PDF)",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described)",
+        "prior_notice_by_others": "none found (Crossref, two web searches; 2 of the citing works read, the rest listed by title only)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun: standard 3 axioms; script: holds: 24×24 matrix exactly symmetric for m = 0..3 with a0 = 1/4, a1 = 1/16; controls pass (rerun)"
+      }
+    },
+    {
+      "arxiv": "2208.03398",
+      "rank": "A-r40",
+      "script": "scripts/2208.03398.py",
+      "label": "class A, pending",
+      "class": "A-main",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "first replayer replay + second reviewer rerun: standard 3 axioms, SHA = GitHub (ledger)",
+        "independent_check": "holds: identity case area 16; an explicit λ breaks m = 1 for every C1 up to 10^30; the m = n = 2 control holds (rerun; the second reviewer read the script: comparisons are exact Fractions, π bounded by 3 and 22/7 in the rigorous direction; floats are display only)",
+        "fidelity": "EXACT (second, blind read; reads \"any natural number m\" literally, so needs m ≠ n; \"circumscribed ball\" read as the smallest enclosing ball); first read by a single model reader",
+        "journal": "no journal version found (arXiv, Crossref, web search)",
+        "defence": "failed",
+        "later_correction": "none found on arXiv (search described) (22 of the author's 36 later papers read)",
+        "prior_notice_by_others": "none found (Crossref, web search)",
+        "rerun": "Lean: first replayer replay + second reviewer rerun: standard 3 axioms, SHA = GitHub (ledger); script: holds: identity case area 16; an explicit λ breaks m = 1 for every C1 up to 10^30; the m = n = 2 control holds (rerun; the second reviewer read the script: comparisons are exact Fractions, π bounded by 3 and 22/7 in the rigorous direction; floats are display only)"
+      }
+    },
+    {
+      "arxiv": "2401.00567",
+      "rank": "A-r40",
+      "script": null,
+      "label": "replay and reading; version of record unread",
+      "class": "A-open",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "queued",
+        "independent_check": "no script: argument (Re g = 1/2 a.e., while continuity of evaluation at 0 forces the limit to be 1)",
+        "fidelity": "an audit reviewer finds it sound",
+        "journal": "unknown",
+        "defence": "failed (numerical evidence only)",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "not recorded"
+      }
+    },
+    {
+      "arxiv": "2203.07568",
+      "rank": "A-r40",
+      "script": null,
+      "label": "FIXED-LATER (the journal version adds a hypothesis that excludes the example)",
+      "class": "FIXED-LATER",
+      "class_note": null,
+      "handed_off": false,
+      "checks": {
+        "lean_replay": "queued",
+        "independent_check": "no script: argument row; the third reader built its own counterexample (bilateral shift on ℓ∞(Z), a = (S B; 0 0), b = (0 0; C 0); spectrum of a + b accumulates at 0). The counterexample is the reader's, not DeepMind's",
+        "fidelity": "not yet: compare with DeepMind's counterexample after the Lean replay",
+        "journal": "unknown",
+        "defence": "partly holds",
+        "later_correction": "not yet",
+        "prior_notice_by_others": "not yet",
+        "rerun": "not recorded"
+      }
+    },
+    {
+      "arxiv": "2312.07566",
+      "rank": "35",
+      "script": null,
+      "label": "did not survive comparison",
+      "class": null,
+      "class_note": null,
+      "handed_off": false,
+      "checks": null
+    }
+  ]
+}

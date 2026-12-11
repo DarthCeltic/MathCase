@@ -1,0 +1,150 @@
+Papers.arxiv_2312_16651.not_forall_directedCycle_hasHKernel_of_not_isHeterochromatic : ¬∀ (n : ℕ) (C : Type) [Finite C]
+    (Dc : Papers.arxiv_2312_16651.HColoredDigraph (Fin n) C),
+    Nonempty (Fin n) →
+      Dc.digraph.IsLoopless →
+        Dc.digraph = Digraph.directedCycle n →
+          ¬Papers.arxiv_2312_16651.IsHeterochromatic Dc →
+            Papers.arxiv_2312_16651.HasHKernel (Papers.arxiv_2312_16651.monochromaticColorDigraph C) Dc
+'Papers.arxiv_2312_16651.not_forall_directedCycle_hasHKernel_of_not_isHeterochromatic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_pithayaDigraph_kernelSubdivisionNumber_eq : ¬∀ (n : ℕ) (p : Fin (n - 1) → ℕ),
+    2 ≤ n →
+      (∀ (i : Fin (n - 1)), 2 < p i) →
+        Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.pithayaDigraph p) = n
+'Papers.arxiv_2312_16651.not_forall_pithayaDigraph_kernelSubdivisionNumber_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_pithayaDisplayDigraph_kernelSubdivisionNumber_eq : ¬∀ (n : ℕ) (p : Fin (n - 1) → ℕ),
+    2 ≤ n →
+      (∀ (i : Fin (n - 1)), 2 < p i) →
+        Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.pithayaDisplayDigraph p) = n
+'Papers.arxiv_2312_16651.not_forall_pithayaDisplayDigraph_kernelSubdivisionNumber_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_splitRootProduct_hKernelSubdivisionNumber_le_sum : ¬∀ (m : ℕ) (VJ V VC : Type)
+    [Finite VJ] [Nonempty VJ] [Finite V] [Nonempty V] [Finite VC] (VG : Fin m → Type) [∀ (i : Fin m), Finite (VG i)]
+    [∀ (i : Fin m), Nonempty (VG i)] (T : Digraph VJ) (v : Fin m → VJ) (G : (i : Fin m) → Digraph (VG i))
+    (attach : (i : Fin m) → { w // T.Adj (v i) w } ⊕ { u // T.Adj u (v i) } → VG i)
+    (Dc : Papers.arxiv_2312_16651.HColoredDigraph V VC)
+    (e : Dc.digraph.Iso (Papers.arxiv_2312_16651.splitRootDigraph T v G attach)),
+    1 ≤ m →
+      Function.Injective v →
+        (∀ (i : Fin m), Function.Injective (attach i)) →
+          T.IsRootedTree →
+            T.IsOrientedTree →
+              Dc.digraph.IsLoopless →
+                (∀ (i : Fin m), (G i).IsLoopless ∧ (G i).IsStronglyConnected) →
+                  Papers.arxiv_2312_16651.hKernelSubdivisionNumber
+                      (Papers.arxiv_2312_16651.monochromaticColorDigraph VC) Dc ≤
+                    ∑ i,
+                      Papers.arxiv_2312_16651.hKernelSubdivisionNumber
+                        (Papers.arxiv_2312_16651.monochromaticColorDigraph VC)
+                        { digraph := G i,
+                          color := fun a b =>
+                            Dc.color ((RelIso.symm e) (Sum.inr ⟨i, a⟩)) ((RelIso.symm e) (Sum.inr ⟨i, b⟩)) }
+'Papers.arxiv_2312_16651.not_forall_splitRootProduct_hKernelSubdivisionNumber_le_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_splitRootProduct_monochromaticSubdivisionNumber_le_sum : ¬∀ (m : ℕ) (VJ V VC : Type)
+    [Finite VJ] [Nonempty VJ] [Finite V] [Nonempty V] [Finite VC] (VG : Fin m → Type) [∀ (i : Fin m), Finite (VG i)]
+    [∀ (i : Fin m), Nonempty (VG i)] (T : Digraph VJ) (v : Fin m → VJ) (G : (i : Fin m) → Digraph (VG i))
+    (attach : (i : Fin m) → { w // T.Adj (v i) w } ⊕ { u // T.Adj u (v i) } → VG i)
+    (Dc : Papers.arxiv_2312_16651.HColoredDigraph V VC)
+    (e : Dc.digraph.Iso (Papers.arxiv_2312_16651.splitRootDigraph T v G attach)),
+    1 ≤ m →
+      Function.Injective v →
+        (∀ (i : Fin m), Function.Injective (attach i)) →
+          T.IsRootedTree →
+            T.IsOrientedTree →
+              Dc.digraph.IsLoopless →
+                (∀ (i : Fin m), (G i).IsLoopless ∧ (G i).IsStronglyConnected) →
+                  Papers.arxiv_2312_16651.monochromaticSubdivisionNumber Dc ≤
+                    ∑ i,
+                      Papers.arxiv_2312_16651.monochromaticSubdivisionNumber
+                        { digraph := G i,
+                          color := fun a b =>
+                            Dc.color ((RelIso.symm e) (Sum.inr ⟨i, a⟩)) ((RelIso.symm e) (Sum.inr ⟨i, b⟩)) }
+'Papers.arxiv_2312_16651.not_forall_splitRootProduct_monochromaticSubdivisionNumber_le_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_choose_two : ¬∀ (V : Type) [Finite V]
+    [Nonempty V] (T : Digraph V),
+    T.IsTournament → Papers.arxiv_2312_16651.kernelSubdivisionNumber T = T.absorbingNumber.choose 2
+'Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_choose_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_sum : ¬∀ (V : Type) [Finite V] [Nonempty V]
+    (T : Digraph V),
+    T.IsTournament → Papers.arxiv_2312_16651.kernelSubdivisionNumber T = ∑ i ∈ Finset.Icc 1 (T.absorbingNumber - 1), i
+'Papers.arxiv_2312_16651.not_forall_tournament_kernelSubdivisionNumber_eq_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_triangularGrid_four_eq_ceil_half : ¬∀ (n : ℕ),
+    1 < n → Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.triangularGrid n 4) = (n + 1) / 2
+'Papers.arxiv_2312_16651.not_forall_triangularGrid_four_eq_ceil_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_add_two_eq : ¬∀ (k n : ℕ),
+    1 ≤ k →
+      1 < n →
+        Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.triangularGrid n (4 * k + 2)) =
+          k + (n + 1) / 2
+'Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_add_two_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_eq : ¬∀ (k n : ℕ),
+    1 ≤ k →
+      1 < n →
+        Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.triangularGrid n (4 * k)) =
+          k + (n + 1) / 2
+'Papers.arxiv_2312_16651.not_forall_triangularGrid_four_mul_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_triangularGrid_two_eq_ceil_half : ¬∀ (n : ℕ),
+    1 < n → Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.triangularGrid n 2) = (n + 1) / 2
+'Papers.arxiv_2312_16651.not_forall_triangularGrid_two_eq_ceil_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_triangularGrid_two_four_eq_ceil_half : ¬∀ (n m : ℕ),
+    1 < n →
+      m = 2 ∨ m = 4 →
+        Papers.arxiv_2312_16651.kernelSubdivisionNumber (Papers.arxiv_2312_16651.triangularGrid n m) = (n + 1) / 2
+'Papers.arxiv_2312_16651.not_forall_triangularGrid_two_four_eq_ceil_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_uniciclo_of_even_nonhetero : ¬∀ (V C : Type) [inst : Fintype V] [Finite C]
+    [Nonempty V] (Dc : Papers.arxiv_2312_16651.HColoredDigraph V C) (L : List V),
+    Dc.digraph.IsLoopless →
+      Dc.digraph.IsOriented →
+        Dc.digraph.toSimpleGraphInclusive.Connected →
+          (∃ a b,
+              Dc.digraph.Adj a b ∧
+                (a, b) ∈ Papers.arxiv_2312_16651.cycleArcSet L ∧
+                  (Dc.digraph.toSimpleGraphInclusive.deleteEdges {s(a, b)}).IsTree) →
+            Dc.digraph.IsDirectedCycle L →
+              (∀ (L' : List V), Dc.digraph.IsDirectedCycle L' → L' ~r L) →
+                Even L.length →
+                  ¬Papers.arxiv_2312_16651.IsHeterochromatic Dc →
+                    (¬∀ v ∈ L, Dc.digraph.outDegree v = 1) →
+                      Papers.arxiv_2312_16651.HasHKernel (Papers.arxiv_2312_16651.monochromaticColorDigraph C) Dc
+'Papers.arxiv_2312_16651.not_forall_uniciclo_of_even_nonhetero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2312_16651.not_forall_uniciclo_of_outDegree_ne_one : ¬∀ (V C : Type) [inst : Fintype V] [Finite C]
+    [Nonempty V] (Dc : Papers.arxiv_2312_16651.HColoredDigraph V C) (L : List V),
+    Dc.digraph.IsLoopless →
+      Dc.digraph.IsOriented →
+        Dc.digraph.toSimpleGraphInclusive.Connected →
+          (∃ a b,
+              Dc.digraph.Adj a b ∧
+                (a, b) ∈ Papers.arxiv_2312_16651.cycleArcSet L ∧
+                  (Dc.digraph.toSimpleGraphInclusive.deleteEdges {s(a, b)}).IsTree) →
+            Dc.digraph.IsDirectedCycle L →
+              (∀ (L' : List V), Dc.digraph.IsDirectedCycle L' → L' ~r L) →
+                (¬∀ v ∈ L, Dc.digraph.outDegree v = 1) →
+                  Papers.arxiv_2312_16651.HasHKernel (Papers.arxiv_2312_16651.monochromaticColorDigraph C) Dc
+'Papers.arxiv_2312_16651.not_forall_uniciclo_of_outDegree_ne_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=52 build_secs=2445

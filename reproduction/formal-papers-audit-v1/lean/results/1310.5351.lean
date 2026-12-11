@@ -1,0 +1,8 @@
+import Papers.arxiv_1310_5351.Counterexample
+import Papers.arxiv_1310_5351.MainRefutation
+#check @Papers.arxiv_1310_5351.not_isGUES_ceA
+#print axioms Papers.arxiv_1310_5351.not_isGUES_ceA
+#check @Papers.arxiv_1310_5351.not_proposition1_forall_switching
+#print axioms Papers.arxiv_1310_5351.not_proposition1_forall_switching
+#check @Papers.arxiv_1310_5351.not_proposition1_literal
+#print axioms Papers.arxiv_1310_5351.not_proposition1_literal

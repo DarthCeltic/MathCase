@@ -33,7 +33,6 @@ jobs:
           git fetch --no-tags --depth=1 origin
           5579b4738e39c7d9d6334a0f153bc6340434cea2
           4d1aea2f1124e60371a50265e739b740f03bcdbe
-          f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76
           839fdde23132312bf064f407a1caea774bf77b74
           28d1edcc88061b1883f978fdbceb230ad996cdb5
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0

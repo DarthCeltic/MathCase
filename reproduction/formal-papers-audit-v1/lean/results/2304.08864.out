@@ -1,0 +1,28 @@
+Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree : ∃ w W,
+  Papers.arxiv_2304_08864.IsZeroOneValuation W ∧
+    ¬Papers.arxiv_2304_08864.IsExAnteWeightedEnvyFree w
+        (Papers.arxiv_2304_08864.weightedBalancedLikePMF w (Papers.arxiv_2304_08864.sincereBids W)) W
+'Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree_of_ne_one_item : ∀
+  (w : Papers.arxiv_2304_08864.Entitlements 2),
+  w.weight 0 ≠ w.weight 1 →
+    have W := Papers.arxiv_2304_08864.zeroOneValuationOfBool fun x x_1 => true;
+    Papers.arxiv_2304_08864.IsZeroOneValuation W ∧
+      ¬Papers.arxiv_2304_08864.IsExAnteWeightedEnvyFree w
+          (Papers.arxiv_2304_08864.weightedBalancedLikePMF w (Papers.arxiv_2304_08864.sincereBids W)) W
+'Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree_of_ne_one_item' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree_of_ne_two_items : ∀
+  (w : Papers.arxiv_2304_08864.Entitlements 2),
+  w.weight 0 ≠ w.weight 1 →
+    have W := Papers.arxiv_2304_08864.zeroOneValuationOfBool fun x x_1 => true;
+    Papers.arxiv_2304_08864.IsZeroOneValuation W ∧
+      ¬Papers.arxiv_2304_08864.IsExAnteWeightedEnvyFree w
+          (Papers.arxiv_2304_08864.weightedBalancedLikePMF w (Papers.arxiv_2304_08864.sincereBids W)) W
+'Papers.arxiv_2304_08864.weightedBalancedLike_not_exAnteWeightedEnvyFree_of_ne_two_items' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=12 build_secs=96

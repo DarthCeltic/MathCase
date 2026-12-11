@@ -1,0 +1,16 @@
+import Papers.arxiv_1502_01824.ExamplesAndRefutations
+import Papers.arxiv_1502_01824.GrogAlgorithm
+import Papers.arxiv_1502_01824.PathsAndCycles
+open Papers.arxiv_1502_01824
+#check @not_theorem_2_6
+#print axioms not_theorem_2_6
+#check @not_theorem_2_6_on_cycleGraph
+#print axioms not_theorem_2_6_on_cycleGraph
+#check @not_path_squeeze_plus_n
+#print axioms not_path_squeeze_plus_n
+#check @not_path_squeeze_plus_n_three
+#print axioms not_path_squeeze_plus_n_three
+#check @not_greedyGrogNumber_eq_orientedGrogNumber
+#print axioms not_greedyGrogNumber_eq_orientedGrogNumber
+#check @not_cycle_from_path_minus_two
+#print axioms not_cycle_from_path_minus_two

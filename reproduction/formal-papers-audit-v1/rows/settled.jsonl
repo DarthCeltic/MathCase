@@ -1,0 +1,40 @@
+{"arxiv": "2310.06610", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2408.07073", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "2501.11139", "first_verdict": "MISREAD", "first_triage": "G-misread", "second_verdict": "CANNOT-TELL", "second_class": "D", "settled": "CANNOT-TELL"}
+{"arxiv": "2602.05124", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2308.08422", "first_verdict": "PUBLISHED-ERROR", "first_triage": "D-doubtful", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "D-reading-or-heuristic"}
+{"arxiv": "2609.38417", "first_verdict": "MISREAD", "first_triage": "G-misread", "second_verdict": "MISREAD", "second_class": "-", "settled": "MISREAD"}
+{"arxiv": "2403.10247", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "1706.09144", "first_verdict": "PUBLISHED-ERROR", "first_triage": "D-doubtful", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "B-supporting"}
+{"arxiv": "2304.08864", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2210.00533", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "B-supporting", "settled_by": "third read"}
+{"arxiv": "2305.03690", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "2204.10489", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "2307.00221", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "C-small"}
+{"arxiv": "2208.03398", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "2502.13485", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "C-small"}
+{"arxiv": "2210.00401", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "C-small"}
+{"arxiv": "2302.07151", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2002.00399", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2308.07786", "first_verdict": "MISREAD", "first_triage": "G-misread", "second_verdict": "MISREAD", "second_class": "-", "settled": "MISREAD"}
+{"arxiv": "2604.21756", "first_verdict": "FIXED-LATER", "first_triage": "H-fixed-later", "second_verdict": "FIXED-LATER", "second_class": "-", "settled": "FIXED-LATER"}
+{"arxiv": "2410.19205", "first_verdict": "PUBLISHED-ERROR", "first_triage": "E-known-to-authors", "second_verdict": "FIXED-LATER", "second_class": "E", "settled": "E-acknowledged"}
+{"arxiv": "2503.11238", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2305.12500", "first_verdict": "PUBLISHED-ERROR", "first_triage": "D-doubtful", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "D-reading-or-heuristic"}
+{"arxiv": "2412.19174", "first_verdict": "MINOR", "first_triage": "F-minor", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "MINOR"}
+{"arxiv": "2307.14365", "first_verdict": "MISREAD", "first_triage": "G-misread", "second_verdict": "MINOR", "second_class": "-", "settled": "MINOR"}
+{"arxiv": "2304.05740", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "C-small"}
+{"arxiv": "2501.18721", "first_verdict": "MINOR", "first_triage": "F-minor", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "C-small", "settled_by": "third read"}
+{"arxiv": "2504.07451", "first_verdict": "MINOR", "first_triage": "F-minor", "second_verdict": "MINOR", "second_class": "-", "settled": "MINOR"}
+{"arxiv": "2605.28841", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2203.07568", "first_verdict": "CANNOT-TELL", "first_triage": "I-cannot-tell", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main", "settled_by": "third read"}
+{"arxiv": "2606.27041", "first_verdict": "MINOR", "first_triage": "F-minor", "second_verdict": "CANNOT-TELL", "second_class": "D", "settled": "CANNOT-TELL"}
+{"arxiv": "2107.04595", "first_verdict": "MINOR", "first_triage": "F-minor", "second_verdict": "MINOR", "second_class": "-", "settled": "MINOR"}
+{"arxiv": "2105.14484", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "B-supporting"}
+{"arxiv": "2212.01411", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "C-small"}
+{"arxiv": "2408.13589", "first_verdict": "PUBLISHED-ERROR", "first_triage": "E-known-to-authors", "second_verdict": "PUBLISHED-ERROR", "second_class": "E", "settled": "E-acknowledged"}
+{"arxiv": "2401.00567", "first_verdict": "PUBLISHED-ERROR", "first_triage": "A-main", "second_verdict": "PUBLISHED-ERROR", "second_class": "A", "settled": "A-main"}
+{"arxiv": "1901.10635", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "C-small"}
+{"arxiv": "2012.04420", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2605.29865", "first_verdict": "PUBLISHED-ERROR", "first_triage": "B-supporting", "second_verdict": "PUBLISHED-ERROR", "second_class": "B", "settled": "B-supporting"}
+{"arxiv": "2206.09390", "first_verdict": "PUBLISHED-ERROR", "first_triage": "C-slip", "second_verdict": "PUBLISHED-ERROR", "second_class": "C", "settled": "C-small"}

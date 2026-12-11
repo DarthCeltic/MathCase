@@ -1,0 +1,49 @@
+import Papers.arxiv_2302_06535.GlobalBounds
+import Papers.arxiv_2302_06535.GlobalCoarsening
+import Papers.arxiv_2302_06535.MatrixJensen
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate_universal
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate_universal
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_intermediate_le_full
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_intermediate_le_full
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_coarest_vs_intermediate
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_coarest_vs_intermediate
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_upper_bound_coarest
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_upper_bound_coarest
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest
+#check @Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest_universal
+#print axioms Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest_universal
+#check @Papers.arxiv_2302_06535.not_isPosDefOperatorConvexOn_pow_three
+#print axioms Papers.arxiv_2302_06535.not_isPosDefOperatorConvexOn_pow_three
+#check @Papers.arxiv_2302_06535.not_loewner_jensen_pow_three
+#print axioms Papers.arxiv_2302_06535.not_loewner_jensen_pow_three
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app1_lower
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app1_lower
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app1_upper
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app1_upper
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app2_lower
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app2_lower
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app2_nonpos_singular
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app2_nonpos_singular
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app2_small_time
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app2_small_time
+#check @Papers.arxiv_2302_06535.not_loewner_ndError_app2_upper
+#print axioms Papers.arxiv_2302_06535.not_loewner_ndError_app2_upper
+#check @Papers.arxiv_2302_06535.not_posDef_jensen_pow_three
+#print axioms Papers.arxiv_2302_06535.not_posDef_jensen_pow_three
+#check @Papers.arxiv_2302_06535.not_th_jensen_normalized
+#print axioms Papers.arxiv_2302_06535.not_th_jensen_normalized
+#check @Papers.arxiv_2302_06535.not_th_jensen_orthonormal
+#print axioms Papers.arxiv_2302_06535.not_th_jensen_orthonormal
+#check @Papers.arxiv_2302_06535.not_thm_ndError_app1_lower
+#print axioms Papers.arxiv_2302_06535.not_thm_ndError_app1_lower
+#check @Papers.arxiv_2302_06535.not_thm_ndError_app1_upper
+#print axioms Papers.arxiv_2302_06535.not_thm_ndError_app1_upper
+#check @Papers.arxiv_2302_06535.not_thm_ndError_app2_lower
+#print axioms Papers.arxiv_2302_06535.not_thm_ndError_app2_lower
+#check @Papers.arxiv_2302_06535.not_thm_ndError_app2_small_time
+#print axioms Papers.arxiv_2302_06535.not_thm_ndError_app2_small_time
+#check @Papers.arxiv_2302_06535.not_thm_ndError_app2_upper
+#print axioms Papers.arxiv_2302_06535.not_thm_ndError_app2_upper

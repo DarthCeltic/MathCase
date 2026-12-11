@@ -1,0 +1,13 @@
+import Papers.arxiv_2208_03398.VolumeRatio
+import Papers.arxiv_2208_03398.InfiniteDimRefutation
+import Papers.arxiv_2208_03398.InfiniteDimGamma2
+#check @Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality
+#print axioms Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality
+#check @Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_forall_maps
+#print axioms Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_forall_maps
+#check @Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_m_one
+#print axioms Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_m_one
+#check @Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L
+#print axioms Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L
+#check @Papers.arxiv_2208_03398.not_finiteDimensional_L1Seq
+#print axioms Papers.arxiv_2208_03398.not_finiteDimensional_L1Seq

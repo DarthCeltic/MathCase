@@ -1,0 +1,65 @@
+COMPUTED: a0 = 1/4, a1 = 1/16, a2 = 1: a0,a1 in D (|.|<1): True, both nonzero: True
+
+=== m = 0 ===
+COMPUTED: PASS series of formula (1) equals 1/(4-z) to degree 40
+COMPUTED: PASS series of formula (2) equals 4^{m+1} z^m/(m!(4-z)^{m+1}) to degree 40
+COMPUTED: PASS a0 = phi(0) = 1/4, a1 = phi'(0) = 1/16, a2 = psi^(m)(0) = 1
+ARGUED: |z| <= 1 so |4-z| >= 4-|z| >= 3, hence |phi(z)| = 1/|4-z| <= 1/3 < 1 and phi maps the disc into itself; psi is analytic on |z| < 4, so D is bounded on H^2 (a hypothesis of Theorem 1; not computed here)
+COMPUTED: PASS matrix <D z^j, z^i> (i,j<24) is exactly symmetric  => J_1-symmetric (T = J T^* J)
+COMPUTED:   nonzero entries in the 24x24 block: 576; M[0][0..3] = ['1', '1/4', '1/16', '1/64']
+COMPUTED: PASS criterion (6) in closed form holds exactly at all 17x17 rational points of (-0.4..0.4)^2
+COMPUTED:   e.g. z=1/5, alpha=-1/3: LHS(6) = 30/31, RHS(6) = 30/31, 4^{m+1}m!... closed form c z^m a^m/(4-z-a)^{m+1} = 30/31
+COMPUTED: PASS closed form equals the symmetric expression c z^m a^m/(4-z-a)^{m+1}
+COMPUTED: PASS CONTROL (a0=0, a1!=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0!=0, a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0=a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+
+=== m = 1 ===
+COMPUTED: PASS series of formula (1) equals 1/(4-z) to degree 40
+COMPUTED: PASS series of formula (2) equals 4^{m+1} z^m/(m!(4-z)^{m+1}) to degree 40
+COMPUTED: PASS a0 = phi(0) = 1/4, a1 = phi'(0) = 1/16, a2 = psi^(m)(0) = 1
+ARGUED: |z| <= 1 so |4-z| >= 4-|z| >= 3, hence |phi(z)| = 1/|4-z| <= 1/3 < 1 and phi maps the disc into itself; psi is analytic on |z| < 4, so D is bounded on H^2 (a hypothesis of Theorem 1; not computed here)
+COMPUTED: PASS matrix <D z^j, z^i> (i,j<24) is exactly symmetric  => J_1-symmetric (T = J T^* J)
+COMPUTED:   nonzero entries in the 24x24 block: 529; M[0][0..3] = ['0', '0', '0', '0']
+COMPUTED: PASS criterion (6) in closed form holds exactly at all 17x17 rational points of (-0.4..0.4)^2
+COMPUTED:   e.g. z=1/5, alpha=-1/3: LHS(6) = -60/961, RHS(6) = -60/961, 4^{m+1}m!... closed form c z^m a^m/(4-z-a)^{m+1} = -60/961
+COMPUTED: PASS closed form equals the symmetric expression c z^m a^m/(4-z-a)^{m+1}
+COMPUTED: PASS CONTROL (a0=0, a1!=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0!=0, a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0=a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+
+=== m = 2 ===
+COMPUTED: PASS series of formula (1) equals 1/(4-z) to degree 40
+COMPUTED: PASS series of formula (2) equals 4^{m+1} z^m/(m!(4-z)^{m+1}) to degree 40
+COMPUTED: PASS a0 = phi(0) = 1/4, a1 = phi'(0) = 1/16, a2 = psi^(m)(0) = 1
+ARGUED: |z| <= 1 so |4-z| >= 4-|z| >= 3, hence |phi(z)| = 1/|4-z| <= 1/3 < 1 and phi maps the disc into itself; psi is analytic on |z| < 4, so D is bounded on H^2 (a hypothesis of Theorem 1; not computed here)
+COMPUTED: PASS matrix <D z^j, z^i> (i,j<24) is exactly symmetric  => J_1-symmetric (T = J T^* J)
+COMPUTED:   nonzero entries in the 24x24 block: 484; M[0][0..3] = ['0', '0', '0', '0']
+COMPUTED: PASS criterion (6) in closed form holds exactly at all 17x17 rational points of (-0.4..0.4)^2
+COMPUTED:   e.g. z=1/5, alpha=-1/3: LHS(6) = 120/29791, RHS(6) = 120/29791, 4^{m+1}m!... closed form c z^m a^m/(4-z-a)^{m+1} = 120/29791
+COMPUTED: PASS closed form equals the symmetric expression c z^m a^m/(4-z-a)^{m+1}
+COMPUTED: PASS CONTROL (a0=0, a1!=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0!=0, a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0=a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+
+=== m = 3 ===
+COMPUTED: PASS series of formula (1) equals 1/(4-z) to degree 40
+COMPUTED: PASS series of formula (2) equals 4^{m+1} z^m/(m!(4-z)^{m+1}) to degree 40
+COMPUTED: PASS a0 = phi(0) = 1/4, a1 = phi'(0) = 1/16, a2 = psi^(m)(0) = 1
+ARGUED: |z| <= 1 so |4-z| >= 4-|z| >= 3, hence |phi(z)| = 1/|4-z| <= 1/3 < 1 and phi maps the disc into itself; psi is analytic on |z| < 4, so D is bounded on H^2 (a hypothesis of Theorem 1; not computed here)
+COMPUTED: PASS matrix <D z^j, z^i> (i,j<24) is exactly symmetric  => J_1-symmetric (T = J T^* J)
+COMPUTED:   nonzero entries in the 24x24 block: 441; M[0][0..3] = ['0', '0', '0', '0']
+COMPUTED: PASS criterion (6) in closed form holds exactly at all 17x17 rational points of (-0.4..0.4)^2
+COMPUTED:   e.g. z=1/5, alpha=-1/3: LHS(6) = -240/923521, RHS(6) = -240/923521, 4^{m+1}m!... closed form c z^m a^m/(4-z-a)^{m+1} = -240/923521
+COMPUTED: PASS closed form equals the symmetric expression c z^m a^m/(4-z-a)^{m+1}
+COMPUTED: PASS CONTROL (a0=0, a1!=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0!=0, a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+COMPUTED: PASS CONTROL (a0=a1=0): Theorem-1 operator is symmetric (paper's allowed cases)
+
+=== CONTROL: a non-symmetric operator is detected (m=0, phi=1/(4-z), psi=1) ===
+COMPUTED: PASS matrix for psi=1, phi=1/(4-z) is NOT symmetric (test can fail)
+COMPUTED:   M[0][1] = 1/4, M[1][0] = 0
+
+COMPUTED: for m=0..3 the operator built from (1),(2) with a0=1/4, a1=1/16 (both nonzero) is J_1-symmetric
+ARGUED: so 'J_w-symmetric only if a0=0 or a1=0 or both are 0' fails.
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

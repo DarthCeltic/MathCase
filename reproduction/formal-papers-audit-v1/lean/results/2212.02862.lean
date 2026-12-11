@@ -1,0 +1,3 @@
+import Papers.arxiv_2212_02862.AmbientCurvature
+#check @Papers.arxiv_2212_02862.not_lemma_3_literal_disconnected
+#print axioms Papers.arxiv_2212_02862.not_lemma_3_literal_disconnected

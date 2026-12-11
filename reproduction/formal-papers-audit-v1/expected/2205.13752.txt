@@ -1,0 +1,7 @@
+COMPUTED: word abc: edges [(1, 2), (1, 3), (2, 3)] degrees [2, 2, 2] connected True Lemma 2 holds: False
+COMPUTED: length 3 : connected words 9 , violating Lemma 2: 1 , first: abc
+COMPUTED: length 4 : connected words 28 , violating Lemma 2: 3 , first: aabc
+COMPUTED: length 5 : connected words 88 , violating Lemma 2: 8 , first: aaabc
+COMPUTED: length 6 : connected words 276 , violating Lemma 2: 25 , first: aaaabc
+COMPUTED: length 7 : connected words 860 , violating Lemma 2: 99 , first: aaaaabc
+VERDICT: COUNTEREXAMPLE HOLDS

@@ -1,0 +1,211 @@
+Papers.arxiv_2305_03690.refuted_eq_14_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringProb μ 1 ∧
+                0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                  (∀ (ℓ : ℕ), 1 ≤ ℓ → 0 < Papers.arxiv_2305_03690.leafProb μ ℓ) ∧
+                    (¬∃ C > 0,
+                          ∃ ℓ₀,
+                            ∀ ℓ ≥ ℓ₀,
+                              ∀ (t : ℕ),
+                                1 ≤ t →
+                                  t ≤ ℓ →
+                                    |Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ -
+                                          (1 - Papers.arxiv_2305_03690.offspringProb μ 1) *
+                                            (↑(ℓ - t + 1) * Papers.arxiv_2305_03690.leafProb μ (ℓ - t + 1) *
+                                                Papers.arxiv_2305_03690.leafProb μ t /
+                                              (↑ℓ * Papers.arxiv_2305_03690.leafProb μ ℓ))| ≤
+                                      C / (↑ℓ ^ (1 / 4) * ↑t)) ∧
+                      ∀ C > 0,
+                        ∀ (ℓ₀ : ℕ),
+                          ∃ ℓ ≥ ℓ₀,
+                            ∃ t,
+                              1 ≤ t ∧
+                                t ≤ ℓ ∧
+                                  C / (↑ℓ ^ (1 / 4) * ↑t) <
+                                    |Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ -
+                                        (1 - Papers.arxiv_2305_03690.offspringProb μ 1) *
+                                          (↑(ℓ - t + 1) * Papers.arxiv_2305_03690.leafProb μ (ℓ - t + 1) *
+                                              Papers.arxiv_2305_03690.leafProb μ t /
+                                            (↑ℓ * Papers.arxiv_2305_03690.leafProb μ ℓ))|
+'Papers.arxiv_2305_03690.refuted_eq_14_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2305_03690.refuted_eq_1_05_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                (∀ C > 0,
+                    ∀ (ℓ₀ : ℕ),
+                      ∃ ℓ ≥ ℓ₀,
+                        1 ≤ ℓ ∧
+                          C / ↑ℓ ^ 2 <
+                            |√(Papers.arxiv_2305_03690.offspringProb μ 0 /
+                                        (2 * Real.pi * Papers.arxiv_2305_03690.offspringVariance μ)) *
+                                    ↑(2 * ℓ - 1).doubleFactorial /
+                                  (2 ^ ℓ * ↑ℓ.factorial) -
+                                Papers.arxiv_2305_03690.leafProb μ ℓ|) ∧
+                  (¬∃ C > 0,
+                        ∃ ℓ₀,
+                          ∀ ℓ ≥ ℓ₀,
+                            1 ≤ ℓ →
+                              |√(Papers.arxiv_2305_03690.offspringProb μ 0 /
+                                            (2 * Real.pi * Papers.arxiv_2305_03690.offspringVariance μ)) *
+                                        ↑(2 * ℓ - 1).doubleFactorial /
+                                      (2 ^ ℓ * ↑ℓ.factorial) -
+                                    Papers.arxiv_2305_03690.leafProb μ ℓ| ≤
+                                C / ↑ℓ ^ 2) ∧
+                    ∀ (ℓ : ℕ),
+                      1 ≤ ℓ →
+                        √(2 * Papers.arxiv_2305_03690.offspringProb μ 0 / Papers.arxiv_2305_03690.offspringVariance μ) *
+                              ↑(2 * ℓ - 3).doubleFactorial /
+                            (2 ^ ℓ * ↑ℓ.factorial) =
+                          Papers.arxiv_2305_03690.leafProb μ ℓ
+'Papers.arxiv_2305_03690.refuted_eq_1_05_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2305_03690.refuted_eq_1_05_periodic_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+            0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+              (∀ (m : ℕ), Papers.arxiv_2305_03690.leafProb μ (2 * m) = 0) ∧
+                (∀ C > 0,
+                    ∀ (ℓ₀ : ℕ),
+                      ∃ ℓ ≥ ℓ₀,
+                        1 ≤ ℓ ∧
+                          C / ↑ℓ ^ 2 <
+                            |√(Papers.arxiv_2305_03690.offspringProb μ 0 /
+                                      (2 * Real.pi * Papers.arxiv_2305_03690.offspringVariance μ)) /
+                                  ↑ℓ ^ (3 / 2) -
+                                Papers.arxiv_2305_03690.leafProb μ ℓ|) ∧
+                  ¬∃ C > 0,
+                      ∃ ℓ₀,
+                        ∀ ℓ ≥ ℓ₀,
+                          1 ≤ ℓ →
+                            |√(Papers.arxiv_2305_03690.offspringProb μ 0 /
+                                        (2 * Real.pi * Papers.arxiv_2305_03690.offspringVariance μ)) /
+                                    ↑ℓ ^ (3 / 2) -
+                                  Papers.arxiv_2305_03690.leafProb μ ℓ| ≤
+                              C / ↑ℓ ^ 2
+'Papers.arxiv_2305_03690.refuted_eq_1_05_periodic_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_03690.refuted_section2_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringProb μ 1 ∧
+                0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                  0 < Papers.arxiv_2305_03690.leafProb μ 1 ∧
+                    Papers.arxiv_2305_03690.jointSubtreeLeafExp μ 1 1 ≠ Papers.arxiv_2305_03690.leafProb μ 1 ∧
+                      Papers.arxiv_2305_03690.condExpGivenLeaves μ (fun T => ↑(T.subtreeLeafCount 1)) 1 ≠
+                          (1 - Papers.arxiv_2305_03690.offspringProb μ 1) / Papers.arxiv_2305_03690.offspringProb μ 0 *
+                            (↑(1 - 1 + 1) * Papers.arxiv_2305_03690.leafProb μ (1 - 1 + 1) *
+                                Papers.arxiv_2305_03690.leafProb μ 1 /
+                              Papers.arxiv_2305_03690.leafProb μ 1) ∧
+                        ∑' (ℓ : ℕ), ↑(Papers.arxiv_2305_03690.jointSubtreeLeafExp μ ℓ 1) * (1 / 2) ^ ℓ ≠
+                          ↑((1 - Papers.arxiv_2305_03690.offspringProb μ 1) /
+                                    Papers.arxiv_2305_03690.offspringProb μ 0) *
+                                (1 / 2) ^ 1 *
+                              deriv (Papers.arxiv_2305_03690.complexLeafGenFun μ) (1 / 2) *
+                            ↑(Papers.arxiv_2305_03690.leafProb μ 1)
+'Papers.arxiv_2305_03690.refuted_section2_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2305_03690.refuted_section4_g_one_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringProb μ 1 ∧
+                0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                  ∀ (y : ℂ),
+                    ‖y‖ ≤ 1 →
+                      y ≠ 0 →
+                        Papers.arxiv_2305_03690.treeVertexLeafGenFun μ 1 y ≠
+                          ↑(Papers.arxiv_2305_03690.offspringProb μ 0) * y
+'Papers.arxiv_2305_03690.refuted_section4_g_one_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_03690.refuted_theorem2_part1_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringProb μ 1 ∧
+                0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                  (∀ (ℓ : ℕ), 1 ≤ ℓ → 0 < Papers.arxiv_2305_03690.leafProb μ ℓ) ∧
+                    (∀ (t : ℕ),
+                        1 ≤ t →
+                          ¬Filter.Tendsto (fun ℓ => Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ) Filter.atTop
+                              (nhds
+                                ((1 - Papers.arxiv_2305_03690.offspringProb μ 1) *
+                                  Papers.arxiv_2305_03690.leafProb μ t))) ∧
+                      ∀ ε > 0,
+                        ∃ K₀,
+                          ∀ (ℓ : ℕ),
+                            1 ≤ ℓ → 1 - ε ≤ ∑ t ∈ Finset.Icc 1 K₀, Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ
+'Papers.arxiv_2305_03690.refuted_theorem2_part1_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_03690.refuted_theorem2_part2_counterexample : ∃ μ,
+  ∃ (_ : ProbabilityTheory.IsCriticalOffspring μ),
+    ∃ K β,
+      MeasureTheory.Integrable (fun k => ↑k ^ 2) μ ∧
+        ProbabilityTheory.HasExpTail Nat.cast K β μ ∧
+          Papers.arxiv_2305_03690.IsAperiodicBranching μ ∧
+            0 < Papers.arxiv_2305_03690.offspringProb μ 0 ∧
+              0 < Papers.arxiv_2305_03690.offspringProb μ 1 ∧
+                0 < Papers.arxiv_2305_03690.offspringVariance μ ∧
+                  (∀ (ℓ : ℕ), 1 ≤ ℓ → 0 < Papers.arxiv_2305_03690.leafProb μ ℓ) ∧
+                    Filter.Tendsto
+                        (fun ℓ => Papers.arxiv_2305_03690.condSubtreeLeafTailProb μ ⌊√↑ℓ / Real.log ↑ℓ ^ 2⌋₊ ℓ)
+                        Filter.atTop (nhds 0) ∧
+                      Filter.Tendsto
+                          (fun ℓ =>
+                            ∑ t ∈ Finset.Icc 1 ℓ,
+                              if √↑ℓ / Real.log ↑ℓ ^ 2 < ↑t then Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ
+                              else 0)
+                          Filter.atTop (nhds 0) ∧
+                        (¬∃ c > 0,
+                              ∃ ℓ₀,
+                                ∀ ℓ ≥ ℓ₀,
+                                  c ≤ Papers.arxiv_2305_03690.condSubtreeLeafTailProb μ ⌊√↑ℓ / Real.log ↑ℓ ^ 2⌋₊ ℓ) ∧
+                          (∀ C > 0,
+                              ∃ ℓ₀,
+                                ∃ ℓ ≥ ℓ₀,
+                                  have τ := ⌊√↑ℓ / Real.log ↑ℓ ^ 2⌋₊;
+                                  C * (Real.log ↑ℓ / ↑ℓ ^ (1 / 4)) <
+                                    |Papers.arxiv_2305_03690.condSubtreeLeafTailProb μ τ ℓ -
+                                        Papers.arxiv_2305_03690.offspringProb μ 1|) ∧
+                            (∀ C > 0,
+                                ∀ (ℓ₀ : ℕ),
+                                  ∃ ℓ ≥ ℓ₀,
+                                    C * (Real.log ↑ℓ / ↑ℓ ^ (1 / 4)) <
+                                      |Papers.arxiv_2305_03690.condSubtreeLeafTailProb μ ⌊√↑ℓ / Real.log ↑ℓ ^ 2⌋₊ ℓ -
+                                          Papers.arxiv_2305_03690.offspringProb μ 1|) ∧
+                              ∀ C > 0,
+                                ∀ (ℓ₀ : ℕ),
+                                  ∃ ℓ ≥ ℓ₀,
+                                    C * (Real.log ↑ℓ / ↑ℓ ^ (1 / 4)) <
+                                      |(∑ t ∈ Finset.Icc 1 ℓ,
+                                            if √↑ℓ / Real.log ↑ℓ ^ 2 < ↑t then
+                                              Papers.arxiv_2305_03690.condSubtreeLeafProb μ t ℓ
+                                            else 0) -
+                                          Papers.arxiv_2305_03690.offspringProb μ 1|
+'Papers.arxiv_2305_03690.refuted_theorem2_part2_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=19 build_secs=1930

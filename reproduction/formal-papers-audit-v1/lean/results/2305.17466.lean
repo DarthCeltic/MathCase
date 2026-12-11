@@ -1,0 +1,12 @@
+import Papers.arxiv_2305_17466.Counterexample
+open Papers.arxiv_2305_17466 Papers.arxiv_2305_17466.CounterexampleSemiring
+#check @theorem1_disproof_not_derives
+#print axioms theorem1_disproof_not_derives
+#check @theorem1_disproof_not_isBasisFor
+#print axioms theorem1_disproof_not_isBasisFor
+#check @theorem1_disproof_model_separating
+#print axioms theorem1_disproof_model_separating
+#check @theorem1_standing_hypotheses_nonvacuous
+#print axioms theorem1_standing_hypotheses_nonvacuous
+#check @lemma6_part3_disproof
+#print axioms lemma6_part3_disproof

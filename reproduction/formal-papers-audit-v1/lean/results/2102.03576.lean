@@ -1,0 +1,11 @@
+import Papers.arxiv_2102_03576.Disproof
+import Papers.arxiv_2102_03576.Intertwiner
+open Papers.arxiv_2102_03576
+#check @not_quasiSimilar_mulMonomialOp_directSumMulZOp
+#print axioms not_quasiSimilar_mulMonomialOp_directSumMulZOp
+#check @no_denseRange_intertwiner_mulMonomialOp_to_directSumMulZOp
+#print axioms no_denseRange_intertwiner_mulMonomialOp_to_directSumMulZOp
+#check @not_exists_leftInverse_intertwinerOp
+#print axioms not_exists_leftInverse_intertwinerOp
+#check @not_exists_bounded_reverseIntertwiner
+#print axioms not_exists_bounded_reverseIntertwiner

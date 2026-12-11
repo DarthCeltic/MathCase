@@ -1,0 +1,187 @@
+{
+  "schema": "mathcase-formal-papers-audit-receipt-v1",
+  "recorded_on": "Python 3.12.12",
+  "command": "python -B -s -X utf8 <script> (empty working directory, PYTHONHASHSEED=0)",
+  "rows": [
+    {
+      "arxiv": "1305.1022",
+      "script": "scripts/1305.1022.py",
+      "script_sha256": "9b63d6862136af6e6e4610dc0aa46e570a7a428a6fc4dd05a324be1dfebad3fb",
+      "expected": "expected/1305.1022.txt",
+      "expected_sha256": "217e9987a24ec8ea724bbb2011186730a14d375c0debe8431772abe30f5f5dea",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "1502.01824",
+      "script": "scripts/1502.01824.py",
+      "script_sha256": "39849396c2dec1005bb1cd6647b99f025f2c2e606880b3a11adda8800fbaf1ce",
+      "expected": "expected/1502.01824.txt",
+      "expected_sha256": "abd9e4860f73dd11ea43bf4e16988c20015b1fd0e07a1c2ae16e6976a9a222b0",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2102.03576",
+      "script": "scripts/2102.03576.py",
+      "script_sha256": "ad9d1807b0c3dbffae9f52460a78f50db3bb688a756b324eba29968362280559",
+      "expected": "expected/2102.03576.txt",
+      "expected_sha256": "b53e5e587bdd1aa0abad96ba311d6e52132294925b8bf5a73db5c0a371eb16e8",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2102.10836",
+      "script": "scripts/2102.10836.py",
+      "script_sha256": "fc68c6de98e4e2904e7d387dcb55f35b14a0ccea15529c2a15328f60d2af9fdc",
+      "expected": "expected/2102.10836.txt",
+      "expected_sha256": "415e7e8457bfd5b0e655e478fb4f7471742311f92f4de76180242bb8e0c8300c",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2107.07912",
+      "script": "scripts/2107.07912.py",
+      "script_sha256": "996af8fa578386568191855351e405d26adfdbec430289eb02a3cbe0f11ad22d",
+      "expected": "expected/2107.07912.txt",
+      "expected_sha256": "8bce89324c1389eeeec13c790c67792ba834e318e4883c676136a1b31fbd748a",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2204.10489",
+      "script": "scripts/2204.10489.py",
+      "script_sha256": "07ea372c5f9c946a2a2a9a611ff0c7c8247984d110389f340cd0e95a2da3818f",
+      "expected": "expected/2204.10489.txt",
+      "expected_sha256": "9ef4cc5c8e642451080139271800d1ec2ed81d814183d4f271614b2fd9ebe483",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2205.06515",
+      "script": "scripts/2205.06515.py",
+      "script_sha256": "407cf870cdaf7d64b4551f37a1e33b2409db1c72258dc7f76c80385c784c6af2",
+      "expected": "expected/2205.06515.txt",
+      "expected_sha256": "d54cbe7c21fa3632d32980913b78141ed99d454b2773331e382c137de3a451fb",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2205.13752",
+      "script": "scripts/2205.13752.py",
+      "script_sha256": "388ef3ab8c6f21a0de25b1f53b0570ffa5ceff79c0be8de9192a740b7085a988",
+      "expected": "expected/2205.13752.txt",
+      "expected_sha256": "0684e652f7086af9db80f27137325e2ddc889c9ba0f05a8cbf0778e96d148959",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2208.03398",
+      "script": "scripts/2208.03398.py",
+      "script_sha256": "ce103e22ebc079b5c4f9841cf308a352bb0da20c64744df40b4fa54600cb1aac",
+      "expected": "expected/2208.03398.txt",
+      "expected_sha256": "23d8b65a404505bb57dbd74f57e4af5e4d646b828ed64979e8a6a6b0a67ecacb",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2212.08288",
+      "script": "scripts/2212.08288.py",
+      "script_sha256": "95807b80d7047cb67c3d1cbaea9ec433139299d9a4d47b19086a4ea8cb9d326f",
+      "expected": "expected/2212.08288.txt",
+      "expected_sha256": "747e8ca8281269c61d36ae3402d5c89a9d286aafc0893dc7d317ac2858f592eb",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2302.09660",
+      "script": "scripts/2302.09660.py",
+      "script_sha256": "831837e92b2e1ae4a1b1dd2beb9570f3b73237c53d461cb41003a2fb13b75b72",
+      "expected": "expected/2302.09660.txt",
+      "expected_sha256": "5837a2fb574d1af948180eebf63da13340f9a42d96e7df603a65999cf1a2a9fd",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2304.04001",
+      "script": "scripts/2304.04001.py",
+      "script_sha256": "765302ac42a9c95eeb19495752648c5037c713712d6823e56be57e0b692099ae",
+      "expected": "expected/2304.04001.txt",
+      "expected_sha256": "9eae4b954ae2e47e09060de48de90da4c0ebf64b08b794f55bb7d0ae060b01b2",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2304.08864",
+      "script": "scripts/2304.08864.py",
+      "script_sha256": "4d290c495bf2ca8a5dc8d22738c708988f28aef9eaa07225456204e59f00c261",
+      "expected": "expected/2304.08864.txt",
+      "expected_sha256": "17c50f5bd61efad40e9bed5c1e18c6f26c431a2cdb8ed33bbac3d244a449128f",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2305.03690",
+      "script": "scripts/2305.03690.py",
+      "script_sha256": "d996fcfbef4c58f5f49bc499c38c5f046473aa164ae762be847ad54a656547d0",
+      "expected": "expected/2305.03690.txt",
+      "expected_sha256": "04967ffc65c654fd9bd1e17e730b9406ffb2d55b5b878bd6d24118dd49169e05",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2312.15096",
+      "script": "scripts/2312.15096.py",
+      "script_sha256": "ad833b71eedd171cee2c742ab5269a610f618a09a047d53d5cf94e2f6010e9a5",
+      "expected": "expected/2312.15096.txt",
+      "expected_sha256": "ac9f6bbe535c9f87fe849bd27f02376b5858b9195507500fe2093d7ac39da1ec",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2312.16651",
+      "script": "scripts/2312.16651.py",
+      "script_sha256": "d4d3484cea39b2260390423674b1594786554a019da10046f1bfa22f2e6e5c33",
+      "expected": "expected/2312.16651.txt",
+      "expected_sha256": "c81e8367251de6787fad2173bf019d67b5dbfd2cbda482a08bd205b13f3e7c73",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2403.10247",
+      "script": "scripts/2403.10247.py",
+      "script_sha256": "4a26d207e31cedd18cbfc0d5a8b43b3fb64f35752514faef685303de713688fc",
+      "expected": "expected/2403.10247.txt",
+      "expected_sha256": "f0b71f011b2901948854cedfbcfe72bca0fa20e097657b9c939be761f552590f",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2403.16360",
+      "script": "scripts/2403.16360.py",
+      "script_sha256": "a5bd7370004cc5d0b1d1b0b2d6e1bed255b43e8180d77f28aa83b94be6683036",
+      "expected": "expected/2403.16360.txt",
+      "expected_sha256": "1a88cbe38eb82d7c24918116c827e6c84089f66e866db0ec7293fefbbf31d84b",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    },
+    {
+      "arxiv": "2406.07878",
+      "script": "scripts/2406.07878.py",
+      "script_sha256": "1828229804c1572f62f32419ca5dc19e664ea97b5f22cefe2fc94d6566695504",
+      "expected": "expected/2406.07878.txt",
+      "expected_sha256": "913647b3cf59f695a97e35e26c52a69ebfb5358408bb95d1d8ee362d3d3df7e8",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS"
+    },
+    {
+      "arxiv": "2408.07073",
+      "script": "scripts/2408.07073.py",
+      "script_sha256": "080299ac6c772f6e11b3d6fed5242e79c1685cf6b6284739f880d88309cd7168",
+      "expected": "expected/2408.07073.txt",
+      "expected_sha256": "9183d3c5f0687472aab00ab2c481f9ad8b6237030e2385b5675700fe84632e78",
+      "exit_code": 0,
+      "verdict": "VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE"
+    }
+  ]
+}

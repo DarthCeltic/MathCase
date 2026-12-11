@@ -1,0 +1,31 @@
+COMPUTED: PASS R associative
+COMPUTED: PASS R has identity
+COMPUTED: PASS e^2 = 0
+COMPUTED: PASS delta additive
+COMPUTED: PASS delta is a sigma-derivation (sigma=id): d(rs)=s(r)d(s)+d(r)s
+COMPUTED: PASS delta locally nilpotent (delta^2 = 0)
+COMPUTED: delta(e) = (1, 0)  ; J(R) = eR = {0,e}; delta(e)=1 is not in J(R)
+COMPUTED: right ideals of R: [[(0, 0)], [(0, 0), (0, 1)], [(0, 0), (0, 1), (1, 0), (1, 1)]]
+COMPUTED: PASS R_R hollow (sum of any two proper right ideals is proper) => corank(R_R)=1
+COMPUTED: PASS (f r) s = f (rs) for all f of degree <=4, r,s in R  [right R-module]
+COMPUTED: PASS f -> f r additive (deg<=2)
+COMPUTED: PASS A-relation (f x) r = (f sigma(r)) x + ((f x) delta(r)) x for all f of degree <=4, r in R
+COMPUTED: PASS closed form (m x^-k) e = m e x^-k + k m x^-(k-1), k<=6
+COMPUTED: N[x^-1]: 64 elements of degree <= 5
+COMPUTED: PASS N[x^-1] closed under x and all r in R (all elements of degree <= 5)
+COMPUTED: PASS N[x^-1] closed under addition (deg<=3)
+COMPUTED: Q: 64 elements of degree <= 5
+COMPUTED: PASS Q closed under x and all r in R (all elements of degree <= 5)
+COMPUTED: PASS Q closed under addition (deg<=3)
+COMPUTED: PASS Q is proper: constant polynomial 1 not in Q
+COMPUTED: PASS N[x^-1] is proper: constant polynomial 1 not in N[x^-1]
+COMPUTED: PASS brute force: every f of degree <=3 equals q+n, q in Q, n in N[x^-1]
+COMPUTED: PASS explicit f = q + n (q_k=a_k+a_{k-1}e, n_k=(b_k-a_{k-1})e) for all f of degree <=5
+ARGUED: R[x^-1]_A has proper submodules Q and N[x^-1] with Q + N[x^-1] = R[x^-1], so it is NOT hollow (closure and the sum are computed above for degrees <= 5; for every degree this rests on the closed forms printed above)
+ARGUED: R[x^-1] -> R[x^-1]/Q (+) R[x^-1]/N[x^-1] is onto (Chinese remainder, since Q + N[x^-1] = R[x^-1]) with both factors non-zero, so corank(M[x^-1]_A) >= 2
+ARGUED: corank(M_R) = corank(R_R) = 1 (R_R hollow, computed above), and M[x^-1]_R is Bass since R is finite (Artinian, hence right perfect; paper Remark 4.4)
+COMPUTED: PASS CONTROL (delta=0): Q is not closed under action of e
+COMPUTED: PASS CONTROL (delta=0): module relation also holds (formulas consistent)
+CONTROL: the same pair search in the degree <= 4 window with delta = 0 (Annin's setting), where corank equality holds, against delta = 1
+CONTROL RESULT: statement holds on the control (delta = 0: 0 covering pairs of proper submodules, so the sum of two proper submodules stays proper in the window; delta = 1: 32 covering pairs)
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

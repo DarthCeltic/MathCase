@@ -3152,6 +3152,100 @@
     },
     {
       "capability": "package-replay",
+      "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "formal-papers-audit-v1",
+      "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "run_all.py"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "formal-papers-audit-v1",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 159,
+        "manifest_package_id": "formal-papers-audit-v1",
+        "output_count": 20,
+        "path": "reproduction/formal-papers-audit-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "430094689fd59d940944897817bffc0d8a7e39a2826894ae50bb745d3546753b",
+        "version": "v1"
+      },
+      "path": "reproduction/formal-papers-audit-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/README.md"
+        ],
+        "entrypoints": [
+          "reproduction/formal-papers-audit-v1/verify.py",
+          "reproduction/formal-papers-audit-v1/rows/check_pins.py"
+        ],
+        "evidence": [],
+        "inputs": [
+          "reproduction/formal-papers-audit-v1/control/score.txt",
+          "reproduction/formal-papers-audit-v1/control/verdicts.jsonl",
+          "reproduction/formal-papers-audit-v1/expected/1305.1022.txt",
+          "reproduction/formal-papers-audit-v1/expected/1502.01824.txt",
+          "reproduction/formal-papers-audit-v1/expected/2102.03576.txt",
+          "reproduction/formal-papers-audit-v1/expected/2102.10836.txt",
+          "reproduction/formal-papers-audit-v1/expected/2107.07912.txt",
+          "reproduction/formal-papers-audit-v1/expected/2204.10489.txt",
+          "reproduction/formal-papers-audit-v1/expected/2205.06515.txt",
+          "reproduction/formal-papers-audit-v1/expected/2205.13752.txt",
+          "reproduction/formal-papers-audit-v1/expected/2208.03398.txt",
+          "reproduction/formal-papers-audit-v1/expected/2212.08288.txt",
+          "reproduction/formal-papers-audit-v1/expected/2302.09660.txt",
+          "reproduction/formal-papers-audit-v1/expected/2304.04001.txt",
+          "reproduction/formal-papers-audit-v1/expected/2304.08864.txt",
+          "reproduction/formal-papers-audit-v1/expected/2305.03690.txt",
+          "reproduction/formal-papers-audit-v1/expected/2312.15096.txt",
+          "reproduction/formal-papers-audit-v1/expected/2312.16651.txt",
+          "reproduction/formal-papers-audit-v1/expected/2403.10247.txt",
+          "reproduction/formal-papers-audit-v1/expected/2403.16360.txt",
+          "reproduction/formal-papers-audit-v1/expected/2406.07878.txt",
+          "reproduction/formal-papers-audit-v1/expected/2408.07073.txt",
+          "reproduction/formal-papers-audit-v1/include.json",
+          "reproduction/formal-papers-audit-v1/lean/lean-sources.csv"
+        ],
+        "readme": "reproduction/formal-papers-audit-v1/README.md",
+        "receipt_format": {
+          "extensions": [
+            ".json",
+            ".md"
+          ],
+          "kind": "package-native",
+          "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+        },
+        "receipts": [
+          "reproduction/formal-papers-audit-v1/metadata-sweep/RESULT.md",
+          "reproduction/formal-papers-audit-v1/receipt.json"
+        ],
+        "replay_command": "python -I -B reproduction/formal-papers-audit-v1/verify.py  # read the package README for required options"
+      },
+      "purpose": "The corpus contains Lean proofs of the negations of the statements its notes name. The project says its notes should not be read as claims of errors in the papers (formal-papers README at b7acf701). This folder checks a sample of those notes independently. Where we compared a...",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Audit of formal-papers notes: independent checks, Lean replays, and a sort by how much each matters"
+    },
+    {
+      "capability": "package-replay",
       "cataloged": true,
       "check_class": "independently_recomputed",
       "claim_class": "bounded_computation",
@@ -6527,7 +6621,7 @@
     "docs/diagnostics/README.md"
   ],
   "schema": "mathcase-case-registry-v1",
-  "source_revision": "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76",
+  "source_revision": "formal-papers-audit-v1",
   "status_vocabulary": {
     "documented": "The package is indexed or referenced and retains its own replay/checker when available.",
     "orphaned": "No selected public index or runner references the package; preserve it until disposition is reviewed.",
@@ -6535,12 +6629,12 @@
   },
   "summary": {
     "cataloged": 50,
-    "documented": 57,
-    "indexed": 50,
+    "documented": 58,
+    "indexed": 51,
     "orphaned": 0,
     "package_manifest_id_mismatches": 0,
-    "package_manifests": 59,
-    "packages": 82,
+    "package_manifests": 60,
+    "packages": 83,
     "packages_without_native_receipts": 8,
     "packages_without_root_readme": 0,
     "receiptless_with_evidence": 8,

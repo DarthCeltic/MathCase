@@ -20,6 +20,10 @@ Pick a check you can repeat from public files. A failed run is worth reporting t
 
 The [fixed-density Ising package](ising-fixed-density-log-concavity-v1/README.md) shows both receipts and the written proof. [TheoremOS reported a successful outside replay of the Python checks](https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216). Its suggestion for a separate Lean receipt is part of the [release guidance](../CONTRIBUTING.md#evidence-for-a-lean-backed-release).
 
+### Audit of formal-papers notes
+
+- [Formal-papers audit](formal-papers-audit-v1/README.md) takes a sample of notes in DeepMind's formal-papers corpus whose Lean files refute a formalized statement, replays the Lean, compares statements with the printed text, and sorts the sample by how much each discrepancy matters, as read by AI models and not reviewed by a mathematician. It runs 20 independent-check scripts and compares their output with the recorded output (`python -I -B reproduction/formal-papers-audit-v1/run_all.py`), rebuilds the sampling frame and both random draws, and pins DeepMind's Lean files by corpus commit without copying the files. No row is confirmed yet, and every rate is a rate among notes our keyword rule selects.
+
 ### Geometry and construction gates
 
 - [D5 5D kissing audit](kissing-5d-d5-local-max-v1/README.md) reconstructs all 40 roots, checks all 780 pairs, and proves that no single extra unit vector extends that fixed configuration. The unrestricted 5D kissing number remains open.

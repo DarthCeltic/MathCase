@@ -1,0 +1,17 @@
+import Papers.arxiv_2408_07073.DualAndErrata
+#check @Papers.arxiv_2408_07073.erratum_associativity_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_associativity_counterexample
+#check @Papers.arxiv_2408_07073.erratum_corollary4_8_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_corollary4_8_counterexample
+#check @Papers.arxiv_2408_07073.erratum_lemma4_3_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_lemma4_3_counterexample
+#check @Papers.arxiv_2408_07073.erratum_lemma4_3_proof_step_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_lemma4_3_proof_step_counterexample
+#check @Papers.arxiv_2408_07073.erratum_lemma4_6_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_lemma4_6_counterexample
+#check @Papers.arxiv_2408_07073.erratum_relacion3_exponent_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_relacion3_exponent_counterexample
+#check @Papers.arxiv_2408_07073.erratum_remark4_4_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_remark4_4_counterexample
+#check @Papers.arxiv_2408_07073.erratum_theorem4_7_counterexample
+#print axioms Papers.arxiv_2408_07073.erratum_theorem4_7_counterexample

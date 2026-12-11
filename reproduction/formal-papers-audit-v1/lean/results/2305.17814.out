@@ -1,0 +1,22 @@
+Papers.arxiv_2305_17814.counterexample14Graph_isBipartite : Papers.arxiv_2305_17814.counterexample14Graph.IsBipartite
+'Papers.arxiv_2305_17814.counterexample14Graph_isBipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2305_17814.counterexample14Graph_isRegularOfDegree_three : Papers.arxiv_2305_17814.counterexample14Graph.IsRegularOfDegree
+  3
+'Papers.arxiv_2305_17814.counterexample14Graph_isRegularOfDegree_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_17814.counterexample14Graph_isVertexConnected_three : Papers.arxiv_2305_17814.counterexample14Graph.IsVertexConnected
+  3
+'Papers.arxiv_2305_17814.counterexample14Graph_isVertexConnected_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_17814.counterexample14Graph_isWagnerPlanar : Papers.arxiv_2305_17814.counterexample14Graph.IsWagnerPlanar
+'Papers.arxiv_2305_17814.counterexample14Graph_isWagnerPlanar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2305_17814.not_isAlphaGraph_counterexample14Graph : ¬Papers.arxiv_2305_17814.IsAlphaGraph
+    Papers.arxiv_2305_17814.counterexample14Graph
+'Papers.arxiv_2305_17814.not_isAlphaGraph_counterexample14Graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=54 build_secs=1334

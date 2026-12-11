@@ -25,9 +25,9 @@ class CaseRegistryTests(unittest.TestCase):
 
     def test_production_package_counts_and_orphans_are_bound(self):
         summary = registry.audit_counters()
-        self.assertEqual(summary["packages"], 82)
+        self.assertEqual(summary["packages"], 83)
         self.assertEqual(summary["cataloged"], 50)
-        self.assertEqual(summary["indexed"], 50)
+        self.assertEqual(summary["indexed"], 51)
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
         self.assertEqual(summary["orphaned"], 0)
@@ -73,7 +73,7 @@ class CaseRegistryTests(unittest.TestCase):
     def test_package_contracts_bind_current_manifest_bytes(self):
         root = registry.PROJECT_ROOT
         contracts = [row for row in registry.entries() if row.get("package_contract") is not None]
-        self.assertEqual(len(contracts), 59)
+        self.assertEqual(len(contracts), 60)
         visitor = registry.get("visitor-board-lean-check-v1")
         self.assertIsNotNone(visitor)
         contract = visitor["package_contract"]
@@ -138,11 +138,11 @@ class CaseRegistryTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS_CASE_REGISTRY 82 packages", result.stdout)
+        self.assertIn("PASS_CASE_REGISTRY 83 packages", result.stdout)
 
     def test_live_connector_exposes_registry_metadata_without_changing_wire_cases(self):
         result = catalog.find_case()
-        self.assertEqual(result["data"]["registry"]["packages"], 82)
+        self.assertEqual(result["data"]["registry"]["packages"], 83)
         evidence = catalog.get_evidence("kit-order")
         self.assertEqual(evidence["data"]["registry"]["kind"], "connector-only")
         self.assertEqual(evidence["data"]["case_id"], "kit-order")

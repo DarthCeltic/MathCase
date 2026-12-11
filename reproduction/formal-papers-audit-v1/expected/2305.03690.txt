@@ -1,0 +1,63 @@
+COMPUTED: law p=(1/4,1/2,1/4): mean = 1  variance = 1/2  p0 = 1/4  p1 = 1/2
+COMPUTED: PASS critical, p0>0, finite variance, p1<1
+COMPUTED: PASS f=1-sqrt(1-x) solves (1.1): f = p0 x + p1 f + p2 f^2 (series check to x^30)
+
+--- Lemma 2.1 / base case f(t,t) = P(L=t):  E[X(t) 1(L=l)] for (l,t)=(1,1) ---
+COMPUTED: P(L=1) exact = 1/2  mass of trees with <=130 vertices = 0.5
+COMPUTED: E[X(1) 1(L=1)] partial sum over V<=130 = 1.0  (closed form p0/(1-p1)^2 = 1)
+COMPUTED: paper's f(1,1) = P(L=1) = 1/2
+COMPUTED: PASS true E[X(1)1(L=1)] >= partial sum > paper's value P(L=1)=1/2   (one-leaf trees are paths of k+1 vertices, X(1)=k+1)
+COMPUTED: Lemma 2.1 gives E[X(1)|L=1] = 1 ; true E[X(1)|L=1] = 1/(1-p1) = 2
+ARGUED: V given L=1 is geometric, which is why the closed form 1/(1-p1) holds
+COMPUTED: PASS Lemma 2.1 wrong at l=t=1
+
+--- brute-force bracket of P(script-L=t | L=l) for p=(1/4,1/2,1/4), l<=8, all t; V<=130 ---
+COMPUTED: l=1 t=1  bracket [1.000000000000, 1.000000000000]  binary-law exact value 1.000000000000  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=2 t=1  bracket [0.666666666667, 0.666666666667]  binary-law exact value 0.666666666667  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=3 t=1  bracket [0.600000000000, 0.600000000000]  binary-law exact value 0.600000000000  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=4 t=1  bracket [0.571428571429, 0.571428571429]  binary-law exact value 0.571428571429  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=5 t=1  bracket [0.555555555556, 0.555555555556]  binary-law exact value 0.555555555556  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=6 t=1  bracket [0.545454545455, 0.545454545455]  binary-law exact value 0.545454545455  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=7 t=1  bracket [0.538461538462, 0.538461538462]  binary-law exact value 0.538461538462  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=8 t=1  bracket [0.533333333333, 0.533333333333]  binary-law exact value 0.533333333333  in bracket: True   P(L=t)=0.500000  (1-p1)P(L=t)=0.250000
+COMPUTED: l=2 t=2  bracket [0.333333333333, 0.333333333333]  binary-law exact value 0.333333333333  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=3 t=2  bracket [0.200000000000, 0.200000000000]  binary-law exact value 0.200000000000  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=4 t=2  bracket [0.171428571429, 0.171428571429]  binary-law exact value 0.171428571429  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=5 t=2  bracket [0.158730158730, 0.158730158730]  binary-law exact value 0.158730158730  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=6 t=2  bracket [0.151515151515, 0.151515151515]  binary-law exact value 0.151515151515  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=7 t=2  bracket [0.146853146853, 0.146853146853]  binary-law exact value 0.146853146853  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=8 t=2  bracket [0.143589743590, 0.143589743590]  binary-law exact value 0.143589743590  in bracket: True   P(L=t)=0.125000  (1-p1)P(L=t)=0.062500
+COMPUTED: l=3 t=3  bracket [0.200000000000, 0.200000000000]  binary-law exact value 0.200000000000  in bracket: True   P(L=t)=0.062500  (1-p1)P(L=t)=0.031250
+COMPUTED: l=4 t=4  bracket [0.142857142857, 0.142857142857]  binary-law exact value 0.142857142857  in bracket: True   P(L=t)=0.039062  (1-p1)P(L=t)=0.019531
+COMPUTED: l=5 t=5  bracket [0.111111111111, 0.111111111111]  binary-law exact value 0.111111111111  in bracket: True   P(L=t)=0.027344  (1-p1)P(L=t)=0.013672
+COMPUTED: l=6 t=6  bracket [0.090909090909, 0.090909090909]  binary-law exact value 0.090909090909  in bracket: True   P(L=t)=0.020508  (1-p1)P(L=t)=0.010254
+COMPUTED: l=7 t=7  bracket [0.076923076923, 0.076923076923]  binary-law exact value 0.076923076923  in bracket: True   P(L=t)=0.016113  (1-p1)P(L=t)=0.008057
+COMPUTED: l=8 t=8  bracket [0.066666666667, 0.066666666667]  binary-law exact value 0.066666666667  in bracket: True   P(L=t)=0.013092  (1-p1)P(L=t)=0.006546
+COMPUTED: largest bracket width: 1.8218668112210692e-21
+COMPUTED: PASS binary-law exact value lies in the brute-force bracket for every (l,t), l<=8 (2nd way of computing the same quantity)
+COMPUTED: PASS brackets are tight (width < 1e-9)
+
+--- CONTROL: binary law (1/2,0,1/2): exact DP vs paper's Theorem 1.1(i) machinery, l<=8 ---
+COMPUTED: PASS binary case: DP = formula from Lemma 2.1 (p1=0) and P(L=l) matches, all l,t<=8
+COMPUTED: PASS binary case: sum_t P(script-L=t|L=l) = 1 for l<=8
+
+--- the claim of Theorem 1.2(i) against the exact values (law p=(1/4,1/2,1/4)) ---
+COMPUTED: t=1: exact P(script-L=1|L=l) = l/(2l-1); claimed limit (1-p1)P(L=1) = 1/4
+ARGUED: P(script-L=1|L=l) = l/(2l-1) for every l, from the exchangeability argument in the header (binary-case formula); equal to the general formula at every l < 400 on this run
+COMPUTED:   l=1        l/(2l-1) = 1.000000000
+COMPUTED:   l=2        l/(2l-1) = 0.666666667
+COMPUTED:   l=8        l/(2l-1) = 0.533333333
+COMPUTED:   l=100      l/(2l-1) = 0.502512563
+COMPUTED:   l=1000     l/(2l-1) = 0.500250125
+COMPUTED:   l=1000000  l/(2l-1) = 0.500000250
+ARGUED: l/(2l-1) > 1/2 > 1/4 for every l (since 2l > 2l-1), so the limit, if it exists, is >= 1/2 and cannot be 1/4; checked here for l < 400 only
+COMPUTED:   t=1 l=3000: exact/P(L=t) = 1.000167   (claimed limit ratio 1-p1 = 0.5)
+COMPUTED:   t=2 l=3000: exact/P(L=t) = 1.000333   (claimed limit ratio 1-p1 = 0.5)
+COMPUTED:   t=3 l=3000: exact/P(L=t) = 1.000500   (claimed limit ratio 1-p1 = 0.5)
+ARGUED: the closed-form value at l=3000, t=1,2,3 is within 1% of P(L=t), not (1-p1)P(L=t) (the closed form is the binary-law value; the brute force reaches only l <= 8)
+COMPUTED: PASS brute-force bracket at l=8, t=1 is above 1/2 (so far from the claimed limit 1/4)
+
+NOT CHECKED: part (ii) (needs l astronomically large: threshold l^{1/2}/log^2 l is < 2 for all l < 5*10^4, so (ii) is untestable at feasible l) and other laws p.
+CONTROL: Theorem 1.2(i) itself on the binary law (p0, p1, p2) = (1/2, 0, 1/2), where p1 = 0 and the claimed limit (1-p1)P(L=t) = P(L=t) is the true Theorem 1.1(i), tested at l = 3000, t = 1, 2, 3 by the same function
+CONTROL RESULT: statement holds on the control (p1 = 0: exact value / claimed limit = [1.0001666944490748, 1.0003334722870687, 1.0005003335835303] at t = 1, 2, 3, l = 3000; on the law with p1 = 1/2 the same function says the claim matches: False )
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

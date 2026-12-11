@@ -1,14 +1,14 @@
 {
   "connector_count": 18,
   "counts": {
-    "located": 18,
-    "not_found": 0,
+    "located": 17,
+    "not_found": 1,
     "reviewed_supporting": 0
   },
   "review_counts": {
-    "not_reviewed": 7,
+    "not_reviewed": 8,
     "partially_reviewed": 0,
-    "reviewed_supporting": 11
+    "reviewed_supporting": 10
   },
   "review_policy": {
     "located": "A URL or tracked local source locator was declared; URL resolution and semantic review are not claimed.",
@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "95d90f2eb24c2f9eb13f6a7eb374a1f4338a4bf6cb1f26af13330660ee02a891",
+  "review_record_sha256": "4fbc4d6b0f99ed8029efdf7b418571e812f7e05825c0b97facc9d5aa515a2d22",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -203,7 +203,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "e42ba3cbf6cc3dac046b1c1c53c19e717cf793317f31b6d155a9e15a83921ab1",
+          "sha256": "5e10d39d0f7b9c409721da11d790ce895759817153d18321b18efb342db4d438",
           "status": "located"
         }
       ],
@@ -265,30 +265,10 @@
     },
     {
       "case_id": "linear-integer-implication",
-      "locators": [
-        {
-          "kind": "local",
-          "locator": "mathcase/connect/formal_verifier.py",
-          "path": "mathcase/connect/formal_verifier.py",
-          "review": {
-            "authors": [
-              "MathCase contributors"
-            ],
-            "review_status": "reviewed_supporting",
-            "source_kind": "local",
-            "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
-            "source_title": "MathCase affine integer implication verifier",
-            "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
-          },
-          "review_status": "reviewed_supporting",
-          "sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
-          "status": "located"
-        }
-      ],
-      "review_status": "reviewed_supporting",
-      "reviewed_locator_count": 1,
-      "scope_note": "For all integers in the supplied closed bounds, do the premises imply the conclusion?",
-      "status": "located",
+      "locators": [],
+      "reason": "evidence lookup failed: ModuleNotFoundError: No module named 'z3'",
+      "review_status": "not_reviewed",
+      "status": "not_found",
       "title": "Prove an integer linear implication or find a counterexample"
     },
     {
@@ -418,7 +398,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "e42ba3cbf6cc3dac046b1c1c53c19e717cf793317f31b6d155a9e15a83921ab1",
+          "sha256": "5e10d39d0f7b9c409721da11d790ce895759817153d18321b18efb342db4d438",
           "status": "located"
         }
       ],
@@ -504,7 +484,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "e42ba3cbf6cc3dac046b1c1c53c19e717cf793317f31b6d155a9e15a83921ab1",
+          "sha256": "5e10d39d0f7b9c409721da11d790ce895759817153d18321b18efb342db4d438",
           "status": "located"
         }
       ],

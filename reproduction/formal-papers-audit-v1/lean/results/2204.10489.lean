@@ -1,0 +1,3 @@
+import Papers.arxiv_2204_10489.Characterization
+#check @Papers.arxiv_2204_10489.not_theorem1_converse_only_if
+#print axioms Papers.arxiv_2204_10489.not_theorem1_converse_only_if

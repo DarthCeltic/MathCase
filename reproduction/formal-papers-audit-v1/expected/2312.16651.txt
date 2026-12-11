@@ -1,0 +1,25 @@
+COMPUTED: CONTROL 1 (transitive tournament on 3 vertices; statement known to hold)
+COMPUTED: T3 transitive: n=3 arcs=3
+COMPUTED:   alpha(T) = 1 (minimal absorbent set [2])
+COMPUTED:   formula sum_(i=1)^(alpha-1) i = 0
+COMPUTED:   kappa(T) = 0 with Lambda = []; kernel of subdivided digraph N = [2]
+COMPUTED:   formula equality holds: True
+
+COMPUTED: CONTROL 2 (directed 3-cycle; statement known to hold)
+COMPUTED: C3 cyclic: n=3 arcs=3
+COMPUTED:   alpha(T) = 2 (minimal absorbent set [0, 1])
+COMPUTED:   formula sum_(i=1)^(alpha-1) i = 1
+COMPUTED:   kappa(T) = 1 with Lambda = [(0, 1)]; kernel of subdivided digraph N = [0, 1]
+COMPUTED:   formula equality holds: True
+
+TEST: Paley tournament QR_7 on Z_7 (arc i->j iff j-i in {1,2,4} mod 7)
+COMPUTED: QR7 Paley: n=7 arcs=21
+COMPUTED:   alpha(T) = 3 (minimal absorbent set [0, 1, 2])
+COMPUTED:   formula sum_(i=1)^(alpha-1) i = 3
+COMPUTED:   kappa(T) = 2 with Lambda = [(0, 1), (2, 3)]; kernel of subdivided digraph N = [0, 1, 8]
+COMPUTED:   formula equality holds: False
+
+COMPUTED: statement value (formula) = 3  computed kappa = 2
+CONTROL: the same report function on the transitive 3-tournament and the directed 3-cycle, where the formula holds (alpha 1, formula 0, kappa 0 and alpha 2, formula 1, kappa 1)
+CONTROL RESULT: statement holds on both controls ((alpha, formula, kappa) = (1, 0, 0) and (2, 1, 1))
+VERDICT: COUNTEREXAMPLE HOLDS

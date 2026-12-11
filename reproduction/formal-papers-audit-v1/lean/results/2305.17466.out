@@ -1,0 +1,33 @@
+theorem1_disproof_not_derives : ∃ p q,
+  FirstOrder.Language.SatisfiesEquation BrandtB0 p q ∧ ¬FirstOrder.Language.Derives baseAxioms p q
+'Papers.arxiv_2305_17466.theorem1_disproof_not_derives' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem1_disproof_not_isBasisFor : ¬FirstOrder.Language.IsBasisFor baseAxioms
+    (FirstOrder.Language.addIdempSemiring.finEqTheory BrandtB0)
+'Papers.arxiv_2305_17466.theorem1_disproof_not_isBasisFor' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem1_disproof_model_separating : CategoryTheory.Bundled.of CounterexampleSemiring ∈
+    FirstOrder.Language.modelsFinEquations baseAxioms ∧
+  CategoryTheory.Bundled.of CounterexampleSemiring ∉ AddIdempSemiring.variety BrandtB0
+'Papers.arxiv_2305_17466.theorem1_disproof_model_separating' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem1_standing_hypotheses_nonvacuous : Nontrivial BrandtB0 ∧
+  Fintype.card BrandtB0 = 4 ∧
+    IsFlatSemiring BrandtB0 ∧
+      (∀ e ∈ baseAxioms, FirstOrder.Language.SatisfiesEquation BrandtB0 e.snd.1 e.snd.2) ∧
+        Nontrivial CounterexampleSemiring ∧
+          Fintype.card CounterexampleSemiring = 4 ∧
+            (∀ e ∈ baseAxioms, FirstOrder.Language.SatisfiesEquation CounterexampleSemiring e.snd.1 e.snd.2) ∧
+              (∃ p, ¬IsDegenerate p ∧ IsChain (fun a b => a ≤ b) Set.univ) ∧
+                ∃ p q,
+                  FirstOrder.Language.SatisfiesEquation BrandtB0 p q ∧
+                    ¬IsDegenerate p ∧ ¬IsChain (fun a b => a ≤ b) Set.univ
+'Papers.arxiv_2305_17466.theorem1_standing_hypotheses_nonvacuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+lemma6_part3_disproof : ∃ p q,
+  FirstOrder.Language.SatisfiesEquation BrandtB0 p q ∧
+    ¬IsDegenerate p ∧
+      ¬IsDegenerate q ∧
+        p.varFinset = q.varFinset ∧
+          rareLetters p = rareLetters q ∧
+            (∃ x ∈ p.varFinset, ∃ y ∈ p.varFinset, Precedes p x y ∧ ¬Precedes q x y) ∧ Precedes p ≠ Precedes q
+'Papers.arxiv_2305_17466.lemma6_part3_disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=10 build_secs=579

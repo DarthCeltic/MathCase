@@ -1,0 +1,9 @@
+import Papers.arxiv_2403_10247.GeneralSplitting
+import Papers.arxiv_2403_10247.PolarSplitting
+import Papers.arxiv_2403_10247.Preliminaries
+#check @Papers.arxiv_2403_10247.douglas_norm_formula_erratum_counterexample
+#print axioms Papers.arxiv_2403_10247.douglas_norm_formula_erratum_counterexample
+#check @Papers.arxiv_2403_10247.polar_splitting_pos_erratum_counterexample
+#print axioms Papers.arxiv_2403_10247.polar_splitting_pos_erratum_counterexample
+#check @Papers.arxiv_2403_10247.prop_3_5_and_thm_3_7_erratum_counterexample
+#print axioms Papers.arxiv_2403_10247.prop_3_5_and_thm_3_7_erratum_counterexample

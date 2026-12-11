@@ -1,0 +1,9 @@
+import Papers.arxiv_2205_06515.ScalarSpectral
+import Papers.arxiv_2205_06515.VectorPartitions
+open Papers.arxiv_2205_06515
+#check @refute_theorem3_eigenvector_optimality
+#print axioms refute_theorem3_eigenvector_optimality
+#check @refute_corollary7_vector_eigenvector_optimality
+#print axioms refute_corollary7_vector_eigenvector_optimality
+#check @not_exists_isMthPartition_two_fin_one
+#print axioms not_exists_isMthPartition_two_fin_one

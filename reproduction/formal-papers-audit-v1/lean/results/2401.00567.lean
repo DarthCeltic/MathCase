@@ -1,0 +1,8 @@
+import Papers.arxiv_2401_00567.HardyCounterexamples
+import Papers.arxiv_2401_00567.HardySatoCounterexample
+#check @Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4
+#print axioms Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4
+#check @Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1
+#print axioms Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1
+#check @Papers.arxiv_2401_00567.refute_hardy_sato2_forward
+#print axioms Papers.arxiv_2401_00567.refute_hardy_sato2_forward

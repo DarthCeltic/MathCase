@@ -1,0 +1,195 @@
+Papers.arxiv_2309_05415.refute_final_proposition : ¬∀ (L : Type) [inst : AddCommGroup L] [inst_1 : Module ℝ L]
+    [FiniteDimensional ℝ L] (ℒ : ZMod 2 → Submodule ℝ L) [inst_3 : DirectSum.Decomposition ℒ]
+    [inst_4 : LieSuperalgebra ℝ ℒ],
+    Papers.arxiv_2309_05415.IsNilpotent ℒ →
+      LieSuperalgebra.derivedSubmodule ℒ ≠ ⊥ →
+        Papers.arxiv_2309_05415.IsMaximalClass ℒ →
+          Papers.arxiv_2309_05415.IsStrictMaximalClass ℒ →
+            3 ≤ Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) →
+              Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) ≤ 5 →
+                1 ≤ Module.finrank ℝ ↥(ℒ 1) →
+                  Papers.arxiv_2309_05415.schurDim ℒ = Module.finrank ℝ ↥(LieSuperalgebra.derivedSubmodule ℒ) →
+                    LieSuperalgebra.IsCapable ℒ
+'Papers.arxiv_2309_05415.refute_final_proposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_p1 : ¬∀ (L : Type) [inst : AddCommGroup L] [inst_1 : Module ℝ L] [FiniteDimensional ℝ L]
+    (ℒ : ZMod 2 → Submodule ℝ L) [inst_3 : DirectSum.Decomposition ℒ] [inst_4 : LieSuperalgebra ℝ ℒ],
+    Papers.arxiv_2309_05415.IsNilpotent ℒ →
+      LieSuperalgebra.derivedSubmodule ℒ ≠ ⊥ →
+        Papers.arxiv_2309_05415.IsMaximalClass ℒ →
+          Papers.arxiv_2309_05415.IsStrictMaximalClass ℒ →
+            3 ≤ Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) →
+              Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) ≤ 5 →
+                1 ≤ Module.finrank ℝ ↥(ℒ 1) →
+                  Module.finrank ℝ ↥(LieSuperalgebra.derivedSubmodule ℒ) = Papers.arxiv_2309_05415.schurDim ℒ →
+                    Papers.arxiv_2309_05415.IsInPropP1List ℒ
+'Papers.arxiv_2309_05415.refute_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_p1_listed_fail : (have x := Papers.arxiv_2309_05415.l22_9Lie;
+  Module.finrank ℝ ↥(LieSuperalgebra.derivedSubmodule (LieSuperalgebra.abelianGrading ℝ 2 2)) ≠
+    Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 2)) ∧
+  (have x := Papers.arxiv_2309_05415.threeA11Lie;
+    Module.finrank ℝ ↥(LieSuperalgebra.derivedSubmodule (LieSuperalgebra.abelianGrading ℝ 3 2)) ≠
+      Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 3 2)) ∧
+    have x := Papers.arxiv_2309_05415.d15_3Lie;
+    Module.finrank ℝ ↥(LieSuperalgebra.derivedSubmodule (LieSuperalgebra.abelianGrading ℝ 2 3)) ≠
+      Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 3)
+'Papers.arxiv_2309_05415.refute_p1_listed_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_t1_14 : ¬∀ (L : Type) [inst : AddCommGroup L] [inst_1 : Module ℝ L]
+    [FiniteDimensional ℝ L] (ℒ : ZMod 2 → Submodule ℝ L) [inst_3 : DirectSum.Decomposition ℒ]
+    [inst_4 : LieSuperalgebra ℝ ℒ],
+    Papers.arxiv_2309_05415.IsNilpotent ℒ →
+      LieSuperalgebra.derivedSubmodule ℒ ≠ ⊥ →
+        Papers.arxiv_2309_05415.HasNilpotencyClass ℒ 2 →
+          1 < Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) →
+            1 ≤ Module.finrank ℝ ↥(ℒ 1) → Papers.arxiv_2309_05415.SchurMultiplier ℝ ℒ ≠ ⊥
+'Papers.arxiv_2309_05415.refute_t1_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_t3_table8 : ¬∀ (L : Type) [inst : AddCommGroup L] [inst_1 : Module ℝ L]
+    [FiniteDimensional ℝ L] (ℒ : ZMod 2 → Submodule ℝ L) [inst_3 : DirectSum.Decomposition ℒ]
+    [inst_4 : LieSuperalgebra ℝ ℒ],
+    Papers.arxiv_2309_05415.IsNilpotent ℒ →
+      LieSuperalgebra.derivedSubmodule ℒ ≠ ⊥ →
+        Papers.arxiv_2309_05415.IsMaximalClass ℒ →
+          Papers.arxiv_2309_05415.IsStrictMaximalClass ℒ →
+            3 ≤ Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) →
+              Module.finrank ℝ ↥(ℒ 0) + Module.finrank ℝ ↥(ℒ 1) ≤ 5 →
+                1 ≤ Module.finrank ℝ ↥(ℒ 1) →
+                  1 ≤ Papers.arxiv_2309_05415.sInvariant ℒ →
+                    Papers.arxiv_2309_05415.sInvariant ℒ ≤ 10 → Papers.arxiv_2309_05415.IsInTable8List ℒ
+'Papers.arxiv_2309_05415.refute_t3_table8' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_t3_table8_s_entries : (have x := Papers.arxiv_2309_05415.l22_9Lie;
+  Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 2) = 5 ∧
+    Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ 4) ∧
+  (0 < 1 / 2 ∧
+      have x := Papers.arxiv_2309_05415.l22_11Lie (1 / 2);
+      Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 2) = 4 ∧
+        Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ 5) ∧
+    (have x := Papers.arxiv_2309_05415.e22Lie;
+      Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 1 4) = 8 ∧
+        Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 1 4) ≠ 5) ∧
+      (have x := Papers.arxiv_2309_05415.threeA11Lie;
+        Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 3 2) = 7 ∧
+          Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 3 2) ≠ 6) ∧
+        (have x := Papers.arxiv_2309_05415.d15_3Lie;
+          Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 3) = 8 ∧
+            Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ 7) ∧
+          have x := Papers.arxiv_2309_05415.d15_1Lie;
+          Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 3) = 7 ∧
+            Papers.arxiv_2309_05415.sInvariant (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ 9
+'Papers.arxiv_2309_05415.refute_t3_table8_s_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_t_table7 : (have x := Papers.arxiv_2309_05415.l22_9Lie;
+  let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 2);
+  have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 2);
+  have x_3 := LieSuperalgebra.abelianModel ℝ 1 1;
+  ¬Nonempty
+      (LieSuperalgebra.Equiv ℝ (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 2))
+        (LieSuperalgebra.abelianGrading ℝ 1 1))) ∧
+  (∃ p,
+      0 < p ∧
+        have x := Papers.arxiv_2309_05415.l22_11Lie p;
+        let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 2);
+        have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 2);
+        have x_3 := LieSuperalgebra.abelianModel ℝ 1 0;
+        ¬Nonempty
+            (LieSuperalgebra.Equiv ℝ
+              (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 2))
+              (LieSuperalgebra.abelianGrading ℝ 1 0))) ∧
+    (have x := Papers.arxiv_2309_05415.e22Lie;
+      let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 1 4);
+      have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 1 4);
+      have x_3 := LieSuperalgebra.abelianModel ℝ 5 1;
+      ¬Nonempty
+          (LieSuperalgebra.Equiv ℝ
+            (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 1 4))
+            (LieSuperalgebra.abelianGrading ℝ 5 1))) ∧
+      (have x := Papers.arxiv_2309_05415.threeA11Lie;
+        let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 3 2);
+        have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 3 2);
+        have x_3 := LieSuperalgebra.abelianModel ℝ 1 2;
+        ¬Nonempty
+            (LieSuperalgebra.Equiv ℝ
+              (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 3 2))
+              (LieSuperalgebra.abelianGrading ℝ 1 2))) ∧
+        (have x := Papers.arxiv_2309_05415.d15_1Lie;
+          let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 3);
+          have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 3);
+          have x_3 := LieSuperalgebra.abelianModel ℝ 0 1;
+          ¬Nonempty
+              (LieSuperalgebra.Equiv ℝ
+                (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 3))
+                (LieSuperalgebra.abelianGrading ℝ 0 1))) ∧
+          have x := Papers.arxiv_2309_05415.d15_3Lie;
+          let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 3);
+          have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 3);
+          have x_3 := LieSuperalgebra.abelianModel ℝ 2 1;
+          ¬Nonempty
+              (LieSuperalgebra.Equiv ℝ
+                (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 3))
+                (LieSuperalgebra.abelianGrading ℝ 2 1))
+'Papers.arxiv_2309_05415.refute_t_table7' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_d15_1 : have x := Papers.arxiv_2309_05415.d15_1Lie;
+let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 3);
+have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 3);
+have x_3 := LieSuperalgebra.abelianModel ℝ 0 1;
+Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ (0, 1) ∧
+  Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ 1 ∧
+    ¬Nonempty
+        (LieSuperalgebra.Equiv ℝ
+          (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 3))
+          (LieSuperalgebra.abelianGrading ℝ 0 1))
+'Papers.arxiv_2309_05415.refute_table7_d15_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_d15_3 : have x := Papers.arxiv_2309_05415.d15_3Lie;
+let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 3);
+have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 3);
+have x_3 := LieSuperalgebra.abelianModel ℝ 2 1;
+Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ (2, 1) ∧
+  Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 3) ≠ 3 ∧
+    ¬Nonempty
+        (LieSuperalgebra.Equiv ℝ
+          (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 3))
+          (LieSuperalgebra.abelianGrading ℝ 2 1))
+'Papers.arxiv_2309_05415.refute_table7_d15_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_e22 : have x := Papers.arxiv_2309_05415.e22Lie;
+let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 1 4);
+have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 1 4);
+have x_3 := LieSuperalgebra.abelianModel ℝ 5 1;
+Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 1 4) ≠ (5, 1) ∧
+  Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 1 4) ≠ 6 ∧
+    ¬Nonempty
+        (LieSuperalgebra.Equiv ℝ
+          (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 1 4))
+          (LieSuperalgebra.abelianGrading ℝ 5 1))
+'Papers.arxiv_2309_05415.refute_table7_e22' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_l22_11_half : 0 < 1 / 2 ∧
+  have x := Papers.arxiv_2309_05415.l22_11Lie (1 / 2);
+  let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 2);
+  have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 2);
+  have x_3 := LieSuperalgebra.abelianModel ℝ 1 0;
+  Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ (1, 0) ∧
+    Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ 1 ∧
+      ¬Nonempty
+          (LieSuperalgebra.Equiv ℝ
+            (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 2))
+            (LieSuperalgebra.abelianGrading ℝ 1 0))
+'Papers.arxiv_2309_05415.refute_table7_l22_11_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_l22_9 : have x := Papers.arxiv_2309_05415.l22_9Lie;
+let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 2 2);
+have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 2 2);
+have x_3 := LieSuperalgebra.abelianModel ℝ 1 1;
+Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ (1, 1) ∧
+  Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 2 2) ≠ 2 ∧
+    ¬Nonempty
+        (LieSuperalgebra.Equiv ℝ
+          (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 2 2))
+          (LieSuperalgebra.abelianGrading ℝ 1 1))
+'Papers.arxiv_2309_05415.refute_table7_l22_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2309_05415.refute_table7_threeA11 : have x := Papers.arxiv_2309_05415.threeA11Lie;
+let x_1 := Papers.arxiv_2309_05415.decompositionSchurMultiplier (LieSuperalgebra.abelianGrading ℝ 3 2);
+have x_2 := Papers.arxiv_2309_05415.schurMultiplierLieSuperalgebra (LieSuperalgebra.abelianGrading ℝ 3 2);
+have x_3 := LieSuperalgebra.abelianModel ℝ 1 2;
+Papers.arxiv_2309_05415.schurSuperDim (LieSuperalgebra.abelianGrading ℝ 3 2) ≠ (1, 2) ∧
+  Papers.arxiv_2309_05415.schurDim (LieSuperalgebra.abelianGrading ℝ 3 2) ≠ 3 ∧
+    ¬Nonempty
+        (LieSuperalgebra.Equiv ℝ
+          (Papers.arxiv_2309_05415.schurMultiplierGrading ℝ (LieSuperalgebra.abelianGrading ℝ 3 2))
+          (LieSuperalgebra.abelianGrading ℝ 1 2))
+'Papers.arxiv_2309_05415.refute_table7_threeA11' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=10 build_secs=642

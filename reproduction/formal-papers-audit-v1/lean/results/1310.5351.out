@@ -1,0 +1,61 @@
+Papers.arxiv_1310_5351.not_isGUES_ceA : ¬Papers.arxiv_1310_5351.IsGUES Papers.arxiv_1310_5351.ceA
+'Papers.arxiv_1310_5351.not_isGUES_ceA' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_1310_5351.not_proposition1_forall_switching : ¬∀ (P ι : Type) [Finite P] [Nonempty P] [inst : Fintype ι]
+    [inst_1 : DecidableEq ι] [inst_2 : Nonempty ι] (A A_m A_h : P → Matrix ι ι ℝ) (X K : Set (EuclideanSpace ℝ ι))
+    [inst_3 : ChartedSpace (EuclideanHalfSpace (Fintype.card ι)) ↑X],
+    (∃ p q, A p ≠ A q) →
+      (∀ (p : P), (A p).IsHurwitzStable) →
+        Papers.arxiv_1310_5351.IsLeviMalcevDecomp A A_m A_h →
+          Nontrivial ↥(LieAlgebra.radical ℝ ↥(Papers.arxiv_1310_5351.generatedLieAlgebra A)) →
+            (∃ h,
+                LieAlgebra.IsSemisimple ℝ ↥h ∧
+                  Nontrivial ↥h ∧
+                    IsCompl (↑(LieAlgebra.radical ℝ ↥(Papers.arxiv_1310_5351.generatedLieAlgebra A))) h.toSubmodule ∧
+                      ∀ (p : P), ∃ y, ↑↑y = A_h p) →
+              IsManifold (modelWithCornersEuclideanHalfSpace (Fintype.card ι)) ↑⊤ ↑X →
+                ContMDiff (modelWithCornersEuclideanHalfSpace (Fintype.card ι))
+                    (modelWithCornersSelf ℝ (EuclideanSpace ℝ ι)) (↑⊤) Subtype.val →
+                  IsCompact X →
+                    IsConnected X →
+                      (interior X).Nonempty →
+                        IsCompact K →
+                          K ⊆ X →
+                            K.Nonempty →
+                              (∀ (σ : ℝ → P),
+                                  Papers.arxiv_1310_5351.IsAdmissibleSwitching σ →
+                                    ∀ (p : P),
+                                      Papers.arxiv_1310_5351.topologicalEntropy (Papers.arxiv_1310_5351.evolOp A_h σ) X
+                                          K <
+                                        ↑(-(A_m p).spectralAbscissa)) →
+                                Papers.arxiv_1310_5351.IsGUES A
+'Papers.arxiv_1310_5351.not_proposition1_forall_switching' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_1310_5351.not_proposition1_literal : ¬∀ (P ι : Type) [Finite P] [Nonempty P] [inst : Fintype ι]
+    [inst_1 : DecidableEq ι] [inst_2 : Nonempty ι] (A A_m A_h : P → Matrix ι ι ℝ) (X K : Set (EuclideanSpace ℝ ι))
+    [inst_3 : ChartedSpace (EuclideanHalfSpace (Fintype.card ι)) ↑X] (σ : ℝ → P),
+    (∃ p q, A p ≠ A q) →
+      (∀ (p : P), (A p).IsHurwitzStable) →
+        Papers.arxiv_1310_5351.IsLeviMalcevDecomp A A_m A_h →
+          Nontrivial ↥(LieAlgebra.radical ℝ ↥(Papers.arxiv_1310_5351.generatedLieAlgebra A)) →
+            (∃ h,
+                LieAlgebra.IsSemisimple ℝ ↥h ∧
+                  Nontrivial ↥h ∧
+                    IsCompl (↑(LieAlgebra.radical ℝ ↥(Papers.arxiv_1310_5351.generatedLieAlgebra A))) h.toSubmodule ∧
+                      ∀ (p : P), ∃ y, ↑↑y = A_h p) →
+              IsManifold (modelWithCornersEuclideanHalfSpace (Fintype.card ι)) ↑⊤ ↑X →
+                ContMDiff (modelWithCornersEuclideanHalfSpace (Fintype.card ι))
+                    (modelWithCornersSelf ℝ (EuclideanSpace ℝ ι)) (↑⊤) Subtype.val →
+                  IsCompact X →
+                    IsConnected X →
+                      (interior X).Nonempty →
+                        IsCompact K →
+                          K ⊆ X →
+                            K.Nonempty →
+                              (interior K).Nonempty →
+                                Papers.arxiv_1310_5351.IsAdmissibleSwitching σ →
+                                  (∀ (p : P),
+                                      Papers.arxiv_1310_5351.topologicalEntropy (Papers.arxiv_1310_5351.evolOp A_h σ) X
+                                          K <
+                                        ↑(-(A_m p).spectralAbscissa)) →
+                                    Papers.arxiv_1310_5351.IsGUES A
+'Papers.arxiv_1310_5351.not_proposition1_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=36 build_secs=1463

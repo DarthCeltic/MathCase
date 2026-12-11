@@ -1,0 +1,60 @@
+refute_theorem3_eigenvector_optimality : ¬∀ (P : Fin 3 → ℝ) (l : Fin 3 → (Fin 2 → ℝ) → ℝ) (θStar : Fin 2 → ℝ)
+    (lam : Fin 3 → ℝ) (v : Fin 3 → Fin 3 → ℝ) (n₀ : ℕ) (n : Fin 2 → ℕ),
+    IsPosDistribution P →
+      (∀ (x : Fin 3), ContDiff ℝ 2 (l x)) →
+        (∀ (x : Fin 3), ∃ K, LipschitzWith K (l x)) →
+          (∀ (θ : Fin 2 → ℝ), θ ≠ θStar → popRisk P l θStar < popRisk P l θ) →
+            (expectedHessian P fun x => lossHess l x θStar).PosDef →
+              IsOrthonormalEigenbasis (lossEPRNormMatrix P l θStar) lam v →
+                StrictAnti lam →
+                  (∀ (j : Fin 3), 0 ≤ lam j) →
+                    0 < n₀ →
+                      (∀ (i : Fin 2), 0 < n i) →
+                        n 0 ≠ n 1 →
+                          n₀ ≠ n 0 →
+                            n₀ ≠ n 1 →
+                              ∀ (μStar : Fin 2 → Fin 3 → ℝ),
+                                (∀ (i : Fin 2), μStar i ⬝ᵥ μStar i = 1) →
+                                  (∀ (μ : Fin 2 → Fin 3 → ℝ),
+                                      (∀ (i : Fin 2), μ i ⬝ᵥ μ i = 1) →
+                                        (lossEPRNormMatrix P l θStar *
+                                              (unitScalarPrecisionMatrix (↑n₀) (fun i => ↑(n i)) μStar)⁻¹).trace ≤
+                                          (lossEPRNormMatrix P l θStar *
+                                              (unitScalarPrecisionMatrix (↑n₀) (fun i => ↑(n i)) μ)⁻¹).trace) →
+                                    ∀ (i : Fin 2), ∃ j, μStar i = v j ∨ μStar i = -v j
+'Papers.arxiv_2205_06515.refute_theorem3_eigenvector_optimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+refute_corollary7_vector_eigenvector_optimality : ¬∀ (P : Fin 4 → ℝ) (l : Fin 4 → (Fin 3 → ℝ) → ℝ) (θStar : Fin 3 → ℝ)
+    (lam : Fin 4 → ℝ) (v : Fin 4 → Fin 4 → ℝ) (n₀ : ℕ) (n : Fin 2 → ℕ),
+    IsPosDistribution P →
+      (∀ (x : Fin 4), ContDiff ℝ 2 (l x)) →
+        (∀ (x : Fin 4), ∃ K, LipschitzWith K (l x)) →
+          (∀ (θ : Fin 3 → ℝ), θ ≠ θStar → popRisk P l θStar < popRisk P l θ) →
+            (expectedHessian P fun x => lossHess l x θStar).PosDef →
+              IsOrthonormalEigenbasis (lossEPRNormMatrix P l θStar) lam v →
+                StrictAnti lam →
+                  (∀ (j : Fin 4), 0 ≤ lam j) →
+                    0 < n₀ →
+                      (∀ (i : Fin 2), 0 < n i) →
+                        n 0 ≠ n 1 →
+                          n₀ ≠ n 0 →
+                            n₀ ≠ n 1 →
+                              ∀ (μStar : Fin 2 → Fin 2 → Fin 4 → ℝ),
+                                (∀ (i j₁ j₂ : Fin 2), μStar i j₁ ⬝ᵥ μStar i j₂ = if j₁ = j₂ then 1 else 0) →
+                                  (∀ (μ : Fin 2 → Fin 2 → Fin 4 → ℝ),
+                                      (∀ (i j₁ j₂ : Fin 2), μ i j₁ ⬝ᵥ μ i j₂ = if j₁ = j₂ then 1 else 0) →
+                                        (lossEPRNormMatrix P l θStar *
+                                              (orthonormalVectorPrecisionMatrix (↑n₀) (fun i => ↑(n i))
+                                                  μStar)⁻¹).trace ≤
+                                          (lossEPRNormMatrix P l θStar *
+                                              (orthonormalVectorPrecisionMatrix (↑n₀) (fun i => ↑(n i)) μ)⁻¹).trace) →
+                                    ∀ (i j : Fin 2), ∃ l, μStar i j = v l ∨ μStar i j = -v l
+'Papers.arxiv_2205_06515.refute_corollary7_vector_eigenvector_optimality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+not_exists_isMthPartition_two_fin_one : ¬∃ 𝒯, IsMthPartition 2 𝒯
+'Papers.arxiv_2205_06515.not_exists_isMthPartition_two_fin_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=15 build_secs=444

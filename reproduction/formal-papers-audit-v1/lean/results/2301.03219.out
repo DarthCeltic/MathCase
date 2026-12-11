@@ -1,0 +1,10 @@
+Papers.arxiv_2301_03219.counterexample_isBlockCanonicalForm : Papers.arxiv_2301_03219.IsBlockCanonicalForm
+  DualNumber.eps Papers.arxiv_2301_03219.counterexampleFactorSystem₁.principalFactorMatrix
+  Papers.arxiv_2301_03219.ceBlock
+'Papers.arxiv_2301_03219.counterexample_isBlockCanonicalForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2301_03219.counterexample_principalFactorMatrix_eq : Papers.arxiv_2301_03219.counterexampleFactorSystem₁.principalFactorMatrix =
+  Papers.arxiv_2301_03219.counterexampleFactorSystem₂.principalFactorMatrix
+'Papers.arxiv_2301_03219.counterexample_principalFactorMatrix_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=12 build_secs=291

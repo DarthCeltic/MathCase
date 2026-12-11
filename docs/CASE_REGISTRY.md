@@ -1,12 +1,12 @@
 # MathCase case registry
 
-Generated from `f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76` by `scripts/build_case_registry.py`.
+Generated from `formal-papers-audit-v1` by `scripts/build_case_registry.py`.
 
-This index is derived from the 82 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
+This index is derived from the 83 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
 
 | Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 82 | 25 | 57 | 0 | 50 | 50 | 25 |
+| 83 | 25 | 58 | 0 | 50 | 51 | 25 |
 
 ## Audit totals
 
@@ -14,7 +14,7 @@ This index is derived from the 82 tracked `reproduction/` package directories. `
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
 - Packages without a package-native receipt: **8**; of these, **8** have explicit retained evidence pointers and **0** have none.
-- Top-level `mathcase-package-v1` manifests: **59**; manifest IDs differing from their directory name: **0** (retained explicitly rather than rewritten).
+- Top-level `mathcase-package-v1` manifests: **60**; manifest IDs differing from their directory name: **0** (retained explicitly rather than rewritten).
 
 | Package | Status | Capability | Claim | Check | Search tags | README | Replay/check entry point |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,6 +52,7 @@ This index is derived from the 82 tracked `reproduction/` package directories. `
 | `coordinate-right-triangle-midpoint-v1` | `runnable` | `top-level-check` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/coordinate-right-triangle-midpoint-v1/README.md` | `reproduction/coordinate-right-triangle-midpoint-v1/replay.py` |
 | `dahan-theorem39-launcher-verification-2026-11-28-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, bounded-search | `reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/README.md` | `reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1/mathcase-package-check.py` |
 | `egyptian-fractions-v9` | `documented` | `explain-only` | `bounded_computation` | `historical_saved_receipt` | exact-finite-computation, bounded-search | `reproduction/egyptian-fractions-v9/README.md` | `(see package files)` |
+| `formal-papers-audit-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/formal-papers-audit-v1/README.md` | `reproduction/formal-papers-audit-v1/verify.py` |
 | `hadamard-2396-legendre-gate-v1` | `documented` | `package-replay` | `bounded_computation` | `independently_recomputed` | lean/formal-check, exact-finite-computation | `reproduction/hadamard-2396-legendre-gate-v1/README.md` | `reproduction/hadamard-2396-legendre-gate-v1/verify.py` |
 | `ising-3x3-fixed-up-logconcavity-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation | `reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md` | `reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py` |
 | `ising-cubic-k6-n28-census-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ising-cubic-k6-n28-census-v1/README.md` | `reproduction/ising-cubic-k6-n28-census-v1/verify.py` |

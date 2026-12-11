@@ -1,0 +1,10 @@
+COMPUTED: x1 = -1  pole = -3  orbit of 0 hits pole or fixed point within 20000 steps: False
+COMPUTED: closed form f^n(0) = -n/(n+2) holds for n = 1 .. 20000 : True
+COMPUTED: largest p-adic valuation of f^n(0) - x1 over those n (convergence to x1 would need this to grow without bound): {2: 1, 3: 0, 5: 0, 7: 0, 11: 0, 13: 0}
+COMPUTED: p = 3 : valuation of f^(p^m)(0) - 0 for m=1..6: [1, 2, 3, 4, 5, 6]
+COMPUTED: p = 5 : valuation of f^(p^m)(0) - 0 for m=1..6: [1, 2, 3, 4, 5, 6]
+COMPUTED: closed-form step for every n: the polynomial identity of degree <= 2 behind f(-n/(n+2)) = -(n+1)/(n+3) holds at 7 values of n: True ; start point 0 = -0/(0+2): True
+ARGUED: f^n(0) - x1 = 2/(n+2) for every n (closed-form identity above), so for every prime p its valuation is v_p(2) - v_p(n+2) <= v_p(2) <= 1: bounded for every p and every n, not only for the primes 2 to 13 and n <= 20000 tested above
+CONTROL: same tracker on f(x)=x/(x+3), start 1, limit -2, p = 3, n <= 200, where the orbit does converge 3-adically
+CONTROL RESULT: statement holds on the control (largest 3-adic valuation of f^n(1)+2 over n <= 200 is 201, growing with n)
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

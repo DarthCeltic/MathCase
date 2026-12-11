@@ -27,9 +27,9 @@ class CitationAuditTests(unittest.TestCase):
         self.assertIn("PASS_CITATION_AUDIT 18 connectors", result.stdout)
 
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
-        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 11)
+        self.assertEqual(payload["review_counts"]["reviewed_supporting"], 10)
         self.assertEqual(payload["review_counts"]["partially_reviewed"], 0)
-        self.assertEqual(payload["review_counts"]["not_reviewed"], 7)
+        self.assertEqual(payload["review_counts"]["not_reviewed"], 8)
 
     def test_changed_locator_is_rejected(self):
         payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))

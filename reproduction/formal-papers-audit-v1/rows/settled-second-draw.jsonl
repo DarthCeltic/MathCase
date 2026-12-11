@@ -1,0 +1,60 @@
+{"arxiv": "1106.3456", "first": "PUBLISHED-ERROR/A", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "1410.8637", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "1507.02546", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "1810.09359", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2012.14568", "first": "PUBLISHED-ERROR/B", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/C", "settled": "C-small"}
+{"arxiv": "2101.00152", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/-", "settled": "MINOR"}
+{"arxiv": "2106.10663", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/D", "settled": "MINOR"}
+{"arxiv": "2107.04351", "first": "PUBLISHED-ERROR/A", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2107.06494", "first": "CANNOT-TELL/-", "how": "two readers agree", "second": "CANNOT-TELL/D", "settled": "CANNOT-TELL"}
+{"arxiv": "2109.11685", "first": "PUBLISHED-ERROR/A", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2201.00980", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2203.11696", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2203.12223", "first": "CANNOT-TELL/-", "how": "third read, sided with reader_1", "second": "PUBLISHED-ERROR/C", "settled": "CANNOT-TELL"}
+{"arxiv": "2206.09824", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2209.07966", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2211.16096", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2211.17155", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2304.04847", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2307.00587", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2307.05352", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2310.03058", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2310.08406", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/-", "settled": "MINOR"}
+{"arxiv": "2311.10297", "first": "PUBLISHED-ERROR/B", "how": "third read, sided with reader_1", "second": "PUBLISHED-ERROR/C", "settled": "B-supporting"}
+{"arxiv": "2401.00367", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2402.16758", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2403.11360", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2405.02182", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2405.03038", "first": "PUBLISHED-ERROR/D", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/C", "settled": "C-small"}
+{"arxiv": "2406.13311", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2407.17698", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2408.12085", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2410.03955", "first": "PUBLISHED-ERROR/C", "how": "two readers agree", "second": "PUBLISHED-ERROR/C", "settled": "C-small"}
+{"arxiv": "2411.18252", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2412.20604", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/-", "settled": "MINOR"}
+{"arxiv": "2501.01678", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/-", "settled": "MINOR"}
+{"arxiv": "2501.08151", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2502.00690", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2502.19923", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/-", "settled": "MINOR"}
+{"arxiv": "2504.04499", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2504.10062", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2505.01757", "first": "CANNOT-TELL/-", "how": "two readers agree", "second": "CANNOT-TELL/D", "settled": "CANNOT-TELL"}
+{"arxiv": "2506.09074", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2506.13033", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2507.06408", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2508.07963", "first": "PUBLISHED-ERROR/B", "how": "two readers agree", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2509.03532", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2509.11797", "first": "PUBLISHED-ERROR/C", "how": "two readers agree", "second": "PUBLISHED-ERROR/C", "settled": "C-small"}
+{"arxiv": "2509.23249", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2509.24574", "first": "MINOR/-", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/C", "settled": "C-small"}
+{"arxiv": "2510.00008", "first": "PUBLISHED-ERROR/B", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2510.19713", "first": "PUBLISHED-ERROR/C", "how": "third read, sided with reader_2", "second": "MINOR/C", "settled": "MINOR"}
+{"arxiv": "2511.08494", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2601.09659", "first": "PUBLISHED-ERROR/A", "how": "third read, sided with reader_2", "second": "PUBLISHED-ERROR/B", "settled": "B-supporting"}
+{"arxiv": "2606.12462", "first": "MISREAD/-", "how": "two readers agree", "second": "MISREAD/-", "settled": "MISREAD"}
+{"arxiv": "2606.16647", "first": "PUBLISHED-ERROR/A", "how": "two readers agree", "second": "PUBLISHED-ERROR/A", "settled": "A-main"}
+{"arxiv": "2607.11460", "first": "FIXED-LATER/-", "how": "two readers agree", "second": "FIXED-LATER/-", "settled": "FIXED-LATER"}
+{"arxiv": "2607.21276", "first": "MISREAD/-", "how": "two readers agree", "second": "MISREAD/-", "settled": "MISREAD"}
+{"arxiv": "2608.19538", "first": "CANNOT-TELL/-", "how": "two readers agree", "second": "CANNOT-TELL/D", "settled": "CANNOT-TELL"}
+{"arxiv": "2610.00738", "first": "CANNOT-TELL/-", "how": "two readers agree", "second": "CANNOT-TELL/D", "settled": "CANNOT-TELL"}
+{"arxiv": "2610.16323", "first": "MINOR/-", "how": "two readers agree", "second": "MINOR/C", "settled": "MINOR"}

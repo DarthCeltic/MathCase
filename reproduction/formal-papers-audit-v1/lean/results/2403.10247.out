@@ -1,0 +1,49 @@
+Papers.arxiv_2403_10247.douglas_norm_formula_erratum_counterexample : have T := 1;
+have S := 2 • 1;
+(↑S).range ≤ (↑T).range ∧
+  ‖S.rightFactorThru T‖ = 2 ∧
+    BddBelow {lam | S ∘SL ContinuousLinearMap.adjoint S ≤ ↑lam • T ∘SL ContinuousLinearMap.adjoint T} ∧
+      {lam | S ∘SL ContinuousLinearMap.adjoint S ≤ ↑lam • T ∘SL ContinuousLinearMap.adjoint T}.Nonempty ∧
+        sInf {lam | S ∘SL ContinuousLinearMap.adjoint S ≤ ↑lam • T ∘SL ContinuousLinearMap.adjoint T} = 4 ∧
+          ‖S.rightFactorThru T‖ ≠
+            sInf {lam | S ∘SL ContinuousLinearMap.adjoint S ≤ ↑lam • T ∘SL ContinuousLinearMap.adjoint T}
+'Papers.arxiv_2403_10247.douglas_norm_formula_erratum_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2403_10247.polar_splitting_pos_erratum_counterexample : have T := ↑(1 / 2) • 1;
+IsClosed ↑(↑T).range ∧
+  0 ≤ ContinuousLinearMap.adjoint T.polarFactor ∘SL Papers.arxiv_2403_10247.polarSplittingRest T ∧
+    ‖T‖ ≤ 1 ∧
+      ¬∃ lam,
+          0 ≤ lam ∧
+            (Papers.arxiv_2403_10247.rangeProj T - (ContinuousLinearMap.adjoint T).modulus) ^ 2 ≤
+              ↑lam • ((ContinuousLinearMap.adjoint T).modulus - Papers.arxiv_2403_10247.rangeProj T)
+'Papers.arxiv_2403_10247.polar_splitting_pos_erratum_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2403_10247.prop_3_5_and_thm_3_7_erratum_counterexample : let E := EuclideanSpace ℂ (Fin 1);
+let T := 1;
+let U := -1;
+have V := -2 • 1;
+∃ (hT : IsClosed ↑(↑T).range) (hsplit : Papers.arxiv_2403_10247.IsProperSplitting T U V),
+  have hU := ⋯;
+  0 ≤ U.moorePenrose hU ∘SL V ∧
+    IsCompactOperator ⇑(U.moorePenrose hU ∘SL V) ∧
+      (∃ X, 0 ≤ X ∧ U ∘SL X = V) ∧
+        (IsSelfAdjoint (U.moorePenrose hU ∘SL T) ∧
+            ∃ lam,
+              0 ≤ lam ∧
+                (Papers.arxiv_2403_10247.rangeProj (ContinuousLinearMap.adjoint T) - U.moorePenrose hU ∘SL T) ^ 2 ≤
+                  ↑lam •
+                    (Papers.arxiv_2403_10247.rangeProj (ContinuousLinearMap.adjoint T) - U.moorePenrose hU ∘SL T)) ∧
+          ¬0 ≤ T.moorePenrose hT ∘SL V ∧
+            ¬U.moorePenrose hU ∘SL V ≤ Papers.arxiv_2403_10247.rangeProj (ContinuousLinearMap.adjoint V) ∧
+              ¬0 ≤ U.moorePenrose hU ∘SL T ∧
+                ¬Papers.arxiv_2403_10247.ProperSplittingConverges T U V hT hsplit ∧
+                  Papers.arxiv_2403_10247.opSpectralRadius (U.moorePenrose hU ∘SL V) ≠
+                    Papers.arxiv_2403_10247.opSpectralRadius (T.moorePenrose hT ∘SL V) /
+                      (1 + Papers.arxiv_2403_10247.opSpectralRadius (T.moorePenrose hT ∘SL V))
+'Papers.arxiv_2403_10247.prop_3_5_and_thm_3_7_erratum_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=15 build_secs=1167

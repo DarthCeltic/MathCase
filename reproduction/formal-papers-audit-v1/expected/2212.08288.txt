@@ -1,0 +1,9 @@
+COMPUTED: T*T = [1, 16, 4096] diagonal: True  TT* = [4096, 1, 16] diagonal: True
+COMPUTED: |T| = [1, 4, 64]  |T*| = [64, 1, 4]
+COMPUTED: alpha^2|T|^2 <= |T*|^2 <= beta^2|T|^2: True  0<=alpha<=1<=beta: True
+COMPUTED: |T| # |T*| computed as |T|^(1/2) (|T|^(-1/2) |T*| |T|^(-1/2))^(1/2) |T|^(1/2), and X A^(-1) X = |T*| checked = [8, 2, 16]
+COMPUTED: LHS diag = ['65/2', '5/2', '34']  RHS diag = [32, 8, 64]  LHS<=RHS entrywise: [False, True, True]
+COMPUTED: T normal? False
+CONTROL: same check on the normal matrix T = diag(1,4,9) with alpha = beta = 1, where Proposition 3.1 is true
+CONTROL RESULT: statement holds on the control (hypotheses hold, LHS diag = ['1', '4', '9'] , RHS diag = [1, 4, 9] , LHS<=RHS in every entry)
+VERDICT: COUNTEREXAMPLE HOLDS

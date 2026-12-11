@@ -1,0 +1,44 @@
+COMPUTED: CONTROL A transitions from (2,1,0): {(1, 2, 0): '1/2', (3, 0, 0): '1/2'}
+COMPUTED: CONTROL B V1(2,1,0) = 2/3  paper p1/(1-p1+p1^2) = 2/3
+COMPUTED: CONTROL B V1(1,2,0) = 1/3  paper p1^2/(1-p1+p1^2) = 1/3
+COMPUTED: CONTROL C win probabilities sum to 1 at every state for K=3,4: ok
+COMPUTED: CONTROL D K=3 pure stationary NE count for Gamma3 at p=(1/2,3/4,1/8): 1
+COMPUTED:    NE: P1@(1, 1, 1)->P3 P2@(1, 1, 1)->P3 P3@(1, 1, 1)->P1
+
+COMPUTED: TEST K=4, p=(p1,p2,p3)=(1/2,3/4,1/8); interior states: [(1, 1, 2), (1, 2, 1), (2, 1, 1)]
+COMPUTED: number of stationary pure profiles: 512
+COMPUTED: Gamma3 (gamma=1): profiles=512 pure stationary NE=0 profiles with a profitable unilateral deviation=512
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P1
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 43904/1047875 (exact)
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P2
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 189/6400 (exact)
+COMPUTED: eGamma3 (gamma=999/1000): profiles=512 pure stationary NE=0 profiles with a profitable unilateral deviation=512
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P1
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 6529389327046354755003096492/156986509242355152589347419125 (exact)
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P2
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 41680139536221422275683/1426219169450695409728000 (exact)
+COMPUTED: eGamma3 (gamma=99/100): profiles=512 pure stationary NE=0 profiles with a profitable unilateral deviation=512
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P1
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 1136327283457747128/29182821752982610025 (exact)
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P2
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 555054732315369/20889072156870400 (exact)
+COMPUTED: eGamma3 (gamma=9/10): profiles=512 pure stationary NE=1 profiles with a profitable unilateral deviation=511
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P1
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 1510709616/74965946605 (exact)
+COMPUTED:    example refuted profile: P1@(1, 1, 2)->P2 P1@(1, 2, 1)->P2 P1@(2, 1, 1)->P2 P2@(1, 1, 2)->P1 P2@(1, 2, 1)->P1 P2@(2, 1, 1)->P1 P3@(1, 1, 2)->P1 P3@(1, 2, 1)->P1 P3@(2, 1, 1)->P2
+COMPUTED:       profitable deviation: player P1 at (1, 1, 2) switches to P3; start (1, 1, 2); gain 22308939/2606880640 (exact)
+
+
+START-STATE BREAKDOWN, gamma=1 (Gamma3)
+COMPUTED:   start (1, 1, 2): profiles with NO profitable single-state deviation measured from this start only = 2 of 512
+COMPUTED:   start (1, 2, 1): profiles with NO profitable single-state deviation measured from this start only = 0 of 512
+COMPUTED:   start (2, 1, 1): profiles with NO profitable single-state deviation measured from this start only = 2 of 512
+COMPUTED:   profiles with NO profitable deviation from ANY of the three interior starts = 0 of 512
+COMPUTED:   profiles with NO profitable deviation from ANY state in S (paper eq. 14 with s0 in S) = 0 of 512
+COMPUTED:   fixed-start reading (eq. 13) at start (1, 1, 2): 2 candidate profiles survive from this start; the fixed-start claim is NOT refuted at this start by single-state deviations
+COMPUTED:   fixed-start reading (eq. 13) at start (1, 2, 1): no profile survives; the fixed-start claim is refuted at this start
+COMPUTED:   fixed-start reading (eq. 13) at start (2, 1, 1): 2 candidate profiles survive from this start; the fixed-start claim is NOT refuted at this start by single-state deviations
+COMPUTED: Corollary 4.7 (gamma=1) refuted: True
+COMPUTED: Proposition 4.6 refuted at gamma=99/100: True ; at gamma=999/1000: True ; at gamma=9/10 (information only): False
+READING: the verdict is for 'for all s0 in S' (paper eq. 14 form), where 0 of 512 profiles have no profitable deviation from any state. Under the fixed-start reading of eq. (13) the claim is refuted at the start(s) [(1, 2, 1)]; from the start(s) ['(1, 1, 2) with 2 surviving profiles', '(2, 1, 1) with 2 surviving profiles'] this check does not refute it. So the verdict holds under both readings if the fixed-start claim is meant for every start, and not otherwise.
+VERDICT: COUNTEREXAMPLE HOLDS

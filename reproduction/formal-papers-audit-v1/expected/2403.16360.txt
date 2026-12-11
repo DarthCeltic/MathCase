@@ -1,0 +1,25 @@
+COMPUTED: A5 order: 60
+COMPUTED: r = (1, 2, 3, 4, 0)  s = (0, 4, 3, 2, 1)  r even: True  s even: True
+COMPUTED: D5 order: 10  rotation subgroup order: 5
+COMPUTED: chi is a homomorphism on D5: True
+COMPUTED: number of left cosets: 6  elements covered: 60
+COMPUTED: t_0 = (0, 1, 2, 3, 4)
+COMPUTED: t_1 = (0, 1, 3, 4, 2)
+COMPUTED: t_2 = (0, 1, 4, 2, 3)
+COMPUTED: t_3 = (0, 2, 1, 4, 3)
+COMPUTED: t_4 = (0, 2, 3, 1, 4)
+COMPUTED: t_5 = (0, 3, 1, 2, 4)
+COMPUTED: every g*t_i = t_j*h with h in D5: True
+COMPUTED: every sigma_g is a permutation of 0..5: True
+COMPUTED: the 60 maps on the 64 vectors pairwise distinct: True  (count 60 )
+COMPUTED: composition (g1*g2).v == g1.(g2.v) failures: 0
+COMPUTED: Hamming-distance preservation failures: 0
+COMPUTED: interval check dist(v0,w)+dist(w,-v0)==6 for all w: True (true in every Hamming cube, so it says nothing about the action; not used in the verdict)
+COMPUTED: number of distinct orbits: 4
+COMPUTED: sorted orbit sizes: [12, 12, 20, 20]
+COMPUTED: orbit sizes in {1,2,4,8,16,32,64}: []
+COMPUTED: all structural checks pass: True
+ARGUED: the 64 vectors are the points of the Roller compactification of the 6-cube, the 60 maps are distinct (a faithful action) and preserve Hamming distance, and the whole cube is a Roller interval preserved by every map; so Part 1 would give an orbit of size 2^N with N <= 6, and the orbit sizes above contain none (this link from the computation to the theorem is the corpus note's reading of the statement; it is not computed here)
+CONTROL: same orbit counter for the subgroup {identity, s} of order 2 acting through the same action, where an orbit of size 2^N must exist
+CONTROL RESULT: statement holds on the control (orbit sizes found: [2] , all powers of two)
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

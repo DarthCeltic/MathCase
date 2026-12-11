@@ -1,0 +1,11 @@
+import Papers.arxiv_2305_17814.PlanarDisproof
+#check @Papers.arxiv_2305_17814.counterexample14Graph_isBipartite
+#print axioms Papers.arxiv_2305_17814.counterexample14Graph_isBipartite
+#check @Papers.arxiv_2305_17814.counterexample14Graph_isRegularOfDegree_three
+#print axioms Papers.arxiv_2305_17814.counterexample14Graph_isRegularOfDegree_three
+#check @Papers.arxiv_2305_17814.counterexample14Graph_isVertexConnected_three
+#print axioms Papers.arxiv_2305_17814.counterexample14Graph_isVertexConnected_three
+#check @Papers.arxiv_2305_17814.counterexample14Graph_isWagnerPlanar
+#print axioms Papers.arxiv_2305_17814.counterexample14Graph_isWagnerPlanar
+#check @Papers.arxiv_2305_17814.not_isAlphaGraph_counterexample14Graph
+#print axioms Papers.arxiv_2305_17814.not_isAlphaGraph_counterexample14Graph

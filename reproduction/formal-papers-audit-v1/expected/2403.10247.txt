@@ -1,0 +1,104 @@
+
+=== COUNTEREXAMPLE 1: H=C^1, T=I, U=-I ===
+COMPUTED:   T = [['1']]
+COMPUTED:   U = [['-1']]
+COMPUTED:   V=U-T = [['-2']]
+ARGUED: T has closed range, since every operator on a finite-dimensional space has closed range
+COMPUTED:   U^+ = [['-1']]
+COMPUTED:   T^+ = [['1']]
+COMPUTED:   U^+V = [['2']]
+COMPUTED:   T^+V = [['-2']]
+ARGUED: U^+V is compact, since every operator on a finite-dimensional space is compact
+COMPUTED:   R(U)=R(T)                          True
+COMPUTED:   N(U)=N(T)                          True
+COMPUTED:   Penrose eqs for U^+                True
+COMPUTED:   Penrose eqs for T^+                True
+COMPUTED:   U^+V symmetric                     True
+COMPUTED:   U^+V in L^+ (PSD)                  True
+COMPUTED:   Y=U^+V solves U Y = V              True
+COMPUTED:   R(Y) in N(T)^perp                  True
+COMPUTED:   eigenvalues(U^+V) = ['2']  rho(U^+V) = 2
+COMPUTED:   eigenvalues(T^+V) = ['-2']  rho(T^+V) = 2
+COMPUTED:   paper's claimed rho(U^+V) = rho(T^+V)/(1+rho(T^+V)) = 2/3
+COMPUTED:   iteration max-entry |X_i| (i, value): [(1, 2.0), (2, 4.0), (5, 32.0), (10, 1024.0), (20, 1048576.0), (40, 1099511627776.0)]
+COMPUTED:   hypotheses of Thm 3.7 met: True ; rho<1: False ; formula holds: False ; iteration tail small: False
+COMPUTED:   U^+V in L^+: True  T^+V in L^+: False
+
+=== COUNTEREXAMPLE 2: H=C^2, T=Q diag(1,0)Q^T, U=Q diag(-1,0)Q^T ===
+COMPUTED:   T = [['9/25', '12/25'], ['12/25', '16/25']]
+COMPUTED:   U = [['-9/25', '-12/25'], ['-12/25', '-16/25']]
+COMPUTED:   V=U-T = [['-18/25', '-24/25'], ['-24/25', '-32/25']]
+ARGUED: T has closed range, since every operator on a finite-dimensional space has closed range
+COMPUTED:   U^+ = [['-9/25', '-12/25'], ['-12/25', '-16/25']]
+COMPUTED:   T^+ = [['9/25', '12/25'], ['12/25', '16/25']]
+COMPUTED:   U^+V = [['18/25', '24/25'], ['24/25', '32/25']]
+COMPUTED:   T^+V = [['-18/25', '-24/25'], ['-24/25', '-32/25']]
+ARGUED: U^+V is compact, since every operator on a finite-dimensional space is compact
+COMPUTED:   R(U)=R(T)                          True
+COMPUTED:   N(U)=N(T)                          True
+COMPUTED:   Penrose eqs for U^+                True
+COMPUTED:   Penrose eqs for T^+                True
+COMPUTED:   U^+V symmetric                     True
+COMPUTED:   U^+V in L^+ (PSD)                  True
+COMPUTED:   Y=U^+V solves U Y = V              True
+COMPUTED:   R(Y) in N(T)^perp                  True
+COMPUTED:   eigenvalues(U^+V) = ['0', '2']  rho(U^+V) = 2
+COMPUTED:   eigenvalues(T^+V) = ['-2', '0']  rho(T^+V) = 2
+COMPUTED:   paper's claimed rho(U^+V) = rho(T^+V)/(1+rho(T^+V)) = 2/3
+COMPUTED:   iteration max-entry |X_i| (i, value): [(1, 1.28), (2, 2.56), (5, 20.48), (10, 655.36), (20, 671088.64), (40, 703687441776.64)]
+COMPUTED:   hypotheses of Thm 3.7 met: True ; rho<1: False ; formula holds: False ; iteration tail small: False
+COMPUTED:   U^+V in L^+: True  T^+V in L^+: False
+
+=== CONTROL 1: H=C^1, T=I, U=2I, V=I ===
+COMPUTED:   T = [['1']]
+COMPUTED:   U = [['2']]
+COMPUTED:   V=U-T = [['1']]
+ARGUED: T has closed range, since every operator on a finite-dimensional space has closed range
+COMPUTED:   U^+ = [['1/2']]
+COMPUTED:   T^+ = [['1']]
+COMPUTED:   U^+V = [['1/2']]
+COMPUTED:   T^+V = [['1']]
+ARGUED: U^+V is compact, since every operator on a finite-dimensional space is compact
+COMPUTED:   R(U)=R(T)                          True
+COMPUTED:   N(U)=N(T)                          True
+COMPUTED:   Penrose eqs for U^+                True
+COMPUTED:   Penrose eqs for T^+                True
+COMPUTED:   U^+V symmetric                     True
+COMPUTED:   U^+V in L^+ (PSD)                  True
+COMPUTED:   Y=U^+V solves U Y = V              True
+COMPUTED:   R(Y) in N(T)^perp                  True
+COMPUTED:   eigenvalues(U^+V) = ['1/2']  rho(U^+V) = 1/2
+COMPUTED:   eigenvalues(T^+V) = ['1']  rho(T^+V) = 1
+COMPUTED:   paper's claimed rho(U^+V) = rho(T^+V)/(1+rho(T^+V)) = 1/2
+COMPUTED:   iteration max-entry |X_i| (i, value): [(1, 0.5), (2, 0.25), (5, 0.03125), (10, 0.0009765625), (20, 9.5367431640625e-07), (40, 9.094947017729282e-13)]
+COMPUTED:   hypotheses of Thm 3.7 met: True ; rho<1: True ; formula holds: True ; iteration tail small: True
+COMPUTED:   U^+V in L^+: True  T^+V in L^+: True
+
+=== CONTROL 2: H=C^2, T=Q diag(1,0)Q^T, U=Q diag(2,0)Q^T ===
+COMPUTED:   T = [['9/25', '12/25'], ['12/25', '16/25']]
+COMPUTED:   U = [['18/25', '24/25'], ['24/25', '32/25']]
+COMPUTED:   V=U-T = [['9/25', '12/25'], ['12/25', '16/25']]
+ARGUED: T has closed range, since every operator on a finite-dimensional space has closed range
+COMPUTED:   U^+ = [['9/50', '6/25'], ['6/25', '8/25']]
+COMPUTED:   T^+ = [['9/25', '12/25'], ['12/25', '16/25']]
+COMPUTED:   U^+V = [['9/50', '6/25'], ['6/25', '8/25']]
+COMPUTED:   T^+V = [['9/25', '12/25'], ['12/25', '16/25']]
+ARGUED: U^+V is compact, since every operator on a finite-dimensional space is compact
+COMPUTED:   R(U)=R(T)                          True
+COMPUTED:   N(U)=N(T)                          True
+COMPUTED:   Penrose eqs for U^+                True
+COMPUTED:   Penrose eqs for T^+                True
+COMPUTED:   U^+V symmetric                     True
+COMPUTED:   U^+V in L^+ (PSD)                  True
+COMPUTED:   Y=U^+V solves U Y = V              True
+COMPUTED:   R(Y) in N(T)^perp                  True
+COMPUTED:   eigenvalues(U^+V) = ['0', '1/2']  rho(U^+V) = 1/2
+COMPUTED:   eigenvalues(T^+V) = ['0', '1']  rho(T^+V) = 1
+COMPUTED:   paper's claimed rho(U^+V) = rho(T^+V)/(1+rho(T^+V)) = 1/2
+COMPUTED:   iteration max-entry |X_i| (i, value): [(1, 0.32), (2, 0.16), (5, 0.02), (10, 0.000625), (20, 6.103515625e-07), (40, 5.820766091346741e-13)]
+COMPUTED:   hypotheses of Thm 3.7 met: True ; rho<1: True ; formula holds: True ; iteration tail small: True
+COMPUTED:   U^+V in L^+: True  T^+V in L^+: True
+
+COMPUTED: counterexamples: hypotheses met, rho>=1, formula false, T^+V not in L^+ : True
+COMPUTED: controls: hypotheses met, rho<1, formula true, T^+V in L^+            : True
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

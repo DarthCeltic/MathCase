@@ -40,15 +40,6 @@
       "support_note": "Computes the minimum whole-pack order under the connector's fixed per-pack loss assumption."
     },
     {
-      "case_id": "linear-integer-implication",
-      "locator": "mathcase/connect/formal_verifier.py",
-      "review_status": "reviewed_supporting",
-      "source_sha256": "841d4f6ab134796d8e92a137cc2ba53440b2a72943d5daade4079bf010c21ac3",
-      "source_title": "MathCase affine integer implication verifier",
-      "authors": ["MathCase contributors"],
-      "support_note": "Defines the typed bounded affine-integer implication check, including premise satisfiability and counterexample handling."
-    },
-    {
       "case_id": "orbital-escape-speed-squared",
       "locator": "mathcase/connect/orbital.py",
       "review_status": "reviewed_supporting",

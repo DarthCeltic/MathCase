@@ -1,0 +1,69 @@
+not_theorem_2_6 : ¬∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V),
+    G.Connected →
+      3 ≤ Fintype.card V →
+        ∃ ι₁ ι₂ D₁ D₂,
+          D₁.IsOrientationOf G ∧
+            D₂.IsOrientationOf G ∧ (D₁ ≠ D₂ ∨ ι₁ ≠ ι₂) ∧ orientedGrogNumber D₁ ι₁ ≠ orientedGrogNumber D₂ ι₂
+'Papers.arxiv_1502_01824.not_theorem_2_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+@not_theorem_2_6_on_cycleGraph : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (ι₁ ι₂ : Fin n ≃ Fin (Fintype.card (Fin n))) (D₁ D₂ : Digraph (Fin n)),
+      D₁.IsOrientationOf (SimpleGraph.cycleGraph n) →
+        D₂.IsOrientationOf (SimpleGraph.cycleGraph n) → orientedGrogNumber D₁ ι₁ = orientedGrogNumber D₂ ι₂
+'Papers.arxiv_1502_01824.not_theorem_2_6_on_cycleGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+not_path_squeeze_plus_n : ¬∀ (n : ℕ) (hn : 3 ≤ n) (D : Digraph (Fin n)) (ι : Fin n ≃ Fin (Fintype.card (Fin n)))
+    (strat : List (Fin n × Finset (Fin n))) (D' : Digraph (Fin (n + 1)))
+    (ι' : Fin (n + 1) ≃ Fin (Fintype.card (Fin (n + 1)))) (e : Fin n ↪ Fin (n + 1)) (v_p v_q : Fin n),
+    D.IsOrientationOf (SimpleGraph.pathGraph n) →
+      IsValidStrategy D ι strat →
+        D'.IsOrientationOf (SimpleGraph.pathGraph (n + 1)) →
+          (SimpleGraph.pathGraph n).Adj v_p v_q →
+            ¬isPathEndpoint (ι'.symm ⟨n, ⋯⟩) →
+              (SimpleGraph.pathGraph (n + 1)).Adj (ι'.symm ⟨n, ⋯⟩) (e v_p) →
+                (SimpleGraph.pathGraph (n + 1)).Adj (ι'.symm ⟨n, ⋯⟩) (e v_q) →
+                  (∀ (u : Fin n), e u ≠ ι'.symm ⟨n, ⋯⟩) →
+                    (∀ (u v : Fin n),
+                        (SimpleGraph.pathGraph n).Adj u v →
+                          s(u, v) ≠ s(v_p, v_q) → (SimpleGraph.pathGraph (n + 1)).Adj (e u) (e v)) →
+                      (∀ (u v : Fin n), s(u, v) ≠ s(v_p, v_q) → (D'.Adj (e u) (e v) ↔ D.Adj u v)) →
+                        (∀ (u : Fin n), ↑(ι' (e u)) = ↑(ι u)) →
+                          ∃ strat',
+                            IsValidStrategy D' ι' strat' ∧
+                              (residualPop D' ι' strat' = residualPop D ι strat + n ↔
+                                v_p = ι.symm ⟨0, ⋯⟩ ∨ v_q = ι.symm ⟨0, ⋯⟩)
+'Papers.arxiv_1502_01824.not_path_squeeze_plus_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+not_path_squeeze_plus_n_three : ∃ D ι strat D' ι' strat' e v_p v_q,
+  D.IsOrientationOf (SimpleGraph.pathGraph 3) ∧
+    IsValidStrategy D ι strat ∧
+      D'.IsOrientationOf (SimpleGraph.pathGraph 4) ∧
+        IsValidStrategy D' ι' strat' ∧
+          (SimpleGraph.pathGraph 3).Adj v_p v_q ∧
+            ¬isPathEndpoint (ι'.symm ⟨3, not_path_squeeze_plus_n_three._proof_2⟩) ∧
+              (SimpleGraph.pathGraph 4).Adj (ι'.symm ⟨3, not_path_squeeze_plus_n_three._proof_2⟩) (e v_p) ∧
+                (SimpleGraph.pathGraph 4).Adj (ι'.symm ⟨3, not_path_squeeze_plus_n_three._proof_2⟩) (e v_q) ∧
+                  (∀ (u : Fin 3), e u ≠ ι'.symm ⟨3, not_path_squeeze_plus_n_three._proof_2⟩) ∧
+                    (∀ (u v : Fin 3),
+                        (SimpleGraph.pathGraph 3).Adj u v →
+                          s(u, v) ≠ s(v_p, v_q) → (SimpleGraph.pathGraph 4).Adj (e u) (e v)) ∧
+                      (∀ (u v : Fin 3), s(u, v) ≠ s(v_p, v_q) → (D'.Adj (e u) (e v) ↔ D.Adj u v)) ∧
+                        (∀ (u : Fin 3), ↑(ι' (e u)) = ↑(ι u)) ∧
+                          v_p = ι.symm ⟨0, not_path_squeeze_plus_n_three._proof_4⟩ ∧
+                            residualPop D ι strat = 2 ∧
+                              residualPop D' ι' strat' = 4 ∧ residualPop D' ι' strat' ≠ residualPop D ι strat + 3
+'Papers.arxiv_1502_01824.not_path_squeeze_plus_n_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+not_greedyGrogNumber_eq_orientedGrogNumber : ¬∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V) (D : Digraph V)
+    (ι : V ≃ Fin (Fintype.card V)),
+    G.Connected → 2 ≤ Fintype.card V → D.IsOrientationOf G → greedyGrogNumber D ι = orientedGrogNumber D ι
+'Papers.arxiv_1502_01824.not_greedyGrogNumber_eq_orientedGrogNumber' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+not_cycle_from_path_minus_two : ¬∀ (n : ℕ),
+    3 ≤ n →
+      ∀ (D_P D_C : Digraph (Fin n)) (ι : Fin n ≃ Fin (Fintype.card (Fin n))) (strat_P : List (Fin n × Finset (Fin n))),
+        D_P.IsOrientationOf (SimpleGraph.pathGraph n) →
+          D_C.IsOrientationOf (SimpleGraph.cycleGraph n) →
+            D_P ≤ D_C →
+              IsValidStrategy D_P ι strat_P →
+                ∃ strat_C, IsValidStrategy D_C ι strat_C ∧ residualPop D_C ι strat_C = residualPop D_P ι strat_P - 2
+'Papers.arxiv_1502_01824.not_cycle_from_path_minus_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=10 build_secs=501

@@ -1,0 +1,10 @@
+import Papers.arxiv_1305_1022.DecodingRefutation
+open Papers.arxiv_1305_1022
+#check @gf8_sectionVI_splitting_refuted
+#print axioms gf8_sectionVI_splitting_refuted
+#check @sectionVI_vandermonde_splitting_refuted
+#print axioms sectionVI_vandermonde_splitting_refuted
+#check @gf8_sectionVIII_decoding_algorithm_refuted
+#print axioms gf8_sectionVIII_decoding_algorithm_refuted
+#check @gf8_goppa_standing_hypotheses_nonvacuous
+#print axioms gf8_goppa_standing_hypotheses_nonvacuous

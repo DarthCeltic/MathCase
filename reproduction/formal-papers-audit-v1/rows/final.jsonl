@@ -1,0 +1,100 @@
+{"arxiv": "1106.3456", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "1410.8637", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "1507.02546", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "1706.09144", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "1810.09359", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "we establish the weighted super Poincare inequalities for this measure with respect to two different Dirichlet forms respectively.", "readers_settled": "A-main", "rulings": [8]}
+{"arxiv": "1901.10635", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2002.00399", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2012.04420", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2012.14568", "batch": "next-60", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2101.00152", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2105.14484", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2106.10663", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2107.04351", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2107.04595", "batch": "random-40", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2107.06494", "batch": "next-60", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2109.11685", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2201.00980", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2203.07568", "batch": "random-40", "final": "FIXED-LATER", "readers_settled": "A-main", "rulings": [1]}
+{"arxiv": "2203.11696", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2203.12223", "batch": "next-60", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2204.10489", "batch": "random-40", "final": "A-main", "readers_settled": "A-main", "rulings": []}
+{"arxiv": "2206.09390", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2206.09824", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2208.03398", "batch": "random-40", "final": "A-main", "readers_settled": "A-main", "rulings": []}
+{"arxiv": "2209.07966", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "We propose modified newton method to obtain the solution of system of nonlinear equations. We show that our proposed method has higher order of convergence.", "readers_settled": "A-main", "rulings": [9]}
+{"arxiv": "2210.00401", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2210.00533", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2211.16096", "batch": "next-60", "final": "B-supporting", "readers_settled": "A-main", "rulings": [5]}
+{"arxiv": "2211.17155", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2212.01411", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2302.07151", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2304.04847", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2304.05740", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2304.08864", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2305.03690", "batch": "random-40", "final": "A-main", "readers_settled": "A-main", "rulings": []}
+{"arxiv": "2305.12500", "batch": "random-40", "final": "D-reading-or-heuristic", "readers_settled": "D-reading-or-heuristic", "rulings": []}
+{"arxiv": "2307.00221", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2307.00587", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2307.05352", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2307.14365", "batch": "random-40", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2308.07786", "batch": "random-40", "final": "MISREAD", "readers_settled": "MISREAD", "rulings": []}
+{"arxiv": "2308.08422", "batch": "random-40", "final": "D-reading-or-heuristic", "readers_settled": "D-reading-or-heuristic", "rulings": []}
+{"arxiv": "2310.03058", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2310.06610", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2310.08406", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2311.10297", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2401.00367", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2401.00567", "batch": "random-40", "final": "A-open", "readers_settled": "A-main", "rulings": [3]}
+{"arxiv": "2402.16758", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "Section 4 introduces strong partial ordered actions, pseudoassociative groupoids and minimal globalizations, showing that a unital strong partial ordered action of a pseudoassociative groupoid on a ring always has a unique minimal globalization.", "readers_settled": "A-main", "rulings": [10]}
+{"arxiv": "2403.10247", "batch": "random-40", "final": "E-acknowledged", "readers_settled": "A-main", "rulings": [0]}
+{"arxiv": "2403.11360", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2405.02182", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2405.03038", "batch": "next-60", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2406.13311", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2407.17698", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2408.07073", "batch": "random-40", "final": "D-reading-or-heuristic", "readers_settled": "A-main", "rulings": [2]}
+{"arxiv": "2408.12085", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "We establish tensor-based rank conditions to determine the weak controllability and observability of time-varying polynomial systems and temporal hypergraphs.", "readers_settled": "A-main", "rulings": [11]}
+{"arxiv": "2408.13589", "batch": "random-40", "final": "E-acknowledged", "readers_settled": "E-acknowledged", "rulings": []}
+{"arxiv": "2410.03955", "batch": "next-60", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2410.19205", "batch": "random-40", "final": "E-acknowledged", "readers_settled": "E-acknowledged", "rulings": []}
+{"arxiv": "2411.18252", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2412.19174", "batch": "random-40", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2412.20604", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2501.01678", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2501.08151", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2501.11139", "batch": "random-40", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2501.18721", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2502.00690", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "group fairness can be efficiently optimized via linear programming. / the group fairness optimization problem can be solved efficiently using any off-the-shelf linear programming solver.", "readers_settled": "A-main", "rulings": [12]}
+{"arxiv": "2502.13485", "batch": "random-40", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2502.19923", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2503.11238", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2504.04499", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "our approach leverages Binary-Addition-Tree ordering to efficiently identify lexicographically smallest and largest paths that establish connectivity.", "readers_settled": "A-main", "rulings": [13]}
+{"arxiv": "2504.07451", "batch": "random-40", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2504.10062", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2505.01757", "batch": "next-60", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2506.09074", "batch": "next-60", "defence": "no", "final": "A-main", "naming": "full", "naming_quote": "Abstract: 'we show that every non-expansive Leader contraction with bounded orbits in a b-metric space possesses a fixed point.'", "readers_settled": "A-main", "rulings": [7, 17]}
+{"arxiv": "2506.13033", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2507.06408", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "A fixed-point argument ensures the existence and uniqueness of an attracting periodic orbit.", "readers_settled": "A-main", "rulings": [14]}
+{"arxiv": "2508.07963", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2509.03532", "batch": "next-60", "final": "A-main", "naming": "partly", "naming_quote": "In this article, we aim to provide affirmative answers to Problems 1 and 2. ... Theorems 2.1, 2.2 and 2.4 primarily offer an affirmative answer to Problem 1", "readers_settled": "A-main", "rulings": [15]}
+{"arxiv": "2509.11797", "batch": "next-60", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2509.23249", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2509.24574", "batch": "next-60", "final": "C-small", "readers_settled": "C-small", "rulings": []}
+{"arxiv": "2510.00008", "batch": "next-60", "final": "B-supporting", "readers_settled": "A-main", "rulings": [4]}
+{"arxiv": "2510.19713", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}
+{"arxiv": "2511.08494", "batch": "next-60", "defence": "no", "final": "A-main", "naming": "full", "naming_quote": "Abstract: 'Pythagorean theorem ... can be directly expressed'; 'The system Ed is shown to be consistent, complete, and decidable.' Sub-flags (E_da inconsistency etc.) are separate claims I did not verify independently.", "readers_settled": "A-main", "rulings": [6, 18]}
+{"arxiv": "2601.09659", "batch": "next-60", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2602.05124", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2604.21756", "batch": "random-40", "final": "FIXED-LATER", "readers_settled": "FIXED-LATER", "rulings": []}
+{"arxiv": "2605.28841", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2605.29865", "batch": "random-40", "final": "B-supporting", "readers_settled": "B-supporting", "rulings": []}
+{"arxiv": "2606.12462", "batch": "next-60", "final": "MISREAD", "readers_settled": "MISREAD", "rulings": []}
+{"arxiv": "2606.16647", "batch": "next-60", "defence": "no", "final": "A-main", "naming": "full", "naming_quote": "the coherent state expectation values <z|N_f^n|z> are explicitly given by the generalized Bell polynomial operators phi_{n,f}(|z|^2)(H).", "readers_settled": "A-main", "rulings": [16, 19]}
+{"arxiv": "2606.27041", "batch": "random-40", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2607.11460", "batch": "next-60", "final": "FIXED-LATER", "readers_settled": "FIXED-LATER", "rulings": []}
+{"arxiv": "2607.21276", "batch": "next-60", "final": "MISREAD", "readers_settled": "MISREAD", "rulings": []}
+{"arxiv": "2608.19538", "batch": "next-60", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2609.38417", "batch": "random-40", "final": "MISREAD", "readers_settled": "MISREAD", "rulings": []}
+{"arxiv": "2610.00738", "batch": "next-60", "final": "CANNOT-TELL", "readers_settled": "CANNOT-TELL", "rulings": []}
+{"arxiv": "2610.16323", "batch": "next-60", "final": "MINOR", "readers_settled": "MINOR", "rulings": []}

@@ -1,0 +1,93 @@
+@Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4 : ∀ {r : ℝ},
+  0 < r →
+    r < 1 →
+      ∀ {α : ℝ},
+        Irrational α →
+          have g := fun t => (1 - Complex.exp (↑t * Complex.I))⁻¹;
+          Papers.arxiv_2401_00567.MemCircleHardy r g ∧
+            Function.Periodic g (2 * Real.pi) ∧
+              (∀ (N : ℕ),
+                  1 ≤ N →
+                    2⁻¹ ^ r ≤
+                      Papers.arxiv_2401_00567.lrDist Papers.arxiv_2401_00567.circleMeasure r
+                        (Papers.arxiv_2401_00567.cesaroAvg (Papers.arxiv_2401_00567.circleRot α) N g) 1) ∧
+                (¬∃ a,
+                      Papers.arxiv_2401_00567.TendstoLr Papers.arxiv_2401_00567.circleMeasure r
+                        (fun n => Papers.arxiv_2401_00567.cesaroAvg (Papers.arxiv_2401_00567.circleRot α) n g) fun x =>
+                        a) ∧
+                  (∀ ε ∈ Set.Ioo 0 (1 / 2),
+                      ∀ (n : ℕ),
+                        1 ≤ n →
+                          have avg := fun m β x =>
+                            (↑↑m)⁻¹ *
+                              ∑ k ∈ Finset.range m, (1 - Complex.exp (2 * ↑Real.pi * (↑↑k * ↑β + ↑x) * Complex.I))⁻¹;
+                          have E_na := {x | x ∈ Set.Ico 0 1 ∧ ε < ‖avg n α x - 1‖};
+                          have E_n := {p | p ∈ Set.Ico 0 1 ×ˢ Set.Ico 0 1 ∧ ε < ‖avg n p.1 p.2 - 1‖};
+                          MeasureTheory.volume E_na = 1 ∧ (MeasureTheory.volume.prod MeasureTheory.volume) E_n = 1) ∧
+                    ∀ (n_sub : ℕ → ℕ),
+                      StrictMono n_sub →
+                        have avg := fun m β x =>
+                          (↑↑m)⁻¹ *
+                            ∑ k ∈ Finset.range m, (1 - Complex.exp (2 * ↑Real.pi * (↑↑k * ↑β + ↑x) * Complex.I))⁻¹;
+                        ∀ᵐ (p :
+                          ℝ ×
+                            ℝ) ∂(MeasureTheory.volume.prod MeasureTheory.volume).restrict (Set.Ico 0 1 ×ˢ Set.Ico 0 1),
+                          ¬Filter.Tendsto (fun j => avg (n_sub j) p.1 p.2) Filter.atTop (nhds 1)
+'Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1 : ∀ {r : ℝ},
+  0 < r →
+    r < 1 →
+      ∀ {α : ℝ},
+        Irrational α →
+          have f := fun t => (1 - Complex.exp (↑t * Complex.I))⁻¹ - 1;
+          Papers.arxiv_2401_00567.MemCircleHardy r f ∧
+            Function.Periodic f (2 * Real.pi) ∧
+              Papers.arxiv_2401_00567.InHardycoboundaryClosure (Papers.arxiv_2401_00567.circleRot α) r f ∧
+                (∀ (N : ℕ),
+                    1 ≤ N →
+                      2⁻¹ ^ r ≤
+                        Papers.arxiv_2401_00567.lrDist Papers.arxiv_2401_00567.circleMeasure r
+                          (Papers.arxiv_2401_00567.cesaroAvg (Papers.arxiv_2401_00567.circleRot α) N f) 0) ∧
+                  ¬Papers.arxiv_2401_00567.TendstoLr Papers.arxiv_2401_00567.circleMeasure r
+                        (fun n => Papers.arxiv_2401_00567.cesaroAvg (Papers.arxiv_2401_00567.circleRot α) n f) 0 ∧
+                    ∀ᵐ (t : ℝ) ∂Papers.arxiv_2401_00567.circleMeasure,
+                      1 / 2 ≤
+                        Filter.liminf
+                          (fun n => ‖Papers.arxiv_2401_00567.cesaroAvg (Papers.arxiv_2401_00567.circleRot α) n f t‖)
+                          Filter.atTop
+'Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2401_00567.refute_hardy_sato2_forward : ∀ {r : ℝ},
+  0 < r →
+    r < 1 →
+      ∀ {α : ℝ},
+        Irrational α →
+          ∃ f,
+            Papers.arxiv_2401_00567.MemCircleHardy r f ∧
+              Function.Periodic f (2 * Real.pi) ∧
+                f ∈ Papers.arxiv_2401_00567.hardyCoboundarySet (Papers.arxiv_2401_00567.circleRot α) r ∧
+                  ¬BddAbove
+                        (Set.range fun N =>
+                          ∫ (t : ℝ) in 0..2 * Real.pi,
+                            ‖(↑(↑N + 1))⁻¹ *
+                                  ∑ n ∈ Finset.range (N + 1),
+                                    ∑ k ∈ Finset.range n,
+                                      (Papers.arxiv_2401_00567.koopman (Papers.arxiv_2401_00567.circleRot α))^[k] f t‖ ^
+                              r) ∧
+                    ¬BddAbove
+                        {x |
+                          ∃ N,
+                            1 ≤ N ∧
+                              x =
+                                ∫ (t : ℝ) in 0..2 * Real.pi,
+                                  ‖(↑↑N)⁻¹ *
+                                        ∑ n ∈ Finset.Icc 1 N,
+                                          ∑ k ∈ Finset.range n,
+                                            (Papers.arxiv_2401_00567.koopman (Papers.arxiv_2401_00567.circleRot α))^[k]
+                                              f t‖ ^
+                                    r}
+'Papers.arxiv_2401_00567.refute_hardy_sato2_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=124 build_secs=5623

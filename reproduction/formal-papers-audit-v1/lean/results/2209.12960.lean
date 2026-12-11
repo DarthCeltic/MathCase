@@ -1,0 +1,8 @@
+import Papers.arxiv_2209_12960.RegularIdealExamples
+open Papers.arxiv_2209_12960
+#check @not_forall_example2_not_compactSpace_regSet
+#print axioms not_forall_example2_not_compactSpace_regSet
+#check @refute_example2_not_compactSpace_regSet
+#print axioms refute_example2_not_compactSpace_regSet
+#check @compactSpace_regSet_quot_X_mul
+#print axioms compactSpace_regSet_quot_X_mul

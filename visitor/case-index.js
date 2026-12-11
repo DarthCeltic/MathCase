@@ -93,7 +93,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/anthropic-nc-eval-one-line-v1/verify_record.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/anthropic-nc-eval-one-line-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/anthropic-nc-eval-one-line-v1",
       "status": "documented",
       "title": "Replaying Anthropic\u2019s polynomial evaluation lemma"
     },
@@ -140,7 +140,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-23-14-monotone-envelope-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-23-14-monotone-envelope-v1",
       "status": "documented",
       "title": "Collatz 23/14 monotone envelope"
     },
@@ -188,7 +188,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-23-14-residue-aware-screen-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-23-14-residue-aware-screen-v1",
       "status": "documented",
       "title": "23/14 Collatz: a residue-aware finite screen"
     },
@@ -235,7 +235,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-24-15-residue-screen-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-24-15-residue-screen-v1",
       "status": "documented",
       "title": "Collatz 24/15 residue-aware finite screen (exploratory)"
     },
@@ -331,7 +331,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-affine-family-replay-v1/verify_parity.py --lean {lean} --receipt {output}/receipt.json --timeout 180",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-affine-family-replay-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-affine-family-replay-v1",
       "status": "runnable",
       "title": "Portable replay of the 2,652 listed families and a 456-row sample"
     },
@@ -377,7 +377,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-at-most-fourteen-of-twenty-three-arithmetic-v1",
       "status": "documented",
       "title": "Finite 14-of-23 residue arithmetic control"
     },
@@ -465,7 +465,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/verify_at_most_seventeen_27.py {output}/run",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-at-most-seventeen-of-twenty-seven-v1",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 17 of 27 shortcut moves"
     },
@@ -562,7 +562,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/verify_at_most_thirteen.py --lean {lean} --output {output}/receipt.json --evidence-dir {output}/evidence",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-at-most-thirteen-of-twenty-one-v1",
       "status": "runnable",
       "title": "Collatz descent when at most thirteen of twenty-one accelerated inputs are odd"
     },
@@ -654,7 +654,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-at-most-thirteen-of-twenty-two-v2/verify_at_most_thirteen_22.py --lean {lean} --output-dir {output}/run",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-at-most-thirteen-of-twenty-two-v2",
       "status": "runnable",
       "title": "A bounded Collatz descent rule from 22 parity steps"
     },
@@ -746,7 +746,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-at-most-twelve-v1/verify_at_most_twelve.py --lean {lean} --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-at-most-twelve-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-at-most-twelve-v1",
       "status": "runnable",
       "title": "Collatz descent when at most twelve of twenty accelerated inputs are odd"
     },
@@ -793,7 +793,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "python -I -B reproduction/collatz-coefficient-cutoff-v1/replay.py  # read the package README for required options",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-coefficient-cutoff-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-coefficient-cutoff-v1",
       "status": "documented",
       "title": "Collatz parity-envelope cutoff lemma"
     },
@@ -839,7 +839,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-envelope-frontier-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-envelope-frontier-v1",
       "status": "documented",
       "title": "Collatz envelope frontier (finite arithmetic control)"
     },
@@ -885,7 +885,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-envelope-frontier-v2",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-envelope-frontier-v2",
       "status": "documented",
       "title": "Collatz envelope frontier through 128 steps"
     },
@@ -913,7 +913,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-m20-23-14-cross-analysis-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-m20-23-14-cross-analysis-v1",
       "status": "documented",
       "title": "How the M20 families overlap with the 23/14 filter"
     },
@@ -992,7 +992,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-m20-twelve-of-twenty-bridge-v1/verify_bridge.py --output {output}/bridge.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-m20-twelve-of-twenty-bridge-v1",
       "status": "runnable",
       "title": "The 2,652 listed families fit one broader checked rule"
     },
@@ -1067,7 +1067,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-m31-lift-v1/selection/verify_selection.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-m31-lift-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-m31-lift-v1",
       "status": "runnable",
       "title": "860 listed Collatz progressions with a proved first drop"
     },
@@ -1100,7 +1100,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-basis-audit-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-basis-audit-v1",
       "status": "documented",
       "title": "Collatz parity-filter union audit"
     },
@@ -1146,7 +1146,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-j26-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-j26-v1",
       "status": "documented",
       "title": "Finite Collatz actual-state bridge at J = 26"
     },
@@ -1174,7 +1174,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-j27-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-j27-v1",
       "status": "documented",
       "title": "Finite Collatz actual-state bridge at J = 27"
     },
@@ -1222,7 +1222,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v1",
       "status": "documented",
       "title": "Collatz actual-state parity bridge (finite control)"
     },
@@ -1268,7 +1268,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v2",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v2",
       "status": "documented",
       "title": "Collatz actual-state bridge through J = 21"
     },
@@ -1314,7 +1314,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v3",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v3",
       "status": "documented",
       "title": "Collatz actual-state bridge through J = 22"
     },
@@ -1360,7 +1360,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v4",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v4",
       "status": "documented",
       "title": "Collatz actual-state bridge through J = 23"
     },
@@ -1406,7 +1406,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v5",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v5",
       "status": "documented",
       "title": "Collatz actual-state bridge through J = 24"
     },
@@ -1452,7 +1452,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-bridge-v6",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-bridge-v6",
       "status": "documented",
       "title": "Collatz actual-state parity bridge through J = 25"
     },
@@ -1544,7 +1544,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-parity-envelopes-2026-11-v1/envelope-proof-refactor/verify_release.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-parity-envelopes-2026-11-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-parity-envelopes-2026-11-v1",
       "status": "runnable",
       "title": "Collatz parity envelopes: bounded first drops"
     },
@@ -1616,7 +1616,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-six-of-ten-lean-v1/replay.py --lean {lean} --output-dir {output}/run",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-six-of-ten-lean-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-six-of-ten-lean-v1",
       "status": "runnable",
       "title": "Collatz six-of-ten: Lean checked first descent"
     },
@@ -1709,7 +1709,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/collatz-twelve-of-twenty-v1/verify_count.py --lean {lean} --output {output}/count.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-twelve-of-twenty-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-twelve-of-twenty-v1",
       "status": "runnable",
       "title": "Twelve odd accelerated inputs give a checked 32-step descent"
     },
@@ -1755,7 +1755,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-two-window-first-drop-2026-11-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-two-window-first-drop-2026-11-v1",
       "status": "documented",
       "title": "Two-window Collatz first-drop comparison"
     },
@@ -1806,7 +1806,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/collatz-window-atlas-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/collatz-window-atlas-v1",
       "status": "documented",
       "title": "Collatz parity-window first-descent atlas"
     },
@@ -1890,7 +1890,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/coordinate-right-triangle-midpoint-general-v1/verify_package.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/coordinate-right-triangle-midpoint-general-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/coordinate-right-triangle-midpoint-general-v1",
       "status": "runnable",
       "title": "Why is a right triangle's hypotenuse midpoint equally far from its corners?"
     },
@@ -1982,7 +1982,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/coordinate-right-triangle-midpoint-v1/verify_package.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/coordinate-right-triangle-midpoint-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/coordinate-right-triangle-midpoint-v1",
       "status": "runnable",
       "title": "Why is the midpoint of a right triangle's longest side equally far from its corners?"
     },
@@ -2028,7 +2028,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/dahan-theorem39-launcher-verification-2026-11-28-v1",
       "status": "documented",
       "title": "Dahan Theorem 3.9 launcher verification"
     },
@@ -2055,9 +2055,57 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/egyptian-fractions-v9",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/egyptian-fractions-v9",
       "status": "documented",
       "title": "Public Erd\u0151s\u2013Straus file inventory"
+    },
+    {
+      "capability": "package-replay",
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "evidence_files": [],
+      "id": "formal-papers-audit-v1",
+      "live_checker": false,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "run_all.py"
+          ],
+          "runtime": "Python",
+          "version": "3.10+"
+        },
+        "claim_scope": "bounded_computation",
+        "evidence_class": "independently_recomputed",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "path": "reproduction/formal-papers-audit-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "430094689fd59d940944897817bffc0d8a7e39a2826894ae50bb745d3546753b",
+        "version": "v1"
+      },
+      "path": "reproduction/formal-papers-audit-v1",
+      "purpose": "The corpus contains Lean proofs of the negations of the statements its notes name. The project says its notes should not be read as claims of errors in the papers (formal-papers README at b7acf701). This folder checks a sample of those notes independently. Where we compared a...",
+      "readme": "reproduction/formal-papers-audit-v1/README.md",
+      "receipt_format": {
+        "extensions": [
+          ".json",
+          ".md"
+        ],
+        "kind": "package-native",
+        "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
+      },
+      "replay_command": "python -I -B reproduction/formal-papers-audit-v1/verify.py  # read the package README for required options",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/formal-papers-audit-v1",
+      "status": "documented",
+      "title": "Audit of formal-papers notes: independent checks, Lean replays, and a sort by how much each matters"
     },
     {
       "bridge": {
@@ -2136,7 +2184,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/hadamard-2396-legendre-gate-v1/verify.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/hadamard-2396-legendre-gate-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/hadamard-2396-legendre-gate-v1",
       "status": "documented",
       "title": "Hadamard order 2396: Legendre-pair arithmetic gate"
     },
@@ -2183,7 +2231,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-3x3-fixed-up-logconcavity-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-3x3-fixed-up-logconcavity-v1",
       "status": "documented",
       "title": "A smaller finite Ising log-concavity check"
     },
@@ -2447,7 +2495,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-d28-sign-audit-v1/check_sign.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-d28-sign-audit-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-d28-sign-audit-v1",
       "status": "documented",
       "title": "CAP30 D28 algebra-only sign audit"
     },
@@ -2532,7 +2580,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-d28-transition-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-d28-transition-v1",
       "status": "documented",
       "title": "Finite D28 sign transition on 4-by-C triangular tori"
     },
@@ -2601,7 +2649,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-first-cycle-cubic-archive-v1/verify.py --expect reproduction/ising-first-cycle-cubic-archive-v1/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-first-cycle-cubic-archive-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-first-cycle-cubic-archive-v1",
       "status": "documented",
       "title": "The first cycles and induced-edge counts in regular graphs"
     },
@@ -2633,7 +2681,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "python -I -B reproduction/ising-fixed-cardinality-log-concavity-v1/replay.py  # read the package README for required options",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-fixed-cardinality-log-concavity-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-fixed-cardinality-log-concavity-v1",
       "status": "documented",
       "title": "Fixed-cardinality boundary counts on wrapped rectangles"
     },
@@ -2733,7 +2781,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-fixed-density-log-concavity-v1/verify.py --verify reproduction/ising-fixed-density-log-concavity-v1/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-fixed-density-log-concavity-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-fixed-density-log-concavity-v1",
       "status": "runnable",
       "title": "Failure of boundary-count log-concavity at fixed density on discrete tori"
     },
@@ -2787,7 +2835,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-fixed-density-rectangles-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-fixed-density-rectangles-v1",
       "status": "documented",
       "title": "Rectangular half-filled Ising-torus control"
     },
@@ -2837,7 +2885,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-fixed-density-transfer-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-fixed-density-transfer-v1",
       "status": "documented",
       "title": "C++ transfer check for the half-filled Ising counts"
     },
@@ -2866,7 +2914,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-joint-density-3x10-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-joint-density-3x10-v1",
       "status": "documented",
       "title": "Exact joint energy and magnetization counts for a 3\u00d710 Ising torus"
     },
@@ -2910,7 +2958,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-profile-log-concavity-counterexample-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-profile-log-concavity-counterexample-v1",
       "status": "documented",
       "title": "A finite Ising log-concavity counterexample"
     },
@@ -2938,7 +2986,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-square-grid-data-comparison-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-square-grid-data-comparison-v1",
       "status": "documented",
       "title": "Published square-torus Ising coefficient comparison"
     },
@@ -2985,7 +3033,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-square-torus-dos-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-square-torus-dos-v1",
       "status": "documented",
       "title": "Exact finite Ising densities on periodic square lattices"
     },
@@ -3034,7 +3082,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-triangular-c66-boundary-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-triangular-c66-boundary-v1",
       "status": "documented",
       "title": "Triangular 4\u00d766 boundary counterexample"
     },
@@ -3085,7 +3133,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-triangular-d28-cap30-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-triangular-d28-cap30-v1",
       "status": "documented",
       "title": "CAP=30 D28 transition proof candidate"
     },
@@ -3116,7 +3164,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "python -I -B reproduction/ising-triangular-fixed-height-v1/replay.py  # read the package README for required options",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-triangular-fixed-height-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-triangular-fixed-height-v1",
       "status": "documented",
       "title": "Boundary-count log-concavity on fixed-height triangular tori"
     },
@@ -3165,7 +3213,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-triangular-tori-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-triangular-tori-v1",
       "status": "documented",
       "title": "Boundary counts on half-filled triangular tori"
     },
@@ -3259,7 +3307,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width10-transfer-v1/check_three_up_formula.py --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width10-transfer-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width10-transfer-v1",
       "status": "runnable",
       "title": "Periodic 10\u00d73 Ising transfer check"
     },
@@ -3306,7 +3354,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width3-transfer-identity-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width3-transfer-identity-v1",
       "status": "documented",
       "title": "A 3-row transfer matrix for every periodic length"
     },
@@ -3358,7 +3406,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width4-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width4-joint-density-v1",
       "status": "documented",
       "title": "Width-four Ising transfer finite check"
     },
@@ -3385,7 +3433,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width41-three-up-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width41-three-up-v1",
       "status": "documented",
       "title": "Periodic 3\u00d741 Ising finite cross-check"
     },
@@ -3477,7 +3525,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width5-joint-density-v1/check_width5.py --max-seconds 180 --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width5-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width5-joint-density-v1",
       "status": "runnable",
       "title": "Periodic width-five Ising finite check"
     },
@@ -3577,7 +3625,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width6-joint-density-v1/check_width6.py --max-seconds 180 --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width6-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width6-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 6x3 Ising exact finite check"
     },
@@ -3668,7 +3716,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width7-joint-density-v1/check_width7x3.py --max-seconds 180 --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width7-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width7-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 7x3 Ising joint histogram"
     },
@@ -3738,7 +3786,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width8-joint-density-v1/check_width8x3.py --max-seconds 180 --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width8-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width8-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 8\u00d73 Ising joint histogram"
     },
@@ -3808,7 +3856,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ising-width9-joint-density-v1/check_width9x3.py --max-seconds 180 --output {output}/receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ising-width9-joint-density-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ising-width9-joint-density-v1",
       "status": "runnable",
       "title": "Periodic 9\u00d73 Ising joint histogram"
     },
@@ -3895,7 +3943,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/kissing-5d-antipodal-lp-v1/verify.py reproduction/kissing-5d-antipodal-lp-v1/antipodal-lp-receipt.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/kissing-5d-antipodal-lp-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/kissing-5d-antipodal-lp-v1",
       "status": "documented",
       "title": "5D antipodal kissing certificate replay"
     },
@@ -3977,7 +4025,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/kissing-5d-d5-local-max-v1/verify.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/kissing-5d-d5-local-max-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/kissing-5d-d5-local-max-v1",
       "status": "documented",
       "title": "Five-dimensional kissing: exact D5 local-maximality audit"
     },
@@ -4011,7 +4059,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "python -I -B reproduction/m15-m20-r2/tools/serve_pinned_collatz_replay.py  # read the package README for required options",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/m15-m20-r2",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/m15-m20-r2",
       "status": "documented",
       "title": "MathCase replay evidence package candidate (r2)"
     },
@@ -4040,7 +4088,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/m20-public-source-replay-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/m20-public-source-replay-v1",
       "status": "documented",
       "title": "M20 public source replay"
     },
@@ -4070,7 +4118,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/m20-source-replay-2026-11-18",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/m20-source-replay-2026-11-18",
       "status": "documented",
       "title": "M20 source-to-kernel replay \u2014 18 November 2026"
     },
@@ -4104,7 +4152,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/m31-step34-crlf-binding-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/m31-step34-crlf-binding-v1",
       "status": "documented",
       "title": "M31 step-34 run and preserved CRLF packaging failure"
     },
@@ -4151,7 +4199,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/math-at-f2-surface-homology-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/math-at-f2-surface-homology-v1",
       "status": "documented",
       "title": "F2 homology of three triangulated surfaces"
     },
@@ -4231,7 +4279,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/matrix-exponent-2x2-v1/verify_package.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/matrix-exponent-2x2-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/matrix-exponent-2x2-v1",
       "status": "runnable",
       "title": "Matrix multiplication: a small worked example"
     },
@@ -4260,7 +4308,7 @@ window.MathCaseRegistryIndex = {
         "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/mcp-question-coverage-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/mcp-question-coverage-v1",
       "status": "documented",
       "title": "90-question hosted breadth audit (1.9.0)"
     },
@@ -4305,7 +4353,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/monomial-branch-intersections-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/monomial-branch-intersections-v1",
       "status": "documented",
       "title": "Local intersection multiplicities of binomial plane curves"
     },
@@ -4375,7 +4423,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "saved-native-replay reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/prime-sqrt2-source-replay-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/prime-sqrt2-source-replay-v1",
       "status": "runnable",
       "title": "Replay the public prime lemma and its square-root-of-two child"
     },
@@ -4470,7 +4518,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ramsey-r55-lean-v1/graph6-interoperability/check_exoo42_graph6.py reproduction/ramsey-r55-lean-v1/graph6-interoperability/exoo42.g6 --lean-source reproduction/ramsey-r55-lean-v1/MathCase/Ramsey/R55/FoundationV4.lean",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ramsey-r55-lean-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ramsey-r55-lean-v1",
       "status": "runnable",
       "title": "A Lean-checked finite witness for R(5,5) \u2265 43"
     },
@@ -4517,7 +4565,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ramsey-r66-lean-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ramsey-r66-lean-v1",
       "status": "documented",
       "title": "A Lean-checked witness for R(6,6) \u2265 102"
     },
@@ -4607,7 +4655,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/ramsey-r66-paley101-v1/verify_paley101_independent.py reproduction/ramsey-r66-paley101-v1/graph-certificate.json --out-dir {output}/run",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/ramsey-r66-paley101-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/ramsey-r66-paley101-v1",
       "status": "runnable",
       "title": "Paley graph on 101 vertices"
     },
@@ -4695,7 +4743,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/riemann-source-audit-v1/check_sources.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/riemann-source-audit-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/riemann-source-audit-v1",
       "status": "runnable",
       "title": "Riemann Hypothesis: inspect an external proof"
     },
@@ -4723,7 +4771,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/snf-method-audit-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/snf-method-audit-v1",
       "status": "documented",
       "title": "Bounded Smith-normal-form method audit"
     },
@@ -4769,7 +4817,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/visitor-board-lean-check-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/visitor-board-lean-check-v1",
       "status": "documented",
       "title": "Replay a Lean check downloaded from the MathCase board"
     },
@@ -4853,7 +4901,7 @@ window.MathCaseRegistryIndex = {
         ]
       },
       "replay_command": "reproduction/vp-vnp-source-audit-v1/verify_manifest.py",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/vp-vnp-source-audit-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/vp-vnp-source-audit-v1",
       "status": "runnable",
       "title": "VP versus VNP: a small calculation, then an un-replayed proof"
     },
@@ -4898,7 +4946,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/weak-schur-5-candidate-checker-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/weak-schur-5-candidate-checker-v1",
       "status": "documented",
       "title": "Check a proposed 208-number coloring"
     },
@@ -4927,7 +4975,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Use the package README and its pinned checker; the shared adapter does not infer this schema."
       },
       "replay_command": "See the package README; no single default replay command is inferred.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/tree/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/reproduction/weak-schur-positive-anchors-v1",
+      "source_url": "https://github.com/DarthCeltic/MathCase/tree/formal-papers-audit-v1/reproduction/weak-schur-positive-anchors-v1",
       "status": "documented",
       "title": "Positive anchors for two old Weak Schur color classes"
     },
@@ -4963,7 +5011,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/fractions.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/fractions.py",
       "status": "connector-only",
       "title": "Check a unit-fraction identity"
     },
@@ -5005,7 +5053,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/midpoint.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/midpoint.py",
       "status": "connector-only",
       "title": "Check a right triangle's midpoint"
     },
@@ -5036,7 +5084,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/receipt_tools.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/receipt_tools.py",
       "status": "connector-only",
       "title": "Check an exact rational equality"
     },
@@ -5101,7 +5149,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/linear_smt.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/linear_smt.py",
       "status": "connector-only",
       "title": "Prove an integer linear implication or find a counterexample"
     },
@@ -5136,7 +5184,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/kit_order.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/kit_order.py",
       "status": "connector-only",
       "title": "Find the minimum whole-pack order for usable kits"
     },
@@ -5170,7 +5218,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/probability.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/probability.py",
       "status": "connector-only",
       "title": "Check an exact fair-trial probability"
     },
@@ -5213,7 +5261,7 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/calculus.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/calculus.py",
       "status": "connector-only",
       "title": "Check an exact derivative of a polynomial"
     },
@@ -5247,13 +5295,13 @@ window.MathCaseRegistryIndex = {
         "verification": "Run the bounded shared checker, then replay its returned native receipt."
       },
       "replay_command": "Use the shared MCP mathcase_check_case or scripts/mathcase_case_cli.py check command.",
-      "source_url": "https://github.com/DarthCeltic/MathCase/blob/f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76/mathcase/connect/orbital.py",
+      "source_url": "https://github.com/DarthCeltic/MathCase/blob/formal-papers-audit-v1/mathcase/connect/orbital.py",
       "status": "connector-only",
       "title": "Check a units-aware orbital model relation"
     }
   ],
   "registry_schema": "mathcase-case-registry-v1",
-  "registry_sha256": "e42ba3cbf6cc3dac046b1c1c53c19e717cf793317f31b6d155a9e15a83921ab1",
+  "registry_sha256": "5e10d39d0f7b9c409721da11d790ce895759817153d18321b18efb342db4d438",
   "schema": "mathcase-visitor-case-index-v1",
-  "source_revision": "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76"
+  "source_revision": "formal-papers-audit-v1"
 };

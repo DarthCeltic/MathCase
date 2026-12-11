@@ -1,0 +1,10 @@
+import Papers.arxiv_2210_09630.Counterexamples
+import Papers.arxiv_2210_09630.TabDecIncompleteness
+#check @Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec
+#print axioms Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec
+#check @Papers.arxiv_2210_09630.HplFormula.not_forall_isDecreasing_iff_dFrameValid_axDec
+#print axioms Papers.arxiv_2210_09630.HplFormula.not_forall_isDecreasing_iff_dFrameValid_axDec
+#check @Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec
+#print axioms Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec
+#check @Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne
+#print axioms Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne

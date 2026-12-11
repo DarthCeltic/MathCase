@@ -1,0 +1,26 @@
+COMPUTED: P1 = diag(e_0), P2 = diag(e_0): f = 7/12
+COMPUTED: P1 = diag(e_0), P2 = diag(e_1): f = 31/56
+COMPUTED: P1 = diag(e_0), P2 = diag(e_2): f = 16/21
+COMPUTED: P1 = diag(e_1), P2 = diag(e_0): f = 29/56
+COMPUTED: P1 = diag(e_1), P2 = diag(e_1): f = 13/12
+COMPUTED: P1 = diag(e_1), P2 = diag(e_2): f = 8/7
+COMPUTED: P1 = diag(e_2), P2 = diag(e_0): f = 17/24
+COMPUTED: P1 = diag(e_2), P2 = diag(e_1): f = 9/8
+COMPUTED: P1 = diag(e_2), P2 = diag(e_2): f = 4/3
+COMPUTED: minimum over the nine eigenvector allocations: 29/56
+COMPUTED: matches expected 29/56: True
+COMPUTED: P1 = [['1/2', '1/2', '0'], ['1/2', '1/2', '0'], ['0', '0', '0']]
+COMPUTED: P1 symmetric: True
+COMPUTED: P1 P*P == P: True
+COMPUTED: P1 trace: 1
+COMPUTED: P1 is one of the three eigen-projections: False
+COMPUTED: P2 = [['4/5', '-2/5', '0'], ['-2/5', '1/5', '0'], ['0', '0', '0']]
+COMPUTED: P2 symmetric: True
+COMPUTED: P2 P*P == P: True
+COMPUTED: P2 trace: 1
+COMPUTED: P2 is one of the three eigen-projections: False
+COMPUTED: f(non-eigenvector choice) = 1/2  matches expected 1/2: True
+COMPUTED: f(non-eigenvector) < minimum over nine: True
+CONTROL: same f, the same nine allocations and the same candidate pair with H = I, where the eigen-allocation is optimal
+CONTROL RESULT: statement holds on the control (minimum over the nine = 101/168, non-eigenvector value = 11/18, the latter is not smaller)
+VERDICT: COUNTEREXAMPLE HOLDS

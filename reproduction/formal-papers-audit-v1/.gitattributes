@@ -1,0 +1,3 @@
+# Text in this package is committed with LF endings; the one archived script below keeps its original bytes.
+* text eol=lf
+scripts/2312.15096.py -text -eol

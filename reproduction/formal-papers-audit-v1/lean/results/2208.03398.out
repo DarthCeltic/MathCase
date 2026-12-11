@@ -1,0 +1,113 @@
+@Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality : ∀ {n m : ℕ},
+  1 ≤ n →
+    1 ≤ m →
+      m ≠ n →
+        ∀ (C₁ : ℝ),
+          ∃ A B ρ ϱ s t,
+            IsCompact A ∧
+              (interior A).Nonempty ∧
+                IsCompact B ∧
+                  (interior B).Nonempty ∧
+                    Papers.arxiv_2208_03398.IsVolumePreservingLinear ρ ∧
+                      Papers.arxiv_2208_03398.IsVolumePreservingLinear ϱ ∧
+                        0 < s ∧
+                          0 < t ∧
+                            MeasureTheory.volume.real (s • ⇑ρ '' A + t • ⇑ϱ '' B) ^ (1 / ↑m) >
+                              C₁ *
+                                (s *
+                                    (Papers.arxiv_2208_03398.betaRatio (⇑ρ '' A) *
+                                        MeasureTheory.volume.real (⇑ρ '' A)) ^
+                                      (1 / ↑m) +
+                                  t *
+                                    (Papers.arxiv_2208_03398.betaRatio (⇑ϱ '' B) *
+                                        MeasureTheory.volume.real (⇑ϱ '' B)) ^
+                                      (1 / ↑m))
+'Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_forall_maps : ∀ {n m : ℕ},
+  1 ≤ m →
+    m ≠ n →
+      ∀ (C₁ : ℝ),
+        ∃ A B,
+          IsCompact A ∧
+            (interior A).Nonempty ∧
+              IsCompact B ∧
+                (interior B).Nonempty ∧
+                  ∀ (ρ ϱ : EuclideanSpace ℝ (Fin n) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n)),
+                    Papers.arxiv_2208_03398.IsVolumePreservingLinear ρ →
+                      Papers.arxiv_2208_03398.IsVolumePreservingLinear ϱ →
+                        ∃ s t,
+                          0 < s ∧
+                            0 < t ∧
+                              MeasureTheory.volume.real (s • ⇑ρ '' A + t • ⇑ϱ '' B) ^ (1 / ↑m) >
+                                C₁ *
+                                  (s *
+                                      (Papers.arxiv_2208_03398.betaRatio (⇑ρ '' A) *
+                                          MeasureTheory.volume.real (⇑ρ '' A)) ^
+                                        (1 / ↑m) +
+                                    t *
+                                      (Papers.arxiv_2208_03398.betaRatio (⇑ϱ '' B) *
+                                          MeasureTheory.volume.real (⇑ϱ '' B)) ^
+                                        (1 / ↑m))
+'Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_forall_maps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_m_one : ∀ {n : ℕ},
+  2 ≤ n →
+    ∀ (C₁ : ℝ),
+      ∃ A B ρ ϱ s t,
+        IsCompact A ∧
+          (interior A).Nonempty ∧
+            IsCompact B ∧
+              (interior B).Nonempty ∧
+                Papers.arxiv_2208_03398.IsVolumePreservingLinear ρ ∧
+                  Papers.arxiv_2208_03398.IsVolumePreservingLinear ϱ ∧
+                    0 < s ∧
+                      0 < t ∧
+                        MeasureTheory.volume.real (s • ⇑ρ '' A + t • ⇑ϱ '' B) >
+                          C₁ *
+                            (s * (Papers.arxiv_2208_03398.betaRatio (⇑ρ '' A) * MeasureTheory.volume.real (⇑ρ '' A)) +
+                              t * (Papers.arxiv_2208_03398.betaRatio (⇑ϱ '' B) * MeasureTheory.volume.real (⇑ϱ '' B)))
+'Papers.arxiv_2208_03398.disproof_thm_rev_BM_inequality_m_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L : ∃ T f,
+  IsCompact T ∧
+    T.Nonempty ∧
+      0 < Metric.diam T ∧
+        0 < ProbabilityTheory.ennrealGamma2 T dist ∧
+          ProbabilityTheory.ennrealGamma2 T dist < ⊤ ∧
+            0 < ProbabilityTheory.gamma2 T dist ∧
+              (∀ (ε : ℝ), 0 < ε → 0 ≤ f ε) ∧
+                IntervalIntegrable f MeasureTheory.volume 0 (Metric.diam T) ∧
+                  MeasureTheory.IntegrableOn f (Set.Ioc 0 (Metric.diam T)) MeasureTheory.volume ∧
+                    (∀ (ε : ℝ),
+                        0 < ε →
+                          ε ≤ Metric.diam T →
+                            Metric.coveringNumber ε.toNNReal ((convexHull ℝ) T) ≠ ⊤ ∧
+                              Metric.coveringNumber ε.toNNReal T ≠ ⊤ ∧
+                                Metric.externalCoveringNumber ε.toNNReal ((convexHull ℝ) T) ≠ ⊤ ∧
+                                  Metric.externalCoveringNumber ε.toNNReal T ≠ ⊤ ∧
+                                    Real.log ↑(Metric.coveringNumber ε.toNNReal ((convexHull ℝ) T)).toNat /
+                                          Real.log ↑(Metric.coveringNumber ε.toNNReal T).toNat ≤
+                                        f ε ∧
+                                      Real.log ↑(Metric.coveringNumber ε.toNNReal ((convexHull ℝ) T)).toNat ≤
+                                          f ε * Real.log ↑(Metric.coveringNumber ε.toNNReal T).toNat ∧
+                                        Real.log ↑(Metric.externalCoveringNumber ε.toNNReal ((convexHull ℝ) T)).toNat /
+                                              Real.log ↑(Metric.externalCoveringNumber ε.toNNReal T).toNat ≤
+                                            f ε ∧
+                                          Real.log
+                                              ↑(Metric.externalCoveringNumber ε.toNNReal ((convexHull ℝ) T)).toNat ≤
+                                            f ε * Real.log ↑(Metric.externalCoveringNumber ε.toNNReal T).toNat) ∧
+                      ProbabilityTheory.ennrealGamma2 ((convexHull ℝ) T) dist = ⊤ ∧
+                        (∀ (L : ℝ),
+                            ¬ProbabilityTheory.ennrealGamma2 ((convexHull ℝ) T) dist ≤
+                                ENNReal.ofReal L * ProbabilityTheory.ennrealGamma2 T dist) ∧
+                          ∀ (L : ℝ),
+                            ∃ S ⊆ (convexHull ℝ) T,
+                              S.Finite ∧
+                                ProbabilityTheory.ennrealGamma2 S dist < ⊤ ∧
+                                  L * ProbabilityTheory.gamma2 T dist < ProbabilityTheory.gamma2 S dist
+'Papers.arxiv_2208_03398.disproof_thm_the_existence_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2208_03398.not_finiteDimensional_L1Seq : ¬FiniteDimensional ℝ Papers.arxiv_2208_03398.L1Seq
+'Papers.arxiv_2208_03398.not_finiteDimensional_L1Seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=16 build_secs=1376

@@ -1,0 +1,20 @@
+not_forall_example2_not_compactSpace_regSet : ¬∀ (D : Type) [inst : CommRing D] [IsDomain D],
+    ringKrullDim D = 1 →
+      ∀ (m : Ideal D) [m.IsMaximal],
+        ¬TopologicalSpace.NoetherianSpace (PrimeSpectrum D) →
+          (∀ (I : Ideal D), I.FG → I.radical ≠ m) → ¬CompactSpace ↑(regSet (Polynomial D ⧸ example2QuotIdeal D m))
+'Papers.arxiv_2209_12960.not_forall_example2_not_compactSpace_regSet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@refute_example2_not_compactSpace_regSet : ∀ {D : Type u_1} [inst : CommRing D] [IsDomain D],
+  ringKrullDim D = 1 →
+    ∀ (m : Ideal D) [m.IsMaximal],
+      ¬TopologicalSpace.NoetherianSpace (PrimeSpectrum D) →
+        (∀ (I : Ideal D), I.FG → I.radical ≠ m) → ¬¬CompactSpace ↑(regSet (Polynomial D ⧸ example2QuotIdeal D m))
+'Papers.arxiv_2209_12960.refute_example2_not_compactSpace_regSet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@compactSpace_regSet_quot_X_mul : ∀ {D : Type u_1} [inst : CommRing D] [IsDomain D] (m : Ideal D) [m.IsMaximal],
+  CompactSpace ↑(regSet (Polynomial D ⧸ example2QuotIdeal D m))
+'Papers.arxiv_2209_12960.compactSpace_regSet_quot_X_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=12 build_secs=188

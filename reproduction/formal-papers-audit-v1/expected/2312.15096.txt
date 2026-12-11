@@ -1,0 +1,100 @@
+====================================================================================================
+MAIN CONFIGURATION (12-cube path)
+====================================================================================================
+COMPUTED: induced simple path (every cube has 2 neighbours, ends have 1): True
+---- main: 12 cubes ----
+COMPUTED: cubes: [(0,0,0), (0,1,0), (0,2,0), (0,3,0), (1,3,0), (2,0,0), (2,1,0), (2,1,1), (2,2,1), (2,3,0), (2,3,1), (3,0,0)]
+COMPUTED: [standing assumptions] connected=True at_least_two=True nonneg=True unfinished=True | origin in C: True
+COMPUTED: [low comps] ['[(0,0,0), (0,1,0), (0,2,0), (0,3,0), (1,3,0), (2,3,0)]', '[(2,0,0), (2,1,0), (3,0,0)]']
+COMPUTED: [high comps] ['[(2,1,1), (2,2,1), (2,3,1)]']
+COMPUTED: [root R] [(0,0,0), (0,1,0), (0,2,0), (0,3,0), (1,3,0), (2,3,0)]  [LH distance d] = 2
+COMPUTED: [(a)-(d) literal] (non-cut subpillar P, adjacent pillar P') pairs tested per type: a=2 b=2 c=2 d=2
+COMPUTED:     printed preconditions satisfied: a=0 b=0 c=0 d=0 ;  admissible (valid move sequence, Z drops): a=0 b=0 c=0 d=0
+COMPUTED: [(a)-(d) superset] subpillars=14 (cut=12, non-cut=2); move sequences (<=3 valid moves of cubes of a non-cut subpillar) enumerated=82; Z-lowering sequences found=0
+COMPUTED: [(e)] non-cut subpillars tested=2; printed premises satisfied=0; admissible shoves=0
+COMPUTED: [(f) moves of cubes with z>0] pattern-valid candidate moves (c,gamma)=20; C\{c} connected=0; target nonneg=0; potential-reducing admissible=0 
+COMPUTED: [(g) moves of cubes of clear low comps] pattern-valid candidate moves (c,gamma)=16; C\{c} connected=4; target nonneg=2; potential-reducing admissible=0 
+COMPUTED: [[all cubes, any type]] pattern-valid candidate moves (c,gamma)=76; C\{c} connected=8; target nonneg=4; potential-reducing admissible=0 
+COMPUTED: [valid moves of the configuration, with Delta Pi(paper) / Delta Pi(repaired 1,3,9) / Delta Z / Delta(x+y+z)]
+COMPUTED:     convex (0, 0, 0) -> (1, 1, 0) : +6 / +8 / +0 / +2
+COMPUTED:     convex (0, 0, 0) -> (-1, 1, 0) : result not nonnegative
+COMPUTED:     convex (0, 0, 0) -> (0, 1, 1) : +24 / +48 / +1 / +2
+COMPUTED:     convex (0, 0, 0) -> (0, 1, -1) : result not nonnegative
+COMPUTED:     slide  (3, 0, 0) -> (3, 1, 0) : +7 / +9 / +0 / +1
+COMPUTED:     convex (3, 0, 0) -> (2, -1, 0) : result not nonnegative
+COMPUTED:     convex (3, 0, 0) -> (2, 0, 1) : +21 / +41 / +1 / +0
+COMPUTED:     convex (3, 0, 0) -> (2, 0, -1) : result not nonnegative
+COMPUTED: [clear low components and clearing pillars]
+COMPUTED:     L=[(2,0,0), (2,1,0), (3,0,0)]  clearing pillars=[(2, 1, 1, 1)]
+COMPUTED:     Lemma-11 test for L=[(2,0,0), (2,1,0), (3,0,0)], P=<2,1,1..1> (height 1):
+COMPUTED:       box=cbox nbhd=4 : N=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  OCCUPIED=[(2,2,1)]  EMPTY=[(1,1,1), (2,0,1), (3,1,1)]  -> MIXED (lemma violated)
+COMPUTED:       box=cbox nbhd=8 : N=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  OCCUPIED=[(2,2,1)]  EMPTY=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (3,0,1), (3,1,1), (3,2,1)]  -> MIXED (lemma violated)
+COMPUTED:       box=obox nbhd=4 : N=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  OCCUPIED=[(2,2,1)]  EMPTY=[(1,1,1), (2,0,1), (3,1,1)]  -> MIXED (lemma violated)
+COMPUTED:       box=obox nbhd=8 : N=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  OCCUPIED=[(2,2,1)]  EMPTY=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (3,0,1), (3,1,1), (3,2,1)]  -> MIXED (lemma violated)
+COMPUTED: [sensitivity: repaired potential] f admissible=0, g admissible=0, any-move admissible=False
+COMPUTED: [summary] admits any of (a)-(g)? -> False
+COMPUTED: [summary] clearing pillar(s) derived from definitions: [(2, 1, 1, 1)]
+COMPUTED: [summary] N mixed under (cbox,4) for some clearing pillar: True ; mixed under all four reading combinations: True
+
+====================================================================================================
+COMPUTED: CONTROL (i): each move type (a)-(g) is found on a small configuration (so 'no moves' is not a code artefact)
+====================================================================================================
+COMPUTED: type (a): config [(0,0,0), (0,1,0), (0,1,1), (0,1,2)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ((0, 1, 0, 2), (0, 0, 0, 0), [((0, 1, 2), (0, 0, 1))])
+COMPUTED:           replayed sequence [((0, 1, 2), (0, 0, 1))] -> Z_C 3 -> 2
+COMPUTED: type (b): config [(0,0,0), (0,0,1), (0,1,1)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ((0, 0, 0, 1), (0, 1, 1, 1), [((0, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, 0, 0))])
+COMPUTED:           replayed sequence [((0, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, 0, 0))] -> Z_C 2 -> 1
+COMPUTED: type (c): config [(0,0,0), (0,0,1), (0,1,1)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ((0, 1, 1, 1), (0, 0, 0, 1), [((0, 1, 1), (0, 1, 0))])
+COMPUTED:           replayed sequence [((0, 1, 1), (0, 1, 0))] -> Z_C 2 -> 1
+COMPUTED: type (d): config [(0,0,1), (0,1,1)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ((0, 0, 1, 1), (0, 1, 1, 1), [((0, 0, 1), (0, 1, 0))])
+COMPUTED:           replayed sequence [((0, 0, 1), (0, 1, 0))] -> Z_C 2 -> 1
+COMPUTED: type (e): config [(0,0,0), (0,0,1), (0,1,1)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ((0, 0, 0, 1), (0, 0, 0, 1), (0, 1))
+COMPUTED:           shove result [(0,0,0), (0,1,0), (0,1,1)] reached by explicit valid nonnegative moves: [((0, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, 0, 0))]
+COMPUTED: type (f): config [(0,0,1), (0,0,2)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ('convex', (0, 0, 2), (0, 1, 1))
+COMPUTED: type (g): config [(0,0,0), (0,0,1), (0,1,1), (0,2,0), (0,2,1)] std_ok=True -> admissible move found: True
+COMPUTED:           example: ('slide', (0, 2, 0), (0, 1, 0))
+COMPUTED: CONTROL (i) PASSED: True
+
+====================================================================================================
+COMPUTED: CONTROL (ii): clearing pillar of height >= 2, hypotheses met, lemma conclusion holds
+====================================================================================================
+---- control-tall: 12 cubes ----
+COMPUTED: cubes: [(0,0,0), (0,1,0), (0,2,0), (0,2,1), (0,2,2), (1,2,2), (2,0,0), (2,1,0), (2,1,1), (2,1,2), (2,2,2), (3,0,0)]
+COMPUTED: [standing assumptions] connected=True at_least_two=True nonneg=True unfinished=True | origin in C: True
+COMPUTED: [low comps] ['[(0,0,0), (0,1,0), (0,2,0)]', '[(2,0,0), (2,1,0), (3,0,0)]']
+COMPUTED: [high comps] ['[(0,2,1), (0,2,2), (1,2,2), (2,1,1), (2,1,2), (2,2,2)]']
+COMPUTED: [root R] [(0,0,0), (0,1,0), (0,2,0)]  [LH distance d] = 2
+COMPUTED: [(a)-(d) literal] (non-cut subpillar P, adjacent pillar P') pairs tested per type: a=2 b=2 c=2 d=2
+COMPUTED:     printed preconditions satisfied: a=0 b=0 c=0 d=0 ;  admissible (valid move sequence, Z drops): a=0 b=0 c=0 d=0
+COMPUTED: [(a)-(d) superset] subpillars=18 (cut=16, non-cut=2); move sequences (<=3 valid moves of cubes of a non-cut subpillar) enumerated=83; Z-lowering sequences found=0
+COMPUTED: [(e)] non-cut subpillars tested=2; printed premises satisfied=0; admissible shoves=0
+COMPUTED: [(f) moves of cubes with z>0] pattern-valid candidate moves (c,gamma)=42; C\{c} connected=0; target nonneg=0; potential-reducing admissible=0 
+COMPUTED: [(g) moves of cubes of clear low comps] pattern-valid candidate moves (c,gamma)=16; C\{c} connected=4; target nonneg=2; potential-reducing admissible=0 
+COMPUTED: [[all cubes, any type]] pattern-valid candidate moves (c,gamma)=76; C\{c} connected=8; target nonneg=4; potential-reducing admissible=0 
+COMPUTED: [valid moves of the configuration, with Delta Pi(paper) / Delta Pi(repaired 1,3,9) / Delta Z / Delta(x+y+z)]
+COMPUTED:     convex (0, 0, 0) -> (1, 1, 0) : +6 / +8 / +0 / +2
+COMPUTED:     convex (0, 0, 0) -> (-1, 1, 0) : result not nonnegative
+COMPUTED:     convex (0, 0, 0) -> (0, 1, 1) : +24 / +48 / +1 / +2
+COMPUTED:     convex (0, 0, 0) -> (0, 1, -1) : result not nonnegative
+COMPUTED:     slide  (3, 0, 0) -> (3, 1, 0) : +7 / +9 / +0 / +1
+COMPUTED:     convex (3, 0, 0) -> (2, -1, 0) : result not nonnegative
+COMPUTED:     convex (3, 0, 0) -> (2, 0, 1) : +21 / +41 / +1 / +0
+COMPUTED:     convex (3, 0, 0) -> (2, 0, -1) : result not nonnegative
+COMPUTED: [clear low components and clearing pillars]
+COMPUTED:     L=[(2,0,0), (2,1,0), (3,0,0)]  clearing pillars=[(2, 1, 1, 2)]
+COMPUTED:     Lemma-11 test for L=[(2,0,0), (2,1,0), (3,0,0)], P=<2,1,1..2> (height 2):
+COMPUTED:       box=cbox nbhd=4 : N=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  OCCUPIED=[]  EMPTY=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  -> all-or-nothing (lemma OK)
+COMPUTED:       box=cbox nbhd=8 : N=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  OCCUPIED=[]  EMPTY=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  -> all-or-nothing (lemma OK)
+COMPUTED:       box=obox nbhd=4 : N=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  OCCUPIED=[]  EMPTY=[(1,1,1), (2,0,1), (2,2,1), (3,1,1)]  -> all-or-nothing (lemma OK)
+COMPUTED:       box=obox nbhd=8 : N=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  OCCUPIED=[]  EMPTY=[(1,0,1), (1,1,1), (1,2,1), (2,0,1), (2,2,1), (3,0,1), (3,1,1), (3,2,1)]  -> all-or-nothing (lemma OK)
+COMPUTED: CONTROL (ii) PASSED (hypotheses met, height>=2 clearing pillar, N all-or-nothing and nonempty): True
+
+COMPUTED: main: standing assumptions met = True | no move of type (a)-(g) = True | clear component with clearing pillar exists = True | d >=2 = True | N mixed = True | controls passed = True
+CONTROL: the same analysis on small configurations that admit each move type (a)-(g) (control i) and on a configuration with a clearing pillar of height >= 2 where the lemma conclusion holds (control ii)
+CONTROL RESULT: statement holds on the controls (all move types (a)-(g) found on their small configurations: True; lemma conclusion holds with a tall clearing pillar: True)
+VERDICT: COUNTEREXAMPLE HOLDS

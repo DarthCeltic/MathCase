@@ -1,0 +1,19 @@
+import Papers.arxiv_1404_2352.AsymptoticAnalysis
+import Papers.arxiv_1404_2352.Extensions
+import Papers.arxiv_1404_2352.RISQRefutation
+#check @Papers.arxiv_1404_2352.disproof_section6d_sublinear_risq_rate
+#print axioms Papers.arxiv_1404_2352.disproof_section6d_sublinear_risq_rate
+#check @Papers.arxiv_1404_2352.disproof_thm4_vanishing_alpha_per_user_error
+#print axioms Papers.arxiv_1404_2352.disproof_thm4_vanishing_alpha_per_user_error
+#check @Papers.arxiv_1404_2352.disproof_thm_main2_risq_per_user_error
+#print axioms Papers.arxiv_1404_2352.disproof_thm_main2_risq_per_user_error
+#check @Papers.arxiv_1404_2352.disproof_thm_main_risq_affine_block_error
+#print axioms Papers.arxiv_1404_2352.disproof_thm_main_risq_affine_block_error
+#check @Papers.arxiv_1404_2352.disproof_thm_main_risq_block_error
+#print axioms Papers.arxiv_1404_2352.disproof_thm_main_risq_block_error
+#check @Papers.arxiv_1404_2352.disproof_thm_mainseq_risq_block_error
+#print axioms Papers.arxiv_1404_2352.disproof_thm_mainseq_risq_block_error
+#check @Papers.arxiv_1404_2352.not_eventually_lemma1mod_unscaled
+#print axioms Papers.arxiv_1404_2352.not_eventually_lemma1mod_unscaled
+#check @Papers.arxiv_1404_2352.not_surjective_linfProj_of_nonempty_nullspace
+#print axioms Papers.arxiv_1404_2352.not_surjective_linfProj_of_nonempty_nullspace

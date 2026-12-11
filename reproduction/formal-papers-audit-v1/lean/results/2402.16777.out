@@ -1,0 +1,69 @@
+@Papers.arxiv_2402_16777.not_exists_mixingTime_le_const_mul_log_maxDegree_diam_sq : ∀ {m : ℕ},
+  3 ≤ m →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ε < 1 / 2 →
+          ¬∃ C,
+              ∀ (n : ℕ) (K : AbstractSimplicialComplex (Fin n)) [inst : DecidableRel K.oneSkeleton.Adj],
+                3 ≤ n →
+                  K.oneSkeleton.Connected →
+                    ↑((Papers.arxiv_2402_16777.simpletTransitionMatrix K m).mixingTime
+                          (Papers.arxiv_2402_16777.simpletUniformDist K m) ε) ≤
+                      C * Real.log ↑n * ↑K.oneSkeleton.maxDegree * ↑K.oneSkeleton.diam ^ 2
+'Papers.arxiv_2402_16777.not_exists_mixingTime_le_const_mul_log_maxDegree_diam_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2402_16777.not_hasVCDimLe_simpletSetFamily_zero : ∀ {V : Type u_1} [inst : Fintype V]
+  {K : AbstractSimplicialComplex V} {m : ℕ},
+  (Papers.arxiv_2402_16777.simplets K m).Nonempty →
+    3 ≤ m → ¬ProbabilityTheory.HasVCDimLe (Papers.arxiv_2402_16777.simpletSetFamily K m) 0
+'Papers.arxiv_2402_16777.not_hasVCDimLe_simpletSetFamily_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2402_16777.not_shattersSet_simpletSetFamily_of_one_lt_card : ∀ {V : Type u_1} [inst : Fintype V]
+  {K : AbstractSimplicialComplex V} {m : ℕ} {X : Finset (Papers.arxiv_2402_16777.Simplet K m)},
+  1 < X.card → ¬ProbabilityTheory.ShattersSet (Papers.arxiv_2402_16777.simpletSetFamily K m) ↑X
+'Papers.arxiv_2402_16777.not_shattersSet_simpletSetFamily_of_one_lt_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2402_16777.refute_lemma_mixingtime : ∀ {m : ℕ},
+  3 ≤ m →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ε < 1 / 2 →
+          ∀ (C : ℝ),
+            ∃ n K,
+              3 ≤ n ∧
+                K.oneSkeleton.Connected ∧
+                  ∀ [inst : DecidableRel K.oneSkeleton.Adj],
+                    C * Real.log ↑n * ↑K.oneSkeleton.maxDegree * ↑K.oneSkeleton.diam ^ 2 <
+                      ↑((Papers.arxiv_2402_16777.simpletTransitionMatrix K m).mixingTime
+                          (Papers.arxiv_2402_16777.simpletUniformDist K m) ε)
+'Papers.arxiv_2402_16777.refute_lemma_mixingtime' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2402_16777.refute_lemma_mixingtime_quarter : ∀ {m : ℕ},
+  3 ≤ m →
+    ∀ (C : ℝ),
+      ∃ n K,
+        3 ≤ n ∧
+          K.oneSkeleton.Connected ∧
+            ∀ [inst : DecidableRel K.oneSkeleton.Adj],
+              C * Real.log ↑n * ↑K.oneSkeleton.maxDegree * ↑K.oneSkeleton.diam ^ 2 <
+                ↑((Papers.arxiv_2402_16777.simpletTransitionMatrix K m).mixingTime
+                    (Papers.arxiv_2402_16777.simpletUniformDist K m) (1 / 4))
+'Papers.arxiv_2402_16777.refute_lemma_mixingtime_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2402_16777.refute_lemma_mixingtime_state_graph : ∀ {m : ℕ},
+  3 ≤ m →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ε < 1 / 2 →
+          ∀ (C : ℝ),
+            ∃ n K,
+              3 ≤ n ∧
+                K.oneSkeleton.Connected ∧
+                  C * Real.log ↑(Fintype.card (Papers.arxiv_2402_16777.Simplet K m)) *
+                        ↑(Papers.arxiv_2402_16777.simpletGraph K m).maxDegree *
+                      ↑(Papers.arxiv_2402_16777.simpletGraph K m).diam ^ 2 <
+                    ↑((Papers.arxiv_2402_16777.simpletTransitionMatrix K m).mixingTime
+                        (Papers.arxiv_2402_16777.simpletUniformDist K m) ε)
+'Papers.arxiv_2402_16777.refute_lemma_mixingtime_state_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=13 build_secs=1420

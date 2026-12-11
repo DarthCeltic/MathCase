@@ -1,0 +1,15 @@
+import Papers.arxiv_2305_03690.Counterexamples
+#check @Papers.arxiv_2305_03690.refuted_eq_14_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_eq_14_counterexample
+#check @Papers.arxiv_2305_03690.refuted_eq_1_05_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_eq_1_05_counterexample
+#check @Papers.arxiv_2305_03690.refuted_eq_1_05_periodic_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_eq_1_05_periodic_counterexample
+#check @Papers.arxiv_2305_03690.refuted_section2_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_section2_counterexample
+#check @Papers.arxiv_2305_03690.refuted_section4_g_one_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_section4_g_one_counterexample
+#check @Papers.arxiv_2305_03690.refuted_theorem2_part1_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_theorem2_part1_counterexample
+#check @Papers.arxiv_2305_03690.refuted_theorem2_part2_counterexample
+#print axioms Papers.arxiv_2305_03690.refuted_theorem2_part2_counterexample

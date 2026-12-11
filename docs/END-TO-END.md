@@ -18,8 +18,8 @@ revision receipt. The walk reports that boundary instead of inventing an
 adapter.
 
 The registry's `source_revision` is
-`f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76`. It pins the source tree used for
-generated registry and visitor links; it is not a claim that this local
+`formal-papers-audit-v1`. It names the release tag used for generated registry
+and visitor links; it is not a claim that this local
 workbench commit is the current public release. The parity check keeps that
 distinction explicit.
 
@@ -72,7 +72,7 @@ exit 0
 
 mathcase registry-validate --registry reproduction/CASE_REGISTRY.json
 exit 0
-{"schema":"mathcase-case-registry-v1","status":"VALIDATED","source_revision":"f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76","summary":{"packages":82,"runnable":25,"documented":57,"orphaned":0,"cataloged":50,"indexed":50,"runner_wired":25,"packages_without_root_readme":0,"packages_without_native_receipts":8,"receiptless_with_evidence":8,"receiptless_without_evidence":0,"package_manifests":59,"package_manifest_id_mismatches":1},"orphan_packages":[],"duplicate_audit":{"hash_groups":82,"participating_files":747,"extra_files":665}}
+{"schema":"mathcase-case-registry-v1","status":"VALIDATED","source_revision":"formal-papers-audit-v1","summary":{"packages":82,"runnable":25,"documented":57,"orphaned":0,"cataloged":50,"indexed":50,"runner_wired":25,"packages_without_root_readme":0,"packages_without_native_receipts":8,"receiptless_with_evidence":8,"receiptless_without_evidence":0,"package_manifests":59,"package_manifest_id_mismatches":1},"orphan_packages":[],"duplicate_audit":{"hash_groups":82,"participating_files":747,"extra_files":665}}
 
 mathcase package-index --root . --output /tmp/mathcase-end-to-end-run/package-index.json
 exit 0; output: /tmp/mathcase-end-to-end-run/package-index.json

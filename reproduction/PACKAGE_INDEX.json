@@ -2118,6 +2118,349 @@
       ]
     },
     {
+      "package_id": "formal-papers-audit-v1",
+      "version": "v1",
+      "statement": "For a sample of statements that the formal-papers corpus's notes report as disproved, this package replays twenty independent-check scripts and compares their printed output byte for byte with the recorded output. It also reproduces the sampling frame and both random draws. The yearly corpus repositories whose Lean files were replayed are pinned by commit in lean/LEDGER.md. It is an audit record of finite computations and of readings; it is not a claim about how often papers are wrong, and no row is handed off until all five checks in METHOD.md are done.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "independently_recomputed",
+      "package_path": "reproduction/formal-papers-audit-v1",
+      "manifest_path": "reproduction/formal-papers-audit-v1/mathcase-package.json",
+      "manifest_sha256": "f2e96c0473222a1d4850039892483bafdd11803ee0928efbb1cb27a130706051",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "run_all.py"
+        ],
+        "runtime": "Python",
+        "version": "3.10+",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": ".gitattributes",
+          "sha256": "e1dd61179e2602aa43d84c647b7d20bad256baadc060d0d1cf8db65cb6793e24"
+        },
+        {
+          "path": "fidelity/1305.1022.md",
+          "sha256": "8890d76ef43e35e1b338ea65a679e905721cee02556d70c61d4a2e67f046b6a7"
+        },
+        {
+          "path": "fidelity/1502.01824.md",
+          "sha256": "bfe8ab127f3c8d939977eff2ea82e14273481ea154402c8f7b7af95b39075a4a"
+        },
+        {
+          "path": "fidelity/2102.03576.md",
+          "sha256": "1bdb6b16dda14659595611ecf3bb55ccbfac4c1a436c9c2a3379532f01febe27"
+        },
+        {
+          "path": "fidelity/2107.07912.md",
+          "sha256": "7fa3fb348ac09f38edc77769603c04d4b1d8cc94488d6e0016907bf7b6755a7b"
+        },
+        {
+          "path": "fidelity/2205.13752.md",
+          "sha256": "62680c50db3dfa36126033038d5c60326f3b640488b5131c545b1e51186d5afc"
+        },
+        {
+          "path": "fidelity/2208.03398.md",
+          "sha256": "968fef16956c8b1034411ccd0571889b80bc0d7f8c0f4f00e057d05a57bad0a9"
+        },
+        {
+          "path": "fidelity/2209.12960.md",
+          "sha256": "846876b8c38c14d3d9dee96a411fe06fa42d237aa0d871b3dcc183a1a39e9903"
+        },
+        {
+          "path": "fidelity/2212.08288.md",
+          "sha256": "6a3d8880b27416c3bbcfb999bc0840dbaa3f357a7582a6b22e909913b1002320"
+        },
+        {
+          "path": "fidelity/2302.09660.md",
+          "sha256": "50549f29392bbaff5f3238998d6db8d7aab069b830d71afc590982ea5e81b2c1"
+        },
+        {
+          "path": "fidelity/2304.04001.md",
+          "sha256": "6b29dfdeb1b5c9d83eec37fcca4db77ea037be5eb7c35fd76633668090c57a51"
+        },
+        {
+          "path": "fidelity/2305.03690.md",
+          "sha256": "2833e12e422a3a12f6084b402bc534dd05325f6aad1052023c27f52b39e8cc97"
+        },
+        {
+          "path": "fidelity/2305.17466.md",
+          "sha256": "d9acf031265e336852c98a0e42c0e661aeaabab380ef4892476d1c977e4e9eac"
+        },
+        {
+          "path": "fidelity/2312.07566.md",
+          "sha256": "ba1accf7a874fce56cc432f23ac45f3f192a7ae956f3cf191062359c034fdded"
+        },
+        {
+          "path": "include.json",
+          "sha256": "fced46a780b028df39ccc4b967f60695047a230f0a03a3bfee5996e5bfb68605"
+        },
+        {
+          "path": "lean/LEDGER.md",
+          "sha256": "f5fa4efb4da915df04e01f741e0627385cbf3db5414bf3bd42ebdbabb2d21d67"
+        },
+        {
+          "path": "METHOD.md",
+          "sha256": "bf93a0f55fddf2099e212b0f1b9ece74d890d43b0a210c71a547ca2cddfac38a"
+        },
+        {
+          "path": "README.md",
+          "sha256": "815a0f4b1bf45f9168f007ee8289eb84de94ba65b478f4c37d4a014b8d23ce70"
+        },
+        {
+          "path": "receipt.json",
+          "sha256": "c010b2935517f780c558f518c6a6fbd1a5cfca73e520a190aa2fed2e55c89db0"
+        },
+        {
+          "path": "rows/build_figures.py",
+          "sha256": "4a4d4f923216f4a0f8be84ad56d44fb8228a9c99f888677e8f0fbc3c6f2f0992"
+        },
+        {
+          "path": "rows/figures.md",
+          "sha256": "525f2de1637a3a4274299f96bff1b3588e6d4fe25884788b2ed4674f07feb8d5"
+        },
+        {
+          "path": "rows/final.jsonl",
+          "sha256": "7f51587f5f5e89faaef92aeb764bc30d5e38d6618a3593a04feca36341c1f81c"
+        },
+        {
+          "path": "rows/READER_BRIEF.md",
+          "sha256": "ce9f1be9b4bb75c0cbddcba8f5c6c59b6d8fcabb83934b866ff5791628d1b609"
+        },
+        {
+          "path": "rows/rows.csv",
+          "sha256": "9ee5be0a8d579c4f7c112ffa7d8e96e7e3ac7c93abd30285c2d2f41426d2ab08"
+        },
+        {
+          "path": "rows/rows.jsonl",
+          "sha256": "38ea34c5e2962189af3e9a948b03846453a668e1a42b92e2ad2396caa4ef38eb"
+        },
+        {
+          "path": "rows/rulings.jsonl",
+          "sha256": "61705707419457835ba2f913d187bff4f4fbc21410e790d1875e2ec98b878bf7"
+        },
+        {
+          "path": "rows/second-reader.jsonl",
+          "sha256": "6aed2eebb408f2def25b205329a30f3c03f343385a4f3961ab29a09ccb0ba42e"
+        },
+        {
+          "path": "rows/settled-second-draw.jsonl",
+          "sha256": "c28b11ac6a7c8be52ffba056568344f694a1ba3fc7153761fa63ea77f7ab85fb"
+        },
+        {
+          "path": "rows/settled.jsonl",
+          "sha256": "f022d3471d191d555c7e583c18a7e41b68ee277eb25e377b875c4c9c982a3607"
+        },
+        {
+          "path": "run_all.py",
+          "sha256": "21d62b7187d28643a7277648983ce55828b34724c90cebe32d4ef49a68afe677"
+        },
+        {
+          "path": "sample/first-draw-40.json",
+          "sha256": "252bb3085a440560977591a082aef24fc874d9637a86ae044f515b01e693de19"
+        },
+        {
+          "path": "sample/key_rule.py",
+          "sha256": "156065dae532d20e965c4890fa08e37f10a92e5ef3caa46d53b5b3b340b5d069"
+        },
+        {
+          "path": "sample/note_signals.jsonl",
+          "sha256": "602351dcd5027d65cf9f93a466129df581a1d38d2e45cdb09bb3143086579d69"
+        },
+        {
+          "path": "sample/pool_ids.txt",
+          "sha256": "24e01af95b4fe784dec27af174a4c98e4a23747ae5724352199003d359b2f99b"
+        },
+        {
+          "path": "sample/reproduce_draw.py",
+          "sha256": "f082f30e012d8b7374e064368ef0ac77de78d74c860411d5be1ec9f9a1fda745"
+        },
+        {
+          "path": "sample/second-draw-60.json",
+          "sha256": "87683c8df9175c6ce3ee923d7bc39bee23843c9d5fa3c365f268028ca61fabcb"
+        },
+        {
+          "path": "sample/top40_ids.txt",
+          "sha256": "76ab43e26bc29a3b7604c8d69fa796601c1bccd899ce201cccc2d08903f9a58c"
+        },
+        {
+          "path": "scripts/1305.1022.py",
+          "sha256": "9b63d6862136af6e6e4610dc0aa46e570a7a428a6fc4dd05a324be1dfebad3fb"
+        },
+        {
+          "path": "scripts/1502.01824.py",
+          "sha256": "39849396c2dec1005bb1cd6647b99f025f2c2e606880b3a11adda8800fbaf1ce"
+        },
+        {
+          "path": "scripts/2102.03576.py",
+          "sha256": "ad9d1807b0c3dbffae9f52460a78f50db3bb688a756b324eba29968362280559"
+        },
+        {
+          "path": "scripts/2102.10836.py",
+          "sha256": "fc68c6de98e4e2904e7d387dcb55f35b14a0ccea15529c2a15328f60d2af9fdc"
+        },
+        {
+          "path": "scripts/2107.07912.py",
+          "sha256": "996af8fa578386568191855351e405d26adfdbec430289eb02a3cbe0f11ad22d"
+        },
+        {
+          "path": "scripts/2204.10489.py",
+          "sha256": "07ea372c5f9c946a2a2a9a611ff0c7c8247984d110389f340cd0e95a2da3818f"
+        },
+        {
+          "path": "scripts/2205.06515.py",
+          "sha256": "407cf870cdaf7d64b4551f37a1e33b2409db1c72258dc7f76c80385c784c6af2"
+        },
+        {
+          "path": "scripts/2205.13752.py",
+          "sha256": "388ef3ab8c6f21a0de25b1f53b0570ffa5ceff79c0be8de9192a740b7085a988"
+        },
+        {
+          "path": "scripts/2208.03398.py",
+          "sha256": "ce103e22ebc079b5c4f9841cf308a352bb0da20c64744df40b4fa54600cb1aac"
+        },
+        {
+          "path": "scripts/2212.08288.py",
+          "sha256": "95807b80d7047cb67c3d1cbaea9ec433139299d9a4d47b19086a4ea8cb9d326f"
+        },
+        {
+          "path": "scripts/2302.09660.py",
+          "sha256": "831837e92b2e1ae4a1b1dd2beb9570f3b73237c53d461cb41003a2fb13b75b72"
+        },
+        {
+          "path": "scripts/2304.04001.py",
+          "sha256": "765302ac42a9c95eeb19495752648c5037c713712d6823e56be57e0b692099ae"
+        },
+        {
+          "path": "scripts/2304.08864.py",
+          "sha256": "4d290c495bf2ca8a5dc8d22738c708988f28aef9eaa07225456204e59f00c261"
+        },
+        {
+          "path": "scripts/2305.03690.py",
+          "sha256": "d996fcfbef4c58f5f49bc499c38c5f046473aa164ae762be847ad54a656547d0"
+        },
+        {
+          "path": "scripts/2312.15096.py",
+          "sha256": "ad833b71eedd171cee2c742ab5269a610f618a09a047d53d5cf94e2f6010e9a5"
+        },
+        {
+          "path": "scripts/2312.16651.py",
+          "sha256": "d4d3484cea39b2260390423674b1594786554a019da10046f1bfa22f2e6e5c33"
+        },
+        {
+          "path": "scripts/2403.10247.py",
+          "sha256": "4a26d207e31cedd18cbfc0d5a8b43b3fb64f35752514faef685303de713688fc"
+        },
+        {
+          "path": "scripts/2403.16360.py",
+          "sha256": "a5bd7370004cc5d0b1d1b0b2d6e1bed255b43e8180d77f28aa83b94be6683036"
+        },
+        {
+          "path": "scripts/2406.07878.py",
+          "sha256": "1828229804c1572f62f32419ca5dc19e664ea97b5f22cefe2fc94d6566695504"
+        },
+        {
+          "path": "scripts/2408.07073.py",
+          "sha256": "080299ac6c772f6e11b3d6fed5242e79c1685cf6b6284739f880d88309cd7168"
+        },
+        {
+          "path": "SHA256SUMS",
+          "sha256": "16408758d7616737cee4d657073f74a69602c6b8d696af8523ed48a200a1a59f"
+        },
+        {
+          "path": "VERSIONS.md",
+          "sha256": "dd323bd6763468224e22a38b4448cd7983192cd107bba250947bf6440d3ef2e5"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "expected/1305.1022.txt",
+          "sha256": "217e9987a24ec8ea724bbb2011186730a14d375c0debe8431772abe30f5f5dea"
+        },
+        {
+          "path": "expected/1502.01824.txt",
+          "sha256": "abd9e4860f73dd11ea43bf4e16988c20015b1fd0e07a1c2ae16e6976a9a222b0"
+        },
+        {
+          "path": "expected/2102.03576.txt",
+          "sha256": "b53e5e587bdd1aa0abad96ba311d6e52132294925b8bf5a73db5c0a371eb16e8"
+        },
+        {
+          "path": "expected/2102.10836.txt",
+          "sha256": "415e7e8457bfd5b0e655e478fb4f7471742311f92f4de76180242bb8e0c8300c"
+        },
+        {
+          "path": "expected/2107.07912.txt",
+          "sha256": "8bce89324c1389eeeec13c790c67792ba834e318e4883c676136a1b31fbd748a"
+        },
+        {
+          "path": "expected/2204.10489.txt",
+          "sha256": "9ef4cc5c8e642451080139271800d1ec2ed81d814183d4f271614b2fd9ebe483"
+        },
+        {
+          "path": "expected/2205.06515.txt",
+          "sha256": "d54cbe7c21fa3632d32980913b78141ed99d454b2773331e382c137de3a451fb"
+        },
+        {
+          "path": "expected/2205.13752.txt",
+          "sha256": "0684e652f7086af9db80f27137325e2ddc889c9ba0f05a8cbf0778e96d148959"
+        },
+        {
+          "path": "expected/2208.03398.txt",
+          "sha256": "23d8b65a404505bb57dbd74f57e4af5e4d646b828ed64979e8a6a6b0a67ecacb"
+        },
+        {
+          "path": "expected/2212.08288.txt",
+          "sha256": "747e8ca8281269c61d36ae3402d5c89a9d286aafc0893dc7d317ac2858f592eb"
+        },
+        {
+          "path": "expected/2302.09660.txt",
+          "sha256": "5837a2fb574d1af948180eebf63da13340f9a42d96e7df603a65999cf1a2a9fd"
+        },
+        {
+          "path": "expected/2304.04001.txt",
+          "sha256": "9eae4b954ae2e47e09060de48de90da4c0ebf64b08b794f55bb7d0ae060b01b2"
+        },
+        {
+          "path": "expected/2304.08864.txt",
+          "sha256": "17c50f5bd61efad40e9bed5c1e18c6f26c431a2cdb8ed33bbac3d244a449128f"
+        },
+        {
+          "path": "expected/2305.03690.txt",
+          "sha256": "04967ffc65c654fd9bd1e17e730b9406ffb2d55b5b878bd6d24118dd49169e05"
+        },
+        {
+          "path": "expected/2312.15096.txt",
+          "sha256": "ac9f6bbe535c9f87fe849bd27f02376b5858b9195507500fe2093d7ac39da1ec"
+        },
+        {
+          "path": "expected/2312.16651.txt",
+          "sha256": "c81e8367251de6787fad2173bf019d67b5dbfd2cbda482a08bd205b13f3e7c73"
+        },
+        {
+          "path": "expected/2403.10247.txt",
+          "sha256": "f0b71f011b2901948854cedfbcfe72bca0fa20e097657b9c939be761f552590f"
+        },
+        {
+          "path": "expected/2403.16360.txt",
+          "sha256": "1a88cbe38eb82d7c24918116c827e6c84089f66e866db0ec7293fefbbf31d84b"
+        },
+        {
+          "path": "expected/2406.07878.txt",
+          "sha256": "913647b3cf59f695a97e35e26c52a69ebfb5358408bb95d1d8ee362d3d3df7e8"
+        },
+        {
+          "path": "expected/2408.07073.txt",
+          "sha256": "9183d3c5f0687472aab00ab2c481f9ad8b6237030e2385b5675700fe84632e78"
+        }
+      ]
+    },
+    {
       "package_id": "hadamard-2396-legendre-gate-v1",
       "version": "v1",
       "statement": "Exact arithmetic gate for the even-multiplier length-1197 Legendre-pair route to order 2396: 599 is prime, 599 is 3 mod 4, and x^2+y^2=599 has no integer solution. This checks only the stated arithmetic premise; it neither reproves the cyclotomic norm theorem nor rules out unrestricted Hadamard constructions.",

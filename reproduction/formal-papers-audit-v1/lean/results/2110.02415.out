@@ -1,0 +1,71 @@
+Papers.arxiv_2110_02415.not_dist_lt_dist_of_isosceles_segment_at_endpoints : ∃ A B C M N,
+  ¬Collinear ℝ {A, B, C} ∧
+    dist A C = dist B C ∧ M ∈ segment ℝ A C ∧ N ∈ segment ℝ B C ∧ dist A C < dist M N ∧ ¬dist M N < dist A B
+'Papers.arxiv_2110_02415.not_dist_lt_dist_of_isosceles_segment_at_endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_eventually_exists_hypergraphBound_ge_small_c : ¬∀ᶠ (d : ℕ) in Filter.atTop,
+    ∃ k,
+      1 ≤ k ∧
+        (1 + (Real.log 5 - 8 / 5 - 1 / 1000) * (1 / 100)) ^ d ≤ Papers.arxiv_2110_02415.hypergraphBound d k (1 / 100)
+'Papers.arxiv_2110_02415.not_eventually_exists_hypergraphBound_ge_small_c' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_eventually_exists_hypergraphBound_ge_unbounded_delta : ¬∀ᶠ (d : ℕ) in Filter.atTop,
+    ∃ k, 1 ≤ k ∧ (1 + (Real.log 5 - 8 / 5 - 10) * (1 / 2)) ^ d ≤ Papers.arxiv_2110_02415.hypergraphBound d k (1 / 2)
+'Papers.arxiv_2110_02415.not_eventually_exists_hypergraphBound_ge_unbounded_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_eventually_linear_growth_small_c : ¬∃ κ > 0,
+    ∃ ε₀ > 0,
+      ∀ c ∈ Set.Ioo 0 ε₀,
+        ∀ᶠ (d : ℕ) in Filter.atTop, (1 + κ * c) ^ d ≤ ↑(Papers.arxiv_2110_02415.maxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_eventually_linear_growth_small_c' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2110_02415.not_eventually_strictMaxAngleCard_gt_small_c_and_small_delta : ∀ {ε₀ : ℝ},
+  0 < ε₀ →
+    ¬∀ c ∈ Set.Ioo 0 ε₀,
+        ∀ δ ∈ Set.Ioo 0 94e-4,
+          ∀ᶠ (d : ℕ) in Filter.atTop,
+            (1 + (94e-4 - δ) * c) ^ d < ↑(Papers.arxiv_2110_02415.strictMaxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_eventually_strictMaxAngleCard_gt_small_c_and_small_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_eventually_strictMaxAngleCard_gt_unbounded_delta : ¬∀ c ∈ Set.Ioo 0 1,
+    ∀ δ > 0,
+      ∀ᶠ (d : ℕ) in Filter.atTop,
+        (1 + (94e-4 - δ) * c) ^ d < ↑(Papers.arxiv_2110_02415.strictMaxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_eventually_strictMaxAngleCard_gt_unbounded_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_eventually_strict_linear_growth_small_c : ¬∃ κ > 0,
+    ∃ ε₀ > 0,
+      ∀ c ∈ Set.Ioo 0 ε₀,
+        ∀ᶠ (d : ℕ) in Filter.atTop, (1 + κ * c) ^ d ≤ ↑(Papers.arxiv_2110_02415.strictMaxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_eventually_strict_linear_growth_small_c' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_isMaxAngleLt_hypercubePointSet_half : ∃ G,
+  G.edges.card = 3 ∧
+    (∀ ⦃F₁ : Finset (Fin 91)⦄,
+        F₁ ∈ G.edges → ∀ ⦃F₂ : Finset (Fin 91)⦄, F₂ ∈ G.edges → F₁ ≠ F₂ → ↑(F₁ ∩ F₂).card < 1 / 2 * 45) ∧
+      ¬Papers.arxiv_2110_02415.IsMaxAngleLt (Real.pi / 3 + 1 / 2) ↑(Papers.arxiv_2110_02415.hypercubePointSet G)
+'Papers.arxiv_2110_02415.not_isMaxAngleLt_hypercubePointSet_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_linearApprox_of_isEquivalent_and_id_div_tendsto_zero : ∃ f g,
+  Asymptotics.IsEquivalent Filter.atTop f g ∧
+    Filter.Tendsto (fun d => ↑d / f d) Filter.atTop (nhds 0) ∧
+      Filter.Tendsto (fun d => ↑d / g d) Filter.atTop (nhds 0) ∧ ¬Papers.arxiv_2110_02415.LinearApprox f g
+'Papers.arxiv_2110_02415.not_linearApprox_of_isEquivalent_and_id_div_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2110_02415.not_theorem_exp_bounds_strict : ¬∀ c ∈ Set.Ioo 0 1,
+    ∀ δ > 0,
+      ∃ D ≥ 2, ∀ d ≥ D, (1 + (94e-4 - δ) * c) ^ d < ↑(Papers.arxiv_2110_02415.strictMaxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_theorem_exp_bounds_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2110_02415.not_theorem_exp_bounds_weak : ¬∀ c ∈ Set.Ioo 0 1,
+    ∀ δ > 0, ∃ D ≥ 2, ∀ d ≥ D, (1 + (94e-4 - δ) * c) ^ d < ↑(Papers.arxiv_2110_02415.maxAngleCard (Real.pi / 3 + c) d)
+'Papers.arxiv_2110_02415.not_theorem_exp_bounds_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=22 build_secs=1656

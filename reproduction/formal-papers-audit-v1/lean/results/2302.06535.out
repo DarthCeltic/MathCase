@@ -1,0 +1,350 @@
+@Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate : ∀ {β : ℝ},
+  0 < β →
+    ∃ τ > 0,
+      ¬‖Papers.arxiv_2302_06535.coarseningCounterexampleX *
+                  Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ *
+                Papers.arxiv_2302_06535.coarseningCounterexampleX.transpose -
+              Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ‖ ≤
+          ‖Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ -
+              Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate_universal : ¬∀ (d n N : ℕ),
+    0 < d →
+      d < n →
+        n < N →
+          ∀ (β : ℝ),
+            0 < β →
+              ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ)
+                (X : Matrix (Fin d) (Fin n) ℝ) (Ξ : Matrix (Fin (n - d)) (Fin n) ℝ),
+                A.PosDef →
+                  Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                    Papers.arxiv_2302_06535.IsOrthogonalComplementRows X Ξ →
+                      ∀ τ > 0,
+                        have M₀ := β⁻¹ • A⁻¹;
+                        have S₀ := β⁻¹ • (Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)⁻¹;
+                        have S₀' := β⁻¹ • (Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ))⁻¹;
+                        (Filter.atTop.limUnder fun t =>
+                            ‖X *
+                                    Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)
+                                      (√(2 * β⁻¹) • 1) S₀ (t + τ) t *
+                                  X.transpose -
+                                Papers.arxiv_2302_06535.ouTwoTimeCov
+                                  (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ)) (√(2 * β⁻¹) • 1) S₀' (t + τ)
+                                  t‖) ≤
+                          Filter.atTop.limUnder fun t =>
+                            ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t *
+                                  (X * Φ).transpose -
+                                Papers.arxiv_2302_06535.ouTwoTimeCov
+                                  (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ)) (√(2 * β⁻¹) • 1) S₀' (t + τ) t‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_coarest_vs_intermediate_universal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2302_06535.not_cor_coarsening_intermediate_le_full : ∀ {β : ℝ},
+  0 < β →
+    ∃ τ > 0,
+      ¬Papers.arxiv_2302_06535.coarseningCounterexampleX *
+              Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                Papers.arxiv_2302_06535.coordProj23 τ *
+            Papers.arxiv_2302_06535.coarseningCounterexampleX.transpose ≤
+          Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.coarseningCounterexampleA
+            (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ
+'Papers.arxiv_2302_06535.not_cor_coarsening_intermediate_le_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_coarest_vs_intermediate : ∀ {β : ℝ},
+  0 < β →
+    ∀ (M₀ : Matrix (Fin 3) (Fin 3) ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) (S₀' : Matrix (Fin 1) (Fin 1) ℝ),
+      have A := Papers.arxiv_2302_06535.coarseningCounterexampleA;
+      have Φ := Papers.arxiv_2302_06535.coordProj23;
+      have X := Papers.arxiv_2302_06535.coarseningCounterexampleX;
+      ∃ τ > 0,
+        ¬(Filter.atTop.limUnder fun t =>
+              ‖X *
+                      Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)
+                        (√(2 * β⁻¹) • 1) S₀ (t + τ) t *
+                    X.transpose -
+                  Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ))
+                    (√(2 * β⁻¹) • 1) S₀' (t + τ) t‖) ≤
+            Filter.atTop.limUnder fun t =>
+              ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t * (X * Φ).transpose -
+                  Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ))
+                    (√(2 * β⁻¹) • 1) S₀' (t + τ) t‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_coarest_vs_intermediate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_upper_bound_coarest : ∀ {β : ℝ},
+  0 < β →
+    ∀ (M₀ : Matrix (Fin 3) (Fin 3) ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) (S₀' : Matrix (Fin 1) (Fin 1) ℝ),
+      have A := Papers.arxiv_2302_06535.coarseningCounterexampleA;
+      have Φ := Papers.arxiv_2302_06535.coordProj23;
+      have X := Papers.arxiv_2302_06535.coarseningCounterexampleX;
+      ∃ τ > 0,
+        ¬(Filter.atTop.limUnder fun t =>
+              ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t * (X * Φ).transpose -
+                  X *
+                      Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)
+                        (√(2 * β⁻¹) • 1) S₀ (t + τ) t *
+                    X.transpose‖) ≤
+            Filter.atTop.limUnder fun t =>
+              ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t * (X * Φ).transpose -
+                  Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ))
+                    (√(2 * β⁻¹) • 1) S₀' (t + τ) t‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_limUnder_upper_bound_coarest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest : ∀ {β : ℝ},
+  0 < β →
+    ∃ τ > 0,
+      ¬‖Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ -
+              Papers.arxiv_2302_06535.coarseningCounterexampleX *
+                  Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ *
+                Papers.arxiv_2302_06535.coarseningCounterexampleX.transpose‖ ≤
+          ‖Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ -
+              Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.coarseningCounterexampleA
+                (Papers.arxiv_2302_06535.coarseningCounterexampleX * Papers.arxiv_2302_06535.coordProj23) τ‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest_universal : ¬∀ (d n N : ℕ),
+    0 < d →
+      d < n →
+        n < N →
+          ∀ (β : ℝ),
+            0 < β →
+              ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ)
+                (X : Matrix (Fin d) (Fin n) ℝ) (Ξ : Matrix (Fin (n - d)) (Fin n) ℝ),
+                A.PosDef →
+                  Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                    Papers.arxiv_2302_06535.IsOrthogonalComplementRows X Ξ →
+                      ∀ τ > 0,
+                        have M₀ := β⁻¹ • A⁻¹;
+                        have S₀ := β⁻¹ • (Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)⁻¹;
+                        have S₀' := β⁻¹ • (Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ))⁻¹;
+                        (Filter.atTop.limUnder fun t =>
+                            ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t *
+                                  (X * Φ).transpose -
+                                X *
+                                    Papers.arxiv_2302_06535.ouTwoTimeCov (-Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)
+                                      (√(2 * β⁻¹) • 1) S₀ (t + τ) t *
+                                  X.transpose‖) ≤
+                          Filter.atTop.limUnder fun t =>
+                            ‖X * Φ * Papers.arxiv_2302_06535.ouTwoTimeCov (-A) (√(2 * β⁻¹) • 1) M₀ (t + τ) t *
+                                  (X * Φ).transpose -
+                                Papers.arxiv_2302_06535.ouTwoTimeCov
+                                  (-Papers.arxiv_2302_06535.cgEffectiveDrift A (X * Φ)) (√(2 * β⁻¹) • 1) S₀' (t + τ) t‖
+'Papers.arxiv_2302_06535.not_cor_coarsening_upper_bound_coarest_universal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2302_06535.not_isPosDefOperatorConvexOn_pow_three : ¬Papers.arxiv_2302_06535.IsPosDefOperatorConvexOn
+    fun x => x ^ 3
+'Papers.arxiv_2302_06535.not_isPosDefOperatorConvexOn_pow_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2302_06535.not_loewner_jensen_pow_three : ¬cfc (fun x => x ^ 3)
+      (Papers.arxiv_2302_06535.coordProj23 * Papers.arxiv_2302_06535.tridiagCounterexampleA *
+        Papers.arxiv_2302_06535.coordProj23.transpose) ≤
+    Papers.arxiv_2302_06535.coordProj23 * cfc (fun x => x ^ 3) Papers.arxiv_2302_06535.tridiagCounterexampleA *
+      Papers.arxiv_2302_06535.coordProj23.transpose
+'Papers.arxiv_2302_06535.not_loewner_jensen_pow_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app1_lower : ∀ {β : ℝ},
+  0 < β →
+    ∃ τ > 0,
+      ¬0 ≤
+          Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ -
+            Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ
+'Papers.arxiv_2302_06535.not_loewner_ndError_app1_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app1_upper : ∀ {β : ℝ},
+  0 < β →
+    ∀ᶠ (τ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ¬Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ -
+            Papers.arxiv_2302_06535.cgAutocovApp1 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ ≤
+          (β⁻¹ * τ ^ 2 / 2) •
+            (Papers.arxiv_2302_06535.cgDirectDrift Papers.arxiv_2302_06535.tridiagCounterexampleA
+                Papers.arxiv_2302_06535.coordProj23 -
+              Papers.arxiv_2302_06535.cgEffectiveDrift Papers.arxiv_2302_06535.tridiagCounterexampleA
+                Papers.arxiv_2302_06535.coordProj23)
+'Papers.arxiv_2302_06535.not_loewner_ndError_app1_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app2_lower : ∀ {β : ℝ},
+  0 < β →
+    ∀ᶠ (τ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ¬(β⁻¹ * τ) •
+            (Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                Papers.arxiv_2302_06535.coordProj23 -
+              1) ≤
+          Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ -
+            Papers.arxiv_2302_06535.cgAutocovApp2 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ
+'Papers.arxiv_2302_06535.not_loewner_ndError_app2_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app2_nonpos_singular : ∀ {β : ℝ},
+  0 < β →
+    ∀ᶠ (τ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ¬Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ -
+            Papers.arxiv_2302_06535.cgAutocovApp2 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ ≤
+          0
+'Papers.arxiv_2302_06535.not_loewner_ndError_app2_nonpos_singular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app2_small_time : ∀ {β : ℝ},
+  0 < β →
+    ¬∃ τ_star,
+        0 < τ_star ∧
+          ∀ τ ∈ Set.Icc 0 τ_star,
+            (β⁻¹ * τ) •
+                  (Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                      Papers.arxiv_2302_06535.coordProj23 -
+                    1) ≤
+                Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ -
+                  Papers.arxiv_2302_06535.cgAutocovApp2 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ ∧
+              Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ -
+                  Papers.arxiv_2302_06535.cgAutocovApp2 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23 τ ≤
+                (β⁻¹ * τ) •
+                  (1 -
+                    Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                      Papers.arxiv_2302_06535.coordProj23)
+'Papers.arxiv_2302_06535.not_loewner_ndError_app2_small_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_2302_06535.not_loewner_ndError_app2_upper : ∀ {β : ℝ},
+  0 < β →
+    ∀ᶠ (τ : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+      ¬Papers.arxiv_2302_06535.cgAutocovFull β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ -
+            Papers.arxiv_2302_06535.cgAutocovApp2 β Papers.arxiv_2302_06535.tridiagCounterexampleA
+              Papers.arxiv_2302_06535.coordProj23 τ ≤
+          (β⁻¹ * τ ^ 2 / 2) •
+              (Papers.arxiv_2302_06535.cgDirectDrift Papers.arxiv_2302_06535.tridiagCounterexampleA
+                  Papers.arxiv_2302_06535.coordProj23 -
+                Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                      Papers.arxiv_2302_06535.coordProj23 *
+                    Papers.arxiv_2302_06535.cgEffectiveDrift Papers.arxiv_2302_06535.tridiagCounterexampleA
+                      Papers.arxiv_2302_06535.coordProj23 *
+                  Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                    Papers.arxiv_2302_06535.coordProj23) +
+            (β⁻¹ * τ) •
+              (Papers.arxiv_2302_06535.cgRescaling Papers.arxiv_2302_06535.tridiagCounterexampleA
+                  Papers.arxiv_2302_06535.coordProj23 -
+                1)
+'Papers.arxiv_2302_06535.not_loewner_ndError_app2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_posDef_jensen_pow_three : ¬(Papers.arxiv_2302_06535.coordProj23 *
+          cfc (fun x => x ^ 3) Papers.arxiv_2302_06535.tridiagCounterexampleA *
+        Papers.arxiv_2302_06535.coordProj23.transpose -
+      cfc (fun x => x ^ 3)
+        (Papers.arxiv_2302_06535.coordProj23 * Papers.arxiv_2302_06535.tridiagCounterexampleA *
+          Papers.arxiv_2302_06535.coordProj23.transpose)).PosDef
+'Papers.arxiv_2302_06535.not_posDef_jensen_pow_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_th_jensen_normalized : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ)
+          (f : ℝ → ℝ),
+          A.PosDef →
+            Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+              (Φ * Φ.transpose).PosDef →
+                MonotoneOn f (Set.Ioi 0) →
+                  ConvexOn ℝ (Set.Ioi 0) f →
+                    (CFC.sqrt (Φ * Φ.transpose)).transpose *
+                          cfc f
+                            ((CFC.sqrt (Φ * Φ.transpose))⁻¹ * Φ * A * Φ.transpose *
+                              (CFC.sqrt (Φ * Φ.transpose)).transpose⁻¹) *
+                        CFC.sqrt (Φ * Φ.transpose) ≤
+                      Φ * cfc f A * Φ.transpose
+'Papers.arxiv_2302_06535.not_th_jensen_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_th_jensen_orthonormal : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ)
+          (f : ℝ → ℝ),
+          A.PosDef →
+            Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+              MonotoneOn f (Set.Ioi 0) →
+                ConvexOn ℝ (Set.Ioi 0) f → cfc f (Φ * A * Φ.transpose) ≤ Φ * cfc f A * Φ.transpose
+'Papers.arxiv_2302_06535.not_th_jensen_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_thm_ndError_app1_lower : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (β : ℝ),
+          0 < β →
+            ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ),
+              A.PosDef →
+                Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                  ∀ τ > 0,
+                    0 ≤ Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ - Papers.arxiv_2302_06535.cgAutocovApp1 β A Φ τ
+'Papers.arxiv_2302_06535.not_thm_ndError_app1_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_thm_ndError_app1_upper : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (β : ℝ),
+          0 < β →
+            ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ),
+              A.PosDef →
+                Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                  ∀ τ > 0,
+                    Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ - Papers.arxiv_2302_06535.cgAutocovApp1 β A Φ τ ≤
+                      (β⁻¹ * τ ^ 2 / 2) •
+                        (Papers.arxiv_2302_06535.cgDirectDrift A Φ - Papers.arxiv_2302_06535.cgEffectiveDrift A Φ)
+'Papers.arxiv_2302_06535.not_thm_ndError_app1_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_thm_ndError_app2_lower : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (β : ℝ),
+          0 < β →
+            ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ),
+              A.PosDef →
+                Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                  ∀ τ > 0,
+                    (β⁻¹ * τ) • (Papers.arxiv_2302_06535.cgRescaling A Φ - 1) ≤
+                      Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ - Papers.arxiv_2302_06535.cgAutocovApp2 β A Φ τ
+'Papers.arxiv_2302_06535.not_thm_ndError_app2_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_thm_ndError_app2_small_time : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (β : ℝ),
+          0 < β →
+            ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ),
+              A.PosDef →
+                Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                  ∃ τ_star,
+                    0 < τ_star ∧
+                      ∀ τ ∈ Set.Icc 0 τ_star,
+                        (β⁻¹ * τ) • (Papers.arxiv_2302_06535.cgRescaling A Φ - 1) ≤
+                            Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ -
+                              Papers.arxiv_2302_06535.cgAutocovApp2 β A Φ τ ∧
+                          Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ -
+                              Papers.arxiv_2302_06535.cgAutocovApp2 β A Φ τ ≤
+                            (β⁻¹ * τ) • (1 - Papers.arxiv_2302_06535.cgRescaling A Φ)
+'Papers.arxiv_2302_06535.not_thm_ndError_app2_small_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2302_06535.not_thm_ndError_app2_upper : ¬∀ (n N : ℕ),
+    0 < n →
+      n < N →
+        ∀ (β : ℝ),
+          0 < β →
+            ∀ (A : Matrix (Fin N) (Fin N) ℝ) (Φ : Matrix (Fin n) (Fin N) ℝ) (Ψ : Matrix (Fin (N - n)) (Fin N) ℝ),
+              A.PosDef →
+                Papers.arxiv_2302_06535.IsOrthogonalComplementRows Φ Ψ →
+                  ∀ τ > 0,
+                    Papers.arxiv_2302_06535.cgAutocovFull β A Φ τ - Papers.arxiv_2302_06535.cgAutocovApp2 β A Φ τ ≤
+                      (β⁻¹ * τ ^ 2 / 2) •
+                          (Papers.arxiv_2302_06535.cgDirectDrift A Φ -
+                            Papers.arxiv_2302_06535.cgRescaling A Φ * Papers.arxiv_2302_06535.cgEffectiveDrift A Φ *
+                              Papers.arxiv_2302_06535.cgRescaling A Φ) +
+                        (β⁻¹ * τ) • (Papers.arxiv_2302_06535.cgRescaling A Φ - 1)
+'Papers.arxiv_2302_06535.not_thm_ndError_app2_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=19 build_secs=1247

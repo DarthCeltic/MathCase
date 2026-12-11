@@ -1,0 +1,12 @@
+Papers.arxiv_2105_14964.not_forall_capacityRegion_subset_outerBoundRegion : ¬∀ (g_x g_w : ℂ) (P₁ P₂ σ : ℝ),
+    g_x ≠ 0 →
+      g_w ≠ 0 →
+        0 < P₁ →
+          0 < P₂ →
+            0 < σ →
+              Papers.arxiv_2105_14964.capacityRegion g_x g_w P₁ P₂ σ ⊆
+                Papers.arxiv_2105_14964.outerBoundRegion g_x g_w P₁ P₂ σ
+'Papers.arxiv_2105_14964.not_forall_capacityRegion_subset_outerBoundRegion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=13 build_secs=282

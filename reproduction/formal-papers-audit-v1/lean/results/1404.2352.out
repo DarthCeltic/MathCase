@@ -1,0 +1,241 @@
+@Papers.arxiv_1404_2352.disproof_section6d_sublinear_risq_rate : ∀ {σ γ : ℝ},
+  0 < σ →
+    0 < γ →
+      (∀ (dec : (m n : ℕ) → Matrix (Fin m) (Fin n) ℝ → (Fin m → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+          (∀ (m n : ℕ) (H : Matrix (Fin m) (Fin n) ℝ) (y : Fin m → ℝ) (xr : Fin n → ℝ),
+              dec m n H y xr ∈
+                Papers.arxiv_1404_2352.risqSolutionSet (Papers.arxiv_1404_2352.isqBoxMinimizerSet H y) xr) →
+            ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+              (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+                ¬∃ n0,
+                    ∀ n ≥ n0,
+                      ∀ (m : ℕ),
+                        ↑m = 1 / 8000000 * ↑n →
+                          ∀ (j : Fin n),
+                            (Papers.arxiv_1404_2352.risqJointMeasure m n σ).real
+                                {ω |
+                                  dec m n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2 j ≠
+                                    x0 n j} ≤
+                              ↑n ^ (-γ)) ∧
+        ∀ (dec : (m n : ℕ) → Matrix (Fin m) (Fin n) ℝ → (Fin m → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+          (∀ (m n : ℕ) (H : Matrix (Fin m) (Fin n) ℝ) (y : Fin m → ℝ) (xr : Fin n → ℝ),
+              dec m n H y xr ∈ Papers.arxiv_1404_2352.risqAffineSolutionSet H y xr) →
+            ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+              (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+                ¬∃ n0,
+                    ∀ n ≥ n0,
+                      ∀ (m : ℕ),
+                        ↑m = 1 / 8000000 * ↑n →
+                          ∀ (j : Fin n),
+                            (Papers.arxiv_1404_2352.risqJointMeasure m n σ).real
+                                {ω |
+                                  dec m n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2 j ≠
+                                    x0 n j} ≤
+                              ↑n ^ (-γ)
+'Papers.arxiv_1404_2352.disproof_section6d_sublinear_risq_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_1404_2352.disproof_thm4_vanishing_alpha_per_user_error : ∀ {σ ξ : ℝ},
+  0 < σ →
+    0 < ξ →
+      (∀
+          (dec :
+            (n : ℕ) →
+              Matrix (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊) (Fin (n + 2)) ℝ →
+                (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ → ℝ) → (Fin (n + 2) → ℝ) → Fin (n + 2) → ℝ),
+          (∀ (n : ℕ) (H : Matrix (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊) (Fin (n + 2)) ℝ)
+              (y : Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ → ℝ) (xr : Fin (n + 2) → ℝ),
+              dec n H y xr ∈
+                Papers.arxiv_1404_2352.risqSolutionSet (Papers.arxiv_1404_2352.isqBoxMinimizerSet H y) xr) →
+            ∀ (x0 : (n : ℕ) → Fin (n + 2) → ℝ),
+              (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet (n + 2)) →
+                ∀ (j : (n : ℕ) → Fin (n + 2)),
+                  ¬Filter.Tendsto
+                      (fun n =>
+                        (Papers.arxiv_1404_2352.risqJointMeasure ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ (n + 2) σ).real
+                          {ω |
+                            dec n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2 (j n) ≠
+                              x0 n (j n)})
+                      Filter.atTop (nhds 0)) ∧
+        ∀
+          (dec :
+            (n : ℕ) →
+              Matrix (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊) (Fin (n + 2)) ℝ →
+                (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ → ℝ) → (Fin (n + 2) → ℝ) → Fin (n + 2) → ℝ),
+          (∀ (n : ℕ) (H : Matrix (Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊) (Fin (n + 2)) ℝ)
+              (y : Fin ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ → ℝ) (xr : Fin (n + 2) → ℝ),
+              dec n H y xr ∈ Papers.arxiv_1404_2352.risqAffineSolutionSet H y xr) →
+            ∀ (x0 : (n : ℕ) → Fin (n + 2) → ℝ),
+              (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet (n + 2)) →
+                ∀ (j : (n : ℕ) → Fin (n + 2)),
+                  ¬Filter.Tendsto
+                      (fun n =>
+                        (Papers.arxiv_1404_2352.risqJointMeasure ⌈1 / Real.log ↑(n + 2) ^ ξ * ↑(n + 2)⌉₊ (n + 2) σ).real
+                          {ω |
+                            dec n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2 (j n) ≠
+                              x0 n (j n)})
+                      Filter.atTop (nhds 0)
+'Papers.arxiv_1404_2352.disproof_thm4_vanishing_alpha_per_user_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_1404_2352.disproof_thm_main2_risq_per_user_error : ∀ {σ : ℝ},
+  0 < σ →
+    (∀
+        (dec :
+          (q : ℕ) →
+            Matrix (Fin (q + 1)) (Fin (8000000 * (q + 1))) ℝ →
+              (Fin (q + 1) → ℝ) → (Fin (8000000 * (q + 1)) → ℝ) → Fin (8000000 * (q + 1)) → ℝ),
+        (∀ (q : ℕ) (H : Matrix (Fin (q + 1)) (Fin (8000000 * (q + 1))) ℝ) (y : Fin (q + 1) → ℝ)
+            (xr : Fin (8000000 * (q + 1)) → ℝ),
+            dec q H y xr ∈ Papers.arxiv_1404_2352.risqSolutionSet (Papers.arxiv_1404_2352.isqBoxMinimizerSet H y) xr) →
+          ∀ (x0 : (q : ℕ) → Fin (8000000 * (q + 1)) → ℝ),
+            (∀ (q : ℕ), x0 q ∈ Papers.arxiv_1404_2352.bpskSet (8000000 * (q + 1))) →
+              ∀ (j : (q : ℕ) → Fin (8000000 * (q + 1))),
+                ¬Filter.Tendsto
+                    (fun q =>
+                      (Papers.arxiv_1404_2352.risqJointMeasure (q + 1) (8000000 * (q + 1)) σ).real
+                        {ω |
+                          dec q ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 q) ω.2.1) ω.2.2 (j q) ≠ x0 q (j q)})
+                    Filter.atTop (nhds 0)) ∧
+      ∀
+        (dec :
+          (q : ℕ) →
+            Matrix (Fin (q + 1)) (Fin (8000000 * (q + 1))) ℝ →
+              (Fin (q + 1) → ℝ) → (Fin (8000000 * (q + 1)) → ℝ) → Fin (8000000 * (q + 1)) → ℝ),
+        (∀ (q : ℕ) (H : Matrix (Fin (q + 1)) (Fin (8000000 * (q + 1))) ℝ) (y : Fin (q + 1) → ℝ)
+            (xr : Fin (8000000 * (q + 1)) → ℝ), dec q H y xr ∈ Papers.arxiv_1404_2352.risqAffineSolutionSet H y xr) →
+          ∀ (x0 : (q : ℕ) → Fin (8000000 * (q + 1)) → ℝ),
+            (∀ (q : ℕ), x0 q ∈ Papers.arxiv_1404_2352.bpskSet (8000000 * (q + 1))) →
+              ∀ (j : (q : ℕ) → Fin (8000000 * (q + 1))),
+                ¬Filter.Tendsto
+                    (fun q =>
+                      (Papers.arxiv_1404_2352.risqJointMeasure (q + 1) (8000000 * (q + 1)) σ).real
+                        {ω |
+                          dec q ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 q) ω.2.1) ω.2.2 (j q) ≠ x0 q (j q)})
+                    Filter.atTop (nhds 0)
+'Papers.arxiv_1404_2352.disproof_thm_main2_risq_per_user_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_1404_2352.disproof_thm_main_risq_affine_block_error : ∀ {σ : ℝ},
+  0 < σ →
+    ∀ (dec : (m n : ℕ) → Matrix (Fin m) (Fin n) ℝ → (Fin m → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+      (∀ (m n : ℕ) (H : Matrix (Fin m) (Fin n) ℝ) (y : Fin m → ℝ) (xr : Fin n → ℝ),
+          dec m n H y xr ∈ Papers.arxiv_1404_2352.risqAffineSolutionSet H y xr) →
+        ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+          (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+            ¬∃ d > 0,
+                ∃ n0,
+                  ∀ n ≥ n0,
+                    ∀ (m : ℕ),
+                      ↑m = 1 / 8000000 * ↑n →
+                        (Papers.arxiv_1404_2352.risqJointMeasure m n σ).real
+                            {ω |
+                              1 / 8 * ↑n ≤
+                                ↑(Papers.arxiv_1404_2352.numSymbolErrors
+                                    (dec m n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2)
+                                    (x0 n))} ≤
+                          2 ^ (-d * ↑n * Real.log ↑n)
+'Papers.arxiv_1404_2352.disproof_thm_main_risq_affine_block_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_1404_2352.disproof_thm_main_risq_block_error : ∀ {σ : ℝ},
+  0 < σ →
+    ∀ (dec : (m n : ℕ) → Matrix (Fin m) (Fin n) ℝ → (Fin m → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+      (∀ (m n : ℕ) (H : Matrix (Fin m) (Fin n) ℝ) (y : Fin m → ℝ) (xr : Fin n → ℝ),
+          dec m n H y xr ∈ Papers.arxiv_1404_2352.risqSolutionSet (Papers.arxiv_1404_2352.isqBoxMinimizerSet H y) xr) →
+        ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+          (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+            ¬∃ d > 0,
+                ∃ n0,
+                  ∀ n ≥ n0,
+                    ∀ (m : ℕ),
+                      ↑m = 1 / 8000000 * ↑n →
+                        (Papers.arxiv_1404_2352.risqJointMeasure m n σ).real
+                            {ω |
+                              1 / 8 * ↑n ≤
+                                ↑(Papers.arxiv_1404_2352.numSymbolErrors
+                                    (dec m n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2)
+                                    (x0 n))} ≤
+                          2 ^ (-d * ↑n * Real.log ↑n)
+'Papers.arxiv_1404_2352.disproof_thm_main_risq_block_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Papers.arxiv_1404_2352.disproof_thm_mainseq_risq_block_error : ∀ {σ ξ : ℝ},
+  0 < σ →
+    0 < ξ →
+      ξ < 1 →
+        (∀
+            (dec :
+              (n : ℕ) →
+                Matrix (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊) (Fin n) ℝ →
+                  (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+            (∀ (n : ℕ) (H : Matrix (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊) (Fin n) ℝ)
+                (y : Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ → ℝ) (xr : Fin n → ℝ),
+                dec n H y xr ∈
+                  Papers.arxiv_1404_2352.risqSolutionSet (Papers.arxiv_1404_2352.isqBoxMinimizerSet H y) xr) →
+              ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+                (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+                  ¬∃ d > 0,
+                      ∃ n0,
+                        ∀ n ≥ n0,
+                          (Papers.arxiv_1404_2352.risqJointMeasure ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ n σ).real
+                              {ω |
+                                1 / 8 * ↑n ≤
+                                  ↑(Papers.arxiv_1404_2352.numSymbolErrors
+                                      (dec n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2)
+                                      (x0 n))} ≤
+                            2 ^ (-d * ↑n * Real.log ↑n ^ (1 - ξ))) ∧
+          ∀
+            (dec :
+              (n : ℕ) →
+                Matrix (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊) (Fin n) ℝ →
+                  (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ → ℝ) → (Fin n → ℝ) → Fin n → ℝ),
+            (∀ (n : ℕ) (H : Matrix (Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊) (Fin n) ℝ)
+                (y : Fin ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ → ℝ) (xr : Fin n → ℝ),
+                dec n H y xr ∈ Papers.arxiv_1404_2352.risqAffineSolutionSet H y xr) →
+              ∀ (x0 : (n : ℕ) → Fin n → ℝ),
+                (∀ (n : ℕ), x0 n ∈ Papers.arxiv_1404_2352.bpskSet n) →
+                  ¬∃ d > 0,
+                      ∃ n0,
+                        ∀ n ≥ n0,
+                          (Papers.arxiv_1404_2352.risqJointMeasure ⌈1 / Real.log ↑n ^ ξ * ↑n⌉₊ n σ).real
+                              {ω |
+                                1 / 8 * ↑n ≤
+                                  ↑(Papers.arxiv_1404_2352.numSymbolErrors
+                                      (dec n ω.1 (Papers.arxiv_1404_2352.receivedSignal ω.1 (x0 n) ω.2.1) ω.2.2)
+                                      (x0 n))} ≤
+                            2 ^ (-d * ↑n * Real.log ↑n ^ (1 - ξ))
+'Papers.arxiv_1404_2352.disproof_thm_mainseq_risq_block_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_1404_2352.not_eventually_lemma1mod_unscaled : ∀ {ξ k' : ℝ},
+  0 < ξ →
+    ξ < 1 →
+      0 < k' →
+        k' < 1 →
+          ¬∃ n0,
+              ∀ n > n0,
+                ∀ (m : ℕ),
+                  Papers.arxiv_1404_2352.alphaSeq ξ n * ↑n ≤ ↑m →
+                    ∀ i ≤ n,
+                      k' * ↑n < ↑i →
+                        ∀ c ∈ Papers.arxiv_1404_2352.errorCoeffBox (Papers.arxiv_1404_2352.prefixErrorSet n i),
+                          (Papers.arxiv_1404_2352.gaussianChannelMeasure m n).real
+                              {H | Papers.arxiv_1404_2352.sqNorm (H.mulVec c) < ↑n * Real.log ↑n ^ (1 - ξ)} ≤
+                            Real.exp (-↑n * Real.log ↑n ^ (1 - ξ))
+'Papers.arxiv_1404_2352.not_eventually_lemma1mod_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_1404_2352.not_surjective_linfProj_of_nonempty_nullspace : (∀ (p : Fin 3 → ℝ),
+    (∃ g ∈ Papers.arxiv_1404_2352.unitCube 3,
+        p ∈
+          Papers.arxiv_1404_2352.linfProjSet
+            (Papers.arxiv_1404_2352.affineSolutionSet Papers.arxiv_1404_2352.counterexampleH
+              Papers.arxiv_1404_2352.counterexampleXStar)
+            g) →
+      ‖p‖ ≤ 3) ∧
+  ∃
+    x ∈
+      Papers.arxiv_1404_2352.affineSolutionSet Papers.arxiv_1404_2352.counterexampleH
+        Papers.arxiv_1404_2352.counterexampleXStar,
+    3 < ‖x‖
+'Papers.arxiv_1404_2352.not_surjective_linfProj_of_nonempty_nullspace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=23 build_secs=449

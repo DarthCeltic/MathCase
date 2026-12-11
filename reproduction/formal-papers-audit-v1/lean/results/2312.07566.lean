@@ -1,0 +1,10 @@
+import Papers.arxiv_2312_07566.Refutations
+open Papers.arxiv_2312_07566.RBTree
+#check @refuted_symbolicDelete_preserves_isRedBlackTree
+#print axioms refuted_symbolicDelete_preserves_isRedBlackTree
+#check @refuted_symbolicDelete_preserves_blackBalanced
+#print axioms refuted_symbolicDelete_preserves_blackBalanced
+#check @no_rotationFree_recoloring_cexRedNephew
+#print axioms no_rotationFree_recoloring_cexRedNephew
+#check @no_rotationFree_recoloring_cexRedSibling
+#print axioms no_rotationFree_recoloring_cexRedSibling

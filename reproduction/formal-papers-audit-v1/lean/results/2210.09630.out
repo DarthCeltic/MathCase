@@ -1,0 +1,29 @@
+Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec : ¬∀
+    (φ : Papers.arxiv_2210_09630.HplFormula ℕ ℕ ℕ),
+    φ.DecValid → Papers.arxiv_2210_09630.HplFormula.Provable Papers.arxiv_2210_09630.HplFormula.HybridCalculus.tabDec φ
+'Papers.arxiv_2210_09630.HplFormula.not_forall_decValid_imp_provable_tabDec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2210_09630.HplFormula.not_forall_isDecreasing_iff_dFrameValid_axDec : ∀ {P : Type u_1} {N₁ : Type u_2}
+  {N₂ : Type u_3} [Nonempty N₂],
+  ¬∀ (W₁ W₂ : Type) [Nonempty W₁] [Countable W₁] [Nonempty W₂] [Countable W₂] (R₁ : SetRel W₁ W₁)
+      (R₂ : W₁ → SetRel W₂ W₂) (a b : N₂),
+      Papers.arxiv_2210_09630.HplFormula.IsDecreasing R₁ R₂ ↔
+        Papers.arxiv_2210_09630.HplFormula.DFrameValid R₁ R₂ (Papers.arxiv_2210_09630.HplFormula.axDec a b)
+'Papers.arxiv_2210_09630.HplFormula.not_forall_isDecreasing_iff_dFrameValid_axDec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec : ¬Papers.arxiv_2210_09630.HplFormula.Provable
+    Papers.arxiv_2210_09630.HplFormula.HybridCalculus.tabDec (Papers.arxiv_2210_09630.HplFormula.psiDec 1 1 2)
+'Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne : ∀ {P : Type u_1} {N₁ : Type u_2} {N₂ : Type u_3}
+  {j : N₁} {a b : N₂},
+  a ≠ b →
+    ¬Papers.arxiv_2210_09630.HplFormula.Provable Papers.arxiv_2210_09630.HplFormula.HybridCalculus.tabDec
+        (Papers.arxiv_2210_09630.HplFormula.psiDec j a b)
+'Papers.arxiv_2210_09630.HplFormula.not_provable_tabDec_psiDec_of_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=12 build_secs=206

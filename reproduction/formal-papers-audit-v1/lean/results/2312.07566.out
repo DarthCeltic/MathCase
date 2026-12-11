@@ -1,0 +1,21 @@
+refuted_symbolicDelete_preserves_isRedBlackTree : ¬∀ (t : Papers.arxiv_2312_07566.RBTree ℕ) (x : ℕ),
+    t.IsRedBlackTree → x ∈ t.elements → (symbolicDelete x t).IsRedBlackTree
+'Papers.arxiv_2312_07566.RBTree.refuted_symbolicDelete_preserves_isRedBlackTree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+refuted_symbolicDelete_preserves_blackBalanced : ¬∀ (t : Papers.arxiv_2312_07566.RBTree ℕ) (x : ℕ),
+    t.IsRedBlackTree → x ∈ t.elements → (symbolicDelete x t).BlackBalanced
+'Papers.arxiv_2312_07566.RBTree.refuted_symbolicDelete_preserves_blackBalanced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+no_rotationFree_recoloring_cexRedNephew : ∀ (t' : Papers.arxiv_2312_07566.RBTree ℕ),
+  t'.sameShape (bstDeleteRaw 5 cexRedNephewTree) → ¬t'.IsRedBlackTree
+'Papers.arxiv_2312_07566.RBTree.no_rotationFree_recoloring_cexRedNephew' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+no_rotationFree_recoloring_cexRedSibling : ∀ (t' : Papers.arxiv_2312_07566.RBTree ℕ),
+  t'.sameShape (bstDeleteRaw 5 cexRedSiblingTree) → ¬t'.IsRedBlackTree
+'Papers.arxiv_2312_07566.RBTree.no_rotationFree_recoloring_cexRedSibling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=7 build_secs=159

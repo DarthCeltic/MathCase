@@ -1,0 +1,64 @@
+gf8_sectionVI_splitting_refuted : ∃ α b L g e,
+  IsPrimitiveRoot α 7 ∧
+    (∀ (j : Fin 3), b j = α ^ ↑j) ∧
+      Function.Injective L ∧
+        (∀ (i : Fin 7), L i ≠ 0) ∧
+          g.natDegree = 2 ∧
+            Irreducible g ∧
+              (∀ (i : Fin 7), Polynomial.eval (L i) g ≠ 0) ∧
+                hammingNorm e = 1 ∧
+                  ¬∀ (lam : Fin 3),
+                      ((Matrix.of fun i j => L j ^ ↑i).mulVec fun j =>
+                          (algebraMap (ZMod 2) (GaloisField 2 3))
+                            (basisCoordSplit b
+                              (fun l => (algebraMap (ZMod 2) (GaloisField 2 3)) (e l) * (Polynomial.eval (L l) g)⁻¹) lam
+                              j)) =
+                        fun i =>
+                        (algebraMap (ZMod 2) (GaloisField 2 3))
+                          (basisCoordSplit b
+                            ((Matrix.of fun i j => L j ^ ↑i).mulVec fun l =>
+                              (algebraMap (ZMod 2) (GaloisField 2 3)) (e l) * (Polynomial.eval (L l) g)⁻¹)
+                            lam i)
+'Papers.arxiv_1305_1022.gf8_sectionVI_splitting_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+@sectionVI_vandermonde_splitting_refuted : ∀ {E : Type u_1} [inst : Field E] [inst_1 : Algebra (ZMod 2) E] {m r n : ℕ},
+  1 ≤ m →
+    2 ≤ r →
+      3 ≤ n →
+        ∀ (b : Module.Basis (Fin m) (ZMod 2) E) {L : Fin n → E},
+          Function.Injective L →
+            ¬∀ (v : Fin n → E) (lam : Fin m),
+                ((Matrix.of fun i j => L j ^ ↑i).mulVec fun j => (algebraMap (ZMod 2) E) (basisCoordSplit b v lam j)) =
+                  fun i => (algebraMap (ZMod 2) E) (basisCoordSplit b ((Matrix.of fun i j => L j ^ ↑i).mulVec v) lam i)
+'Papers.arxiv_1305_1022.sectionVI_vandermonde_splitting_refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+gf8_sectionVIII_decoding_algorithm_refuted : ∃ α b L g e,
+  IsPrimitiveRoot α 7 ∧
+    (∀ (j : Fin 3), b j = α ^ ↑j) ∧
+      Function.Injective L ∧
+        (∀ (i : Fin 7), L i ≠ 0) ∧
+          g.natDegree = 2 ∧
+            (1 ≤ g.natDegree ∧ g.natDegree ≤ 7 - 1) ∧
+              Irreducible g ∧
+                (∀ (i : Fin 7), Polynomial.eval (L i) g ≠ 0) ∧
+                  hammingNorm e = 1 ∧
+                    hammingNorm e ≤ g.natDegree / 2 ∧
+                      (paperDecodingAlgorithm b L fun j => extendedSyndrome L g e ↑j) ≠ e
+'Papers.arxiv_1305_1022.gf8_sectionVIII_decoding_algorithm_refuted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+gf8_goppa_standing_hypotheses_nonvacuous : ∃ α b L g,
+  IsPrimitiveRoot α 7 ∧
+    (∀ (j : Fin 3), b j = α ^ ↑j) ∧
+      (∀ (i : Fin 7), L i = α ^ ↑i) ∧
+        Function.Injective L ∧
+          (∀ (i : Fin 7), L i ≠ 0) ∧
+            g.natDegree = 2 ∧
+              (1 ≤ g.natDegree ∧ g.natDegree ≤ 7 - 1) ∧
+                Irreducible g ∧
+                  (∀ (i : Fin 7), Polynomial.eval (L i) g ≠ 0) ∧
+                    rationalGoppaCode L g ≠ ⊥ ∧ 5 ≤ (↑(rationalGoppaCode L g)).hammingMinDist
+'Papers.arxiv_1305_1022.gf8_goppa_standing_hypotheses_nonvacuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=14 build_secs=170

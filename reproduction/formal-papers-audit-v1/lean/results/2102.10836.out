@@ -1,0 +1,84 @@
+Papers.arxiv_2102_10836.counterexample_algorithm1_step4_disconnects_fin4 : have G₀ :=
+  { Adj := fun u v => u = 0 ∧ v = 1 ∨ u = 1 ∧ v = 0 ∨ u = 1 ∧ v = 2 ∨ u = 2 ∧ v = 3 ∨ u = 3 ∧ v = 2 ∨ u = 3 ∧ v = 0 };
+have G₁ := { Adj := fun u v => G₀.Adj u v ∧ ¬(u = 1 ∧ v = 2) };
+have G₂ := { Adj := fun u v => G₁.Adj u v ∧ ¬(u = 3 ∧ v = 0) };
+(G₀.IsLoopless ∧ G₀.HasDirectedHamiltonCycle) ∧
+  (G₀.Adj 1 2 ∧ 1 < G₀.outDegree 1 ∧ ⋃ u, G₁.outNeighborSet u = Set.univ) ∧
+    (G₁.Adj 3 0 ∧ 1 < G₁.outDegree 3 ∧ ⋃ u, G₂.outNeighborSet u = Set.univ) ∧
+      (∀ (u : Fin 4), G₂.outDegree u = 1) ∧ ¬G₂.IsStronglyConnected ∧ ¬G₂.HasDirectedHamiltonCycle
+'Papers.arxiv_2102_10836.counterexample_algorithm1_step4_disconnects_fin4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_eq7Formula_gt_one_fourUAV : Papers.arxiv_2102_10836.eq7Formula 3 3 1 3 =
+    27 / 16 ∧
+  1 < Papers.arxiv_2102_10836.eq7Formula 3 3 1 3 ∧
+    Papers.arxiv_2102_10836.eq7Formula 3 3 1 4 < Papers.arxiv_2102_10836.eq7Formula 3 3 1 3
+'Papers.arxiv_2102_10836.counterexample_eq7Formula_gt_one_fourUAV' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_eq7Formula_gt_one_twoUAV : Papers.arxiv_2102_10836.eq7Formula 1 (7 / 5) 1 1 =
+    7 / 5 ∧
+  1 < Papers.arxiv_2102_10836.eq7Formula 1 (7 / 5) 1 1
+'Papers.arxiv_2102_10836.counterexample_eq7Formula_gt_one_twoUAV' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2102_10836.counterexample_eq8_unsolvable_fourUAV : ∀ {pTau : ℝ},
+  1 / 2 ≤ pTau →
+    ¬∃ TG,
+        1 ≤ TG ∧
+          Papers.arxiv_2102_10836.eq7Formula 3 1 1 (TG - 1) < pTau ∧ pTau ≤ Papers.arxiv_2102_10836.eq7Formula 3 1 1 TG
+'Papers.arxiv_2102_10836.counterexample_eq8_unsolvable_fourUAV' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_eq8_unsolvable_fourUAV_nine_tenths : ¬∃ TG,
+    1 ≤ TG ∧
+      Papers.arxiv_2102_10836.eq7Formula 3 1 1 (TG - 1) < 9 / 10 ∧ 9 / 10 ≤ Papers.arxiv_2102_10836.eq7Formula 3 1 1 TG
+'Papers.arxiv_2102_10836.counterexample_eq8_unsolvable_fourUAV_nine_tenths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_existence_from_union_and_nonempty_fin4 : have P := fun x x_1 => 1;
+have S := fun x => 1;
+have J := Papers.arxiv_2102_10836.feasibleNeighborSet P Papers.arxiv_2102_10836.twoCycleChannelGain S 1 1 1 1 1 1;
+⋃ i, J i = Set.univ ∧
+  (∀ (i : Fin 4), (J i).Nonempty) ∧
+    ¬∃ G, Papers.arxiv_2102_10836.IsFeasibleA2ANetwork G P Papers.arxiv_2102_10836.twoCycleChannelGain S 1 1 1 1 1 1
+'Papers.arxiv_2102_10836.counterexample_existence_from_union_and_nonempty_fin4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_ringEquilibriumDist_ne_globalChannelDist_fin4 : ∃ f,
+  (∀ (k x : ZMod 4), 0 ≤ f k x) ∧
+    (∀ (k : ZMod 4), MeasureTheory.Integrable (f k) MeasureTheory.Measure.count) ∧
+      (∀ (k : ZMod 4), ∫ (x : ZMod 4), f k x ∂MeasureTheory.Measure.count = 1) ∧
+        (∀ (k l : ZMod 4), k ≠ l → ∀ (x : ZMod 4), f k x * f l x = 0) ∧
+          (∀ {eta : ℝ},
+              0 < eta →
+                Papers.arxiv_2102_10836.globalChannelDist 4 f 0 <
+                    Papers.arxiv_2102_10836.ringEquilibriumDist 4 eta f 0 0 ∧
+                  Papers.arxiv_2102_10836.ringEquilibriumDist 4 eta f 0 0 ≠
+                    Papers.arxiv_2102_10836.globalChannelDist 4 f 0) ∧
+            Papers.arxiv_2102_10836.ringEquilibriumDist 4 1 f 0 0 = 8 / 15 ∧
+              Papers.arxiv_2102_10836.globalChannelDist 4 f 0 = 1 / 4
+'Papers.arxiv_2102_10836.counterexample_ringEquilibriumDist_ne_globalChannelDist_fin4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2102_10836.counterexample_ringEquilibriumDist_ne_globalChannelDist_pos_fin4 : ∃ f,
+  (∀ (k x : ZMod 4), 0 < f k x) ∧
+    (∀ (k : ZMod 4), MeasureTheory.Integrable (f k) MeasureTheory.Measure.count) ∧
+      (∀ (k : ZMod 4), ∫ (x : ZMod 4), f k x ∂MeasureTheory.Measure.count = 1) ∧
+        (∀ {eta : ℝ},
+            0 < eta →
+              Papers.arxiv_2102_10836.globalChannelDist 4 f 0 <
+                  Papers.arxiv_2102_10836.ringEquilibriumDist 4 eta f 0 0 ∧
+                Papers.arxiv_2102_10836.ringEquilibriumDist 4 eta f 0 0 ≠
+                  Papers.arxiv_2102_10836.globalChannelDist 4 f 0) ∧
+          Papers.arxiv_2102_10836.ringEquilibriumDist 4 1 f 0 0 = 47 / 120 ∧
+            Papers.arxiv_2102_10836.globalChannelDist 4 f 0 = 1 / 4
+'Papers.arxiv_2102_10836.counterexample_ringEquilibriumDist_ne_globalChannelDist_pos_fin4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2102_10836.not_adj_of_snr_lt_threshold : ∀ {ι : Type u_1} [inst : Fintype ι] {G : Digraph ι}
+  {P h : ι → ι → ℝ} {S : ι → ℝ} {Pmax sigmaSq tau eta wb tTau : ℝ},
+  Papers.arxiv_2102_10836.IsFeasibleA2ANetwork G P h S Pmax sigmaSq tau eta wb tTau →
+    ∀ {i j : ι}, P i j * h i j / sigmaSq < tau → ¬G.Adj i j
+'Papers.arxiv_2102_10836.not_adj_of_snr_lt_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=17 build_secs=932

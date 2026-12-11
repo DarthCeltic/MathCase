@@ -1,0 +1,101 @@
+Papers.arxiv_2408_07073.erratum_associativity_counterexample : ∃ (hδ :
+  Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑Papers.arxiv_2408_07073.ut2InnerSkewDeriv),
+  ¬Papers.arxiv_2408_07073.IsSkewOreCompatible Papers.arxiv_2408_07073.ut2SwapAut
+        Papers.arxiv_2408_07073.ut2InnerSkewDeriv ∧
+    ∃ r s,
+      Papers.arxiv_2408_07073.SkewOrePoly.mul hδ Papers.arxiv_2408_07073.SkewOrePoly.X
+          (Papers.arxiv_2408_07073.SkewOrePoly.mul hδ (Papers.arxiv_2408_07073.SkewOrePoly.C r)
+            (Papers.arxiv_2408_07073.SkewOrePoly.C s)) ≠
+        Papers.arxiv_2408_07073.SkewOrePoly.mul hδ
+          (Papers.arxiv_2408_07073.SkewOrePoly.mul hδ Papers.arxiv_2408_07073.SkewOrePoly.X
+            (Papers.arxiv_2408_07073.SkewOrePoly.C r))
+          (Papers.arxiv_2408_07073.SkewOrePoly.C s)
+'Papers.arxiv_2408_07073.erratum_associativity_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2408_07073.erratum_corollary4_8_counterexample : ¬∀ (R : Type) [inst : Ring R] (M : Type)
+    [inst_1 : AddCommGroup M] [inst_2 : Module Rᵐᵒᵖ M] (σ : R ≃+* R)
+    (δ : TauCeti.SigmaDerivation σ.toRingHom.toIntAlgHom) (hδ : Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑δ)
+    (hcompat : Papers.arxiv_2408_07073.IsSkewOreCompatible σ δ),
+    Papers.arxiv_2408_07073.IsRightPerfectRing R →
+      let x := Papers.arxiv_2408_07073.SkewOrePoly.ringInstance hδ hcompat;
+      have x_1 := Papers.arxiv_2408_07073.InversePolyModule.moduleOpSkewOre σ δ hδ hcompat;
+      Papers.arxiv_2408_07073.couniformDim (Papers.arxiv_2408_07073.SkewOrePoly R σ δ)
+          (Papers.arxiv_2408_07073.InversePolyModule R M) =
+        Papers.arxiv_2408_07073.couniformDim R M
+'Papers.arxiv_2408_07073.erratum_corollary4_8_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2408_07073.erratum_lemma4_3_counterexample : ¬∀ (R : Type) [inst : Ring R] (M : Type)
+    [inst_1 : AddCommGroup M] [inst_2 : Module Rᵐᵒᵖ M] (σ : R ≃+* R)
+    (δ : TauCeti.SigmaDerivation σ.toRingHom.toIntAlgHom) (hδ : Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑δ)
+    (hcompat : Papers.arxiv_2408_07073.IsSkewOreCompatible σ δ) (N : Submodule Rᵐᵒᵖ M),
+    (have x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpR σ δ hcompat;
+      Papers.arxiv_2408_07073.IsBassModule R (Papers.arxiv_2408_07073.InversePolyModule R M)) →
+      have x := Papers.arxiv_2408_07073.SkewOrePoly.ringInstance hδ hcompat;
+      have x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpSkewOre σ δ hδ hcompat;
+      TauCeti.IsSuperfluous N ↔
+        TauCeti.IsSuperfluous (Papers.arxiv_2408_07073.InversePolyModule.inversePolySubmodule σ δ hδ hcompat N)
+'Papers.arxiv_2408_07073.erratum_lemma4_3_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2408_07073.erratum_lemma4_3_proof_step_counterexample : have σ := RingEquiv.refl (ZMod 2);
+let δ := 0;
+have hcomp := ⋯;
+let x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpR σ δ hcomp;
+have N := (ZMod 2)ᵐᵒᵖ ∙ (0, 1);
+∃ P,
+  N ≠ ⊤ ∧
+    IsCoatom P ∧
+      P ⊔ Papers.arxiv_2408_07073.InversePolyModule.inversePolySubmoduleR σ δ hcomp N = ⊤ ∧
+        have P₀ := {m | Papers.arxiv_2408_07073.InversePolyModule.monomial 0 m ∈ P};
+        Submodule.span (ZMod 2)ᵐᵒᵖ P₀ ⊔ N ≠ ⊤
+'Papers.arxiv_2408_07073.erratum_lemma4_3_proof_step_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2408_07073.erratum_lemma4_6_counterexample : ¬∀ (R : Type) [inst : Ring R] (M : Type)
+    [inst_1 : AddCommGroup M] [inst_2 : Module Rᵐᵒᵖ M] (σ : R ≃+* R)
+    (δ : TauCeti.SigmaDerivation σ.toRingHom.toIntAlgHom) (hδ : Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑δ)
+    (hcompat : Papers.arxiv_2408_07073.IsSkewOreCompatible σ δ),
+    (have x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpR σ δ hcompat;
+      Papers.arxiv_2408_07073.IsBassModule R (Papers.arxiv_2408_07073.InversePolyModule R M)) →
+      let x := Papers.arxiv_2408_07073.SkewOrePoly.ringInstance hδ hcompat;
+      have x_1 := Papers.arxiv_2408_07073.InversePolyModule.moduleOpSkewOre σ δ hδ hcompat;
+      Papers.arxiv_2408_07073.IsHollowModule R M ↔
+        Papers.arxiv_2408_07073.IsHollowModule (Papers.arxiv_2408_07073.SkewOrePoly R σ δ)
+          (Papers.arxiv_2408_07073.InversePolyModule R M)
+'Papers.arxiv_2408_07073.erratum_lemma4_6_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2408_07073.erratum_relacion3_exponent_counterexample : ∑ i ∈ Finset.range (1 + 1),
+    Papers.arxiv_2408_07073.InversePolyModule.monomial (i + 1)
+      (1 *
+        (Papers.arxiv_2408_07073.wordSum (RingEquiv.refl (Polynomial ℚ))
+            (Papers.arxiv_2408_07073.jordanPlaneDerivation ℚ) 1 i)
+          Polynomial.X) ≠
+  ∑ i ∈ Finset.range (1 + 1),
+    Papers.arxiv_2408_07073.InversePolyModule.monomial (1 + 1)
+      (1 *
+        (Papers.arxiv_2408_07073.wordSum (RingEquiv.refl (Polynomial ℚ))
+            (Papers.arxiv_2408_07073.jordanPlaneDerivation ℚ) 1 i)
+          Polynomial.X)
+'Papers.arxiv_2408_07073.erratum_relacion3_exponent_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2408_07073.erratum_remark4_4_counterexample : ¬∀ (R : Type) [inst : Ring R] (M : Type)
+    [inst_1 : AddCommGroup M] [inst_2 : Module Rᵐᵒᵖ M] (σ : R ≃+* R)
+    (δ : TauCeti.SigmaDerivation σ.toRingHom.toIntAlgHom) (hδ : Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑δ)
+    (hcompat : Papers.arxiv_2408_07073.IsSkewOreCompatible σ δ) (N : Submodule Rᵐᵒᵖ M),
+    Papers.arxiv_2408_07073.IsRightPerfectRing R →
+      have x := Papers.arxiv_2408_07073.SkewOrePoly.ringInstance hδ hcompat;
+      have x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpSkewOre σ δ hδ hcompat;
+      TauCeti.IsSuperfluous N ↔
+        TauCeti.IsSuperfluous (Papers.arxiv_2408_07073.InversePolyModule.inversePolySubmodule σ δ hδ hcompat N)
+'Papers.arxiv_2408_07073.erratum_remark4_4_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2408_07073.erratum_theorem4_7_counterexample : ¬∀ (R : Type) [inst : Ring R] (M : Type)
+    [inst_1 : AddCommGroup M] [inst_2 : Module Rᵐᵒᵖ M] (σ : R ≃+* R)
+    (δ : TauCeti.SigmaDerivation σ.toRingHom.toIntAlgHom) (hδ : Papers.arxiv_2408_07073.IsLocallyNilpotent ⇑δ)
+    (hcompat : Papers.arxiv_2408_07073.IsSkewOreCompatible σ δ),
+    (have x := Papers.arxiv_2408_07073.InversePolyModule.moduleOpR σ δ hcompat;
+      Papers.arxiv_2408_07073.IsBassModule R (Papers.arxiv_2408_07073.InversePolyModule R M)) →
+      let x := Papers.arxiv_2408_07073.SkewOrePoly.ringInstance hδ hcompat;
+      have x_1 := Papers.arxiv_2408_07073.InversePolyModule.moduleOpSkewOre σ δ hδ hcompat;
+      Papers.arxiv_2408_07073.couniformDim (Papers.arxiv_2408_07073.SkewOrePoly R σ δ)
+          (Papers.arxiv_2408_07073.InversePolyModule R M) =
+        Papers.arxiv_2408_07073.couniformDim R M
+'Papers.arxiv_2408_07073.erratum_theorem4_7_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=9 build_secs=221

@@ -1,0 +1,52 @@
+Papers.arxiv_2203_07568.exists_counterexample_corollary_3_2_and_3_4 : ∃ a b,
+  IsGDrazinInvertible a ∧
+    IsGDrazinInvertible b ∧
+      IsGDrazinInvertible (a * b) ∧
+        a ^ 2 * b = 0 ∧
+          gDrazinInverse (a * b) * b * gDrazinSpectralIdempotent (a * b) = 0 ∧
+            b * a * b * gDrazinSpectralIdempotent (a * b) = 0 ∧
+              b * a * b ^ 2 * gDrazinSpectralIdempotent (a * b) = 0 ∧ ¬IsGDrazinInvertible (a + b)
+'Papers.arxiv_2203_07568.exists_counterexample_corollary_3_2_and_3_4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2203_07568.exists_counterexample_section_4_1_to_4_4 : ∃ A B C D,
+  IsGDrazinInvertible A ∧
+    IsGDrazinInvertible D ∧
+      IsGDrazinInvertible (B ∘SL C) ∧
+        gDrazinSpectralIdempotent (B ∘SL C) ∘SL A ∘SL (B ∘SL C) ∘SL A = 0 ∧
+          gDrazinSpectralIdempotent (B ∘SL C) ∘SL A ∘SL (B ∘SL C) ∘SL B = 0 ∧
+            gDrazinSpectralIdempotent (B ∘SL C) * A * gDrazinInverse (B ∘SL C) = 0 ∧
+              gDrazinSpectralIdempotent (B ∘SL C) ∘SL (B ∘SL C) ∘SL A = 0 ∧
+                gDrazinSpectralIdempotent (B ∘SL C) ∘SL (B ∘SL C) ∘SL B = 0 ∧
+                  D ∘SL C ∘SL A = 0 ∧
+                    D ∘SL C ∘SL B = 0 ∧
+                      B ∘SL D ∘SL C = 0 ∧
+                        B ∘SL (D ^ 2) = 0 ∧ ¬IsGDrazinInvertible (Papers.arxiv_2203_07568.blockOpMatrix A B C D)
+'Papers.arxiv_2203_07568.exists_counterexample_section_4_1_to_4_4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2203_07568.exists_counterexample_theorem_3_1_and_3_3 : ∃ a b,
+  IsGDrazinInvertible a ∧
+    IsGDrazinInvertible b ∧
+      IsGDrazinInvertible (a * b) ∧
+        a * b ^ 2 = 0 ∧
+          gDrazinSpectralIdempotent (a * b) * a * gDrazinInverse (a * b) = 0 ∧
+            gDrazinSpectralIdempotent (a * b) * (a * b * a) = 0 ∧
+              gDrazinSpectralIdempotent (a * b) * (a ^ 2 * b * a) = 0 ∧ ¬IsGDrazinInvertible (a + b)
+'Papers.arxiv_2203_07568.exists_counterexample_theorem_3_1_and_3_3' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2203_07568.exists_counterexample_theorem_4_5_and_corollary_4_6 : ∃ A B C D,
+  IsGDrazinInvertible A ∧
+    IsGDrazinInvertible D ∧
+      IsGDrazinInvertible (B ∘SL C) ∧
+        gDrazinSpectralIdempotent (C ∘SL B) ∘SL C ∘SL A ∘SL B ∘SL C = 0 ∧
+          A ∘SL gDrazinSpectralIdempotent (B ∘SL C) ∘SL A ∘SL B ∘SL C = 0 ∧
+            A ∘SL B ∘SL D = 0 ∧
+              C ∘SL B ∘SL D = 0 ∧
+                B ∘SL D ∘SL C = 0 ∧
+                  B ∘SL (D ^ 2) = 0 ∧ ¬IsGDrazinInvertible (Papers.arxiv_2203_07568.blockOpMatrix A B C D)
+'Papers.arxiv_2203_07568.exists_counterexample_theorem_4_5_and_corollary_4_6' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=56 build_secs=924

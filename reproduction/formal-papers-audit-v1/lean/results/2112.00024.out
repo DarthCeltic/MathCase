@@ -1,0 +1,103 @@
+@Papers.arxiv_2112_00024.no_approxDiscretizedFactorizedModel_of_not_mem_BPP : ∀ {α : Type} (enc : α ↪ List Bool),
+  ∀ A ∉ Cslib.Complexity.BPP enc,
+    ∀ (F : Cslib.Quantum.UniformCircuitFamily),
+      (∀ (a : α), (a ∈ A → 2 / 3 ≤ F.acceptProb (enc a)) ∧ (a ∉ A → F.acceptProb (enc a) ≤ 1 / 3)) →
+        ∀ (N : ℕ), IsEmpty (Papers.arxiv_2112_00024.ApproxDiscretizedFactorizedModel F N)
+'Papers.arxiv_2112_00024.no_approxDiscretizedFactorizedModel_of_not_mem_BPP' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2112_00024.no_discretizable_measurableFactorizedModel_of_not_mem_BPP : ∀ {α : Type} (enc : α ↪ List Bool),
+  ∀ A ∉ Cslib.Complexity.BPP enc,
+    ∀ (F : Cslib.Quantum.UniformCircuitFamily),
+      (∀ (a : α), (a ∈ A → 2 / 3 ≤ F.acceptProb (enc a)) ∧ (a ∉ A → F.acceptProb (enc a) ≤ 1 / 3)) →
+        ∀ (N : ℕ), IsEmpty (Papers.arxiv_2112_00024.DiscretizableMeasurableModel F N)
+'Papers.arxiv_2112_00024.no_discretizable_measurableFactorizedModel_of_not_mem_BPP' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2112_00024.no_dyadicFactorizedModel_of_not_mem_BPP : ∀ {α : Type} (enc : α ↪ List Bool),
+  ∀ A ∉ Cslib.Complexity.BPP enc,
+    ∀ (F : Cslib.Quantum.UniformCircuitFamily),
+      (∀ (a : α), (a ∈ A → 2 / 3 ≤ F.acceptProb (enc a)) ∧ (a ∉ A → F.acceptProb (enc a) ≤ 1 / 3)) →
+        ∀ (N : ℕ), IsEmpty (Papers.arxiv_2112_00024.DyadicFactorizedModel F N)
+'Papers.arxiv_2112_00024.no_dyadicFactorizedModel_of_not_mem_BPP' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_forall_ncom_opInvertible_deterministic : ¬∀
+    (O : Papers.arxiv_2112_00024.OperationalCircuitTheory) (Λ : Type) [inst : MeasurableSpace Λ]
+    [MeasurableSingletonClass Λ] (M : Papers.arxiv_2112_00024.OntologicalModel O Λ),
+    M.IsNCOM →
+      ∀ (t : O.Trans), O.IsOpInvertible t → Papers.arxiv_2112_00024.OntologicalModel.IsDeterministicKernel (M.trans t)
+'Papers.arxiv_2112_00024.not_forall_ncom_opInvertible_deterministic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_forall_restrictively_invertible_extension : ¬∀ (A B : Matrix (Fin 3) (Fin 3) ℝ)
+    (μ₀ μ₁ : Fin 3 → ℝ),
+    (∀ (i : Fin 3), 0 ≤ μ₀ i) →
+      ∑ i, μ₀ i = 1 →
+        (∀ (i : Fin 3), 0 ≤ μ₁ i) →
+          ∑ i, μ₁ i = 1 →
+            A ∈ Matrix.colStochastic ℝ (Fin 3) →
+              B ∈ Matrix.colStochastic ℝ (Fin 3) →
+                A.mulVec μ₀ = μ₁ →
+                  B.mulVec μ₁ = μ₀ →
+                    ∃ S ∈ Matrix.colStochastic ℝ (Fin 3),
+                      (∃ T ∈ Matrix.colStochastic ℝ (Fin 3), T * S = 1 ∧ S * T = 1) ∧ S.mulVec μ₀ = μ₁
+'Papers.arxiv_2112_00024.not_forall_restrictively_invertible_extension' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_literal_lemma_deterministic_gates : ∃ Λ x,
+  ∃ (_ : MeasurableSingletonClass Λ),
+    ∃ M,
+      M.IsNCOM ∧
+        have notCirc := ⟨[Papers.arxiv_2112_00024.singleNotGate], ⋯⟩;
+        (Papers.arxiv_2112_00024.quantumCircuitTheory 1 Papers.arxiv_2112_00024.notGateSet).IsOpInvertible notCirc ∧
+          ¬Papers.arxiv_2112_00024.OntologicalModel.IsDeterministicKernel (M.trans notCirc)
+'Papers.arxiv_2112_00024.not_literal_lemma_deterministic_gates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@Papers.arxiv_2112_00024.not_mainClaim_of_BQP_ne_BPP : ∀ {α : Type} (enc : α ↪ List Bool),
+  Cslib.Complexity.BQP enc ≠ Cslib.Complexity.BPP enc → ¬Papers.arxiv_2112_00024.MainClaim enc
+'Papers.arxiv_2112_00024.not_mainClaim_of_BQP_ne_BPP' depends on axioms: [propext, Classical.choice, Quot.sound]
+Papers.arxiv_2112_00024.not_pairwise_factorization_beltramettiBugajski : ∀ (n : ℕ),
+  4 ≤ n →
+    ¬Papers.arxiv_2112_00024.HasPairwiseFactorization
+        (fun i j hij C => Papers.arxiv_2112_00024.SupportedOnPair i j hij C)
+        (Papers.arxiv_2112_00024.beltramettiBugajskiModel n)
+'Papers.arxiv_2112_00024.not_pairwise_factorization_beltramettiBugajski' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_pairwise_factorization_operationalQuotient : ¬Papers.arxiv_2112_00024.HasPairwiseFactorization
+    (fun i j hij C => Papers.arxiv_2112_00024.SupportedOnPair i j hij ↑C)
+    (Papers.arxiv_2112_00024.operationalQuotientModel
+      (Papers.arxiv_2112_00024.quantumCircuitTheory 4 Papers.arxiv_2112_00024.twoQubitGateSet))
+'Papers.arxiv_2112_00024.not_pairwise_factorization_operationalQuotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_restrictively_invertible_extension : Papers.arxiv_2112_00024.counterexampleA ∈
+    Matrix.colStochastic ℝ (Fin 3) ∧
+  Papers.arxiv_2112_00024.counterexampleB ∈ Matrix.colStochastic ℝ (Fin 3) ∧
+    Papers.arxiv_2112_00024.counterexampleA.mulVec Papers.arxiv_2112_00024.counterexampleMu0 =
+        Papers.arxiv_2112_00024.counterexampleMu1 ∧
+      Papers.arxiv_2112_00024.counterexampleB.mulVec Papers.arxiv_2112_00024.counterexampleMu1 =
+          Papers.arxiv_2112_00024.counterexampleMu0 ∧
+        ¬∃ S ∈ Matrix.colStochastic ℝ (Fin 3),
+            (∃ T ∈ Matrix.colStochastic ℝ (Fin 3), T * S = 1 ∧ S * T = 1) ∧
+              S.mulVec Papers.arxiv_2112_00024.counterexampleMu0 = Papers.arxiv_2112_00024.counterexampleMu1
+'Papers.arxiv_2112_00024.not_restrictively_invertible_extension' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_single_qubit_factorization_beltramettiBugajski : ∀ (n : ℕ),
+  2 ≤ n →
+    ¬Papers.arxiv_2112_00024.HasSingleQubitFactorization (fun i C => Papers.arxiv_2112_00024.SupportedOnWire i C)
+        (Papers.arxiv_2112_00024.beltramettiBugajskiModel n)
+'Papers.arxiv_2112_00024.not_single_qubit_factorization_beltramettiBugajski' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Papers.arxiv_2112_00024.not_single_qubit_factorization_operationalQuotient : ¬Papers.arxiv_2112_00024.HasSingleQubitFactorization
+    (fun i C => Papers.arxiv_2112_00024.SupportedOnWire i ↑C)
+    (Papers.arxiv_2112_00024.operationalQuotientModel
+      (Papers.arxiv_2112_00024.quantumCircuitTheory 2 Papers.arxiv_2112_00024.twoQubitGateSet))
+'Papers.arxiv_2112_00024.not_single_qubit_factorization_operationalQuotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=20 build_secs=406

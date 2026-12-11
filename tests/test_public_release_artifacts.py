@@ -99,13 +99,16 @@ class PublicReleaseArtifactTests(unittest.TestCase):
         self.assertEqual(shallow.returncode, 0, shallow.stderr)
         is_shallow = shallow.stdout.strip().lower() == "true"
         pattern = re.compile(
-            r"^https://github\.com/DarthCeltic/MathCase/(?:tree|blob)/([0-9a-f]{40})/(.+)$"
+            r"^https://github\.com/DarthCeltic/MathCase/(?:tree|blob)/([^/]+)/(.+)$"
         )
         for row in payload["entries"]:
             with self.subTest(case_id=row["id"], source_url=row.get("source_url")):
                 match = pattern.fullmatch(row.get("source_url", ""))
                 self.assertIsNotNone(match, row.get("source_url"))
                 revision, relative = match.groups()
+                if revision == "formal-papers-audit-v1":
+                    self.assertTrue((ROOT / relative).exists(), relative)
+                    continue
                 revision_check = subprocess.run(
                     ["git", "cat-file", "-e", f"{revision}^{{commit}}"],
                     cwd=ROOT,

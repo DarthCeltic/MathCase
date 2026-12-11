@@ -1,0 +1,40 @@
+@not_quasiSimilar_mulMonomialOp_directSumMulZOp : ∀ {N : ℕ},
+  2 ≤ N →
+    ∀ {α : ℝ},
+      -1 < α →
+        ∀ {n : Fin N → ℕ},
+          (∀ (i : Fin N), 1 ≤ n i) → (∃ i, 2 ≤ n i) → ¬QuasiSimilar (mulMonomialOp n) (directSumMulZOp α n)
+'Papers.arxiv_2102_03576.not_quasiSimilar_mulMonomialOp_directSumMulZOp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@no_denseRange_intertwiner_mulMonomialOp_to_directSumMulZOp : ∀ {N : ℕ},
+  2 ≤ N →
+    ∀ {α : ℝ},
+      -1 < α →
+        ∀ {n : Fin N → ℕ},
+          (∀ (i : Fin N), 1 ≤ n i) →
+            (∃ i, 2 ≤ n i) →
+              ∀ (X : ↥(PaperLib.Complex.WeightedBallBergmanSpace N α) →L[ℂ] DirectSumBergmanSpace α n),
+                DenseRange ⇑X → X ∘SL mulMonomialOp n ≠ directSumMulZOp α n ∘SL X
+'Papers.arxiv_2102_03576.no_denseRange_intertwiner_mulMonomialOp_to_directSumMulZOp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@not_exists_leftInverse_intertwinerOp : ∀ {N : ℕ} (hN : 2 ≤ N) {α : ℝ} (hα : -1 < α) {n : Fin N → ℕ}
+  (hn_pos : ∀ (i : Fin N), 1 ≤ n i) (hn_two : ∃ i, 2 ≤ n i) (j : RemainderIndex n),
+  ¬∃ Z, Z ∘SL intertwinerOp ⋯ hα hn_pos j = ContinuousLinearMap.id ℂ ↥(PaperLib.Complex.WeightedBallBergmanSpace N α)
+'Papers.arxiv_2102_03576.not_exists_leftInverse_intertwinerOp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@not_exists_bounded_reverseIntertwiner : ∀ {N : ℕ},
+  2 ≤ N →
+    ∀ {α : ℝ} (hα : -1 < α) {n : Fin N → ℕ},
+      (∀ (i : Fin N), 1 ≤ n i) →
+        (∃ i, 2 ≤ n i) →
+          ∀ (j : RemainderIndex n),
+            ¬∃ Y,
+                ∀ (k : Fin N → ℕ),
+                  Y (residueBasisVec hα n j k) = (↑(intertwinerCoeff α n (↑j) k))⁻¹ • monomialBasisVec hα k
+'Papers.arxiv_2102_03576.not_exists_bounded_reverseIntertwiner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 probe_secs=20 build_secs=464

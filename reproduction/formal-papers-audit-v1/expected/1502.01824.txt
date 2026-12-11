@@ -1,0 +1,17 @@
+READING: populations rho(v_i)=i; move = predator v with l<=rho(v) out-arcs,
+READING: each prey needs rho>=1 and loses 1; residual = sum rho at exit;
+READING: g = min residual over all strategies; every (labelling, orientation) pair is listed separately, with no minimum over orientations.
+
+COMPUTED: CONTROL P3: edges=[(0, 1), (1, 2)]
+COMPUTED:   g-value 2: occurs for 16 (labelling, orientation) pairs
+COMPUTED:   g-value 4: occurs for 8 (labelling, orientation) pairs
+COMPUTED: CONTROL A detail: orientation {(v1,v2),(v2,v3)} identity labelling: g = 2 (paper: min{2,2} = 2)
+
+COMPUTED: CONTROL B cyclic C3 orientation, identity labelling: g = 2 (hand: 2)
+
+COMPUTED: TEST K3 (= C3): edges=[(0, 1), (1, 2), (0, 2)]
+COMPUTED:   g-value 2: occurs for 48 (labelling, orientation) pairs
+
+COMPUTED: K3 g-values set: [2]  -> constant across all labellings and orientations: True
+ARGUED: the Grog algorithm is described only informally in the paper, so the value g = 2 for every (labelling, orientation) pair of K3 holds under the reading printed above, which is this script's own; it is not decided by this run
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

@@ -1,0 +1,5 @@
+import Papers.arxiv_2301_03219.Counterexample
+#check @Papers.arxiv_2301_03219.counterexample_isBlockCanonicalForm
+#print axioms Papers.arxiv_2301_03219.counterexample_isBlockCanonicalForm
+#check @Papers.arxiv_2301_03219.counterexample_principalFactorMatrix_eq
+#print axioms Papers.arxiv_2301_03219.counterexample_principalFactorMatrix_eq

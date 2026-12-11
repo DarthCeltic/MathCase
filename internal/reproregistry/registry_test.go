@@ -14,7 +14,7 @@ func TestLoadCommittedRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error = %v", err)
 	}
-	if registry.Summary.Packages != 82 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 57 || registry.Summary.Orphaned != 0 || registry.Summary.PackagesWithoutNativeReceipts != 8 || registry.Summary.ReceiptlessWithEvidence != 8 || registry.Summary.ReceiptlessWithoutEvidence != 0 {
+	if registry.Summary.Packages != 83 || registry.Summary.Runnable != 25 || registry.Summary.Documented != 58 || registry.Summary.Orphaned != 0 || registry.Summary.PackagesWithoutNativeReceipts != 8 || registry.Summary.ReceiptlessWithEvidence != 8 || registry.Summary.ReceiptlessWithoutEvidence != 0 {
 		t.Fatalf("summary = %#v, want current audited counts", registry.Summary)
 	}
 	if len(registry.OrphanPackages) != 0 {

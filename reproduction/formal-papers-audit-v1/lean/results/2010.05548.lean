@@ -1,0 +1,3 @@
+import Papers.arxiv_2010_05548.Hypersurfaces
+#check @Papers.arxiv_2010_05548.not_isSemiParallelHypersurface_of_covDeriv_xi
+#print axioms Papers.arxiv_2010_05548.not_isSemiParallelHypersurface_of_covDeriv_xi

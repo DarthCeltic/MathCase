@@ -1,0 +1,25 @@
+Papers.arxiv_2204_10489.not_theorem1_converse_only_if : ∀ (m : ℕ),
+  ¬∀ (β : ℕ → ℝ),
+      Papers.arxiv_2204_10489.IsPaperWeight β →
+        ∀ [inst : Complex.IsDiscWeight fun n => β n ^ 2] (w : Circle) (a₀ a₁ a₂ : ℂ) (ha₀ : a₀ ∈ Metric.ball 0 1),
+          a₁ ∈ Metric.ball 0 1 →
+            ∀ (ψ φ : ℂ → ℂ) (hφ : Complex.IsDiscSelfMap φ),
+              DifferentiableOn ℂ ψ (Metric.ball 0 1) →
+                (∃ z ∈ Metric.ball 0 1, ψ z ≠ 0) →
+                  ∀ (hb : Papers.arxiv_2204_10489.IsBoundedGenWeightedComp β m ψ φ),
+                    (∀ z ∈ Metric.ball 0 1,
+                        Papers.arxiv_2204_10489.seriesP β m (↑w) a₀ z ≠ 0 ∧
+                          φ z =
+                            a₀ +
+                              ↑(β (m + 1) ^ 2) * a₁ * Papers.arxiv_2204_10489.seriesQ β m (↑w) a₀ z /
+                                ((↑m + 1) * star ↑w ^ (m + 1) * ↑(β m ^ 2) *
+                                  Papers.arxiv_2204_10489.seriesP β m (↑w) a₀ z)) →
+                      (∀ z ∈ Metric.ball 0 1,
+                          ψ z =
+                            ↑(β m ^ 2) * a₂ / ↑m.factorial ^ 2 *
+                              (Complex.WeightedHardySpace.derivReproducingKernel (fun n => β n ^ 2) m ⋯) z) →
+                        PaperLib.ContinuousLinearMap.IsCSymmetric (Papers.arxiv_2204_10489.genSchwarzConj β w)
+                            (Papers.arxiv_2204_10489.genWeightedCompOp β m ψ φ ⋯ hb) →
+                          a₀ = 0 ∨ a₁ = 0
+'Papers.arxiv_2204_10489.not_theorem1_converse_only_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0 probe_secs=14 build_secs=2348

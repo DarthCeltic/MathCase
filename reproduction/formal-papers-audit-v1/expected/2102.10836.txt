@@ -1,0 +1,25 @@
+COMPUTED: J_i computed from the Lean instance's parameters (gain 1 inside the pairs, 1/2 otherwise; P = S = Pmax = sigma^2 = tau = eta = w_b = t_tau = 1): {1: [2], 2: [1], 3: [4], 4: [3]}
+COMPUTED: union of J_i: [1, 2, 3, 4]  equals {1,2,3,4}: True
+COMPUTED: each J_i nonempty: True
+COMPUTED: allowed directed edges: [(1, 2), (2, 1), (3, 4), (4, 3)]
+COMPUTED: E = []  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(2, 1)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (2, 1)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(3, 4)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (3, 4)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(2, 1), (3, 4)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (2, 1), (3, 4)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(2, 1), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (2, 1), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(3, 4), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (3, 4), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(2, 1), (3, 4), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: E = [(1, 2), (2, 1), (3, 4), (4, 3)]  ecc = {1: 'inf', 2: 'inf', 3: 'inf', 4: 'inf'}  strongly connected: False  all ecc==3: False
+COMPUTED: subsets strongly connected: 0
+COMPUTED: subsets with largest distance == 3 for every node: 0
+CONTROL: same derivation of J_i and same enumeration with gain 1 along the directed 4-cycle (J_i computed: {1: [2], 2: [3], 3: [4], 4: [1]}), where a strongly connected subgraph with largest distance 3 exists
+CONTROL RESULT: statement holds on the control (subsets strongly connected: 1, subsets with largest distance == 3 for every node: 1)
+VERDICT: COUNTEREXAMPLE HOLDS

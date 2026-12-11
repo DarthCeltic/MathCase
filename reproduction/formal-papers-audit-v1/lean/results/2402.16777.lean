@@ -1,0 +1,14 @@
+import Papers.arxiv_2402_16777.MixingTimeRefutation
+import Papers.arxiv_2402_16777.Simplet
+#check @Papers.arxiv_2402_16777.not_exists_mixingTime_le_const_mul_log_maxDegree_diam_sq
+#print axioms Papers.arxiv_2402_16777.not_exists_mixingTime_le_const_mul_log_maxDegree_diam_sq
+#check @Papers.arxiv_2402_16777.not_hasVCDimLe_simpletSetFamily_zero
+#print axioms Papers.arxiv_2402_16777.not_hasVCDimLe_simpletSetFamily_zero
+#check @Papers.arxiv_2402_16777.not_shattersSet_simpletSetFamily_of_one_lt_card
+#print axioms Papers.arxiv_2402_16777.not_shattersSet_simpletSetFamily_of_one_lt_card
+#check @Papers.arxiv_2402_16777.refute_lemma_mixingtime
+#print axioms Papers.arxiv_2402_16777.refute_lemma_mixingtime
+#check @Papers.arxiv_2402_16777.refute_lemma_mixingtime_quarter
+#print axioms Papers.arxiv_2402_16777.refute_lemma_mixingtime_quarter
+#check @Papers.arxiv_2402_16777.refute_lemma_mixingtime_state_graph
+#print axioms Papers.arxiv_2402_16777.refute_lemma_mixingtime_state_graph

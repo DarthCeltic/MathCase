@@ -1,0 +1,8 @@
+import Papers.arxiv_2406_07878.CaseK3
+import Papers.arxiv_2406_07878.CounterexampleK4
+#check @Papers.arxiv_2406_07878.not_exists_deterministic_discountedStationaryNE_k4
+#print axioms Papers.arxiv_2406_07878.not_exists_deterministic_discountedStationaryNE_k4
+#check @Papers.arxiv_2406_07878.not_exists_deterministic_stationaryNE_k4
+#print axioms Papers.arxiv_2406_07878.not_exists_deterministic_stationaryNE_k4
+#check @Papers.arxiv_2406_07878.not_unique_stationaryNE_k3_symm
+#print axioms Papers.arxiv_2406_07878.not_unique_stationaryNE_k3_symm

@@ -1,0 +1,32 @@
+=== Paper's own weights (60,40), ONE item, both agents bid 1 ===
+COMPUTED: P(F1, agent1), P(F1, agent2) = 1/2 1/2
+COMPUTED: E[u_i(A_j)] matrix: [['1/2', '1/2'], ['1/2', '1/2']]
+COMPUTED: agent 1: E[u_1(A_2)]/w_2 = 1/80   E[u_1(A_1)]/w_1 = 1/120
+COMPUTED: weighted envy (READING W) pairs: [(1, 2, '1/80', '1/120')]
+COMPUTED: unweighted envy (READING U) pairs: []
+COMPUTED: one-item counterexample under READING W holds: True ; under READING U envy exists: False
+
+=== (60,40), TWO items, both bid on both ===
+COMPUTED: P matrix (rows items): [['1/2', '1/2'], ['1/2', '1/2']]
+COMPUTED: E[u_i(A_j)]: [['1', '1'], ['1', '1']]
+COMPUTED: weighted envy pairs: [(1, 2, '1/40', '1/60')]  unweighted envy pairs: []
+
+=== SWEEP over all 0/1 bid profiles ===
+COMPUTED: n=2 m=3 weights=(1, 1): 64 profiles; weighted-envy (W) in 0; unweighted-envy (U) in 0
+COMPUTED: n=2 m=3 weights=(1, 2): 64 profiles; weighted-envy (W) in 15; unweighted-envy (U) in 2; first U example bids=[[1, 1, 1], [0, 1, 1]] pair=('1', '2', '2', '1')
+COMPUTED: n=2 m=3 weights=(2, 3): 64 profiles; weighted-envy (W) in 17; unweighted-envy (U) in 2; first U example bids=[[1, 1, 1], [0, 1, 1]] pair=('1', '2', '2', '1')
+COMPUTED: n=2 m=3 weights=(60, 40): 64 profiles; weighted-envy (W) in 17; unweighted-envy (U) in 2; first U example bids=[[0, 1, 1], [1, 1, 1]] pair=('2', '1', '2', '1')
+COMPUTED: n=2 m=3 weights=(3, 1): 64 profiles; weighted-envy (W) in 21; unweighted-envy (U) in 2; first U example bids=[[0, 1, 1], [1, 1, 1]] pair=('2', '1', '2', '1')
+COMPUTED: n=2 m=4 weights=(1, 1): 256 profiles; weighted-envy (W) in 0; unweighted-envy (U) in 0
+COMPUTED: n=2 m=4 weights=(1, 2): 256 profiles; weighted-envy (W) in 43; unweighted-envy (U) in 13; first U example bids=[[0, 1, 1, 1], [0, 0, 1, 1]] pair=('1', '2', '2', '1')
+COMPUTED: n=2 m=4 weights=(2, 3): 256 profiles; weighted-envy (W) in 53; unweighted-envy (U) in 10; first U example bids=[[0, 1, 1, 1], [0, 0, 1, 1]] pair=('1', '2', '2', '1')
+COMPUTED: n=2 m=4 weights=(60, 40): 256 profiles; weighted-envy (W) in 53; unweighted-envy (U) in 10; first U example bids=[[0, 0, 1, 1], [0, 1, 1, 1]] pair=('2', '1', '2', '1')
+COMPUTED: n=2 m=4 weights=(3, 1): 256 profiles; weighted-envy (W) in 71; unweighted-envy (U) in 19; first U example bids=[[0, 0, 1, 1], [0, 1, 1, 1]] pair=('2', '1', '2', '1')
+COMPUTED: n=3 m=3 weights=(1, 1, 1): 512 profiles; weighted-envy (W) in 0; unweighted-envy (U) in 0
+COMPUTED: n=3 m=3 weights=(1, 2, 3): 512 profiles; weighted-envy (W) in 337; unweighted-envy (U) in 30; first U example bids=[[0, 0, 0], [1, 1, 1], [0, 1, 1]] pair=('2', '3', '2', '1')
+COMPUTED: n=3 m=3 weights=(1, 1, 2): 512 profiles; weighted-envy (W) in 230; unweighted-envy (U) in 20; first U example bids=[[0, 0, 0], [1, 1, 1], [0, 1, 1]] pair=('2', '3', '2', '1')
+COMPUTED: CONTROL (equal weights: no envy under either reading, as in Aleksandrov et al.): True
+ARGUED: the verdict is for READING W (weighted envy), the reading under which the paper states and proves Theorem 13 (header); it is a reading, not something this run decides
+
+READING: under READING U the one-item instance is NOT a counterexample (1/2 <= 1/2); see the sweep line(s) above for READING U.
+VERDICT: COUNTEREXAMPLE HOLDS GIVEN THE ARGUED STEPS ABOVE

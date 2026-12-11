@@ -1,0 +1,13 @@
+COMPUTED: Jacobi identity on T*sl(2,R): True
+COMPUTED: [e1,e1*] = [0, 0, 0, 0, 0, 2] (paper's own proof uses [e1,e1*]=2e3*)
+COMPUTED: metric ad-invariant: True
+COMPUTED: h = span{e1,e3,e2*,e3*} closed under bracket: True
+COMPUTED: theta1, theta2 skew: True
+COMPUTED: theta1, theta2 are 2-cocycles: True True
+COMPUTED: theta_i(h,h)=0: True
+COMPUTED: rank theta1, theta2, stacked: 4 4 6 (joint kernel is {0} iff stacked rank = 6)
+CONTROL: same conditions on the pair (xi1, xi1), whose two 2-forms share a nonzero joint kernel and so must not be a 2-symplectic structure
+CONTROL RESULT: statement holds on the control (the pair (xi1, xi1) is rejected: stacked rank 4 < 6)
+CONTROL: the same three tests (2-cocycle, vanishing on h, joint kernel {0}) on sl(2,R) with the forms and the subalgebra span{e1,e3} of the paper's Example 2 (b = 1), a 2-symplectic structure by the paper's own statement
+CONTROL RESULT: statement holds on the control (both forms are 2-cocycles: True ; both vanish on span{e1,e3}: True ; stacked rank 3 = 3, so the joint kernel is {0})
+VERDICT: COUNTEREXAMPLE HOLDS
