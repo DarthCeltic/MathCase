@@ -54,9 +54,9 @@ and [the two-engine walk](docs/END-TO-END.md#two-engine-ci-walk).
 <!-- GENERATED-STRUCTURED-DOOR:START -->
 ## The structured door
 
-6 of the 59 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
+6 of the 60 kinds, as examples. "Ask in plain words" rows go through `mathcase_plain_question`. "Ask in a set form" rows go through `mathcase_check_math` with a `kind`, a `problem` and an `answer`. Every kind is in [the full list](docs/structured-door.md).
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; checked in set form: 43; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 14; checked in set form: 43; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |

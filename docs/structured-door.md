@@ -5,7 +5,7 @@
 
 This table comes from the coverage map (`mathcase.connect.coverage.get_map()`), with one row for each kind. "Needs more input" means MathCase recognises the question but needs a set form or more detail. "Not yet" means it declines.
 
-Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; checked in set form: 43; recognised, not yet checkable: 2; not yet: 1.
+Coverage states (from `mathcase_get_coverage`): answers in plain words: 14; checked in set form: 43; recognised, not yet checkable: 2; not yet: 1.
 
 | Kind | How to ask | Example | Checked by |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ Coverage states (from `mathcase_get_coverage`): answers in plain words: 13; chec
 | circle area | ask in plain words | What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3? | exact coefficient-of-pi receipt and replay |
 | geometry basics | ask in plain words | What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4? | exact rectangle and triangle geometry receipts with replay |
 | ratios and rates | ask in plain words | What is the ratio of 12 to 18?<br>Simplify the ratio 12:18<br>What is the ratio of 4 to 6?<br>What is the unit rate for 120 miles in 3 hours?<br>A car travels 60 kilometers in 2 hours. | exact ratio reduction and unit-rate receipts with replay |
+| two-traveler motion | ask in plain words | Two runners on a 10 km path start at opposite ends at the same moment, at 8 km/h and 12 km/h. After how many minutes do they meet?<br>A car is 30 km behind a truck; the car drives 90 km/h and the truck 60 km/h. How long until the car catches up?<br>Ann and Ben walk toward each other from 7 km apart, Ann at 3 km/h and Ben at 4 km/h. When do they meet? | exact two-traveler motion receipt and replay |
 | triangle midpoint | needs more input | Check a right-triangle midpoint | typed coordinate midpoint checker is available through MCP |
 | probability | ask in plain words | What is the probability of exactly two heads in three coin flips? | finite binomial probability receipt |
 | symbolic polynomial calculus | ask in plain words | What is the derivative of x^3? | bounded polynomial coefficient differentiation receipt |
