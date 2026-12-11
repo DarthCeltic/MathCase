@@ -21,8 +21,8 @@ class EndToEndWalkTests(unittest.TestCase):
         if go is None:
             self.skipTest("Go is not installed on this runner")
         version = subprocess.run([go, "version"], capture_output=True, text=True, check=False)
-        if "go1.27.4" not in version.stdout:
-            self.skipTest("the workbench requires the pinned Go 1.27.4 environment")
+        if "go1.27.5" not in version.stdout:
+            self.skipTest("the workbench requires the pinned Go 1.27.5 environment")
         with tempfile.TemporaryDirectory(prefix="mathcase-end-to-end-test-") as work:
             env = os.environ.copy()
             env.setdefault("PYTHONPATH", str(ROOT))
