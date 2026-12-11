@@ -481,6 +481,17 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "boundary": "positive integer ratios and positive exact rates; units are labels, not inferred conversions",
     },
     {
+        "kind": "two-traveler motion",
+        "state": "answers",
+        "examples": [
+            "Two runners on a 10 km path start at opposite ends at the same moment, at 8 km/h and 12 km/h. After how many minutes do they meet?",
+            "A car is 30 km behind a truck; the car drives 90 km/h and the truck 60 km/h. How long until the car catches up?",
+            "Ann and Ben walk toward each other from 7 km apart, Ann at 3 km/h and Ben at 4 km/h. When do they meet?",
+        ],
+        "checked_by": "exact two-traveler motion receipt and replay",
+        "boundary": "exactly two named or explicitly positioned travelers, one starting gap, matching constant speeds and one straight route; ambiguous positions, variable starts and unsupported directions decline",
+    },
+    {
         "kind": "triangle midpoint",
         "state": "recognised_not_yet_checkable",
         "examples": ["Check a right-triangle midpoint"],

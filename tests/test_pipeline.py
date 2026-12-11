@@ -94,21 +94,64 @@ class MotionPipelineTests(unittest.TestCase):
             ("A car going 90 km/h catches up with a bus going 60 km/h that is 45 km ahead of it. When does it catch up?",
              "3/2", True, "first traveler covers 135 km"),
             ("Two cyclists ride in the same direction at 5 m/s and 15 m/s, 30 m apart. When do they meet?",
-             "3", False, "first traveler covers 15 m"),
+             None, None, "Which traveler starts behind?"),
             ("Two cyclists ride in the same direction at 15 m/s and 15 m/s, 30 m apart. When do they meet?",
-             None, True, "same speed"),
+             None, None, "Which traveler starts behind?"),
             ("Train A goes 60 mph and Train B goes 40 mph in the same direction. Train B is 120 miles behind Train A. Will they meet?",
              None, False, "traveler behind is slower"),
         )
         for question, time, first_trails, fact in cases:
             with self.subTest(question=question):
                 f = self.state(question)["formalization"]
+                if time is None and first_trails is None:
+                    self.assertEqual(f["deterministic_verdict"], "NOT_INTERPRETED")
+                    self.assertIn(fact, f["teaching"])
+                    continue
                 self.assertEqual(f["deterministic_verdict"], "MOTION_COMPUTED" if time else "MOTION_NO_MEETING")
                 self.assertEqual(f["native_result"]["time"], time)
                 self.assertEqual(f["native_inputs"]["first_trails"], first_trails)
                 self.assertIn(fact, f["plain_answer"])
                 self.assertIn("same direction", f["assumptions"][1])
                 self.assertEqual(fraction_server.mathcase_replay(f["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_position_words_and_named_walkers_bind_the_motion_model(self):
+        cases = (
+            (
+                "A cyclist 6 km ahead rides at 15 km/h; a second cyclist behind her follows at 18 km/h in the same direction. When does the second catch up?",
+                "2", "30", "36",
+            ),
+            (
+                "A car is 30 km behind a truck on the same road. The car drives 90 km/h and the truck 60 km/h. How long until the car catches up?",
+                "1", "90", "60",
+            ),
+            (
+                "Two runners on a 10 km straight path start at opposite ends at the same moment, one at 8 km/h and one at 12 km/h. After how many minutes do they meet?",
+                "1/2", "4", "6",
+            ),
+            (
+                "Ann and Ben walk toward each other from 7 km apart, Ann at 3 km/h and Ben at 4 km/h. When do they meet?",
+                "1", "3", "4",
+            ),
+        )
+        for question, time, first_distance, second_distance in cases:
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
+                self.assertEqual(formalization["native_result"]["time"], time)
+                self.assertEqual(formalization["native_result"]["first_distance"], first_distance)
+                self.assertEqual(formalization["native_result"]["second_distance"], second_distance)
+                self.assertEqual(fraction_server.mathcase_replay(formalization["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_non_motion_people_persons_and_ships_do_not_enter_motion_solver(self):
+        for question in (
+            "How many people meet the train at 60 km/h?",
+            "How many persons are on two ships 10 km apart?",
+            "What is the cargo capacity of two ships traveling at 20 km/h?",
+        ):
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertNotEqual(formalization.get("native_case_id"), "two-traveler-motion")
+                self.assertNotEqual(formalization.get("deterministic_verdict"), "MOTION_COMPUTED")
 
     def test_exact_decimal_sizes_and_repeating_times(self):
         cases = (
@@ -172,6 +215,26 @@ class MotionPipelineTests(unittest.TestCase):
         self.assertNotIn("native_receipt", replayed["pipeline"]["formalization"])
         fresh = pipeline.start_pipeline(self.OWNER_QUESTION)["data"]
         self.assertEqual(pipeline.pipeline_status(checkpoint=fresh["checkpoint"])["data"], fresh)
+
+    def test_legacy_motion_checkpoint_with_action_replays(self):
+        state = pipeline._initial_state(
+            "00000000-0000-0000-0000-000000000002", self.OWNER_QUESTION,
+            "Motion legacy action", legacy_motion=True,
+        )
+        pipeline._apply_action(
+            state,
+            "reuse_checked_step",
+            note=json.dumps({
+                "source_case": "legacy-motion",
+                "step_id": "old-check",
+                "source_receipt_sha256": "a" * 64,
+            }),
+            legacy_reuse=True,
+        )
+        packet = pipeline._checkpoint(state)
+        replayed = pipeline.pipeline_status(checkpoint=packet)["data"]
+        self.assertEqual(replayed["checkpoint"], packet)
+        self.assertEqual(replayed["pipeline"]["status"], "STEP_REUSED")
 
 
 class PipelineTests(unittest.TestCase):

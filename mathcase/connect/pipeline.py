@@ -4786,42 +4786,57 @@ def _motion_trailing_traveler(
     text: str, first: re.Match[str], second: re.Match[str], speed_first: Fraction, speed_second: Fraction,
 ) -> bool | None:
     """Return which speed is trailing, or decline when the wording conflicts."""
-    between = text[first.end():second.start()]
-    after = text[second.end():]
-    positions = list(re.finditer(rf"\b(?:{_MOTION_POSITION})\b", text))
-    order_between = re.search(rf"\b(?P<relation>{_MOTION_POSITION}|{_MOTION_PURSUIT})\b", between)
-    order_after = re.match(
-        rf"\s+(?:that|which|who) (?:is|was|starts?)\s+[^.!?]*?\b(?P<relation>{_MOTION_POSITION})\b", after,
-    )
-    orders = []
-    positions_read = 0
-    if order_between:
-        orders.append(order_between["relation"] not in {"ahead of", "in front of"})
-        positions_read += bool(re.fullmatch(_MOTION_POSITION, order_between["relation"]))
-    if order_after:
-        orders.append(order_after["relation"] != "behind")
-        positions_read += 1
-    if positions_read < len(positions):
-        names_first = _MOTION_NAMED_TRAVELER.findall(text[:first.start()])
-        names_second = _MOTION_NAMED_TRAVELER.findall(text[first.end():second.start()])
-        subjects = {"first": True, "second": False}
-        if names_first and names_second and names_first[-1] != names_second[-1]:
-            subjects[names_first[-1]], subjects[names_second[-1]] = True, False
+    # Bind a position word to the traveler named in the same clause, then bind
+    # that traveler to the speed whose clause names it.  Falling back to speed
+    # order is unsafe: a faster traveler may be ahead or behind.
+    nouns = list(re.finditer(rf"\b{_MOTION_TRAVELER}\b", text, re.I))
+    speed_nouns: list[int | None] = []
+    for speed in (first, second):
+        preceding = [index for index, noun in enumerate(nouns) if noun.end() <= speed.start()]
+        speed_nouns.append(preceding[-1] if preceding else None)
+
+    def role_noun(relation: str) -> tuple[int, str] | None:
+        for match in re.finditer(rf"\b{_MOTION_TRAVELER}\b[^.!?;]*?\b(?:{relation})\b", text, re.I):
+            candidates = [index for index, noun in enumerate(nouns) if noun.start() >= match.start() and noun.end() <= match.end()]
+            if candidates:
+                index = candidates[-1]
+                return index, nouns[index].group(0).casefold()
+        return None
+
+    trailing_noun = role_noun("behind")
+    leading_noun = role_noun("ahead of|in front of")
+    if trailing_noun is None and leading_noun is not None:
+        matching = [index for index, noun_index in enumerate(speed_nouns) if noun_index == leading_noun[0]]
+        if not matching:
+            matching = [index for index, noun_index in enumerate(speed_nouns) if noun_index is not None and nouns[noun_index].group(0).casefold() == leading_noun[1]]
+        if len(matching) == 1:
+            return matching[0] == 1
+    if trailing_noun is not None:
+        matching = [index for index, noun_index in enumerate(speed_nouns) if noun_index == trailing_noun[0]]
+        if not matching:
+            matching = [index for index, noun_index in enumerate(speed_nouns) if noun_index is not None and nouns[noun_index].group(0).casefold() == trailing_noun[1]]
+        if len(matching) == 1:
+            return matching[0] == 0
+
+    # Preserve explicit named-traveler wording where the relation is attached
+    # to a name rather than to the generic noun.
+    names_first = _MOTION_NAMED_TRAVELER.findall(text[:first.start()])
+    names_second = _MOTION_NAMED_TRAVELER.findall(text[first.end():second.start()])
+    if names_first and names_second and names_first[-1] != names_second[-1]:
+        name_roles = {names_first[-1]: 0, names_second[-1]: 1}
         named_order = re.search(
-            rf"\b(?P<subject>{'|'.join(re.escape(name) for name in subjects)})\b"
+            rf"\b(?P<subject>{'|'.join(re.escape(name) for name in name_roles)})\b"
             rf"(?:\s+{_MOTION_TRAVELER})?\s+(?:is|starts?|rides?)\s+[^.!?]*?"
-            rf"\b(?P<relation>{_MOTION_POSITION})\b", after,
+            rf"\b(?P<relation>{_MOTION_POSITION})\b", text,
         )
         if named_order:
-            orders.append(subjects[named_order["subject"]] == (named_order["relation"] == "behind"))
-            positions_read += 1
-    if len(set(orders)) > 1 or positions_read != len(positions):
-        return None
-    return orders[0] if orders else speed_first >= speed_second
+            return name_roles[named_order["subject"]] == (0 if named_order["relation"] == "behind" else 1)
+    return None
 
 
 def _motion_formalization(claim: str) -> dict[str, Any] | None:
-    if not re.search(rf"\b{_MOTION_TRAVELER}\b", claim, re.I) or not _MOTION_QUERY.search(claim):
+    named_walkers = re.search(r"\b[a-z][a-z'-]*\s+and\s+[a-z][a-z'-]*\s+walk(?:s|ed)?\b", claim, re.I)
+    if not (re.search(rf"\b{_MOTION_TRAVELER}\b", claim, re.I) or named_walkers) or not _MOTION_QUERY.search(claim):
         return None
     text = " ".join(claim.casefold().replace("’", "'").split())
     if re.search(r"\b(?:cross(?:es|ing)?|intersect\w*|junction|degrees?|perpendicular)\b|°", text):
@@ -4830,7 +4845,7 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
         r"\b(?:later|earlier|head[- ]start|stagger\w*|delay\w*|first,? then|then (?:leaves?|starts?|departs?)"
         r"|(?:leaves?|starts?|departs?) first|different (?:start|departure) times|o'clock|noon|midnight)\b"
         r"|\d:\d|\d\s*[ap]\.?m\b|\bnot (?:start |leave |depart )?(?:together|at the same time)\b", text,
-    ) or re.search(r"\b(?:after|before) (?!how long\b|they meet\b|they catch up\b|starting\b)\w+", text):
+    ) or re.search(r"\b(?:after|before) (?!how\s+(?:long|many|much)\b|they meet\b|they catch up\b|starting\b)\w+", text):
         return _motion_review("The start times may differ. This calculation needs both travelers to start at the same time.")
     if re.search(
         r"\b(?:accelera\w*|decelera\w*|slows? down|speeds? up|stops?|variable speed|average speed"
@@ -4864,9 +4879,9 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     speed_first, speed_second, gap = map(Fraction, numerals)
     if min(speed_first, speed_second, gap) <= 0:
         return _motion_review("Both speeds and the starting gap must be positive.")
-    if not re.search(rf"\b(?:apart|gap|separat\w*|between (?:them|(?:the )?(?:two )?{_MOTION_TRAVELER})|{_MOTION_POSITION})\b", text):
+    if not re.search(rf"\b(?:apart|gap|separat\w*|opposite ends|between (?:them|(?:the )?(?:two )?{_MOTION_TRAVELER})|{_MOTION_POSITION})\b", text):
         return _motion_review("Which distance separates the two travelers when they start?")
-    toward = _MOTION_TOWARD.search(text)
+    toward = _MOTION_TOWARD.search(text) or re.search(r"\bopposite ends\b", text)
     catch_up = re.search(rf"\b(?:same direction|same way|{_MOTION_PURSUIT})\b", text)
     two_departures = re.search(
         r"\b(?:leaves?|departs?|starts?)\s+.*\b(?:leaves?|departs?|starts?)\s+"
@@ -5978,17 +5993,24 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
         if legacy_motion and not any(_motion_formalization(question) for question in questions):
             break
         state = _initial_state(pipeline_id, packet["original_claim"], packet["title"], legacy_motion=legacy_motion)
-        for item in actions:
-            legacy_reuse = False
-            if item.get("action") == "reuse_checked_step":
-                try:
-                    reuse_note = json.loads(item.get("note", ""))
-                except (TypeError, ValueError, json.JSONDecodeError):
-                    reuse_note = None
-                legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
-            action_item = dict(item)
-            action_role = action_item.pop("role", "user")
-            _apply_action(state, legacy_reuse=legacy_reuse, role=action_role, **action_item)
+        try:
+            for item in actions:
+                legacy_reuse = False
+                if item.get("action") == "reuse_checked_step":
+                    try:
+                        reuse_note = json.loads(item.get("note", ""))
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        reuse_note = None
+                    legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
+                action_item = dict(item)
+                action_role = action_item.pop("role", "user")
+                _apply_action(state, legacy_reuse=legacy_reuse, role=action_role, **action_item)
+        except projection.ConnectRefusal:
+            # A historical action can be rejected by the current interpretation;
+            # try the legacy motion profile before declaring the packet invalid.
+            if not legacy_motion:
+                continue
+            raise
         if _checkpoint(state) == packet:
             return state
         # Infer an older profile only after the whole packet regenerates.
