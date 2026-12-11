@@ -364,6 +364,38 @@ class MotionPipelineTests(unittest.TestCase):
                 formalization = self.state(question)["formalization"]
                 self.assertEqual(formalization["deterministic_verdict"], "MOTION_NO_MEETING")
 
+    def test_motion_object_speed_binding_uses_clause_order_not_word_list(self):
+        inserted_words = (
+            "traveling", "heading", "cruising", "flying", "rolling", "speeding", "doing", "at",
+            "zorping", "blarking", "flittering", "snorping", "glidingly", "wobbling", "skipping",
+            "drifting", "scooting", "whirring", "plodding", "zooming", "meandering", "trundling",
+            "looping", "shuffling", "racing", "ambling", "whooshing", "crawling",
+        )
+
+        def assert_correct_or_declined(question, verdict, object_speed, subject_speed, meeting_time):
+            formalization = self.state(question)["formalization"]
+            if formalization.get("motion_review"):
+                return
+            self.assertEqual(formalization["deterministic_verdict"], verdict)
+            inputs = formalization["native_inputs"]
+            self.assertEqual(inputs["speed_first"], object_speed)
+            self.assertEqual(inputs["speed_second"], subject_speed)
+            self.assertEqual(formalization["native_result"]["time"], meeting_time)
+
+        for word in inserted_words:
+            for object_speed, subject_speed, verdict, meeting_time in (
+                ("40", "64", "MOTION_COMPUTED", "1/2"),
+                ("64", "40", "MOTION_NO_MEETING", None),
+            ):
+                question = (
+                    f"A van that is 12 km behind a lorry {word} {object_speed} km/h is driving {subject_speed} km/h. "
+                    "When does the van catch the lorry?"
+                )
+                with self.subTest(word=word, object_speed=object_speed):
+                    assert_correct_or_declined(
+                        question, verdict, object_speed, subject_speed, meeting_time,
+                    )
+
     def test_leader_catch_question_declines_instead_of_reversing_the_premise(self):
         formalization = self.state(
             "The car is 30 km behind the truck. The car drives 90 km/h and the truck drives 60 km/h. When does the truck catch the car?"

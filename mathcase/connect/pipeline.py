@@ -4771,6 +4771,44 @@ _MOTION_PURSUIT = r"catch(?:es|ing)?(?:\s+up(?: with| to)?|\s+(?:the|a|an)\s+\w+
 _MOTION_POSITION = r"behind|ahead of|in front of"
 _MOTION_NAMED_TRAVELER = re.compile(rf"\b{_MOTION_TRAVELER} [a-z]\b")
 _MOTION_DETERMINERS = {"a", "an", "the", "this", "that", "these", "those", "another", "second"}
+_MOTION_FINITE_SUBJECT_PREDICATE = re.compile(
+    r"\b(?:am|is|are|was|were|be|been|being|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must"
+    r"|[a-z][a-z'-]*s)\b",
+    re.I,
+)
+
+
+def _motion_relative_object_speed_index(
+    text: str,
+    object_end: int,
+    speeds: tuple[re.Match[str], re.Match[str]],
+    subject_noun: str,
+    object_noun: str,
+) -> int | None:
+    """Bind an object speed by clause order, independent of words before it.
+
+    The object owns a speed after its noun and before the main subject's finite
+    predicate. Without that predicate and a later speed, leave role binding to
+    an explicit noun-to-speed match or decline the wording.
+    """
+    for speed_index, speed in enumerate(speeds):
+        if speed.start() <= object_end or speed_index + 1 >= len(speeds):
+            continue
+        next_speed = speeds[speed_index + 1]
+        between = text[speed.end():next_speed.start()]
+        intervening_noun = re.search(rf"\b{_MOTION_TRAVELER}\b", between, re.I)
+        if intervening_noun is not None:
+            noun = intervening_noun.group(0).casefold()
+            if noun == subject_noun.casefold():
+                return speed_index
+            if noun == object_noun.casefold():
+                return speed_index + 1
+            continue
+        predicate = _MOTION_FINITE_SUBJECT_PREDICATE.search(between)
+        if predicate is None:
+            continue
+        return speed_index
+    return None
 
 
 def _motion_review(reason: str) -> dict[str, Any]:
@@ -4813,27 +4851,11 @@ def _motion_trailing_traveler(
         if len(relation_nouns) >= 2:
             subject_index, object_index = relation_nouns[0], relation_nouns[-1]
             object_end = nouns[object_index].end()
-            relative_speed_index = next(
-                (
-                    speed_index
-                    for speed_index, speed in enumerate((first, second))
-                    if speed.start() > object_end
-                    and re.search(
-                        r"\b(?:that|which|who)\b|^\s*(?:going|driving|riding|sailing|moving|travelling)\b",
-                        text[object_end:speed.start()],
-                    )
-                ),
-                None,
+            relative_speed_index = _motion_relative_object_speed_index(
+                text, object_end, (first, second), relation_clause["subject"], relation_clause["object"],
             )
             if relative_speed_index is None and first.start() > relation_clause.end():
-                speed_nouns[0] = subject_index
-                between = [
-                    index for index, noun in enumerate(nouns)
-                    if noun.start() >= first.end() and noun.end() <= second.start()
-                    and index != subject_index
-                ]
-                if between:
-                    speed_nouns[1] = between[-1]
+                return None
             else:
                 for speed_index, speed in enumerate((first, second)):
                     if speed_index == relative_speed_index:
@@ -5142,27 +5164,13 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
         if len(relation_nouns) >= 2:
             subject_index, object_index = relation_nouns[0], relation_nouns[-1]
             object_end = traveler_nouns[object_index].end()
-            relative_speed_index = next(
-                (
-                    speed_index
-                    for speed_index, speed in enumerate((first, second))
-                    if speed.start() > object_end
-                    and re.search(
-                        r"\b(?:that|which|who)\b|^\s*(?:going|driving|riding|sailing|moving|travelling)\b",
-                        text[object_end:speed.start()],
-                    )
-                ),
-                None,
+            relative_speed_index = _motion_relative_object_speed_index(
+                text, object_end, (first, second), relation_clause["subject"], relation_clause["object"],
             )
             if relative_speed_index is None and first.start() > relation_clause.end():
-                owner_nouns[0] = subject_index
-                between = [
-                    index for index, noun in enumerate(traveler_nouns)
-                    if noun.start() >= first.end() and noun.end() <= second.start()
-                    and index != subject_index
-                ]
-                if between:
-                    owner_nouns[1] = between[-1]
+                return _motion_review(
+                    "I could not find the subject's speed after its own verb, so I did not assign these speeds."
+                )
             else:
                 for speed_index, speed in enumerate((first, second)):
                     if speed_index == relative_speed_index:
