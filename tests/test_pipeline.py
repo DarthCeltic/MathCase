@@ -111,7 +111,7 @@ class MotionPipelineTests(unittest.TestCase):
                 self.assertEqual(f["deterministic_verdict"], "MOTION_COMPUTED" if time else "MOTION_NO_MEETING")
                 self.assertEqual(f["native_result"]["time"], time)
                 self.assertEqual(f["native_inputs"]["first_trails"], first_trails)
-                self.assertIn(fact, f["plain_answer"])
+                self.assertIn(fact.replace("first traveler", "car").replace("second traveler", "bus"), f["plain_answer"])
                 self.assertIn("same direction", f["assumptions"][1])
                 self.assertEqual(fraction_server.mathcase_replay(f["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
@@ -179,6 +179,64 @@ class MotionPipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["native_result"]["time"], time)
                 self.assertEqual(formalization["native_result"]["first_distance"], first_distance)
                 self.assertEqual(formalization["native_result"]["second_distance"], second_distance)
+
+    def test_motion_round_two_wording_families_and_mirrors(self):
+        cases = (
+            (
+                "A ferry 9 km behind it sails at 60 km/h while a truck drives 30 km/h in the same direction. When does the ferry catch the truck?",
+                "3/10", "18", "9", "ferry", "truck",
+            ),
+            (
+                "A taxi goes 90 km/h and, 30 km ahead of it, a barge goes 60 km/h in the same way. When does the taxi catch the barge?",
+                "1", "90", "60", "taxi", "barge",
+            ),
+            (
+                "Alice is 5 km ahead of Bob. Alice walks at 2 km/h and Bob walks at 4 km/h in the same direction. When does Bob catch Alice?",
+                "5/2", "5", "10", "Alice", "Bob",
+            ),
+            (
+                "Behind the van, 5 km back, a car drives 30 km/h while the van drives 20 km/h in the same direction. When does the car catch the van?",
+                "1/2", "15", "10", "car", "van",
+            ),
+            (
+                "A runner 10 m behind a jogger runs at 6 m/s while the jogger runs at 4 m/s in the same direction. When does the runner catch the jogger?",
+                "5", "30", "20", "runner", "jogger",
+            ),
+            (
+                "A lorry 5 km behind a motorbike drives at 30 km/h while the motorbike drives at 20 km/h in the same way. When does the lorry catch the motorbike?",
+                "1/2", "15", "10", "lorry", "motorbike",
+            ),
+        )
+        for question, time, first_distance, second_distance, first_label, second_label in cases:
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
+                result = formalization["native_result"]
+                self.assertEqual((result["time"], result["first_distance"], result["second_distance"]), (time, first_distance, second_distance))
+                self.assertNotIn("1 hours", formalization["plain_answer"])
+                self.assertIn(f"{first_label} covers", formalization["plain_answer"])
+                self.assertIn(f"{second_label} covers", formalization["plain_answer"])
+
+        mirrors = (
+            "A truck 9 km behind a ferry drives at 60 km/h while the ferry drives at 30 km/h in the same direction. When does the truck catch the ferry?",
+            "Bob is 5 km behind Alice. Alice walks at 2 km/h and Bob walks at 4 km/h in the same direction. When does Bob catch Alice?",
+            "Behind the car, 5 km back, a van drives 30 km/h while the car drives 20 km/h in the same direction. When does the van catch the car?",
+        )
+        for question in mirrors:
+            with self.subTest(mirror=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
+
+    def test_motion_unclear_pronoun_still_declines(self):
+        for question in (
+            "A car is 30 km behind it and a truck drives 60 km/h. When do they meet?",
+            "Two cyclists ride in the same direction at 5 m/s and 15 m/s, 30 m apart. When do they meet?",
+        ):
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
+                self.assertTrue(formalization["motion_review"])
+                self.assertNotEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
 
     def test_restore_retries_legacy_profile_after_current_action_refusal(self):
         state = pipeline._initial_state(
