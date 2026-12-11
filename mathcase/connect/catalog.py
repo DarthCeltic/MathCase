@@ -1051,6 +1051,9 @@ def replay(packet: dict[str, Any]) -> dict:
         return result
     if schema == kit_order.SCHEMA:
         return labeled(kit_order.replay(packet))
+    from mathcase.connect import pipeline
+    if schema == pipeline.MOTION_RECEIPT_SCHEMA:
+        return labeled(pipeline.replay_motion_receipt(packet))
     if schema == receipt_adapter.SCHEMA:
         return labeled(receipt_adapter.verify_packet(packet, replay))
     if schema == case.SCHEMA:

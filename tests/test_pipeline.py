@@ -1,5 +1,8 @@
 import base64
+from copy import deepcopy
+from fractions import Fraction
 import json
+import random
 import re
 import subprocess
 import sys
@@ -9,6 +12,166 @@ from pathlib import Path
 from mathcase.connect import calculus_structured, catalog, concrete_math, decimal_arithmetic, pipeline, projection, structured_math
 from mathcase.connect.answer_printout import render_printout
 from mathcase.connect import fraction_server
+
+
+class MotionPipelineTests(unittest.TestCase):
+    OWNER_QUESTION = (
+        "A train leaves city A at 60 km/h and another leaves city B at 40 km/h; "
+        "they are 120 km apart. When do they meet?"
+    )
+
+    def state(self, question):
+        return pipeline.start_pipeline(question)["data"]["pipeline"]
+
+    def test_owner_sentence_answers_through_plain_question_and_replays(self):
+        answer = fraction_server.mathcase_plain_question(self.OWNER_QUESTION)["data"]
+        receipt = answer["receipt"]
+        self.assertEqual(answer["status"], "NATIVE_CHECKED")
+        self.assertEqual(
+            answer["answer_sentence"],
+            "They meet after 6/5 hours (1.2 hours, or 1 h 12 min). The first traveler covers 72 km "
+            "and the second covers 48 km. They meet 72 km from the first traveler's start.",
+        )
+        self.assertIn("Assumption: Both travelers start at the same time", answer["how_worked"][0])
+        self.assertIn("move toward each other", answer["how_worked"][1])
+        state = self.state(self.OWNER_QUESTION)
+        formalization = state["formalization"]
+        self.assertIn("I read this as both travelers starting at the same time", formalization["teaching"])
+        self.assertEqual(formalization["formal_target"], "(60 : ℚ) * (6 / 5) + 40 * (6 / 5) = 120")
+        self.assertIn(formalization["formal_target"], formalization["lean_source"])
+        self.assertEqual(formalization["native_receipt"], receipt)
+        self.assertEqual(receipt["result"], {
+            "closing_speed": "100", "time": "6/5", "first_distance": "72", "second_distance": "48",
+        })
+        replayed = fraction_server.mathcase_replay(receipt)["data"]
+        self.assertEqual(replayed["verdict"], "RECEIPT_VERIFIED")
+        self.assertEqual(replayed["receipt"], receipt)
+
+    def test_rephrasings_keep_the_two_distances_and_meeting_time(self):
+        questions = (
+            "Two trains are 120 km apart and travel toward each other at 60 km/h and 40 km/h. When do they meet?",
+            "Trains A and B start 120 km apart. They move towards one another at 60 km/h and 40 km/h. Where do they meet?",
+            "Two cyclists set out together, 120 km apart, heading toward each other at 60 kph and 40 kph. How long until they meet?",
+            "Two cars 120 kilometres apart drive toward each other. One drives at 60 kilometres per hour, the other at 40 kilometres per hour. When do they meet?",
+            "Two buses start at different stations 120 km apart. They head toward each other at 60 km/hr and 40 km/hr. When will they meet?",
+            "Two runners start at the same time, 120 km apart and moving toward one another at 60 kmh and 40 kmh. Where will they meet?",
+            "Boat A goes 60 km/h and Boat B goes 40 km/h. They are 120 km apart and moving toward each other. When do they meet?",
+            "At 60 km/h and 40 km/h, two travelers start 120 km apart and move toward each other. After how long do they meet?",
+            "One train departs from station A at 60 km/h and another departs from station B at 40 km/h. The stations are 120 km apart. When do they meet?",
+            "Two trucks facing head-on begin 120 km apart at 60 km/h and 40 km/h. Where and when will they meet?",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                f = self.state(question)["formalization"]
+                self.assertEqual(f["deterministic_verdict"], "MOTION_COMPUTED", f["teaching"])
+                self.assertEqual(f["native_result"]["time"], "6/5")
+                self.assertEqual(f["native_result"]["first_distance"], "72")
+                self.assertEqual(f["native_result"]["second_distance"], "48")
+
+    def test_underspecified_changed_or_out_of_scope_models_decline(self):
+        questions = (
+            ("A train leaves at 60 km/h and another leaves later at 40 km/h, 120 km apart. When do they meet?", "start times"),
+            ("A train leaves at 60 km/h; after the other starts at 40 km/h they are 120 km apart. When do they meet?", "start times"),
+            ("Two trains 120 km apart travel at 60 km/h and 40 km/h. When do they meet?", "direction"),
+            ("Two trains travel toward each other at 60 mph and 40 km/h, 120 km apart. When do they meet?", "different units"),
+            ("Three trains are 120 km apart, at 60 km/h and 40 km/h. When do they meet?", "exactly two travelers"),
+            ("Two trains 120 km apart travel toward each other and one goes 60 km/h. When do they meet?", "exactly two speeds"),
+            ("Two trains travel toward each other at 60 km/h and 40 km/h. When do they meet?", "one stated starting gap"),
+            ("Two trains on routes that intersect are 120 km apart and travel at 60 km/h and 40 km/h. When do they collide?", "Crossing routes"),
+            ("Two trains move toward each other at about 60 km/h and 40 km/h, 120 km apart. When do they meet?", "exact"),
+            ("Two trains move toward each other at 60 km/h and 40 km/h and are -120 km apart. When do they meet?", "positive"),
+            ("Two trains move toward each other at 60 km/h and 40 km/h and are 1200000000000000000 km apart. When do they meet?", "18 digits"),
+        )
+        for question, detail in questions:
+            with self.subTest(question=question):
+                answer = fraction_server.mathcase_plain_question(question)["data"]
+                self.assertEqual(answer["status"], "NEEDS_FORMALIZATION_REVIEW", answer["answer_sentence"])
+                self.assertIsNone(answer["receipt"])
+                self.assertIn(detail, answer["answer_sentence"])
+
+    def test_catch_up_uses_the_actual_trailing_traveler(self):
+        cases = (
+            ("A car going 90 km/h catches up with a bus going 60 km/h that is 45 km ahead of it. When does it catch up?",
+             "3/2", True, "first traveler covers 135 km"),
+            ("Two cyclists ride in the same direction at 5 m/s and 15 m/s, 30 m apart. When do they meet?",
+             "3", False, "first traveler covers 15 m"),
+            ("Two cyclists ride in the same direction at 15 m/s and 15 m/s, 30 m apart. When do they meet?",
+             None, True, "same speed"),
+            ("Train A goes 60 mph and Train B goes 40 mph in the same direction. Train B is 120 miles behind Train A. Will they meet?",
+             None, False, "traveler behind is slower"),
+        )
+        for question, time, first_trails, fact in cases:
+            with self.subTest(question=question):
+                f = self.state(question)["formalization"]
+                self.assertEqual(f["deterministic_verdict"], "MOTION_COMPUTED" if time else "MOTION_NO_MEETING")
+                self.assertEqual(f["native_result"]["time"], time)
+                self.assertEqual(f["native_inputs"]["first_trails"], first_trails)
+                self.assertIn(fact, f["plain_answer"])
+                self.assertIn("same direction", f["assumptions"][1])
+                self.assertEqual(fraction_server.mathcase_replay(f["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_exact_decimal_sizes_and_repeating_times(self):
+        cases = (
+            ("Two cars are 100 miles apart and drive toward each other at 40 mph and 35 mph. Where do they meet?",
+             "4/3", "160/3", "140/3"),
+            ("Two trains travel toward each other at .5 km/h and 1.5 km/h, 7.5 km apart. When do they meet?",
+             "15/4", "15/8", "45/8"),
+            ("Two runners travel toward each other at 999999999999999999 m/s and 1 m/s, 10 m apart. When do they meet?",
+             "1/100000000000000000", "999999999999999999/100000000000000000", "1/100000000000000000"),
+        )
+        for question, time, first, second in cases:
+            with self.subTest(question=question):
+                result = self.state(question)["formalization"]["native_result"]
+                self.assertEqual((result["time"], result["first_distance"], result["second_distance"]), (time, first, second))
+
+    def test_seeded_meeting_positions_agree_under_both_distance_equations(self):
+        rng = random.Random(562020)
+        for _ in range(60):
+            first, second, gap = [rng.randint(1, 10**18 - 1) for _ in range(3)]
+            result = self.state(
+                f"Two travelers move toward each other at {first} km/h and {second} km/h, {gap} km apart. When do they meet?"
+            )["formalization"]["native_result"]
+            meeting_from_first = Fraction(gap, 1 + Fraction(second, first))
+            meeting_from_second = gap - meeting_from_first
+            self.assertEqual(Fraction(result["first_distance"]), meeting_from_first)
+            self.assertEqual(Fraction(result["second_distance"]), meeting_from_second)
+            self.assertEqual(Fraction(result["time"]), meeting_from_second / second)
+
+    def test_tampered_fields_and_rehashed_false_result_are_refused(self):
+        receipt = self.state(self.OWNER_QUESTION)["formalization"]["native_receipt"]
+        for key in receipt:
+            with self.subTest(key=key):
+                changed = deepcopy(receipt)
+                changed[key] = "changed"
+                self.assertTrue(fraction_server.mathcase_replay(changed)["refused"])
+        changed = deepcopy(receipt)
+        changed["result"]["first_distance"] = "71"
+        changed["receipt_sha256"] = pipeline._sha({k: v for k, v in changed.items() if k != "receipt_sha256"})
+        self.assertEqual(fraction_server.mathcase_replay(changed)["code"], "REPLAY_MISMATCH")
+        changed_question = self.OWNER_QUESTION.replace("120 km", "125 km")
+        fresh = self.state(changed_question)["formalization"]["native_receipt"]
+        self.assertEqual(fresh["result"]["time"], "5/4")
+        self.assertNotEqual(fresh["receipt_sha256"], receipt["receipt_sha256"])
+        changed = {**receipt, "question": changed_question}
+        self.assertEqual(fraction_server.mathcase_replay(changed)["code"], "REPLAY_MISMATCH")
+
+    def test_old_unmatched_motion_checkpoint_remains_readable(self):
+        # Captured on d6c9eb7d, before the motion solver existed.
+        packet = {
+            "schema": "mathcase-pipeline-checkpoint-v1",
+            "pipeline_id": "00000000-0000-0000-0000-000000000001",
+            "title": "Motion legacy control",
+            "original_claim": self.OWNER_QUESTION,
+            "actions": [],
+            "state_sha256": "c28111253c44faba495a2571fe6e779038c0028e4987ff27e7e180f7fd4efbda",
+            "checkpoint_sha256": "1cdd461aeeea103f04fcb09675ea19b9512995b30e100ad1c01211a165bdea63",
+        }
+        replayed = pipeline.pipeline_status(checkpoint=packet)["data"]
+        self.assertEqual(replayed["checkpoint"], packet)
+        self.assertEqual(replayed["pipeline"]["status"], "NEEDS_FORMALIZATION_REVIEW")
+        self.assertNotIn("native_receipt", replayed["pipeline"]["formalization"])
+        fresh = pipeline.start_pipeline(self.OWNER_QUESTION)["data"]
+        self.assertEqual(pipeline.pipeline_status(checkpoint=fresh["checkpoint"])["data"], fresh)
 
 
 class PipelineTests(unittest.TestCase):

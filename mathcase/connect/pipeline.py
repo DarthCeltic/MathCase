@@ -53,6 +53,7 @@ MAX_CLAIM_CHARS = 4_000
 MAX_EVENT_CHARS = 4_000
 MAX_SESSIONS = 256
 CHECKPOINT_SCHEMA = "mathcase-pipeline-checkpoint-v1"
+MOTION_RECEIPT_SCHEMA = "mathcase-two-traveler-motion-v1"
 HOSTED_V15_RECEIPT_PROFILE = "hosted-v1.5"
 # A short-lived source-side profile used only to reopen the canonical
 # ddeb11e-era checkpoint.  Those bytes predate native connector projections;
@@ -60,6 +61,7 @@ HOSTED_V15_RECEIPT_PROFILE = "hosted-v1.5"
 # without rewriting the historical packet.
 LEGACY_CANONICAL_RECEIPT_PROFILE = "canonical-v1-legacy"
 _RECEIPT_PROFILE_KEY = "_checkpoint_receipt_profile"
+_LEGACY_MOTION_KEY = "_checkpoint_legacy_motion"
 STATEMENT_CHECK_SCHEMA = "mathcase-statement-check-v1"
 MAX_TRANSITIONS = 32
 MAX_CHECKPOINT_BYTES = 64 * 1024
@@ -978,6 +980,8 @@ def _decorate(claim: str, formalization: dict[str, Any]) -> dict[str, Any]:
         category, subcategory = "open problem", named_open_problem
     elif _LARGEST_PRIME_QUESTION.fullmatch(claim) or _INFINITELY_MANY_PRIMES_QUESTION.fullmatch(claim):
         category, subcategory = "number theory", "settled theorem"
+    elif formalization.get("native_case_id") == "two-traveler-motion" or formalization.get("motion_review"):
+        category, subcategory = "motion", "rate, distance and time"
     elif formalization.get("kind") == "arithmetic":
         category, subcategory = "arithmetic", "closed exact arithmetic"
     elif formalization.get("kind") == "concrete":
@@ -4748,10 +4752,246 @@ def _specific_unmatched_review(claim: str) -> dict[str, Any] | None:
     return None
 
 
-def _decode_claim(claim: str) -> dict[str, Any]:
+_MOTION_TRAVELER = r"(?:trains?|cars?|bus(?:es)?|trucks?|cyclists?|bikes?|runners?|walkers?|planes?|ships?|boats?|travel(?:l)?ers?|people|persons?)"
+_MOTION_QUERY = re.compile(r"\b(?:meet|collid\w*|collision|catch(?:es|ing)? up|overtak\w*|how (?:long|far)|when|where)\b", re.I)
+_MOTION_QUANTITY = re.compile(
+    r"(?<![\w.,/+−-])(?P<number>[+−-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*"
+    r"(?:(?P<kmh>km\s*/\s*(?:h|hr)|kmh|kph|kilomet(?:er|re)s?\s+per\s+hour)"
+    r"|(?P<mph>mph|miles?\s+per\s+hour)|(?P<mps>m\s*/\s*s|met(?:er|re)s?\s+per\s+second)"
+    r"|(?P<km>km|kilomet(?:er|re)s?)|(?P<mi>mi|miles?)|(?P<m>m|met(?:er|re)s?))"
+    r"(?![\w/]|\s+per\b)", re.I,
+)
+_MOTION_UNITS = {
+    "kmh": ("km/h", "km", "hours"),
+    "mph": ("mph", "mi", "hours"),
+    "mps": ("m/s", "m", "seconds"),
+}
+_MOTION_TOWARD = re.compile(r"\b(?:towards?|approach(?:es|ing)?) (?:each other|one another)\b|\bhead[- ]on\b")
+_MOTION_PURSUIT = r"catch(?:es|ing)? up(?: with| to)?|overtak(?:e[sn]?|ing)"
+_MOTION_POSITION = r"behind|ahead of|in front of"
+_MOTION_NAMED_TRAVELER = re.compile(rf"\b{_MOTION_TRAVELER} [a-z]\b")
+
+
+def _motion_review(reason: str) -> dict[str, Any]:
+    return {
+        **_review_formalization(
+            reason,
+            ["What are the two speeds, the starting gap, and the direction of travel?"],
+        ),
+        "motion_review": True,
+    }
+
+
+def _motion_trailing_traveler(
+    text: str, first: re.Match[str], second: re.Match[str], speed_first: Fraction, speed_second: Fraction,
+) -> bool | None:
+    """Return which speed is trailing, or decline when the wording conflicts."""
+    between = text[first.end():second.start()]
+    after = text[second.end():]
+    positions = list(re.finditer(rf"\b(?:{_MOTION_POSITION})\b", text))
+    order_between = re.search(rf"\b(?P<relation>{_MOTION_POSITION}|{_MOTION_PURSUIT})\b", between)
+    order_after = re.match(
+        rf"\s+(?:that|which|who) (?:is|was|starts?)\s+[^.!?]*?\b(?P<relation>{_MOTION_POSITION})\b", after,
+    )
+    orders = []
+    positions_read = 0
+    if order_between:
+        orders.append(order_between["relation"] not in {"ahead of", "in front of"})
+        positions_read += bool(re.fullmatch(_MOTION_POSITION, order_between["relation"]))
+    if order_after:
+        orders.append(order_after["relation"] != "behind")
+        positions_read += 1
+    if positions_read < len(positions):
+        names_first = _MOTION_NAMED_TRAVELER.findall(text[:first.start()])
+        names_second = _MOTION_NAMED_TRAVELER.findall(text[first.end():second.start()])
+        subjects = {"first": True, "second": False}
+        if names_first and names_second and names_first[-1] != names_second[-1]:
+            subjects[names_first[-1]], subjects[names_second[-1]] = True, False
+        named_order = re.search(
+            rf"\b(?P<subject>{'|'.join(re.escape(name) for name in subjects)})\b"
+            rf"(?:\s+{_MOTION_TRAVELER})?\s+(?:is|starts?|rides?)\s+[^.!?]*?"
+            rf"\b(?P<relation>{_MOTION_POSITION})\b", after,
+        )
+        if named_order:
+            orders.append(subjects[named_order["subject"]] == (named_order["relation"] == "behind"))
+            positions_read += 1
+    if len(set(orders)) > 1 or positions_read != len(positions):
+        return None
+    return orders[0] if orders else speed_first >= speed_second
+
+
+def _motion_formalization(claim: str) -> dict[str, Any] | None:
+    if not re.search(rf"\b{_MOTION_TRAVELER}\b", claim, re.I) or not _MOTION_QUERY.search(claim):
+        return None
+    text = " ".join(claim.casefold().replace("’", "'").split())
+    if re.search(r"\b(?:cross(?:es|ing)?|intersect\w*|junction|degrees?|perpendicular)\b|°", text):
+        return _motion_review("I can check two travelers on one straight route. Crossing routes need a different model.")
+    if re.search(
+        r"\b(?:later|earlier|head[- ]start|stagger\w*|delay\w*|first,? then|then (?:leaves?|starts?|departs?)"
+        r"|(?:leaves?|starts?|departs?) first|different (?:start|departure) times|o'clock|noon|midnight)\b"
+        r"|\d:\d|\d\s*[ap]\.?m\b|\bnot (?:start |leave |depart )?(?:together|at the same time)\b", text,
+    ) or re.search(r"\b(?:after|before) (?!how long\b|they meet\b|they catch up\b|starting\b)\w+", text):
+        return _motion_review("The start times may differ. This calculation needs both travelers to start at the same time.")
+    if re.search(
+        r"\b(?:accelera\w*|decelera\w*|slows? down|speeds? up|stops?|variable speed|average speed"
+        r"|changes? (?:from|speed|its speed|their speed))\b", text,
+    ):
+        return _motion_review("This calculation needs each traveler to keep a constant speed.")
+    if re.search(r"\b(?:about|approximately|roughly|at least|at most)\s+(?:[0-9]|\.[0-9])|[~≈]\s*[0-9]", text):
+        return _motion_review("Give exact speeds and an exact starting gap for this calculation.")
+    names = set(_MOTION_NAMED_TRAVELER.findall(text))
+    introductions = re.findall(rf"\b(?:a|an|another|the other) (?:{_MOTION_TRAVELER}\b|(?=leaves?\b))", text)
+    if len(names) > 2 or len(introductions) > 2 or re.search(
+        rf"\b(?:three|four|five|six|seven|eight|nine|ten|third|fourth|additional)\s+{_MOTION_TRAVELER}\b"
+        rf"|\b(?:a|the) (?:third|fourth)\b|\btwo {_MOTION_TRAVELER} (?:and|plus) (?:a|an|another) {_MOTION_TRAVELER}\b", text,
+    ):
+        return _motion_review("This calculation needs exactly two travelers.")
+    quantities = list(_MOTION_QUANTITY.finditer(text))
+    speeds = [match for match in quantities if match.lastgroup in _MOTION_UNITS]
+    gaps = [match for match in quantities if match.lastgroup not in _MOTION_UNITS]
+    if len(speeds) != 2 or len(gaps) != 1 or re.search(r"\d", _MOTION_QUANTITY.sub("", text)):
+        return _motion_review("I need exactly two speeds and one stated starting gap, each with a supported unit.")
+    first, second = speeds
+    gap_token, = gaps
+    if re.search(r"\bor\b", text[first.end():second.start()]):
+        return _motion_review("Which speed belongs to each traveler? I need one exact speed for each.")
+    speed_unit, distance_unit, time_unit = _MOTION_UNITS[first.lastgroup]
+    if first.lastgroup != second.lastgroup or gap_token.lastgroup != distance_unit:
+        return _motion_review("The speeds and gap use different units. Give them in matching units for this calculation.")
+    numerals = [match["number"].replace("−", "-") for match in (first, second, gap_token)]
+    if any(sum(digit.isdigit() for digit in token) > 18 for token in numerals):
+        return _motion_review("Use at most 18 digits per speed or distance.")
+    speed_first, speed_second, gap = map(Fraction, numerals)
+    if min(speed_first, speed_second, gap) <= 0:
+        return _motion_review("Both speeds and the starting gap must be positive.")
+    if not re.search(rf"\b(?:apart|gap|separat\w*|between (?:them|(?:the )?(?:two )?{_MOTION_TRAVELER})|{_MOTION_POSITION})\b", text):
+        return _motion_review("Which distance separates the two travelers when they start?")
+    toward = _MOTION_TOWARD.search(text)
+    catch_up = re.search(rf"\b(?:same direction|same way|{_MOTION_PURSUIT})\b", text)
+    two_departures = re.search(
+        r"\b(?:leaves?|departs?|starts?)\s+.*\b(?:leaves?|departs?|starts?)\s+"
+        r"|\b(?:leave|depart|start) (?:from )?(?:cities|stations|towns|opposite ends)\b", text,
+    )
+    meet_question = re.search(r"\b(?:when|where)\b[^?]*\b(?:meet|collide)\b", text)
+    incompatible = re.search(
+        r"\b(?:away from (?:each other|one another)|different (?:directions|routes|tracks)|whether|either"
+        r"|(?:north|south|east|west)(?:bound|wards?)?|closest|farthest)\b", text,
+    )
+    uncertainty = re.search(
+        r"\b(?:not|never|may|might|could|aren't|don't|won't|cannot|can't)\s+(?:be\s+)?"
+        r"(?:mov\w*|travel\w*|head\w*|go\w*)\b", text,
+    )
+    if (toward and catch_up) or incompatible or uncertainty or ("opposite directions" in text and not toward):
+        return _motion_review("Which single direction applies: toward each other, or both traveling in the same direction?")
+    if not (toward or catch_up or (two_departures and meet_question)):
+        return _motion_review("The direction is unclear. Do they move toward each other on one straight route, or is one following the other?")
+
+    first_trails = None
+    assumptions = ["Both travelers start at the same time and keep constant speeds on one straight route."]
+    if catch_up:
+        first_trails = _motion_trailing_traveler(text, first, second, speed_first, speed_second)
+        if first_trails is None:
+            return _motion_review("Which traveler starts behind? The two starting positions must be clear.")
+        trailing = "first" if first_trails else "second"
+        assumptions.append(f"They travel in the same direction, with the {trailing} traveler starting behind.")
+        trailing_speed, leading_speed = (speed_first, speed_second) if first_trails else (speed_second, speed_first)
+        closing = trailing_speed - leading_speed
+        lhs, rhs, operation = trailing_speed, leading_speed, "-"
+        reading = f"the {trailing} traveler starts behind and both move in the same direction"
+    else:
+        assumptions.append("They start at opposite ends of the stated gap and move toward each other.")
+        closing = speed_first + speed_second
+        lhs, rhs, operation = speed_first, speed_second, "+"
+        reading = "the travelers move toward each other from opposite ends of the stated gap"
+
+    def lean_number(value: Fraction) -> str:
+        return str(value) if value.denominator == 1 else f"({value.numerator} / {value.denominator})"
+
+    lhs_typed = f"({lean_number(lhs).strip('()')} : ℚ)"
+    time = gap / closing if closing > 0 else None
+    result = {"closing_speed": str(closing), "time": None, "first_distance": None, "second_distance": None}
+    if time is None:
+        verdict = "MOTION_NO_MEETING"
+        answer = (
+            "The gap never closes, so they never meet. "
+            + ("Both travelers have the same speed." if closing == 0 else "The traveler behind is slower.")
+        )
+        target = f"0 < ({lean_number(gap)} : ℚ) ∧ {lhs_typed} - {lean_number(rhs)} ≤ 0"
+        steps = [f"The trailing speed minus the leading speed is {closing} {speed_unit}."]
+    else:
+        verdict = "MOTION_COMPUTED"
+        first_distance, second_distance = speed_first * time, speed_second * time
+        result.update(time=str(time), first_distance=str(first_distance), second_distance=str(second_distance))
+        duration = f"{time} {time_unit}"
+        exact_minutes = time * 60
+        details = []
+        if time.denominator != 1:
+            time_value = {"numerator": time.numerator, "denominator": time.denominator}
+            if _is_terminating_fraction(time_value):
+                details.append(f"{_decimal_display(time_value)} {time_unit}")
+            if time_unit == "hours" and exact_minutes.denominator == 1:
+                hours, minutes = divmod(exact_minutes.numerator, 60)
+                details.append(f"{hours} h {minutes} min")
+        if details:
+            duration += f" ({', or '.join(details)})"
+        answer = (
+            f"They meet after {duration}. The first traveler covers {first_distance} {distance_unit} "
+            f"and the second covers {second_distance} {distance_unit}. They meet {first_distance} {distance_unit} "
+            "from the first traveler's start."
+        )
+        time_factor = lean_number(time)
+        target = f"{lhs_typed} * {time_factor} {operation} {lean_number(rhs)} * {time_factor} = {lean_number(gap)}"
+        steps = [
+            f"The gap closes at {closing} {speed_unit}.",
+            f"Time is the starting gap divided by the closing speed: {gap} ÷ {closing} = {duration}.",
+            f"Multiply each speed by that time to get the two distances: {first_distance} and {second_distance} {distance_unit}.",
+        ]
+
+    inputs = {
+        "mode": "catch_up" if catch_up else "toward_each_other",
+        "speed_first": str(speed_first), "speed_second": str(speed_second), "gap": str(gap),
+        "speed_unit": speed_unit, "distance_unit": distance_unit, "time_unit": time_unit,
+        "first_trails": first_trails,
+    }
+    core = {
+        "schema": MOTION_RECEIPT_SCHEMA, "case_id": "two-traveler-motion",
+        "question": claim, "inputs": inputs, "result": result, "assumptions": assumptions,
+        "verdict": verdict, "formal_target": target,
+    }
+    interpretation = f"I read this as both travelers starting at the same time and keeping constant speeds. In this reading, {reading}."
+    return {
+        "kind": "concrete", "formalization_status": "NATIVE_CHECKED", "deterministic_verdict": verdict,
+        "native_case_id": core["case_id"], "native_verdict": verdict,
+        "native_inputs": inputs, "native_result": result, "native_receipt": {**core, "receipt_sha256": _sha(core)},
+        "domain": "exact rational speeds, times and distances", "assumptions": assumptions,
+        "proposed_meaning": interpretation, "plain_answer": answer, "teaching": f"{interpretation} {answer}",
+        "native_breakdown": [*(f"Assumption: {assumption}" for assumption in assumptions), *steps],
+        "model_note": "The receipt checks the arithmetic under the stated reading. The Lean statement is a candidate.",
+        "formal_target": target, "lean_source": f"import Mathlib\n\ntheorem mathcase_pipeline_claim : {target} := by\n  norm_num\n",
+        "questions": ["Does this reading match the travelers' starting positions and directions?"],
+    }
+
+
+def replay_motion_receipt(packet: dict[str, Any]) -> dict[str, Any]:
+    claim = _validate_text(packet.get("question"), name="question", limit=MAX_CLAIM_CHARS)
+    formalization = _motion_formalization(claim)
+    fresh = formalization.get("native_receipt") if formalization else None
+    if fresh is None or _canonical(packet) != _canonical(fresh):
+        raise _refusal("REPLAY_MISMATCH", "The saved motion receipt differs from exact recomputation.")
+    return projection.envelope(
+        {"verdict": "RECEIPT_VERIFIED", "case_id": fresh["case_id"], "receipt": fresh, "board_url": None},
+        sources=["mathcase/connect/pipeline.py"],
+    )
+
+
+def _decode_claim(claim: str, *, legacy_motion: bool = False) -> dict[str, Any]:
     native = _decode_native_claim(claim)
     if native is not None:
         return native
+    if not legacy_motion:
+        motion = _motion_formalization(claim)
+        if motion is not None:
+            return motion
     claim_for_math = re.sub(r"(?<=\d),(?=\d)", "", claim)
     claim_for_math = _expand_magnitude_literals(claim_for_math)
     claim_for_math = _expand_mixed_numbers(_expand_power_words(claim_for_math))
@@ -5052,7 +5292,7 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     else:
         available_actions = []
     result = {
-        "pipeline": {key: value for key, value in state.items() if key != _RECEIPT_PROFILE_KEY},
+        "pipeline": {key: value for key, value in state.items() if key not in {_RECEIPT_PROFILE_KEY, _LEGACY_MOTION_KEY}},
         "claim_tree": _claim_tree(state),
         "checkpoint": checkpoint,
         "next_actions": (
@@ -5265,12 +5505,13 @@ def _envelope(state: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def _initial_state(pipeline_id: str, claim: str, title: str) -> dict[str, Any]:
+def _initial_state(pipeline_id: str, claim: str, title: str, *, legacy_motion: bool = False) -> dict[str, Any]:
     claim = _validate_text(claim, name="claim", limit=MAX_CLAIM_CHARS)
     if title:
         title = _validate_text(title, name="title", limit=200)
-    formalization = _decorate(claim, _decode_claim(claim))
+    formalization = _decorate(claim, _decode_claim(claim, legacy_motion=legacy_motion))
     return {
+        **({_LEGACY_MOTION_KEY: True} if legacy_motion else {}),
         "schema": SCHEMA,
         "pipeline_id": pipeline_id,
         "title": title or "MathCase pipeline",
@@ -5375,7 +5616,7 @@ def _apply_action(
             raise _refusal("PIPELINE_REVISION_REQUIRED", "Provide revision text when revising a claim.")
         state["iteration"] += 1
         state["claim"] = revision
-        state["formalization"] = _decorate(revision, _decode_claim(revision))
+        state["formalization"] = _decorate(revision, _decode_claim(revision, legacy_motion=state.get(_LEGACY_MOTION_KEY, False)))
         state["selected_case"] = None
         for item in state.get("results", []):
             item["status"] = "STALE_AFTER_REVISION"
@@ -5730,31 +5971,31 @@ def _restore(packet: dict[str, Any]) -> dict[str, Any]:
         raise _refusal("PIPELINE_CHECKPOINT_LIMIT", "Checkpoint exceeds the 64 KiB limit.")
     if _sha({k: v for k, v in packet.items() if k != "checkpoint_sha256"}) != packet["checkpoint_sha256"]:
         raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Checkpoint fingerprint differs from its contents.")
-    state = _initial_state(pipeline_id, packet["original_claim"], packet["title"])
-    for item in actions:
-        legacy_reuse = False
-        if item.get("action") == "reuse_checked_step":
-            try:
-                reuse_note = json.loads(item.get("note", ""))
-            except (TypeError, ValueError, json.JSONDecodeError):
-                reuse_note = None
-            legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
-        action_item = dict(item)
-        action_role = action_item.pop("role", "user")
-        _apply_action(state, legacy_reuse=legacy_reuse, role=action_role, **action_item)
-    if _checkpoint(state) == packet:
-        return state
-    if _checkpoint(state, receipt_profile=HOSTED_V15_RECEIPT_PROFILE) == packet:
-        # Hosted v1.5 omitted catalog-suggestion fields when none had been
-        # requested. Infer that historical receipt profile only after the
-        # full checkpoint regenerates exactly; it is never supplied by callers.
-        state[_RECEIPT_PROFILE_KEY] = HOSTED_V15_RECEIPT_PROFILE
-        return state
-    if _checkpoint(state, receipt_profile=LEGACY_CANONICAL_RECEIPT_PROFILE) == packet:
-        # The canonical ddeb11e source profile retained the suggestion fields
-        # but had not yet projected native connector receipt metadata.
-        state[_RECEIPT_PROFILE_KEY] = LEGACY_CANONICAL_RECEIPT_PROFILE
-        return state
+    questions = [packet["original_claim"], *(item["revision"] for item in actions if "revision" in item)]
+    for legacy_motion in (False, True):
+        # When a once-unmatched motion question now computes an answer, keep
+        # its historical checkpoint readable with its original interpretation.
+        if legacy_motion and not any(_motion_formalization(question) for question in questions):
+            break
+        state = _initial_state(pipeline_id, packet["original_claim"], packet["title"], legacy_motion=legacy_motion)
+        for item in actions:
+            legacy_reuse = False
+            if item.get("action") == "reuse_checked_step":
+                try:
+                    reuse_note = json.loads(item.get("note", ""))
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    reuse_note = None
+                legacy_reuse = isinstance(reuse_note, dict) and "source_receipt" not in reuse_note
+            action_item = dict(item)
+            action_role = action_item.pop("role", "user")
+            _apply_action(state, legacy_reuse=legacy_reuse, role=action_role, **action_item)
+        if _checkpoint(state) == packet:
+            return state
+        # Infer an older profile only after the whole packet regenerates.
+        for profile in (HOSTED_V15_RECEIPT_PROFILE, LEGACY_CANONICAL_RECEIPT_PROFILE):
+            if _checkpoint(state, receipt_profile=profile) == packet:
+                state[_RECEIPT_PROFILE_KEY] = profile
+                return state
     raise _refusal("PIPELINE_CHECKPOINT_MISMATCH", "Replaying the inputs did not regenerate this checkpoint.")
 
 
