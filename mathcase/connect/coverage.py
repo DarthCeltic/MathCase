@@ -533,9 +533,10 @@ def get_map() -> dict[str, Any]:
     """Return a copy-safe, deterministic map for MCP and the visitor site."""
     # These rows are intentionally not promoted by the structured mathematics
     # dispatcher: midpoint has its own coordinate tool, linear inequalities
-    # retain the older typed-boundary wording, and guided proof is a session
-    # protocol rather than a mathcase_check_math result.
-    not_math_dispatch_rows = {"triangle midpoint", "guided proof and revision"}
+    # retain the older typed-boundary wording, motion has its own staged
+    # receipt checker, and guided proof is a session protocol rather than a
+    # mathcase_check_math result.
+    not_math_dispatch_rows = {"triangle midpoint", "two-traveler motion", "guided proof and revision"}
     entries = [
         dict(
             row,

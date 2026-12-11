@@ -60,6 +60,13 @@ class CoverageMapTests(unittest.TestCase):
         self.assertEqual(len(linear), 1)
         self.assertEqual(linear[0]["state"], "checked_structured_not_plain")
 
+    def test_motion_row_states_answer_and_decline_boundary(self):
+        row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "two-traveler motion")
+        self.assertEqual(row["state"], "recognised_not_yet_checkable")
+        self.assertTrue(any(example.startswith("Answers on the motion checker:") for example in row["examples"]))
+        self.assertTrue(any(example.startswith("Declines when roles are unclear:") for example in row["examples"]))
+        self.assertIn("ambiguous pronouns", row["boundary"])
+
     def test_linear_inequality_set_form_runs_through_registered_checker(self):
         row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "linear inequalities")
         example = next(example for example in row["examples"] if example.startswith("case=linear-integer-implication"))
@@ -80,7 +87,7 @@ class CoverageMapTests(unittest.TestCase):
         rows = coverage.get_map()["data"]["entries"]
         self.assertEqual(
             [row["kind"] for row in rows if row["state"] == "recognised_not_yet_checkable"],
-            ["triangle midpoint", "guided proof and revision"],
+            ["two-traveler motion", "triangle midpoint", "guided proof and revision"],
         )
         self.assertEqual(
             [row["kind"] for row in rows if row["state"] == "checked_structured_not_plain" and row["kind"] == "linear inequalities"],
