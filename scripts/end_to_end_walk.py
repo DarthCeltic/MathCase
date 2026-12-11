@@ -206,8 +206,8 @@ def main() -> int:
         if not SOURCE.is_file():
             raise RuntimeError(f"missing pinned case source: {SOURCE}")
         version = _run("go-version", [args.go, "version"], cwd=ROOT, work=work)
-        if not any("go1.27.4" in line for line in version["output"]):
-            raise RuntimeError("the workbench requires Go 1.27.4; use the pinned CI/container toolchain")
+        if not any("go1.27.5" in line for line in version["output"]):
+            raise RuntimeError("the workbench requires Go 1.27.5; use the pinned CI/container toolchain")
         binary = work / ("mathcase.exe" if os.name == "nt" else "mathcase")
         _run("go-build", [args.go, "build", "-o", str(binary), "./cmd/mathcase"], cwd=ROOT, work=work)
         draft, snapshot = _draft_snapshot(work)
