@@ -238,6 +238,55 @@ class MotionPipelineTests(unittest.TestCase):
                 self.assertTrue(formalization["motion_review"])
                 self.assertNotEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
 
+    def test_relative_clause_speed_binds_to_object_and_declines_unbound_travelers(self):
+        cases = (
+            (
+                "A car, which is 30 km behind a truck that drives 60 km/h, drives 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1", "truck covers 60 km", "car covers 90 km",
+            ),
+            (
+                "A car 30 km behind a truck that drives 60 km/h drives 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1", "truck covers 60 km", "car covers 90 km",
+            ),
+            (
+                "A car 30 km behind a truck that goes 60 km/h goes 90 km/h. When does the car catch the truck?",
+                "MOTION_COMPUTED", "1", "truck covers 60 km", "car covers 90 km",
+            ),
+            (
+                "A car, which is 30 km behind a truck that drives 90 km/h, drives 60 km/h. When does the car catch the truck?",
+                "MOTION_NO_MEETING", None, "never meet", "traveler behind is slower",
+            ),
+        )
+        for question, verdict, time, first_fact, second_fact in cases:
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], verdict)
+                if time:
+                    self.assertEqual(formalization["native_result"]["time"], time)
+                self.assertIn(first_fact, formalization["plain_answer"])
+                self.assertIn(second_fact, formalization["plain_answer"])
+
+        unbound = self.state(
+            "A car is 30 km behind a truck. The car drives 90 km/h and a second car drives 60 km/h. When does it catch up?"
+        )["formalization"]
+        self.assertEqual(unbound["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertIn("exactly two travelers", unbound["teaching"])
+
+    def test_motion_does_not_turn_articles_or_ordinary_catch_into_travelers(self):
+        named = self.state(
+            "The car drives 90 km/h and the truck drives 60 km/h. The car is 30 km behind the truck. When does the car catch up?"
+        )["formalization"]
+        self.assertEqual(named["deterministic_verdict"], "MOTION_COMPUTED")
+        self.assertNotIn("The covers", named["plain_answer"])
+        self.assertNotIn("The's", named["plain_answer"])
+
+        ordinary = self.state(
+            "A van 30 km behind a truck drives 90 km/h and the truck drives 60 km/h. Does the van catch a cold?"
+        )["formalization"]
+        self.assertEqual(ordinary["deterministic_verdict"], "NOT_INTERPRETED")
+        self.assertTrue(ordinary["motion_review"])
+        self.assertIn("ordinary use", ordinary["teaching"])
+
     def test_restore_retries_legacy_profile_after_current_action_refusal(self):
         state = pipeline._initial_state(
             "00000000-0000-0000-0000-000000000003", self.OWNER_QUESTION,

@@ -4770,6 +4770,7 @@ _MOTION_TOWARD = re.compile(r"\b(?:towards?|approach(?:es|ing)?) (?:each other|o
 _MOTION_PURSUIT = r"catch(?:es|ing)?(?:\s+up(?: with| to)?|\s+(?:the|a|an)\s+\w+)?|overtak(?:e[sn]?|ing)"
 _MOTION_POSITION = r"behind|ahead of|in front of"
 _MOTION_NAMED_TRAVELER = re.compile(rf"\b{_MOTION_TRAVELER} [a-z]\b")
+_MOTION_DETERMINERS = {"a", "an", "the", "this", "that", "these", "those", "another", "second"}
 
 
 def _motion_review(reason: str) -> dict[str, Any]:
@@ -4801,24 +4802,48 @@ def _motion_trailing_traveler(
     # clauses explicitly when a position phrase gives us both nouns.
     relation_clause = re.search(
         rf"\b(?P<subject>{_MOTION_TRAVELER})\b[^.!?;]*?\b(?P<relation>behind|ahead of|in front of)\b"
-        rf"[^.!?;]*?\b(?P<object>{_MOTION_TRAVELER})\b",
+        rf"\s+(?:(?:the|a|an)\s+)?(?P<object>{_MOTION_TRAVELER})\b",
         text, re.I,
     )
-    if relation_clause and first.start() > relation_clause.end():
+    if relation_clause:
         relation_nouns = [
             index for index, noun in enumerate(nouns)
             if noun.start() >= relation_clause.start() and noun.end() <= relation_clause.end()
         ]
         if len(relation_nouns) >= 2:
             subject_index, object_index = relation_nouns[0], relation_nouns[-1]
-            speed_nouns[0] = subject_index
-            between = [
-                index for index, noun in enumerate(nouns)
-                if noun.start() >= first.end() and noun.end() <= second.start()
-                and index != subject_index
-            ]
-            if between:
-                speed_nouns[1] = between[-1]
+            object_end = nouns[object_index].end()
+            relative_speed_index = next(
+                (
+                    speed_index
+                    for speed_index, speed in enumerate((first, second))
+                    if speed.start() > object_end
+                    and re.search(r"\b(?:that|which|who)\b", text[object_end:speed.start()])
+                ),
+                None,
+            )
+            if relative_speed_index is None and first.start() > relation_clause.end():
+                speed_nouns[0] = subject_index
+                between = [
+                    index for index, noun in enumerate(nouns)
+                    if noun.start() >= first.end() and noun.end() <= second.start()
+                    and index != subject_index
+                ]
+                if between:
+                    speed_nouns[1] = between[-1]
+            else:
+                for speed_index, speed in enumerate((first, second)):
+                    if speed_index == relative_speed_index:
+                        # A speed inside a relative clause belongs to its object:
+                        # "behind a truck that drives 60 km/h".
+                        speed_nouns[speed_index] = object_index
+                    elif speed.start() > relation_clause.end():
+                        # A later speed in the main clause belongs to the subject.
+                        speed_nouns[speed_index] = subject_index
+            trailing_index = subject_index if relation_clause["relation"].casefold() == "behind" else object_index
+            relation_speeds = [index for index, noun_index in enumerate(speed_nouns) if noun_index == trailing_index]
+            if len(relation_speeds) == 1:
+                return relation_speeds[0] == 0
 
     def speed_owner(words: tuple[str, str]) -> list[str | None]:
         owners: list[str | None] = []
@@ -4836,13 +4861,15 @@ def _motion_trailing_traveler(
     # to each named traveler owns that traveler's value.
     named_relation = re.search(
         r"\b(?P<subject>[a-z][a-z'-]*)\s+is\s+[^.!?;]*?\b"
-        r"(?P<relation>behind|ahead of)\s+(?P<object>[a-z][a-z'-]*)\b",
+        r"(?P<relation>behind|ahead of)\s+(?:the\s+)?(?P<object>[a-z][a-z'-]*)\b",
         text, re.I,
     )
     if named_relation:
         subject = named_relation["subject"].casefold()
         object_name = named_relation["object"].casefold()
         owners = speed_owner((subject, object_name))
+        if subject in _MOTION_DETERMINERS or object_name in _MOTION_DETERMINERS:
+            owners = [None, None]
         if owners[0] and owners[1] and owners[0] != owners[1]:
             trailing_name = subject if named_relation["relation"].casefold() == "behind" else object_name
             if trailing_name in owners:
@@ -4971,6 +4998,8 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     if not (re.search(rf"\b{_MOTION_TRAVELER}\b", claim, re.I) or named_walkers) or not _MOTION_QUERY.search(claim):
         return None
     text = " ".join(claim.casefold().replace("’", "'").split())
+    if re.search(r"\bcatch\s+(?:a|an)\s+(?:cold|break|fire|bus)\b", text):
+        return _motion_review("I can check when two travelers meet or catch up, not an ordinary use of 'catch'.")
     if re.search(r"\b(?:cross(?:es|ing)?|intersect\w*|junction|degrees?|perpendicular)\b|°", text):
         return _motion_review("I can check two travelers on one straight route. Crossing routes need a different model.")
     if re.search(
@@ -4990,7 +5019,8 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     introductions = re.findall(rf"\b(?:a|an|another|the other) (?:{_MOTION_TRAVELER}\b|(?=leaves?\b))", text)
     if len(names) > 2 or len(introductions) > 2 or re.search(
         rf"\b(?:three|four|five|six|seven|eight|nine|ten|third|fourth|additional)\s+{_MOTION_TRAVELER}\b"
-        rf"|\b(?:a|the) (?:third|fourth)\b|\btwo {_MOTION_TRAVELER} (?:and|plus) (?:a|an|another) {_MOTION_TRAVELER}\b", text,
+        rf"|\b(?:a|the) (?:second|third|fourth)\s+{_MOTION_TRAVELER}\b(?!\s+(?:behind|ahead of|in front of)\s+(?:her|him|them|it)\b)"
+        rf"|\btwo {_MOTION_TRAVELER} (?:and|plus) (?:a|an|another) {_MOTION_TRAVELER}\b", text,
     ):
         return _motion_review("This calculation needs exactly two travelers.")
     quantities = list(_MOTION_QUANTITY.finditer(text))
@@ -5057,7 +5087,7 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
     named_labels: list[str] = []
     named_relation = re.search(
         r"\b(?P<subject>[a-z][a-z'-]*)\s+is\s+[^.!?;]*?\b"
-        r"(?P<relation>behind|ahead of)\s+(?P<object>[a-z][a-z'-]*)\b",
+        r"(?P<relation>behind|ahead of)\s+(?:the\s+)?(?P<object>[a-z][a-z'-]*)\b",
         text, re.I,
     )
     if named_relation:
@@ -5079,22 +5109,41 @@ def _motion_formalization(claim: str) -> dict[str, Any] | None:
         owner_nouns.append(preceding[-1] if preceding else None)
     relation_clause = re.search(
         rf"\b(?P<subject>{_MOTION_TRAVELER})\b[^.!?;]*?\b(?:behind|ahead of|in front of)\b"
-        rf"[^.!?;]*?\b(?P<object>{_MOTION_TRAVELER})\b",
+        rf"\s+(?:(?:the|a|an)\s+)?(?P<object>{_MOTION_TRAVELER})\b",
         text, re.I,
     )
-    if relation_clause and first.start() > relation_clause.end():
+    if relation_clause:
         relation_nouns = [
             index for index, noun in enumerate(traveler_nouns)
             if noun.start() >= relation_clause.start() and noun.end() <= relation_clause.end()
         ]
         if len(relation_nouns) >= 2:
-            owner_nouns[0] = relation_nouns[0]
-            between = [
-                index for index, noun in enumerate(traveler_nouns)
-                if noun.start() >= first.end() and noun.end() <= second.start()
-            ]
-            if between:
-                owner_nouns[1] = between[-1]
+            subject_index, object_index = relation_nouns[0], relation_nouns[-1]
+            object_end = traveler_nouns[object_index].end()
+            relative_speed_index = next(
+                (
+                    speed_index
+                    for speed_index, speed in enumerate((first, second))
+                    if speed.start() > object_end
+                    and re.search(r"\b(?:that|which|who)\b", text[object_end:speed.start()])
+                ),
+                None,
+            )
+            if relative_speed_index is None and first.start() > relation_clause.end():
+                owner_nouns[0] = subject_index
+                between = [
+                    index for index, noun in enumerate(traveler_nouns)
+                    if noun.start() >= first.end() and noun.end() <= second.start()
+                    and index != subject_index
+                ]
+                if between:
+                    owner_nouns[1] = between[-1]
+            else:
+                for speed_index, speed in enumerate((first, second)):
+                    if speed_index == relative_speed_index:
+                        owner_nouns[speed_index] = object_index
+                    elif speed.start() > relation_clause.end():
+                        owner_nouns[speed_index] = subject_index
     relation_first = re.search(
         rf"\b(?:behind|ahead of|in front of)\s+(?:the\s+)?(?P<object>{_MOTION_TRAVELER})\b"
         rf"[^.!?;]*?\b(?P<subject>{_MOTION_TRAVELER})\b",
