@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from mathcase.connect import calculus_structured, catalog, concrete_math, decimal_arithmetic, pipeline, projection, structured_math
@@ -141,6 +142,73 @@ class MotionPipelineTests(unittest.TestCase):
                 self.assertEqual(formalization["native_result"]["first_distance"], first_distance)
                 self.assertEqual(formalization["native_result"]["second_distance"], second_distance)
                 self.assertEqual(fraction_server.mathcase_replay(formalization["native_receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_pronoun_position_phrases_bind_the_named_subject(self):
+        cases = (
+            (
+                "A truck drives 60 km/h, and 30 km behind it a car drives 90 km/h in the same direction. When does the car catch the truck?",
+                "1", "60", "90",
+            ),
+            (
+                "A car goes 90 km/h and, 30 km ahead of it, a truck goes 60 km/h in the same direction. When does the car catch the truck?",
+                "1", "90", "60",
+            ),
+            (
+                "A car drives 90 km/h and 30 km ahead of it is a truck that drives 60 km/h in the same direction. When does the car catch the truck?",
+                "1", "90", "60",
+            ),
+            # Mirror forms: swap the named travelers while preserving the
+            # stated leading/trailing roles.
+            (
+                "A car drives 60 km/h, and 30 km behind it a truck drives 90 km/h in the same direction. When does the truck catch the car?",
+                "1", "60", "90",
+            ),
+            (
+                "A truck goes 90 km/h and, 30 km ahead of it, a car goes 60 km/h in the same direction. When does the truck catch the car?",
+                "1", "90", "60",
+            ),
+            (
+                "A truck drives 90 km/h and 30 km ahead of it is a car that drives 60 km/h in the same direction. When does the truck catch the car?",
+                "1", "90", "60",
+            ),
+        )
+        for question, time, first_distance, second_distance in cases:
+            with self.subTest(question=question):
+                formalization = self.state(question)["formalization"]
+                self.assertEqual(formalization["deterministic_verdict"], "MOTION_COMPUTED")
+                self.assertEqual(formalization["native_result"]["time"], time)
+                self.assertEqual(formalization["native_result"]["first_distance"], first_distance)
+                self.assertEqual(formalization["native_result"]["second_distance"], second_distance)
+
+    def test_restore_retries_legacy_profile_after_current_action_refusal(self):
+        state = pipeline._initial_state(
+            "00000000-0000-0000-0000-000000000003", self.OWNER_QUESTION,
+            "Motion legacy retry", legacy_motion=True,
+        )
+        pipeline._apply_action(
+            state,
+            "reuse_checked_step",
+            note=json.dumps({
+                "source_case": "legacy-motion",
+                "step_id": "old-check",
+                "source_receipt_sha256": "a" * 64,
+            }),
+            legacy_reuse=True,
+        )
+        packet = pipeline._checkpoint(state)
+        original_apply = pipeline._apply_action
+        calls = []
+
+        def refuse_first_pass(*args, **kwargs):
+            calls.append(kwargs.get("legacy_reuse"))
+            if len(calls) == 1:
+                raise projection.ConnectRefusal("LEGACY_RETRY", "current interpretation refused")
+            return original_apply(*args, **kwargs)
+
+        with mock.patch.object(pipeline, "_apply_action", side_effect=refuse_first_pass):
+            replayed = pipeline._restore(packet)
+        self.assertEqual(replayed["pipeline_id"], state["pipeline_id"])
+        self.assertGreaterEqual(len(calls), 2)
 
     def test_non_motion_people_persons_and_ships_do_not_enter_motion_solver(self):
         for question in (

@@ -4795,6 +4795,39 @@ def _motion_trailing_traveler(
         preceding = [index for index, noun in enumerate(nouns) if noun.end() <= speed.start()]
         speed_nouns.append(preceding[-1] if preceding else None)
 
+    # In a construction such as "30 km behind it a car drives ...", the
+    # pronoun names the traveler already introduced and the traveler after
+    # the relation is the subject of that relation.  The generic relation
+    # scan below cannot tell those roles apart: it would bind the noun before
+    # "behind" and invert the speeds.  Resolve only the unambiguous form and
+    # otherwise leave the question for clarification.
+    pronoun_relation = re.compile(
+        rf"\b(?P<relation>behind|ahead of|in front of)\s+"
+        rf"(?:it|her|him|them)\b",
+        re.I,
+    )
+    for relation_match in pronoun_relation.finditer(text):
+        before = [
+            index for index, noun in enumerate(nouns)
+            if noun.end() <= relation_match.start()
+        ]
+        after = [
+            index for index, noun in enumerate(nouns)
+            if noun.start() >= relation_match.end() and noun.end() <= second.end()
+        ]
+        if not before or not after:
+            continue  # A subject before the pronoun is handled by role_noun.
+        object_index = before[-1]
+        subject_index = after[0]
+        object_speeds = [index for index, noun_index in enumerate(speed_nouns) if noun_index == object_index]
+        subject_speeds = [index for index, noun_index in enumerate(speed_nouns) if noun_index == subject_index]
+        if len(object_speeds) != 1 or len(subject_speeds) != 1 or object_speeds == subject_speeds:
+            return None
+        object_speed, subject_speed = object_speeds[0], subject_speeds[0]
+        if relation_match["relation"].casefold() == "behind":
+            return subject_speed == 0
+        return object_speed == 0
+
     def role_noun(relation: str) -> tuple[int, str] | None:
         for match in re.finditer(rf"\b{_MOTION_TRAVELER}\b[^.!?;]*?\b(?:{relation})\b", text, re.I):
             candidates = [index for index, noun in enumerate(nouns) if noun.start() >= match.start() and noun.end() <= match.end()]
