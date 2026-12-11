@@ -62,10 +62,10 @@ class CoverageMapTests(unittest.TestCase):
 
     def test_motion_row_states_answer_and_decline_boundary(self):
         row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "two-traveler motion")
-        self.assertEqual(row["state"], "recognised_not_yet_checkable")
-        self.assertTrue(any(example.startswith("Answers on the motion checker:") for example in row["examples"]))
-        self.assertTrue(any(example.startswith("Declines when roles are unclear:") for example in row["examples"]))
-        self.assertIn("ambiguous pronouns", row["boundary"])
+        self.assertEqual(row["state"], "answers")
+        self.assertTrue(any("runners" in example and "opposite ends" in example for example in row["examples"]))
+        self.assertTrue(any("Ann" in example and "Ben" in example for example in row["examples"]))
+        self.assertIn("ambiguous positions", row["boundary"])
 
     def test_linear_inequality_set_form_runs_through_registered_checker(self):
         row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "linear inequalities")
@@ -87,7 +87,7 @@ class CoverageMapTests(unittest.TestCase):
         rows = coverage.get_map()["data"]["entries"]
         self.assertEqual(
             [row["kind"] for row in rows if row["state"] == "recognised_not_yet_checkable"],
-            ["two-traveler motion", "triangle midpoint", "guided proof and revision"],
+            ["triangle midpoint", "guided proof and revision"],
         )
         self.assertEqual(
             [row["kind"] for row in rows if row["state"] == "checked_structured_not_plain" and row["kind"] == "linear inequalities"],
