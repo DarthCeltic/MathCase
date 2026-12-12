@@ -118,7 +118,12 @@ def search(query: str = "", *, legacy: bool = False) -> list[dict[str, Any]]:
     token_source = needle if legacy else _RAMSEY_NOTATION.sub(" ", needle)
     tokens = [token for token in re.findall(r"[a-z0-9]+", token_source) if len(token) >= 2]
     if len(pairs) == 1:
-        search_words = COMMON_WORDS | {"find", "show", "prove", "proof", "proofs", "record", "records", "evidence"}
+        # Navigation words apply only to one explicitly named Ramsey pair.
+        # Mathematical qualifiers and numbers still have to match the record.
+        search_words = COMMON_WORDS | {
+            "find", "show", "prove", "proof", "proofs", "record", "records", "evidence",
+            "verify", "check", "recheck", "replay", "reproduce", "validate", "saved", "known", "bounds",
+        }
         tokens = [token for token in tokens if token not in search_words]
     if not pairs and (not tokens or all(token in COMMON_WORDS for token in tokens)):
         # Question words alone ("the", "what is") name no package.

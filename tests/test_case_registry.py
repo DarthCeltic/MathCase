@@ -67,6 +67,32 @@ class CaseRegistryTests(unittest.TestCase):
                     ["ramsey-r66-paley101-v1"],
                 )
 
+    def test_ramsey_lower_bound_navigation_preserves_specific_qualifiers(self):
+        for question in (
+            "How do I verify the lower bound for R(6,6)?",
+            "How can I check the lower bound for R(6, 6)?",
+            "Where can I replay the saved R(6,6) lower-bound evidence?",
+            "Can you reproduce the known lower bounds for R(6,6)?",
+            "How do I validate the lower bound for R(6,6)?",
+            "Recheck the R(6,6) lower-bound proof",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(
+                    [row["id"] for row in registry.search(question)],
+                    ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"],
+                )
+        for question in (
+            "How do I verify the lower bound for R(7,7)?",
+            "How do I verify the lower bound for R(6,6) and R(5,5)?",
+            "How do I verify the unicorn lower bound for R(6,6)?",
+            "How do I verify the lower bound R(6,6) >= 103?",
+            "How do I check the upper bound for R(6,6)?",
+            "verify lower bound",
+        ):
+            with self.subTest(nonmatching=question):
+                self.assertEqual(registry.search(question), [])
+        self.assertEqual(registry.search("How do I verify the lower bound for R(6,6)?", legacy=True), [])
+
     def test_public_summary_leaves_out_the_maintainers_audit_counters(self):
         self.assertEqual(
             set(registry.summary()) - {"schema", "source_revision"},

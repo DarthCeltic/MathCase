@@ -622,7 +622,6 @@ def find_case(question: str = "") -> dict:
             registry_matches = []
         elif not broad_theorem or len(ramsey_pairs) == 1:
             registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
-            ramsey_record_match = len(ramsey_pairs) == 1 and bool(registry_matches)
             if not registry_matches and "collatz" in query and not ramsey_pairs:
                 # Keep a named Collatz record visible for concrete-instance
                 # questions without pretending the instance was checked.
@@ -693,6 +692,16 @@ def find_case(question: str = "") -> dict:
             }
     if not query:
         data["counts"] = _catalog_counts([row for row in matches if not isinstance(row.get("package_id"), str)])
+    if len(ramsey_pairs) == 1 and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
+        # Saved-evidence and external-ID discovery can also return a Ramsey
+        # record. Classify what was actually returned, not just token matches.
+        for match in data["matches"]:
+            package = registry.get(match["case_id"])
+            if package is not None and ramsey_pairs.issubset(registry.ramsey_pairs(
+                " ".join((package.get("title", ""), package.get("purpose", "")))
+            )):
+                ramsey_record_match = True
+                break
     if ramsey_record_match:
         first, second = next(iter(ramsey_pairs))
         data["question_routing"] = {
