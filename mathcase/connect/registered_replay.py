@@ -452,7 +452,9 @@ def verify(packet: object) -> dict[str, Any]:
     fresh = run(package_id)
     comparable = ("schema", "adapter_version", "package_id", "source_revision", "command", "status", "exit_code",
                   "stdout_sha256", "stderr_sha256", "output_files", "evidence_class", "claim_boundary")
-    if any(packet.get(key) != fresh.get(key) for key in comparable):
+    # JSON types are part of the recorded bytes: False and 0 are different,
+    # even though Python equality considers them equal.
+    if _canonical({key: packet.get(key) for key in comparable}) != _canonical({key: fresh.get(key) for key in comparable}):
         raise projection.ConnectRefusal("REGISTERED_REPLAY_MISMATCH", "The package replay differs from the saved receipt.")
     return projection.envelope(
         {"status": "REGISTERED_REPLAY_MATCH", "package_id": package_id, "receipt": fresh,
