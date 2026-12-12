@@ -7,6 +7,13 @@ from mathcase.connect import catalog, coverage, fraction_server, pipeline, proje
 
 
 class CoverageMapTests(unittest.TestCase):
+    def test_primality_disclosure_separates_its_exact_finite_and_certified_routes(self):
+        row = next(row for row in coverage.get_map()["data"]["entries"] if row["kind"] == "bounded primality")
+        self.assertIn("first 13 prime bases below 3317044064679887385961981", row["checked_by"])
+        self.assertIn("below 3317044064679887385961981", row["boundary"])
+        self.assertIn("larger prime answers", row["boundary"])
+        self.assertIn("historical profiles", row["boundary"])
+
     @staticmethod
     def _structured_example(example: str) -> tuple[str, str, str] | None:
         if not example.startswith("kind="):
