@@ -482,6 +482,44 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_check_math",
     }
 
+    def test_registered_check_printout_over_tools_call_keeps_status_scope_and_link(self):
+        # Transport/projection controls, not substitutes for a package replay.
+        from mathcase.connect import registered_replay, registry
+        import hashlib
+
+        package_id = "riemann-source-audit-v1"
+        record = registered_replay.BRIDGE_RECORDS[package_id]
+        for status, code, phrase in (("PASS", 0, "check passed"), ("FAIL", 1, "check failed"), ("TIMEOUT", 124, "check timed out")):
+            with self.subTest(status=status):
+                receipt = {"schema": registered_replay.SCHEMA, "adapter_version": registered_replay.VERSION, "package_id": package_id,
+                           "status": status, "exit_code": code, "command": record["command"],
+                           "source_revision": registry.summary()["source_revision"], "elapsed_seconds": 0,
+                           "stdout_sha256": "a" * 64, "stderr_sha256": "b" * 64, "output_files": [],
+                           "claim_boundary": record["claim_boundary"], "evidence_class": record["evidence_class"]}
+                receipt["receipt_sha256"] = hashlib.sha256(registered_replay._canonical(receipt)).hexdigest()
+                with patch.object(registered_replay, "is_live", return_value=True), patch.object(registered_replay, "run", return_value=receipt) as runner:
+                    http_status, _, response = self.rpc("tools/call", {
+                        "name": "mathcase_check_case", "arguments": {"case_id": package_id, "inputs": {"action": "run"}},
+                    })
+                self.assertEqual(http_status, 200)
+                runner.assert_called_once_with(package_id)
+                result = response["result"]
+                self.assertFalse(result.get("isError", False))
+                self.assertEqual(result["structuredContent"]["data"]["receipt"], receipt)
+                text = result["content"][0]["text"]
+                self.assertIn(phrase, text)
+                self.assertIn(record["title"], text)
+                self.assertIn(record["claim_boundary"], text)
+                self.assertNotIn("**Question:** \n", text)
+                self.assertNotIn("#answer-receipt=", text)
+                self.assertIn(f"/blob/{registry.summary()['source_revision']}/reproduction/{package_id}/README.md", text)
+        with patch.object(registered_replay, "is_live", return_value=True), patch.object(registered_replay, "run") as runner:
+            _, _, invalid = self.rpc("tools/call", {
+                "name": "mathcase_check_case", "arguments": {"case_id": package_id, "inputs": {"action": "wrong"}},
+            })
+        runner.assert_not_called()
+        self.assertEqual(invalid["result"]["structuredContent"]["code"], "REGISTERED_INPUT_INVALID")
+
     def test_catalog_exact_decimal_question_over_streamable_http(self):
         async def check():
             from mcp import Client

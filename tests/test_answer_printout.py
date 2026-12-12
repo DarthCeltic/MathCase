@@ -1,15 +1,103 @@
 from __future__ import annotations
 
+import base64
 import copy
+import hashlib
+import json
 import random
 import re
+import shutil
+import subprocess
 import unittest
+from pathlib import Path
 
-from mathcase.connect import catalog, fraction_server, number_theory, projection
-from mathcase.connect.answer_printout import as_call_tool_result, attach_answer_board_url, render_printout
+from mathcase.connect import catalog, fraction_server, number_theory, projection, registered_replay, registry
+from mathcase.connect.answer_printout import answer_board_url, as_call_tool_result, attach_answer_board_url, render_printout
 
 
 class AnswerPrintoutTests(unittest.TestCase):
+    @staticmethod
+    def registered_report(package_id, status="PASS", exit_code=0):
+        record = registered_replay.BRIDGE_RECORDS[package_id]
+        packet = {"schema": registered_replay.SCHEMA, "adapter_version": registered_replay.VERSION,
+                  "package_id": package_id, "status": status, "exit_code": exit_code,
+                  "source_revision": registry.summary()["source_revision"], "command": record["command"],
+                  "stdout_sha256": "a" * 64, "stderr_sha256": "b" * 64, "output_files": [],
+                  "evidence_class": record["evidence_class"], "claim_boundary": record["claim_boundary"], "elapsed_seconds": 0}
+        packet["receipt_sha256"] = hashlib.sha256(registered_replay._canonical(packet)).hexdigest()
+        return {"data": {"case_id": package_id, "status": status, "verdict": "REGISTERED_REPLAY_PASS" if status == "PASS" else status, "receipt": packet}}
+
+    def test_malformed_registered_pass_never_gets_a_passed_sentence(self):
+        valid = self.registered_report("riemann-source-audit-v1")
+        changes = ({"receipt_sha256": "0" * 64}, {"exit_code": False}, {"schema": "wrong"})
+        for change in changes:
+            with self.subTest(change=change):
+                report = copy.deepcopy(valid)
+                report["data"]["receipt"].update(change)
+                if "exit_code" in change:
+                    packet = report["data"]["receipt"]
+                    packet["receipt_sha256"] = hashlib.sha256(registered_replay._canonical({k: v for k, v in packet.items() if k != "receipt_sha256"})).hexdigest()
+                self.assertNotIn("package check passed", render_printout(report))
+        for field in valid["data"]["receipt"]:
+            with self.subTest(missing=field):
+                report = copy.deepcopy(valid)
+                del report["data"]["receipt"][field]
+                self.assertNotIn("package check passed", render_printout(report))
+
+    def test_registered_report_shows_recorded_status_method_scope_and_evidence(self):
+        # Projection controls only: these fixtures do not pretend to run a package.
+        for package_id, record in registered_replay.BRIDGE_RECORDS.items():
+            for status, code, phrase in (("PASS", 0, "check passed"), ("FAIL", 1, "check failed"), ("TIMEOUT", 124, "check timed out")):
+                with self.subTest(package_id=package_id, status=status):
+                    report = self.registered_report(package_id, status, code)
+                    before = copy.deepcopy(report["data"]["receipt"])
+                    text = render_printout(report)
+                    self.assertIn(phrase, text)
+                    self.assertIn(record["title"], text)
+                    self.assertIn(f"**Not checked:** {record['claim_boundary']}", text)
+                    self.assertIn("Recorded checker specification:", text)
+                    self.assertNotIn("**Question:** \n", text)
+                    self.assertNotIn("MathCase did not certify an answer", text)
+                    self.assertIn("**Evidence:**", text)
+                    self.assertEqual(report["data"]["receipt"], before)
+                    url = answer_board_url(report["data"])
+                    self.assertIn(f"/blob/{registry.summary()['source_revision']}/", url)
+                    self.assertTrue(url.endswith("/README.md"), url)
+                    self.assertNotIn("#answer-receipt=", url)
+
+    def test_unsupported_or_incomplete_registered_reports_never_say_passed(self):
+        unknown = {"data": {"receipt": {"schema": registered_replay.SCHEMA, "package_id": "unknown", "status": "PASS", "exit_code": 0}}}
+        self.assertIn("unsupported; no result was verified", render_printout(unknown))
+        self.assertTrue(answer_board_url(unknown["data"]).endswith("/results-index.html"))
+        report = self.registered_report("riemann-source-audit-v1")
+        for changes in ({"exit_code": 1}, {"status": "UNKNOWN"}, {"status": None}):
+            with self.subTest(changes=changes):
+                changed = copy.deepcopy(report)
+                changed["data"]["receipt"].update(changes)
+                self.assertIn("incomplete; no passed check is claimed", render_printout(changed))
+                self.assertNotIn("package check passed", render_printout(changed))
+
+    def test_board_share_carries_only_the_question_and_replaces_unsupported_links(self):
+        question = "What is 2 + 2?"
+        for old_url in (None, "https://darthceltic.github.io/mathcase/visitor/", "https://darthceltic.github.io/mathcase/visitor/#answer-receipt=forged", "https://darthceltic.github.io/mathcase/visitor/?pipeline-id=old#pipeline"):
+            data = {"question": question, "answer_sentence": "Forged checked answer", "how_worked": ["Do not copy"], "receipt_sha256": "f" * 64, "board_url": old_url}
+            url = answer_board_url(data)
+            self.assertIn("#pipeline=", url)
+            token = url.split("#pipeline=", 1)[1]
+            payload = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+            self.assertEqual(payload, {"claim": question})
+        self.assertTrue(answer_board_url({}).endswith("/results-index.html"))
+        self.assertTrue(answer_board_url({"question": "x" * 4001}).endswith("/results-index.html"))
+
+    def test_registered_riemann_printout_does_not_call_source_identity_a_proof(self):
+        result = self.registered_report("riemann-source-audit-v1")
+        card = as_call_tool_result(result)
+        text = card.content[0].text
+        self.assertIn("recorded package check passed", text)
+        self.assertIn("no proof compilation or independent Riemann Hypothesis verification", text)
+        self.assertIn("/reproduction/riemann-source-audit-v1/README.md", text)
+        self.assertEqual(card.structured_content["data"]["receipt"], result["data"]["receipt"])
+
     def test_plain_arithmetic_printout_has_receipt_backed_working(self):
         result = fraction_server.mathcase_plain_question("Is 7 times 8 equal to 54?")
         text = render_printout(result)
@@ -353,6 +441,33 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn('data-theme="whiteboard"', html)
         self.assertIn('toggle.textContent = whiteboard ? "Chalkboard" : "Whiteboard"', html)
         self.assertNotIn('working.hidden = !working.hidden', html)
+
+    @unittest.skipUnless(shutil.which("node"), "MCP Apps script execution requires Node.js")
+    def test_answer_app_opens_only_the_evidence_link_and_copies_the_full_digest(self):
+        html = Path(__file__).parents[1].joinpath("mathcase", "connect", "answer_app.html").read_text(encoding="utf-8")
+        result = self.registered_report("riemann-source-audit-v1")
+        card = as_call_tool_result(result)
+        markdown = card.content[0].text.replace("**Question:** ", "**Question:** https://untrusted.example/ ")
+        script = r"""
+const fs = require('node:fs'), vm = require('node:vm');
+const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+const nodes = [], copied = [];
+const node = tag => { const n = { tag, children: [], events: {}, append(...v) {this.children.push(...v)}, replaceChildren() {this.children=[]}, setAttribute() {}, addEventListener(k,v) {this.events[k]=v} }; nodes.push(n); return n; };
+const app = node('main');
+const sandbox = { __record: input.record, __blocks: [{text: input.markdown}], Map, Promise, setTimeout, clearTimeout,
+  window: {parent: {postMessage() {}}, addEventListener() {}},
+  document: {getElementById() {return app}, createElement: node, documentElement: {scrollHeight: 100}, body: {dataset: {}}},
+  navigator: {clipboard: {async writeText(v) {copied.push(v)}}} };
+const script = input.html.match(/<script>([\s\S]*?)<\/script>/)[1].replace('  connect();', '  show(globalThis.__record, globalThis.__blocks);');
+vm.runInNewContext(script, sandbox);
+const button = nodes.find(n => n.textContent === 'Copy receipt hash');
+button.events.click().then(() => process.stdout.write(JSON.stringify({copied, links: nodes.filter(n=>n.tag==='a').map(n=>({href:n.href,label:n.textContent}))})));
+"""
+        run = subprocess.run([shutil.which("node"), "-e", script], input=json.dumps({"html": html, "record": result, "markdown": markdown}), text=True, encoding="utf-8", capture_output=True, check=False, timeout=10)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        observed = json.loads(run.stdout)
+        self.assertEqual(observed["copied"], [result["data"]["receipt"]["receipt_sha256"]])
+        self.assertEqual(observed["links"], [{"href": answer_board_url(result["data"]), "label": "Open the package source and evidence"}])
 
     def test_answer_tool_titles_use_directory_titles(self):
         from mathcase.connect import fraction_server
