@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = PROJECT_ROOT / "reproduction" / "CASE_REGISTRY.json"
 SCHEMA = "mathcase-case-registry-v1"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_RAMSEY_NOTATION = re.compile(r"\br\s*\(\s*([0-9]+)\s*,\s*([0-9]+)\s*\)", re.IGNORECASE)
 
 
 @lru_cache(maxsize=1)
@@ -99,15 +100,32 @@ COMMON_WORDS = frozenset((
 ))
 
 
-def search(query: str = "") -> list[dict[str, Any]]:
+def ramsey_pairs(text: str) -> set[tuple[str, str]]:
+    """Keep both written parameters together when matching saved Ramsey cases."""
+    return set(_RAMSEY_NOTATION.findall(text))
+
+
+def search(query: str = "", *, legacy: bool = False) -> list[dict[str, Any]]:
     needle = query.strip().casefold()
     if not needle:
         return list(load()["entries"])
     # Match meaningful words rather than requiring a whole natural-language
     # question to occur verbatim.  This keeps discovery useful for phrases
     # such as "Paley R(6,6) graph" while avoiding one-letter punctuation noise.
-    tokens = [token for token in re.findall(r"[a-z0-9]+", needle) if len(token) >= 2]
-    if not tokens or all(token in COMMON_WORDS for token in tokens):
+    # Keep both Ramsey parameters together: dropping their single digits
+    # would lose R(6,6), or let a Paley query for R(7,7) match R(6,6).
+    pairs = set() if legacy else ramsey_pairs(needle)
+    token_source = needle if legacy else _RAMSEY_NOTATION.sub(" ", needle)
+    tokens = [token for token in re.findall(r"[a-z0-9]+", token_source) if len(token) >= 2]
+    if len(pairs) == 1:
+        # Navigation words apply only to one explicitly named Ramsey pair.
+        # Mathematical qualifiers and numbers still have to match the record.
+        search_words = COMMON_WORDS | {
+            "find", "show", "prove", "proof", "proofs", "record", "records", "evidence",
+            "verify", "check", "recheck", "replay", "reproduce", "validate", "saved", "known", "bounds",
+        }
+        tokens = [token for token in tokens if token not in search_words]
+    if not pairs and (not tokens or all(token in COMMON_WORDS for token in tokens)):
         # Question words alone ("the", "what is") name no package.
         return []
     return [
@@ -115,6 +133,9 @@ def search(query: str = "") -> list[dict[str, Any]]:
         if all(token in " ".join(
             (row.get("id", ""), row.get("title", ""), row.get("purpose", ""), row.get("path", ""))
         ).casefold() for token in tokens)
+        and pairs.issubset(ramsey_pairs(" ".join(
+            (row.get("id", ""), row.get("title", ""), row.get("purpose", ""))
+        ).casefold()))
     ]
 
 

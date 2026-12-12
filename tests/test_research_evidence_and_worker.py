@@ -10,6 +10,23 @@ from mathcase.connect import catalog, recorded_lean, research_evidence
 
 
 class ResearchEvidenceAndWorkerTests(unittest.TestCase):
+    def test_named_paley_discovery_respects_explicit_ramsey_parameters(self):
+        for prompt in ("Ramsey Paley R(6,6) graph", "Ramsey Paley R(6, 6) graph", "Ramsey Paley graph"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(
+                    [row["case_id"] for row in research_evidence.find_case(prompt)["data"]["matches"]],
+                    ["ramsey-r66-paley101-v1"],
+                )
+                self.assertEqual(
+                    [row["case_id"] for row in catalog.find_case(prompt)["data"]["matches"]],
+                    ["ramsey-r66-paley101-v1"],
+                )
+        for prompt in ("Ramsey Paley R(7,7) graph", "Ramsey Paley R(5,5) graph", "Ramsey Paley R(6,60) graph",
+                       "ramsey-r66-paley101-v1 R(7,7)", "Ramsey Paley R(6,6) and R(7,7)"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(research_evidence.find_case(prompt)["data"]["matches"], [])
+                self.assertEqual(catalog.find_case(prompt)["data"]["matches"], [])
+
     def test_formal_index_pin_and_fixture_are_bounded_and_offline(self):
         pin = research_evidence.formal_index_pin()
         self.assertEqual(pin["revision"], "8edf4b349ed4476820f1a7a5e1d73efe135ebf5a")
@@ -148,7 +165,9 @@ class ResearchEvidenceAndWorkerTests(unittest.TestCase):
                     self.assertEqual(first["tool"], "mathcase_check_case")
                     self.assertIn(first["availability"], {"live", "package-replay"})
 
-        self.assertEqual(catalog.find_case("What is R(5,5)?")["data"]["matches"], [])
+        r55 = catalog.find_case("What is R(5,5)?")["data"]
+        self.assertEqual([row["case_id"] for row in r55["matches"]], ["ramsey-r55-lean-v1"])
+        self.assertEqual(r55["question_routing"]["status"], "MATCHING_RECORDS_ONLY")
 
     def test_allowlist_and_package_records_are_distinct(self):
         rows = research_evidence._records()

@@ -274,7 +274,7 @@ def _find_case_legacy(question: str = "") -> dict:
     if query:
         candidates = []
         saved_matches = []
-        for saved in research_evidence.find_case(question)["data"]["matches"]:
+        for saved in research_evidence.find_case(question, legacy=True)["data"]["matches"]:
             package = registry.get(saved["case_id"])
             saved_matches.append(_registry_discovery_case(package) if package is not None else saved)
         if recorded_lean.matches(query):
@@ -292,7 +292,7 @@ def _find_case_legacy(question: str = "") -> dict:
             candidates.append(LINEAR)
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             candidates.append(kit_order.CASE_ID)
-        registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+        registry_matches = [_registry_discovery_case(row) for row in registry.search(query, legacy=True)]
     else:
         candidates = list(_LEGACY_TITLES)
     matches = [_catalog_match(key) for key in candidates]
@@ -543,6 +543,8 @@ def find_case(question: str = "") -> dict:
     if not isinstance(question, str) or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     query = question.strip().casefold()
+    ramsey_pairs = registry.ramsey_pairs(query)
+    ramsey_record_match = False
     registry_matches = []
     saved_matches = []
     parity_claim = None
@@ -618,9 +620,9 @@ def find_case(question: str = "") -> dict:
             # broad registry token search would otherwise surface unrelated
             # package descriptions containing the word "ratio".
             registry_matches = []
-        elif not broad_theorem:
+        elif not broad_theorem or len(ramsey_pairs) == 1:
             registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
-            if not registry_matches and "collatz" in query:
+            if not registry_matches and "collatz" in query and not ramsey_pairs:
                 # Keep a named Collatz record visible for concrete-instance
                 # questions without pretending the instance was checked.
                 registry_matches = [
@@ -690,7 +692,24 @@ def find_case(question: str = "") -> dict:
             }
     if not query:
         data["counts"] = _catalog_counts([row for row in matches if not isinstance(row.get("package_id"), str)])
-    if query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
+    if len(ramsey_pairs) == 1 and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
+        # Saved-evidence and external-ID discovery can also return a Ramsey
+        # record. Classify what was actually returned, not just token matches.
+        for match in data["matches"]:
+            package = registry.get(match["case_id"])
+            if package is not None and ramsey_pairs.issubset(registry.ramsey_pairs(
+                " ".join((package.get("title", ""), package.get("purpose", "")))
+            )):
+                ramsey_record_match = True
+                break
+    if ramsey_record_match:
+        first, second = next(iter(ramsey_pairs))
+        data["question_routing"] = {
+            "status": "MATCHING_RECORDS_ONLY",
+            "reason_code": "RAMSEY_LOWER_BOUND_RECORDS",
+            "next_step": f"These records concern known lower bounds for R({first},{second}). They do not determine its exact value. No checker ran during this search.",
+        }
+    elif query and not candidates and not saved_matches and not plain_integer_question and not _sqrt2_rationality_intent(query) and not _riemann_hypothesis_intent(query):
         broad_theorem = bool(re.search(r"\b(prove|proof|theorem|conjecture|every|always|goldbach)\b|\bfor all\b", query))
         data["question_routing"] = {
             "status": "NO_TYPED_CHECKER_MATCH",

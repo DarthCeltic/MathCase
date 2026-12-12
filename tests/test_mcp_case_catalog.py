@@ -45,6 +45,49 @@ def rehash(receipt):
 
 
 class OverviewTests(unittest.TestCase):
+    def test_ramsey_navigation_and_saved_matches_remain_lower_bound_records_only(self):
+        warning = {
+            "status": "MATCHING_RECORDS_ONLY",
+            "reason_code": "RAMSEY_LOWER_BOUND_RECORDS",
+            "next_step": "These records concern known lower bounds for R(6,6). They do not determine its exact value. No checker ran during this search.",
+        }
+        questions = (
+            ("How do I verify the lower bound for R(6,6)?", ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]),
+            ("How can I check the lower bound for R(6, 6)?", ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]),
+            ("Can you reproduce the known lower bounds for R(6,6)?", ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]),
+            ("Is R(6,6) exactly 102?", ["ramsey-r66-paley101-v1"]),
+            ("Is R(6, 6) equal to 102?", ["ramsey-r66-paley101-v1"]),
+            ("Does R(6,6) have exact value 102?", ["ramsey-r66-paley101-v1"]),
+        )
+        with patch.object(catalog, "check_case", side_effect=AssertionError("discovery must not run a checker")):
+            for question, expected in questions:
+                with self.subTest(question=question):
+                    data = public.mathcase_find_case(question)["data"]
+                    self.assertEqual([row["case_id"] for row in data["matches"]], expected)
+                    self.assertEqual(data["question_routing"], warning)
+                    self.assertTrue(all("lower bound" in row["purpose"] for row in data["matches"]))
+                    self.assertNotIn("receipt", data)
+                    self.assertNotIn("verdict", data)
+        for question in (
+            "How do I verify the lower bound for R(7,7)?",
+            "How do I check the lower bound for R(6,6) and R(5,5)?",
+            "How do I validate the unicorn lower bound for R(6,6)?",
+            "How do I verify the lower bound R(6,6) >= 103?",
+        ):
+            with self.subTest(nonmatching=question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual(data["matches"], [])
+                self.assertEqual(data["registry_matches"], [])
+                self.assertNotEqual(data["question_routing"]["reason_code"], "RAMSEY_LOWER_BOUND_RECORDS")
+        for question, expected in (
+            ("R(7,7) Riemann hypothesis proof", ["riemann-source-audit-v1"]),
+            ("R(6,6) sqrt(2) irrational proof", ["prime-sqrt2-source-replay-v1"]),
+        ):
+            with self.subTest(unrelated=question):
+                data = catalog.find_case(question)["data"]
+                self.assertEqual([row["case_id"] for row in data["matches"]], expected)
+                self.assertNotEqual(data.get("question_routing", {}).get("reason_code"), "RAMSEY_LOWER_BOUND_RECORDS")
+
     def test_an_erdos_number_or_a_declaration_name_finds_the_matching_case(self):
         for question in ("Erdős 242", "Erdos problem 242", "erdos_242", "https://www.erdosproblems.com/242", "Is there a case for Erdos #242?"):
             with self.subTest(question):
