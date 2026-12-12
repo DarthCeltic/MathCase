@@ -16,6 +16,14 @@ from mathcase.connect.answer_printout import answer_board_url, as_call_tool_resu
 
 
 class AnswerPrintoutTests(unittest.TestCase):
+    def test_link_presentation_does_not_expand_the_structured_data_contract(self):
+        for result in ({"data": {"question": "Is 91 prime?"}}, self.registered_report("riemann-source-audit-v1")):
+            expected = copy.deepcopy(result)
+            expected["data"]["board_url"] = answer_board_url(expected["data"])
+            self.assertEqual(attach_answer_board_url(result), expected)
+            self.assertNotIn("board_link_label", result["data"])
+        self.assertIn("Open the package source and evidence", render_printout(result))
+
     @staticmethod
     def registered_report(package_id, status="PASS", exit_code=0):
         record = registered_replay.BRIDGE_RECORDS[package_id]

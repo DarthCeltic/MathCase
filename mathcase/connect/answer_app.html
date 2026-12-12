@@ -91,7 +91,7 @@
     app.append(receipt);
     if (digest) { const copy = text("button", "Copy receipt hash"); copy.type = "button"; copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(digest); copy.textContent = "Copied"; } catch { copy.textContent = "Copy it from the receipt"; } }); app.append(copy); }
     const url = typeof data.board_url === "string" ? data.board_url : "";
-    if (url) { const open = text("a", data.board_link_label || "Open the MathCase board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Link opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
+    if (url) { const label = url.startsWith("https://darthceltic.github.io/mathcase/visitor/") ? "Open the MathCase board" : "Open the package source and evidence"; const open = text("a", data.board_link_label || label); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Link opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
     notifySize();
   };
 

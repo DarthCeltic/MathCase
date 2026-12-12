@@ -89,7 +89,6 @@ def attach_answer_board_url(result: dict[str, Any]) -> dict[str, Any]:
     data = result.get("data")
     if isinstance(data, dict):
         data["board_url"] = answer_board_url(data)
-        data["board_link_label"] = _answer_link_label(data["board_url"])
     return result
 
 
