@@ -30,22 +30,35 @@ class CaseRegistryTests(unittest.TestCase):
         self.assertEqual(len(registry.search("R(6,6)")), 2)
 
     def test_ramsey_notation_search_keeps_both_parameters_and_spacing(self):
-        for question in ("R(6,6)", "R(6, 6)", "r ( 6 , 6 )"):
+        for question in ("R(6,6)", "R(6, 6)", "r ( 6 , 6 )", "R(6,6) proof", "What is R(6,6)?", "Show the proof of R(6, 6)"):
             with self.subTest(question=question):
                 expected = ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]
                 self.assertEqual([row["id"] for row in registry.search(question)], expected)
                 found = catalog.find_case(question)["data"]
                 self.assertEqual([row["case_id"] for row in found["registry_matches"]], expected)
                 self.assertEqual([row["case_id"] for row in found["matches"]], expected)
-        for question in ("R(5,5)", "R(5, 5)", "r ( 5 , 5 )"):
+                self.assertEqual(found["question_routing"]["status"], "MATCHING_RECORDS_ONLY")
+                self.assertEqual(
+                    found["question_routing"]["next_step"],
+                    "These records concern known lower bounds for R(6,6). They do not determine its exact value. No checker ran during this search.",
+                )
+                self.assertNotIn("receipt", found)
+                self.assertNotIn("verdict", found)
+        for question in ("R(5,5)", "R(5, 5)", "r ( 5 , 5 )", "What is R(5,5)?", "R(5,5) proof"):
             with self.subTest(question=question):
                 self.assertEqual([row["id"] for row in registry.search(question)], ["ramsey-r55-lean-v1"])
 
     def test_ramsey_notation_does_not_substitute_another_pair(self):
-        for question in ("R(7,7)", "R(6,5)", "R(6,60)", "R(66,66)", "Paley R(7,7) graph", "Paley R(5,5) graph"):
+        for question in ("R(7,7)", "R(6,5)", "R(6,60)", "R(66,66)", "Paley R(7,7) graph", "Paley R(5,5) graph",
+                         "What is R(7,7)?", "R(7,7) proof", "R(6,6) and R(5,5) proof", "R(6,6) unicorn", "R(6,6) >= 103 proof", "R(7,7) collatz proof"):
             with self.subTest(question=question):
                 self.assertEqual(registry.search(question), [])
                 self.assertEqual(catalog.find_case(question)["data"]["registry_matches"], [])
+                self.assertEqual(catalog.find_case(question)["data"]["matches"], [])
+        for question in ("R(7,7) Riemann hypothesis proof", "R(6,6) sqrt(2) irrational proof"):
+            with self.subTest(unrelated=question):
+                routing = catalog.find_case(question)["data"].get("question_routing", {})
+                self.assertNotEqual(routing.get("reason_code"), "RAMSEY_LOWER_BOUND_RECORDS")
         for question in ("Paley R(6,6) graph", "Paley R(6, 6) graph", "ramsey-r66-paley101-v1"):
             with self.subTest(question=question):
                 self.assertEqual([row["id"] for row in registry.search(question)], ["ramsey-r66-paley101-v1"])

@@ -165,7 +165,9 @@ class ResearchEvidenceAndWorkerTests(unittest.TestCase):
                     self.assertEqual(first["tool"], "mathcase_check_case")
                     self.assertIn(first["availability"], {"live", "package-replay"})
 
-        self.assertEqual(catalog.find_case("What is R(5,5)?")["data"]["matches"], [])
+        r55 = catalog.find_case("What is R(5,5)?")["data"]
+        self.assertEqual([row["case_id"] for row in r55["matches"]], ["ramsey-r55-lean-v1"])
+        self.assertEqual(r55["question_routing"]["status"], "MATCHING_RECORDS_ONLY")
 
     def test_allowlist_and_package_records_are_distinct(self):
         rows = research_evidence._records()
