@@ -743,7 +743,8 @@ def _question_for_printout(data: dict[str, Any]) -> str:
         problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
         return one_line(f"Is {problem} prime? (claimed answer: {claimed})")
-    return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
+    recorded_claim = next((receipt[key] for key in ("normalized_claim", "claim") if receipt and isinstance(receipt.get(key), str)), "")
+    return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or recorded_claim)
 
 
 def render_printout(result: dict[str, Any]) -> str:

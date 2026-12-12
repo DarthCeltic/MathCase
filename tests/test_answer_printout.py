@@ -149,6 +149,19 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn("Receipt", text)
         self.assertIn("Open the MathCase board", text)
 
+    def test_typed_rational_claim_shares_its_recorded_target_instead_of_a_blank_question(self):
+        result = fraction_server.mathcase_check_case("rational-arithmetic", {"claim": "1/2 + 1/3 = 2/5"})
+        text = render_printout(result)
+        receipt = result["data"]["receipt"]
+        recorded = "1/2 + 1/3 = 2/5"
+        self.assertEqual(receipt.get("normalized_claim") or receipt["claim"], recorded)
+        self.assertIn(f"**Question:** {recorded}", text)
+        self.assertIn("**Answer:** False", text)
+        self.assertIn("1/2 + 1/3 = 5/6", text)
+        token = answer_board_url(result["data"]).split("#pipeline=", 1)[1]
+        self.assertEqual(json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))), {"claim": recorded})
+        self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+
     def test_existing_case_board_path_is_preserved(self):
         result = {"data": {"board_url": "https://darthceltic.github.io/mathcase/visitor/kit-order.html"}}
         self.assertEqual(attach_answer_board_url(result)["data"]["board_url"], result["data"]["board_url"])
