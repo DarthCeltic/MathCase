@@ -390,6 +390,31 @@ def _integer_factorization_sentence(n: int, evidence: Any = None) -> str:
     return f"{n} has no divisor from 2 to {limit}, and {limit + 1} × {limit + 1} is more than {n}, so {n} is prime."
 
 
+def _primality_process(evidence: Any = None) -> list[str]:
+    """Describe the method recorded by this receipt, including legacy evidence."""
+    if not isinstance(evidence, dict) or not evidence.get("method"):
+        return ["Factored the integer by exact trial division.", "Ran the bounded primality checker."]
+    method = evidence["method"]
+    if method == number_theory.MERSENNE_METHOD:
+        return ["Ran the exact Lucas–Lehmer test for the recorded Mersenne exponent."]
+    if method == "algebraic factor":
+        return ["Checked the composite exponent and its exact algebraic factor."]
+    if method == "direct":
+        return ["Checked the recorded small Mersenne value directly."]
+    if method == "miller-strong-probable-prime-test":
+        count = evidence["bases_tested"]
+        steps = [f"Ran Miller's modular test for {count} recorded prime {'base' if count == 1 else 'bases'}."]
+        if "witness" in evidence:
+            steps.append(f"The recorded compositeness witness is base {evidence['witness']}; no hypothesis is needed.")
+        elif "theorem" in evidence:
+            steps.append(f"Used the finite bound in {number_theory.SORENSON_WEBSTER_CITATION}; no hypothesis is needed.")
+        else:
+            steps.append(f"Used the recorded base cutoff {evidence['base_bound']} and the upstream-certified Dirichlet-GRH result; {number_theory.PRIMALITY_STEP}.")
+            steps.append("The Riemann source audit checks pinned source identity; it is not a Lean proof replay.")
+        return steps
+    return ["The receipt records the primality method; no trial-division run is claimed."]
+
+
 def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any, evidence: Any = None) -> list[str]:
     args = arguments if isinstance(arguments, dict) else {}
     result_text = _fraction_text(result)
@@ -527,8 +552,14 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             answer = f"True — {problem} is {result_kind}."
         elif verdict == "NUMBER_FALSE":
             answer = f"False — {problem} is {result_kind}, not {claimed}."
-        working = [_integer_factorization_sentence(int(problem), {"prime": result_kind == "prime", **receipt_result} if isinstance(receipt_result, dict) else None)]
-        process = ["Factored the integer by exact trial division.", "Ran the bounded primality checker."]
+        evidence = {"prime": result_kind == "prime", **receipt_result}
+        if "method" in evidence:
+            answer = str(data.get("answer_sentence") or answer)
+        if "exponent" in evidence:
+            working = number_theory.mersenne_working(int(evidence["exponent"]), evidence)
+        else:
+            working = [_integer_factorization_sentence(int(evidence.get("n", problem)), evidence)]
+        process = _primality_process(evidence)
     elif receipt and receipt.get("schema") == "mathcase-rational-polynomial-roots-v2":
         roots = receipt.get("roots", [])
         question = str(data.get("question", ""))
@@ -593,15 +624,17 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             n = int(arguments["n"])
             if result is False:
                 answer = f"False — {n} is not prime"
-            working = [_integer_factorization_sentence(n)]
-            process = ["Parsed the integer input exactly.", "Ran the bounded primality checker."]
+            working = [_integer_factorization_sentence(n, receipt.get("evidence"))]
         else:
             working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
             if what_is and operation in {"gcd", "lcm", "is_prime", "is_composite", "is_divisible"}:
                 answer = str(data.get("answer_sentence") or answer)
         if expected is not None and verdict == "CONCRETE_FALSE":
             working.append(f"The claimed value was {expected}.")
-        process = ["Parsed the typed operation and arguments.", "Ran the bounded exact arithmetic checker."]
+        if operation in {"is_prime", "is_composite", "is_mersenne_prime"}:
+            process = _primality_process(receipt.get("evidence"))
+        else:
+            process = ["Parsed the typed operation and arguments.", "Ran the bounded exact arithmetic checker."]
     elif data.get("verdict") in {"IDENTITY_VERIFIED", "IDENTITY_FALSE"} and isinstance(data.get("cross_products"), dict):
         statement = str(data.get("statement", "the supplied identity"))
         cross = data["cross_products"]
