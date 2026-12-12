@@ -1,5 +1,7 @@
 # MathCase
 
+<img src="assets/mathcase-branding-kit/mathcase-lockup-960.png" alt="MathCase logo showing an open case with glowing mathematical symbols" width="330">
+
 [![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
 
 MathCase checks math your AI gives it. Every checked answer comes with a receipt
