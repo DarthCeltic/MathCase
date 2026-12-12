@@ -79,6 +79,21 @@ def _source_rows(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list
     return observed, receipts
 
 
+def _replay_sample(receipts: list[dict[str, Any]], first: int = 5) -> list[dict[str, Any]]:
+    """The first few receipts plus one per receipt family, so each family is replayed on the host.
+
+    A fixed prefix of the question list missed every one of the 28 rows whose
+    receipts differed once; a family here is a receipt schema.
+    """
+    chosen = list(receipts[:first])
+    seen = {receipt.get("schema") for receipt in chosen}
+    for receipt in receipts[first:]:
+        if receipt.get("schema") not in seen:
+            seen.add(receipt.get("schema"))
+            chosen.append(receipt)
+    return chosen
+
+
 def _json_rpc(endpoint: str, name: str, arguments: dict[str, Any], request_id: int) -> dict[str, Any]:
     body = json.dumps({
         "jsonrpc": "2.0",
@@ -263,7 +278,7 @@ def main() -> int:
     differences = [row for row in table if not row["same_on_source_board_host"]]
 
     replay_rows: list[dict[str, Any]] = []
-    for request_id, receipt in enumerate(receipts[:5], start=10_001):
+    for request_id, receipt in enumerate(_replay_sample(receipts), start=10_001):
         host = _structured(_json_rpc(args.host_url, "mathcase_replay", {"packet": receipt}, request_id)).get("data", {})
         replay_rows.append({
             "receipt_sha256": receipt["receipt_sha256"],
