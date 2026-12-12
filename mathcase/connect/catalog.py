@@ -274,7 +274,7 @@ def _find_case_legacy(question: str = "") -> dict:
     if query:
         candidates = []
         saved_matches = []
-        for saved in research_evidence.find_case(question)["data"]["matches"]:
+        for saved in research_evidence.find_case(question, legacy=True)["data"]["matches"]:
             package = registry.get(saved["case_id"])
             saved_matches.append(_registry_discovery_case(package) if package is not None else saved)
         if recorded_lean.matches(query):
@@ -292,7 +292,7 @@ def _find_case_legacy(question: str = "") -> dict:
             candidates.append(LINEAR)
         if kit_order.CASE_ID in query or re.search(r"\b(kit|kits|pack|packs)\b", query):
             candidates.append(kit_order.CASE_ID)
-        registry_matches = [_registry_discovery_case(row) for row in registry.search(query)]
+        registry_matches = [_registry_discovery_case(row) for row in registry.search(query, legacy=True)]
     else:
         candidates = list(_LEGACY_TITLES)
     matches = [_catalog_match(key) for key in candidates]

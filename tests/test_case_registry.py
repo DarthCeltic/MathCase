@@ -12,6 +12,48 @@ from mathcase.connect import catalog, registry
 
 
 class CaseRegistryTests(unittest.TestCase):
+    def test_new_ramsey_alias_preserves_a_frozen_pipeline_discovery_checkpoint(self):
+        from mathcase.connect import pipeline
+
+        # Captured from the unchanged public 01864d3c implementation.
+        packet = {
+            "schema": "mathcase-pipeline-checkpoint-v1",
+            "pipeline_id": "967d3dc1-a7d7-44a1-9e4f-9dfeb667f25f",
+            "title": "Ramsey discovery",
+            "original_claim": "Find saved R(6,6) evidence",
+            "actions": [{"action": "clarify_claim", "note": '{"assumptions": [], "domain": "finite graphs", "meaning": "Find saved R(6,6) lower-bound evidence"}'}],
+            "state_sha256": "41d59a3772a5a8d79dacf4393e8e86a8b4415e00ceaf84eb4149a7cb51803c97",
+            "checkpoint_sha256": "a720170360f4e5965e313bdca6b07f32dc1817a5d7f5fc68e6dc4b0439997d03",
+        }
+        self.assertEqual(pipeline.pipeline_status(checkpoint=packet)["data"]["checkpoint"], packet)
+        self.assertEqual(registry.search("R(6,6)", legacy=True), [])
+        self.assertEqual(len(registry.search("R(6,6)")), 2)
+
+    def test_ramsey_notation_search_keeps_both_parameters_and_spacing(self):
+        for question in ("R(6,6)", "R(6, 6)", "r ( 6 , 6 )"):
+            with self.subTest(question=question):
+                expected = ["ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"]
+                self.assertEqual([row["id"] for row in registry.search(question)], expected)
+                found = catalog.find_case(question)["data"]
+                self.assertEqual([row["case_id"] for row in found["registry_matches"]], expected)
+                self.assertEqual([row["case_id"] for row in found["matches"]], expected)
+        for question in ("R(5,5)", "R(5, 5)", "r ( 5 , 5 )"):
+            with self.subTest(question=question):
+                self.assertEqual([row["id"] for row in registry.search(question)], ["ramsey-r55-lean-v1"])
+
+    def test_ramsey_notation_does_not_substitute_another_pair(self):
+        for question in ("R(7,7)", "R(6,5)", "R(6,60)", "R(66,66)", "Paley R(7,7) graph", "Paley R(5,5) graph"):
+            with self.subTest(question=question):
+                self.assertEqual(registry.search(question), [])
+                self.assertEqual(catalog.find_case(question)["data"]["registry_matches"], [])
+        for question in ("Paley R(6,6) graph", "Paley R(6, 6) graph", "ramsey-r66-paley101-v1"):
+            with self.subTest(question=question):
+                self.assertEqual([row["id"] for row in registry.search(question)], ["ramsey-r66-paley101-v1"])
+                self.assertEqual(
+                    [row["case_id"] for row in catalog.find_case(question)["data"]["registry_matches"]],
+                    ["ramsey-r66-paley101-v1"],
+                )
+
     def test_public_summary_leaves_out_the_maintainers_audit_counters(self):
         self.assertEqual(
             set(registry.summary()) - {"schema", "source_revision"},

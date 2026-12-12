@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from mathcase.connect import projection
+from mathcase.connect import projection, registry
 
 
 ALLOWLIST = Path(__file__).resolve().parents[2] / "research" / "public-mcp-evidence-v1" / "allowlist.json"
@@ -153,7 +153,7 @@ def _snapshot(row: dict[str, Any]) -> dict[str, str] | None:
             "url": f"https://github.com/{repo}/blob/{rev}/{path}"}
 
 
-def find_case(question: str) -> dict[str, Any]:
+def find_case(question: str, *, legacy: bool = False) -> dict[str, Any]:
     if not isinstance(question, str) or len(question) > 500:
         raise projection.ConnectRefusal("QUESTION_INVALID", "Use at most 500 characters.")
     q = question.casefold()
@@ -162,7 +162,8 @@ def find_case(question: str) -> dict[str, Any]:
     r66 = re.search(r"r\s*\(?\s*6\s*,\s*6\s*\)?", q)
     named_paley = "ramsey" in q and re.search(r"paley|101[- ]vertex|102", q)
     pinned_lower_bound = r66 and re.search(r"101[- ]vertex|102", q)
-    if "ramsey-r66-paley101-v1" in q or named_paley or pinned_lower_bound:
+    matching_pair = legacy or registry.ramsey_pairs(q).issubset(registry.ramsey_pairs(rows["ramsey-r66-paley101-v1"]["title"]))
+    if matching_pair and ("ramsey-r66-paley101-v1" in q or named_paley or pinned_lower_bound):
         row = rows["ramsey-r66-paley101-v1"]
         matches.append({"case_id": row["package_id"], "title": row["title"], "tool": "mathcase_get_evidence",
                         "availability": "package-replay", "reason": row["claim_boundary"]})
