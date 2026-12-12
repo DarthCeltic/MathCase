@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import copy
+import random
 import re
 import unittest
 
-from mathcase.connect import fraction_server
+from mathcase.connect import catalog, fraction_server, number_theory, projection
 from mathcase.connect.answer_printout import as_call_tool_result, attach_answer_board_url, render_printout
 
 
@@ -194,6 +196,79 @@ class AnswerPrintoutTests(unittest.TestCase):
         self.assertIn("Is 91 prime? (claimed answer: prime)", text)
         self.assertIn("91 = 7 × 13.", text)
         self.assertIn("Factored the integer by exact trial division.", text)
+
+    def test_primality_methods_and_receipts_keep_their_recorded_threshold_routes(self):
+        # Saved from the public 01864d3c implementation, before this prose repair.
+        cases = (
+            ("1000000000000", "composite", "trial division", "d706b8931eafcdbf83c837b18f66e9d9325a74e5ed8c24954a8232b8ed14e491"),
+            ("1000000000002", "composite", "Miller's modular test", "15598e7a7d0640923fe682ea6cb0de6750752f1bf24cad24ba3f024fd4fb74fd"),
+            ("1000000000004", "composite", "Miller's modular test", "15ba4cc9a2edefc31f2de2e293c2a3608c8d8d372dea67a4b4db2847ba3ea21f"),
+            ("1000000000039", "prime", "finite bound", "a38bcba310033dc2680e04730e35aad3c4450f24aa750f0bfee5d4c98747dbf6"),
+            ("3317044064679887385961981", "composite", "witness is base 43", "1074ce9ea10dc809ab8a0b69db50dfb739213b44bcd3043693a16838a418e56d"),
+            ("3317044064679887385962123", "prime", "Dirichlet-GRH", "24fba5d44860ea543ce64cbff2b9b5cbf3b2ac62a779696bc1c7e555e9868756"),
+            ("2^127-1", "prime", "Lucas–Lehmer", "5d190b73d9903b6d3ca58a50a273395af5988f0dea8d9e12d1897e9a2975ca63"),
+            ("2^91-1", "composite", "algebraic factor", "62b222f0cf9bedf45a531a9c4e235a6aa512da34018959c9ee23771ea1ccffff"),
+            ("170141183460469231731687303715884105727", "prime", "Dirichlet-GRH", "3b6ddde53f695c24ebdc76e35899164442bd00809aa291015061dc341cbe111d"),
+        )
+        for problem, claim, method, digest in cases:
+            with self.subTest(problem=problem):
+                result = fraction_server.mathcase_check_math("primality", problem, claim)
+                receipt = result["data"]["receipt"]
+                text = render_printout(result)
+                self.assertEqual(receipt["receipt_sha256"], digest)
+                self.assertIn(method, text)
+                self.assertNotIn("-1 more times", text)
+                self.assertNotIn("Displayed the engine result without reinterpreting", text)
+                if problem != "1000000000000":
+                    self.assertNotIn("trial division", text)
+                if problem == "1000000000039":
+                    self.assertNotIn("GRH", text)
+                if method == "Dirichlet-GRH":
+                    self.assertIn("source identity; it is not a Lean proof replay", text)
+                self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                forged = copy.deepcopy(receipt)
+                forged["result"]["claimed"] = "prime" if claim == "composite" else "composite"
+                with self.assertRaises(projection.ConnectRefusal):
+                    catalog.replay(forged)
+
+    def test_even_composite_working_has_an_exact_factor_and_no_negative_step_count(self):
+        rng = random.Random(20261211)
+        values = [1000000000002, 1000000000004]
+        for digits in (13, 26, 85, 86, 100, 400, 1000):
+            values.extend(2 * rng.randrange((10 ** (digits - 1) + 1) // 2, 10**digits // 2) for _ in range(30))
+        self.assertEqual(len(set(values)), 212)
+        for n in values:
+            with self.subTest(n=n):
+                data = fraction_server.mathcase_check_math("primality", str(n), "composite")["data"]
+                working = " ".join(data["how_worked"])
+                self.assertEqual(data["verdict"], "NUMBER_TRUE")
+                self.assertEqual(divmod(n, 2), (n // 2, 0))
+                self.assertIn(f"{n} = 2 × {n // 2}", working)
+                self.assertIn("No squaring steps are needed", working)
+                self.assertNotIn("-1 more times", working)
+                false_claim = fraction_server.mathcase_check_math("primality", str(n), "prime")["data"]
+                self.assertEqual(false_claim["verdict"], "NUMBER_FALSE")
+                self.assertIn(f"False — {n} is composite, not prime", render_printout({"data": false_claim}))
+
+    def test_plain_and_typed_primality_disclose_the_same_recorded_method(self):
+        for n, method in ((1000000000002, "Miller's modular test"), (1000000000039, "finite bound"), (2**127 - 1, "Dirichlet-GRH")):
+            plain = fraction_server.mathcase_plain_question(f"Is {n} prime?")
+            typed = fraction_server.mathcase_check_case("bounded-concrete-math", {"operation": "is_prime", "arguments": {"n": n}, "expected": None})
+            for response in (plain, typed):
+                with self.subTest(n=n):
+                    text = render_printout(response)
+                    self.assertIn(method, text)
+                    self.assertNotIn("trial division", text)
+                    self.assertNotIn("-1 more times", text)
+                    self.assertEqual(catalog.replay(response["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
+
+    def test_legacy_receipt_keeps_its_original_method_description_below_the_new_bound(self):
+        with number_theory.legacy_evidence(True):
+            result = number_theory.check_number_theory("primality", "1000000000039", "prime")
+        text = render_printout(result)
+        self.assertIn("Dirichlet-GRH", text)
+        self.assertNotIn("finite bound", text)
+        self.assertEqual(catalog.replay(result["data"]["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_plain_primality_and_choose_printouts_are_plain(self):
         prime = render_printout(fraction_server.mathcase_plain_question("Is 91 prime?"))

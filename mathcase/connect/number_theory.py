@@ -325,6 +325,8 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
 
 def primality_work(n: int, evidence: dict[str, Any]) -> str:
     """The working line for a primality receipt above MAX_ABS."""
+    if not evidence["prime"] and n % 2 == 0:
+        return f"{n} = 2 × {n // 2}. Both factors are greater than 1, so {n} is composite. No squaring steps are needed."
     twos, odd_part = 0, n - 1
     while odd_part % 2 == 0:
         odd_part //= 2
