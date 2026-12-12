@@ -596,6 +596,19 @@ class RegisteredReplayTests(unittest.TestCase):
             catalog.replay(changed)
         self.assertEqual(error.exception.code, "REGISTERED_REPLAY_MISMATCH")
 
+    def test_rehashed_boolean_or_float_exit_code_is_not_an_integer_receipt(self):
+        packet = registered_replay.run("matrix-exponent-2x2-v1")
+        self.assertEqual(type(packet["exit_code"]), int)
+        self.assertEqual(catalog.replay(packet)["data"]["status"], "REGISTERED_REPLAY_MATCH")
+        for altered_code in (False, 0.0):
+            with self.subTest(altered_code=repr(altered_code)):
+                changed = deepcopy(packet)
+                changed["exit_code"] = altered_code
+                changed["receipt_sha256"] = registered_replay._digest(registered_replay._canonical({key: value for key, value in changed.items() if key != "receipt_sha256"}))
+                with self.assertRaises(ConnectRefusal) as refusal:
+                    catalog.replay(changed)
+                self.assertEqual(refusal.exception.code, "REGISTERED_REPLAY_MISMATCH")
+
     def test_declared_timing_normalization_is_explicit_and_content_bound(self):
         raw = json.dumps({
             "elapsed_seconds": 1.0,

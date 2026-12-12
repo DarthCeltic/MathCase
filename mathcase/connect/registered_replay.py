@@ -434,7 +434,8 @@ def run(package_id: str, *, timeout_seconds: int = 300) -> dict[str, Any]:
         return {**core, "receipt_sha256": _digest(_canonical(core))}
 
 
-def verify(packet: object) -> dict[str, Any]:
+def validate_envelope(packet: object) -> str:
+    """Check recorded envelope integrity only; this does not replay its check."""
     if not isinstance(packet, dict):
         raise projection.ConnectRefusal("REGISTERED_REPLAY_INVALID", "Supply a registered replay receipt object.")
     expected_digest = packet.get("receipt_sha256")
@@ -443,10 +444,17 @@ def verify(packet: object) -> dict[str, Any]:
     package_id = packet.get("package_id")
     if not isinstance(package_id, str) or package_id not in FLAGSHIPS:
         raise projection.ConnectRefusal("REGISTERED_CASE_UNKNOWN", "The receipt package is not in the flagship bridge.")
+    return package_id
+
+
+def verify(packet: object) -> dict[str, Any]:
+    package_id = validate_envelope(packet)
     fresh = run(package_id)
     comparable = ("schema", "adapter_version", "package_id", "source_revision", "command", "status", "exit_code",
                   "stdout_sha256", "stderr_sha256", "output_files", "evidence_class", "claim_boundary")
-    if any(packet.get(key) != fresh.get(key) for key in comparable):
+    # JSON types are part of the recorded bytes: False and 0 are different,
+    # even though Python equality considers them equal.
+    if _canonical({key: packet.get(key) for key in comparable}) != _canonical({key: fresh.get(key) for key in comparable}):
         raise projection.ConnectRefusal("REGISTERED_REPLAY_MISMATCH", "The package replay differs from the saved receipt.")
     return projection.envelope(
         {"status": "REGISTERED_REPLAY_MATCH", "package_id": package_id, "receipt": fresh,

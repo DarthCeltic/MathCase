@@ -55,17 +55,18 @@
     const start = lines.indexOf("**Working:**");
     const end = lines.findIndex((item, index) => index > start && item.startsWith("**Not checked:**"));
     const working = start >= 0 && end > start ? lines.slice(start + 1, end).filter(item => item.startsWith("- ")).map(item => item.slice(2)) : [];
-    const board = block.text.match(/\]\((https?:\/\/[^)]+)\)/);
+    const linkLine = lines.find(item => item.startsWith("**Board:** ") || item.startsWith("**Evidence:** ")) || "";
+    const board = linkLine.match(/^\*\*(?:Board|Evidence):\*\* \[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
     return {
       question: value("Question"), answer_sentence: value("Answer"), working,
       not_checked: value("Not checked"), receipt_sha256: (value("Receipt").match(/`([^`]+)`/) || [])[1] || "",
-      board_url: board ? board[1] : "",
+      board_url: board ? board[2] : "", board_link_label: board ? board[1] : "",
     };
   };
   const show = (result, contentBlocks) => {
     const raw = result && (result.data || result);
     const parsed = parsePrintout(contentBlocks);
-    const data = raw && typeof raw === "object" ? { ...raw, ...parsed, working: Array.isArray(raw.working) && raw.working.length ? raw.working : parsed.working } : raw;
+    const data = raw && typeof raw === "object" ? { ...raw, ...parsed, receipt_sha256: raw.receipt_sha256 || raw.receipt?.receipt_sha256 || parsed.receipt_sha256, working: Array.isArray(raw.working) && raw.working.length ? raw.working : parsed.working } : raw;
     app.replaceChildren();
     if (!data || result?.refused) { app.append(text("h1", "MathCase declined")); app.append(text("p", String(result?.why || result?.reason || result?.code || "No certified answer."))); notifySize(); return; }
     if (data.verdict && data.receipt?.verdict && data.verdict !== data.receipt.verdict) { app.append(text("h1", "MathCase could not certify this result"), text("p", "The verdict and receipt disagree, so no answer is shown.")); notifySize(); return; }
@@ -90,7 +91,7 @@
     app.append(receipt);
     if (digest) { const copy = text("button", "Copy receipt hash"); copy.type = "button"; copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(digest); copy.textContent = "Copied"; } catch { copy.textContent = "Copy it from the receipt"; } }); app.append(copy); }
     const url = typeof data.board_url === "string" ? data.board_url : "";
-    if (url) { const open = text("a", "Open the MathCase board"); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Board opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
+    if (url) { const label = url.startsWith("https://darthceltic.github.io/mathcase/visitor/") ? "Open the MathCase board" : "Open the package source and evidence"; const open = text("a", data.board_link_label || label); open.href = url; open.target = "_blank"; open.rel = "noreferrer"; open.addEventListener("click", async (event) => { event.preventDefault(); try { if (!capabilities?.openLinks) throw new Error("Link opening requires host support."); await request("ui/open-link", { url }); } catch { window.open(url, "_blank", "noopener,noreferrer"); } }); app.append(text("p", ""), open); }
     notifySize();
   };
 

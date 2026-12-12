@@ -12,7 +12,7 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured, number_theory
+from mathcase.connect import calculus_structured, number_theory, projection, registered_replay, registry
 
 import pydantic_core
 from mcp.types import CallToolResult, TextContent
@@ -21,6 +21,7 @@ from mcp.types import CallToolResult, TextContent
 ANSWER_APP_URI = "ui://mathcase/answer-printout-v1.html"
 ANSWER_APP_HTML_PATH = Path(__file__).with_name("answer_app.html")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
+EVIDENCE_INDEX_URL = "https://darthceltic.github.io/mathcase/results-index.html"
 ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
 
 
@@ -52,26 +53,39 @@ def _receipt(data: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def answer_board_url(data: dict[str, Any]) -> str:
-    """Create a compact board link carrying the exact answer projection."""
+    """Link to supported evidence, or share only a question for a fresh check."""
+    receipt = _receipt(data) or {}
+    if receipt.get("schema") == registered_replay.SCHEMA:
+        package_id = receipt.get("package_id")
+        package = registry.get(package_id)
+        if package is not None:
+            readme = package.get("pointers", {}).get("readme", "")
+            revision = registry.summary()["source_revision"]
+            if isinstance(readme, str) and re.fullmatch(r"reproduction/[A-Za-z0-9_./-]+/README\.md", readme) and ".." not in readme.split("/") and re.fullmatch(r"[0-9a-f]{40}", revision):
+                return f"https://github.com/DarthCeltic/MathCase/blob/{revision}/{readme}"
+        return EVIDENCE_INDEX_URL
     existing = data.get("board_url")
-    if isinstance(existing, str) and existing:
+    suffix = existing[len(BOARD_URL):] if isinstance(existing, str) and existing.startswith(BOARD_URL) else ""
+    if suffix.startswith(("#pipeline=", "#fraction-receipt=", "?question=")) or re.fullmatch(r"[a-z0-9_-]+\.html(?:[?#].*)?", suffix):
         return existing
-    answer_sentence = data.get("answer_sentence")
-    if not isinstance(answer_sentence, str) or not answer_sentence:
-        answer_sentence, _, _ = _answer_and_working(data)
-    payload = {
-        "question": data.get("question") or data.get("claim") or data.get("statement") or (_receipt(data) or {}).get("problem", ""),
-        "answer_sentence": answer_sentence,
-        "how_worked": data.get("how_worked", []),
-        "not_checked": data.get("not_checked", ""),
-        "receipt_sha256": data.get("receipt_sha256") or (_receipt(data) or {}).get("receipt_sha256"),
-    }
+    question = _question_for_printout(data)
+    if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality" and receipt.get("answer") in {"prime", "composite"}:
+        question = f"Is {receipt.get('problem')} {receipt['answer']}?"
+    if not question.strip() or len(question) > 4000:
+        return EVIDENCE_INDEX_URL
+    # This is the existing browser's question-only share protocol. No answer,
+    # verdict, source target or receipt fingerprint is accepted from this URL.
+    payload = {"claim": question}
     token = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).rstrip(b"=").decode("ascii")
-    return f"{BOARD_URL}#answer-receipt={token}"
+    return f"{BOARD_URL}#pipeline={token}" if len(token) <= 12000 else EVIDENCE_INDEX_URL
+
+
+def _answer_link_label(url: str) -> str:
+    return "Open the MathCase board" if url.startswith(BOARD_URL) else "Open the package source and evidence"
 
 
 def attach_answer_board_url(result: dict[str, Any]) -> dict[str, Any]:
-    """Return a result with a portable exact-answer board link."""
+    """Return a result with a supported evidence or question-recheck link."""
     data = result.get("data")
     if isinstance(data, dict):
         data["board_url"] = answer_board_url(data)
@@ -486,7 +500,43 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
     working: list[str] = []
     process: list[str] = []
 
-    if receipt and receipt.get("schema") in {
+    if receipt and receipt.get("schema") == registered_replay.SCHEMA:
+        package_id = receipt.get("package_id")
+        record = registered_replay.BRIDGE_RECORDS.get(package_id) if isinstance(package_id, str) else None
+        if record is None:
+            return "This registered receipt is unsupported; no result was verified.", ["No registered checker matched this package."], ["No verification is claimed."]
+        title = record["title"]
+        status = receipt.get("status")
+        try:
+            registered_replay.validate_envelope(receipt)
+            complete = (receipt.get("adapter_version") == registered_replay.VERSION
+                        and isinstance(receipt.get("source_revision"), str)
+                        and re.fullmatch(r"[0-9a-f]{40}", receipt["source_revision"]) is not None
+                        and receipt.get("command") == record["command"]
+                        and type(receipt.get("exit_code")) is int
+                        and isinstance(receipt.get("output_files"), list)
+                        and all(isinstance(receipt.get(key), str) and re.fullmatch(r"[0-9a-f]{64}", receipt[key]) for key in ("stdout_sha256", "stderr_sha256"))
+                        and isinstance(receipt.get("evidence_class"), list)
+                        and receipt.get("claim_boundary") == record["claim_boundary"]
+                        and "elapsed_seconds" in receipt
+                        and data.get("status") in (None, status, "REGISTERED_REPLAY_MATCH"))
+        except projection.ConnectRefusal:
+            complete = False
+        if not complete:
+            return f"The check report for {title} is incomplete; no passed check is claimed.", ["The recorded envelope is incomplete or its fingerprint does not match."], ["No replay was performed by this display."]
+        if status == "PASS" and receipt.get("exit_code") == 0:
+            answer = f"The recorded package check passed for {title}."
+        elif status == "FAIL":
+            answer = f"The recorded package check failed for {title}; no passed check is claimed."
+        elif status == "TIMEOUT":
+            answer = f"The package check timed out for {title}; no result was verified."
+        else:
+            answer = f"The check report for {title} is incomplete; no passed check is claimed."
+        working = [record["input_schema"].get("description") or "Checked only the package's declared inputs.", f"Recorded checker status: {status}; exit code: {receipt.get('exit_code')}."]
+        command = receipt.get("command")
+        if isinstance(command, list) and all(isinstance(item, str) for item in command):
+            process = ["Recorded checker specification: " + " ".join(" ".join(item.split()) for item in command) + ".", "Replay compares this registered check's output hashes."]
+    elif receipt and receipt.get("schema") in {
         "mathcase-decimal-rational-equality-v1",
         "mathcase-decimal-rational-equality-v2",
         "mathcase-rational-equality-v1",
@@ -672,6 +722,18 @@ def _question_for_printout(data: dict[str, Any]) -> str:
         return " ".join(str(value).split())
 
     receipt = _receipt(data)
+    if receipt and receipt.get("schema") == registered_replay.SCHEMA:
+        package_id = receipt.get("package_id")
+        record = registered_replay.BRIDGE_RECORDS.get(package_id) if isinstance(package_id, str) else None
+        return one_line(f"Run the registered check for {record['title']} ({package_id})") if record else "Read an unsupported registered receipt"
+    if not (data.get("question") or data.get("claim") or data.get("statement")) and receipt and isinstance(receipt.get("arguments"), dict):
+        arguments = receipt["arguments"]
+        operation = receipt.get("operation", "operation")
+        if operation in {"gcd", "lcm"}:
+            return one_line(f"What is {operation}({arguments.get('a')}, {arguments.get('b')})?")
+        if operation == "choose":
+            return one_line(f"What is {arguments.get('n')} choose {arguments.get('k')}?")
+        return one_line(f"Check {operation} with inputs {json.dumps(arguments, ensure_ascii=False, sort_keys=True)}")
     if data.get("case_id") == "structured-calculus" and data.get("kind") == "derivative":
         problem = str((receipt or {}).get("problem", data.get("problem", "the expression")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "the claimed derivative")))
@@ -680,7 +742,8 @@ def _question_for_printout(data: dict[str, Any]) -> str:
         problem = str((receipt or {}).get("problem", data.get("problem", "the integer")))
         claimed = str((receipt or {}).get("answer", data.get("answer", "prime")))
         return one_line(f"Is {problem} prime? (claimed answer: {claimed})")
-    return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or "")
+    recorded_claim = next((receipt[key] for key in ("normalized_claim", "claim") if receipt and isinstance(receipt.get(key), str)), "")
+    return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or recorded_claim)
 
 
 def render_printout(result: dict[str, Any]) -> str:
@@ -701,6 +764,10 @@ def render_printout(result: dict[str, Any]) -> str:
     receipt = _receipt(data)
     question = _question_for_printout(data)
     not_checked = str(data.get("not_checked") or data.get("scope") or "The broader question was not checked.")
+    if receipt and receipt.get("schema") == registered_replay.SCHEMA:
+        package_id = receipt.get("package_id")
+        record = registered_replay.BRIDGE_RECORDS.get(package_id) if isinstance(package_id, str) else None
+        not_checked = record["claim_boundary"] if record else "The package and its mathematical scope were not verified."
     if receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
         not_checked = "Checked with exact symbolic algebra."
     open_problem_name = data.get("open_problem_name")
@@ -711,13 +778,15 @@ def render_printout(result: dict[str, Any]) -> str:
     if not receipt and open_problem_name:
         not_checked = f"{open_problem_name} is open; no finite search proves it."
     digest = str(data.get("receipt_sha256") or (receipt or {}).get("receipt_sha256") or "")
-    board_url = str(data.get("board_url") or BOARD_URL)
+    board_url = answer_board_url(data)
+    link_label = _answer_link_label(board_url)
+    link_kind = "Board" if board_url.startswith(BOARD_URL) else "Evidence"
     lines = ["# MathCase", "", f"**Question:** {question}", f"**Answer:** {answer}", "**Working:**"]
     lines.extend(f"- {step}" for step in working)
     lines.extend([
         f"**Not checked:** {not_checked}",
         f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
-        f"**Board:** [Open the MathCase board]({board_url})",
+        f"**{link_kind}:** [{link_label}]({board_url})",
         f"**How MathCase checked it:** {' '.join(process)}",
     ])
     return "\n".join(lines)
