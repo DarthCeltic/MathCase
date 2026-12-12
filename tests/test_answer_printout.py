@@ -250,6 +250,17 @@ class AnswerPrintoutTests(unittest.TestCase):
                 self.assertEqual(false_claim["verdict"], "NUMBER_FALSE")
                 self.assertIn(f"False — {n} is composite, not prime", render_printout({"data": false_claim}))
 
+    def test_single_base_and_zero_further_squarings_have_plain_working(self):
+        for n in (1000000000002, 1000000000003, 1000000000004):
+            response = fraction_server.mathcase_check_math("primality", str(n), "composite")
+            text = render_printout(response)
+            self.assertIn("1 recorded prime base.", text)
+            self.assertNotIn("1 recorded prime bases.", text)
+            self.assertNotIn("0 more times", text)
+            self.assertNotIn("-1 more times", text)
+            if n == 1000000000003:
+                self.assertIn("No further squaring steps are required.", text)
+
     def test_plain_and_typed_primality_disclose_the_same_recorded_method(self):
         for n, method in ((1000000000002, "Miller's modular test"), (1000000000039, "finite bound"), (2**127 - 1, "Dirichlet-GRH")):
             plain = fraction_server.mathcase_plain_question(f"Is {n} prime?")

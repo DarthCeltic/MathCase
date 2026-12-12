@@ -402,7 +402,8 @@ def _primality_process(evidence: Any = None) -> list[str]:
     if method == "direct":
         return ["Checked the recorded small Mersenne value directly."]
     if method == "miller-strong-probable-prime-test":
-        steps = [f"Ran Miller's modular test for {evidence['bases_tested']} recorded prime bases."]
+        count = evidence["bases_tested"]
+        steps = [f"Ran Miller's modular test for {count} recorded prime {'base' if count == 1 else 'bases'}."]
         if "witness" in evidence:
             steps.append(f"The recorded compositeness witness is base {evidence['witness']}; no hypothesis is needed.")
         elif "theorem" in evidence:

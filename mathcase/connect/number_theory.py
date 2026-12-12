@@ -332,9 +332,10 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
         odd_part //= 2
         twos += 1
     if not evidence["prime"]:
+        squaring = "No further squaring steps are required." if twos == 1 else f"Squaring it {twos - 1} more times never gives −1."
         return (
             f"Wrote {n} − 1 = 2^{twos} × d with d odd. Base {evidence['witness']} fails Miller's test: "
-            f"{evidence['witness']}^d mod {n} is not 1 or −1 and squaring it {twos - 1} more times never gives −1."
+            f"{evidence['witness']}^d mod {n} is not 1 or −1. {squaring}"
         )
     if evidence.get("rests_on") == REST_THEOREM:
         return (
