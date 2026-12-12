@@ -1,0 +1,103 @@
+{
+ "made_with": "MathCase source 265f836c76e76a4e47c51547b5f70ba770df2e25, plain question run, first receipt of three families; limits written as plain integers",
+ "receipts": [
+  {
+   "current_receipt_sha256": "e3133e67f2296b7a8831afbea6fd680b2fc81875c8b17ce8d9f731cee544930d",
+   "family": "statistics",
+   "question": "What is the median of 3, 8, 1, 9, 4?",
+   "receipt": {
+    "answer": "4",
+    "canonical_problem": [
+     "3",
+     "8",
+     "1",
+     "9",
+     "4"
+    ],
+    "case_id": "structured-statistics-probability",
+    "claimed": "4",
+    "computed": "4",
+    "kind": "median",
+    "limits": {
+     "binomial_n": 100,
+     "items": 200,
+     "rational_absolute_value": 1000000000000000000000000000000
+    },
+    "problem": "[\"3\",\"8\",\"1\",\"9\",\"4\"]",
+    "receipt_sha256": "3edaa1eb026bce590e5895da87ebe6765a2b7680e35f01b8c821fd1486358b13",
+    "schema": "mathcase-statistics-probability-v1",
+    "scope": "Exact finite descriptive statistics and binomial probabilities over supplied rational data. The result is a calculation under the supplied data and assumptions, not an empirical or population claim.",
+    "verdict": "STATISTICS_TRUE"
+   }
+  },
+  {
+   "current_receipt_sha256": "99febbe266b2215fcfd6bc58b2fb058c8dabaf96500ab21279f18ef8718469b4",
+   "family": "calculus",
+   "question": "What is the derivative of sin(x^2)?",
+   "receipt": {
+    "answer": "2 * cos(x^2) * x",
+    "case_id": "structured-calculus",
+    "computed": "2 * cos(x^2) * x",
+    "details": {
+     "derivative": [
+      "mul",
+      [
+       [
+        "const",
+        2,
+        1
+       ],
+       [
+        "func",
+        "cos",
+        [
+         "pow",
+         [
+          "var",
+          "x"
+         ],
+         2
+        ]
+       ],
+       [
+        "var",
+        "x"
+       ]
+      ]
+     ]
+    },
+    "kind": "derivative",
+    "limits": {
+     "coefficient_absolute_value": 1000000000000000000,
+     "expression_characters": 500,
+     "polynomial_degree": 12
+    },
+    "problem": "sin(x^2)",
+    "receipt_sha256": "b5ffdc3d9a05e6abbd8b0cc3bdcbc6dd1ff70ff980ac11a5de9f131b620488bb",
+    "schema": "mathcase-calculus-v1",
+    "scope": "Exact symbolic differentiation and rational polynomial calculus. exp, ln, sin, cos, tan, sqrt, pi and e are parsed for derivative rules; integrals, limits and tangent lines use an exact rational polynomial boundary.",
+    "verdict": "CALCULUS_TRUE"
+   }
+  },
+  {
+   "current_receipt_sha256": "39502670111db75ff3d32c6939e0cae26005aef61a3338e87fd126551a783e52",
+   "family": "exponents",
+   "question": "What is 12 squared?",
+   "receipt": {
+    "answer": "144",
+    "case_id": "structured-exponents-roots-logs",
+    "computed": "144",
+    "kind": "power",
+    "limits": {
+     "maximum_absolute_value": 1000000000000000000000000000000,
+     "maximum_exponent": 1000
+    },
+    "problem": "{\"base\":\"12\",\"exponent\":2}",
+    "receipt_sha256": "dfdfafe3949d71260e6e77cf66482b7996501ee558cb02801bdbde60ec4f9488",
+    "schema": "mathcase-exponents-roots-v1",
+    "scope": "Exact integer and rational powers, perfect rational roots, symbolic square roots, and integral logarithms under bounded typed inputs; no floating-point approximation.",
+    "verdict": "EXPONENT_TRUE"
+   }
+  }
+ ]
+}
