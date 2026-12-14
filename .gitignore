@@ -9,3 +9,34 @@
 __pycache__/
 *.py[cod]
 **/.lake/
+
+# Local coordination, reviewer notes and generated research workspaces
+mailbox/
+handoff/
+evidence/trees/
+*-checker-atlas*/
+atlas-4700-work-*/
+atlas-4700-audit-*/
+mathai-verification-*/
+review-queue.csv
+reviewer-drafts-*.md
+REVIEWER-DRAFTS-*.md
+openreview-submissions.json
+private/
+private-notes/
+gap-audits/
+
+# Restricted originals, local article copies and sealed evaluation data
+restricted-sources/
+source-texts/
+sealed/
+sealed-*/
+sealed[0-9]*/
+sealed[0-9]*_qa.py
+*answer-key.*
+*answer_key.*
+arxiv_version_*.pdf
+arxiv_version_*.txt
+journal_version_*.pdf
+journal_version_*.txt
+/spr.html

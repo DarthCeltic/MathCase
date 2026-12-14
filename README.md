@@ -8,16 +8,29 @@ MathCase checks math your AI gives it. Every checked answer comes with a receipt
 anyone can re-check, and a changed receipt is refused. The AI does not grade its
 own work, and when MathCase cannot check something it says so instead of guessing.
 
-Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
-or [connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title);
-the same checker and replay path works in each.
+Try it in one minute. [Open the browser board](https://darthceltic.github.io/mathcase/),
+try `1/2 + 1/3`, and check the result `5/6`. For Claude, ChatGPT or Gemini, see the
+[connection guide](https://darthceltic.github.io/mathcase/connect/#apps-title).
 
-MathCase is not a general calculator or proof assistant. The coverage table says
-exactly what it checks.
+MathCase is not a general calculator or proof assistant.
+[Supported questions](docs/mcp-question-coverage.md)
+
+## What can I verify?
+
+| Status | What it means | Example |
+| --- | --- | --- |
+| **Verified** | You can repeat a specific check with the published inputs. | [Replay a graph certificate](reproduction/ramsey-r66-paley101-v1/README.md) for the known lower bound R(6,6) ≥ 102. |
+| **Candidate** | A result has passed local checks and still needs independent review. | A lower bound on the edits needed to repair one five-color assignment. Whether that many edits suffice is a separate question. |
+| **Experimental** | A research workflow is being tested. Its output needs review before anyone relies on it. | Connecting claims in papers to calculations. A correct sum alone cannot establish what an author meant or prove a theorem. |
+
+The candidate and experimental examples describe ongoing work. This branch
+contains no new research packages. See the [repository map](docs/REPOSITORY-MAP.md)
+for what you can run today.
 
 ## Try MathCase in your AI client
 
-The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
+Choose a connection your client supports. The [setup guide](docs/hosted-mcp.md)
+covers the hosted checker and its limits.
 
 [What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
