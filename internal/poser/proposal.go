@@ -207,7 +207,7 @@ func (e SieveEvidence) EligibleForHumanReview(proposal Proposal) error {
 		return err
 	}
 	if e.HypothesesPresent && !e.HypothesesSatisfiable {
-		return errors.New("poser: candidate hypotheses are unsatisfiable or unverified")
+		return errors.New("poser: candidate hypotheses have no verified satisfying witness")
 	}
 	if !e.HypothesesPresent && !e.HypothesesSatisfiable {
 		return errors.New("poser: no-hypothesis applicability is not recorded as satisfied")

@@ -491,7 +491,7 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
         gcd, inverse, _ = _egcd(modulus, next_modulus)
         difference = next_residue - residue
         if difference % gcd:
-            raise _refusal("NUMBER_CONGRUENCE_INCOMPATIBLE", "These congruences have no common solution.")
+            raise _refusal("NUMBER_CONGRUENCE_INCOMPATIBLE", "The gcd of the moduli does not divide the difference of the remainders (the exact compatibility test for congruences), so these congruences have no common solution.")
         step = (difference // gcd * inverse) % (next_modulus // gcd)
         residue += modulus * step
         modulus = math.lcm(modulus, next_modulus)
@@ -636,9 +636,20 @@ def idoneal_evidence(n: int) -> dict[str, Any]:
     return {"idoneal": True, "search": "complete", "a_values_tried": a - 1}
 
 
+def _idoneal_domain_sentence(n: int, a_max: int) -> str:
+    """Idoneal, stated with the finite range the search covered (or the bound that makes it empty)."""
+    if a_max < 1:
+        return (f"{n} is idoneal: no whole numbers 0 < a < b < c have ab + bc + ca = {n}, "
+                "because the least value of ab + bc + ca with 0 < a < b < c is 11 (a = 1, b = 2, c = 3)")
+    tried = "a = 1" if a_max == 1 else f"every a from 1 to {a_max}"
+    return (f"{n} is idoneal: no whole numbers 0 < a < b < c have ab + bc + ca = {n}, as {tried} "
+            f"(the largest a for which ab + bc + ca can reach {n}) was tried with every divisor d of {n} + a² "
+            f"having 2a < d and d² < {n} + a² (the only possible values of a + b)")
+
+
 def idoneal_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None) -> str:
     if evidence["idoneal"]:
-        fact = f"{n} is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = {n}"
+        fact = _idoneal_domain_sentence(n, evidence["a_values_tried"])
     else:
         a, b, c = evidence["witness"]
         fact = f"{n} is not idoneal: {n} = {a}×{b} + {b}×{c} + {c}×{a} (= {a * b} + {b * c} + {c * a}), with 0 < {a} < {b} < {c}"
@@ -653,7 +664,7 @@ def idoneal_working(n: int, evidence: dict[str, Any]) -> list[str]:
         return [
             f"Searched every a from 1 to {evidence['a_values_tried']} (the largest with a×b + b×c + c×a able to reach {n}), "
             "and for each every divisor d of n + a² between 2a and √(n + a²) that would give b = d − a and c = (n + a²) ÷ d − a.",
-            f"None of them gives ab + bc + ca = {n}, so {n} is idoneal (Kani 2011, Remark 35(b): idoneal exactly when no such a < b < c exist).",
+            f"No pair (a, d) gives a triple with ab + bc + ca = {n}, so {n} is idoneal (Kani 2011, Remark 35(b): idoneal exactly when no such a < b < c exist).",
         ]
     a, b, c = evidence["witness"]
     return [

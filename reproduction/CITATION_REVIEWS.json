@@ -70,7 +70,7 @@
       "case_id": "quadratic-rational-roots",
       "locator": "mathcase/connect/quadratic_roots.py",
       "review_status": "reviewed_supporting",
-      "source_sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
+      "source_sha256": "58e5726646a0057db165932db9d38ed853e2639cd98e3e4e75f3f1f7dfee6c0a",
       "source_title": "MathCase rational-root connector",
       "authors": ["MathCase contributors"],
       "support_note": "Solves one typed linear or quadratic equation and returns roots only when the exact discriminant yields rational roots."

@@ -16,7 +16,7 @@
     "partially_reviewed": "At least one locator is reviewed, while another locator (usually an external URL) remains only located.",
     "reviewed_supporting": "A review record matches a located local source SHA or an immutable GitHub blob commit plus retrieved-byte SHA, title, authors and support note. It does not claim that implementation code or a source record is an external theorem citation."
   },
-  "review_record_sha256": "95d90f2eb24c2f9eb13f6a7eb374a1f4338a4bf6cb1f26af13330660ee02a891",
+  "review_record_sha256": "ce59a5beeb3694a0c2b4d6fbc237ad084ee978f9a25cfe1f1c8e2472a79dbefe",
   "rows": [
     {
       "case_id": "bounded-concrete-math",
@@ -441,12 +441,12 @@
             ],
             "review_status": "reviewed_supporting",
             "source_kind": "local",
-            "source_sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
+            "source_sha256": "58e5726646a0057db165932db9d38ed853e2639cd98e3e4e75f3f1f7dfee6c0a",
             "source_title": "MathCase rational-root connector",
             "support_note": "Solves one typed linear or quadratic equation and returns roots only when the exact discriminant yields rational roots."
           },
           "review_status": "reviewed_supporting",
-          "sha256": "8c4e6b61c72d5955cb9cee3cebabe224a8c33a4d2d8585db5f7b7ae0e3f74549",
+          "sha256": "58e5726646a0057db165932db9d38ed853e2639cd98e3e4e75f3f1f7dfee6c0a",
           "status": "located"
         }
       ],

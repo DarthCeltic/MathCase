@@ -64,7 +64,7 @@ func (f V4FalsificationAudit) ValidateLinks(linkedEvidenceIDs []string) error {
 
 func (f V4FalsificationAudit) Conclusion() (VerificationStatus, string) {
 	if f.HypothesesPresent && !f.HypothesesSatisfiable {
-		return VerificationFailed, "V4 found unsatisfiable or unverified hypotheses."
+		return VerificationFailed, "V4 found hypotheses with no verified satisfying witness."
 	}
 	if f.RandomizedCounterexampleVerified || f.SMTSearchStatus == V4SMTSat && f.SMTWitnessKernelPassed && f.SMTWitnessAxiomsPassed || f.NegationSearchStatus == V4NegationCounterexampleProved {
 		return VerificationFailed, "V4 found a kernel-checked counterexample."

@@ -108,7 +108,7 @@ def _solve(matrix: list[list[Fraction]], rhs: list[Fraction]) -> tuple[list[Frac
         pivot_row += 1
     for row in augmented:
         if all(value == 0 for value in row[:-1]) and row[-1] != 0:
-            raise _refusal("LINEAR_SYSTEM_INCONSISTENT", "The exact system has no solution.")
+            raise _refusal("LINEAR_SYSTEM_INCONSISTENT", "Exact row reduction over the rationals reaches a row that reads 0 = a non-zero number, so the exact system has no solution.")
     if pivot_row != dimension:
         raise _refusal("LINEAR_SYSTEM_NON_UNIQUE", "The exact system does not have one unique solution.")
     solution = [augmented[index][-1] for index in range(dimension)]

@@ -411,7 +411,7 @@ _ROWS: tuple[dict[str, Any], ...] = (
         "state": "answers",
         "examples": ["Is 1848 an idoneal number?", "Is 11 an idoneal number?"],
         "checked_by": "typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact",
-        "boundary": "whole numbers from 1 to 10^12; not idoneal is shown by one triple a, b, c and needs no hypothesis; idoneal means a complete search found none, and a search that cannot finish is declined, never called idoneal",
+        "boundary": "whole numbers from 1 to 10^12; not idoneal is shown by one triple a, b, c and needs no hypothesis; idoneal means the complete search over every a and every divisor d stated in the answer found no triple, and a search that cannot finish is declined, never called idoneal",
     },
     {
         "kind": "idoneal numbers, typed claim",
