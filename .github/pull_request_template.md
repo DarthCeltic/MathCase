@@ -15,3 +15,7 @@
 ## Boundaries
 
 <!-- Say what this change does not claim, and list any checks not run. -->
+
+## Agreement
+
+- [ ] Every commit carries a `Signed-off-by:` line (`git commit -s`) certifying the [Developer Certificate of Origin](https://github.com/DarthCeltic/MathCase/blob/main/DCO).

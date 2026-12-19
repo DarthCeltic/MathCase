@@ -11,7 +11,7 @@ from pathlib import Path
 class RepositoryMapTests(unittest.TestCase):
     ALLOWED_TOP_LEVEL = {
         ".devcontainer", ".gitattributes", ".github", ".gitignore", ".nojekyll", ".vscode",
-        "ARCHITECTURE.md", "CITATION.cff", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DATASETS.md", "LICENSE",
+        "ARCHITECTURE.md", "CITATION.cff", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DATASETS.md", "DCO", "LICENSE",
         "NOTICE", "PUBLIC_SNAPSHOT_SCOPE.md", "README.md", "SECURITY.md", "SOURCE_NOTICE.md", "app.css", "app.js",
         "assets", "cmd", "config", "deploy", "docs", "examples", "go.mod", "index.html", "internal",
         "lean-toolchain", "llms.txt", "mathcase", "paper", "proofs", "public-case-desk.json", "render.yaml",

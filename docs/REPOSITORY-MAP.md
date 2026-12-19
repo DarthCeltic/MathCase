@@ -15,6 +15,7 @@ This map is generated from the top-level tree of the public source checkout. It 
 | `CODE_OF_CONDUCT.md` | Contributor conduct policy | contributors, CI or site readers | no |
 | `CONTRIBUTING.md` | Contribution workflow | contributors, CI or site readers | no |
 | `DATASETS.md` | Dataset inventory and provenance | contributors, CI or site readers | no |
+| `DCO` | Developer Certificate of Origin that outside commits certify with a sign-off | contributors, CI or site readers | no |
 | `LICENSE` | License terms | contributors, CI or site readers | no |
 | `NOTICE` | Third-party notices | contributors, CI or site readers | no |
 | `PUBLIC_SNAPSHOT_SCOPE.md` | Public snapshot scope and limits | contributors, CI or site readers | no |
