@@ -38,6 +38,14 @@ the ledger with the recorded head and refuses a ledger whose lines were cut off
 the end or added afterward. Pass `--head HEX` to check against a head kept
 elsewhere. With no head available the report says `head_checked: false`.
 
+The head file sits beside the ledger, so a ledger cut short together with a
+rewritten head file would pass a check against that file alone. The head that
+`run` prints is the receipt to keep outside the run folder. Check against it
+with `report --expect-head HEX` (the same option as `--head`) or `run
+--expect-head HEX`; the report's `head_source` says whether the head came from
+outside (`argument`), from the file beside the ledger (`head file`) or was
+absent (`none`).
+
 ## Parts
 
 | Module | Role |

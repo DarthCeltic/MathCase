@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .brief import LedgerBriefBuilder, lint_brief
@@ -32,18 +33,25 @@ def main(argv=None) -> int:
     start.add_argument("--script", type=Path, required=True,
                        help="JSON array of proposal bodies")
     start.add_argument("--ledger", type=Path, required=True)
+    start.add_argument("--expect-head", dest="expect_head", metavar="HEX",
+                       help="the ledger head kept outside this folder from an earlier run (64 hexadecimal "
+                            "characters); the run is refused before it appends if the ledger does not match")
     report = commands.add_parser("report")
     report.add_argument("--ledger", type=Path, required=True)
-    report.add_argument("--head", help="the ledger head recorded earlier (64 hexadecimal characters); "
-                                       "default: the value in LEDGER.head when that file exists")
+    report.add_argument("--expect-head", "--head", dest="expect_head", metavar="HEX",
+                        help="the ledger head kept outside the run folder (64 hexadecimal characters); "
+                             "default: the value in LEDGER.head when that file exists, which anyone who "
+                             "can rewrite the ledger can rewrite too")
     args = parser.parse_args(argv)
     if args.command == "report":
         if not args.ledger.is_file():
             parser.error("ledger does not exist")
         ledger = FileLedger(args.ledger)
-        expected = args.head
+        expected = args.expect_head
+        source = "argument" if expected is not None else "none"
         if expected is None and _head_file(args.ledger).is_file():
             expected = _head_file(args.ledger).read_text(encoding="utf-8").strip()
+            source = "head file"
         try:
             problems = ledger.problems(expected)
             if problems:
@@ -51,6 +59,11 @@ def main(argv=None) -> int:
             report_data = ledger.gap_report()
             report_data["ledger_head"] = ledger.head()
             report_data["head_checked"] = expected is not None
+            report_data["head_source"] = source
+            if source != "argument":
+                report_data["head_note"] = ("not compared with a head kept outside this folder: a ledger "
+                                            "cut short together with its head file would pass; compare with "
+                                            "the head printed at run time using --expect-head")
         except (LedgerError, ValueError) as exc:
             parser.error("the ledger is refused: " + str(exc))
         print(json.dumps(report_data, sort_keys=True))
@@ -62,6 +75,10 @@ def main(argv=None) -> int:
         if not isinstance(script, list) or not all(isinstance(s, str) for s in script):
             raise ValueError("script must be a JSON array of strings")
         ledger = FileLedger(args.ledger)
+        if args.expect_head is not None:
+            problems = ledger.problems(args.expect_head)
+            if problems:
+                raise ValueError("the ledger does not match the head given with --expect-head: " + "; ".join(problems))
         if _head_file(args.ledger).is_file():
             problems = ledger.problems(_head_file(args.ledger).read_text(encoding="utf-8").strip())
             if problems:
@@ -78,6 +95,8 @@ def main(argv=None) -> int:
                      stall_detector=StallDetector())
         _head_file(args.ledger).write_text(result.ledger_head + "\n", encoding="utf-8", newline="\n")
         print(json.dumps(result.as_dict(), sort_keys=True))
+        print("ledger head (keep a copy outside this folder; check later with --expect-head): "
+              + result.ledger_head, file=sys.stderr)
     except (OSError, ValueError, LedgerError) as exc:
         parser.error(str(exc))
     return 0

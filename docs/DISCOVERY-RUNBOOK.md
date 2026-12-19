@@ -27,8 +27,16 @@ A ledger is a hash chain over exact bytes.
   append to a ledger that no longer matches its head, and `report` refuses it
   too. A chain that is intact but shorter than the recorded head means lines
   were removed from the end.
-- Keep a head somewhere else as well when the ledger is evidence, and pass it
-  with `--head HEX`.
+- The head file lives in the same folder as the ledger, so anyone who can cut
+  the ledger can rewrite the head file to match. It does not stop that. The
+  receipt to keep is the head that `run` prints (`ledger_head` in its output,
+  and a line on the error stream): copy it somewhere outside the run folder,
+  such as a note, a commit or a message. Check against it later with
+  `report --ledger L --expect-head HEX` (`--head` is the same option), or refuse
+  a run on a changed ledger with `run ... --expect-head HEX`. The report says
+  `head_source`: `argument` when the head came from outside, `head file` when it
+  came from the file beside the ledger, `none` when nothing was checked; the last
+  two carry a `head_note` saying the check is not against a head kept elsewhere.
 
 A second writer on the same ledger is refused while the first holds it. The
 lock is a file beside the ledger and is removed when the writer finishes.

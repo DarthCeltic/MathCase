@@ -63,6 +63,56 @@ class CliTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("does not match the recorded head", err)
 
+    def test_a_cut_ledger_with_its_head_file_rewritten_passes_alone_but_not_against_the_kept_head(self):
+        code, out, err = self.run_demo()
+        kept = json.loads(out)["ledger_head"]
+        self.assertIn(kept, err)  # printed at run time, to be kept outside the run folder
+        lines = self.ledger.read_bytes().split(b"\n")
+        self.ledger.write_bytes(b"\n".join(lines[:-2]) + b"\n")
+        self.head_file.write_text(self._head_of_cut_ledger() + "\n", encoding="utf-8", newline="\n")
+        code, out, _ = self.call("report", "--ledger", str(self.ledger))
+        self.assertEqual(code, 0)  # the hole: the head file was rewritten to match
+        data = json.loads(out)
+        self.assertEqual(data["head_source"], "head file")
+        self.assertIn("--expect-head", data["head_note"])
+        code, out, err = self.call("report", "--ledger", str(self.ledger), "--expect-head", kept)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("does not match the recorded head", err)
+
+    def _head_of_cut_ledger(self):
+        from mathcase.discovery.ledger import FileLedger
+        return FileLedger(self.ledger).head()
+
+    def test_report_with_the_head_kept_outside_says_so_and_has_no_note(self):
+        _, out, _ = self.run_demo()
+        kept = json.loads(out)["ledger_head"]
+        code, out, _ = self.call("report", "--ledger", str(self.ledger), "--expect-head", kept)
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual((data["head_checked"], data["head_source"]), (True, "argument"))
+        self.assertNotIn("head_note", data)
+
+    def test_a_report_with_no_head_at_all_says_where_the_check_stands(self):
+        self.run_demo()
+        self.head_file.unlink()
+        data = json.loads(self.call("report", "--ledger", str(self.ledger))[1])
+        self.assertEqual((data["head_checked"], data["head_source"]), (False, "none"))
+        self.assertIn("head_note", data)
+
+    def test_a_run_with_the_wrong_expected_head_is_refused_and_changes_nothing(self):
+        _, out, _ = self.run_demo()
+        kept = json.loads(out)["ledger_head"]
+        lines = self.ledger.read_bytes().split(b"\n")
+        self.ledger.write_bytes(b"\n".join(lines[:-2]) + b"\n")
+        self.head_file.write_text(self._head_of_cut_ledger() + "\n", encoding="utf-8", newline="\n")
+        before = self.ledger.read_bytes()
+        code, _, err = self.call("run", "--problem", "sumfree", "--n", "4", "--k", "3", "--script",
+                                 str(self.script), "--ledger", str(self.ledger), "--expect-head", kept)
+        self.assertEqual(code, 2)
+        self.assertIn("--expect-head", err)
+        self.assertEqual(self.ledger.read_bytes(), before)
+
     def test_report_with_an_explicit_head_uses_it_and_a_wrong_one_is_refused(self):
         _, out, _ = self.run_demo()
         head = json.loads(out)["ledger_head"]
