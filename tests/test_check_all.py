@@ -32,3 +32,18 @@ class CheckAllGuardsTests(unittest.TestCase):
         self.assertIn("stanford-centaur/PyPantograph", workflow)
         self.assertIn('MATHCASE_REQUIRE_PANTOGRAPH: "1"', workflow)
         self.assertIn("python -m unittest discover -s tests", workflow)
+
+    def test_release_gate_runs_the_node_tests(self) -> None:
+        commands: list[list[str]] = []
+        original = check_all._run
+        check_all._run = lambda command, **_: commands.append(list(command))
+        try:
+            check_all._node_checks(ROOT)
+        finally:
+            check_all._run = original
+        ran = {part for command in commands for part in command}
+        self.assertIn("scripts/test_classroom_visitor.cjs", ran)
+        self.assertIn("scripts/test_lab_visitor.cjs", ran)
+        for needs_argument in check_all.NODE_TESTS_NEEDING_ARGUMENTS:
+            self.assertTrue((ROOT / needs_argument).is_file(), needs_argument)
+            self.assertNotIn(needs_argument, ran)

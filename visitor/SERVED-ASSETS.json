@@ -1,0 +1,343 @@
+{
+ "schema": "mathcase-visitor-served-assets-v1",
+ "stamp_rule": "served = source with each `<ref>?v=@STAMP` replaced by `<ref>?v=<engine pin>-<first 16 hex of the SHA-256 of the referenced file as served>`; source = served with each stamp replaced by `?v=@STAMP`",
+ "engine_pin": "0bc8b244030606328a8fdb744dfb2416a4c39627",
+ "engine_pin_files": [
+  "visitor/pyodide-engine.js"
+ ],
+ "served": [
+  {
+   "path": "visitor/classroom-case.js",
+   "source_sha256": "f726e2c7249c331b7529e61d26a9288c555ef3f549a3d69bd5c8e8d33eba1cf3",
+   "served_sha256": "f726e2c7249c331b7529e61d26a9288c555ef3f549a3d69bd5c8e8d33eba1cf3",
+   "bytes": 3981
+  },
+  {
+   "path": "visitor/classroom.html",
+   "source_sha256": "193cb2a52fe9eaa876c05cc57511e5ae86f247df2b46f29eed72e68e1c368275",
+   "served_sha256": "193cb2a52fe9eaa876c05cc57511e5ae86f247df2b46f29eed72e68e1c368275",
+   "bytes": 6998
+  },
+  {
+   "path": "visitor/classroom.js",
+   "source_sha256": "04f7eb1880ea3cb2b34ac229ab9d4803fc966f20d2acf0c40a7b1f862132db07",
+   "served_sha256": "04f7eb1880ea3cb2b34ac229ab9d4803fc966f20d2acf0c40a7b1f862132db07",
+   "bytes": 16583
+  },
+  {
+   "path": "visitor/fraction-receipt.js",
+   "source_sha256": "7d79f31d9938b826bc9ec177f74d1a2d90b819d9faed01bc9404980ccd78779d",
+   "served_sha256": "7d79f31d9938b826bc9ec177f74d1a2d90b819d9faed01bc9404980ccd78779d",
+   "bytes": 4028
+  },
+  {
+   "path": "visitor/fraction-receipts.json",
+   "source_sha256": "16f66da88ac4628f7e4e4b2456da6a8cc2d08b6ce47d49fd4d7a040d27ea6141",
+   "served_sha256": "16f66da88ac4628f7e4e4b2456da6a8cc2d08b6ce47d49fd4d7a040d27ea6141",
+   "bytes": 160
+  },
+  {
+   "path": "visitor/index.html",
+   "source_sha256": "dcef6bde5463a5c768f22bc4cf96a3165830c198880a00305c0c5f8119f3f7e4",
+   "served_sha256": "d01db226d3f459a0ec53f8de18b2a50438b29077f06ed32ac79bd00b47ab7fd0",
+   "bytes": 39664
+  },
+  {
+   "path": "visitor/kit-order.css",
+   "source_sha256": "55f2fa427d3edb80852568d57cb130a53da2ed5eed2bbe075462be0c22650b49",
+   "served_sha256": "55f2fa427d3edb80852568d57cb130a53da2ed5eed2bbe075462be0c22650b49",
+   "bytes": 3234
+  },
+  {
+   "path": "visitor/kit-order.html",
+   "source_sha256": "0bdd2190c07082477277bd28576fd22d92d45766a8f7121dd307b5ad602aa898",
+   "served_sha256": "0bdd2190c07082477277bd28576fd22d92d45766a8f7121dd307b5ad602aa898",
+   "bytes": 4939
+  },
+  {
+   "path": "visitor/kit-order.js",
+   "source_sha256": "694753c0eb3b96a2db1ff29e2b6eac55303648e03112e8b99c9ecfc0fdacd2f2",
+   "served_sha256": "694753c0eb3b96a2db1ff29e2b6eac55303648e03112e8b99c9ecfc0fdacd2f2",
+   "bytes": 8182
+  },
+  {
+   "path": "visitor/lab-example-report.md",
+   "source_sha256": "813faa98e20495d67be6cf454543ec3000fd25a6f6a50a0ce706a1c03ca24ee2",
+   "served_sha256": "813faa98e20495d67be6cf454543ec3000fd25a6f6a50a0ce706a1c03ca24ee2",
+   "bytes": 1173
+  },
+  {
+   "path": "visitor/lab.html",
+   "source_sha256": "5a2118756c60fa4761ab68d139f40e9ae1b6d85d66675972f6be3b53d04a2fbe",
+   "served_sha256": "5a2118756c60fa4761ab68d139f40e9ae1b6d85d66675972f6be3b53d04a2fbe",
+   "bytes": 6154
+  },
+  {
+   "path": "visitor/lab.js",
+   "source_sha256": "b3a8e6e78d49cbe803be38578aab546dd914508037e2312b671dc5320eb8277c",
+   "served_sha256": "b3a8e6e78d49cbe803be38578aab546dd914508037e2312b671dc5320eb8277c",
+   "bytes": 19063
+  },
+  {
+   "path": "visitor/lean-draft.js",
+   "source_sha256": "ffa0f64c7aa1cde78d888005ddcc26f361f4a610af717a5350d711a56c53bf05",
+   "served_sha256": "ffa0f64c7aa1cde78d888005ddcc26f361f4a610af717a5350d711a56c53bf05",
+   "bytes": 1959
+  },
+  {
+   "path": "visitor/lean-helper.py",
+   "source_sha256": "ebb5e436cb84eab979003e85d511667a372001013d834ad7e4fb535d38ecab13",
+   "served_sha256": "ebb5e436cb84eab979003e85d511667a372001013d834ad7e4fb535d38ecab13",
+   "bytes": 15075
+  },
+  {
+   "path": "visitor/lesson.html",
+   "source_sha256": "6739538c9220a9d614969643a306a0bbdbbacb0cc6cce1f278d6fb94f215c2bd",
+   "served_sha256": "6739538c9220a9d614969643a306a0bbdbbacb0cc6cce1f278d6fb94f215c2bd",
+   "bytes": 4647
+  },
+  {
+   "path": "visitor/midpoint-case.css",
+   "source_sha256": "12dc7c6358bfd8019e09d9e9e382f20a9ce0b4c258947f81a2e84c52c39981ff",
+   "served_sha256": "12dc7c6358bfd8019e09d9e9e382f20a9ce0b4c258947f81a2e84c52c39981ff",
+   "bytes": 5730
+  },
+  {
+   "path": "visitor/midpoint-case.js",
+   "source_sha256": "d2a1666f91d4badc9690ea6c017357bef4140197f0d3d7ad2bbcf3459bc2eb74",
+   "served_sha256": "d2a1666f91d4badc9690ea6c017357bef4140197f0d3d7ad2bbcf3459bc2eb74",
+   "bytes": 11682
+  },
+  {
+   "path": "visitor/midpoint.html",
+   "source_sha256": "7077935bb724d67d0a8ec596a6ac03cba0c835caee44af13fa2594dba9fa8af4",
+   "served_sha256": "7077935bb724d67d0a8ec596a6ac03cba0c835caee44af13fa2594dba9fa8af4",
+   "bytes": 8953
+  },
+  {
+   "path": "visitor/model-workflow.html",
+   "source_sha256": "17a210b40a50dbc2f9b02d77aa5f70c1c6d31b35369823df29743983721bb9a4",
+   "served_sha256": "17a210b40a50dbc2f9b02d77aa5f70c1c6d31b35369823df29743983721bb9a4",
+   "bytes": 6049
+  },
+  {
+   "path": "visitor/model-workflow.js",
+   "source_sha256": "7e41fa06235da7088ea5142f0778fcc97ff06af3ffafd824d9f9095a39f9ec9a",
+   "served_sha256": "7e41fa06235da7088ea5142f0778fcc97ff06af3ffafd824d9f9095a39f9ec9a",
+   "bytes": 11315
+  },
+  {
+   "path": "visitor/pipeline.js",
+   "source_sha256": "aa654f9ef4e111217b83a45e580c950fa5e088c527e9b0f531db29d9057bdc63",
+   "served_sha256": "aa654f9ef4e111217b83a45e580c950fa5e088c527e9b0f531db29d9057bdc63",
+   "bytes": 8935
+  },
+  {
+   "path": "visitor/prime-envelope-case.css",
+   "source_sha256": "9b3d8952de3b0af612ed04ae68742a2e499f3786e9fa715fed78986d90ff9ef9",
+   "served_sha256": "9b3d8952de3b0af612ed04ae68742a2e499f3786e9fa715fed78986d90ff9ef9",
+   "bytes": 5304
+  },
+  {
+   "path": "visitor/prime-envelope-case.js",
+   "source_sha256": "9478d69b59024dffcde24798c5fda04369090a4c6707854cc16652bcbb5c98d0",
+   "served_sha256": "9478d69b59024dffcde24798c5fda04369090a4c6707854cc16652bcbb5c98d0",
+   "bytes": 14595
+  },
+  {
+   "path": "visitor/prime-envelope.html",
+   "source_sha256": "6a7880b4dea361f66463bbeaa448e69b94dee6b80caf89c81dede9e90d0925d8",
+   "served_sha256": "6a7880b4dea361f66463bbeaa448e69b94dee6b80caf89c81dede9e90d0925d8",
+   "bytes": 9871
+  },
+  {
+   "path": "visitor/pyodide-engine.js",
+   "source_sha256": "126f49806f659d1f5969dbd6c9575f0f8db9c94dc891ce04c2a18b3dddcc70c7",
+   "served_sha256": "126f49806f659d1f5969dbd6c9575f0f8db9c94dc891ce04c2a18b3dddcc70c7",
+   "bytes": 11448
+  },
+  {
+   "path": "visitor/pyodide-worker.js",
+   "source_sha256": "96b62533aefee238636e40ff946ba414ee0ab0a80d1118be156fb553b5e92e64",
+   "served_sha256": "96b62533aefee238636e40ff946ba414ee0ab0a80d1118be156fb553b5e92e64",
+   "bytes": 6241
+  },
+  {
+   "path": "visitor/study-lab.html",
+   "source_sha256": "5256eda384fd988c67422958873e9e1cb76998e55c10da8c1570c86e11c81212",
+   "served_sha256": "5256eda384fd988c67422958873e9e1cb76998e55c10da8c1570c86e11c81212",
+   "bytes": 4690
+  },
+  {
+   "path": "visitor/study-lab.js",
+   "source_sha256": "605ec7cfa272d9834fbfa879d3c3abaec9869ab49c02e9704344e75f7446a7bc",
+   "served_sha256": "605ec7cfa272d9834fbfa879d3c3abaec9869ab49c02e9704344e75f7446a7bc",
+   "bytes": 23690
+  },
+  {
+   "path": "visitor/teacher-guide.html",
+   "source_sha256": "2cbb6f919ce6432cef76629840074c1cb366eebcf3f41d1092eada727e5d0a3a",
+   "served_sha256": "2cbb6f919ce6432cef76629840074c1cb366eebcf3f41d1092eada727e5d0a3a",
+   "bytes": 7045
+  },
+  {
+   "path": "visitor/teacher-guide.md",
+   "source_sha256": "9068492caaf156c8c53bf939cc3b6f56d8e7d15f35ff49f1afbd344b933bb40a",
+   "served_sha256": "9068492caaf156c8c53bf939cc3b6f56d8e7d15f35ff49f1afbd344b933bb40a",
+   "bytes": 4103
+  },
+  {
+   "path": "visitor/tools.css",
+   "source_sha256": "7644fe8772558cc5ca48cebf698b0cb6e166e881e86ad5908f9ee57ab3f72829",
+   "served_sha256": "7644fe8772558cc5ca48cebf698b0cb6e166e881e86ad5908f9ee57ab3f72829",
+   "bytes": 5466
+  },
+  {
+   "path": "visitor/workbench.css",
+   "source_sha256": "0e2512a2a30265bdfba7b17d5f61088dc23d3a55a9846a853e95b67a5e778f67",
+   "served_sha256": "0e2512a2a30265bdfba7b17d5f61088dc23d3a55a9846a853e95b67a5e778f67",
+   "bytes": 38202
+  },
+  {
+   "path": "visitor/workbench.js",
+   "source_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
+   "served_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
+   "bytes": 159464
+  }
+ ],
+ "repository_assets": [
+  {
+   "path": "assets/mathcase-branding-kit/favicon.ico",
+   "sha256": "ef72188e44cc92b27000f1c56c5a82e14dd6d1067a6858ea43833cf436669510",
+   "loaded_by": "visitor/*.html"
+  },
+  {
+   "path": "assets/mathcase-branding-kit/mathcase-icon-128.png",
+   "sha256": "e6fe6079b04584c563a429633056ada838aeb454964cb6cf50569c9433e7d715",
+   "loaded_by": "visitor/*.html"
+  }
+ ],
+ "site_owned_outside_visitor": [
+  {
+   "path": "board-view.css",
+   "sha256": "85b41e53ead9152631e2f8d0625ce2dd326ed0a93386c02d17cfa10f29239295",
+   "kind": "presentation only: styles for that preference",
+   "loaded_by": [
+    "visitor/index.html"
+   ]
+  },
+  {
+   "path": "board-view.js",
+   "sha256": "862073e282cd7dbfa8d0d0bde1733aa28cd2a12da4772f9501c443c00be44a9b",
+   "kind": "presentation only: chalkboard or whiteboard preference",
+   "loaded_by": [
+    "visitor/index.html"
+   ]
+  }
+ ],
+ "repository_only": [
+  "visitor/examples/MyCase.lean"
+ ],
+ "changes_since_import": [
+  {
+   "path": "visitor/index.html",
+   "kind": "restamped",
+   "note": "unchanged source; its stamp follows an edited file it references",
+   "imported_served_sha256": "32b029ac44643bf7065ae1285a14e3c24fac4f03cf43af67e8042fe0796ecf16",
+   "served_sha256": "d01db226d3f459a0ec53f8de18b2a50438b29077f06ed32ac79bd00b47ab7fd0"
+  },
+  {
+   "path": "visitor/pyodide-engine.js",
+   "kind": "edited",
+   "note": "module list no longer names mathcase/connect/lean_revision.py (not in this tree) or ten server-only modules the board never imports; data list adds research/public-mcp-evidence-v1/allowlist.json and research/public-question-catalog-v1/catalog.json, which the case search reads; the expected worker hash follows the edited worker",
+   "imported_served_sha256": "fd166b343d8a8336c8a51a8b438ab79fd382f1b21d189ddc99063ee67fbc17c7",
+   "served_sha256": "126f49806f659d1f5969dbd6c9575f0f8db9c94dc891ce04c2a18b3dddcc70c7"
+  },
+  {
+   "path": "visitor/pyodide-worker.js",
+   "kind": "edited",
+   "note": "module list no longer names mathcase/connect/lean_revision.py (not in this tree) or ten server-only modules the board never imports; data list adds the two research files the case search reads",
+   "imported_served_sha256": "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434",
+   "served_sha256": "96b62533aefee238636e40ff946ba414ee0ab0a80d1118be156fb553b5e92e64"
+  }
+ ],
+ "import_provenance": {
+  "site_repository": "DarthCeltic/DarthCeltic.github.io",
+  "site_commit": "afea2600445f789ee69341bd9ad05bbdc6c96c7b",
+  "site_path": "mathcase/visitor/",
+  "served_sha256": {
+   "visitor/classroom-case.js": "f726e2c7249c331b7529e61d26a9288c555ef3f549a3d69bd5c8e8d33eba1cf3",
+   "visitor/classroom.html": "193cb2a52fe9eaa876c05cc57511e5ae86f247df2b46f29eed72e68e1c368275",
+   "visitor/classroom.js": "04f7eb1880ea3cb2b34ac229ab9d4803fc966f20d2acf0c40a7b1f862132db07",
+   "visitor/fraction-receipt.js": "7d79f31d9938b826bc9ec177f74d1a2d90b819d9faed01bc9404980ccd78779d",
+   "visitor/fraction-receipts.json": "16f66da88ac4628f7e4e4b2456da6a8cc2d08b6ce47d49fd4d7a040d27ea6141",
+   "visitor/index.html": "32b029ac44643bf7065ae1285a14e3c24fac4f03cf43af67e8042fe0796ecf16",
+   "visitor/kit-order.css": "55f2fa427d3edb80852568d57cb130a53da2ed5eed2bbe075462be0c22650b49",
+   "visitor/kit-order.html": "0bdd2190c07082477277bd28576fd22d92d45766a8f7121dd307b5ad602aa898",
+   "visitor/kit-order.js": "694753c0eb3b96a2db1ff29e2b6eac55303648e03112e8b99c9ecfc0fdacd2f2",
+   "visitor/lab-example-report.md": "813faa98e20495d67be6cf454543ec3000fd25a6f6a50a0ce706a1c03ca24ee2",
+   "visitor/lab.html": "5a2118756c60fa4761ab68d139f40e9ae1b6d85d66675972f6be3b53d04a2fbe",
+   "visitor/lab.js": "b3a8e6e78d49cbe803be38578aab546dd914508037e2312b671dc5320eb8277c",
+   "visitor/lean-draft.js": "ffa0f64c7aa1cde78d888005ddcc26f361f4a610af717a5350d711a56c53bf05",
+   "visitor/lean-helper.py": "ebb5e436cb84eab979003e85d511667a372001013d834ad7e4fb535d38ecab13",
+   "visitor/lesson.html": "6739538c9220a9d614969643a306a0bbdbbacb0cc6cce1f278d6fb94f215c2bd",
+   "visitor/midpoint-case.css": "12dc7c6358bfd8019e09d9e9e382f20a9ce0b4c258947f81a2e84c52c39981ff",
+   "visitor/midpoint-case.js": "d2a1666f91d4badc9690ea6c017357bef4140197f0d3d7ad2bbcf3459bc2eb74",
+   "visitor/midpoint.html": "7077935bb724d67d0a8ec596a6ac03cba0c835caee44af13fa2594dba9fa8af4",
+   "visitor/model-workflow.html": "17a210b40a50dbc2f9b02d77aa5f70c1c6d31b35369823df29743983721bb9a4",
+   "visitor/model-workflow.js": "7e41fa06235da7088ea5142f0778fcc97ff06af3ffafd824d9f9095a39f9ec9a",
+   "visitor/pipeline.js": "aa654f9ef4e111217b83a45e580c950fa5e088c527e9b0f531db29d9057bdc63",
+   "visitor/prime-envelope-case.css": "9b3d8952de3b0af612ed04ae68742a2e499f3786e9fa715fed78986d90ff9ef9",
+   "visitor/prime-envelope-case.js": "9478d69b59024dffcde24798c5fda04369090a4c6707854cc16652bcbb5c98d0",
+   "visitor/prime-envelope.html": "6a7880b4dea361f66463bbeaa448e69b94dee6b80caf89c81dede9e90d0925d8",
+   "visitor/pyodide-engine.js": "fd166b343d8a8336c8a51a8b438ab79fd382f1b21d189ddc99063ee67fbc17c7",
+   "visitor/pyodide-worker.js": "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434",
+   "visitor/study-lab.html": "5256eda384fd988c67422958873e9e1cb76998e55c10da8c1570c86e11c81212",
+   "visitor/study-lab.js": "605ec7cfa272d9834fbfa879d3c3abaec9869ab49c02e9704344e75f7446a7bc",
+   "visitor/teacher-guide.html": "2cbb6f919ce6432cef76629840074c1cb366eebcf3f41d1092eada727e5d0a3a",
+   "visitor/teacher-guide.md": "9068492caaf156c8c53bf939cc3b6f56d8e7d15f35ff49f1afbd344b933bb40a",
+   "visitor/tools.css": "7644fe8772558cc5ca48cebf698b0cb6e166e881e86ad5908f9ee57ab3f72829",
+   "visitor/workbench.css": "0e2512a2a30265bdfba7b17d5f61088dc23d3a55a9846a853e95b67a5e778f67",
+   "visitor/workbench.js": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0"
+  },
+  "source_sha256": {
+   "visitor/classroom-case.js": "f726e2c7249c331b7529e61d26a9288c555ef3f549a3d69bd5c8e8d33eba1cf3",
+   "visitor/classroom.html": "193cb2a52fe9eaa876c05cc57511e5ae86f247df2b46f29eed72e68e1c368275",
+   "visitor/classroom.js": "04f7eb1880ea3cb2b34ac229ab9d4803fc966f20d2acf0c40a7b1f862132db07",
+   "visitor/fraction-receipt.js": "7d79f31d9938b826bc9ec177f74d1a2d90b819d9faed01bc9404980ccd78779d",
+   "visitor/fraction-receipts.json": "16f66da88ac4628f7e4e4b2456da6a8cc2d08b6ce47d49fd4d7a040d27ea6141",
+   "visitor/index.html": "dcef6bde5463a5c768f22bc4cf96a3165830c198880a00305c0c5f8119f3f7e4",
+   "visitor/kit-order.css": "55f2fa427d3edb80852568d57cb130a53da2ed5eed2bbe075462be0c22650b49",
+   "visitor/kit-order.html": "0bdd2190c07082477277bd28576fd22d92d45766a8f7121dd307b5ad602aa898",
+   "visitor/kit-order.js": "694753c0eb3b96a2db1ff29e2b6eac55303648e03112e8b99c9ecfc0fdacd2f2",
+   "visitor/lab-example-report.md": "813faa98e20495d67be6cf454543ec3000fd25a6f6a50a0ce706a1c03ca24ee2",
+   "visitor/lab.html": "5a2118756c60fa4761ab68d139f40e9ae1b6d85d66675972f6be3b53d04a2fbe",
+   "visitor/lab.js": "b3a8e6e78d49cbe803be38578aab546dd914508037e2312b671dc5320eb8277c",
+   "visitor/lean-draft.js": "ffa0f64c7aa1cde78d888005ddcc26f361f4a610af717a5350d711a56c53bf05",
+   "visitor/lean-helper.py": "ebb5e436cb84eab979003e85d511667a372001013d834ad7e4fb535d38ecab13",
+   "visitor/lesson.html": "6739538c9220a9d614969643a306a0bbdbbacb0cc6cce1f278d6fb94f215c2bd",
+   "visitor/midpoint-case.css": "12dc7c6358bfd8019e09d9e9e382f20a9ce0b4c258947f81a2e84c52c39981ff",
+   "visitor/midpoint-case.js": "d2a1666f91d4badc9690ea6c017357bef4140197f0d3d7ad2bbcf3459bc2eb74",
+   "visitor/midpoint.html": "7077935bb724d67d0a8ec596a6ac03cba0c835caee44af13fa2594dba9fa8af4",
+   "visitor/model-workflow.html": "17a210b40a50dbc2f9b02d77aa5f70c1c6d31b35369823df29743983721bb9a4",
+   "visitor/model-workflow.js": "7e41fa06235da7088ea5142f0778fcc97ff06af3ffafd824d9f9095a39f9ec9a",
+   "visitor/pipeline.js": "aa654f9ef4e111217b83a45e580c950fa5e088c527e9b0f531db29d9057bdc63",
+   "visitor/prime-envelope-case.css": "9b3d8952de3b0af612ed04ae68742a2e499f3786e9fa715fed78986d90ff9ef9",
+   "visitor/prime-envelope-case.js": "9478d69b59024dffcde24798c5fda04369090a4c6707854cc16652bcbb5c98d0",
+   "visitor/prime-envelope.html": "6a7880b4dea361f66463bbeaa448e69b94dee6b80caf89c81dede9e90d0925d8",
+   "visitor/pyodide-engine.js": "fd166b343d8a8336c8a51a8b438ab79fd382f1b21d189ddc99063ee67fbc17c7",
+   "visitor/pyodide-worker.js": "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434",
+   "visitor/study-lab.html": "5256eda384fd988c67422958873e9e1cb76998e55c10da8c1570c86e11c81212",
+   "visitor/study-lab.js": "605ec7cfa272d9834fbfa879d3c3abaec9869ab49c02e9704344e75f7446a7bc",
+   "visitor/teacher-guide.html": "2cbb6f919ce6432cef76629840074c1cb366eebcf3f41d1092eada727e5d0a3a",
+   "visitor/teacher-guide.md": "9068492caaf156c8c53bf939cc3b6f56d8e7d15f35ff49f1afbd344b933bb40a",
+   "visitor/tools.css": "7644fe8772558cc5ca48cebf698b0cb6e166e881e86ad5908f9ee57ab3f72829",
+   "visitor/workbench.css": "0e2512a2a30265bdfba7b17d5f61088dc23d3a55a9846a853e95b67a5e778f67",
+   "visitor/workbench.js": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0"
+  },
+  "site_owned_sha256": {
+   "board-view.js": "862073e282cd7dbfa8d0d0bde1733aa28cd2a12da4772f9501c443c00be44a9b",
+   "board-view.css": "85b41e53ead9152631e2f8d0625ce2dd326ed0a93386c02d17cfa10f29239295"
+  }
+ }
+}

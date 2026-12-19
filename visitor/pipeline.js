@@ -1,308 +1,155 @@
 "use strict";
 
-// A tiny browser-side companion to the MCP pipeline. It deliberately supports
-// the same conservative arithmetic language and never sends claim text over
-// the network. General language stays a teaching/review step.
+// The board is a client of the same Python pipeline used by source and host.
+// There is no JavaScript checker fallback: a failed Pyodide load is visible and
+// performs no mathematical check.
 window.MathCasePipeline = (() => {
-  const equality = /^\s*(?:what\s+is|show\s+that|prove\s+that|check\s+whether)?\s*(.*?)\s*(?:=|equals|is\s+equal\s+to)\s*(.*?)\s*[.?]?\s*$/iu;
-  const expressionQuestion = /^\s*(?:what\s+is|calculate|compute|evaluate)\s+([0-9\s()+*^./-]+)\s*[?!.]?\s*$/iu;
-  const suggestionStopWords = new Set(["about", "after", "before", "check", "does", "from", "have", "into", "that", "this", "what", "with", "your"]);
-
-  function gcd(a, b) {
-    a = a < 0n ? -a : a;
-    b = b < 0n ? -b : b;
-    while (b !== 0n) [a, b] = [b, a % b];
-    return a || 1n;
-  }
-
-  function rational(numerator, denominator = 1n) {
-    if (denominator === 0n) throw new Error("division-by-zero");
-    if (denominator < 0n) [numerator, denominator] = [-numerator, -denominator];
-    const divisor = gcd(numerator, denominator);
-    const value = { numerator: numerator / divisor, denominator: denominator / divisor };
-    if (value.numerator < -(10n ** 100n) || value.numerator > 10n ** 100n || value.denominator > 10n ** 100n) {
-      throw new Error("number-limit");
-    }
-    return value;
-  }
-
-  function add(left, right) { return rational(left.numerator * right.denominator + right.numerator * left.denominator, left.denominator * right.denominator); }
-  function subtract(left, right) { return rational(left.numerator * right.denominator - right.numerator * left.denominator, left.denominator * right.denominator); }
-  function multiply(left, right) { return rational(left.numerator * right.numerator, left.denominator * right.denominator); }
-  function divide(left, right) { return rational(left.numerator * right.denominator, left.denominator * right.numerator); }
-  function negate(value) { return rational(-value.numerator, value.denominator); }
-  function decimalValue(token) {
-    const negative = token.startsWith("-");
-    const unsigned = negative || token.startsWith("+") ? token.slice(1) : token;
-    const pieces = unsigned.split(".");
-    const whole = pieces[0] || "0";
-    const fraction = pieces[1] || "";
-    const numerator = BigInt((whole + fraction) || "0") * (negative ? -1n : 1n);
-    return rational(numerator, 10n ** BigInt(fraction.length));
-  }
-
-  function formatRational(value) {
-    return value.denominator === 1n ? String(value.numerator) : `${value.numerator}/${value.denominator}`;
-  }
-
-  function cleanExpression(text) {
-    let value = String(text || "").trim();
-    if (value.endsWith("?")) value = value.slice(0, -1).trim();
-    if (!value.endsWith("...") && !value.endsWith("!") && value.endsWith(".") && !value.endsWith("..")) {
-      value = value.slice(0, -1).trim();
-    }
-    return value;
-  }
-
-  function tokens(text) {
-    const compact = cleanExpression(text).replace(/\s+/gu, "");
-    if (!compact || compact.length > 240 || !/^[0-9()+*/^.\-]+$/u.test(compact)) return null;
-    const result = [];
-    let index = 0;
-    while (index < compact.length) {
-      const digit = compact.slice(index).match(/^\d+/u);
-      if (digit) {
-        let token = digit[0];
-        index += digit[0].length;
-        if (compact[index] === ".") {
-          const fraction = compact.slice(index + 1).match(/^\d+/u);
-          if (!fraction) return null;
-          token += `.${fraction[0]}`;
-          index += fraction[0].length + 1;
-        }
-        result.push(token);
-        continue;
-      }
-      if (compact[index] === "." && /^\.\d+/u.test(compact.slice(index))) {
-        const fraction = compact.slice(index + 1).match(/^\d+/u)[0];
-        result.push(`.${fraction}`);
-        index += fraction.length + 1;
-        continue;
-      }
-      result.push(compact[index++]);
-    }
-    return result;
-  }
-
-  function parseArithmetic(text) {
-    const values = tokens(text);
-    if (!values) return null;
-    let index = 0;
-    const peek = () => values[index];
-    const primary = () => {
-      if (peek() === "+" || peek() === "-") {
-        const sign = values[index++];
-        const value = primary();
-        return sign === "-" ? negate(value) : value;
-      }
-      if (peek() === "(") {
-        index++;
-        const value = additive();
-        if (peek() !== ")") throw new Error("paren");
-        index++;
-        return value;
-      }
-      if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/u.test(peek() || "")) throw new Error("number");
-      return decimalValue(values[index++]);
-    };
-    const power = () => {
-      const left = primary();
-      if (peek() !== "^") return left;
-      index++;
-      const exponent = power();
-      if (exponent.denominator !== 1n || exponent.numerator < -100n || exponent.numerator > 100n) throw new Error("power-limit");
-      if (left.numerator === 0n && exponent.numerator < 0n) throw new Error("division-by-zero");
-      let value = rational(1n);
-      const count = exponent.numerator < 0n ? -exponent.numerator : exponent.numerator;
-      for (let step = 0n; step < count; step++) value = multiply(value, left);
-      return exponent.numerator < 0n ? divide(rational(1n), value) : value;
-    };
-    const multiplicative = () => {
-      let value = power();
-      while (peek() === "*" || peek() === "/") {
-        const operator = values[index++];
-        value = operator === "*" ? multiply(value, power()) : divide(value, power());
-      }
-      return value;
-    };
-    function additive() {
-      let value = multiplicative();
-      while (peek() === "+" || peek() === "-") {
-        const operator = values[index++];
-        value = operator === "+" ? add(value, multiplicative()) : subtract(value, multiplicative());
-      }
-      return value;
-    }
-    try {
-      const value = additive();
-      if (index !== values.length) return null;
-      return {
-        value,
-        compact: values.join(""),
-        domain: value.denominator === 1n && value.numerator >= 0n && !values.some((token) => token.includes(".")) ? "Nat" : "Rat",
-      };
-    } catch { return null; }
-  }
-
-  async function digest(text) {
-    const bytes = new TextEncoder().encode(text);
+  const AI_GUIDANCE = {
+    role: "Helper for the person, not a judge",
+    mustPreserve: ["the original wording", "every number and unit", "the stated assumptions"],
+    mayDo: ["explain each step", "ask about missing information", "propose an exact Lean statement for review"],
+    mustNotDo: ["invent missing numbers", "change the question", "call an answer verified without a receipt"]
+  };
+  const CHECKER_LABELS = {
+    "bounded-concrete-math": "exact computation",
+    "rational-arithmetic": "exact fraction arithmetic",
+    "polynomial-derivative": "exact polynomial computation",
+    "two-traveler-motion": "exact motion calculation"
+  };
+  async function digest(value) {
+    const bytes = new TextEncoder().encode(String(value));
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
-
-  function arithmeticStatementCheck(originalWords, formalTarget, leftValue) {
-    const left = formatRational(leftValue);
-    return {
-      schema: "mathcase-statement-check-v1",
-      status: "MACHINE_TYPED_MATCH_HUMAN_REVIEW_PENDING",
-      control_status: "PASS_TRUE_AND_FALSE",
-      original_words: originalWords,
-      formal_statement: formalTarget,
-      domain: formalTarget.includes(": Rat") ? "Rat" : "Nat",
-      assumptions: [`The browser pre-check uses the small exact ${formalTarget.includes(": Rat") ? "rational" : "natural-number"} arithmetic grammar.`],
-      checker: "browser-exact-arithmetic-precheck-v2",
-      evidence: "deterministic_precheck_only",
-      review: {
-        machine: "MathCase browser parser and exact integer evaluation",
-        human: "PENDING",
-        note: "These controls check typed examples; they do not prove semantic equivalence between English and the formal statement."
-      },
-      controls: {
-        positive: { label: "typed equality is true", inputs: { claim: `${left} = ${left}` }, verdict: "ARITHMETIC_TRUE" },
-        changed: { label: "changed right side is false", inputs: { claim: `${left} = ${formatRational(add(leftValue, rational(1n)))}` }, verdict: "ARITHMETIC_FALSE" }
-      }
-    };
-  }
-
-  function suggestCases(text) {
-    const entries = window.MathCaseRegistryIndex && Array.isArray(window.MathCaseRegistryIndex.entries)
-      ? window.MathCaseRegistryIndex.entries : [];
-    const tokens = (String(text || "").toLocaleLowerCase().match(/[a-z0-9]+/gu) || [])
-      .filter((token) => token.length > 3 && !suggestionStopWords.has(token));
-    if (!tokens.length) return [];
-    return entries.filter((entry) => {
-      const haystack = [entry.id, entry.title, entry.purpose, entry.path, entry.category,
-        entry.status, entry.capability, ...(entry.evidence_class || [])]
-        .join(" ").toLocaleLowerCase();
-      return tokens.some((token) => haystack.includes(token));
-    }).sort((left, right) => Number(right.live_checker) - Number(left.live_checker) ||
-      String(left.title).localeCompare(String(right.title))).slice(0, 5).map((entry) => ({
-        caseId: entry.id,
-        title: entry.title,
-        availability: entry.live_checker ? "live" : "package-replay",
-        tool: entry.live_checker ? "mathcase_check_case" : "mathcase_get_evidence",
-        reason: "Catalog keyword match; review scope and assumptions before selecting."
-      }));
-  }
-
-  function review(claim) {
-    return {
-      schema: "mathcase-plain-pipeline-v1",
-      claim,
-      status: "NEEDS_FORMALIZATION_REVIEW",
-      deterministicVerdict: "NOT_INTERPRETED",
-      formalTarget: "",
-      leanSource: "",
-      teaching: "I did not find a unique safe proposition. Define the objects, assumptions, and exact conclusion before asking Lean to check it.",
-      questions: ["What are the variables and domains?", "Which assumptions matter?", "What exact statement should Lean check?"],
-      events: [{ type: "intake", claim }]
-    };
-  }
-
-  function decorate(claim, state) {
-    const lowered = claim.toLocaleLowerCase();
-    let category = "open formalization";
-    let subcategory = "objects, assumptions, and conclusion";
-    if (state.status === "READY_FOR_LEAN_CHECK") {
-      category = "arithmetic";
-      subcategory = "closed exact arithmetic";
-    } else if (/(prime|divis|integer|divisor|number)/u.test(lowered)) {
-      category = "number theory";
-      subcategory = "definitions and divisibility";
-    } else if (/(triangle|angle|circle|distance|geometry)/u.test(lowered)) {
-      category = "geometry";
-      subcategory = "diagram, quantities, and invariants";
-    } else if (/(probability|chance|random|expected)/u.test(lowered)) {
-      category = "probability";
-      subcategory = "sample space and event";
-    } else if (/(graph|vertex|edge|coloring|path)/u.test(lowered)) {
-      category = "discrete mathematics";
-      subcategory = "objects, constraints, and finite search";
-    } else if (/(derivative|integral|limit|continuous)/u.test(lowered)) {
-      category = "calculus";
-      subcategory = "domain, hypotheses, and quantified conclusion";
+  function topicFromClaim(claim) {
+    const text = String(claim || "").toLowerCase();
+    if (/\b(?:integral|module) lattices?\b|\blattice[- ]based\b/u.test(text)) {
+      return { problemCategory: "Lattice mathematics", problemSubcategory: "lattice family, parameters, and hypotheses" };
     }
-    state.problemCategory = category;
-    state.problemSubcategory = subcategory;
-    state.breakdown = [
-      "Capture the question in the user's own words",
-      `Classify it as ${category} (${subcategory})`,
-      "List objects, domains, assumptions, and the requested conclusion",
-      "Preserve the wording while proposing an exact target only when safe",
-      state.formalTarget ? "Run the pinned Lean checker and save a receipt" : "Choose an exact proposition before running Lean",
-      "Record a result, explanation request, or debugging issue and iterate"
-    ];
-    state.aiGuidance = {
-      role: "bounded proposer and teacher, never an authority",
-      mustPreserve: ["the original claim", "all assumptions", "the category label", "the user's corrections"],
-      mayDo: ["ask clarifying questions", "suggest a candidate target", "explain a checker result", "propose a next experiment"],
-      mustNotDo: ["silently invent variables", "claim a Lean proof before a receipt", "call a provider through MathCase", "spend paid credits"]
-    };
-    return state;
+    if (/\briemann (?:zeta|hypothesis)\b/u.test(text)) {
+      return { problemCategory: "Number theory", problemSubcategory: "analytic functions and their zeros" };
+    }
+    if (/\b(?:derivative|integral|limit|continuous)\b/u.test(text)) {
+      return { problemCategory: "Calculus", problemSubcategory: "domain, hypotheses, and quantified conclusion" };
+    }
+    if (/\b(?:triangle|angle|circle|distance|geometry)\b/u.test(text)) {
+      return { problemCategory: "Geometry", problemSubcategory: "diagram, quantities, and invariants" };
+    }
+    if (/\b(?:probability|chance|random|expected)\b/u.test(text)) {
+      return { problemCategory: "Probability", problemSubcategory: "sample space and event" };
+    }
+    if (/\b(?:graph|vertex|vertices|edge|coloring|path)\b/u.test(text)) {
+      return { problemCategory: "Discrete mathematics", problemSubcategory: "objects, constraints, and finite search" };
+    }
+    if (/\b(?:prime|divides|divisor|integer|number)\b/u.test(text)) {
+      return { problemCategory: "Number theory", problemSubcategory: "definitions and divisibility" };
+    }
+    if (/\b(?:=|equals|plus|times|calculate|compute|evaluate|what\s+is)\b/u.test(text)) {
+      return { problemCategory: "Arithmetic", problemSubcategory: "closed exact arithmetic" };
+    }
+    return { problemCategory: "Not classified yet", problemSubcategory: "needs a clearer question" };
   }
-
+  function guidanceFor(formalization, data) {
+    const raw = formalization.ai_guidance || data.ai_guidance;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return AI_GUIDANCE;
+    return {
+      role: raw.role || "MathCase helper",
+      mustPreserve: raw.mustPreserve || raw.must_preserve || [],
+      mayDo: raw.mayDo || raw.may_do || [],
+      mustNotDo: raw.mustNotDo || raw.must_not_do || []
+    };
+  }
+  function checkerLabel(identifier) {
+    const value = String(identifier || "");
+    if (Object.values(CHECKER_LABELS).includes(value)) return value;
+    const normalized = value.replace(/-v\d+$/u, "").replace(/^mathcase-/u, "");
+    return CHECKER_LABELS[normalized] || "exact computation";
+  }
+  function receiptCheckerLabel(receipt, formalization) {
+    const caseId = receipt?.case_id || formalization?.native_case_id;
+    const schema = receipt?.schema;
+    const identifier = caseId || schema || "";
+    return checkerLabel(identifier);
+  }
+  function unavailable(claim, error) {
+    const diagnostics = window.MathCasePyodide?.diagnostics?.() || {};
+    const code = error?.code || "BROWSER_ENGINE_UNAVAILABLE";
+    return {
+      schema: "mathcase-plain-pipeline-browser-v2",
+      claim, ...topicFromClaim(claim), status: "ENGINE_UNAVAILABLE",
+      deterministicVerdict: "NOT_CHECKED", formalTarget: "", leanSource: "", claimSha256: "",
+      teaching: "The pinned browser Python engine could not load, so MathCase checked nothing. Retry when the source bundle and Pyodide are available.",
+      breakdown: [
+        `Engine status: ${code}.`,
+        `Pinned source revision: ${diagnostics.sourceRevision || "not available"}.`,
+        "No arithmetic, proof, or receipt was produced."
+      ],
+      questions: ["Retry the browser engine load?"],
+      answer: { headline: "Browser engine unavailable", rows: [["Reason", code], ["Checked", "Nothing"]] },
+      aiGuidance: AI_GUIDANCE,
+      events: [{ type: "intake", claim }, { type: "engine_unavailable", code }],
+      browserEngine: { ...diagnostics, errorCode: code, error: error?.message || String(error) }
+    };
+  }
+  function project(result) {
+    const data = result?.data || {};
+    const pipeline = data.pipeline || {};
+    const formalization = pipeline.formalization || {};
+    const receipt = formalization.native_receipt;
+    const verdict = formalization.deterministic_verdict || "NOT_INTERPRETED";
+    const answer = receipt
+      ? { headline: formalization.plain_answer || "Checked result available", rows: [
+        ["Verdict code", verdict],
+        ["Receipt SHA-256", receipt.receipt_sha256 || ""],
+        ["Method", receiptCheckerLabel(receipt, formalization)]
+      ] }
+      : { headline: formalization.plain_answer || formalization.teaching || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
+    const guidance = data.question_guidance || {};
+    return {
+      ...pipeline, schema: pipeline.schema || "mathcase-plain-pipeline-browser-v2",
+      pipelineId: pipeline.pipeline_id, problemCategory: formalization.problem_category,
+      problemSubcategory: formalization.problem_subcategory, status: pipeline.status,
+      plainAnswer: typeof formalization.plain_answer === "string" ? formalization.plain_answer : "",
+      deterministicVerdict: verdict, formalTarget: formalization.formal_target || "",
+      leanSource: formalization.lean_source || "", teaching: String(formalization.teaching || "I need one clear interpretation before I can continue.")
+        .replace(/deterministic pre-check/gi, "exact typed check")
+        .replace(/open formalization/gi, "needs a clearer question")
+        .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
+      breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) =>
+        `Review ${item.title || checkerLabel(item.case_id)}.`) || [],
+      explanation: formalization.explanation || null,
+      checkpoint: data.checkpoint || null,
+      answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
+      nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",
+      checkedBy: receipt ? receiptCheckerLabel(receipt, formalization) : "",
+      scoreboardStatus: receipt ? "checked_right" : (formalization.teaching && formalization.questions ? "declined_useful_reason" : "declined_no_route"),
+      browserEngine: result.browser_engine || window.MathCasePyodide?.diagnostics?.() || {}
+    };
+  }
   async function start(claim) {
     const text = String(claim || "").trim();
-    if (!text || text.length > 4000) throw new Error("Write between 1 and 4000 characters.");
-    let match = equality.exec(text);
-    if (!match) {
-      const question = expressionQuestion.exec(text);
-      if (question) {
-        const parsed = parseArithmetic(question[1]);
-        if (parsed) match = [text, question[1], String(parsed.value)];
-      }
-    }
-    if (!match) {
-      const state = decorate(text, review(text));
-      state.caseSuggestions = suggestCases(text);
+    if (!text || text.length > 4_000) throw new Error("Write between 1 and 4000 characters.");
+    try {
+      return project(await window.MathCasePyodide.startPipeline(text));
+    } catch (error) {
+      const state = unavailable(text, error);
       state.claimSha256 = await digest(text);
       return state;
     }
-    const left = parseArithmetic(match[1]);
-    const right = parseArithmetic(match[2]);
-    if (!left || !right) {
-      const state = decorate(text, review(text));
-      state.teaching = "I recognized an equality shape, but one side is outside the small exact arithmetic language. I left it unchanged for review.";
-      state.caseSuggestions = suggestCases(text);
-      state.claimSha256 = await digest(text);
-      return state;
-    }
-    const domain = left.domain === "Nat" && right.domain === "Nat" ? "Nat" : "Rat";
-    const leanValue = (parsed) => domain === "Nat"
-      ? formatRational(parsed.value)
-      : `(${formatRational(parsed.value)} : Rat)`;
-    const target = `(${leanValue(left)}) = (${leanValue(right)})`;
-    const trueClaim = left.value.numerator === right.value.numerator && left.value.denominator === right.value.denominator;
-    const source = `import Mathlib\n\ntheorem mathcase_pipeline_claim : ${target} := by\n  ${trueClaim ? "norm_num" : "-- norm_num should reject this false target"}\n`;
-    const state = decorate(text, {
-      schema: "mathcase-plain-pipeline-v1",
-      claim: text,
-      status: "READY_FOR_LEAN_CHECK",
-      deterministicVerdict: trueClaim ? "DETERMINISTIC_CHECKED_TRUE" : "DETERMINISTIC_CHECKED_FALSE",
-      formalTarget: target,
-      leanSource: source,
-      teaching: `I parsed exact ${domain === "Nat" ? "natural-number" : "rational"} arithmetic and evaluated it exactly: left = ${formatRational(left.value)}, right = ${formatRational(right.value)}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,
-      questions: [`Does the ${domain === "Nat" ? "natural-number" : "rational"} interpretation match what you meant?`, "Run the generated source in the pinned Lean environment for a kernel receipt."],
-      events: [{ type: "intake", claim: text }]
-    });
-    state.statementCheck = arithmeticStatementCheck(text, target, left.value);
-    state.caseSuggestions = suggestCases(text);
-    state.claimSha256 = await digest(text);
-    state.formalTargetSha256 = await digest(target);
-    state.leanSourceSha256 = await digest(source);
-    return state;
   }
-
-  return { start, digest, suggestCases };
+  async function continueQuestion(state, action, note = null) {
+    if (!state?.checkpoint || !state.pipelineId) throw new Error("Run this question first to start a resumable explanation.");
+    if (!["request_explanation", "clarify_claim", "accept_formalization"].includes(action)) throw new Error("This browser action is not supported.");
+    const payload = { pipeline_id: state.pipelineId, checkpoint: state.checkpoint, action };
+    if (note !== null) payload.note = JSON.stringify(note);
+    const result = await window.MathCasePyodide.continuePipeline(payload);
+    if (result?.refused || !result?.data?.pipeline) {
+      throw new Error(result?.why || "The source could not continue this explanation. Your saved answer was kept.");
+    }
+    return project(result);
+  }
+  async function explain(state, level, followUpId = "") {
+    return continueQuestion(state, "request_explanation", { level, follow_up_id: followUpId });
+  }
+  return { start, explain, continueQuestion, digest, topicFromClaim, checkerLabel };
 })();
-

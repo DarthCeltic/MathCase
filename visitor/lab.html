@@ -7,43 +7,65 @@
   <title>Lab report builder · MathCase</title>
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="tools.css">
-  <script defer src="lab.js"></script>
+  <script defer src="lab.js?v=20261127-checked-input"></script>
 </head>
 <body>
   <header class="mast"><div class="mast-inner">
     <a href="../" class="brand"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt=""><span>Math<span>Case</span></span></a>
-    <nav class="tool-nav" aria-label="MathCase tools"><a href="index.html">Workbench</a><a href="lesson.html">Guided work</a><a href="model-workflow.html">Model runs</a><a href="lab.html" aria-current="page">Lab report</a><a href="study-lab.html">Frozen study</a><a href="classroom.html">Classroom</a></nav>
+    <nav class="tool-nav" aria-label="MathCase pages">
+      <a href="lesson.html">Try a lesson</a>
+      <a href="index.html">Your board</a>
+      <a href="../tools.html">Try number math</a>
+      <details class="tool-nav-group">
+        <summary>For teachers</summary>
+        <div class="tool-nav-links">
+          <a href="teacher-guide.html">Read the worked answer</a>
+          <a href="classroom.html">Assignment files</a>
+        </div>
+      </details>
+      <details class="tool-nav-group">
+        <summary aria-current="page">For researchers</summary>
+        <div class="tool-nav-links">
+          <a href="model-workflow.html">Saved proof attempts</a>
+          <a href="lab.html" aria-current="page">Run reports</a>
+          <a href="study-lab.html">Compare saved runs</a>
+        </div>
+      </details>
+    </nav>
   </div></header>
   <main class="tool-page">
-    <h1>Turn run records into an honest report.</h1>
-    <p class="tool-lede">Select local MathCase provider-run summaries to get the full denominator, outcomes, retained failures, elapsed time, and recorded cost. Everything is processed in this browser and downloaded as a report; nothing is uploaded.</p>
-    <div class="tool-note"><strong>This is descriptive, not a leaderboard.</strong> Historical unmatched runs cannot establish an efficacy comparison. A comparison needs targets fixed in advance, equal budgets, identical Lean snapshots, and both arms’ failures retained.</div>
-    <section class="tool-card">
-      <h2>Freeze and score a bounded comparison</h2>
-      <p>Use the separate <a href="study-lab.html">frozen-study workflow</a> to bind a fixed target set, equal run limits, both arms, duplicate handling, and missing outcomes before comparing results.</p>
+    <h1>Check your math or make a run report</h1>
+    <p class="tool-lede">For researchers with saved files. Use the local partition checker for your own finite coloring, or review saved proof-run packets below. Your files stay in this browser. <a href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Explore a saved proof without uploading files</a>.</p>
+    <section class="tool-card" aria-labelledby="partition-title">
+      <h2 id="partition-title">Check your own weak-Schur partition</h2>
+      <p>Choose a finite bound <em>n</em>, then enter one color for each integer 1 through <em>n</em>. The checker tests this rule: no distinct <em>a &lt; b</em> may have <em>a</em>, <em>b</em>, and <em>a+b</em> all the same color while <em>a+b ≤ n</em>. It runs locally; a pass is only a pass for the data and bound you supplied.</p>
+      <div class="partition-fields">
+        <label for="partition-n">Bound <em>n</em> (1–208)<input id="partition-n" type="number" min="1" max="208" value="12" inputmode="numeric"></label>
+        <label for="partition-colors">Number of colors (1–12)<input id="partition-colors" type="number" min="1" max="12" value="3" inputmode="numeric"></label>
+      </div>
+      <label for="partition-data">Colors for 1, 2, …, n (comma or whitespace separated)</label>
+      <textarea id="partition-data" rows="3" spellcheck="false" placeholder="Example: 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3"></textarea>
+      <div class="partition-actions"><button class="tool-action" type="button" id="partition-example">Load example</button><button class="tool-action" type="button" id="partition-check">Check partition</button><button class="tool-action" type="button" id="partition-export" disabled>Export receipt</button><button class="tool-action" type="button" id="partition-import">Import and recheck receipt</button><input id="partition-file" type="file" accept=".json,application/json" hidden></div>
+      <p id="partition-status" role="status" aria-live="polite">Enter exactly n color labels, then check.</p>
+      <div id="partition-result" class="partition-result" aria-live="polite"></div>
+      <details><summary>What this does and does not establish</summary><p>This is an exhaustive browser enumeration of the finite triples for your selected bound. It does not search for a better coloring, prove a general theorem, run Lean, or identify who supplied the data. Exported receipts are unsigned JSON records: import verifies their content hash and recomputes the predicate before displaying the result.</p></details>
+      <p class="tool-note">Want a human to look at your own question? <a href="https://github.com/DarthCeltic/MathCase/issues/new?template=own-problem.yml">Open an own-problem issue draft</a> or <a href="https://github.com/DarthCeltic/MathCase/issues/new?template=mathematical-review.yml">request mathematical review</a>. Nothing is posted until you submit it.</p>
     </section>
     <section class="tool-card">
-      <h2>Import run summaries</h2>
-      <div class="upload-row"><label for="run-files">Provider run JSON files (select all)</label><input id="run-files" type="file" accept=".json,application/json" multiple></div>
+      <h2>Make a report from saved runs</h2>
+      <div class="upload-row"><label for="run-files">Run summaries (.json, choose one or more)</label><input id="run-files" type="file" accept=".json,application/json" multiple></div>
       <p id="status" role="status">No files selected.</p>
       <div id="summary"></div>
       <div id="runs"></div>
-      <p class="tool-note">On-screen failure previews are shortened for readability. The downloaded report keeps each imported original failure summary in a fenced text block; preserve the original run files beside it.</p>
+      <p class="tool-note">The download includes the full failure summaries. Keep the original files alongside your report.</p>
       <div class="upload-row"><button class="tool-action" type="button" id="download-report" disabled>Download report</button><button class="tool-action" type="button" id="clear-report">Clear</button></div>
     </section>
-    <section class="tool-card">
-      <h2>What a matched comparison must freeze</h2>
-      <ol>
-        <li>Target set and exact statement hashes before the run.</li>
-        <li>Library snapshot and baseline definition.</li>
-        <li>Same prover snapshot, per-target time, call count, output-token cap, and spend ceiling.</li>
-        <li>All attempted items in each denominator, including timeouts, rejected proofs, and blocked runs.</li>
-        <li>Outcome rule: Lean acceptance of a candidate bound to the exact target and source hash.</li>
-      </ol>
-      <p>No such matched experiment is run by this page. The export states the sample it actually received.</p>
-      <p><a href="lab-example-report.md" download>Download the example report</a> (synthetic fixture; not MathCase results).</p>
-    </section>
-    <p class="tool-footer">Provider outputs are user-supplied records. This builder does not verify Docker receipts, provider-call receipts, signatures, or evidence completeness; it reports the fields that were imported and highlights missing statement bindings.</p>
+    <p class="tool-back"><a href="lab-example-report.md" download>Download a sample report</a> made with fictional data.</p>
+    <details class="lesson-followup">
+      <summary>Can I compare two methods with this report?</summary>
+      <p>These counts describe the files you chose. To compare methods, use the <a href="study-lab.html">comparison tool</a> with the same problems, Lean version, library snapshot, and time and spending limits on both sides. Keep every attempt, including failures and timeouts.</p>
+      <p>The report shows outcomes recorded in your files. It flags missing statement fingerprints and does not authenticate runs or check their proofs.</p>
+    </details>
   </main>
 </body>
 </html>
