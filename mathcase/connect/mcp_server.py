@@ -29,7 +29,7 @@ from mathcase.connect.fraction_server import (
 )
 from mathcase.connect.answer_printout import ANSWER_TOOL_NAMES, attach_answer_board_url
 from mathcase.connect.fraction_server import mathcase_check_arithmetic, mathcase_verify_arithmetic_receipt, mathcase_verify_case
-from mathcase.connect import fractions, midpoint, pipeline, lean_revision
+from mathcase.connect import fractions, midpoint, pipeline
 from mathcase.connect import projection as P
 
 
@@ -74,8 +74,6 @@ def _guard(function: Callable[..., Any]) -> Callable[..., Any]:
             return function(*args, **kwargs)
         except P.ConnectRefusal as refusal:
             return {"contract": P.CONTRACT, **refusal.as_dict()}
-        except lean_revision.LeanRevisionError as refusal:
-            return {"contract": P.CONTRACT, "code": "LEAN_REVISION_INVALID", "reason": str(refusal)}
         except (TypeError, ValueError, KeyError, IndexError) as invalid:
             return {
                 "contract": P.CONTRACT,
@@ -237,27 +235,6 @@ def mathcase_guided_step(
 def mathcase_pipeline_status(pipeline_id: public.PipelineId = "", checkpoint: public.PipelineCheckpoint = None) -> dict[str, Any]:
     """Read a portable checkpoint or current in-memory session status."""
     return pipeline.pipeline_status(pipeline_id, checkpoint)
-
-
-@mcp.tool(title=TOOL_TITLES["mathcase_get_lean_revision_case"], annotations=READ_ONLY)
-@_guard
-def mathcase_get_lean_revision_case() -> dict[str, Any]:
-    """Return the fixed local Lean target, assumptions, helper lemma and replay boundary."""
-    return lean_revision.case_info()
-
-
-@mcp.tool(title=TOOL_TITLES["mathcase_check_lean_revision"], annotations=READ_ONLY)
-@_guard
-def mathcase_check_lean_revision(source: str, target: str = lean_revision.TARGET, attempt_label: str = "") -> dict[str, Any]:
-    """Compile one source revision against the frozen Lean-core target."""
-    return lean_revision.check_lean_revision(source, target, attempt_label)
-
-
-@mcp.tool(title=TOOL_TITLES["mathcase_replay_lean_revision"], annotations=READ_ONLY)
-@_guard
-def mathcase_replay_lean_revision(receipt: dict[str, Any]) -> dict[str, Any]:
-    """Replay a saved Lean revision receipt against the pinned target."""
-    return lean_revision.replay_lean_revision(receipt)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/problem-taxonomy-record-v1.schema.json",
+  "title": "MathCase versioned problem and attempt taxonomy record",
+  "description": "Evidence-linked statement shape, factor profile, method family, structure family, outcome, prediction-time features, and attributed judgments. A record is tagging evidence, not target selection or permission to run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "item", "taxonomy", "problem_features", "tagging", "attempts", "judgments", "provenance"],
+  "properties": {
+    "schema_version": {"const": "mathcase-problem-taxonomy-record-v1"},
+    "record_id": {"type": "string", "minLength": 1},
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pool", "item_id", "statement_sha256"],
+      "properties": {
+        "pool": {"enum": ["M3_QUEUE", "JSP_BANK", "FORMAL_CONJECTURES", "BOOTSTRAP", "OTHER"]},
+        "item_id": {"type": "string", "minLength": 1},
+        "selection_status": {"const": "NOT_SELECTED", "description": "Explicitly analysis-only; taxonomy tagging does not nominate or select a target."},
+        "catalog_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "source_revision": {"type": "string", "minLength": 1},
+        "statement_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "taxonomy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "vocabulary_sha256"],
+      "properties": {
+        "version": {"const": "mathcase-taxonomy-v1"},
+        "vocabulary_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "problem_features": {"$ref": "#/$defs/problemFeatures"},
+    "tagging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement_shape", "factor_profile", "structure_family_tags", "outcome_tags", "tagger"],
+      "properties": {
+        "statement_shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["domain_tags", "quantifier_shape", "hypothesis_profile", "claim_type"],
+          "properties": {
+            "domain_tags": {"type": "array", "items": {"enum": ["LOGIC", "SET_THEORY", "ORDER", "ALGEBRA", "NUMBER_THEORY", "COMBINATORICS", "TOPOLOGY", "ANALYSIS", "GEOMETRY", "PROBABILITY", "CATEGORY_THEORY", "COMPUTER_SCIENCE", "OTHER", "UNKNOWN"]}, "uniqueItems": true},
+            "quantifier_shape": {"enum": ["NONE", "FORALL", "EXISTS", "MIXED", "DEPENDENT", "BOUNDED", "UNKNOWN"]},
+            "hypothesis_profile": {"type": "array", "items": {"enum": ["NO_HYPOTHESES", "TYPECLASS", "EQUALITY", "ORDER", "FINITE", "NONEMPTY", "INJECTIVE", "SURJECTIVE", "ALGEBRAIC_LAW", "BOUND", "OTHER", "UNKNOWN"]}, "uniqueItems": true},
+            "claim_type": {"enum": ["EQUALITY", "EXISTENCE", "INEQUALITY", "CLASSIFICATION", "IMPLICATION", "UNIVERSAL_PROPERTY", "STRUCTURAL_IDENTITY", "OTHER", "UNKNOWN"]}
+          }
+        },
+        "factor_profile": {"type": "array", "items": {"$ref": "#/$defs/factor"}},
+        "structure_family_tags": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "outcome_tags": {"type": "array", "items": {"enum": ["PROOF_ACCEPTED", "FORMALIZATION_FAILURE", "INFRASTRUCTURE_FAILURE", "REJECTED_PROOF", "BUDGET_EXHAUSTED", "ALREADY_MINIMAL_PROOF", "NO_SIMPLIFICATION_SIGNAL", "CANDIDATE_REJECTED", "PAIR_NOT_PROMOTED", "NO_SIMPLIFICATION_HEADROOM", "CONTENT_SOURCE_CLOSED", "HARNESS_FAILURE_REQUEUED", "NOT_ATTEMPTED", "UNKNOWN"]}, "uniqueItems": true},
+        "outcome_evidence": {
+          "type": "array",
+          "description": "Append-only registry evidence for each outcome tag; correction rows can mark an earlier tag superseded without erasing it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["registry_path", "registry_sha256", "registry_line", "registry_event_sha256", "event_type", "taxonomy_tag", "effect"],
+            "properties": {
+              "registry_path": {"type": "string", "minLength": 1},
+              "registry_sha256": {"$ref": "#/$defs/sha256"},
+              "registry_line": {"type": "integer", "minimum": 1},
+              "registry_event_sha256": {"$ref": "#/$defs/sha256"},
+              "event_type": {"type": "string", "minLength": 1},
+              "taxonomy_tag": {"enum": ["PROOF_ACCEPTED", "ALREADY_MINIMAL_PROOF", "NO_SIMPLIFICATION_SIGNAL", "CANDIDATE_REJECTED", "PAIR_NOT_PROMOTED", "CONTENT_SOURCE_CLOSED", "HARNESS_FAILURE_REQUEUED"]},
+              "effect": {"enum": ["APPLIED", "SUPERSEDED_BY_APPEND_ONLY_CORRECTION"]}
+            }
+          }
+        },
+        "tagger": {"$ref": "#/$defs/tagger"}
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["forecast_id", "predicted_at_utc", "success_probability", "solver_configuration_sha256", "feature_profile_at_prediction", "feature_profile_sha256"],
+      "properties": {
+        "forecast_id": {"type": "string", "minLength": 1},
+        "predicted_at_utc": {"type": "string", "format": "date-time"},
+        "success_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "solver_configuration_sha256": {"$ref": "#/$defs/sha256"},
+        "feature_profile_at_prediction": {"$ref": "#/$defs/problemFeatures"},
+        "feature_profile_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+          "required": ["attempt_id", "method_family_tags", "method_detail", "solver_configuration_sha256", "outcome_class", "evidence_ids"],
+        "properties": {
+          "attempt_id": {"type": "string", "minLength": 1},
+            "method_family_tags": {"type": "array", "minItems": 1, "items": {"enum": ["SIMP", "SIMP_ALL", "SIMP_ONLY", "SIMPA", "SIMPA_NORMALIZATION", "OMEGA", "RING_NF", "NORM_NUM", "INDUCTION", "WITNESS_CONSTRUCTION", "CONTRADICTION", "LIBRARY_LEMMA", "REWRITE", "AUTOMATION", "MANUAL", "EXTENSIONALITY", "REFLEXIVITY", "SPLIT_IFS", "UNFOLD", "OTHER"]}, "uniqueItems": true},
+            "method_detail": {"type": "string", "minLength": 1, "description": "Human-readable tactic or method route; preserve concrete details such as grind with Option case splitting or simp with a named unfolding."},
+          "solver_configuration_sha256": {"$ref": "#/$defs/sha256"},
+          "outcome_class": {"enum": ["FORMALIZATION_FAILURE", "INFRASTRUCTURE_FAILURE", "REJECTED_PROOF", "PROOF_ACCEPTED", "BUDGET_EXHAUSTED", "CANCELLED", "INCONCLUSIVE"]},
+          "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "measurement_vector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "record_path", "record_sha256", "node_count_delta", "depth_delta", "axiom_delta", "tactic_family_change"],
+          "properties": {
+            "status": {"const": "RECORDED"},
+            "record_path": {"type": "string", "minLength": 1},
+            "record_sha256": {"$ref": "#/$defs/sha256"},
+            "node_count_delta": {"type": "integer"},
+            "depth_delta": {"type": "integer"},
+            "axiom_delta": {"type": "object", "additionalProperties": false, "required": ["before", "after", "added", "removed"], "properties": {
+              "before": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "after": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "added": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "removed": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+            }},
+            "tactic_family_change": {"type": "object", "additionalProperties": false, "required": ["before", "after", "introduced", "removed"], "properties": {
+              "before": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+              "after": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+              "introduced": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+              "removed": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+            }}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reason"],
+          "properties": {"status": {"const": "NOT_APPLICABLE"}, "reason": {"type": "string", "minLength": 1}}
+        }
+      ]
+    },
+    "judgments": {
+      "type": "array",
+      "description": "Keep each scorer, reviewer, and observed-outcome judgment separately attributed; conflicting entries are valid and must not be collapsed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["axis", "value", "source_kind", "source_id", "evidence_ids"],
+        "properties": {
+          "axis": {"enum": ["IMPORTANCE", "NOVELTY", "GENERALITY", "PROOF_QUALITY", "REACHABILITY", "EXPOSITION", "OTHER"]},
+          "value": {"type": ["string", "number", "boolean"]},
+          "source_kind": {"enum": ["SCORER", "REVIEWER", "OWNER", "OBSERVED_OUTCOME", "OTHER"]},
+          "source_id": {"type": "string", "minLength": 1},
+          "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "allOf": [
+    {"if": {"properties": {"item": {"properties": {"pool": {"const": "M3_QUEUE"}}, "required": ["pool"]}}, "required": ["item"]}, "then": {"required": ["measurement_vector"]}},
+    {"if": {"required": ["forecast"]}, "then": {"properties": {"forecast": {"required": ["feature_profile_at_prediction", "feature_profile_sha256"]}}}}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "problemFeatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain_tags", "quantifier_shape", "hypothesis_profile", "claim_type"],
+      "properties": {
+        "domain_tags": {"type": "array", "items": {"enum": ["LOGIC", "SET_THEORY", "ORDER", "ALGEBRA", "NUMBER_THEORY", "COMBINATORICS", "TOPOLOGY", "ANALYSIS", "GEOMETRY", "PROBABILITY", "CATEGORY_THEORY", "COMPUTER_SCIENCE", "OTHER", "UNKNOWN"]}, "uniqueItems": true},
+        "quantifier_shape": {"enum": ["NONE", "FORALL", "EXISTS", "MIXED", "DEPENDENT", "BOUNDED", "UNKNOWN"]},
+        "hypothesis_profile": {"type": "array", "items": {"enum": ["NO_HYPOTHESES", "TYPECLASS", "EQUALITY", "ORDER", "FINITE", "NONEMPTY", "INJECTIVE", "SURJECTIVE", "ALGEBRAIC_LAW", "BOUND", "OTHER", "UNKNOWN"]}, "uniqueItems": true},
+        "claim_type": {"enum": ["EQUALITY", "EXISTENCE", "INEQUALITY", "CLASSIFICATION", "IMPLICATION", "UNIVERSAL_PROPERTY", "STRUCTURAL_IDENTITY", "OTHER", "UNKNOWN"]}
+      }
+    },
+    "factor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["factor_id", "value", "evidence_ids"],
+      "properties": {
+        "factor_id": {"type": "string", "minLength": 1},
+        "value": {"type": ["string", "number", "boolean"]},
+        "unit": {"type": "string"},
+        "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "tagger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "review_status", "recorded_at_utc"],
+      "properties": {
+        "method": {"enum": ["SYNTAX_RULE", "HUMAN_REVIEW", "MODEL_ASSISTED_HUMAN_REVIEW"]},
+        "review_status": {"enum": ["UNREVIEWED_CANDIDATE", "REVIEWED", "DISPUTED"]},
+        "annotator_id": {"type": "string"},
+        "recorded_at_utc": {"type": "string", "format": "date-time"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_artifact_path", "source_artifact_sha256", "statement_sha256", "evidence_ids"],
+      "properties": {
+        "source_artifact_path": {"type": "string", "minLength": 1},
+        "source_artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "statement_sha256": {"$ref": "#/$defs/sha256"},
+        "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    }
+  }
+}

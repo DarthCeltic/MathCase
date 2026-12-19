@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Integer equation solver · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+    main{width:min(1020px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:850px;color:#d5dfe4}.boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card p{color:var(--muted)}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.fields label{display:grid;gap:5px;color:#e4cfa8;font-size:13px;font-weight:700}.fields input,.paste{width:100%;min-width:0;padding:11px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:15px ui-monospace,Consolas,monospace}.button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer}.button.secondary{background:#102334}.button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}.status{min-height:26px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}.mathline{padding:13px;border:1px solid #93c5a755;border-radius:9px;background:#0c201c;color:#e6f4e9;font:17px/1.7 Georgia,serif;overflow-wrap:anywhere}.checks{width:100%;border-collapse:collapse;font-size:13px}.checks th,.checks td{padding:9px;border-bottom:1px solid #ffffff20;text-align:left;vertical-align:top}.checks th{color:#e9cd9d}.pass{color:var(--green)}.fail{color:var(--red)}.code{overflow:auto;padding:12px;border-radius:8px;background:#050e17;color:#edf1f2;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.metrics{display:flex;gap:8px;flex-wrap:wrap}.metric{padding:8px 10px;border:1px solid #ffffff20;border-radius:8px;color:#d6e0e4;font-size:12px}.metric b{color:var(--gold)}.small{font-size:12px;color:#aebbc2}.paste{min-height:88px;resize:vertical}.actions input[type=file]{max-width:260px;color:#cbd5dc}
+    @media(max-width:700px){main{width:min(100% - 18px,1020px);margin-top:10px}.head,.card{padding:13px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.button{flex:1}.actions input[type=file]{width:100%;max-width:none}}
+  </style>
+  <style>.metrics[hidden]{display:none}</style>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">Exact integer arithmetic · GCD certificate reused</span>
+      <h1>Solve a·x + b·y = c</h1>
+      <p>When the checked gcd divides c, this tool gives one solution and the complete family of integer solutions. Otherwise it shows the nonzero remainder that proves no integer solution exists.</p>
+      <p class="boundary"><strong>Claim boundary:</strong> This is a local exact-arithmetic certificate checked by JavaScript BigInt. It is not a Lean proof, M4 receipt, M6 metric, independent review, held-out evaluation, or dossier gate. Reopening may use the local Case Desk API; no external service or provider call occurs.</p>
+      <a class="link" id="gcd-workbench-link" href="gcd-certificate.html">Back to the GCD certificate workbench</a>
+      <p class="small">For the exact example x ≡ 1 (mod 6), x ≡ 4 (mod 9), open the separate Lean proof companion. It does not add proof evidence to this general arithmetic form.</p>
+      <a class="link" href="two-congruence-proof-companion.html?case_id=two-congruence-example&amp;artifact_sha256=2dc3dfd9bd0fbfc4a6b9ea92464674f7fa4cf1e03a16aaf2779aabe64fa8f157">Open the two-congruence formal proof companion</a>
+    </header>
+
+    <section class="card" id="bound-case-context" hidden aria-label="Saved case identity"></section>
+
+    <section class="card" id="inputs-card" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">1 · Enter the equation</h2>
+      <p>a and b are nonnegative, not both zero. c and t may be negative. Inputs allow up to 100 decimal digits; derived values use a separate 202-digit limit.</p>
+      <div class="fields">
+        <label for="input-a">Coefficient a<input id="input-a" type="text" inputmode="numeric" maxlength="100" value="84" autocomplete="off"></label>
+        <label for="input-b">Coefficient b<input id="input-b" type="text" inputmode="numeric" maxlength="100" value="30" autocomplete="off"></label>
+        <label for="input-c">Right side c<input id="input-c" type="text" inputmode="text" maxlength="101" value="6" autocomplete="off"></label>
+        <label for="input-t">Choose integer parameter t<input id="input-t" type="text" inputmode="text" maxlength="101" value="0" autocomplete="off"></label>
+      </div>
+      <p id="transfer-status" class="status" role="status" aria-live="polite">A GCD certificate will be generated and checked from these inputs.</p>
+      <div class="actions" id="equation-actions"><button class="button" id="solve" type="button">Compute and check</button><button class="button secondary" data-preset="6,10,14,0" type="button">Solvable example</button><button class="button secondary" data-preset="84,30,-7,0" type="button">No-solution example</button></div>
+      <p id="solve-status" class="status" role="status" aria-live="polite">Compute to see the result.</p>
+    </section>
+
+    <section class="card" aria-labelledby="result-title">
+      <h2 id="result-title">2 · Independently check the result</h2>
+      <p id="result-explanation">No equation certificate has been checked.</p>
+      <div id="result-math" class="mathline" hidden></div>
+      <p id="case-bound-parent-result" class="mathline" hidden></p>
+      <table id="check-table" class="checks" hidden><thead><tr><th>Independent check</th><th>Result</th></tr></thead><tbody id="check-rows"></tbody></table>
+      <div class="metrics" id="local-metrics" hidden></div>
+    </section>
+
+    <section class="card" id="record-card" aria-labelledby="record-title">
+      <h2 id="record-title">3 · Export or reopen the local record</h2>
+      <div class="actions"><button class="button" id="download" type="button" disabled>Download JSON record</button><label class="button secondary" for="record-file">Reopen saved record</label><input id="record-file" type="file" accept="application/json,.json" aria-label="Choose saved equation record"></div>
+      <p id="record-status" class="status" role="status" aria-live="polite">No equation record has been saved or reopened.</p>
+      <details><summary>Paste a saved JSON record</summary><p class="small">Paste the complete downloaded record. The checker recomputes its equation certificate, digest, reference binding, and local metrics.</p><textarea id="record-json" class="paste" spellcheck="false" aria-label="Paste saved equation JSON"></textarea><div class="actions"><button class="button secondary" id="open-pasted" type="button">Reopen pasted record</button></div></details>
+      <details><summary>Record, GCD binding, digest, and scope</summary><pre id="record-preview" class="code" hidden></pre><p id="reference-binding" class="small"></p><p class="boundary">Imported status labels are ignored. The GCD certificate, divisibility witness or complete solution family, chosen pair, content digest, and reference binding are recomputed.</p></details>
+    </section>
+  </main>
+  <script src="gcd-certificate.js"></script>
+  <script src="integer-equation.js"></script>
+  <script src="two-congruence.js"></script>
+  <script src="local-computation-subcheck.js"></script>
+  <script>
+    (()=>{
+      "use strict";
+      const gcd=window.MathCaseGcdCertificate,tool=window.MathCaseIntegerEquation;
+      const $=id=>document.getElementById(id);
+      const input={a:$('input-a'),b:$('input-b'),c:$('input-c'),t:$('input-t')};
+      let transferredCertificate=null,latestRecord=null;
+      if(!gcd||!tool){$('solve-status').textContent='The exact arithmetic modules did not load.';return;}
+      function setStatus(id,text,state){const node=$(id);node.textContent=text;node.dataset.state=state||'';}
+      function currentValues(){return {a:input.a.value,b:input.b.value,c:input.c.value};}
+      function certificateForInputs(){
+        if(transferredCertificate){
+          const checked=gcd.verifyCertificate({inputs:{a:input.a.value,b:input.b.value},certificate:transferredCertificate});
+          if(!checked.valid)throw new Error('The transferred GCD certificate no longer matches a and b. Recompute from the current inputs.');
+          return checked.certificate;
+        }
+        return gcd.generateCertificate({a:input.a.value,b:input.b.value}).certificate;
+      }
+      function addMetric(label,value){const item=document.createElement('span'),strong=document.createElement('b');item.className='metric';strong.textContent=label;item.append(strong,document.createTextNode(' '+String(value)));return item;}
+      function clearMetrics(){const host=$('local-metrics');host.replaceChildren();host.hidden=true;}
+      function clearResultView(){clearMetrics();const math=$('result-math');math.textContent='';math.hidden=true;$('result-explanation').textContent='No equation certificate has been checked.';$('check-rows').replaceChildren();$('check-table').hidden=true;setStatus('solve-status','No equation certificate has been checked.');}
+      function clearRecordView(){transferredCertificate=null;latestRecord=null;$('download').disabled=true;clearResultView();const preview=$('record-preview');preview.textContent='';preview.hidden=true;setStatus('record-status','No local equation record is ready.');}
+      function showMetrics(metrics){const host=$('local-metrics');host.replaceChildren();for(const [key,value] of Object.entries(metrics.input_digits||{}))host.append(addMetric('Input '+key+' digits',value));host.append(addMetric('Outcome',metrics.outcome));for(const [key,value] of Object.entries(metrics.derived_digits||{}))host.append(addMetric(key.replaceAll('_',' ')+' digits',value));host.append(addMetric('Measure scope','local arithmetic, not M6'));host.hidden=false;}
+      function showChecks(result){const rows=$('check-rows');rows.replaceChildren();const labels={gcd_certificate_valid:'Embedded GCD certificate is valid',input_binding_valid:'Certificate is bound to a, b, and c',divisibility_condition_recomputed:'The gcd divisibility condition was recomputed',impossibility_witness_valid:'Nonzero remainder proves impossibility',family_particular_valid:'Particular solution satisfies the equation',family_steps_primitive:'Family steps equal b/d and −a/d',chosen_pair_satisfies_equation:'Chosen pair satisfies a·x+b·y=c',chosen_pair_matches_submitted_family_parameter:'Chosen pair matches the submitted family at t',chosen_pair_matches_canonical_family_parameter:'Chosen pair matches the recomputed primitive family at t',all_solutions_covered:'Primitive steps describe every integer solution'};const familyChecks=new Set(['family_particular_valid','family_steps_primitive','chosen_pair_satisfies_equation','chosen_pair_matches_submitted_family_parameter','chosen_pair_matches_canonical_family_parameter','all_solutions_covered']);for(const [key,label] of Object.entries(labels)){const tr=document.createElement('tr'),name=document.createElement('td'),state=document.createElement('td');name.textContent=label;const passed=result.checks?.[key]===true,notApplicable=result.checks?.[key]===false&&((key==='impossibility_witness_valid'&&result.outcome==='ALL_INTEGER_SOLUTIONS')||(familyChecks.has(key)&&result.outcome==='NO_INTEGER_SOLUTION'));state.textContent=passed?'Checked':notApplicable?'Not applicable':result.checks?.[key]===false?'Failed':'Not checked';state.className=passed?'pass':result.checks?.[key]===false&&!notApplicable?'fail':'';tr.append(name,state);rows.append(tr);} $('check-table').hidden=false;}
+      function displayCertificate(certificate,verification,recordVerification){
+        const valid=verification?.valid===true;
+        const math=$('result-math');math.hidden=false;
+        if(certificate?.outcome==='NO_INTEGER_SOLUTION'){
+          const witness=certificate.impossibility_witness||{};
+          $('result-explanation').textContent=valid?'No integer solution exists: every a·x+b·y is divisible by '+witness.divisor+', while c leaves remainder '+witness.remainder+'.':'The submitted impossibility claim did not pass independent checking.';
+          math.textContent='gcd(a,b) = '+String(witness.divisor??'?')+';  c mod gcd(a,b) = '+String(witness.remainder??'?')+' ≠ 0';
+        }else if(certificate?.outcome==='ALL_INTEGER_SOLUTIONS'){
+          const family=certificate.solution_family||{},particular=family.particular||{},steps=family.primitive_steps||{},chosen=family.chosen||{};
+          const yStep=String(steps.y??'?'),yFamily=yStep.startsWith('-')?String(particular.y??'?')+' − ('+yStep.slice(1)+')t':String(particular.y??'?')+' + ('+yStep+')t';
+          $('result-explanation').textContent=valid?'All integer solutions, for every integer t:':'The submitted solution family did not pass independent checking.';
+          math.textContent='x = '+String(particular.x??'?')+' + ('+String(steps.x??'?')+')t;  y = '+yFamily+'.  Chosen t = '+String(family.parameter??'?')+' gives (x,y) = ('+String(chosen.x??'?')+', '+String(chosen.y??'?')+').';
+        }else{
+          $('result-explanation').textContent='The imported data does not contain a supported equation certificate.';math.textContent='No result.';
+        }
+        if(verification){showChecks(verification);setStatus('solve-status',valid?verification.reason:verification.reason||'The equation certificate failed checking.',valid?'pass':'fail');}
+        else{$('check-table').hidden=true;}
+        if(recordVerification){const ok=recordVerification.schema_valid&&recordVerification.certificate_valid&&recordVerification.content_digest_valid&&recordVerification.reference_binding_valid&&recordVerification.local_metrics_valid&&recordVerification.boundary_valid;setStatus('record-status','Reopened locally. Record schema '+(recordVerification.schema_valid?'valid':'invalid')+'; certificate '+(recordVerification.certificate_valid?'valid':'failed')+'; content digest '+(recordVerification.content_digest_valid?'matches':'does not match')+'; reference binding '+(recordVerification.reference_binding_valid?'matches':'does not match')+'. Mathematical checks were recomputed.',ok?'pass':'fail');}
+      }
+      async function compute(){try{
+        const certificate=tool.makeEquationCertificate(currentValues(),certificateForInputs(),input.t.value);
+        const verification=tool.verifyEquationCertificate(certificate);
+        const record=await tool.sealRecord(tool.buildRecord(currentValues(),certificate.gcd_certificate,input.t.value));
+        const recordVerification=await tool.verifyRecord(record);
+        latestRecord=record;$('download').disabled=!(recordVerification.schema_valid&&recordVerification.certificate_valid&&recordVerification.content_digest_valid&&recordVerification.reference_binding_valid&&recordVerification.local_metrics_valid&&recordVerification.boundary_valid);displayCertificate(certificate,verification,recordVerification);if(recordVerification.certificate_valid&&recordVerification.local_metrics_valid)showMetrics(record.local_metrics);$('record-preview').textContent=JSON.stringify(record,null,2);$('record-preview').hidden=false;
+        setStatus('record-status','Local record prepared · digest '+(recordVerification.content_digest_valid?'verified':'invalid')+' · no proof or gate record was created.',recordVerification.content_digest_valid?'pass':'fail');
+      }catch(error){clearRecordView();setStatus('solve-status',String(error&&error.message||error),'fail');}}
+      async function download(){try{if(!latestRecord)throw new Error('Compute and check a result first.');const verification=await tool.verifyRecord(latestRecord);if(!verification.schema_valid||!verification.content_digest_valid||!verification.certificate_valid||!verification.reference_binding_valid||!verification.local_metrics_valid||!verification.boundary_valid)throw new Error('The current record did not pass independent checks.');const blob=new Blob([JSON.stringify(latestRecord,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='mathcase-integer-equation-'+latestRecord.certificate.inputs.a+'-'+latestRecord.certificate.inputs.b+'-'+latestRecord.certificate.inputs.c+'.json';document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);setStatus('record-status','Downloaded local equation record · certificate and digest verified separately.', 'pass');}catch(error){setStatus('record-status',String(error&&error.message||error),'fail');}}
+      async function reopen(record){
+        if(!record||typeof record!=='object'||Array.isArray(record))throw new Error('The selected file is not a JSON equation record.');
+        const verification=await tool.verifyRecord(record),certificate=record.certificate;
+        const inputs=certificate?.inputs||{};input.a.value=String(inputs.a??'');input.b.value=String(inputs.b??'');input.c.value=String(inputs.c??'');input.t.value=String(certificate?.solution_family?.parameter??'0');
+        transferredCertificate=certificate?.gcd_certificate||null;latestRecord=record;$('download').disabled=!verification.schema_valid||!verification.content_digest_valid||!verification.certificate_valid||!verification.reference_binding_valid||!verification.local_metrics_valid||!verification.boundary_valid;
+        $('record-preview').textContent=JSON.stringify(record,null,2);$('record-preview').hidden=false;
+        clearMetrics();displayCertificate(certificate,verification.certificate,verification);if(verification.certificate_valid&&verification.local_metrics_valid)showMetrics(record.local_metrics);
+      }
+      const params=new URLSearchParams(location.search);
+      if(['a','b','d','x','y'].every(key=>params.has(key))){
+        input.a.value=params.get('a');input.b.value=params.get('b');transferredCertificate={d:params.get('d'),x:params.get('x'),y:params.get('y')};
+        try{const checked=gcd.verifyCertificate({inputs:{a:input.a.value,b:input.b.value},certificate:transferredCertificate});if(!checked.valid)throw new Error('Transferred certificate did not verify.');transferredCertificate=checked.certificate;setStatus('transfer-status','A GCD certificate was transferred from the other workbench and will be checked again here.','pass');}
+        catch(error){setStatus('transfer-status',String(error&&error.message||error),'fail');transferredCertificate=null;}
+      }
+      $('solve').addEventListener('click',()=>void compute());$('download').addEventListener('click',()=>void download());
+      $('record-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>1_048_576)throw new Error('The JSON record exceeds the 1 MiB import limit.');await reopen(JSON.parse(await file.text()));}catch(error){clearRecordView();setStatus('record-status',String(error&&error.message||error),'fail');}finally{event.target.value='';}});
+      $('open-pasted').addEventListener('click',async()=>{try{await reopen(JSON.parse($('record-json').value));}catch(error){clearRecordView();setStatus('record-status',String(error&&error.message||error),'fail');}});
+      for(const button of document.querySelectorAll('[data-preset]'))button.addEventListener('click',()=>{const [a,b,c,t]=button.dataset.preset.split(',');input.a.value=a;input.b.value=b;input.c.value=c;input.t.value=t;transferredCertificate=null;setStatus('transfer-status','Preset loaded; a fresh GCD certificate will be generated and checked.');void compute();});
+      input.a.addEventListener('input',()=>{transferredCertificate=null;setStatus('transfer-status','Inputs changed; the transferred GCD certificate was cleared and will be recomputed.');});
+      input.b.addEventListener('input',()=>{transferredCertificate=null;setStatus('transfer-status','Inputs changed; the transferred GCD certificate was cleared and will be recomputed.');});
+      $('reference-binding').textContent='Inherited TS14 reference binding · '+tool.REFERENCE_BINDING.source_path+' · raw SHA-256 '+tool.REFERENCE_BINDING.source_sha256+'. No source text is fetched while this tool runs.';
+      const subcheck=window.MathCaseLocalComputationSubcheck;
+      let boundRoute=null,boundRouteError=null;
+      try{boundRoute=subcheck?.parseRoute(location.search)||null;}catch(error){boundRouteError=error;}
+      if(boundRoute||boundRouteError){
+        document.body.dataset.caseBound='true';
+        $('inputs-card').hidden=true;$('record-card').hidden=true;
+        for(const control of [...Object.values(input),$('solve'),$('download'),...document.querySelectorAll('[data-preset]'),$('record-file'),$('open-pasted')])control.disabled=true;
+        const identity=$('bound-case-context');identity.hidden=false;
+        if(boundRouteError){identity.textContent='The requested case-bound computation route is invalid.';setStatus('solve-status',String(boundRouteError.message||boundRouteError),'fail');setStatus('record-status','No saved equation certificate was shown.','fail');return;}
+        identity.textContent='Reopening the exact saved artifact for this case. No calculation or dossier write will occur.';
+        setStatus('transfer-status','Checking the saved case, dossier revision, and exact artifact…');
+        const tools={crt:window.MathCaseTwoCongruence,gcd,equation:tool};
+        void subcheck.load(location.search,tools).then(loaded=>{
+          subcheck.renderIdentity(document,identity,loaded,$('gcd-workbench-link'));
+          const certificate=loaded.equation,inputs=certificate.inputs;
+          input.a.value=inputs.a;input.b.value=inputs.b;input.c.value=inputs.c;
+          input.t.value=String(certificate.solution_family?.parameter??'0');
+          transferredCertificate=certificate.gcd_certificate;
+          clearMetrics();displayCertificate(certificate,loaded.equationResult,loaded.parentRecord);
+          if(certificate.outcome==='ALL_INTEGER_SOLUTIONS')$('result-explanation').textContent='All integer solutions, for every integer j:';
+          if(loaded.parentRecord.certificate_valid&&loaded.parentRecord.local_metrics_valid)showMetrics(loaded.record.local_metrics);
+          const parent=$('case-bound-parent-result'),crt=loaded.certificate;
+          if(crt.outcome==='ALL_INTEGER_SOLUTIONS'){
+            const family=certificate.solution_family,particular=family.particular,steps=family.primitive_steps;
+            const t0=BigInt(particular.x),tStep=BigInt(steps.x),s0=BigInt(particular.y),sStep=BigInt(steps.y);
+            const modulus=BigInt(loaded.record.certificate.inputs.modulus1),residue=BigInt(loaded.record.certificate.inputs.residue1);
+            const period=BigInt(crt.solution_family.exact_period),least=BigInt(crt.solution_family.least_nonnegative);
+            const base=residue+modulus*t0,step=modulus*tStep,offset=(base-least)/period;
+            if((base-least)%period!==0n||step!==period)throw new Error('The checked equation family does not map exactly to the parent congruence period.');
+            const signed=(value)=>value<0n?' − '+(-value).toString():' + '+value.toString();
+            const tExpr=t0.toString()+signed(tStep)+'j',sExpr=s0.toString()+signed(sStep)+'j';
+            const jToK=offset===0n?'k = j':offset>0n?'k = j + '+offset.toString():'k = j − '+(-offset).toString();
+            const equationMath=$('result-math');equationMath.hidden=false;
+            equationMath.textContent='Derived parameters: t = '+tExpr+', s = '+sExpr+' (j ∈ ℤ). Then x = '+residue.toString()+' + '+modulus.toString()+'t = '+base.toString()+' + '+period.toString()+'j = '+least.toString()+' + '+period.toString()+'k ('+jToK+').' ;
+            parent.textContent='The exact derived equation is '+inputs.a+'t + '+inputs.b+'s = '+inputs.c+'. Its checked parent congruence result is x ≡ '+crt.solution_family.least_nonnegative+' (mod '+crt.solution_family.exact_period+'), so every integer answer is '+crt.solution_family.least_nonnegative+' + '+crt.solution_family.exact_period+'k for k ∈ ℤ.';
+          }else{
+            const witness=certificate.impossibility_witness;
+            parent.textContent='The exact derived equation is '+inputs.a+'t + '+inputs.b+'s = '+inputs.c+'. The checked witness says '+witness.divisor+' ∤ '+inputs.c+' (remainder '+witness.remainder+'); no integer solution family exists.';
+          }
+          parent.hidden=false;
+          setStatus('transfer-status','This equation is embedded in the selected case artifact and was checked again with the integer-equation verifier.','pass');
+          setStatus('record-status','Parent canonical arithmetic-record digest and raw attached-artifact digest are shown under Technical identity. The parent and equation certificates both passed independent checks; no new record was written.','pass');
+          $('record-preview').textContent=JSON.stringify({case_id:loaded.context.case_id,artifact_sha256:loaded.artifact.artifact_sha256,artifact_content_sha256:loaded.record.content_sha256,equation_certificate:certificate},null,2);
+        }).catch(error=>{
+          identity.replaceChildren();const message=document.createElement('p');message.textContent='No verified case-bound result is available. '+String(error&&error.message||error);identity.appendChild(message);
+          clearRecordView();setStatus('solve-status','Saved case-bound subcheck unavailable.','fail');setStatus('transfer-status',String(error&&error.message||error),'fail');
+        });
+        return;
+      }
+      void compute();
+    })();
+  </script>
+</body>
+</html>

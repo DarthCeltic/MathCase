@@ -5,11 +5,16 @@ let teacherCase = null;
 let assignment = null;
 let reviewAssignment = null;
 let reviewSubmission = null;
+let learnerReviewSubmission = null;
+let learnerReview = null;
 let teacherLoadGeneration = 0;
 let learnerLoadGeneration = 0;
 let reviewAssignmentGeneration = 0;
 let reviewSubmissionGeneration = 0;
 let reviewCheckGeneration = 0;
+let learnerReviewSubmissionGeneration = 0;
+let learnerReviewGeneration = 0;
+let learnerReviewCheckGeneration = 0;
 
 function byId(id) { return document.getElementById(id); }
 function setStatus(id, value, error = false) {
@@ -20,18 +25,35 @@ function setStatus(id, value, error = false) {
 function newID() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function isText(value) { return typeof value === "string"; }
 function isSHA(value) { return typeof value === "string" && /^[0-9a-f]{64}$/.test(value); }
+function requirePacketSchema(value, expected) {
+  if (value?.schema_version !== expected) {
+    const error = new Error("wrong-schema");
+    error.actualSchema = typeof value?.schema_version === "string" ? value.schema_version : "";
+    throw error;
+  }
+}
 function addText(parent, tag, value) {
   const node = document.createElement(tag);
   node.textContent = value;
   parent.append(node);
   return node;
 }
+function addFingerprintDisclosure(parent, summaryText, value) {
+  const details = document.createElement("details");
+  details.className = "fingerprint-details";
+  addText(details, "summary", summaryText);
+  const fingerprint = addText(details, "code", value);
+  fingerprint.className = "fingerprint-value";
+  parent.append(details);
+  return details;
+}
 async function digest(bytes) {
   const result = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(result, (value) => value.toString(16).padStart(2, "0")).join("");
 }
 async function loadObject(file) {
-  if (!file || file.size > maxBytes) throw new Error("size");
+  if (!file) throw new Error("missing-file");
+  if (file.size > maxBytes) throw new Error("file-too-large");
   const bytes = await file.arrayBuffer();
   const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   return { value: JSON.parse(raw), bytes };
@@ -53,15 +75,13 @@ byId("teacher-case").addEventListener("change", async () => {
   setStatus("teacher-case-status", "Reading case packet…");
   try {
     const { value } = await loadObject(byId("teacher-case").files[0]);
-    if (value?.schema_version !== "mathcase-visitor-case-v1" ||
-        !isText(value.title) || !isText(value.statement) || !isText(value.formal_target) ||
-        !value.formal_target.trim() || !isText(value.source)) throw new Error("shape");
+    const normalized = MathCaseClassroomCase.normalizeTeacherCase(value);
     if (generation !== teacherLoadGeneration) return;
-    teacherCase = value;
+    teacherCase = normalized;
     byId("make-assignment").disabled = false;
-    setStatus("teacher-case-status", `Loaded ${value.title}; exact target is available for a bound assignment.`);
-  } catch {
-    if (generation === teacherLoadGeneration) setStatus("teacher-case-status", "Could not load a MathCase full-case JSON packet under 4 MiB.", true);
+    setStatus("teacher-case-status", `Loaded ${normalized.title} (${normalized.schema_version}); exact target is ready for a bound assignment.`);
+  } catch (error) {
+    if (generation === teacherLoadGeneration) setStatus("teacher-case-status", MathCaseClassroomCase.teacherCaseImportError(error), true);
   } finally { if (generation === teacherLoadGeneration) byId("teacher-case").value = ""; }
 });
 
@@ -94,8 +114,8 @@ byId("assignment-file").addEventListener("change", async () => {
   setStatus("assignment-status", "Reading assignment…");
   try {
     const { value } = await loadObject(byId("assignment-file").files[0]);
-    if (value?.schema_version !== "mathcase-class-assignment-v1" ||
-        !isText(value.assignment_id) || !isText(value.case_title) || !isText(value.statement) ||
+    requirePacketSchema(value, "mathcase-class-assignment-v1");
+    if (!isText(value.assignment_id) || !isText(value.case_title) || !isText(value.statement) ||
         !isText(value.lean_statement) || !isSHA(value.lean_statement_sha256) ||
         !isText(value.learner_prompt)) throw new Error("shape");
     if (await digest(new TextEncoder().encode(value.lean_statement)) !== value.lean_statement_sha256) throw new Error("hash");
@@ -106,13 +126,14 @@ byId("assignment-file").addEventListener("change", async () => {
     addText(brief, "p", value.statement);
     addText(brief, "h3", "Exact Lean proposition");
     addText(brief, "pre", value.lean_statement);
-    addText(brief, "p", "Target SHA-256 verified: " + value.lean_statement_sha256);
+    addText(brief, "p", "The statement fingerprint matches this assignment file.");
+    addFingerprintDisclosure(brief, "Show the exact statement fingerprint", value.lean_statement_sha256);
     addText(brief, "h3", "Teacher prompt");
     addText(brief, "p", value.learner_prompt);
     byId("make-submission").disabled = false;
-    setStatus("assignment-status", `Loaded ${value.case_title} · assignment ${value.assignment_id}. Target hash verified locally.`);
-  } catch {
-    if (generation === learnerLoadGeneration) setStatus("assignment-status", "Assignment packet is invalid or its exact-target hash does not match.", true);
+    setStatus("assignment-status", `Loaded ${value.case_title}. The statement fingerprint matches.`);
+  } catch (error) {
+    if (generation === learnerLoadGeneration) setStatus("assignment-status", MathCaseClassroomCase.packetImportError(error, "assignment", "mathcase-class-assignment-v1", "Choose the assignment saved by the teacher."), true);
   } finally { if (generation === learnerLoadGeneration) byId("assignment-file").value = ""; }
 });
 
@@ -149,14 +170,90 @@ async function maybeEnableReview() {
   }
   const panel = byId("review-content");
   addText(panel, "h3", selectedAssignment.value.case_title);
-  addText(panel, "p", "Exact-target binding verified: " + targetDigest);
+  addText(panel, "p", "This assignment matches the learner’s submission.");
+  addFingerprintDisclosure(panel, "Show the exact statement fingerprint", targetDigest);
   addText(panel, "h3", "Learner notes");
   addText(panel, "pre", selectedSubmission.value.learner_notes || "(none)");
   addText(panel, "h3", "Submitted Lean source · displayed as text only");
   addText(panel, "pre", selectedSubmission.value.proof_source || "(empty submission)");
-  setStatus("review-status", "Assignment ID and target hash match. The submitted source remains unexecuted.");
+  setStatus("review-status", "Assignment and statement match. The submitted source is shown as text and has not been run.");
   byId("make-review").disabled = false;
 }
+
+async function showLearnerFeedback() {
+  const generation = ++learnerReviewCheckGeneration;
+  byId("learner-review-content").replaceChildren();
+  if (!learnerReviewSubmission || !learnerReview) {
+    if (learnerReview) setStatus("learner-review-status", "Feedback loaded. Choose your original submission file to check it.");
+    else if (learnerReviewSubmission) setStatus("learner-review-status", "Submission loaded. Choose the teacher feedback file for this exact file.");
+    return;
+  }
+  const selectedSubmission = learnerReviewSubmission;
+  const selectedReview = learnerReview;
+  const review = selectedReview.value;
+  const submission = selectedSubmission.value;
+  if (!MathCaseClassroomCase.learnerFeedbackMatches(submission, review, selectedSubmission.sha256)) {
+    setStatus("learner-review-status", "These files do not match: the feedback was not made for this exact submission. Choose the original file you sent and its returned feedback file.", true);
+    return;
+  }
+  if (generation !== learnerReviewCheckGeneration || selectedSubmission !== learnerReviewSubmission || selectedReview !== learnerReview) return;
+  const panel = byId("learner-review-content");
+  addText(panel, "h3", "Your submitted work");
+  addText(panel, "h4", "What I wrote");
+  addText(panel, "pre", submission.learner_notes || "(no notes)");
+  addText(panel, "h4", "Proof source");
+  addText(panel, "pre", submission.proof_source || "(no proof source)");
+  addText(panel, "h3", "Teacher feedback");
+  addText(panel, "p", review.decision === "reviewed" ? "Reviewed" : "Needs revision");
+  addText(panel, "p", review.teacher_feedback || "Your teacher left no written note.");
+  setStatus("learner-review-status", "Feedback matches the exact submission file you selected.");
+}
+
+byId("learner-submission-file").addEventListener("change", async () => {
+  const generation = ++learnerReviewSubmissionGeneration;
+  learnerReviewSubmission = null;
+  ++learnerReviewCheckGeneration;
+  byId("learner-review-content").replaceChildren();
+  setStatus("learner-review-status", "Reading your original submission…");
+  try {
+    const loaded = await loadObject(byId("learner-submission-file").files[0]);
+    const value = loaded.value;
+    requirePacketSchema(value, "mathcase-class-submission-v1");
+    if (!isText(value.submission_id) ||
+        !isText(value.assignment_id) || !isSHA(value.lean_statement_sha256) ||
+        !isText(value.learner_notes) || !isText(value.proof_source)) throw new Error("shape");
+    const sha256 = await digest(loaded.bytes);
+    if (generation !== learnerReviewSubmissionGeneration) return;
+    learnerReviewSubmission = { ...loaded, sha256 };
+    setStatus("learner-review-status", "Submission loaded. Choose the teacher feedback file for this exact file.");
+    await showLearnerFeedback();
+  } catch (error) {
+    if (generation === learnerReviewSubmissionGeneration) setStatus("learner-review-status", MathCaseClassroomCase.packetImportError(error, "learner submission", "mathcase-class-submission-v1", "Choose the JSON file you downloaded after returning your work."), true);
+  } finally { if (generation === learnerReviewSubmissionGeneration) byId("learner-submission-file").value = ""; }
+});
+
+byId("learner-review-file").addEventListener("change", async () => {
+  const generation = ++learnerReviewGeneration;
+  learnerReview = null;
+  ++learnerReviewCheckGeneration;
+  byId("learner-review-content").replaceChildren();
+  setStatus("learner-review-status", "Reading teacher feedback…");
+  try {
+    const loaded = await loadObject(byId("learner-review-file").files[0]);
+    const value = loaded.value;
+    requirePacketSchema(value, "mathcase-class-review-v1");
+    if (!isText(value.review_id) ||
+        !isText(value.assignment_id) || !isText(value.submission_id) || !isSHA(value.submission_file_sha256) ||
+        !isSHA(value.lean_statement_sha256) || !["reviewed", "needs_revision"].includes(value.decision) ||
+        !isText(value.teacher_feedback)) throw new Error("shape");
+    if (generation !== learnerReviewGeneration) return;
+    learnerReview = loaded;
+    setStatus("learner-review-status", "Feedback loaded. Checking which submission it belongs to…");
+    await showLearnerFeedback();
+  } catch (error) {
+    if (generation === learnerReviewGeneration) setStatus("learner-review-status", MathCaseClassroomCase.packetImportError(error, "teacher feedback", "mathcase-class-review-v1", "Choose the review JSON returned by your teacher."), true);
+  } finally { if (generation === learnerReviewGeneration) byId("learner-review-file").value = ""; }
+});
 
 byId("review-assignment").addEventListener("change", async () => {
   const generation = ++reviewAssignmentGeneration;
@@ -169,13 +266,14 @@ byId("review-assignment").addEventListener("change", async () => {
   try {
     const loaded = await loadObject(byId("review-assignment").files[0]);
     const value = loaded.value;
-    if (value?.schema_version !== "mathcase-class-assignment-v1" || !isText(value.assignment_id) ||
+    requirePacketSchema(value, "mathcase-class-assignment-v1");
+    if (!isText(value.assignment_id) ||
         !isText(value.lean_statement) || !isSHA(value.lean_statement_sha256)) throw new Error("shape");
     if (generation !== reviewAssignmentGeneration) return;
     reviewAssignment = loaded;
     setStatus("review-status", "Assignment loaded. Load the matching submission.");
     await maybeEnableReview();
-  } catch { if (generation === reviewAssignmentGeneration) setStatus("review-status", "Could not load a valid assignment file.", true); }
+  } catch (error) { if (generation === reviewAssignmentGeneration) setStatus("review-status", MathCaseClassroomCase.packetImportError(error, "assignment", "mathcase-class-assignment-v1", "Choose the original assignment given to the learner."), true); }
   finally { if (generation === reviewAssignmentGeneration) byId("review-assignment").value = ""; }
 });
 
@@ -190,14 +288,15 @@ byId("submission-file").addEventListener("change", async () => {
   try {
     const loaded = await loadObject(byId("submission-file").files[0]);
     const value = loaded.value;
-    if (value?.schema_version !== "mathcase-class-submission-v1" || !isText(value.submission_id) ||
+    requirePacketSchema(value, "mathcase-class-submission-v1");
+    if (!isText(value.submission_id) ||
         !isText(value.assignment_id) || !isSHA(value.lean_statement_sha256) ||
         !isText(value.learner_notes) || !isText(value.proof_source)) throw new Error("shape");
     if (generation !== reviewSubmissionGeneration) return;
     reviewSubmission = { ...loaded, sha256: await digest(loaded.bytes) };
     if (generation !== reviewSubmissionGeneration) return;
     await maybeEnableReview();
-  } catch { if (generation === reviewSubmissionGeneration) setStatus("review-status", "Could not load a valid submission file.", true); }
+  } catch (error) { if (generation === reviewSubmissionGeneration) setStatus("review-status", MathCaseClassroomCase.packetImportError(error, "learner submission", "mathcase-class-submission-v1", "Choose the JSON file returned by the learner."), true); }
   finally { if (generation === reviewSubmissionGeneration) byId("submission-file").value = ""; }
 });
 

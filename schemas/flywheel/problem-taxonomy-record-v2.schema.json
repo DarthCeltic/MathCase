@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/problem-taxonomy-record-v2.schema.json",
+  "title": "MathCase full-envelope multi-label taxonomy record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "item", "axes", "judgments", "queue_dispositions", "provenance"],
+  "properties": {
+    "schema_version": {"const": "mathcase-problem-taxonomy-record-v2"},
+    "record_id": {"type": "string", "minLength": 1},
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pool", "item_id", "selection_status", "statement_status", "statement_sha256", "rights_status", "source_locator", "source_revision"],
+      "properties": {
+        "pool": {"enum": ["M3_QUEUE", "M3_ACCEPTED_BANK", "M3_PAIR_MEASUREMENTS", "JSP_BANK", "FORMAL_CONJECTURES", "WAVE2_REFERENCE_METADATA", "BOOTSTRAP_CASE"]},
+        "item_id": {"type": "string", "minLength": 1},
+        "selection_status": {"const": "NOT_SELECTED"},
+        "statement_status": {"enum": ["HASHED_FOR_LOCAL_TAGGING", "SOURCE_METADATA_ONLY", "HEADER_UNRESOLVED"]},
+        "statement_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "rights_status": {"type": "string", "minLength": 1},
+        "source_locator": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "minLength": 1},
+        "source_metadata": {"type": "object"}
+      }
+    },
+    "judgments": {
+      "type": "array",
+      "description": "Separately attributed importance, novelty, generality, proof-quality, reachability, and exposition judgments. Conflicts remain separate; external priors are not judgments.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["axis", "value", "source_kind", "source_id", "evidence_ids"],
+        "properties": {
+          "axis": {"enum": ["IMPORTANCE", "NOVELTY", "GENERALITY", "PROOF_QUALITY", "REACHABILITY", "EXPOSITION", "OTHER"]},
+          "value": {"type": ["string", "number", "boolean"]},
+          "source_kind": {"enum": ["SCORER", "REVIEWER", "OWNER", "OBSERVED_OUTCOME", "EXTERNAL_PRIOR", "OTHER"]},
+          "source_id": {"type": "string", "minLength": 1},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+        }
+      }
+    },
+    "axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain_set", "method_family", "structure_family", "factor_profile", "tier", "bridge"],
+      "properties": {
+        "domain_set": {
+          "type": "object", "additionalProperties": false,
+          "required": ["primary_candidate", "secondary_candidates", "status", "evidence_ids"],
+          "properties": {
+            "primary_candidate": {"type": "string", "minLength": 1},
+            "secondary_candidates": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "status": {"enum": ["UNREVIEWED_SOURCE_CANDIDATE", "UNASSESSED"]},
+            "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+          }
+        },
+        "method_family": {"$ref": "#/$defs/candidateAxis"},
+        "structure_family": {"$ref": "#/$defs/candidateAxis"},
+        "factor_profile": {
+          "type": "object", "additionalProperties": false,
+          "required": ["quantifier_shape", "hypothesis_profiles", "claim_type", "status", "evidence_ids"],
+          "properties": {
+            "quantifier_shape": {"type": "string"},
+            "hypothesis_profiles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "claim_type": {"type": "string"},
+            "status": {"enum": ["UNREVIEWED_SYNTAX_CANDIDATE", "UNASSESSED"]},
+            "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+          }
+        },
+        "tier": {
+          "type": "object", "additionalProperties": false,
+          "required": ["mathematical_difficulty", "m7_audience"],
+          "properties": {
+            "mathematical_difficulty": {"const": "UNASSESSED"},
+            "m7_audience": {"const": "UNASSESSED"}
+          }
+        },
+        "bridge": {
+          "type": "object", "additionalProperties": false,
+          "required": ["name", "solves_on_domain", "returns_via", "status", "evidence_ids"],
+          "properties": {
+            "name": {"type": ["string", "null"]},
+            "solves_on_domain": {"type": ["string", "null"]},
+            "returns_via": {"type": ["string", "null"]},
+          "status": {"enum": ["DOMAIN_SET_UNASSESSED", "NOT_CROSS_DOMAIN", "UNIDENTIFIED", "LEXICAL_CANDIDATE_UNREVIEWED"]},
+            "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+          }
+        }
+      }
+    },
+    "queue_dispositions": {"type": "array", "items": {"type": "object"}},
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_artifact_path", "source_artifact_sha256", "evidence_ids", "raw_statement_emitted"],
+      "properties": {
+        "source_artifact_path": {"type": "string", "minLength": 1},
+        "source_artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "raw_statement_emitted": {"const": false},
+        "raw_proof_emitted": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "candidateAxis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidates", "status", "evidence_ids"],
+      "properties": {
+        "candidates": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "status": {"enum": ["OBSERVED_CANDIDATE", "UNASSESSED", "NOT_APPLICABLE"]},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

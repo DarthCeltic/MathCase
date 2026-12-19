@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.local/schemas/owner-campaign-budget-reconciliation-v1.schema.json",
+  "title": "Owner campaign budget reconciliation",
+  "description": "Private owner attestation for the cumulative $10 OpenAI and Nebius prepaid-only limit. A valid JSON shape is not proof that account evidence is truthful.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "owner_identity",
+    "owner_attestation",
+    "reconciled_at_utc",
+    "usage_period_start_utc",
+    "aggregate_ceiling_micros",
+    "all_accounts_reviewed",
+    "all_prior_openai_nebius_usage_included",
+    "topups_enabled",
+    "enabled_providers",
+    "accounts"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-owner-campaign-budget-reconciliation-v1" },
+    "owner_identity": { "enum": ["DarthCeltic", "DarthCeltic85"] },
+    "owner_attestation": {
+      "const": "I confirm every listed account is mine, uses owner-owned prepaid funds only, has no pay-as-you-go or top-ups, and includes all prior OpenAI/Nebius usage under this $10 limit."
+    },
+    "reconciled_at_utc": { "type": "string", "format": "date-time" },
+    "usage_period_start_utc": { "type": "string", "format": "date-time" },
+    "aggregate_ceiling_micros": { "const": 10000000 },
+    "all_accounts_reviewed": { "const": true },
+    "all_prior_openai_nebius_usage_included": { "const": true },
+    "topups_enabled": { "const": false },
+    "enabled_providers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["openai", "nebius"] }
+    },
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_id",
+          "account_ref",
+          "owner_owned",
+          "pay_as_you_go_enabled",
+          "all_prior_usage_included",
+          "cumulative_usage_micros",
+          "cumulative_usage_basis",
+          "available_prepaid_micros",
+          "checked_at_utc",
+          "evidence_path",
+          "evidence_sha256"
+        ],
+        "properties": {
+          "provider_id": { "enum": ["openai", "nebius"] },
+          "account_ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,79}$" },
+          "owner_owned": { "const": true },
+          "pay_as_you_go_enabled": { "const": false },
+          "all_prior_usage_included": { "const": true },
+          "cumulative_usage_micros": { "type": "integer", "minimum": 0 },
+          "cumulative_usage_basis": { "enum": ["EXACT_OBSERVED", "CONSERVATIVE_UPPER_BOUND"] },
+          "available_prepaid_micros": { "type": "integer", "minimum": 0 },
+          "checked_at_utc": { "type": "string", "format": "date-time" },
+          "evidence_path": {
+            "type": "string",
+            "pattern": "^data/local/verification/campaign-budget-evidence/[A-Za-z0-9._-]{1,120}$"
+          },
+          "evidence_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

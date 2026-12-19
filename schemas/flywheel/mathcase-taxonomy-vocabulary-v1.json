@@ -1,0 +1,163 @@
+{
+  "attempt_outcome_classes": [
+    "FORMALIZATION_FAILURE",
+    "INFRASTRUCTURE_FAILURE",
+    "REJECTED_PROOF",
+    "PROOF_ACCEPTED",
+    "BUDGET_EXHAUSTED",
+    "CANCELLED",
+    "INCONCLUSIVE"
+  ],
+  "factor_profile": "Evidence-linked key/value factors; preserve unknowns and unreviewed-candidate status.",
+  "interpretation": "Vectors and separately attributed judgments are retained. No scalar preference is produced by this vocabulary.",
+  "judgment_axes": [
+    "IMPORTANCE",
+    "NOVELTY",
+    "GENERALITY",
+    "PROOF_QUALITY",
+    "REACHABILITY",
+    "EXPOSITION",
+    "OTHER"
+  ],
+  "judgment_sources": [
+    "SCORER",
+    "REVIEWER",
+    "OWNER",
+    "OBSERVED_OUTCOME",
+    "OTHER"
+  ],
+  "m7_audience_tiers": [
+    "HIGH_SCHOOL",
+    "ASSOCIATE",
+    "BACHELOR",
+    "MASTER",
+    "DOCTORATE"
+  ],
+  "m7_explanation_moves": [
+    "PROOF_ROADMAP",
+    "DEFINITION",
+    "MOTIVATION",
+    "INTUITION",
+    "ANALOGY",
+    "WORKED_EXAMPLE",
+    "INFERENCE_BRIDGE",
+    "BOUNDARY_CASE",
+    "CANONICAL_CONTEXT",
+    "SUMMARY",
+    "OTHER"
+  ],
+  "method_families": [
+    "AUTOMATION",
+    "CONTRADICTION",
+    "EXTENSIONALITY",
+    "INDUCTION",
+    "LIBRARY_LEMMA",
+    "MANUAL",
+    "NORM_NUM",
+    "OMEGA",
+    "OTHER",
+    "REFLEXIVITY",
+    "REWRITE",
+    "RING_NF",
+    "SIMP",
+    "SIMPA",
+    "SIMPA_NORMALIZATION",
+    "SIMP_ALL",
+    "SIMP_ONLY",
+    "SPLIT_IFS",
+    "UNFOLD",
+    "WITNESS_CONSTRUCTION"
+  ],
+  "method_family_labels": {
+    "EXTENSIONALITY": "extensionality",
+    "INDUCTION": "induction",
+    "OMEGA": "Presburger arithmetic automation",
+    "REFLEXIVITY": "reflexivity",
+    "RING_NF": "commutative semiring normalization",
+    "SIMP": "simplification",
+    "SIMPA": "simplification with assumption discharge",
+    "SIMP_ONLY": "controlled simp rewrite",
+    "SPLIT_IFS": "conditional case split",
+    "UNFOLD": "definition unfolding"
+  },
+  "outcome_classes": [
+    "PROOF_ACCEPTED",
+    "FORMALIZATION_FAILURE",
+    "INFRASTRUCTURE_FAILURE",
+    "REJECTED_PROOF",
+    "BUDGET_EXHAUSTED",
+    "ALREADY_MINIMAL_PROOF",
+    "NO_SIMPLIFICATION_SIGNAL",
+    "CANDIDATE_REJECTED",
+    "PAIR_NOT_PROMOTED",
+    "NO_SIMPLIFICATION_HEADROOM",
+    "CONTENT_SOURCE_CLOSED",
+    "HARNESS_FAILURE_REQUEUED",
+    "NOT_ATTEMPTED",
+    "UNKNOWN"
+  ],
+  "schema_version": "mathcase-taxonomy-vocabulary-v1",
+  "skip_dispositions": [
+    "ALREADY_MINIMAL_PROOF",
+    "NO_SIMPLIFICATION_SIGNAL",
+    "NO_SIMPLIFICATION_HEADROOM",
+    "HARNESS_FAILURE_REQUEUED",
+    "CONTENT_SOURCE_CLOSED",
+    "NOT_ATTEMPTED"
+  ],
+  "statement_shape": {
+    "claim_types": [
+      "EQUALITY",
+      "EXISTENCE",
+      "INEQUALITY",
+      "CLASSIFICATION",
+      "IMPLICATION",
+      "UNIVERSAL_PROPERTY",
+      "STRUCTURAL_IDENTITY",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "domain_tags": [
+      "LOGIC",
+      "SET_THEORY",
+      "ORDER",
+      "ALGEBRA",
+      "NUMBER_THEORY",
+      "COMBINATORICS",
+      "TOPOLOGY",
+      "ANALYSIS",
+      "GEOMETRY",
+      "PROBABILITY",
+      "CATEGORY_THEORY",
+      "COMPUTER_SCIENCE",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "hypothesis_profiles": [
+      "NO_HYPOTHESES",
+      "TYPECLASS",
+      "EQUALITY",
+      "ORDER",
+      "FINITE",
+      "NONEMPTY",
+      "INJECTIVE",
+      "SURJECTIVE",
+      "ALGEBRAIC_LAW",
+      "BOUND",
+      "OTHER",
+      "UNKNOWN"
+    ],
+    "quantifier_shapes": [
+      "NONE",
+      "FORALL",
+      "EXISTS",
+      "MIXED",
+      "DEPENDENT",
+      "BOUNDED",
+      "UNKNOWN"
+    ]
+  },
+  "structure_families": [],
+  "structure_family_rule": "Register a shared structure family only after the same proof pattern is evidenced across at least two distinct domains; preserve each domain tag.",
+  "taxonomy_version": "mathcase-taxonomy-v1"
+}

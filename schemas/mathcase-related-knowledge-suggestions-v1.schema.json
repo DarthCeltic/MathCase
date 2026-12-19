@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mathcase-related-knowledge-suggestions-v1.schema.json",
+  "title": "MathCase owner-local related knowledge suggestions v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_scope",
+    "graph_manifest_sha256",
+    "graph_index_sha256",
+    "normalizer_binding_status",
+    "problem_id",
+    "statement_sha256",
+    "lean_statement_sha256",
+    "catalog_snapshot_sha256",
+    "method",
+    "eligible_candidate_count",
+    "limit",
+    "proof_use_disposition",
+    "semantic_inference",
+    "statement_text_included",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-related-knowledge-suggestions-v1" },
+    "graph_scope": { "const": "OWNER_LOCAL_ONLY" },
+    "graph_manifest_sha256": { "$ref": "#/$defs/sha256" },
+    "graph_index_sha256": { "$ref": "#/$defs/sha256" },
+    "normalizer_script_sha256": { "$ref": "#/$defs/sha256" },
+    "normalizer_binding_status": {
+      "enum": ["SCRIPT_HASH_PINNED", "LEGACY_NORMALIZER_HASH_UNBOUND"]
+    },
+    "problem_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "statement_sha256": { "$ref": "#/$defs/sha256" },
+    "lean_statement_sha256": { "$ref": "#/$defs/sha256" },
+    "catalog_snapshot_sha256": { "$ref": "#/$defs/sha256" },
+    "method": { "const": "WEIGHTED_IDENTIFIER_OVERLAP_V1" },
+    "eligible_candidate_count": { "type": "integer", "minimum": 0 },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "proof_use_disposition": { "const": "NOT_AUTHORIZED_BY_RETRIEVAL" },
+    "semantic_inference": { "const": false },
+    "statement_text_included": { "const": false },
+    "candidates": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/candidate" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "statement_sha256",
+        "graph_row_sha256",
+        "lean_status",
+        "axioms",
+        "receipt_sha256",
+        "source_hashes",
+        "m0_status",
+        "m4_status",
+        "novelty_status",
+        "matched_identifiers",
+        "weighted_overlap_score"
+      ],
+      "properties": {
+        "case_id": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "statement_sha256": { "$ref": "#/$defs/sha256" },
+        "graph_row_sha256": { "$ref": "#/$defs/sha256" },
+        "lean_status": { "type": "string", "pattern": "^PASSED" },
+        "axioms": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "receipt_sha256": { "$ref": "#/$defs/sha256" },
+        "source_hashes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/sha256" }
+        },
+        "compiled_artifact_sha256": { "$ref": "#/$defs/sha256" },
+        "m0_status": { "const": "YES" },
+        "m4_status": { "type": "string" },
+        "novelty_status": { "type": "string" },
+        "matched_identifiers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "weighted_overlap_score": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

@@ -39,6 +39,28 @@ func TestM7RunReceiptRequiresExactByteHashesAndStructuralIdentity(t *testing.T) 
 			t.Fatalf("Validate() error = %v; want missing input-path refusal", err)
 		}
 	})
+	t.Run("student receipt binds provider envelope and derived content", func(t *testing.T) {
+		student := receipt
+		student.Role = M7RunStudentAttempt
+		student.ProviderResponsePath = "responses/http.json"
+		student.ProviderResponseSHA256 = strings.Repeat("2", 64)
+		student.ProviderContentPath = "responses/content.txt"
+		student.ProviderContentSHA256 = strings.Repeat("3", 64)
+		student.ProviderCostReceiptPath = "accounting/cost.json"
+		student.ProviderCostReceiptSHA256 = strings.Repeat("4", 64)
+		student.ProviderCostRunID = "budget-run-1"
+		student.ProviderCostLedgerPath = "accounting/cost-prefix.jsonl"
+		student.ProviderCostLedgerSHA256 = strings.Repeat("5", 64)
+		student.ProviderHTTPStatusCode = 200
+		student.ProviderTransportOutcome = "returned"
+		if err := student.Validate(); err != nil {
+			t.Fatalf("complete student receipt rejected: %v", err)
+		}
+		student.ProviderContentPath = ""
+		if err := student.Validate(); err == nil {
+			t.Fatal("student receipt without derived content binding was accepted")
+		}
+	})
 	t.Run("malformed future attestation envelope", func(t *testing.T) {
 		bad := receipt
 		bad.Model.Attestation = &M7IdentityAttestation{

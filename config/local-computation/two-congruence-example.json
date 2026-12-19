@@ -1,0 +1,15 @@
+{
+  "schema_version": "mathcase-local-computation-problem-v1",
+  "case_id": "two-congruence-example",
+  "problem_id": "two-congruence-example",
+  "title": "Solve two congruence conditions",
+  "statement": "Find every integer x that leaves remainder 1 when divided by 6 and remainder 4 when divided by 9; express all solutions as one least nonnegative value plus an integer multiple of the smallest positive period.",
+  "tool_id": "two-congruence",
+  "inputs": {
+    "residue1": "1",
+    "modulus1": "6",
+    "residue2": "4",
+    "modulus2": "9"
+  },
+  "scope": "Owner-authorized local storage and exact local computation only. No proof execution, provider input, training, or public export is authorized."
+}

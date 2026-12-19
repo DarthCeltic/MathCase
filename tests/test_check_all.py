@@ -22,3 +22,28 @@ class CheckAllGuardsTests(unittest.TestCase):
         self.assertRegex(f'[{git!r}, {cat_file!r}, "blob", "revision:path"]', check_all.HISTORY_PATTERN)
         self.assertRegex(f'[{git!r}, {cat_file!r}, "-e", "revision^{{commit}}"]', check_all.HISTORY_PATTERN)
         self.assertRegex(f'[{git!r}, "show", "revision:path"]', check_all.HISTORY_PATTERN)
+
+    def test_a_ci_job_runs_the_pantograph_tests_for_real(self) -> None:
+        """tests/test_pantograph_search.py skips without PyPantograph; one CI job must check out the pinned source and require it."""
+        workflow = (ROOT / ".github" / "workflows" / "text-hygiene.yml").read_text(encoding="utf-8")
+        pin = (ROOT / "sandbox" / "pantograph" / "Dockerfile").read_text(encoding="utf-8")
+        self.assertRegex(pin, r"(?m)^ARG PANTOGRAPH_SOURCE_COMMIT=[0-9a-f]{40}$")
+        self.assertIn("sandbox/pantograph/Dockerfile", workflow)
+        self.assertIn("stanford-centaur/PyPantograph", workflow)
+        self.assertIn('MATHCASE_REQUIRE_PANTOGRAPH: "1"', workflow)
+        self.assertIn("python -m unittest discover -s tests", workflow)
+
+    def test_release_gate_runs_the_node_tests(self) -> None:
+        commands: list[list[str]] = []
+        original = check_all._run
+        check_all._run = lambda command, **_: commands.append(list(command))
+        try:
+            check_all._node_checks(ROOT)
+        finally:
+            check_all._run = original
+        ran = {part for command in commands for part in command}
+        self.assertIn("scripts/test_classroom_visitor.cjs", ran)
+        self.assertIn("scripts/test_lab_visitor.cjs", ran)
+        for needs_argument in check_all.NODE_TESTS_NEEDING_ARGUMENTS:
+            self.assertTrue((ROOT / needs_argument).is_file(), needs_argument)
+            self.assertNotIn(needs_argument, ran)

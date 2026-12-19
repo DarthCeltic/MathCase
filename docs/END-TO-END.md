@@ -7,15 +7,14 @@ Every pull request runs `scripts/check_registry_two_engines.py`,
 `scripts/end_to_end_walk.py`. The first command rebuilds the committed
 `CASE_REGISTRY.json` with the Python generator, compares its bytes, validates
 the same summary with the Go workbench and checks that the Python connector
-reports the same `source_revision`. The second command checks the 34 command
+reports the same `source_revision`. The second command checks the 38 command
 names printed by `go run ./cmd/mathcase`. The walk builds Go, validates the
 registry and package index, creates and validates a catalog snapshot, stores a
 dossier, then finds and reads the same R0b record through the Python connector.
 Go tests and `go vet ./...` run in the same Linux job. A fresh cross-engine
-receipt is not claimed: the existing Go M4 replay requires a dossier-bound
-Lean execution receipt, while the connector's R0b receipt is a Python/Lean
-revision receipt. The walk reports that boundary instead of inventing an
-adapter.
+receipt is not claimed: the Go M4 replay requires a dossier-bound Lean
+execution receipt, and the hosted connector starts no Lean process. The walk
+reports that boundary instead of inventing an adapter.
 
 The registry's `source_revision` is
 `f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76`. It pins the source tree used for
@@ -37,10 +36,9 @@ Lean propositions.
 
 The same record has two paths. The local workbench can record the wording
 in an M0 catalog snapshot and store an intake dossier. The MCP can find the
-record, read its saved evidence, and (when the pinned Lean executable is
-available) compile a source revision and replay the resulting receipt. The
-connector never turns the saved goal trace into a fresh hosted proof: the
-evidence response says `SAVED_RECORD_READ` and `NOT_RUN_ON_HOST`.
+record and read its saved evidence. The connector never turns the saved goal
+trace into a fresh hosted proof: the evidence response says
+`SAVED_RECORD_READ` and `NOT_RUN_ON_HOST`.
 
 The reproducible walk is:
 
@@ -96,8 +94,7 @@ exit 0
 {"schema_version":"mathcase-dossier-store-receipt-v1","status":"STORED_IMMUTABLY","case_id":"r0b-case-end-to-end","content_sha256":"02b15f1c563743e5181e8dbb02bb59e0469ed59fdd4dd38c439cdf7738e64d07","relative_path":"cases/r0b-case-end-to-end/02b15f1c563743e5181e8dbb02bb59e0469ed59fdd4dd38c439cdf7738e64d07.json","size":3985}
 ```
 
-The same walk was run through the existing Python connector on Windows. The
-saved packet replay was independent of the fresh compiler run:
+The saved packet replay is independent of the Go build and of any compiler run:
 
 ```text
 python -I -B proofs/r0b/teaching-trace-v1/replay.py --check-saved
@@ -112,30 +109,14 @@ execution_status=SAVED_RECORD_READ
 lean_status=NOT_RUN_ON_HOST
 saved_trace_replay=PASS_SAVED_R0B_TEACHING_TRACE
 receipt_file_sha256=e9cd72f6f0bce61735fde6a2c32c1ad2ab1ebe4206406fb9ded0a4068079e829
-
-mathcase_check_lean_revision(source=proofs/r0b/MathCaseR0b.lean, attempt_label="end-to-end-windows")
-status=target_accepted
-receipt_sha256=8e32a5394af215903cd9d0b976a69d5ed221153b3f79910439d7b65beea5979f
-toolchain=Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
-helper_lemmas=["Nat.add_succ"]
-
-mathcase_replay_lean_revision(receipt)
-status=REPLAY_MATCH
-receipt_sha256=8e32a5394af215903cd9d0b976a69d5ed221153b3f79910439d7b65beea5979f
-
-mathcase_check_lean_revision(source with "rw [ih]" changed to "rfl")
-status=target_rejected, exit_code=1
-diagnostic=Tactic `rfl` failed: the left-hand side ... is not definitionally equal to the right
 ```
 
-That changed source is never accepted as a proof of the original target. The
-fresh Windows receipt is an ephemeral run record; the saved trace receipt
-remains byte-for-byte unchanged.
-
-## The 34 Go commands
+## The 38 Go commands
 
 The command inventory below is the complete `cmd/mathcase` tool list on this
-commit. `PASS` means the exact command was run in the recorded Docker image and
+commit. Rows 1 to 34 were recorded in the pinned Docker image; rows 35 to 38
+were added to the tool after that recording and have not been run for this case
+(they are marked `NOT RUN`). `PASS` means the exact command was run in the recorded Docker image and
 the output/file above is real. `NOT RUN` marks a limit: the command
 needs a different evidence object, a private review store, an external
 provider, or a Lean/Pantograph image that is not part of this case. No output
@@ -177,6 +158,10 @@ or file is claimed for a command marked `NOT RUN`.
 | 32 | `dossier-store` | PASS, exit 0 | Immutable intake store; `dossier-store/cases/r0b-case-end-to-end/02b15f1c...json`. |
 | 33 | `dossier-audit` | NOT RUN | A full audit needs all V3–V7 roots and append-only ledgers. |
 | 34 | `dossier-verify` | NOT RUN | Delivery verification needs the completed dossier and every bound evidence root. |
+| 35 | `research-case` | NOT RUN | Added after the recording; needs an owner-local research evidence root and an action. |
+| 36 | `verify-imported-proof` | NOT RUN | Added after the recording; needs a proof term, a validated catalog snapshot, Docker and a pinned Lean image. |
+| 37 | `dossier-attach-imported-proof` | NOT RUN | Added after the recording; needs a verified imported-proof packet and an unsigned dossier. |
+| 38 | `dossier-sign` | NOT RUN | Added after the recording; needs a stored dossier, a trusted signer key and the evidence roots. |
 
 The `--help` form of every command was also inspected in the same pinned
 Docker image; it only printed the command's required inputs and wrote no
@@ -190,11 +175,11 @@ files. A missing input is not presented as a successful mathematical run.
 | Choose what to attack | No | Go `telescope-rank`; expose a read-only ranked-result tool. |
 | Pose a new problem | No | Go `pose-local`; expose only a receipt-bound proposal tool. |
 | Try to break it | No | Go `falsify-local`; expose bounded attempts and their receipts. |
-| Solve or prove | **Yes, narrowly** | `mathcase_get_lean_revision_case`, `mathcase_check_lean_revision`, and `mathcase_replay_lean_revision` for the frozen R0b target. No general Lean worker is hosted. |
+| Solve or prove | **Yes, narrowly** | None. The hosted connector starts no Lean process; the saved R0b evidence is read through `mathcase_get_evidence`. Lean checking runs only through the Go commands in the pinned image. |
 | Retrieve related proofs | No | Go `retrieve-local` / `retrieve-evaluate`; both need their exact snapshot and evidence roots. |
 | Judge proof quality | No | Go `score-proof` and taste commands; no human-rated taste surface is exposed. |
 | Explain | No | Go dossier/expositor commands; the MCP returns the saved R0b explanation only through evidence. |
-| Check and replay a registered answer | **Yes** | `mathcase_find_case`, `mathcase_get_evidence`, the Lean revision tools above, and `mathcase_replay`; all returns stay bound to receipts. |
+| Check and replay a registered answer | **Yes** | `mathcase_find_case`, `mathcase_get_evidence`, and `mathcase_replay`; all returns stay bound to receipts. |
 | Registry and package integrity | No | Go `registry-validate` and `package-index`; these are repository operations, not hosted claims. |
 | Gates, dossier and signing | No | Go `gate-assess`, `dossier-store`, `dossier-audit`, and `dossier-verify`; no hosted signing or provider path. |
 
@@ -202,8 +187,7 @@ files. A missing input is not presented as a successful mathematical run.
 
 The walk joins the two existing systems without pretending they are one
 runtime. The Go side pins and stores an M0 case; the Python side finds the
-record, verifies the saved trace, and can compile/replay a fresh revision when
-the pinned Lean executable is present. Provider calls, paid calls, a general
+record and verifies the saved trace. Provider calls, paid calls, a general
 Lean worker, retrieval, taste ratings, falsification, and completed dossier
 gates remain unexposed. That is the wiring list for a future integration
 part, not an assertion that those parts already run through the MCP.

@@ -49,11 +49,18 @@ func init() {
 		fmt.Println("Lean (version 4.33.1, synthetic subprocess fixture)")
 		os.Exit(0)
 	}
+	if containsArg(os.Args, "--entrypoint=leanchecker") {
+		os.Exit(0)
+	}
+	if containsArg(os.Args, "--run") {
+		fmt.Println(`{"status":"ACCEPT","axioms":[]}`)
+		os.Exit(0)
+	}
 	inputPath, outputPath := "", ""
 	for _, arg := range os.Args[1:] {
 		if rest, ok := strings.CutPrefix(arg, "type=bind,source="); ok {
 			source, target, found := strings.Cut(rest, ",target=")
-			if found && (strings.HasPrefix(target, "/mathcase/input/MathCaseCandidate.lean") || strings.HasPrefix(target, "/mathcase/input/MathCaseStatement.lean")) {
+			if found && strings.HasPrefix(target, "/mathcase/input/") {
 				inputPath = filepath.FromSlash(source)
 			}
 			if found && target == "/mathcase/output" {
@@ -72,10 +79,7 @@ func init() {
 		fmt.Fprintln(os.Stderr, "MathCaseCandidate.lean: error: synthetic invalid candidate rejected")
 		os.Exit(1)
 	}
-	artifactName := "MathCaseCandidate.olean"
-	if filepath.Base(inputPath) == "MathCaseStatement.lean" {
-		artifactName = "MathCaseStatement.olean"
-	}
+	artifactName := strings.TrimSuffix(filepath.Base(inputPath), ".lean") + ".olean"
 	if os.WriteFile(filepath.Join(outputPath, artifactName), []byte("synthetic subprocess artifact, not compiled Lean"), 0600) != nil {
 		os.Exit(96)
 	}
@@ -343,8 +347,14 @@ func TestLeanStatementReadinessStillRunsEachValidAndInvalidCandidate(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(data), "--version") || strings.Contains(string(data), "MathCaseRuntimePreflight.lean") || strings.Count(string(data), "--root=/mathcase/input") != 2 {
-		t.Fatalf("subprocess calls = %s, want only image inspections and two fresh candidates, no repeated readiness execution", data)
+	calls := string(data)
+	if strings.Contains(calls, "--version") || strings.Contains(calls, "MathCaseRuntimePreflight.lean") ||
+		strings.Count(calls, "-o /mathcase/output/MathCaseCandidate.olean") != 2 ||
+		strings.Count(calls, "-o /mathcase/output/MathCaseTrusted.olean") != 2 ||
+		strings.Count(calls, "-o /mathcase/output/MathCaseAudit.olean") != 2 ||
+		strings.Count(calls, "--entrypoint=leanchecker") != 1 ||
+		strings.Count(calls, "--run /mathcase/input/MathCaseDriver.lean") != 1 {
+		t.Fatal("expected two fresh candidate and trusted builds, one successful kernel/audit pair, and no repeated readiness execution")
 	}
 	if count, _ := countLeanRuntimePreflightReceipts(t, f.verifier.ReceiptRoot); count != 0 {
 		t.Fatalf("synthetic runtime-smoke receipts = %d, want none", count)

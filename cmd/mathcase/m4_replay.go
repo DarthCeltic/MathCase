@@ -20,7 +20,7 @@ import (
 	"github.com/DarthCeltic/MathCase/internal/solver"
 )
 
-const m4ReplayOutputSchema = "mathcase-m4-replay-command-v2"
+const m4ReplayOutputSchema = "mathcase-m4-replay-command-v3"
 
 type m4ReplayOutput struct {
 	SchemaVersion             string `json:"schema_version"`
@@ -45,6 +45,11 @@ type m4ReplayOutput struct {
 	StatementAuditStatus      string `json:"statement_audit_status"`
 	DeliveryReadiness         string `json:"delivery_readiness"`
 	Message                   string `json:"message"`
+	RequestedTimeoutMillis    int64  `json:"requested_timeout_milliseconds"`
+	VersionProbeMode          string `json:"version_probe_mode,omitempty"`
+	VersionProbeElapsedMillis int64  `json:"version_probe_elapsed_milliseconds,omitempty"`
+	ImportPrepElapsedMillis   int64  `json:"import_preparation_elapsed_milliseconds,omitempty"`
+	ProofElapsedMillis        int64  `json:"proof_execution_elapsed_milliseconds,omitempty"`
 }
 
 // runM4Replay replays the exact proof from an existing dossier through the
@@ -64,6 +69,7 @@ func runM4Replay(args []string, stdout, stderr io.Writer) int {
 	expectedToolchain := flags.String("expected-toolchain", "leanprover/lean4:v4.33.1", "expected Lean toolchain recorded by the pinned project")
 	importsText := flags.String("imports", "Init", "comma-separated Lean imports for the isolated replay")
 	timeoutText := flags.String("timeout", "2m", "bounded execution timeout (Go duration)")
+	importPreparation := flags.String("lean-import-preparation", "", "exact qualified import-preparation receipt; when supplied, failure refuses cold fallback")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -128,29 +134,32 @@ func runM4Replay(args []string, stdout, stderr io.Writer) int {
 	}
 
 	verifier := solver.LeanVerifier{
-		DockerExecutable:     *dockerPath,
-		SandboxImage:         *image,
-		SnapshotManifestPath: *leanSnapshotManifest,
-		ProjectRoot:          *projectRoot,
-		ReceiptRoot:          *receiptRoot,
-		ExpectedToolchain:    *expectedToolchain,
-		Imports:              imports,
-		Timeout:              timeout,
+		DockerExecutable:             *dockerPath,
+		SandboxImage:                 *image,
+		SnapshotManifestPath:         *leanSnapshotManifest,
+		ProjectRoot:                  *projectRoot,
+		ReceiptRoot:                  *receiptRoot,
+		ExpectedToolchain:            *expectedToolchain,
+		Imports:                      imports,
+		Timeout:                      timeout,
+		ImportPreparationReceiptPath: *importPreparation,
+		RequireImportPreparation:     strings.TrimSpace(*importPreparation) != "",
 	}
 	verification, runErr := verifier.Verify(context.Background(), dossier.Problem, proof)
 	result := m4ReplayOutput{
-		SchemaVersion:         m4ReplayOutputSchema,
-		Status:                "EXECUTION_FAILED_OR_INCOMPLETE",
-		CaseID:                dossier.Case.ID,
-		ProblemID:             dossier.Problem.ID,
-		DossierSHA256:         m4ReplayDigestBytes(dossierBytes),
-		CatalogSnapshotSHA256: snapshot.ContentSHA256,
-		ProofSHA256:           proofSHA,
-		KernelPassed:          verification.KernelPassed,
-		AxiomsPassed:          verification.AxiomsPassed,
-		StatementAuditStatus:  statementAuditStatus(snapshot, dossier.Problem.ID),
-		DeliveryReadiness:     "NOT_READY",
-		Message:               "This M4 replay does not pass statement fidelity or dossier readiness. The existing dossier was not modified.",
+		SchemaVersion:          m4ReplayOutputSchema,
+		Status:                 "EXECUTION_FAILED_OR_INCOMPLETE",
+		CaseID:                 dossier.Case.ID,
+		ProblemID:              dossier.Problem.ID,
+		DossierSHA256:          m4ReplayDigestBytes(dossierBytes),
+		CatalogSnapshotSHA256:  snapshot.ContentSHA256,
+		ProofSHA256:            proofSHA,
+		KernelPassed:           verification.KernelPassed,
+		AxiomsPassed:           verification.AxiomsPassed,
+		StatementAuditStatus:   statementAuditStatus(snapshot, dossier.Problem.ID),
+		DeliveryReadiness:      "NOT_READY",
+		Message:                "This M4 replay does not pass statement fidelity or dossier readiness. The existing dossier was not modified.",
+		RequestedTimeoutMillis: timeout.Milliseconds(),
 	}
 	if runErr != nil {
 		fmt.Fprintf(stderr, "mathcase: Lean replay reported an execution error: %v\n", runErr)
@@ -164,6 +173,21 @@ func runM4Replay(args []string, stdout, stderr io.Writer) int {
 				result.LeanReceiptPath = receiptPath
 				result.LeanReceiptSHA256 = m4ReplayDigestBytes(receiptBytes)
 				result.LeanReceiptSchema = receipt.SchemaVersion
+				if receipt.LeanPreflightEvidenceID != "" {
+					result.VersionProbeMode = "REUSED_QUALIFIED_PREFLIGHT_EVIDENCE"
+				} else if !receipt.LeanVersionCheck.Execution.StartedAtUTC.IsZero() {
+					result.VersionProbeMode = "DIRECT_EXECUTION"
+					result.VersionProbeElapsedMillis = replayExecutionElapsed(receipt.LeanVersionCheck.Execution)
+				} else {
+					result.VersionProbeMode = "NO_PROBE_EXECUTION_RECORDED"
+				}
+				result.ProofElapsedMillis = replayExecutionElapsed(receipt.SandboxExecution)
+				if receipt.SandboxExecution.ImportPreparation != nil {
+					var prep solver.LeanImportPreparationReceipt
+					if json.Unmarshal(receipt.SandboxExecution.ImportPreparation.ProducerReceipt, &prep) == nil {
+						result.ImportPrepElapsedMillis = replayExecutionElapsed(prep.SandboxExecution)
+					}
+				}
 				result.ProofExecutionStatus = m4ProofExecutionStatus(receipt.SandboxExecution)
 				result.ProofExecutionStarted = result.ProofExecutionStatus == "STARTED"
 				if validateErr := solver.ValidateExecutionBoundReceipt(receipt, dossier.Problem); validateErr == nil && receipt.ProofSHA256 == proofSHA {
@@ -219,6 +243,13 @@ func runM4Replay(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+func replayExecutionElapsed(execution solver.LeanSandboxExecution) int64 {
+	if execution.StartedAtUTC.IsZero() || execution.FinishedAtUTC.Before(execution.StartedAtUTC) {
+		return 0
+	}
+	return execution.FinishedAtUTC.Sub(execution.StartedAtUTC).Milliseconds()
 }
 
 func m4ProofExecutionStatus(execution solver.LeanSandboxExecution) string {

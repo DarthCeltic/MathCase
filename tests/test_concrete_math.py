@@ -1,7 +1,29 @@
 import copy
+import json
+from pathlib import Path
 import unittest
 
 from mathcase.connect import catalog, concrete_math, number_theory, pipeline, projection
+
+ROOT = Path(__file__).resolve().parents[1]
+Z3_RECEIPT_FILES = (
+    "examples/receipt-adapter-v1/linear-integer-implication.json",
+    "deploy/mcp-http/verification/1.3.0.json",
+    "deploy/mcp-http/verification/1.3.2.json",
+    "deploy/mcp-http/verification/1.4.0.json",
+    "reproduction/mcp-question-coverage-v1/hosted-capture-1.9.0.json",
+)
+
+
+def _z3_solver_records(value):
+    if isinstance(value, dict):
+        if value.get("engine") == "z3":
+            yield value
+        for item in value.values():
+            yield from _z3_solver_records(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _z3_solver_records(item)
 
 
 class ConcreteMathTests(unittest.TestCase):
@@ -348,6 +370,34 @@ class ConcreteMathTests(unittest.TestCase):
                     self.assertEqual(formalization["deterministic_verdict"], "NOT_INTERPRETED")
                     if fragment:
                         self.assertIn(fragment, " ".join([formalization.get("teaching", ""), *formalization.get("questions", [])]))
+
+class SavedZ3ReceiptVersionTests(unittest.TestCase):
+    def test_every_saved_z3_receipt_names_its_solver_version(self):
+        found = 0
+        for name in Z3_RECEIPT_FILES:
+            document = json.loads((ROOT / name).read_text(encoding="utf-8"))
+            for record in _z3_solver_records(document):
+                found += 1
+                with self.subTest(file=name):
+                    self.assertRegex(record.get("version", ""), r"^\d+\.\d+\.\d+\.\d+$")
+                    self.assertEqual(record.get("package"), "z3-solver==" + record["version"])
+        self.assertGreater(found, 0)
+
+    def test_replay_refuses_a_receipt_recorded_on_another_solver_version(self):
+        from mathcase.connect import formal_verifier, linear_smt
+
+        example = linear_smt.evidence()["data"]["example_input"]
+        receipt = linear_smt.check(example)["data"]["receipt"]
+        self.assertEqual(linear_smt.replay(copy.deepcopy(receipt))["data"]["verdict"], "RECEIPT_VERIFIED")
+        other = copy.deepcopy(receipt)
+        other["solver"]["version"] = "0.0.0.0"
+        other["solver"]["package"] = "z3-solver==0.0.0.0"
+        other.pop("receipt_sha256")
+        other["receipt_sha256"] = formal_verifier._sha256(other)
+        with self.assertRaises(projection.ConnectRefusal) as caught:
+            linear_smt.replay(other)
+        self.assertEqual(caught.exception.code, "REPLAY_MISMATCH")
+        self.assertIn("solver metadata", str(caught.exception))
 
 
 if __name__ == "__main__":

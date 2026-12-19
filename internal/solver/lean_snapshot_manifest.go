@@ -86,6 +86,47 @@ type LeanSnapshotBuildReceipt struct {
 	PreBuildProjectArtifactCount    int64               `json:"pre_build_project_artifact_count"`
 	PreBuildDependencyArtifactCount int64               `json:"pre_build_dependency_artifact_count"`
 	PostBuildProjectSnapshot        LeanProjectSnapshot `json:"post_build_project_snapshot"`
+	RecoveryEvidencePath            string              `json:"recovery_evidence_path,omitempty"`
+	RecoveryEvidenceSHA256          string              `json:"recovery_evidence_sha256,omitempty"`
+}
+
+// LeanSnapshotBuildRecoveryEvidence preserves the original wrapper timeout
+// while proving that BuildKit later exported and sealed the exact image.
+type LeanSnapshotBuildRecoveryEvidence struct {
+	SchemaVersion                string            `json:"schema_version"`
+	RunID                        string            `json:"run_id"`
+	RecoveredAtUTC               time.Time         `json:"recovered_at_utc"`
+	AttemptPath                  string            `json:"attempt_path"`
+	AttemptSHA256                string            `json:"attempt_sha256"`
+	AttemptStatus                string            `json:"attempt_status"`
+	AttemptExitCode              int               `json:"attempt_exit_code"`
+	AttemptBuildLogPath          string            `json:"attempt_build_log_path"`
+	AttemptBuildLogSHA256        string            `json:"attempt_build_log_sha256"`
+	AttemptFinishedAtUTC         time.Time         `json:"attempt_finished_at_utc"`
+	BuildLogPath                 string            `json:"build_log_path"`
+	BuildLogSHA256               string            `json:"build_log_sha256"`
+	BuildLogExtendedAfterTimeout bool              `json:"build_log_extended_after_timeout"`
+	BuildLogObservedModTimeUTC   time.Time         `json:"build_log_observed_mod_time_utc"`
+	BuildCompletedJobs           int               `json:"build_completed_jobs"`
+	ImageTag                     string            `json:"image_tag"`
+	ImageDigest                  string            `json:"image_digest"`
+	ImageInspectionPath          string            `json:"image_inspection_path"`
+	ImageInspectionSHA256        string            `json:"image_inspection_sha256"`
+	ImageLabels                  map[string]string `json:"image_labels"`
+	InventoryPath                string            `json:"inventory_path"`
+	InventorySHA256              string            `json:"inventory_sha256"`
+	PostSummaryPath              string            `json:"post_summary_path"`
+	PostSummarySHA256            string            `json:"post_summary_sha256"`
+	PreBuildSummaryPath          string            `json:"pre_build_summary_path"`
+	PreBuildSummarySHA256        string            `json:"pre_build_summary_sha256"`
+	SourceManifestSHA256         string            `json:"source_manifest_sha256"`
+	SourceRootSHA256             string            `json:"source_root_sha256"`
+	RecipeSHA256                 string            `json:"recipe_sha256"`
+	BaseImageDigest              string            `json:"base_image_digest"`
+	GitToolImageDigest           string            `json:"git_tool_image_digest"`
+	BuildTarget                  string            `json:"build_target"`
+	ProjectSnapshotSHA256        string            `json:"project_snapshot_sha256"`
+	AllowedImports               []string          `json:"allowed_imports"`
 }
 
 // LeanSnapshotInventoryEntry describes one byte-exact file in the sealed
@@ -232,15 +273,29 @@ func validateLeanSnapshotBuildReceipt(path, expectedSHA string, manifest LeanSna
 	if err := ensureJSONEOF(decoder); err != nil {
 		return err
 	}
-	if receipt.SchemaVersion != "mathcase-lean-snapshot-build-v1" || receipt.RunID == "" || receipt.StartedAtUTC.IsZero() ||
+	buildReceiptV1 := receipt.SchemaVersion == "mathcase-lean-snapshot-build-v1"
+	buildReceiptV2 := receipt.SchemaVersion == "mathcase-lean-snapshot-build-v2"
+	if (!buildReceiptV1 && !buildReceiptV2) || receipt.RunID == "" || receipt.StartedAtUTC.IsZero() ||
 		receipt.FinishedAtUTC.Before(receipt.StartedAtUTC) || receipt.DockerExecutable == "" || receipt.DockerVersion == "" ||
 		receipt.SourceManifestSHA256 != manifest.SourceManifestSHA256 ||
 		receipt.SourceSnapshot.SHA256 != manifest.SourceSnapshot.SHA256 || receipt.RecipeSHA256 != manifest.RecipeSHA256 ||
 		receipt.BaseImageDigest != manifest.BaseImageDigest || receipt.GitToolImageDigest != manifest.GitToolImageDigest || receipt.ImageDigest != manifest.ImageDigest ||
-		receipt.Toolchain != manifest.Toolchain || receipt.BuildTarget != manifest.BuildTarget || receipt.BuildExitCode != 0 ||
+		receipt.Toolchain != manifest.Toolchain || receipt.BuildTarget != manifest.BuildTarget ||
 		!receipt.NetworkDisabled || receipt.PreBuildProjectArtifactCount != 0 || receipt.PreBuildDependencyArtifactCount != 0 ||
 		receipt.PostBuildProjectSnapshot.SHA256 != manifest.ProjectSnapshot.SHA256 {
 		return errors.New("clean-build receipt does not substantiate the pinned source, build, and artifact identities")
+	}
+	if buildReceiptV1 {
+		if receipt.BuildExitCode != 0 || receipt.RecoveryEvidencePath != "" || receipt.RecoveryEvidenceSHA256 != "" {
+			return errors.New("ordinary clean-build receipt must record a zero exit code and no recovery evidence")
+		}
+	} else {
+		if receipt.BuildExitCode == 0 || receipt.RecoveryEvidencePath == "" || !validSHA256(receipt.RecoveryEvidenceSHA256) {
+			return errors.New("recovered clean-build receipt must preserve the wrapper failure and pin recovery evidence")
+		}
+		if err := validateLeanSnapshotBuildRecoveryEvidence(receipt.RecoveryEvidencePath, receipt.RecoveryEvidenceSHA256, receipt, manifest); err != nil {
+			return err
+		}
 	}
 	if !validSHA256(receipt.BuildStdoutSHA256) || !validSHA256(receipt.BuildStderrSHA256) ||
 		!filepath.IsAbs(receipt.BuildStdoutPath) || !filepath.IsAbs(receipt.BuildStderrPath) ||
@@ -271,6 +326,148 @@ func validateLeanSnapshotBuildReceipt(path, expectedSHA string, manifest LeanSna
 		return errors.New("clean-build receipt does not reopen a clean pre-build source summary")
 	}
 	return nil
+}
+
+func validateLeanSnapshotBuildRecoveryEvidence(path, expectedSHA string, receipt LeanSnapshotBuildReceipt, manifest LeanSnapshotManifest) error {
+	if err := verifyFileDigest(path, expectedSHA); err != nil {
+		return fmt.Errorf("snapshot build recovery evidence is not reopenable: %w", err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var recovery LeanSnapshotBuildRecoveryEvidence
+	decoder := json.NewDecoder(strings.NewReader(string(data)))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&recovery); err != nil {
+		return fmt.Errorf("decode snapshot build recovery evidence: %w", err)
+	}
+	if err := ensureJSONEOF(decoder); err != nil {
+		return err
+	}
+	if recovery.SchemaVersion != "mathcase-lean-snapshot-build-recovery-v1" || recovery.RunID != receipt.RunID ||
+		recovery.RecoveredAtUTC.IsZero() || recovery.AttemptStatus != "FAILED" || recovery.AttemptExitCode == 0 || recovery.AttemptExitCode != receipt.BuildExitCode ||
+		recovery.AttemptBuildLogPath == "" || !validSHA256(recovery.AttemptBuildLogSHA256) || recovery.AttemptFinishedAtUTC.IsZero() ||
+		!recovery.BuildLogExtendedAfterTimeout || recovery.BuildLogSHA256 == recovery.AttemptBuildLogSHA256 ||
+		!recovery.BuildLogObservedModTimeUTC.After(recovery.AttemptFinishedAtUTC) || recovery.BuildLogPath != receipt.BuildStderrPath || recovery.BuildLogSHA256 != receipt.BuildStderrSHA256 ||
+		recovery.ImageTag == "" || recovery.ImageDigest != manifest.ImageDigest || recovery.BuildCompletedJobs <= 0 ||
+		recovery.SourceManifestSHA256 != manifest.SourceManifestSHA256 || recovery.SourceRootSHA256 != manifest.SourceSnapshot.SHA256 ||
+		recovery.RecipeSHA256 != manifest.RecipeSHA256 || recovery.BaseImageDigest != manifest.BaseImageDigest ||
+		recovery.GitToolImageDigest != manifest.GitToolImageDigest || recovery.BuildTarget != manifest.BuildTarget ||
+		recovery.ProjectSnapshotSHA256 != manifest.ProjectSnapshot.SHA256 || recovery.InventorySHA256 != manifest.InventorySHA256 ||
+		recovery.InventoryPath != manifest.InventoryPath || recovery.PostSummaryPath == "" ||
+		recovery.PreBuildSummaryPath != receipt.PreBuildSummaryPath || recovery.PreBuildSummarySHA256 != receipt.PreBuildSummarySHA256 ||
+		recovery.PostSummarySHA256 == "" || !sameLeanStrings(recovery.AllowedImports, manifest.AllowedImports) {
+		return errors.New("snapshot build recovery evidence does not match the original attempt and qualified manifest")
+	}
+	for _, artifact := range []struct{ path, digest string }{
+		{recovery.AttemptPath, recovery.AttemptSHA256},
+		{recovery.BuildLogPath, recovery.BuildLogSHA256},
+		{recovery.ImageInspectionPath, recovery.ImageInspectionSHA256},
+		{recovery.InventoryPath, recovery.InventorySHA256},
+		{recovery.PostSummaryPath, recovery.PostSummarySHA256},
+		{recovery.PreBuildSummaryPath, recovery.PreBuildSummarySHA256},
+	} {
+		if err := verifyFileDigest(artifact.path, artifact.digest); err != nil {
+			return fmt.Errorf("snapshot build recovery artifact is not reopenable: %w", err)
+		}
+	}
+	logBytes, err := os.ReadFile(recovery.BuildLogPath)
+	if err != nil {
+		return err
+	}
+	completion := fmt.Sprintf("Build completed successfully (%d jobs).", recovery.BuildCompletedJobs)
+	if !strings.Contains(string(logBytes), completion) || !strings.Contains(string(logBytes), "exporting to image") || !strings.Contains(string(logBytes), "naming to docker.io/"+recovery.ImageTag) {
+		return errors.New("snapshot build recovery log does not prove successful target completion and image export")
+	}
+	postSummaryBytes, err := os.ReadFile(recovery.PostSummaryPath)
+	if err != nil {
+		return err
+	}
+	var postSummary struct {
+		SchemaVersion   string              `json:"schema_version"`
+		ProjectSnapshot LeanProjectSnapshot `json:"project_snapshot"`
+	}
+	if err := json.Unmarshal(postSummaryBytes, &postSummary); err != nil || postSummary.SchemaVersion != LeanSnapshotInventorySchemaVersion ||
+		postSummary.ProjectSnapshot.SHA256 != recovery.ProjectSnapshotSHA256 || postSummary.ProjectSnapshot.SHA256 != receipt.PostBuildProjectSnapshot.SHA256 {
+		return errors.New("snapshot build recovery post-build summary does not bind the qualified compiled project snapshot")
+	}
+	var attempt struct {
+		SchemaVersion     string    `json:"schema_version"`
+		RunID             string    `json:"run_id"`
+		Status            string    `json:"status"`
+		SourceManifestSHA string    `json:"source_manifest_sha256"`
+		SourceRootSHA     string    `json:"source_root_sha256"`
+		RecipeSHA         string    `json:"recipe_sha256"`
+		ImageTag          string    `json:"image_tag"`
+		BuildExitCode     int       `json:"build_exit_code"`
+		BuildStderrPath   string    `json:"build_stderr_path"`
+		BuildStderrSHA256 string    `json:"build_stderr_sha256"`
+		FinishedAtUTC     time.Time `json:"finished_at_utc"`
+	}
+	attemptBytes, err := os.ReadFile(recovery.AttemptPath)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(attemptBytes, &attempt); err != nil || attempt.SchemaVersion != "mathcase-lean-snapshot-attempt-v1" ||
+		attempt.RunID != recovery.RunID || attempt.Status != recovery.AttemptStatus || attempt.BuildExitCode != recovery.AttemptExitCode ||
+		attempt.SourceManifestSHA != recovery.SourceManifestSHA256 || attempt.SourceRootSHA != recovery.SourceRootSHA256 ||
+		attempt.RecipeSHA != recovery.RecipeSHA256 || attempt.ImageTag != recovery.ImageTag ||
+		attempt.BuildStderrPath != recovery.AttemptBuildLogPath || attempt.BuildStderrSHA256 != recovery.AttemptBuildLogSHA256 ||
+		!attempt.FinishedAtUTC.Equal(recovery.AttemptFinishedAtUTC) {
+		return errors.New("snapshot build recovery evidence does not match the preserved failed attempt")
+	}
+	var images []struct {
+		ID     string `json:"Id"`
+		Config struct {
+			Labels map[string]string `json:"Labels"`
+		} `json:"Config"`
+	}
+	inspection, err := os.ReadFile(recovery.ImageInspectionPath)
+	if err != nil || json.Unmarshal(inspection, &images) != nil || len(images) != 1 || images[0].ID != recovery.ImageDigest {
+		return errors.New("snapshot build recovery image inspection is invalid")
+	}
+	expectedLabels := map[string]string{
+		"org.mathcase.snapshot.source-manifest-sha256": recovery.SourceManifestSHA256,
+		"org.mathcase.snapshot.source-root-sha256":     recovery.SourceRootSHA256,
+		"org.mathcase.snapshot.recipe-sha256":          recovery.RecipeSHA256,
+		"org.mathcase.snapshot.base-image-id":          recovery.BaseImageDigest,
+		"org.mathcase.snapshot.git-tool-image-id":      recovery.GitToolImageDigest,
+		"org.mathcase.snapshot.build-target":           recovery.BuildTarget,
+	}
+	for key, value := range expectedLabels {
+		if images[0].Config.Labels[key] != value || recovery.ImageLabels[key] != value {
+			return fmt.Errorf("snapshot build recovery image label %q does not match the qualified build", key)
+		}
+	}
+	if !sameLeanStringMap(images[0].Config.Labels, recovery.ImageLabels) {
+		return errors.New("snapshot build recovery labels differ from the inspected image")
+	}
+	return nil
+}
+
+func sameLeanStrings(left, right []string) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if left[index] != right[index] {
+			return false
+		}
+	}
+	return true
+}
+
+func sameLeanStringMap(left, right map[string]string) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for key, value := range left {
+		if right[key] != value {
+			return false
+		}
+	}
+	return true
 }
 
 func validLeanModuleSearchPath(path string) bool {

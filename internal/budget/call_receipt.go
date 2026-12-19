@@ -61,11 +61,18 @@ func (receipt CostCallReceipt) Validate() error {
 // the bytes through its finish event match the receipt's SHA-256 checkpoint.
 // Later appended events are allowed and are not included in the checkpoint.
 func VerifyCostCallReceiptJSONL(path string, receipt CostCallReceipt) error {
-	if err := receipt.Validate(); err != nil {
-		return err
-	}
 	data, err := readCostJournalBytes(path)
 	if err != nil {
+		return err
+	}
+	return VerifyCostCallReceiptBytes(data, receipt)
+}
+
+// VerifyCostCallReceiptBytes validates a receipt against exact append-only
+// JSONL ledger bytes. It is useful when an evidence bundle retains the
+// referenced prefix rather than a machine-specific absolute ledger path.
+func VerifyCostCallReceiptBytes(data []byte, receipt CostCallReceipt) error {
+	if err := receipt.Validate(); err != nil {
 		return err
 	}
 	if receipt.JournalPrefixBytes > int64(len(data)) {

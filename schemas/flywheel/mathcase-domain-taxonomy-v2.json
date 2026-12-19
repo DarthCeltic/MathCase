@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/mathcase-domain-taxonomy-v2.json",
+  "schema_version": "mathcase-domain-taxonomy-v2",
+  "taxonomy_version": "mathcase-taxonomy-v2",
+  "description": "Multi-label domain vocabulary anchored to Mathlib's module structure, JSP source area labels and Formal Conjectures AMS codes. Tags are source-linked candidates until reviewed.",
+  "domain_ids": [
+    "NUMBER_THEORY", "ALGEBRA_GENERAL", "ALGEBRA_ELEMENTARY", "ALGEBRA_ABSTRACT", "ALGEBRA_LINEAR", "ALGEBRA_COMMUTATIVE", "ALGEBRA_FIELD_THEORY", "ALGEBRA_GROUP_THEORY", "ALGEBRA_RING_THEORY",
+    "GEOMETRY_GENERAL", "GEOMETRY_EUCLIDEAN", "GEOMETRY_ANALYTIC", "GEOMETRY_DIFFERENTIAL", "GEOMETRY_ALGEBRAIC", "TRIGONOMETRY", "CALCULUS", "REAL_ANALYSIS", "COMPLEX_ANALYSIS", "DIFFERENTIAL_EQUATIONS",
+    "COMBINATORICS", "GRAPH_THEORY", "DISCRETE_MATHEMATICS", "PROBABILITY", "STATISTICS", "LOGIC", "FOUNDATIONS", "SET_THEORY", "TOPOLOGY_GENERAL", "TOPOLOGY_ALGEBRAIC", "MEASURE_THEORY", "FUNCTIONAL_ANALYSIS",
+    "NUMERICAL_ANALYSIS", "COMPUTATIONAL_MATHEMATICS", "CATEGORY_THEORY", "DYNAMICAL_SYSTEMS", "COMPUTABILITY", "INFORMATION_THEORY", "CONTROL_THEORY", "CONDENSED_MATHEMATICS", "REPRESENTATION_THEORY", "ORDER_THEORY", "LATTICE_THEORY", "MODEL_THEORY", "PROOF_ASSISTANT_INFRASTRUCTURE", "OPTIMIZATION", "APPLIED_MATHEMATICS", "OTHER", "UNKNOWN"
+  ],
+  "required_axes": ["domain_set", "method_family", "structure_family", "factor_profile", "tier", "bridge"],
+  "method_family_statuses": ["OBSERVED_CANDIDATE", "UNASSESSED", "NOT_APPLICABLE"],
+  "structure_family_rule": "A cross-domain structure family requires an evidenced recurring proof pattern in at least two distinct domains; domain tags remain multi-label.",
+  "bridge_fields": ["name", "solves_on_domain", "returns_via", "status", "evidence_ids"],
+  "tier_axes": ["mathematical_difficulty", "m7_audience"],
+  "unassessed_value": "UNASSESSED",
+  "interpretation": "A primary_candidate is a deterministic display order only. It is not a curator decision, scalar rank, target selection, outcome, clearance, or training authorization."
+}

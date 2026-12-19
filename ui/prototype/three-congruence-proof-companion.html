@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Three-congruence proof companion · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.58 system-ui,Segoe UI,sans-serif}
+    main{width:min(1060px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:900px;color:#d5dfe4}
+    .card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card h3{color:#ead1a9;font-size:16px}.card p{color:var(--muted)}
+    .answer{padding:15px;border:1px solid #93c5a766;border-radius:10px;background:#0c201c;color:#e6f4e9;font:20px/1.5 Georgia,serif;overflow-wrap:anywhere}.boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer}.button.secondary{background:#102334}.button:disabled{opacity:.55;cursor:not-allowed}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}
+    .status{min-height:25px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}.code{overflow:auto;padding:12px;border-radius:8px;background:#050e17;color:#edf1f2;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:10px;border:1px solid #ffffff20;border-radius:8px;background:#071522}.metric strong{display:block;color:#e9cd9d;font-size:12px}.metric span{display:block;margin-top:4px;color:#fff;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+    .steps{display:grid;gap:10px;padding-left:0;list-style:none;counter-reset:chunk}.step{padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#091925;counter-increment:chunk}.step::before{content:"Proof step " counter(chunk);display:block;margin-bottom:5px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.step strong{color:#f4dfbd}.step code{color:#f3d8ab}
+    .math-steps{display:grid;gap:10px;padding-left:0;list-style:none;counter-reset:mathstep}.math-step{padding:13px;border:1px solid #8bb8cd44;border-radius:9px;background:#0b1c28;counter-increment:mathstep}.math-step::before{content:"Calculation " counter(mathstep);display:block;margin-bottom:5px;color:#a9d3e8;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.math-step strong{color:#e4f3fa}.equations{display:grid;gap:4px;margin:10px 0}.equations code{padding:5px 8px;border-radius:6px;background:#050e17;color:#f3d8ab;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.math-step p{margin-bottom:0}
+    .draft{margin:11px 0;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#0b1a27}.draft h3{margin:0;color:#edcf9e;font-size:14px}.draft p{margin-bottom:4px}.draft small{color:#aebbc2}
+    .review-row{display:grid;grid-template-columns:minmax(190px,1fr) minmax(170px,260px);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #ffffff1d}.review-row label{display:grid;gap:5px;color:#e4cfa8;font-weight:700}.review-row select,.review-row textarea{width:100%;min-width:0;padding:9px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:14px system-ui}.review-row textarea{min-height:66px;resize:vertical}.small{font-size:12px;color:#aebbc2;overflow-wrap:anywhere}.hidden{display:none!important}
+    @media(max-width:700px){main{width:min(100% - 18px,1060px);margin-top:10px}.head,.card{padding:13px}.grid,.review-row{grid-template-columns:1fr}.button{flex:1}}
+    .actions .button{min-height:44px;font-size:14px}.link{display:inline-flex;align-items:center;min-height:40px;padding:7px 3px;font-size:14px;overflow-wrap:anywhere}
+  </style>
+  <script src="three-congruence-proof-companion.js?v=20261029-r8" defer></script>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">Generalized CRT · Lean-checked known result</span>
+      <h1>Three shared factors, one exact solution family</h1>
+      <p>Find every integer <strong>x</strong> with remainder 2 on division by 6, remainder 5 on division by 9, and remainder 11 on division by 15. The proof is split at the two generalized-CRT merges, then checked in Lean.</p>
+      <div id="answer-summary" class="answer" hidden>x = 86 + 90k, for every integer k</div>
+      <p id="proof-status" class="status" role="status" aria-live="polite">Reopening the exact Lean source, check output, and local case record…</p>
+      <p class="boundary"><strong>What this result establishes:</strong> a local Lean kernel check accepted the exact two-way solution-family theorem. This is known CRT arithmetic, not solver discovery or a novelty claim. Independent review is pending; no M4, M6, M7, M8, or acceptance gate is being claimed.</p>
+      <div class="actions"><a class="button secondary" href="two-congruence-solver.html?example=shared-factor">Return to the three-condition solver</a><button class="button secondary" id="reopen-dossier" type="button">Reopen exact case record</button><button class="button secondary" id="download-dossier" type="button" disabled>Download case record</button></div>
+    </header>
+
+    <div id="proof-content" hidden>
+      <section class="card" aria-labelledby="statement-title">
+        <h2 id="statement-title">Question and exact statement</h2>
+        <p id="informal-statement"></p>
+        <p id="formal-statement" class="code"></p>
+        <p id="axiom-summary" class="small"></p>
+        <div id="case-metrics" class="grid" aria-label="Mathematical structure"></div>
+        <p id="m6-status" class="boundary" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="arithmetic-title">
+        <h2 id="arithmetic-title">Work the congruences by hand</h2>
+        <p>This substitution derives the same intermediate classes used by the checked proof: first modulo 18, then modulo 90.</p>
+        <ol id="arithmetic-steps" class="math-steps"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="chunks-title">
+        <h2 id="chunks-title">The argument in four checked chunks</h2>
+        <ol id="proof-chunks" class="steps"></ol>
+        <details><summary>Exact Lean source</summary><pre id="proof-source" class="code"></pre></details>
+        <details><summary>Exact Lean output and declaration axiom report</summary><pre id="lean-output" class="code"></pre></details>
+      </section>
+
+      <section class="card" aria-labelledby="generalization-title">
+        <h2 id="generalization-title">The same proof for any finite list</h2>
+        <p>Once a common seed is known, Lean proves that all solutions to a finite list of integer congruences are exactly <code>seed + k × LCM(all moduli)</code>. This is a general completeness theorem: it does not find a seed or decide whether an arbitrary input system is compatible.</p>
+        <p id="generalization-statement" class="code"></p>
+        <p id="generalization-status" class="status" role="status" aria-live="polite"></p>
+        <p>The three conditions above are a checked instance: seed 86, combined period 90, and complete family <code>x = 86 + 90k</code>.</p>
+        <details><summary>Exact finite-list Lean source</summary><pre id="generalization-source" class="code"></pre></details>
+        <details><summary>Exact finite-list Lean output</summary><pre id="generalization-output" class="code"></pre></details>
+      </section>
+
+      <section class="card" aria-labelledby="solver-check-title">
+        <h2 id="solver-check-title">MathCase solver check on this exact question</h2>
+        <p id="solver-check-summary" class="status" role="status" aria-live="polite"></p>
+        <details><summary>Exact merged arithmetic certificate</summary><pre id="solver-certificate" class="code"></pre></details>
+      </section>
+
+      <section class="card" aria-labelledby="finite-check-title">
+        <h2 id="finite-check-title">Independent check over one full period</h2>
+        <p id="finite-check-summary"></p>
+        <details><summary>Exact one-period enumeration output</summary><pre id="finite-check-output" class="code"></pre></details>
+        <p class="boundary">Checking the 90 residues corroborates the least representative. The Lean proof is what establishes every integer in the infinite family.</p>
+      </section>
+
+      <section class="card" aria-labelledby="draft-title">
+        <h2 id="draft-title">Five explanation drafts</h2>
+        <p>These are audience-specific drafts for review. They have not been independently evaluated or tested on learners.</p>
+        <div id="explanation-drafts"></div>
+      </section>
+
+      <section class="card" aria-labelledby="review-title">
+        <h2 id="review-title">Review the statement and proof</h2>
+        <p class="boundary">Save local notes against this exact hash-bound case record. This browser does not authenticate a mathematician or change M7, any acceptance gate, or training permission.</p>
+        <form id="review-form"><div id="review-rows"></div><div class="actions"><button class="button" type="submit">Save local review notes</button></div></form>
+        <p id="review-status" class="status" role="status" aria-live="polite">No local review note is saved for this case record in this browser.</p>
+        <div id="review-history"></div>
+      </section>
+
+      <section class="card" aria-labelledby="dossier-title">
+        <h2 id="dossier-title">Reopened unsigned case record</h2>
+        <div id="dossier-summary" class="grid"></div>
+        <p id="dossier-digest" class="small"></p>
+        <details><summary>Evidence file identities</summary><div id="evidence-bindings" class="small"></div></details>
+        <details><summary>Exact case record JSON</summary><pre id="dossier-json" class="code"></pre></details>
+      </section>
+    </div>
+    <p><a class="link" href="index.html#intake">Back to the MathCase Case Desk</a></p>
+  </main>
+  <script src="gcd-certificate.js"></script>
+  <script src="integer-equation.js"></script>
+  <script src="two-congruence.js"></script>
+  <script src="multi-congruence.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Optional local V4 SMT checker; Z3 is MIT licensed.
+z3-solver==5.3.1.0

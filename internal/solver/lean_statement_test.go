@@ -7,9 +7,35 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/DarthCeltic/MathCase/internal/domain"
 )
+
+func TestLeanStatementCheckUsesFrozenStatusWhenTelemetryFinishesAfterDeadline(t *testing.T) {
+	started := time.Date(2026, 10, 30, 20, 0, 0, 0, time.UTC)
+	deadline := started.Add(time.Minute)
+	commandFinished := deadline.Add(-time.Millisecond)
+	execution := LeanSandboxExecution{
+		FinishedAtUTC:             commandFinished,
+		ContextStatusAtCompletion: leanExecutionCompletionContextStatus(nil, commandFinished, deadline, nil),
+	}
+	telemetryDrainFinished := deadline.Add(time.Second)
+	contextAfterDrain := context.DeadlineExceeded
+	if !telemetryDrainFinished.After(deadline) || contextAfterDrain == nil {
+		t.Fatal("test setup did not cross the proof deadline during telemetry drain")
+	}
+	status, _, passed, exitCode := leanStatementExecutionOutcome(nil, false, execution, "")
+	if status != "PASSED" || !passed || exitCode != 0 {
+		t.Fatalf("on-time proposition check was classified as %s (passed=%t, exit=%d) after late telemetry", status, passed, exitCode)
+	}
+
+	timedOut := LeanSandboxExecution{ContextStatusAtCompletion: leanExecutionContextDeadlineExceeded}
+	status, _, passed, exitCode = leanStatementExecutionOutcome(context.DeadlineExceeded, false, timedOut, "")
+	if status != "TIMED_OUT" || passed || exitCode != -1 {
+		t.Fatalf("deadline-terminated proposition check classified as %s (passed=%t, exit=%d), want TIMED_OUT", status, passed, exitCode)
+	}
+}
 
 func TestLeanStatementCheckerElaboratesPropositionAndPersistsReceipt(t *testing.T) {
 	verifier, available := localLeanVerifier(t)

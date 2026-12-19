@@ -1,0 +1,194 @@
+{
+  "schema_version": "mathcase-formal-proof-companion-dossier-v1",
+  "companion_id": "three-congruence-example-formal-companion",
+  "revision": 5,
+  "case_id": "three-congruence-compatible-noncoprime",
+  "novelty": "KNOWN_RESULT",
+  "problem": {
+    "informal_question": "Find every integer x satisfying x ≡ 2 (mod 6), x ≡ 5 (mod 9), and x ≡ 11 (mod 15).",
+    "formal_statement_lean": "(Int.ModEq 6 x 2 ∧ Int.ModEq 9 x 5 ∧ Int.ModEq 15 x 11) ↔ ∃ k : Int, x = 86 + 90 * k",
+    "answer": "x = 86 + 90k for every integer k",
+    "source_authority": "Locally constructed known-result CRT example. No external source, research corpus, campaign item, or provider was used."
+  },
+  "proof": {
+    "source_path": "proofs/first-rung/MathCaseThreeCongruence.lean",
+    "source_sha256": "b872477d4bcdcba9c73012266f71df8e16aac2a4f07c7a1fc4274614ba5b90b9",
+    "run_record_path": "proofs/first-rung/evidence/three-congruence-r2/run-record.json",
+    "run_record_sha256": "8dad179a86732c743d7d528a1f91ed248b74dc9c6804be039e27fafe51d004b2",
+    "stdout_path": "proofs/first-rung/evidence/three-congruence-r2/lean-stdout.txt",
+    "stdout_sha256": "63e57c5fac8084a74d041c623f6be2b51eab93f3332f2ef89d342c7a78631fb4",
+    "toolchain": "Lean 4.33.1",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "checked_declarations": [
+      "threeCongruenceExample_base_solution",
+      "threeCongruenceExample_merge_6_9",
+      "threeCongruenceExample_merge_18_15",
+      "threeCongruenceExample_all_solutions"
+    ],
+    "observed_axioms": ["propext", "Quot.sound"],
+    "sorryAx_observed": false
+  },
+  "finite_list_generalization": {
+    "status": "PASSED_DIRECT_LOCAL_LEAN_CHECK",
+    "statement": "For any finite list of integer congruences with a common seed, every solution is exactly the seed plus an integer multiple of the LCM of the listed moduli.",
+    "formal_statement_lean": "Holds x cs ↔ ∃ k : Int, x = seed + Period cs * k",
+    "limitation": "Assumes a common seed is already known; it does not decide compatibility or construct a seed for arbitrary input.",
+    "source_path": "proofs/first-rung/evidence/generalized-crt-list-r1/source.lean",
+    "source_sha256": "a524883b6747a6ef5be58c7c428469aab335238398ce4ae46de8985b392c2475",
+    "run_record_path": "proofs/first-rung/evidence/generalized-crt-list-r1/run-record.json",
+    "run_record_sha256": "ff657c5413ab1665be482c49c74d2c16e40737410826b0e1ad26341e42d2f24e",
+    "stdout_path": "proofs/first-rung/evidence/generalized-crt-list-r1/lean-output.txt",
+    "stdout_sha256": "2894ae929f5d64351fea0f5c82a01c26d3c12842ac3672ad8a7447aa3c1ffa10",
+    "checked_declarations": [
+      "MathCaseFiniteGeneralizedCRT.holds_iff_modEq_period",
+      "MathCaseFiniteGeneralizedCRT.holds_iff_complete_family",
+      "MathCaseFiniteGeneralizedCRT.threeSharedFactorExample_allSolutions"
+    ],
+    "observed_axioms": ["propext", "Quot.sound"],
+    "sorryAx_observed": false,
+    "proof_origin": "MANUAL_LOCAL_KNOWN_RESULT_EXTENSION",
+    "independent_review": "PENDING",
+    "metrics": "NOT_MEASURED",
+    "m4": "NOT_CREATED",
+    "m6": "NOT_PERFORMED",
+    "gate_effect": "NONE"
+  },
+  "mathematical_structure": {
+    "pairwise_gcd": 3,
+    "pairwise_compatibility": [
+      {"moduli": [6, 9], "residues": [2, 5], "compatible_modulo_gcd": true},
+      {"moduli": [6, 15], "residues": [2, 11], "compatible_modulo_gcd": true},
+      {"moduli": [9, 15], "residues": [5, 11], "compatible_modulo_gcd": true}
+    ],
+    "merge_steps": [
+      {"input_moduli": [6, 9], "gcd": 3, "output_residue": 14, "output_period": 18},
+      {"input_moduli": [18, 15], "gcd": 3, "output_residue": 86, "output_period": 90}
+    ],
+    "least_nonnegative_residue": 86,
+    "combined_period": 90,
+    "solutions_in_one_period": 1,
+    "m6_proof_shape_metrics": "NOT_MEASURED · PRECONDITION FAILED"
+  },
+  "m6_preflight_attempt": {
+    "status": "PRECONDITION_FAILED_NOT_MEASURED",
+    "error_type": "CacheProvenanceError",
+    "error": "cache is missing package build roots: plausible",
+    "run_receipt_path": "data/local/verification/goal-continuation-2026-10-27-three-congruence-m6-r1/run-receipt.json",
+    "run_receipt_sha256": "39c50b909461b83874caadf43e41a411c22451b3fa7399772fb549af5f219847",
+    "run_request_path": "data/local/verification/goal-continuation-2026-10-27-three-congruence-m6-r1/run-request.json",
+    "run_request_sha256": "1a446e2c596f46e670c45e76725df3d9bc52abf6948befa11f2719d039ccef5d",
+    "instrumented_source_sha256": "84965fcaeea142599160ec80973345af4214046007d854eee30944a4a9edba79",
+    "pinned_cache_read_only": true,
+    "network_mode": "none",
+    "metric_values_created": false
+  },
+  "arithmetic_derivation": {
+    "status": "EXPLANATORY_DERIVATION_BOUND_TO_KNOWN_RESULT",
+    "steps": [
+      {
+        "title": "Encode the first remainder",
+        "equations": ["x ≡ 2 (mod 6)", "x = 2 + 6a"],
+        "explanation": "The first congruence says x differs from 2 by a whole number of sixes. Here a is an integer."
+      },
+      {
+        "title": "Use the remainder modulo 9",
+        "equations": ["2 + 6a ≡ 5 (mod 9)", "6a ≡ 3 (mod 9)", "2a ≡ 1 (mod 3)", "a ≡ 2 (mod 3)", "a = 2 + 3b", "x = 14 + 18b"],
+        "explanation": "After substituting x = 2 + 6a, divide the congruence and modulus by their common factor 3. Then a has remainder 2 modulo 3. Substituting a = 2 + 3b gives the combined class x ≡ 14 (mod 18)."
+      },
+      {
+        "title": "Use the remainder modulo 15",
+        "equations": ["14 + 18b ≡ 11 (mod 15)", "3b ≡ 12 (mod 15)", "b ≡ 4 (mod 5)", "b = 4 + 5k", "x = 86 + 90k"],
+        "explanation": "Substitute the first combined family into the last condition. Divide by the shared factor 3 to get b ≡ 4 modulo 5, then substitute back."
+      },
+      {
+        "title": "Check the whole family",
+        "equations": ["86 mod 6 = 2", "86 mod 9 = 5", "86 mod 15 = 11", "90 = lcm(6, 9, 15)"],
+        "explanation": "The base value 86 has all three required remainders. Adding 90k preserves them because 90 is divisible by 6, 9, and 15. The substitutions above also show every solution must have this form."
+      }
+    ]
+  },
+  "finite_check": {
+    "output_path": "proofs/first-rung/evidence/three-congruence-r2/enumeration-output.txt",
+    "output_sha256": "c245992b3a52f889ff1a263af26cc443db1dd779b872aad55eec8b93abd7faaa",
+    "scope": "Checks all 90 residues in one period and finds the sole representative 86; this finite check does not prove the infinite family."
+  },
+  "proof_chunks": [
+    {
+      "id": "base",
+      "declaration": "threeCongruenceExample_base_solution",
+      "title": "Find a representative that satisfies all three conditions",
+      "explanation": "86 leaves remainders 2, 5, and 11 when divided by 6, 9, and 15. This establishes a concrete solution before we classify the rest."
+    },
+    {
+      "id": "merge_6_9",
+      "declaration": "threeCongruenceExample_merge_6_9",
+      "title": "Combine the first two shared-factor conditions",
+      "explanation": "The first two moduli share gcd 3, and their residues agree modulo 3. Their combined solutions form one class modulo lcm(6,9)=18: x ≡ 14 (mod 18)."
+    },
+    {
+      "id": "merge_18_15",
+      "declaration": "threeCongruenceExample_merge_18_15",
+      "title": "Apply the third condition",
+      "explanation": "The 18 and 15 moduli also share gcd 3. Their residues 14 and 11 agree modulo 3, so the combined class is x ≡ 86 (mod lcm(18,15)) = 86 (mod 90)."
+    },
+    {
+      "id": "all_solutions",
+      "declaration": "threeCongruenceExample_all_solutions",
+      "title": "Prove the complete two-way answer",
+      "explanation": "The lcm merge shows every solution differs from 86 by a multiple of 90. Conversely, adding any multiple of 90 preserves all three remainders because 6, 9, and 15 divide 90."
+    }
+  ],
+  "explanation_drafts": [
+    {
+      "tier": "HIGH_SCHOOL",
+      "status": "DRAFT_NOT_REVIEWED",
+      "text": "Think of three repeating schedules. We need a time whose remainder is 2 on a 6-step clock, 5 on a 9-step clock, and 11 on a 15-step clock. The number 86 works. Every 90 steps all three clocks return to the same positions, so the answers are 86, 176, 266, and so on, continuing in both integer directions: 86 + 90k.",
+      "authorship": "Written for this local case; no independent audience check."
+    },
+    {
+      "tier": "ASSOCIATE",
+      "status": "DRAFT_NOT_REVIEWED",
+      "text": "First combine the 6 and 9 conditions. Their gcd is 3, and 2 and 5 agree modulo 3, so the pair is compatible; together they give x ≡ 14 (mod 18). Now combine 14 modulo 18 with 11 modulo 15. The gcd is again 3, and 14 and 11 agree modulo 3. The result is x ≡ 86 (mod 90).",
+      "authorship": "Written for this local case; no independent audience check."
+    },
+    {
+      "tier": "BACHELOR",
+      "status": "DRAFT_NOT_REVIEWED",
+      "text": "For non-coprime moduli, two congruences are compatible exactly when their residues agree modulo the gcd. The first merge is compatible because gcd(6,9)=3 divides 5−2; it produces the class 14 modulo 18. The second is compatible because gcd(18,15)=3 divides 11−14; it produces 86 modulo 90. Since 90 is the least common multiple of all three original moduli, this is one complete residue class.",
+      "authorship": "Written for this local case; no independent audience check."
+    },
+    {
+      "tier": "MASTER",
+      "status": "DRAFT_NOT_REVIEWED",
+      "text": "Lean's integer ModEq lcm theorem performs the completeness argument. Normalize each premise to congruence with 86. Combining moduli 6 and 9 yields congruence modulo 18; changing the representative to 14 gives the first intermediate family. Combining that family with modulus 15 yields congruence modulo 90. The characterization of ModEq as an additive multiple gives x=86+90k. The reverse direction follows because each original modulus divides 90.",
+      "authorship": "Written for this local case; no independent audience check."
+    },
+    {
+      "tier": "DOCTORATE",
+      "status": "DRAFT_NOT_REVIEWED",
+      "text": "This is a concrete generalized CRT instance with pairwise non-coprime moduli. Pairwise compatibility holds: every pairwise gcd is 3 and each pair of residues is equal modulo 3. The proof factors through the lcm lattice 6,9 → 18 and 18,15 → 90. The final equivalence is stronger than checking 86: it proves every integer solution is in the residue class and every member of that class satisfies the original predicates. The result is established CRT arithmetic, not a novelty claim.",
+      "authorship": "Written for this local case; no independent audience check."
+    }
+  ],
+  "review": {
+    "status": "PENDING_INDEPENDENT_REVIEW",
+    "local_notes_supported": true,
+    "reviewer_identity": "UNVERIFIED_LOCAL_BROWSER_NOTE",
+    "independent_review": false,
+    "gate_effect": "NONE",
+    "m7_effect": "NONE",
+    "training_effect": "NOT_AUTHORIZED"
+  },
+  "dossier_state": {
+    "m0": "OWNER_AUTHORIZED_LOCAL_EXAMPLE; NO_MANAGED_M0_SNAPSHOT",
+    "lean_typecheck": "PASSED_LOCAL_KNOWN_RESULT",
+    "typed_m4_receipt": "NOT_CREATED",
+    "m6": "PRECONDITION_FAILED_NOT_MEASURED",
+    "m7": "DRAFT_NOT_REVIEWED",
+    "m8": "UNSIGNED_LOCAL_COMPANION_ONLY",
+    "acceptance_gates": "UNCHANGED",
+    "delivery_ready": false,
+    "provider_calls": 0,
+    "provider_cost_usd": 0
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Two-congruence proof companion · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.58 system-ui,Segoe UI,sans-serif}
+    main{width:min(1060px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:880px;color:#d5dfe4}
+    .card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card h3{color:#ead1a9;font-size:16px}.card p{color:var(--muted)}
+    .answer{padding:15px;border:1px solid #93c5a766;border-radius:10px;background:#0c201c;color:#e6f4e9;font:20px/1.5 Georgia,serif}.boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer}.button.secondary{background:#102334}.button:disabled{opacity:.55;cursor:not-allowed}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}
+    .status{min-height:25px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}.code{overflow:auto;padding:12px;border-radius:8px;background:#050e17;color:#edf1f2;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:10px;border:1px solid #ffffff20;border-radius:8px;background:#071522}.metric strong{display:block;color:#e9cd9d;font-size:12px}.metric span{display:block;margin-top:4px;color:#fff;font:15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+    .draft{margin:11px 0;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#0b1a27}.draft h3{margin:0;color:#edcf9e;font-size:14px}.draft p{margin-bottom:4px}.draft small{color:#aebbc2}.review-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,260px);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #ffffff1d}.review-row label{display:grid;gap:5px;color:#e4cfa8;font-weight:700}.review-row select,.review-row textarea{width:100%;min-width:0;padding:9px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:14px system-ui}.review-row textarea{min-height:66px;resize:vertical}.small{font-size:12px;color:#aebbc2;overflow-wrap:anywhere}
+    @media(max-width:640px){main{width:min(100% - 18px,1060px);margin-top:10px}.head,.card{padding:13px}.grid,.review-row{grid-template-columns:1fr}.button{flex:1}}
+    .actions .button{min-height:44px;font-size:14px}.link{display:inline-flex;align-items:center;min-height:40px;padding:7px 3px;font-size:14px;overflow-wrap:anywhere}
+  </style>
+  <script src="two-congruence-proof-companion.js?v=20261026-r7a" defer></script>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">Formal proof companion · local, hash-checked records</span>
+      <h1>Two-congruence case · proof record</h1>
+      <p>Find every integer <strong>x</strong> with remainder 1 on division by 6 and remainder 4 on division by 9. This companion adds a Lean-checked formal proof to the existing exact-arithmetic case while keeping the original unsigned M8 arithmetic dossier unchanged.</p>
+      <div id="answer-summary" class="answer" hidden>x = 13 + 18k, for every integer k</div>
+      <p id="proof-status" class="status" role="status" aria-live="polite">Reopening the exact Lean source and pinned execution receipts…</p>
+      <p id="claim-boundary" class="boundary" hidden><strong>Claim boundary:</strong> the pinned Lean run accepted the formal theorem and recorded its expression metrics. M0 remains unassessed, the typed M4 receipt is not issued, the five explanations are drafts, review identity is unverified, all gates remain pending, and this companion has no gate or training effect.</p>
+      <div class="actions"><a class="button secondary" href="index.html#case/two-congruence-example/understand?artifact_sha256=2dc3dfd9bd0fbfc4a6b9ea92464674f7fa4cf1e03a16aaf2779aabe64fa8f157">Open the original arithmetic dossier</a><button class="button secondary" id="reopen-dossier" type="button">Reopen this proof dossier</button><button class="button secondary" id="download-dossier" type="button" disabled>Download dossier JSON</button></div>
+    </header>
+
+    <div id="proof-content" hidden>
+    <section class="card" aria-labelledby="proof-title">
+      <h2 id="proof-title">Checked formal statement and proof</h2>
+      <p id="formal-statement"></p>
+      <p id="axiom-summary" class="small"></p>
+      <details><summary>Exact Lean source</summary><pre id="proof-source" class="code">Waiting for the proof source to reopen.</pre></details>
+      <div class="actions"><a id="source-link" class="link" href="../../proofs/first-rung/MathCaseTwoCongruence.lean" target="_blank" rel="noreferrer">Open the exact Lean source</a><a id="preflight-link" class="link" href="../../proofs/first-rung/evidence/two-congruence-m6-r3/lean-version-preflight.json" target="_blank" rel="noreferrer">Open the pinned Lean version preflight</a><a id="metrics-link" class="link" href="../../proofs/first-rung/evidence/two-congruence-m6-r3/metrics-receipt.json" target="_blank" rel="noreferrer">Open the pinned M6 metrics receipt</a><a id="run-link" class="link" href="../../proofs/first-rung/evidence/two-congruence-m6-r3/run-receipt.json" target="_blank" rel="noreferrer">Open the pinned Lean run receipt</a><a class="link" href="../../proofs/first-rung/evidence/two-congruence-m6-r3/proof-dependency-observation.json" target="_blank" rel="noreferrer">Open direct proof dependencies</a></div>
+    </section>
+
+    <section class="card" aria-labelledby="idea-title">
+      <h2 id="idea-title">Why the family has this form</h2>
+      <ol>
+        <li>Write <code>x = 1 + 6t</code> to encode the first remainder.</li>
+        <li>The second condition gives <code>1 + 6t = 4 + 9q</code>, so <code>2t - 3q = 1</code>.</li>
+        <li>Reducing that equation modulo 3 forces <code>t = 2 + 3k</code>.</li>
+        <li>Substitute to get <code>x = 1 + 6(2 + 3k) = 13 + 18k</code>. Conversely, 13 leaves the required remainders and every 18-step shift preserves both.</li>
+      </ol>
+      <p class="small">Lean's proof uses exact integer remainder/division identities and checks both directions of the equivalence, including negative values of k.</p>
+    </section>
+
+    <section class="card" aria-labelledby="family-title">
+      <h2 id="family-title">General solution-family theorem</h2>
+      <p id="family-informal-statement"></p>
+      <p id="family-formal-statement" class="code"></p>
+      <p id="family-assumptions" class="small"></p>
+      <p id="family-application" class="answer"></p>
+      <ol id="family-derivation"></ol>
+      <p id="family-evidence-summary" class="small"></p>
+      <p id="family-boundary" class="boundary"></p>
+      <div class="actions"><a id="family-source-link" class="link" target="_blank" rel="noreferrer">Open the general theorem source</a><a id="family-pass-attempt-link" class="link" target="_blank" rel="noreferrer">Open the passing attempt receipt</a><a id="family-pass-output-link" class="link" target="_blank" rel="noreferrer">Open exact Lean output</a><a id="family-fail-attempt-link" class="link" target="_blank" rel="noreferrer">Open preserved failed attempt</a></div>
+      <details><summary>Exact general Lean source</summary><pre id="family-proof-source" class="code">Waiting for the reusable family theorem to reopen.</pre></details>
+      <details><summary>Exact passing Lean output</summary><pre id="family-pass-output" class="code">Waiting for the passing local attempt.</pre></details>
+      <details><summary>Preserved first failed attempt</summary><pre id="family-fail-output" class="code">Waiting for the preserved first attempt.</pre></details>
+      <details><summary>Source, attempt, and output hashes</summary><p id="family-evidence-hashes" class="small"></p></details>
+    </section>
+
+    <section class="card" aria-labelledby="crt-title">
+      <h2 id="crt-title">Generalized Chinese remainder theorem</h2>
+      <p id="crt-informal-statement"></p>
+      <p id="crt-formal-statement" class="code"></p>
+      <p id="crt-natural-formal-statement" class="code"></p>
+      <p id="crt-integer-family-formal-statement" class="code"></p>
+      <p id="crt-concrete-family-formal-statement" class="code"></p>
+      <p id="crt-recent-failures" class="small"></p>
+      <p id="crt-application" class="answer"></p>
+      <ol id="crt-derivation"></ol>
+      <p id="crt-evidence-summary" class="small"></p>
+      <p id="crt-boundary" class="boundary"></p>
+      <div class="actions"><a id="crt-source-link" class="link" target="_blank" rel="noreferrer">Open the generalized CRT source</a><a id="crt-pass-attempt-link" class="link" target="_blank" rel="noreferrer">Open the passing Lean receipt</a><a id="crt-pass-output-link" class="link" target="_blank" rel="noreferrer">Open exact Lean output</a><a id="crt-fail-attempt-link" class="link" target="_blank" rel="noreferrer">Open preserved failed attempt</a></div>
+      <details><summary>Exact generalized CRT Lean source</summary><pre id="crt-proof-source" class="code">Waiting for the generalized CRT source to reopen.</pre></details>
+      <details><summary>Exact passing Lean output</summary><pre id="crt-pass-output" class="code">Waiting for the passing CRT attempt.</pre></details>
+      <details><summary>Preserved failed compiler output</summary><pre id="crt-fail-output" class="code">Waiting for the preserved CRT failure.</pre></details>
+      <details><summary>Source, receipt, and output hashes</summary><p id="crt-evidence-hashes" class="small"></p></details>
+    </section>
+
+    <section class="card" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">Proof-expression metrics</h2>
+      <p>These are measurements of Lean's elaborated expression tree, not a proof-quality score or evidence that the proof is short, elegant, or better than another proof.</p>
+      <div id="proof-metrics" class="grid"></div>
+      <p id="metric-scope" class="small"></p>
+    </section>
+
+    <section class="card" aria-labelledby="attempt-history-title">
+      <h2 id="attempt-history-title">Preserved pinned-run history</h2>
+      <p>The first two isolated M6 runs failed. Their exact receipts are retained below; only the third run passed.</p>
+      <div id="attempt-history"></div>
+    </section>
+
+    <section class="card" aria-labelledby="draft-title">
+      <h2 id="draft-title">Five explanation drafts</h2>
+      <p>These drafts were authored in this coding-agent task. No separate proof-provider call generated them, and they have not been independently evaluated.</p>
+      <div id="explanation-drafts"></div>
+    </section>
+
+    <section class="card" aria-labelledby="review-title">
+      <h2 id="review-title">Review the statement and explanations</h2>
+      <p class="boundary">Save local notes for your own review. They stay in this browser, are bound to the exact dossier bytes, and do not become authenticated M7 evidence or change any gate.</p>
+      <form id="review-form"><div id="review-rows"></div><div class="actions"><button class="button" type="submit">Save local review notes</button></div></form>
+      <p id="review-status" class="status" role="status" aria-live="polite">No local review note is saved for this dossier in this browser.</p>
+      <div id="review-history"></div>
+    </section>
+
+    <section class="card" aria-labelledby="dossier-title">
+      <h2 id="dossier-title">Reopened companion dossier</h2>
+      <div id="dossier-summary" class="grid"></div>
+      <p id="dossier-digest" class="small"></p>
+      <details><summary>Technical evidence bindings</summary><div id="evidence-bindings" class="small"></div></details>
+      <details><summary>Exact dossier JSON</summary><pre id="dossier-json" class="code">Waiting for the dossier to reopen.</pre></details>
+    </section>
+    </div>
+    <p><a class="link" href="index.html">Back to the MathCase Case Desk</a></p>
+  </main>
+</body>
+</html>

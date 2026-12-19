@@ -1,0 +1,104 @@
+{
+  "schema_version": "mathcase-local-proof-case-dossier-v1",
+  "case_id": "prime-infinitude-euclid-local-r10",
+  "problem_id": "infinitely-many-primes",
+  "campaign_slot_id": "L3-1",
+  "title": "Euclid's factorial-plus-one proof",
+  "question": "For every natural number n, there is a prime p with n ≤ p.",
+  "formal_statements": [
+    "Campaign target: ∀ n : Nat, ∃ p : Nat, n ≤ p ∧ Nat.Prime p",
+    "Witness established by this proof: for every n, the constructed prime satisfies n < p and Nat.Prime p"
+  ],
+  "source": {
+    "declaration": "Nat.exists_infinite_primes",
+    "path": "data/local/verification/project-continuation-2026-10-21/m3-mathlib-build-r1/workspace/Mathlib/Data/Nat/Prime/Infinite.lean",
+    "line": 33,
+    "exact_excerpt": "theorem exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Prime p :=",
+    "revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "sha256": "e21a5879fbe65ad09ac24e42fc665ec6957f5b1e60096d9a25a7b1e1581532d6",
+    "license": "Apache-2.0",
+    "statement_fidelity": "PENDING_INDEPENDENT_REVIEW",
+    "location_reconciled": true
+  },
+  "proof": {
+    "kind": "MANUAL_KNOWN_RESULT_REPLAY",
+    "status": "KERNEL_CHECKED",
+    "lean_toolchain": "Lean 4.33.1 x86_64-w64-mingw32-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+    "candidate_source_sha256": "e6ab6e95b2ad284efbbb840e89c0a0cc57deb7537bf3fae1e38f627ea4f903d2",
+    "reference_declaration_imported": false
+  },
+  "metrics": {
+    "classification": "DESCRIPTIVE_LOCAL_REPLAY_METRICS_NOT_CALIBRATED_M6",
+    "lean_kernel_check_wall_seconds": 6.675,
+    "proof_body_nonblank_lines": 12,
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sorryAx_present": false,
+    "pantograph_status": "PRE_SEARCH_FAILURE_NO_TACTICS",
+    "tactic_attempts": 0,
+    "m6_status": "NOT_MEASURED"
+  },
+  "novelty": "KNOWN_RESULT",
+  "review": {
+    "status": "PENDING_INDEPENDENT_REVIEW",
+    "reviewer": null,
+    "gate_effect": "NONE"
+  },
+  "evidence_files": {
+    "source_binding": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/source-binding.json",
+      "sha256": "ef8376dfe38f81a586e71692d0088003d1a3e5a95cb095c83c8ba653072dc797"
+    },
+    "source_location_reconciliation": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/source-location-reconciliation.json",
+      "sha256": "00dc60eae6719663823171b7b1e512175a372c61bc0c10e3796050f10f294111"
+    },
+    "pinned_statement_source": {
+      "path": "data/local/verification/project-continuation-2026-10-21/m3-mathlib-build-r1/workspace/Mathlib/Data/Nat/Prime/Infinite.lean",
+      "sha256": "e21a5879fbe65ad09ac24e42fc665ec6957f5b1e60096d9a25a7b1e1581532d6"
+    },
+    "source_license": {
+      "path": "data/local/verification/project-continuation-2026-10-21/m3-mathlib-build-r1/workspace/LICENSE",
+      "sha256": "e03ba41d7fab20700769fe4118bab50d800cb74f990353a05d2f5fff1c228363"
+    },
+    "proof_source": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/candidate.lean",
+      "sha256": "e6ab6e95b2ad284efbbb840e89c0a0cc57deb7537bf3fae1e38f627ea4f903d2"
+    },
+    "replay_runner": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/check_candidate.py",
+      "sha256": "af56740c16d4f300f4e479a16ccc44d97259cbe35aaa1a023e5e94d2654f7a95"
+    },
+    "kernel_receipt": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/lean-kernel-check-receipt.json",
+      "sha256": "7fd769fdff39cfc51813a9376a569fee1cceab90c634bb8f9e16b7da2f7eb67b"
+    },
+    "lean_stdout": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/lean-stdout.txt",
+      "sha256": "4459bf95180c09457afe4ea5c0c17c1c07df12617242e1eef09b169e6c034c10"
+    },
+    "lean_stderr": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/lean-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "proof_metrics": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/proof-metrics.json",
+      "sha256": "0dc252d2cda33165c295cee675dd081b4d300518ecde8064e5cf4b4f53793c39"
+    },
+    "proof_chunks": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/proof-chunks.json",
+      "sha256": "01232ad8700b882e42702b23e7cc37d323648fa01b5b6b90e535b3f87624eda6"
+    },
+    "explanation_drafts": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/explanation-drafts.json",
+      "sha256": "1bf4b8f5664a727752bbb7d80881d66b350ae4fa3788798b3cd1224fb3368652"
+    },
+    "independent_review_packet": {
+      "path": "data/local/staging/problem-queue/experimental-campaign/l3-1-prime-infinitude-first-pass-r1/pantograph-search/known-result-replay-r10-strict-bound/independent-review-packet.json",
+      "sha256": "a5462ee8726f71dbfda9484761abed7de24813eb550dd8687cab011a785c3f97"
+    }
+  }
+}

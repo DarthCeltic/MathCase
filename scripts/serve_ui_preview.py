@@ -27,9 +27,9 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from local_file_lock import exclusive_file_lock
 try:
-    from local_run_archive import run_summaries as read_local_run_archive
+    from local_run_archive import lean_receipt_counts_as_proof, run_summaries as read_local_run_archive
 except ModuleNotFoundError:
-    from scripts.local_run_archive import run_summaries as read_local_run_archive
+    from scripts.local_run_archive import lean_receipt_counts_as_proof, run_summaries as read_local_run_archive
 try:
     from local_computation_store import LocalComputationError, append_review as append_local_computation_review, create_computation as create_local_computation, list_cases as list_local_computation_cases, read_artifact as read_local_computation_artifact, read_case as read_local_computation_case, read_reviews as read_local_computation_reviews
 except ModuleNotFoundError:
@@ -2409,7 +2409,7 @@ def _validate_saved_proof_replay_linkage(
     )
     if any(left != right for left, right in prior_bindings):
         raise ValueError("Proof Desk saved-proof replay linkage does not match its prior replay receipt")
-    if lean.get("schema_version") != "mathcase-lean-verification-v3" or lean.get("status") != "PASSED" or lean.get("kernel_passed") is not True or lean.get("axioms_passed") is not True:
+    if not lean_receipt_counts_as_proof(lean) or lean.get("status") != "PASSED" or lean.get("kernel_passed") is not True or lean.get("axioms_passed") is not True:
         raise ValueError("Proof Desk verification replay does not carry a passed kernel and axiom receipt")
     if not isinstance(lean.get("sandbox_execution"), dict) or "--network=none" not in lean["sandbox_execution"].get("command_argv", []):
         raise ValueError("Proof Desk saved-proof replay lacks a network-disabled Lean execution receipt")
@@ -3866,7 +3866,7 @@ def _load_proofdesk_forall_case(root: Path, run_id: str | None = None) -> dict[s
             clearance = clearance_records.get((passing_attempt["input_clearance_path"], passing_attempt["input_clearance_sha256"]))
             if (
                 not isinstance(lean_receipt, dict)
-                or lean_receipt.get("schema_version") != "mathcase-lean-verification-v3"
+                or not lean_receipt_counts_as_proof(lean_receipt)
                 or lean_receipt.get("status") != "PASSED"
                 or lean_receipt.get("kernel_passed") is not True
                 or lean_receipt.get("axioms_passed") is not True
@@ -5181,7 +5181,7 @@ def _prepared_user_problem_case_context(
             proof_text = receipt.get("input_proof")
             proof_sha = _digest_bytes(proof_text.encode("utf-8")) if isinstance(proof_text, str) else None
             if (
-                receipt.get("schema_version") != "mathcase-lean-verification-v3"
+                not lean_receipt_counts_as_proof(receipt)
                 or receipt.get("status") != "PASSED"
                 or receipt.get("kernel_passed") is not True
                 or receipt.get("axioms_passed") is not True
@@ -7532,16 +7532,20 @@ def make_handler(
                 self.connection.settimeout(previous_timeout)
 
         def _respond(self, status: int, body: bytes = b"", content_type: str = "text/plain; charset=utf-8") -> None:
-            self.send_response(status)
-            self.send_header("Content-Type", content_type)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Content-Security-Policy", "default-src 'self' data:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
-            self.end_headers()
-            if self.command != "HEAD" and body:
-                self.wfile.write(body)
+            try:
+                self.send_response(status)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Content-Security-Policy", "default-src 'self' data:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
+                self.end_headers()
+                if self.command != "HEAD" and body:
+                    self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                # A closed or reloaded browser cannot receive another status line.
+                self.close_connection = True
 
         def _serve(self) -> None:
             parsed = urlsplit(self.path)

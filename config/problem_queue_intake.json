@@ -1,0 +1,18 @@
+{
+  "schema_version": "mathcase-problem-queue-intake-catalog-v1",
+  "entries": [
+    {
+      "problem_id": "mathlib_mul_one_div",
+      "snapshot_path": "data/local/staging/mathlib-proof-pairs/pilot-20261020-mul-one-div/catalog.snapshot-local-proof-attempt-r3.json",
+      "snapshot_file_sha256": "30bddfcd7f69439ec47fc8c59695b299887a6f07cb5787c014a34b1598644726",
+      "source_uses": [
+        "LOCAL_STORAGE",
+        "LOCAL_PROOF_ATTEMPT"
+      ],
+      "owner_use_reference": {
+        "evidence_path": "data/local/staging/mathlib-proof-pairs/pilot-20261020-mul-one-div/evidence/owner-use-local-proof-attempt-r2.json",
+        "evidence_sha256": "182fd2547b0d2ec66f9eb02c6cbb81e8779ce063444fc63e50b8231ede2e58f6"
+      }
+    }
+  ]
+}

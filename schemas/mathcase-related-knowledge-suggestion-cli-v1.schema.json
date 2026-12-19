@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mathcase-related-knowledge-suggestion-cli-v1.schema.json",
+  "title": "MathCase local related-knowledge suggestion CLI output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action",
+    "case_id",
+    "binding",
+    "status",
+    "receipt_sha256",
+    "receipt",
+    "event_recorded",
+    "proof_use_authorized"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-related-knowledge-suggestion-cli-v1" },
+    "action": { "const": "SUGGEST_RELATED" },
+    "case_id": { "type": "string", "pattern": "^mc-[0-9a-f]{64}$" },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["problem_id", "statement_sha256", "lean_statement_sha256", "catalog_snapshot_sha256"],
+      "properties": {
+        "problem_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "statement_sha256": { "$ref": "mathcase-related-knowledge-suggestions-v1.schema.json#/$defs/sha256" },
+        "lean_statement_sha256": { "$ref": "mathcase-related-knowledge-suggestions-v1.schema.json#/$defs/sha256" },
+        "catalog_snapshot_sha256": { "$ref": "mathcase-related-knowledge-suggestions-v1.schema.json#/$defs/sha256" }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lifecycle", "m0_status", "attempt_authorization_status", "proof_attempt_status", "evidence_status", "m4_status", "attempts_started", "failures_recorded"],
+      "properties": {
+        "lifecycle": { "type": "string" },
+        "m0_status": { "const": "YES" },
+        "attempt_authorization_status": { "type": "string" },
+        "proof_attempt_status": { "const": "NOT_ATTEMPTED" },
+        "evidence_status": { "type": "string" },
+        "m4_status": { "type": "string" },
+        "attempts_started": { "const": 0 },
+        "failures_recorded": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "receipt_sha256": { "$ref": "mathcase-related-knowledge-suggestions-v1.schema.json#/$defs/sha256" },
+    "receipt": { "$ref": "mathcase-related-knowledge-suggestions-v1.schema.json" },
+    "event_recorded": { "const": false },
+    "proof_use_authorized": { "const": false }
+  }
+}

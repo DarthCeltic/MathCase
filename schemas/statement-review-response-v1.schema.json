@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.local/schemas/statement-review-response-v1.schema.json",
+  "title": "MathCase statement-review response draft",
+  "description": "An unverified response bound to one statement-review request. It is not a V3 gate receipt, a queue update, or proof permission until separately verified and incorporated into a fresh pinned M0 record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "problem_id",
+    "problem_statement_sha256",
+    "request_sha256",
+    "reviewer",
+    "recorded_at",
+    "disposition",
+    "back_translation",
+    "rationale",
+    "differences",
+    "unresolved_assumptions",
+    "reviewer_attestation",
+    "response_schema",
+    "trust_registry_schema",
+    "boundary"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-statement-review-response-v1" },
+    "status": { "const": "UNVERIFIED_RESPONSE_DRAFT" },
+    "problem_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+    "problem_statement_sha256": { "$ref": "#/$defs/sha256" },
+    "request_sha256": { "$ref": "#/$defs/sha256" },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_id", "issuer", "subject"],
+      "properties": {
+        "reviewer_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 }
+      }
+    },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "disposition": { "enum": ["PASS", "MISMATCH", "OUT_OF_SCOPE", "NEEDS_REVIEW"] },
+    "back_translation": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "rationale": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "differences": { "type": "array", "maxItems": 128, "items": { "type": "string", "minLength": 1, "maxLength": 2000 } },
+    "unresolved_assumptions": { "type": "array", "maxItems": 128, "items": { "type": "string", "minLength": 1, "maxLength": 2000 } },
+    "reviewer_attestation": { "$ref": "reviewer-attestation-v1.schema.json" },
+    "response_schema": { "const": "schemas/statement-review-response-v1.schema.json" },
+    "trust_registry_schema": { "const": "schemas/reviewer-trust-registry-v1.schema.json" },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity_status", "gate_effect", "queue_effect", "training_use"],
+      "properties": {
+        "identity_status": { "const": "NOT_VERIFIED" },
+        "gate_effect": { "const": "NONE" },
+        "queue_effect": { "const": "NONE" },
+        "training_use": { "const": "NOT_AUTHORIZED" }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

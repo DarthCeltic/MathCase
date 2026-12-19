@@ -14,7 +14,7 @@ class ClaimsAuditDocsTests(unittest.TestCase):
         self.assertIn("Every checked answer comes with a receipt", readme)
         self.assertIn("latest published bundle is [1.21.0]", readme)
         self.assertNotIn("This checkout prepares 1.21.0", readme)
-        self.assertIn("Source checkout | 19", readme)
+        self.assertIn("Source checkout | 16", readme)
         self.assertIn("current 1.21.0 hosted profile as an eleven-tool surface", wiki)
         self.assertIn("current 1.21.0 eleven-tool surface", roadmap)
         self.assertIn("1.4.0 bundle", system_map)

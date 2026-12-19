@@ -1,0 +1,17 @@
+{
+  "schema_version": "mathcase-m6-lean-expr-metrics-v1",
+  "status": "METRICS_RECORDED",
+  "recorded_at_utc": "2026-10-20T03:41:02.452828+00:00",
+  "source_path": "proofs/r0b/MathCaseR0b.lean",
+  "source_sha256": "8685769463bbde843f4646e08b0b78938cb795dade0403a7a46aeaaf11bd5131",
+  "declaration": "mathcaseNatAddAssoc",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "metrics": {
+    "core_expr_depth": 26,
+    "core_expr_nodes": 799,
+    "declaration": "mathcaseNatAddAssoc",
+    "schema": "mathcase-lean-expr-metrics-v1"
+  },
+  "scope_note": "Elaborated Expr shape only; this is not a M6 rewrite acceptance or V5 essentiality result."
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Exact GCD and Bézout Certificate · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--panel2:#0b1a27;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+    main{width:min(1060px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:840px;color:#d5dfe4}.boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card p{color:var(--muted)}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label{display:grid;gap:5px;color:#e4cfa8;font-size:13px;font-weight:700}.fields input,.paste{width:100%;min-width:0;padding:11px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:15px ui-monospace,Consolas,monospace}.fields input[aria-invalid=true]{border-color:var(--red);outline:1px solid var(--red)}.button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer}.button.secondary{background:#102334}.button:disabled{opacity:.55;cursor:not-allowed}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}.status{min-height:26px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}
+    .result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.result{padding:12px;border:1px solid #ffffff20;border-radius:9px;background:#071522}.result strong{display:block;color:#e9cd9d;font-size:12px}.result span{display:block;margin-top:4px;color:#fff;font:16px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.mathline{padding:12px;border:1px solid #93c5a755;border-radius:9px;background:#0c201c;color:#e6f4e9;font:16px/1.6 Georgia,serif;overflow-wrap:anywhere}.checks{width:100%;border-collapse:collapse;font-size:13px}.checks th,.checks td{padding:9px;border-bottom:1px solid #ffffff20;text-align:left;vertical-align:top}.checks th{color:#e9cd9d}.pass{color:var(--green)}.fail{color:var(--red)}.trace-wrap{max-width:100%;overflow:auto;border:1px solid #ffffff1b;border-radius:8px}.trace{width:100%;min-width:500px;border-collapse:collapse;font:13px ui-monospace,Consolas,monospace}.trace th,.trace td{padding:8px 10px;border-bottom:1px solid #ffffff1a;text-align:right}.trace th{color:#e9cd9d;background:#142434}.code{overflow:auto;padding:12px;border-radius:8px;background:#050e17;color:#edf1f2;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.paste{min-height:88px;resize:vertical}.small{font-size:12px;color:#aebbc2}.actions input[type=file]{max-width:260px;color:#cbd5dc}.metrics{display:flex;gap:8px;flex-wrap:wrap}.metric{padding:8px 10px;border:1px solid #ffffff20;border-radius:8px;color:#d6e0e4;font-size:12px}.metric b{color:var(--gold)}
+    @media(max-width:620px){main{width:min(100% - 18px,1060px);margin-top:10px}.head,.card{padding:13px}.fields,.result-grid{grid-template-columns:1fr}.button{flex:1}.actions input[type=file]{width:100%;max-width:none}}
+  </style>
+  <style>.metrics[hidden]{display:none}</style>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">New exact-arithmetic tool · exposed TS14 reference</span>
+      <h1>GCD and Bézout certificate</h1>
+      <p>Find the greatest common divisor of two nonnegative integers, then check a short certificate using a separate verifier. The computation uses exact integers and works locally in this page.</p>
+      <p class="boundary"><strong>Claim boundary:</strong> “Exact arithmetic certificate checked locally.” This is not a Lean proof, M4 receipt, M6 metric, reviewed result, held-out evaluation, or dossier gate. Nothing is sent to a provider.</p>
+      <a class="link" href="index.html">Back to the MathCase Case Desk</a>
+    </header>
+
+    <section class="card" id="bound-case-context" hidden aria-label="Saved case identity"></section>
+
+    <section class="card" id="inputs-card" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">1 · Choose two integers</h2>
+      <p>Use nonnegative whole numbers with at most 100 decimal digits. At least one must be positive.</p>
+      <div class="fields"><label for="input-a">a<input id="input-a" type="text" inputmode="numeric" maxlength="100" value="84" autocomplete="off"></label><label for="input-b">b<input id="input-b" type="text" inputmode="numeric" maxlength="100" value="30" autocomplete="off"></label></div>
+      <div class="actions" id="compute-actions"><button class="button" id="compute" type="button">Compute GCD</button><button class="button secondary" data-preset="84,30" type="button">84 and 30</button><button class="button secondary" data-preset="55,21" type="button">Transfer: 55 and 21</button><button class="button secondary" data-preset="0,55" type="button">One input is zero</button></div>
+      <p id="compute-status" class="status" role="status" aria-live="polite">Enter inputs and compute to see Euclidean division steps.</p>
+    </section>
+
+    <section class="card" aria-labelledby="certificate-title">
+      <h2 id="certificate-title">2 · Check the certificate</h2>
+      <p>For the displayed integers, a certificate is three values <code>d, x, y</code> such that d is positive, d divides both inputs, and a·x+b·y=d. Those facts prove d is the greatest common divisor.</p>
+      <div class="fields"><label for="cert-d">Claimed gcd d<input id="cert-d" type="text" inputmode="numeric" maxlength="100" autocomplete="off"></label><label for="cert-x">Coefficient x<input id="cert-x" type="text" inputmode="text" maxlength="101" autocomplete="off"></label><label for="cert-y">Coefficient y<input id="cert-y" type="text" inputmode="text" maxlength="101" autocomplete="off"></label></div>
+      <div class="actions" id="check-actions"><button class="button" id="check" type="button">Check certificate</button></div>
+      <div class="mathline" id="identity" hidden></div>
+      <table class="checks" id="check-table" hidden><thead><tr><th>Independent check</th><th>Result</th></tr></thead><tbody id="check-rows"></tbody></table>
+      <p id="check-status" class="status" role="status" aria-live="polite">The certificate has not been checked.</p>
+      <p><a class="link" id="equation-tool-link" href="integer-equation.html" hidden>Use this checked GCD certificate to solve an equation</a></p>
+      <p class="mathline" id="incompatibility-witness" hidden></p>
+      <details id="paste-certificate-details"><summary>Paste a certificate from another source</summary><p class="small">Use JSON with decimal strings: <code>{"a":"84","b":"30","d":"6","x":"-1","y":"3"}</code>. The checker recomputes every condition.</p><textarea id="paste-certificate" class="paste" spellcheck="false" aria-label="Paste certificate JSON"></textarea><div class="actions"><button class="button secondary" id="load-pasted" type="button">Load pasted certificate</button></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="trace-title">
+      <h2 id="trace-title">Euclidean division steps</h2>
+      <p>Each line has the form a=q·b+r, with 0≤r&lt;b. The remainder gets smaller, so this process reaches zero.</p>
+      <p id="trace-status" class="status" role="status" aria-live="polite">No division trace yet.</p>
+      <div class="trace-wrap" id="trace-wrap" hidden><table class="trace"><thead><tr><th>Current a</th><th>Current b</th><th>Quotient q</th><th>Remainder r</th></tr></thead><tbody id="trace-rows"></tbody></table></div>
+    </section>
+
+    <section class="card" id="record-card" aria-labelledby="record-title">
+      <h2 id="record-title">3 · Save or reopen the local record</h2>
+      <div class="actions"><button class="button" id="download" type="button">Download JSON record</button><button class="button secondary" id="open-file" type="button">Reopen saved record</button><input id="record-file" type="file" accept="application/json,.json" hidden></div>
+      <p id="record-status" class="status" role="status" aria-live="polite">No record has been saved or reopened.</p>
+      <div class="metrics" id="local-metrics" hidden></div>
+      <details><summary>Reference binding, record digest, and scope</summary><p id="reference-binding" class="small"></p><pre id="record-preview" class="code" hidden></pre><p class="boundary">Imported “passed” labels are never used. The independent certificate checks, Euclidean trace check, content digest, and reference binding are reported separately.</p></details>
+    </section>
+  </main>
+  <script src="gcd-certificate.js"></script>
+  <script src="integer-equation.js"></script>
+  <script src="two-congruence.js"></script>
+  <script src="local-computation-subcheck.js"></script>
+  <script>
+    (()=>{
+      "use strict";
+      const tool=window.MathCaseGcdCertificate;
+      if(!tool){document.getElementById("compute-status").textContent="The exact arithmetic module did not load.";return;}
+      const $=id=>document.getElementById(id);
+      const input={a:$("input-a"),b:$("input-b")},certificate={d:$("cert-d"),x:$("cert-x"),y:$("cert-y")};
+      let trace=null,loadedRecord=null,latestRecord=null;
+      const localMetric=(label,value)=>{const item=document.createElement("span"),strong=document.createElement("b");item.className="metric";strong.textContent=label;item.append(strong,document.createTextNode(" "+String(value)));return item;};
+      function currentValues(){return {inputs:{a:input.a.value,b:input.b.value},certificate:{d:certificate.d.value,x:certificate.x.value,y:certificate.y.value}};}
+      function setStatus(id,text,state){const node=$(id);node.textContent=text;node.dataset.state=state||"";}
+      function clearMetrics(){const node=$("local-metrics");node.replaceChildren();node.hidden=true;}
+      function clearRecordPreview(){const node=$("record-preview");node.textContent="";node.hidden=true;}
+      function clearEvaluationView(){clearMetrics();clearRecordPreview();$("equation-tool-link").hidden=true;$("check-rows").replaceChildren();$("check-table").hidden=true;$("identity").textContent="";$("identity").hidden=true;$("trace-rows").replaceChildren();$("trace-wrap").hidden=true;setStatus("compute-status","No calculation is displayed.");setStatus("check-status","No certificate has been checked.");setStatus("trace-status","No Euclidean division trace is displayed.");}
+      function clearRecordView(){loadedRecord=null;latestRecord=null;trace=null;clearEvaluationView();setStatus("record-status","No local record is ready.");}
+      function recordIsValid(result){return result?.schema_valid===true&&result?.certificate_valid===true&&result?.content_digest_valid===true&&result?.reference_binding_valid===true&&result?.local_metrics_valid===true&&result?.boundary_valid===true&&result?.trace?.valid!==false;}
+      function paintTrace(rows){const tbody=$("trace-rows");tbody.replaceChildren();if(!Array.isArray(rows)){ $("trace-wrap").hidden=true;setStatus("trace-status","No Euclidean division trace supplied; the certificate check is independent.");return;}for(const row of rows){const tr=document.createElement("tr");for(const key of ["a","b","quotient","remainder"]){const td=document.createElement("td");td.textContent=row[key];tr.appendChild(td);}tbody.appendChild(tr);}$("trace-wrap").hidden=false;setStatus("trace-status",rows.length+" exact division step(s) recorded.");}
+      function updateEquationToolLink(result){const link=$("equation-tool-link");if(!result?.valid){link.hidden=true;return;}const next=new URL("integer-equation.html",location.href);for(const [key,value] of Object.entries({a:result.inputs.a,b:result.inputs.b,d:result.certificate.d,x:result.certificate.x,y:result.certificate.y}))next.searchParams.set(key,value);link.href=next.href;link.hidden=false;}
+      function showCheck(result,traceResult,recordResult){const tbody=$("check-rows");tbody.replaceChildren();const names={positive_gcd:"d is positive",divides_a:"d divides a",divides_b:"d divides b",bezout_identity:"a·x + b·y = d"};for(const [key,label] of Object.entries(names)){const tr=document.createElement("tr"),name=document.createElement("td"),status=document.createElement("td");name.textContent=label;const passed=result.checks[key]===true;status.textContent=passed?"Checked":"Failed";status.className=passed?"pass":"fail";tr.append(name,status);tbody.appendChild(tr);}$("check-table").hidden=false;$("identity").hidden=false;$("identity").textContent=result.inputs.a+" × ("+result.certificate.x+") + "+result.inputs.b+" × ("+result.certificate.y+") = "+result.certificate.d;const certText=result.valid?"Exact arithmetic certificate checked locally.":"The certificate does not prove the claimed gcd.";setStatus("check-status",certText,result.valid?"pass":"fail");if(traceResult){setStatus("trace-status",traceResult.provided?(traceResult.valid?"Trace checked: "+traceResult.reason:"Trace failed: "+traceResult.reason):traceResult.reason,traceResult.valid===true?"pass":traceResult.valid===false?"fail":"");}if(recordResult){const ok=recordIsValid(recordResult);const summary=(loadedRecord?"Imported":"Current")+" record · schema "+(recordResult.schema_valid?"valid":"invalid")+" · certificate "+(recordResult.certificate_valid?"valid":"failed")+" · digest "+(recordResult.content_digest_valid?"matches":"does not match")+" · reference "+(recordResult.reference_binding_valid?"matches":"does not match")+". Imported check claims were ignored.";setStatus("record-status",summary,ok?"pass":"fail");}}
+      async function makeRecord(){const value=currentValues();const base=tool.buildRecord(value,trace);const record=await tool.sealRecord(base);latestRecord=record;return record;}
+      function showRecordPreview(record){$("record-preview").textContent=JSON.stringify(record,null,2);$("record-preview").hidden=false;}
+      function showMetrics(record){const metrics=$("local-metrics");metrics.replaceChildren();const aDigits=typeof record.inputs?.a==="string"?record.inputs.a.length:"invalid",bDigits=typeof record.inputs?.b==="string"?record.inputs.b.length:"invalid",steps=Array.isArray(record.division_trace)?record.division_trace.length:"not supplied";metrics.append(localMetric("Input digits",aDigits+" + "+bDigits),localMetric("Euclidean divisions",steps),localMetric("Measure scope","local arithmetic, not M6"));metrics.hidden=false;const binding=tool.REFERENCE_BINDING;$("reference-binding").textContent="TS14 · "+binding.source_path+" · original-record SHA-256 "+binding.source_sha256+" · example SHA-256 "+binding.example_sha256+" · version hashes "+binding.versions.map(item=>item.name+"="+item.version_sha256).join("; ");$("record-preview").textContent=JSON.stringify(record,null,2);$("record-preview").hidden=false;}
+      async function compute(){try{$("equation-tool-link").hidden=true;const generated=tool.generateCertificate({a:input.a.value,b:input.b.value});input.a.value=generated.inputs.a;input.b.value=generated.inputs.b;certificate.d.value=generated.certificate.d;certificate.x.value=generated.certificate.x;certificate.y.value=generated.certificate.y;trace=generated.division_trace;loadedRecord=null;latestRecord=null;paintTrace(trace);$("check-table").hidden=true;$("identity").hidden=true;setStatus("compute-status","Computed with exact BigInt arithmetic. The certificate is not checked until you choose Check certificate.","pass");setStatus("check-status","The certificate has not been checked.");const record=await makeRecord();showMetrics(record);showRecordPreview(record);setStatus("record-status","A local calculation record is ready to download; no proof or gate record was created.","pass");}catch(error){clearRecordView();setStatus("compute-status",String(error&&error.message||error),"fail");}}
+      async function check(){try{const result=tool.verifyCertificate(currentValues());const traceResult=tool.verifyDivisionTrace({a:input.a.value,b:input.b.value},{d:certificate.d.value},trace);const record=loadedRecord||await makeRecord();const recordResult=await tool.verifyRecord(record);showCheck(result,traceResult,recordResult);updateEquationToolLink(result);showRecordPreview(record);if(result.valid&&recordIsValid(recordResult))showMetrics(record);else clearMetrics();}catch(error){clearRecordView();setStatus("check-status",String(error&&error.message||error),"fail");}}
+      async function download(){try{const record=await makeRecord();const checked=await tool.verifyRecord(record);const blob=new Blob([JSON.stringify(record,null,2)+"\n"],{type:"application/json"});const url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download="mathcase-gcd-certificate-"+record.inputs.a+"-"+record.inputs.b+".json";document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);latestRecord=record;showMetrics(record);setStatus("record-status","Downloaded local record · content digest "+(checked.content_digest_valid?"verified":"invalid")+" · certificate validity is reported separately.",checked.content_digest_valid?"pass":"fail");}catch(error){setStatus("record-status",String(error&&error.message||error),"fail");}}
+      async function loadRecord(record){if(!record||typeof record!=="object"||Array.isArray(record))throw new Error("The selected file is not a JSON certificate record.");const verification=await tool.verifyRecord(record);if(record.schema_version!==tool.SCHEMA_VERSION||!record.inputs||!record.certificate)throw new Error("Unsupported GCD certificate record shape.");input.a.value=String(record.inputs.a??"");input.b.value=String(record.inputs.b??"");certificate.d.value=String(record.certificate.d??"");certificate.x.value=String(record.certificate.x??"");certificate.y.value=String(record.certificate.y??"");trace=record.division_trace;loadedRecord=record;latestRecord=record;paintTrace(trace);clearMetrics();showRecordPreview(record);const cert=tool.verifyCertificate({inputs:record.inputs,certificate:record.certificate});const traceResult=tool.verifyDivisionTrace(record.inputs,record.certificate,record.division_trace);showCheck(cert,traceResult,verification);updateEquationToolLink(cert);if(cert.valid&&recordIsValid(verification))showMetrics(record);}
+      $("compute").addEventListener("click",()=>void compute());$("check").addEventListener("click",()=>void check());$("download").addEventListener("click",()=>void download());
+      for(const control of [...Object.values(input),...Object.values(certificate)])control.addEventListener("input",()=>{clearRecordView();setStatus("check-status","Inputs changed. Check the current certificate again.");});
+      for(const button of document.querySelectorAll("[data-preset]"))button.addEventListener("click",()=>{const [a,b]=button.dataset.preset.split(",");input.a.value=a;input.b.value=b;void compute();});
+      $("load-pasted").addEventListener("click",()=>{try{const value=JSON.parse($("paste-certificate").value);clearRecordView();input.a.value=String(value.a??value.inputs?.a??"");input.b.value=String(value.b??value.inputs?.b??"");certificate.d.value=String(value.d??value.certificate?.d??"");certificate.x.value=String(value.x??value.certificate?.x??"");certificate.y.value=String(value.y??value.certificate?.y??"");paintTrace(null);setStatus("check-status","Pasted values loaded. Imported verification labels are ignored; select Check certificate.");}catch(error){clearRecordView();setStatus("check-status","Could not load certificate JSON: "+String(error&&error.message||error),"fail");}});
+      $("open-file").addEventListener("click",()=>$("record-file").click());$("record-file").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>1_048_576)throw new Error("The JSON record exceeds the 1 MiB import limit.");await loadRecord(JSON.parse(await file.text()));}catch(error){clearRecordView();setStatus("record-status",String(error&&error.message||error),"fail");}finally{event.target.value="";}});
+      $("reference-binding").textContent="Pinned TS14 reference · "+tool.REFERENCE_BINDING.source_path+" · original-record SHA-256 "+tool.REFERENCE_BINDING.source_sha256+". No source text is fetched while this tool runs.";
+      const subcheck=window.MathCaseLocalComputationSubcheck;
+      let boundRoute=null,boundRouteError=null;
+      try{boundRoute=subcheck?.parseRoute(location.search)||null;}catch(error){boundRouteError=error;}
+      if(boundRoute||boundRouteError){
+        document.body.dataset.caseBound="true";
+        $("inputs-card").hidden=true;$("record-card").hidden=true;$("paste-certificate-details").hidden=true;
+        for(const control of [...Object.values(input),...Object.values(certificate),$("compute"),$("check"),...document.querySelectorAll("[data-preset]")])control.disabled=true;
+        const identity=$("bound-case-context");identity.hidden=false;
+        if(boundRouteError){identity.textContent="The requested case-bound computation route is invalid.";setStatus("compute-status",String(boundRouteError.message||boundRouteError),"fail");setStatus("check-status","No saved certificate was shown.","fail");return;}
+        identity.textContent="Reopening the exact saved artifact for this case. No calculation or dossier write will occur.";
+        setStatus("compute-status","Checking the saved case, dossier revision, and exact artifact…");
+        const tools={crt:window.MathCaseTwoCongruence,gcd:tool,equation:window.MathCaseIntegerEquation};
+        void subcheck.load(location.search,tools).then(loaded=>{
+          subcheck.renderIdentity(document,identity,loaded);
+          const cert=loaded.certificate,inputs=cert.inputs,bezout=loaded.gcdResult.certificate;
+          input.a.value=inputs.modulus1;input.b.value=inputs.modulus2;
+          certificate.d.value=bezout.d;certificate.x.value=bezout.x;certificate.y.value=bezout.y;
+          const traceResult={provided:false,valid:null,steps:0,reason:"No Euclidean division trace is stored in this computation. The embedded Bézout certificate is checked independently."};
+          showCheck(loaded.gcdResult,traceResult,null);
+          $("identity").textContent="gcd("+inputs.modulus1+","+inputs.modulus2+") = "+bezout.d+" · "+inputs.modulus1+" × ("+bezout.x+") + "+inputs.modulus2+" × ("+bezout.y+") = "+bezout.d;
+          setStatus("compute-status","Read-only subcheck · exact saved congruence artifact reopened.","pass");
+          const link=$("equation-tool-link");
+          if(cert.outcome==="ALL_INTEGER_SOLUTIONS"){
+            link.href=subcheck.subcheckHref("integer-equation.html",{case_id:boundRoute.case_id,artifact_sha256:boundRoute.artifact_sha256});
+            link.textContent="Continue to the exact derived integer equation";link.hidden=false;
+          }else{
+            const witness=cert.incompatibility_witness,delta=cert.residue_difference;
+            const evidence=$("incompatibility-witness");evidence.textContent="No common solution: gcd = "+witness.divisor+" and the residue difference "+delta+" leaves nonzero remainder "+witness.remainder+". Therefore "+witness.divisor+" ∤ "+delta+"; no solution family exists.";evidence.hidden=false;
+            link.hidden=true;
+          }
+        }).catch(error=>{
+          identity.replaceChildren();const message=document.createElement("p");message.textContent="No verified case-bound result is available. "+String(error&&error.message||error);identity.appendChild(message);
+          clearEvaluationView();setStatus("compute-status","Saved case-bound subcheck unavailable.","fail");setStatus("check-status",String(error&&error.message||error),"fail");
+        });
+        return;
+      }
+      void compute();
+    })();
+  </script>
+</body>
+</html>

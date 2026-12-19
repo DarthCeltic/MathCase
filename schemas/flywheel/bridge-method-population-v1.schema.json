@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/bridge-method-population-v1.schema.json",
+  "title": "MathCase bridge and method candidate population record",
+  "oneOf": [
+    {"$ref": "#/$defs/bridgeItem"},
+    {"$ref": "#/$defs/bridgeIntersection"},
+    {"$ref": "#/$defs/methodObservation"},
+    {"$ref": "#/$defs/methodItem"},
+    {"$ref": "#/$defs/methodRejection"}
+  ],
+  "$defs": {
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate_id", "name", "rule_id", "basis_kind", "basis_note", "basis_catalog_path", "basis_catalog_sha256", "basis_rule_sha256", "candidate_grade", "item_specific_support"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "rule_id": {"type": "string", "minLength": 1},
+        "basis_kind": {"type": "string", "minLength": 1},
+        "basis_note": {"type": "string", "minLength": 1},
+        "basis_catalog_path": {"type": "string", "minLength": 1},
+        "basis_catalog_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "basis_rule_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "candidate_grade": {"const": "UNREVIEWED"},
+        "item_specific_support": {"const": false}
+      }
+    },
+    "bridgePair": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domain_pair", "candidate_bridges", "item_specific_evidence_ids", "solves_on_domain", "returns_via", "resolution_status", "seeded_intersection_state"],
+      "properties": {
+        "domain_pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}},
+        "candidate_bridges": {"type": "array", "items": {"$ref": "#/$defs/candidate"}},
+        "item_specific_evidence_ids": {"type": "array", "items": {"type": "string"}},
+        "solves_on_domain": {"type": ["string", "null"]},
+        "returns_via": {"type": ["string", "null"]},
+        "resolution_status": {"const": "NO_ITEM_SPECIFIC_SUPPORT"},
+        "seeded_intersection_state": {"const": "SEEDED"}
+      }
+    },
+    "bridgeItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "record_id", "pool", "item_id", "statement_sha256", "domain_ids", "domain_pair_candidates", "candidate_grade"],
+      "properties": {
+        "schema_version": {"const": "mathcase-bridge-candidate-item-v1"},
+        "record_id": {"type": "string", "minLength": 1},
+        "pool": {"type": "string", "minLength": 1},
+        "item_id": {"type": "string", "minLength": 1},
+        "statement_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "domain_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "domain_pair_candidates": {"type": "array", "items": {"$ref": "#/$defs/bridgePair"}},
+        "candidate_grade": {"const": "UNREVIEWED"}
+      }
+    },
+    "bridgeIntersection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "domain_pair", "state", "item_count", "counts_by_pool", "candidate_bridges", "candidate_grade", "item_specific_resolution", "unresolved_reason", "evidence"],
+      "properties": {
+        "schema_version": {"const": "mathcase-bridge-candidate-intersection-v1"},
+        "domain_pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+        "state": {"const": "SEEDED"},
+        "item_count": {"type": "integer", "minimum": 1},
+        "counts_by_pool": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "candidate_bridges": {"type": "array", "items": {"$ref": "#/$defs/candidate"}},
+        "candidate_grade": {"const": "UNREVIEWED"},
+        "item_specific_resolution": {
+          "type": "object", "additionalProperties": false,
+          "required": ["solves_on_domain_nonnull", "returns_via_nonnull", "solves_on_domain_null_records", "returns_via_null_records"],
+          "properties": {
+            "solves_on_domain_nonnull": {"const": 0}, "returns_via_nonnull": {"const": 0},
+            "solves_on_domain_null_records": {"type": "integer", "minimum": 0},
+            "returns_via_null_records": {"type": "integer", "minimum": 0}
+          }
+        },
+        "unresolved_reason": {"type": ["string", "null"]},
+        "evidence": {"type": "object", "required": ["r8_report_path", "r8_report_sha256", "r8_items_path", "r8_items_sha256", "rule_catalog_path", "rule_catalog_sha256"], "properties": {
+          "r8_report_path": {"type": "string"}, "r8_report_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "r8_items_path": {"type": "string"}, "r8_items_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "rule_catalog_path": {"type": "string"}, "rule_catalog_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }}
+      }
+    },
+    "methodObservation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "observation_id", "record_id", "pool", "item_id", "queue_rank", "method_family", "role", "source_kind", "candidate_grade", "label_text", "evidence"],
+      "properties": {
+        "schema_version": {"const": "mathcase-method-family-evidence-v1"},
+        "observation_id": {"type": "string", "minLength": 1},
+        "record_id": {"type": ["string", "null"]},
+        "pool": {"enum": ["M3_QUEUE", "M3_REGISTRY_ONLY"]},
+        "item_id": {"type": "string", "minLength": 1},
+        "queue_rank": {"type": ["integer", "null"], "minimum": 1},
+        "method_family": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "source_kind": {"type": "string", "minLength": 1},
+        "candidate_grade": {"enum": ["UNREVIEWED_RECEIPT_DERIVED_CANDIDATE", "UNREVIEWED_RUN_LINKED_REGISTRY_LABEL"]},
+        "label_text": {"type": ["string", "null"]},
+        "evidence": {"type": "object", "minProperties": 1}
+      }
+    },
+    "methodItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "record_id", "item_id", "queue_rank", "candidate_families", "evidence_ids", "status", "candidate_grade"],
+      "properties": {
+        "schema_version": {"const": "mathcase-method-family-item-v1"},
+        "record_id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1},
+        "queue_rank": {"type": "integer", "minimum": 1},
+        "candidate_families": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "status": {"enum": ["OBSERVED_CANDIDATE", "UNASSESSED"]},
+        "candidate_grade": {"const": "UNREVIEWED"}
+      }
+    },
+    "methodRejection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rank", "queue_identity", "event_type", "line", "event_sha256", "reason"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1}, "queue_identity": {"type": ["string", "null"]},
+        "event_type": {"type": ["string", "null"]}, "line": {"type": "integer", "minimum": 1},
+        "event_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

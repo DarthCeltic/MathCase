@@ -55,6 +55,11 @@ const (
 	UsePublicExport      SourceUse = "PUBLIC_EXPORT"
 )
 
+// MathCaseAuthoredUsePolicyV2 enables explicitly recorded local indexing and
+// derivative scopes for owner-authored sources. Unversioned snapshots retain
+// the legacy local-only scope and cannot use these expanded permissions.
+const MathCaseAuthoredUsePolicyV2 = "mathcase-authored-local-v2"
+
 // SourceLane is the approved project lane for one exact source version.
 type SourceLane string
 
@@ -97,6 +102,7 @@ type SourceVersion struct {
 	TermsNote        string       `json:"terms_note,omitempty"`
 	Attribution      string       `json:"attribution,omitempty"`
 	AllowedUses      []SourceUse  `json:"allowed_uses,omitempty"`
+	UsePolicyVersion string       `json:"use_policy_version,omitempty"`
 	RightsReviewerID string       `json:"rights_reviewer_id,omitempty"`
 	RightsReviewedAt time.Time    `json:"rights_reviewed_at,omitempty"`
 	RightsEvidenceID string       `json:"rights_evidence_id,omitempty"`
@@ -143,8 +149,8 @@ func (s SourceVersion) Validate() error {
 		return errors.New("catalog: cleared source requires an exact item locator")
 	}
 	if s.Lane == LaneMathCaseAuthored {
-		if !containsSourceUse(s.AllowedUses, UseLocalComputation) || len(s.AllowedUses) != 2 || !containsSourceUse(s.AllowedUses, UseLocalStorage) {
-			return errors.New("catalog: MathCase-authored local exercises require exactly LOCAL_STORAGE and LOCAL_COMPUTATION")
+		if err := validateMathCaseAuthoredUses(s.AllowedUses, s.UsePolicyVersion); err != nil {
+			return err
 		}
 		if strings.TrimSpace(s.AuthorOrHolder) == "" || s.License != "OWNER_AUTHORIZATION_LOCAL_ONLY" || s.LicenseTermsURL != "" {
 			return errors.New("catalog: MathCase-authored local exercises must use owner-only authorization without an external license URL")
@@ -194,6 +200,32 @@ func (s SourceVersion) EligibleFor(use SourceUse) bool {
 // indexing permission alone never authorizes the source as training data.
 func (s SourceVersion) EligibleForModelUse() bool {
 	return s.EligibleFor(UseTraining)
+}
+
+// validateMathCaseAuthoredUses never infers indexing or derivative rights from
+// local storage, computation, or a proof attempt; every use must be explicit.
+func validateMathCaseAuthoredUses(uses []SourceUse, policyVersion string) error {
+	if !containsSourceUse(uses, UseLocalStorage) || !containsSourceUse(uses, UseLocalComputation) {
+		return errors.New("catalog: MathCase-authored local work requires explicit LOCAL_STORAGE and LOCAL_COMPUTATION")
+	}
+	usesExpandedScope := containsSourceUse(uses, UseIndex) || containsSourceUse(uses, UseDerivative)
+	if policyVersion != "" && policyVersion != MathCaseAuthoredUsePolicyV2 {
+		return fmt.Errorf("catalog: unsupported MathCase-authored use policy version %q", policyVersion)
+	}
+	if usesExpandedScope && policyVersion != MathCaseAuthoredUsePolicyV2 {
+		return fmt.Errorf("catalog: MathCase-authored INDEX and DERIVATIVE uses require use_policy_version %q", MathCaseAuthoredUsePolicyV2)
+	}
+	for _, use := range uses {
+		switch use {
+		case UseLocalStorage, UseLocalComputation, UseLocalProofAttempt, UseIndex, UseDerivative:
+		default:
+			return fmt.Errorf("catalog: MathCase-authored local work does not permit %s; provider input, training, and public export are outside this lane", use)
+		}
+	}
+	if containsSourceUse(uses, UseDerivative) && !containsSourceUse(uses, UseLocalProofAttempt) {
+		return errors.New("catalog: MathCase-authored DERIVATIVE use requires explicit LOCAL_PROOF_ATTEMPT permission")
+	}
+	return nil
 }
 
 func validateSourceUses(uses []SourceUse) error {
@@ -405,6 +437,8 @@ type Snapshot struct {
 	ContentSHA256 string          `json:"content_sha256"`
 }
 
+const catalogSnapshotSchemaVersion = "mathcase-catalog-v1"
+
 type snapshotPayload struct {
 	SchemaVersion string          `json:"schema_version"`
 	CapturedAt    time.Time       `json:"captured_at"`
@@ -415,7 +449,7 @@ type snapshotPayload struct {
 // Validate recomputes the canonical catalog digest and all snapshot
 // cross-references before the snapshot is used as a model input.
 func (s Snapshot) Validate() error {
-	if s.SchemaVersion != "mathcase-catalog-v1" {
+	if s.SchemaVersion != catalogSnapshotSchemaVersion {
 		return fmt.Errorf("catalog: unsupported snapshot schema %q", s.SchemaVersion)
 	}
 	if !validDigest(s.ContentSHA256) {
@@ -429,6 +463,33 @@ func (s Snapshot) Validate() error {
 		return errors.New("catalog: snapshot content does not match its recorded digest")
 	}
 	return nil
+}
+
+// CanonicalPayload returns the exact canonical JSON bytes whose SHA-256 is
+// recorded by ContentSHA256. It intentionally omits ContentSHA256 itself so
+// callers can preserve a reopenable snapshot payload without a self-reference.
+func (s Snapshot) CanonicalPayload() ([]byte, error) {
+	if s.SchemaVersion != catalogSnapshotSchemaVersion {
+		return nil, fmt.Errorf("catalog: unsupported snapshot schema %q", s.SchemaVersion)
+	}
+	rebuilt, err := NewSnapshot(s.CapturedAt, s.Sources, s.Problems)
+	if err != nil {
+		return nil, err
+	}
+	if rebuilt.ContentSHA256 != s.ContentSHA256 {
+		return nil, errors.New("catalog: snapshot content does not match its recorded digest")
+	}
+	payload := snapshotPayload{
+		SchemaVersion: rebuilt.SchemaVersion,
+		CapturedAt:    rebuilt.CapturedAt,
+		Sources:       rebuilt.Sources,
+		Problems:      rebuilt.Problems,
+	}
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("catalog: encode canonical snapshot payload: %w", err)
+	}
+	return body, nil
 }
 
 // NewSnapshot builds a deterministic immutable snapshot without fetching any
@@ -501,7 +562,7 @@ func NewSnapshot(capturedAt time.Time, sources []SourceVersion, problems []Probl
 			}
 		}
 	}
-	payload := snapshotPayload{SchemaVersion: "mathcase-catalog-v1", CapturedAt: capturedAt.UTC(), Sources: sources, Problems: problems}
+	payload := snapshotPayload{SchemaVersion: catalogSnapshotSchemaVersion, CapturedAt: capturedAt.UTC(), Sources: sources, Problems: problems}
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("catalog: encode snapshot: %w", err)

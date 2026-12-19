@@ -5,7 +5,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -18,6 +21,8 @@ const (
 	LocalProcessCapturedIOOnly  = "CAPTURED_IO_ONLY"
 	maxLocalProcessTraceOutput  = 256 << 10
 )
+
+var containerCPULimitPattern = regexp.MustCompile(`^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$`)
 
 // LocalProcessTrace preserves the bounded invocation and transcript for an
 // existing local bridge. It is explicitly not proof evidence or an isolation
@@ -348,9 +353,9 @@ func (t LocalProcessTrace) Validate() error {
 	return nil
 }
 
-// Validate requires the exact network-disabled, immutable-image profile used
-// by the Pantograph container runner, and confirms the corresponding argv is
-// present in the captured invocation.
+// Validate requires the network-disabled, immutable-image Pantograph policy,
+// validates its bounded resource profile, and confirms the settings are
+// present exactly once in the captured invocation.
 func (c ContainerExecutionIdentity) Validate(arguments []string) error {
 	if len(c.ImageID) != len("sha256:")+64 || !strings.HasPrefix(c.ImageID, "sha256:") ||
 		!validProcessDigest(strings.TrimPrefix(c.ImageID, "sha256:")) {
@@ -358,17 +363,21 @@ func (c ContainerExecutionIdentity) Validate(arguments []string) error {
 	}
 	if strings.TrimSpace(c.ContainerName) == "" || strings.ContainsAny(c.ContainerName, "\x00\r\n") ||
 		c.NetworkMode != "none" || c.PullPolicy != "never" || !c.ReadOnlyRoot || c.User != "65532:65532" ||
-		!c.DroppedAllCapabilities || !c.NoNewPrivileges || c.CPULimit != "2" || c.MemoryLimit != "4g" || c.PidsLimit != 128 {
-		return errors.New("local process trace: container settings do not match the pinned Pantograph isolation profile")
+		!c.DroppedAllCapabilities || !c.NoNewPrivileges || !validContainerCPULimit(c.CPULimit) ||
+		!validContainerMemoryLimit(c.MemoryLimit) || c.PidsLimit != 128 {
+		return errors.New("local process trace: container settings violate the pinned Pantograph isolation policy or resource bounds")
 	}
 	for _, required := range []string{
 		"--interactive", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL",
-		"--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128", c.ImageID,
+		"--security-opt=no-new-privileges:true", "--cpus=" + c.CPULimit, "--memory=" + c.MemoryLimit, "--pids-limit=128", c.ImageID,
 		"--name", c.ContainerName,
 	} {
 		if !containsString(arguments, required) {
 			return fmt.Errorf("local process trace: captured Docker argv is missing %q", required)
 		}
+	}
+	if countArgPrefix(arguments, "--cpus=") != 1 || countArgPrefix(arguments, "--memory=") != 1 {
+		return errors.New("local process trace: Docker argv must contain one CPU and one memory limit")
 	}
 	if c.CleanupSucceeded && !c.CleanupAttempted {
 		return errors.New("local process trace: Docker cleanup cannot succeed without an attempt")
@@ -380,6 +389,58 @@ func (c ContainerExecutionIdentity) Validate(arguments []string) error {
 		return errors.New("local process trace: Docker cleanup error has no attempt")
 	}
 	return nil
+}
+
+func validContainerCPULimit(value string) bool {
+	if !containerCPULimitPattern.MatchString(value) {
+		return false
+	}
+	cpus, err := strconv.ParseFloat(value, 64)
+	return err == nil && !math.IsNaN(cpus) && !math.IsInf(cpus, 0) && cpus >= 0.01 && cpus <= 8
+}
+
+func validContainerMemoryLimit(value string) bool {
+	value = strings.ToLower(strings.TrimSpace(value))
+	digitEnd := 0
+	for digitEnd < len(value) && value[digitEnd] >= '0' && value[digitEnd] <= '9' {
+		digitEnd++
+	}
+	if digitEnd == 0 {
+		return false
+	}
+	quantity, err := strconv.ParseUint(value[:digitEnd], 10, 64)
+	if err != nil || quantity == 0 {
+		return false
+	}
+	factor := uint64(1)
+	switch value[digitEnd:] {
+	case "", "b":
+	case "k", "kb":
+		factor = 1 << 10
+	case "m", "mb":
+		factor = 1 << 20
+	case "g", "gb":
+		factor = 1 << 30
+	case "t", "tb":
+		factor = 1 << 40
+	default:
+		return false
+	}
+	if quantity > ^uint64(0)/factor {
+		return false
+	}
+	bytes := quantity * factor
+	return bytes >= 1<<30 && bytes <= 8<<30
+}
+
+func countArgPrefix(arguments []string, prefix string) int {
+	count := 0
+	for _, argument := range arguments {
+		if strings.HasPrefix(argument, prefix) {
+			count++
+		}
+	}
+	return count
 }
 
 func runtimePackageKey(pkg RuntimePackageIdentity) string {

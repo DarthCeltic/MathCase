@@ -148,18 +148,18 @@ def _stop_owned_process_tree(
                 pass
             deadline = time.monotonic() + _CLEANUP_GRACE_SECONDS / 2
             while time.monotonic() < deadline:
-                if not _posix_process_group_exists(process.pid):
+                if not _posix_group_has_members(process):
                     break
                 time.sleep(0.05)
-            if _posix_process_group_exists(process.pid):
+            if _posix_group_has_members(process):
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
             deadline = time.monotonic() + _CLEANUP_GRACE_SECONDS / 2
-            while time.monotonic() < deadline and _posix_process_group_exists(process.pid):
+            while time.monotonic() < deadline and _posix_group_has_members(process):
                 time.sleep(0.05)
-            remaining = 1 if _posix_process_group_exists(process.pid) else 0
+            remaining = 1 if _posix_group_has_members(process) else 0
         try:
             process.wait(timeout=_CLEANUP_GRACE_SECONDS)
         except subprocess.TimeoutExpired:
@@ -187,6 +187,17 @@ def _stop_owned_process_tree(
         "root_exit_code": process.poll(),
         "cleanup_error": cleanup_error,
     }
+
+
+def _posix_group_has_members(process: subprocess.Popen[bytes]) -> bool:
+    """Whether the owned process group still has a live member.
+
+    The group leader is the process we started. Once it has exited it stays a
+    zombie until it is reaped, and a zombie still answers ``killpg(pgid, 0)``.
+    Reap it first (``poll`` never blocks) so only live members are counted.
+    """
+    process.poll()
+    return _posix_process_group_exists(process.pid)
 
 
 def _posix_process_group_exists(process_group_id: int) -> bool:

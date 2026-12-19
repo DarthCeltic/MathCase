@@ -760,10 +760,13 @@ func validateLeanSnapshotPreflightInvocation(execution LeanSandboxExecution, ima
 		return errors.New("Lean runtime preflight invocation is missing its Docker executable or container")
 	}
 	args := execution.CommandArgv[1:]
-	for _, required := range []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128", "--entrypoint=lean", image, "--env=LEAN_PATH=" + moduleSearchPath, "--root=/mathcase/input", "/mathcase/input/" + sourceName} {
+	for _, required := range []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=128", "--entrypoint=lean", image, "--env=LEAN_PATH=" + moduleSearchPath, "--root=/mathcase/input", "/mathcase/input/" + sourceName} {
 		if !containsArg(args, required) {
 			return fmt.Errorf("Lean runtime preflight invocation is missing required argument %q", required)
 		}
+	}
+	if _, err := leanSandboxResourceProfileFromArgs(args); err != nil {
+		return fmt.Errorf("Lean runtime preflight invocation has an invalid resource profile: %w", err)
 	}
 	if !containsArg(args, "--name") || !containsArg(args, execution.ContainerName) || !containsConsecutiveArgs(args, "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777") || !containsConsecutiveArgs(args, "--tmpfs", "/mathcase/work:rw,noexec,nosuid,nodev,size=128m,mode=1777") || !containsConsecutiveArgs(args, "--tmpfs", "/mathcase/cache:rw,noexec,nosuid,nodev,size=512m,mode=1777") {
 		return errors.New("Lean runtime preflight invocation is missing its isolated container settings")

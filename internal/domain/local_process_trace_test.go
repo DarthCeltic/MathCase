@@ -81,15 +81,31 @@ func TestLocalProcessTraceValidateAcceptsConfiguredDockerTrace(t *testing.T) {
 	trace.Arguments = []string{
 		"run", "--interactive", "--name", "mathcase-pantograph-test", "--pull=never", "--network=none", "--read-only",
 		"--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-		"--cpus=2", "--memory=4g", "--pids-limit=128", "sha256:" + strings.Repeat("a", 64),
+		"--cpus=3.5", "--memory=6g", "--pids-limit=128", "sha256:" + strings.Repeat("a", 64),
 	}
 	trace.ContainerExecution = &ContainerExecutionIdentity{
 		ImageID: "sha256:" + strings.Repeat("a", 64), ContainerName: "mathcase-pantograph-test",
 		NetworkMode: "none", PullPolicy: "never", ReadOnlyRoot: true, User: "65532:65532",
-		DroppedAllCapabilities: true, NoNewPrivileges: true, CPULimit: "2", MemoryLimit: "4g", PidsLimit: 128,
+		DroppedAllCapabilities: true, NoNewPrivileges: true, CPULimit: "3.5", MemoryLimit: "6g", PidsLimit: 128,
 	}
 	if err := trace.Validate(); err != nil {
 		t.Fatalf("LocalProcessTrace.Validate() with configured Docker settings = %v", err)
+	}
+}
+
+func TestContainerExecutionIdentityValidateRejectsDuplicateResourceLimits(t *testing.T) {
+	identity := ContainerExecutionIdentity{
+		ImageID: "sha256:" + strings.Repeat("a", 64), ContainerName: "mathcase-pantograph-test",
+		NetworkMode: "none", PullPolicy: "never", ReadOnlyRoot: true, User: "65532:65532",
+		DroppedAllCapabilities: true, NoNewPrivileges: true, CPULimit: "3", MemoryLimit: "6g", PidsLimit: 128,
+	}
+	args := []string{
+		"run", "--interactive", "--name", identity.ContainerName, "--pull=never", "--network=none", "--read-only",
+		"--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
+		"--cpus=3", "--cpus=4", "--memory=6g", "--pids-limit=128", identity.ImageID,
+	}
+	if err := identity.Validate(args); err == nil {
+		t.Fatal("ContainerExecutionIdentity.Validate() accepted duplicate CPU limits")
 	}
 }
 

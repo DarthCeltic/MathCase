@@ -283,7 +283,7 @@ func verifyDossierLeanReceipt(root string, dossier domain.Dossier) (string, erro
 	if err := decodeStrictEvidenceJSON(data, &receipt); err != nil {
 		return "", fmt.Errorf("decode M4 receipt %q: %w", evidenceID, err)
 	}
-	if receipt.SchemaVersion != "mathcase-lean-verification-v3" {
+	if receipt.SchemaVersion != solver.LeanVerificationSchema {
 		return "", fmt.Errorf("M4 receipt schema %q lacks the current execution-bound input and sandbox fields", receipt.SchemaVersion)
 	}
 	if receipt.EvidenceID != evidenceID || receipt.ProblemID != dossier.Problem.ID ||

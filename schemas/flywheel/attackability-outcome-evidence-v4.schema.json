@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/attackability-outcome-evidence-v4.schema.json",
+  "title": "MathCase explicitly stopped rejected-proof outcome evidence",
+  "description": "Content-addressed outcome revision for a partial run stopped after one or more rejected proof attempts. The typed stop record binds the exact prior outcome and unchanged attempt sequence; requester identity is asserted local input and is not authenticated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_class",
+    "parent_forecast_sha256",
+    "previous_outcome_sha256",
+    "formalizer_artifact_sha256",
+    "formalizer_run_receipt_id",
+    "formalizer_model_id",
+    "formalizer_model_identity_captured_at_utc",
+    "formalizer_target",
+    "formalizer_m0_snapshot_sha256",
+    "formalizer_clearance",
+    "formalizer_candidate_id",
+    "formalizer_candidate_revision_sha256",
+    "formalizer_status",
+    "solver_attempts",
+    "stop_evidence",
+    "record"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mathcase-attackability-outcome-evidence-v4"
+    },
+    "evidence_class": {
+      "const": "LOCAL_TYPED_CHAIN_NOT_AUTHENTICATED"
+    },
+    "parent_forecast_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "formalizer_artifact_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "formalizer_run_receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formalizer_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formalizer_model_identity_captured_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "formalizer_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "problem_id",
+        "statement_id",
+        "catalog_snapshot_sha256",
+        "statement_sha256"
+      ],
+      "properties": {
+        "problem_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalog_snapshot_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "statement_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "formalizer_m0_snapshot_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "formalizer_clearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_id",
+        "evidence_id",
+        "evidence_sha256"
+      ],
+      "properties": {
+        "statement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "formalizer_candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formalizer_candidate_revision_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "formalizer_status": {
+      "const": "PROPOSITION_ELABORATED"
+    },
+    "solver_attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/solver_attempt"
+      }
+    },
+    "stop_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "stop_kind",
+        "parent_forecast_sha256",
+        "previous_outcome_sha256",
+        "formalizer_artifact_sha256",
+        "solver_attempt_receipt_ids",
+        "requested_by",
+        "reason",
+        "recorded_at_utc"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "mathcase-attackability-stop-evidence-v1"
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^attackability-stop-[0-9a-f]{32}$"
+        },
+        "stop_kind": {
+          "const": "EXPLICIT_EARLY_STOP_AFTER_REJECTED_PROOFS"
+        },
+        "parent_forecast_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "previous_outcome_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "formalizer_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "solver_attempt_receipt_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requested_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "recorded_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "record": {
+      "$ref": "attackability-outcome-v2.schema.json",
+      "allOf": [
+        {
+          "properties": {
+            "actual_outcome": {
+              "properties": {
+                "status": {
+                  "const": "REJECTED_PROOF"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "previous_outcome_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "solver_attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "receipt_sha256",
+        "status",
+        "disposition",
+        "proof_sha256",
+        "problem_statement_sha256",
+        "started_at_utc",
+        "finished_at_utc",
+        "elapsed_milliseconds"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "status": {
+          "enum": [
+            "PASSED",
+            "KERNEL_REJECTED",
+            "AXIOM_POLICY_REJECTED",
+            "EXECUTION_ERROR",
+            "TIMED_OUT",
+            "CANCELLED",
+            "AXIOM_OUTPUT_INVALID",
+            "COMPILED_ARTIFACT_MISSING",
+            "COMPILED_ARTIFACT_CAPTURE_FAILED"
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "PROOF_KERNEL_AND_AXIOMS_PASSED",
+            "REJECTED_PROOF",
+            "INFRASTRUCTURE_FAILURE"
+          ]
+        },
+        "proof_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "problem_statement_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "started_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "elapsed_milliseconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

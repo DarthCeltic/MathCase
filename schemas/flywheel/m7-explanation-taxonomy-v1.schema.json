@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/m7-explanation-taxonomy-v1.schema.json",
+  "title": "MathCase M7 explanation-move taxonomy and lift evidence",
+  "description": "Versioned tags for which explanatory move appears at each audience tier for a pinned problem type. Lift is separately marked unmeasured or linked to actual student attempts; whole-exposition association is not attributed to a move without a move-ablation design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "taxonomy_version", "problem", "author_output", "moves", "lift_observation"],
+  "properties": {
+    "schema_version": {"const": "mathcase-m7-explanation-taxonomy-v1"},
+    "record_id": {"type": "string", "minLength": 1},
+    "taxonomy_version": {"const": "mathcase-taxonomy-v1"},
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["problem_id", "statement_sha256", "problem_type_tags"],
+      "properties": {
+        "problem_id": {"type": "string", "minLength": 1},
+        "statement_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "problem_type_tags": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "author_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["output_sha256", "run_receipt_id", "run_receipt_sha256"],
+      "properties": {
+        "output_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "run_receipt_id": {"type": "string", "minLength": 1},
+        "run_receipt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "moves": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["move_id", "move_family", "tier", "problem_type_tags", "tagging_evidence_ids", "review_status"],
+        "properties": {
+          "move_id": {"type": "string", "minLength": 1},
+          "move_family": {"enum": ["PROOF_ROADMAP", "DEFINITION", "MOTIVATION", "INTUITION", "ANALOGY", "WORKED_EXAMPLE", "INFERENCE_BRIDGE", "BOUNDARY_CASE", "CANONICAL_CONTEXT", "SUMMARY", "OTHER"]},
+          "tier": {"enum": ["HIGH_SCHOOL", "ASSOCIATE", "BACHELOR", "MASTER", "DOCTORATE"]},
+          "problem_type_tags": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "tagging_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "review_status": {"enum": ["UNREVIEWED_CANDIDATE", "REVIEWED", "DISPUTED"]},
+          "review_observation_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "lift_observation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "attribution_scope"],
+          "properties": {
+            "status": {"const": "NOT_MEASURED"},
+            "attribution_scope": {"const": "NONE"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "attribution_scope", "metric_id", "estimate", "baseline_attempt_ids", "exposition_attempt_ids", "study_evidence_ids"],
+          "properties": {
+            "status": {"const": "MEASURED"},
+            "attribution_scope": {"enum": ["WHOLE_EXPOSITION_ASSOCIATION", "MOVE_ABLATION"]},
+            "metric_id": {"type": "string", "minLength": 1},
+            "estimate": {"type": "number"},
+            "confidence_interval": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2},
+            "baseline_attempt_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "exposition_attempt_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "study_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+          }
+        }
+      ]
+    }
+  }
+}

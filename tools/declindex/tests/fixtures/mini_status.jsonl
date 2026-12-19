@@ -1,0 +1,3 @@
+{"decl_id": "Mini.open_claim", "source": "fixture-status-table", "status": "open"}
+{"decl_id": "Mini.double_two", "source": "fixture-status-table", "status": "proved"}
+{"decl_id": "Mini.not_a_decl", "source": "fixture-status-table", "status": "barrier"}

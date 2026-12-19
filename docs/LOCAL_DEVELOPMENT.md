@@ -8,7 +8,7 @@ python -B scripts/start_public_case_desk.py
 
 ## Bring a Lean claim
 
-In the checkout's proof workbench use **Save the whole claim** to export the case packet. Install the pinned Lean 4.33.1 toolchain, then run the checker with your packet filename.
+In the checkout's proof workbench use **Save a backup** to export the case packet. Install the pinned Lean 4.33.1 toolchain, then run the checker with your packet filename.
 
 ```sh
 python -B scripts/check_visitor_case.py --case-packet MyCase.mathcase.json --receipt MyCase.receipt.json

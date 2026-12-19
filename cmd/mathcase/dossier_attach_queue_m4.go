@@ -386,8 +386,18 @@ func validateQueueFirstProofPermission(snapshot catalog.Snapshot, problemID stri
 	}
 	for _, sourceID := range problem.SourceIDs {
 		source, exists := sources[sourceID]
-		if !exists || !source.EligibleFor(catalog.UseLocalProofAttempt) || !source.EligibleFor(catalog.UseLocalStorage) {
-			return fmt.Errorf("M0 source %q is not cleared for local proof attempts and storage", sourceID)
+		if !exists {
+			return fmt.Errorf("M0 source %q is not cleared for local proof attempts, derivatives, and storage", sourceID)
+		}
+		localProofAuthorized := source.EligibleFor(catalog.UseLocalProofAttempt) && source.EligibleFor(catalog.UseLocalStorage)
+		if source.Lane == catalog.LaneMathCaseAuthored {
+			if !localProofAuthorized {
+				return fmt.Errorf("M0 MathCase-authored source %q is not cleared for local proof attempts and storage", sourceID)
+			}
+			continue
+		}
+		if !localProofAuthorized || !source.EligibleFor(catalog.UseDerivative) {
+			return fmt.Errorf("M0 source %q is not cleared for local proof attempts, derivatives, and storage", sourceID)
 		}
 	}
 	return nil

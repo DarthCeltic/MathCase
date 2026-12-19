@@ -118,6 +118,7 @@ type M7ExplanationTaxonomyArtifact struct {
 	ClearanceRegisterBytes []byte                                           `json:"clearance_register_bytes"`
 	SourceItemBytes        map[string][]byte                                `json:"source_item_bytes"`
 	Bundle                 expositor.Bundle                                 `json:"bundle"`
+	StudentTaskSet         domain.M7StudentTaskSetV1                        `json:"student_task_set"`
 	Reviews                map[domain.AudienceTier]expositor.TierEvaluation `json:"reviews"`
 	ManifestPaths          map[domain.AudienceTier]string                   `json:"manifest_paths"`
 	EvidenceFiles          map[string][]byte                                `json:"evidence_files"`
@@ -234,6 +235,7 @@ func (a M7ExplanationTaxonomyArtifact) Audit(ctx context.Context) (M7Explanation
 	bundleAudit, err := expositor.AuditM7BundleEvidence(expositor.M7BundleEvidenceAuditRequest{
 		EvidenceFS: evidenceFS, ManifestPaths: a.ManifestPaths, Bundle: a.Bundle,
 		Reviews: a.Reviews, Policy: a.Policy, WordLimits: a.WordLimits,
+		StudentTaskSet: a.StudentTaskSet,
 	})
 	if err != nil {
 		return report, fmt.Errorf("persistence: reopen M7 five-tier evidence: %w", err)
@@ -241,7 +243,7 @@ func (a M7ExplanationTaxonomyArtifact) Audit(ctx context.Context) (M7Explanation
 	if !bundleAudit.IntegrityVerified || bundleAudit.Disposition != expositor.M7AuditBlocked || bundleAudit.ExternalIdentityAuthenticated {
 		return report, errors.New("persistence: M7 taxonomy requires integrity-only BLOCKED five-tier evidence")
 	}
-	if err := validateM7TaxonomyEvidenceFiles(a.EvidenceFiles, a.ManifestPaths); err != nil {
+	if err := validateM7TaxonomyEvidenceFiles(a.EvidenceFiles, a.ManifestPaths, a.StudentTaskSet); err != nil {
 		return report, err
 	}
 	authorInputPath := bundleAudit.Tiers[0].Audit.AuthorInputPath
@@ -277,7 +279,7 @@ func (a M7ExplanationTaxonomyArtifact) Audit(ctx context.Context) (M7Explanation
 	for _, tier := range m7ExplanationTiers {
 		manifestPath := a.ManifestPaths[tier]
 		manifestBytes := a.EvidenceFiles[manifestPath]
-		var manifest domain.M7EvidenceManifestV1
+		var manifest domain.M7EvidenceManifestV2
 		if err := decodeStrictEvidenceJSON(manifestBytes, &manifest); err != nil {
 			return report, fmt.Errorf("persistence: decode M7 %s manifest for taxonomy linkage: %w", tier, err)
 		}
@@ -410,7 +412,7 @@ func auditM7ExplanationLift(
 	allStudentRuns := make(map[string]domain.AudienceTier)
 	for _, tierReport := range bundleAudit.Tiers {
 		manifestBytes := evidenceFiles[manifestPaths[tierReport.Tier]]
-		var manifest domain.M7EvidenceManifestV1
+		var manifest domain.M7EvidenceManifestV2
 		if err := decodeStrictEvidenceJSON(manifestBytes, &manifest); err != nil {
 			return false, fmt.Errorf("persistence: decode %s student attempts: %w", tierReport.Tier, err)
 		}
@@ -429,7 +431,7 @@ func auditM7ExplanationLift(
 			}
 			seen[receipt.RunID] = struct{}{}
 			allStudentRuns[receipt.RunID] = tierReport.Tier
-			var attempt domain.M7StudentAttemptOutputV1
+			var attempt domain.M7StudentAttemptOutputV2
 			if err := decodeStrictEvidenceJSON(evidenceFiles[binding.OutputPath], &attempt); err != nil {
 				return false, fmt.Errorf("persistence: decode %s student output %q: %w", tierReport.Tier, binding.ID, err)
 			}
@@ -522,8 +524,33 @@ func validateM7TaxonomySourceBytes(snapshot catalog.Snapshot, problem catalog.Pr
 	return nil
 }
 
-func validateM7TaxonomyEvidenceFiles(files map[string][]byte, manifests map[domain.AudienceTier]string) error {
+func validateM7TaxonomyEvidenceFiles(files map[string][]byte, manifests map[domain.AudienceTier]string, studentTaskSet domain.M7StudentTaskSetV1) error {
 	expected := make(map[string]struct{}, len(files))
+	expected[studentTaskSet.AnswerKeyPath] = struct{}{}
+	expected[studentTaskSet.AnswerKeyCheckPath] = struct{}{}
+	expected[studentTaskSet.Source.SourcePath] = struct{}{}
+	for _, task := range studentTaskSet.Tasks {
+		for _, item := range task.Items {
+			expected[item.SourcePath] = struct{}{}
+		}
+	}
+	keyCheckBytes, ok := files[studentTaskSet.AnswerKeyCheckPath]
+	if !ok {
+		return errors.New("persistence: M7 taxonomy is missing the frozen answer-key check record")
+	}
+	var keyChecks domain.M7StudentAnswerKeyCheckSetV1
+	if err := decodeStrictEvidenceJSON(keyCheckBytes, &keyChecks); err != nil {
+		return fmt.Errorf("persistence: decode M7 answer-key check record: %w", err)
+	}
+	for _, check := range keyChecks.Checks {
+		if check.ReceiptPath == "" || !fs.ValidPath(check.ReceiptPath) || strings.Contains(check.ReceiptPath, "\\") {
+			return errors.New("persistence: M7 answer-key check has an unsafe Lean receipt path")
+		}
+		if _, ok := files[check.ReceiptPath]; !ok {
+			return fmt.Errorf("persistence: M7 answer-key Lean receipt %q is missing", check.ReceiptPath)
+		}
+		expected[check.ReceiptPath] = struct{}{}
+	}
 	for _, tier := range m7ExplanationTiers {
 		manifestPath := manifests[tier]
 		if manifestPath == "" || !fs.ValidPath(manifestPath) || strings.Contains(manifestPath, "\\") {
@@ -534,10 +561,11 @@ func validateM7TaxonomyEvidenceFiles(files map[string][]byte, manifests map[doma
 			return fmt.Errorf("persistence: missing %s M7 manifest bytes", tier)
 		}
 		expected[manifestPath] = struct{}{}
-		var manifest domain.M7EvidenceManifestV1
+		var manifest domain.M7EvidenceManifestV2
 		if err := decodeStrictEvidenceJSON(manifestBytes, &manifest); err != nil {
 			return fmt.Errorf("persistence: decode %s M7 manifest: %w", tier, err)
 		}
+		expected[manifest.StudentTaskSetPath] = struct{}{}
 		bindings := []domain.M7ArtifactBinding{manifest.Author, manifest.RoundTrip, manifest.Canon, manifest.Leakage}
 		bindings = append(bindings, manifest.StudentTrials...)
 		for _, binding := range bindings {
@@ -549,7 +577,12 @@ func validateM7TaxonomyEvidenceFiles(files map[string][]byte, manifests map[doma
 			if err := decodeStrictEvidenceJSON(receiptBytes, &receipt); err != nil {
 				return fmt.Errorf("persistence: decode %s M7 receipt %q: %w", tier, binding.ID, err)
 			}
-			for _, referenced := range []string{binding.RunReceiptPath, receipt.InputPath, binding.OutputPath} {
+			references := []string{binding.RunReceiptPath, receipt.InputPath, binding.OutputPath}
+			if receipt.ProviderResponsePath != "" {
+				references = append(references, receipt.ProviderResponsePath, receipt.ProviderContentPath,
+					receipt.ProviderCostReceiptPath, receipt.ProviderCostLedgerPath)
+			}
+			for _, referenced := range references {
 				if referenced == "" || !fs.ValidPath(referenced) || strings.Contains(referenced, "\\") {
 					return fmt.Errorf("persistence: unsafe %s M7 evidence reference %q", tier, referenced)
 				}

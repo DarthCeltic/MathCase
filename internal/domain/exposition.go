@@ -260,7 +260,7 @@ func (e ExpositionEvaluation) validate() error {
 	if strings.TrimSpace(e.Leakage.Method) == "" || !unit(e.Leakage.NgramOverlap) || !unit(e.Leakage.StructureOverlap) {
 		return errors.New("dossier: exposition leakage audit is incomplete")
 	}
-	if !e.Student.Frozen || e.Student.AttemptBudget <= 0 || !unit(e.Student.TargetBaseline) || !unit(e.Student.TargetWithExposition) || !unit(e.Student.TransferBaseline) || !unit(e.Student.TransferWithExposition) || !unit(e.Student.ProgressLift) {
+	if !e.Student.Frozen || e.Student.AttemptBudget <= 0 || !unit(e.Student.TargetBaseline) || !unit(e.Student.TargetWithExposition) || !unit(e.Student.TransferBaseline) || !unit(e.Student.TransferWithExposition) || !signedUnit(e.Student.ProgressLift) {
 		return errors.New("dossier: exposition student-lift record is invalid")
 	}
 	evidenceIDs := []string{e.RoundTrip.EvidenceID, e.Canon.EvidenceID, e.Leakage.EvidenceID, e.Student.EvidenceID}
@@ -385,4 +385,8 @@ func finite(value float64) bool {
 
 func unit(value float64) bool {
 	return finite(value) && value >= 0 && value <= 1
+}
+
+func signedUnit(value float64) bool {
+	return finite(value) && value >= -1 && value <= 1
 }

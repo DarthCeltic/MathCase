@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mathcase-knowledge-search-receipt-v1.schema.json",
+  "title": "MathCase exact knowledge graph search receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_scope",
+    "problem_id",
+    "statement_sha256",
+    "lean_statement_sha256",
+    "catalog_snapshot_sha256",
+    "graph_manifest_sha256",
+    "graph_index_sha256",
+    "result_set_sha256",
+    "matched_case_ids",
+    "match_count",
+    "statement_hash_correction_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mathcase-knowledge-search-receipt-v1"
+    },
+    "graph_scope": {
+      "enum": ["PUBLIC_SAFE_PARTIAL_SLICE", "OWNER_LOCAL_ONLY"]
+    },
+    "problem_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "statement_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "lean_statement_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "catalog_snapshot_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "graph_manifest_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "graph_index_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "result_set_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "matched_case_ids": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "\\S"
+      }
+    },
+    "match_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "statement_hash_correction_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_build_report_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_index_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_attempts_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "graph_scope": {
+            "const": "OWNER_LOCAL_ONLY"
+          }
+        },
+        "required": ["graph_scope"]
+      },
+      "then": {
+        "required": [
+          "source_build_report_sha256",
+          "source_index_sha256",
+          "source_attempts_sha256"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "graph_scope": {
+            "const": "PUBLIC_SAFE_PARTIAL_SLICE"
+          }
+        },
+        "required": ["graph_scope"]
+      },
+      "then": {
+        "properties": {
+          "statement_hash_correction_count": {
+            "const": 0
+          }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["source_build_report_sha256"] },
+            { "required": ["source_index_sha256"] },
+            { "required": ["source_attempts_sha256"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

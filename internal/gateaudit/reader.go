@@ -396,11 +396,20 @@ func validateHeader(header Header, schema, evidenceID string, gate domain.Verifi
 }
 
 func validateV3ProbeReceipts(root string, receipt V3Receipt, problemID, statementSHA string) error {
-	if len(receipt.ProbeReceipts) != len(receipt.Review.BoundaryProbes) {
-		return errors.New("V3 receipt does not contain one execution receipt per boundary probe")
+	expectedExecutionCount := 0
+	for _, probe := range receipt.Review.BoundaryProbes {
+		if probe.Outcome != domain.V3BoundaryNotApplicable {
+			expectedExecutionCount++
+		}
+	}
+	if len(receipt.ProbeReceipts) != expectedExecutionCount {
+		return errors.New("V3 receipt does not contain exactly one execution receipt per applicable boundary probe")
 	}
 	byID := make(map[string]domain.V3BoundaryProbe, len(receipt.ProbeReceipts))
 	for _, item := range receipt.ProbeReceipts {
+		if item.Probe.Outcome == domain.V3BoundaryNotApplicable {
+			return errors.New("V3 not-applicable boundary probes must not claim an execution receipt")
+		}
 		if _, exists := byID[item.Probe.EvidenceID]; exists {
 			return errors.New("V3 receipt repeats a boundary probe ID")
 		}
@@ -430,7 +439,14 @@ func validateV3ProbeReceipts(root string, receipt V3Receipt, problemID, statemen
 		}
 	}
 	for _, probe := range receipt.Review.BoundaryProbes {
-		if actual, ok := byID[probe.EvidenceID]; !ok || !sameJSON(actual, probe) {
+		actual, ok := byID[probe.EvidenceID]
+		if probe.Outcome == domain.V3BoundaryNotApplicable {
+			if ok {
+				return fmt.Errorf("V3 not-applicable boundary probe %q unexpectedly has an execution receipt", probe.EvidenceID)
+			}
+			continue
+		}
+		if !ok || !sameJSON(actual, probe) {
 			return fmt.Errorf("V3 boundary probe %q is missing or differs from its execution receipt", probe.EvidenceID)
 		}
 	}
@@ -454,7 +470,7 @@ func validateV3PinnedSourceFiles(root string, receipt V3Receipt) error {
 		if digestBytes(data) != item.expected {
 			return fmt.Errorf("V3 %s bytes do not match the typed source pin", item.label)
 		}
-		if item.label == "Lean declaration source" && !LeanDeclarationMatches(data, receipt.Review.Lean.DeclarationName, receipt.Review.Lean.NormalizedStatement) {
+		if item.label == "Lean declaration source" && !LeanDeclarationMatchesExactSource(data, receipt.Review.Lean.DeclarationName, receipt.Review.Lean.NormalizedStatement) {
 			return errors.New("V3 Lean declaration type does not match the pinned M0 formal statement")
 		}
 	}

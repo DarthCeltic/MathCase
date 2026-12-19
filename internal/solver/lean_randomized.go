@@ -231,7 +231,7 @@ func (v LeanVerifier) CheckRandomizedCases(ctx context.Context, request LeanRand
 		OutputTruncated:           stdout.truncated || stderr.truncated,
 		ExitCode:                  0,
 		ElapsedMilliseconds:       ended.Sub(started).Milliseconds(),
-		ExecutionIsolation:        leanExecutionIsolation(runtime.Image),
+		ExecutionIsolation:        leanExecutionIsolationForArgs(runtime.Image, sandboxExecution.CommandArgv),
 		ExecutionImage:            runtime.Image,
 		SandboxExecution:          sandboxExecution,
 	}
@@ -422,7 +422,7 @@ func ValidateRandomizedCheckReceipt(receipt LeanRandomizedCheckReceipt, problem 
 		receipt.CompiledArtifactStatus != "CAPTURED" || receipt.CompiledArtifactError != "" || receipt.ElapsedMilliseconds <= 0 {
 		return errors.New("lean randomized receipt is incomplete, unsuccessful, or lacks the compiled artifact")
 	}
-	if receipt.ExecutionImage == "" || receipt.ExecutionIsolation != leanExecutionIsolation(receipt.ExecutionImage) || receipt.Toolchain != defaultLeanToolchain ||
+	if receipt.ExecutionImage == "" || receipt.ExecutionIsolation != leanExecutionIsolationForArgs(receipt.ExecutionImage, receipt.SandboxExecution.CommandArgv) || receipt.Toolchain != defaultLeanToolchain ||
 		receipt.SandboxExecution.ExecutionMode != LeanExecutionModeDirect || receipt.SandboxExecution.ExitCode == nil || *receipt.SandboxExecution.ExitCode != 0 ||
 		receipt.SandboxExecution.TimedOut || receipt.SandboxExecution.ContainerName == "" || receipt.SandboxExecution.StartedAtUTC.IsZero() ||
 		receipt.SandboxExecution.FinishedAtUTC.Before(receipt.SandboxExecution.StartedAtUTC) || receipt.SandboxExecution.CleanupAttempted {

@@ -17,6 +17,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/DarthCeltic/MathCase/internal/domain"
 	"github.com/DarthCeltic/MathCase/internal/fsutil"
@@ -25,12 +27,28 @@ import (
 )
 
 const (
-	defaultLeanToolchain = "leanprover/lean4:v4.33.1"
-	defaultLeanTimeout   = 2 * time.Minute
-	defaultOutputLimit   = 2 << 20
-	maxLeanProofBytes    = 128 << 10
-	maxLeanTermBytes     = 64 << 10
-	leanVerifierSchema   = "mathcase-lean-verification-v3"
+	defaultLeanToolchain                         = "leanprover/lean4:v4.33.1"
+	defaultLeanTimeout                           = 2 * time.Minute
+	defaultLeanRequestCeiling                    = 6 * time.Minute
+	defaultOutputLimit                           = 2 << 20
+	maxLeanProofBytes                            = 128 << 10
+	maxLeanTermBytes                             = 64 << 10
+	LeanVerificationSchema                       = "mathcase-lean-verification-v4"
+	leanVerifierSchema                           = LeanVerificationSchema
+	legacyLeanVerifierV3                         = "mathcase-lean-verification-v3"
+	leanDefaultTheoremName                       = "mathcase_candidate"
+	leanTransferTheoremName                      = "mathcase_transfer_candidate"
+	leanCandidateModuleName                      = "MathCaseCandidate"
+	leanTransferModuleName                       = "MathCaseTransferConsumer"
+	LeanCandidateBindingPrimeSqrt2ParentReplayR2 = "prime-sqrt2-parent-replay-r2"
+	leanSqrt2ParentReplayBindingR2               = LeanCandidateBindingPrimeSqrt2ParentReplayR2
+	leanSqrt2ParentReplayModuleR2                = "MathCasePrimeSqrt2ReplayR2"
+	leanSqrt2ParentReplayTheoremR2               = "MathCasePrimeSqrt2ReplayR2.prime_divisibility_r2"
+	leanSqrt2ParentReplayNamespace               = "MathCasePrimeSqrt2ReplayR2"
+	leanSqrt2ChildImportModule                   = "MathCaseSqrtTwoInfiniteDescent"
+	leanSqrt2ParentProblemID                     = "hero-prime-divisibility-r1"
+	leanSqrt2ParentStatement                     = "Known-result replay: a prime dividing a square divides the underlying natural number; no novelty claim."
+	leanSqrt2ParentLeanStatement                 = "∀ (p n : Nat), p.Prime → p ∣ n ^ 2 → p ∣ n"
 )
 
 type LeanAttemptDisposition string
@@ -42,9 +60,55 @@ const (
 )
 
 var (
-	leanImportPattern = regexp.MustCompile(`^[A-Z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$`)
-	unsafeLeanPattern = regexp.MustCompile(`(?i)(\brun_tac\b|\brunTermElabM\b|\bunsafe[A-Za-z0-9_]*|\bmacro_rules\b|\bcommand_elab\b|\bterm_elab\b|\btactic_elab\b|\bLean\.Elab\b|\bIO\.|\bSystem\.)`)
+	leanImportPattern   = regexp.MustCompile(`^[A-Z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$`)
+	unsafeLeanPattern   = regexp.MustCompile(`(?i)(\brun_tac\b|\brunTermElabM\b|\bunsafe[A-Za-z0-9_]*|\bmacro_rules\b|\bcommand_elab\b|\bterm_elab\b|\btactic_elab\b|\bLean\.Elab\b|\bIO\.|\bSystem\.)`)
+	blockedProofCommand = regexp.MustCompile(`(?i)#|\b(sorry|admit|axiom|theorem|lemma|def|abbrev|example|instance|opaque|namespace|section|end|import|macro|macro_rules|elab_rules|syntax|notation|attribute|initialize|implemented_by|extern|native_decide|run_cmd)\b`)
 )
+
+type leanCandidateBinding struct {
+	id        string
+	module    string
+	theorem   string
+	namespace string
+}
+
+func resolveLeanCandidateBinding(bindingID string, imports []string, hasImportedArtifact bool) (leanCandidateBinding, error) {
+	if hasImportedArtifact {
+		if bindingID != "" {
+			return leanCandidateBinding{}, errors.New("Lean imported-artifact consumers must use the transfer candidate binding")
+		}
+		return leanCandidateBinding{module: leanTransferModuleName, theorem: leanTransferTheoremName}, nil
+	}
+	if bindingID == "" {
+		return leanCandidateBinding{module: leanCandidateModuleName, theorem: leanDefaultTheoremName}, nil
+	}
+	if bindingID != leanSqrt2ParentReplayBindingR2 || len(imports) != 1 || imports[0] != leanSqrt2ChildImportModule {
+		return leanCandidateBinding{}, errors.New("unsupported versioned Lean candidate binding or import closure")
+	}
+	return leanCandidateBinding{
+		id:        leanSqrt2ParentReplayBindingR2,
+		module:    leanSqrt2ParentReplayModuleR2,
+		theorem:   leanSqrt2ParentReplayTheoremR2,
+		namespace: leanSqrt2ParentReplayNamespace,
+	}, nil
+}
+
+// ValidateLeanCandidateBinding checks that an opt-in generated binding is
+// attached to its one reviewed problem and import closure. The default binding
+// remains backward-compatible and needs no special problem identity.
+func ValidateLeanCandidateBinding(bindingID string, problem domain.MathProblem, imports []string, hasImportedArtifact bool) error {
+	binding, err := resolveLeanCandidateBinding(bindingID, imports, hasImportedArtifact)
+	if err != nil {
+		return err
+	}
+	if binding.id == "" {
+		return nil
+	}
+	if problem.ID != leanSqrt2ParentProblemID || problem.Statement != leanSqrt2ParentStatement || problem.LeanStatement != leanSqrt2ParentLeanStatement {
+		return errors.New("prime-sqrt2-parent-replay-r2 requires the exact reviewed parent problem statement")
+	}
+	return nil
+}
 
 // LeanVerifier compiles a proposed proof in a pinned Lake project inside the
 // configured Docker sandbox and audits the theorem's actual #print axioms output.
@@ -57,73 +121,102 @@ type LeanVerifier struct {
 	// ImportPreparationReceiptPath is an optional, explicit local preparation;
 	// unsupported or invalid preparations select the existing cold execution.
 	ImportPreparationReceiptPath string
+	RequireImportPreparation     bool
 	importPreparationRoot        string // test-only owner-root injection; production uses cwd
 	ProjectRoot                  string
 	WorkspaceRoot                string
 	ReceiptRoot                  string
 	ExpectedToolchain            string
 	Imports                      []string
-	AllowedAxioms                []string
-	Timeout                      time.Duration
-	MaxOutputBytes               int
-	Now                          func() time.Time
+	ImportedArtifact             *LeanImportedArtifact
+	// CandidateBinding selects one narrowly versioned generated module/theorem
+	// binding. Empty preserves the historical MathCaseCandidate contract.
+	CandidateBinding string
+	AllowedAxioms    []string
+	Timeout          time.Duration
+	MaxOutputBytes   int
+	Now              func() time.Time
+	// StepLogPath, when set, appends a JSON-lines timing log of each container
+	// step (start, launch, Docker phase, finish). It is a diagnostic file only and
+	// is never part of a receipt or a verdict.
+	StepLogPath string
+	// RequestCeiling is the overall limit for one verification request; each
+	// container step also has its own Timeout. Zero means six minutes.
+	RequestCeiling time.Duration
+}
+
+// leanRequestLimits returns the per-step limit and the per-request ceiling.
+func (v LeanVerifier) leanRequestLimits() (time.Duration, time.Duration) {
+	step, ceiling := v.Timeout, v.RequestCeiling
+	if step <= 0 {
+		step = defaultLeanTimeout
+	}
+	if ceiling <= 0 {
+		ceiling = defaultLeanRequestCeiling
+	}
+	return step, ceiling
 }
 
 type LeanVerificationReceipt struct {
-	SchemaVersion              string                 `json:"schema_version"`
-	EvidenceID                 string                 `json:"evidence_id"`
-	RecordedAtUTC              time.Time              `json:"recorded_at_utc"`
-	ProblemID                  string                 `json:"problem_id"`
-	InputProof                 string                 `json:"input_proof,omitempty"`
-	ProblemStatementSHA256     string                 `json:"problem_statement_sha256"`
-	ProofSHA256                string                 `json:"proof_sha256"`
-	GeneratedSourceSHA256      string                 `json:"generated_source_sha256"`
-	ArtifactSnapshotSchema     string                 `json:"artifact_snapshot_schema,omitempty"`
-	GeneratedSource            string                 `json:"generated_source,omitempty"`
-	CompiledArtifactStatus     string                 `json:"compiled_artifact_status,omitempty"`
-	CompiledArtifact           []byte                 `json:"compiled_artifact_base64,omitempty"`
-	CompiledArtifactSHA256     string                 `json:"compiled_artifact_sha256,omitempty"`
-	CompiledArtifactSize       int64                  `json:"compiled_artifact_size_bytes,omitempty"`
-	CompiledArtifactError      string                 `json:"compiled_artifact_error,omitempty"`
-	ProjectSnapshotSHA256      string                 `json:"project_snapshot_sha256"`
-	ProjectSnapshot            LeanProjectSnapshot    `json:"project_snapshot"`
-	SnapshotID                 string                 `json:"snapshot_id"`
-	SnapshotManifestPath       string                 `json:"snapshot_manifest_path"`
-	SnapshotManifestSHA256     string                 `json:"snapshot_manifest_sha256"`
-	SnapshotImageCheck         LeanSnapshotImageCheck `json:"snapshot_image_check"`
-	Toolchain                  string                 `json:"toolchain"`
-	LeanVersion                string                 `json:"lean_version"`
-	LeanVersionCheck           LeanVersionCheck       `json:"lean_version_check"`
-	LeanPreflightEvidenceID    string                 `json:"lean_preflight_evidence_id,omitempty"`
-	LeanPreflightReceiptSHA256 string                 `json:"lean_preflight_receipt_sha256,omitempty"`
-	LeanPreflightReceiptSchema string                 `json:"lean_preflight_receipt_schema,omitempty"`
-	Imports                    []string               `json:"imports"`
-	AllowedAxioms              []string               `json:"allowed_axioms"`
-	ObservedAxioms             []string               `json:"observed_axioms"`
-	KernelPassed               bool                   `json:"kernel_passed"`
-	AxiomsPassed               bool                   `json:"axioms_passed"`
-	Status                     string                 `json:"status"`
-	Summary                    string                 `json:"summary"`
-	AxiomOutput                string                 `json:"axiom_output,omitempty"`
-	StdoutSHA256               string                 `json:"stdout_sha256"`
-	StderrSHA256               string                 `json:"stderr_sha256"`
-	StdoutExcerpt              string                 `json:"stdout_excerpt,omitempty"`
-	StderrExcerpt              string                 `json:"stderr_excerpt,omitempty"`
-	StdoutCapturedSHA256       string                 `json:"stdout_captured_sha256,omitempty"`
-	StderrCapturedSHA256       string                 `json:"stderr_captured_sha256,omitempty"`
-	StdoutPrefix               []byte                 `json:"stdout_prefix_base64,omitempty"`
-	StderrPrefix               []byte                 `json:"stderr_prefix_base64,omitempty"`
-	StdoutBytesObserved        int64                  `json:"stdout_bytes_observed,omitempty"`
-	StderrBytesObserved        int64                  `json:"stderr_bytes_observed,omitempty"`
-	StdoutBytesCaptured        int64                  `json:"stdout_bytes_captured,omitempty"`
-	StderrBytesCaptured        int64                  `json:"stderr_bytes_captured,omitempty"`
-	OutputLimitBytes           int64                  `json:"output_limit_bytes,omitempty"`
-	OutputTruncated            bool                   `json:"output_truncated"`
-	ExitCode                   int                    `json:"exit_code"`
-	ElapsedMilliseconds        int64                  `json:"elapsed_milliseconds"`
-	ExecutionIsolation         string                 `json:"execution_isolation"`
-	ExecutionImage             string                 `json:"execution_image"`
-	SandboxExecution           LeanSandboxExecution   `json:"sandbox_execution"`
+	SchemaVersion              string                        `json:"schema_version"`
+	EvidenceID                 string                        `json:"evidence_id"`
+	RecordedAtUTC              time.Time                     `json:"recorded_at_utc"`
+	ProblemID                  string                        `json:"problem_id"`
+	InputProof                 string                        `json:"input_proof,omitempty"`
+	ProblemStatementSHA256     string                        `json:"problem_statement_sha256"`
+	ProofSHA256                string                        `json:"proof_sha256"`
+	GeneratedSourceSHA256      string                        `json:"generated_source_sha256"`
+	ArtifactSnapshotSchema     string                        `json:"artifact_snapshot_schema,omitempty"`
+	GeneratedSource            string                        `json:"generated_source,omitempty"`
+	CompiledArtifactStatus     string                        `json:"compiled_artifact_status,omitempty"`
+	CompiledArtifact           []byte                        `json:"compiled_artifact_base64,omitempty"`
+	CompiledArtifactSHA256     string                        `json:"compiled_artifact_sha256,omitempty"`
+	CompiledArtifactSize       int64                         `json:"compiled_artifact_size_bytes,omitempty"`
+	CompiledArtifactError      string                        `json:"compiled_artifact_error,omitempty"`
+	ProjectSnapshotSHA256      string                        `json:"project_snapshot_sha256"`
+	ProjectSnapshot            LeanProjectSnapshot           `json:"project_snapshot"`
+	SnapshotID                 string                        `json:"snapshot_id"`
+	SnapshotManifestPath       string                        `json:"snapshot_manifest_path"`
+	SnapshotManifestSHA256     string                        `json:"snapshot_manifest_sha256"`
+	SnapshotImageCheck         LeanSnapshotImageCheck        `json:"snapshot_image_check"`
+	Toolchain                  string                        `json:"toolchain"`
+	LeanVersion                string                        `json:"lean_version"`
+	LeanVersionCheck           LeanVersionCheck              `json:"lean_version_check"`
+	LeanPreflightEvidenceID    string                        `json:"lean_preflight_evidence_id,omitempty"`
+	LeanPreflightReceiptSHA256 string                        `json:"lean_preflight_receipt_sha256,omitempty"`
+	LeanPreflightReceiptSchema string                        `json:"lean_preflight_receipt_schema,omitempty"`
+	Imports                    []string                      `json:"imports"`
+	ImportedArtifacts          []LeanImportedArtifactReceipt `json:"imported_artifacts,omitempty"`
+	TheoremName                string                        `json:"theorem_name,omitempty"`
+	CandidateModuleName        string                        `json:"candidate_module_name,omitempty"`
+	CandidateBinding           string                        `json:"candidate_binding,omitempty"`
+	AllowedAxioms              []string                      `json:"allowed_axioms"`
+	ObservedAxioms             []string                      `json:"observed_axioms"`
+	KernelPassed               bool                          `json:"kernel_passed"`
+	AxiomsPassed               bool                          `json:"axioms_passed"`
+	Status                     string                        `json:"status"`
+	Summary                    string                        `json:"summary"`
+	AxiomOutput                string                        `json:"axiom_output,omitempty"`
+	BoundAudit                 *LeanBoundAuditEvidence       `json:"bound_audit,omitempty"`
+	StdoutSHA256               string                        `json:"stdout_sha256"`
+	StderrSHA256               string                        `json:"stderr_sha256"`
+	StdoutExcerpt              string                        `json:"stdout_excerpt,omitempty"`
+	StderrExcerpt              string                        `json:"stderr_excerpt,omitempty"`
+	StdoutCapturedSHA256       string                        `json:"stdout_captured_sha256,omitempty"`
+	StderrCapturedSHA256       string                        `json:"stderr_captured_sha256,omitempty"`
+	StdoutPrefix               []byte                        `json:"stdout_prefix_base64,omitempty"`
+	StderrPrefix               []byte                        `json:"stderr_prefix_base64,omitempty"`
+	StdoutBytesObserved        int64                         `json:"stdout_bytes_observed,omitempty"`
+	StderrBytesObserved        int64                         `json:"stderr_bytes_observed,omitempty"`
+	StdoutBytesCaptured        int64                         `json:"stdout_bytes_captured,omitempty"`
+	StderrBytesCaptured        int64                         `json:"stderr_bytes_captured,omitempty"`
+	OutputLimitBytes           int64                         `json:"output_limit_bytes,omitempty"`
+	OutputTruncated            bool                          `json:"output_truncated"`
+	ExitCode                   int                           `json:"exit_code"`
+	ElapsedMilliseconds        int64                         `json:"elapsed_milliseconds"`
+	ExecutionIsolation         string                        `json:"execution_isolation"`
+	ExecutionImage             string                        `json:"execution_image"`
+	SandboxExecution           LeanSandboxExecution          `json:"sandbox_execution"`
 }
 
 type lakeManifest struct {
@@ -190,11 +283,20 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 	if ctx == nil {
 		return Verification{}, errors.New("lean verifier: context is required")
 	}
+	if stepLog, err := openLeanStepLog(v.StepLogPath); err != nil {
+		return Verification{}, err
+	} else if stepLog != nil {
+		defer stepLog.Close()
+		ctx = withLeanStepLog(ctx, stepLog)
+	}
 	if err := state.ValidateIdentifier("problem ID", problem.ID); err != nil {
 		return Verification{}, err
 	}
 	if strings.TrimSpace(problem.Statement) == "" {
 		return Verification{}, errors.New("lean verifier: informal problem statement is required for evidence binding")
+	}
+	if v.RequireImportPreparation && strings.TrimSpace(v.ImportPreparationReceiptPath) == "" {
+		return Verification{}, errors.New("lean verifier: a required import preparation receipt path is missing; cold execution is disabled")
 	}
 	if err := ValidateLeanStatement(problem.LeanStatement); err != nil {
 		return Verification{}, fmt.Errorf("lean verifier: %w", err)
@@ -208,6 +310,16 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 	if err != nil {
 		return Verification{}, err
 	}
+	binding, err := resolveLeanCandidateBinding(v.CandidateBinding, imports, v.ImportedArtifact != nil)
+	if err != nil {
+		return Verification{}, fmt.Errorf("lean verifier: candidate binding: %w", err)
+	}
+	if err := ValidateLeanCandidateBinding(v.CandidateBinding, problem, imports, v.ImportedArtifact != nil); err != nil {
+		return Verification{}, fmt.Errorf("lean verifier: candidate binding: %w", err)
+	}
+	if err := v.ImportedArtifact.Validate(imports); err != nil {
+		return Verification{}, fmt.Errorf("lean verifier: imported MathCase artifact: %w", err)
+	}
 	now := v.Now
 	if now == nil {
 		now = time.Now
@@ -216,6 +328,14 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 	runtime, err := v.prepareLeanSnapshotRuntime(ctx, imports)
 	if err != nil {
 		return Verification{}, err
+	}
+	if v.ImportedArtifact != nil && (v.ImportedArtifact.SourceSnapshotID != runtime.Manifest.SnapshotID ||
+		v.ImportedArtifact.SourceSnapshotManifestSHA256 != runtime.ManifestSHA256 ||
+		v.ImportedArtifact.SourceImage != runtime.Image || v.ImportedArtifact.SourceToolchain != runtime.Manifest.Toolchain) {
+		return Verification{}, errors.New("lean verifier: imported MathCase artifact was not compiled by this exact snapshot, image, and toolchain")
+	}
+	if v.RequireImportPreparation && !leanImportSupported(runtime, imports) {
+		return Verification{}, errors.New("lean verifier: required warm import preparation is unsupported for this exact image, manifest, or import list")
 	}
 	toolchain := runtime.Manifest.Toolchain
 	allowedAxioms, err := validateAllowedAxioms(v.AllowedAxioms)
@@ -227,17 +347,18 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		return Verification{}, fmt.Errorf("lean verifier: hash problem statement: %w", err)
 	}
 	proofHash := sha256.Sum256([]byte(proof))
-	source := generatedLeanSource(problem.LeanStatement, proofBody, imports)
+	theoremName := binding.theorem
+	candidateModuleName := binding.module
+	source := generatedLeanSourceForBinding(problem.LeanStatement, proofBody, imports, binding)
 	sourceHash := sha256.Sum256([]byte(source))
 	evidenceID, err := newLeanEvidenceID()
 	if err != nil {
 		return Verification{}, fmt.Errorf("lean verifier: create evidence ID: %w", err)
 	}
 
-	timeout := v.Timeout
-	if timeout <= 0 {
-		timeout = defaultLeanTimeout
-	}
+	timeout, ceiling := v.leanRequestLimits()
+	ctx, cancelRequest := newLeanRequestContext(ctx, timeout, ceiling)
+	defer cancelRequest()
 	maxOutput := v.MaxOutputBytes
 	if maxOutput <= 0 || maxOutput > defaultOutputLimit {
 		maxOutput = defaultOutputLimit
@@ -247,11 +368,21 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		return Verification{}, err
 	}
 	defer os.RemoveAll(workspace)
-	const sourceName = "MathCaseCandidate.lean"
-	const artifactName = "MathCaseCandidate.olean"
+	sourceName := candidateModuleName + ".lean"
+	artifactName := candidateModuleName + ".olean"
 	candidatePath, err := writeLeanCandidateInput(workspace, sourceName, []byte(source))
 	if err != nil {
 		return Verification{}, fmt.Errorf("lean verifier: stage read-only candidate input: %w", err)
+	}
+	importedArtifactRoot := ""
+	if v.ImportedArtifact != nil {
+		importedArtifactRoot = filepath.Join(workspace, "imports")
+		if err := os.Mkdir(importedArtifactRoot, 0o755); err != nil {
+			return Verification{}, fmt.Errorf("lean verifier: create imported artifact staging directory: %w", err)
+		}
+		if err := os.WriteFile(filepath.Join(importedArtifactRoot, v.ImportedArtifact.ModuleName+".olean"), v.ImportedArtifact.ArtifactBytes, 0o444); err != nil {
+			return Verification{}, fmt.Errorf("lean verifier: stage imported MathCase artifact: %w", err)
+		}
 	}
 	var leanVersionCheck LeanVersionCheck
 	var preflightEvidenceID, preflightReceiptSHA256, preflightReceiptSchema string
@@ -281,6 +412,7 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 	} else {
 		versionCtx, cancelVersion := newLeanPhaseContext(ctx, timeout)
 		leanVersionCheck, versionErr = runLeanSnapshotVersion(versionCtx, runtime, maxOutput)
+		leanVersionCheck.Execution.RequestedTimeoutMilliseconds = timeout.Milliseconds()
 		cancelVersion()
 	}
 	if versionErr != nil {
@@ -317,15 +449,25 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		return Verification{}, err
 	}
 
-	proofCtx, cancelProof := newLeanPhaseContext(ctx, timeout)
-	prepared := v.prepareOptionalLeanImports(proofCtx, runtime, imports, workspace, hex.EncodeToString(sourceHash[:]))
-	stdout, stderr, runErr, sandboxExecution := runLeanSnapshotPreparedCommand(proofCtx, runtime, candidatePath, sourceName, hex.EncodeToString(sourceHash[:]), artifactRoot, artifactName, []string{"--root=/mathcase/input", "-o", "/mathcase/output/" + artifactName, "/mathcase/input/" + sourceName}, maxOutput, prepared)
-	proofContextErr := proofCtx.Err()
-	cancelProof()
-	ended := now().UTC()
-	if ended.Before(started) {
-		ended = started
+	// Each container step has its own deadline (the version check above and every
+	// audit step below), under one ceiling for the whole request.
+	proofCtx, cancelProof := context.WithCancel(ctx)
+	auditCovered := leanBindingCoveredByIsolatedAudit(theoremName, candidateModuleName, v.ImportedArtifact != nil)
+	var bound *preparedLeanBoundAudit
+	if auditCovered {
+		bound, err = prepareLeanBoundAudit(proofCtx, runtime, workspace, problem.LeanStatement, imports, maxOutput)
+		if err != nil {
+			cancelProof()
+			return Verification{}, fmt.Errorf("lean verifier: prepare trusted audit: %w", err)
+		}
 	}
+	prepared := v.prepareOptionalLeanImports(proofCtx, runtime, imports, workspace, hex.EncodeToString(sourceHash[:]))
+	if v.RequireImportPreparation && prepared == nil {
+		cancelProof()
+		return Verification{}, errors.New("lean verifier: required import preparation did not reopen and qualify; cold execution is disabled")
+	}
+	stdout, stderr, runErr, sandboxExecution := runLeanSnapshotPreparedCommand(proofCtx, runtime, candidatePath, sourceName, hex.EncodeToString(sourceHash[:]), artifactRoot, artifactName, []string{"--root=/mathcase/input", "-o", "/mathcase/output/" + artifactName, "/mathcase/input/" + sourceName}, maxOutput, prepared, v.RequireImportPreparation, importedArtifactRoot)
+	sandboxExecution.RequestedTimeoutMilliseconds = timeout.Milliseconds()
 	outputTruncated := stdout.truncated || stderr.truncated
 	compiledArtifact := []byte(nil)
 	compiledArtifactStatus := "NOT_PRODUCED"
@@ -337,9 +479,27 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 	axiomOutput := ""
 	var observedAxioms []string
 	outputParsed := false
-	if !outputTruncated {
-		axiomOutput = stdout.String()
-		observedAxioms, outputParsed = verification.ParseAxiomOutput("mathcase_candidate", axiomOutput)
+	var boundEvidence *LeanBoundAuditEvidence
+	if kernelPassed && compiledArtifactStatus == "CAPTURED" {
+		if !auditCovered {
+			cancelProof()
+			return Verification{}, fmt.Errorf("lean verifier: %s: the isolated audit covers only the default candidate theorem; this binding is refused", LeanIsolatedAuditNotCovered)
+		}
+		var verdict boundLeanVerdict
+		boundEvidence, verdict, err = runLeanBoundAudit(proofCtx, runtime, workspace, bound, compiledArtifact, allowedAxioms, maxOutput)
+		if err != nil {
+			cancelProof()
+			return Verification{}, fmt.Errorf("lean verifier: bound audit failed closed: %w", err)
+		}
+		observedAxioms = verdict.Axioms
+		axiomOutput = boundAxiomOutput(observedAxioms)
+		outputParsed = true
+	}
+	proofContextErr := leanExecutionContextError(sandboxExecution.ContextStatusAtCompletion)
+	cancelProof()
+	ended := now().UTC()
+	if ended.Before(started) {
+		ended = started
 	}
 	axiomEvidenceID := evidenceID
 	axiomPassed := false
@@ -348,7 +508,7 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 			ProblemID:              problem.ID,
 			ProblemStatementSHA256: statementHash,
 			ProofSHA256:            hex.EncodeToString(proofHash[:]),
-			Theorem:                "mathcase_candidate",
+			Theorem:                theoremName,
 			PrintOutput:            axiomOutput,
 			ObservedAxioms:         observedAxioms,
 			AllowedAxioms:          allowedAxioms,
@@ -388,11 +548,11 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 			axiomPassed = false
 			exitCode = -1
 		}
-	} else if !outputParsed {
+	} else if !outputParsed && compiledArtifactStatus == "CAPTURED" {
 		status = "AXIOM_OUTPUT_INVALID"
 		summary = "Lean compiled the candidate, but the theorem axiom output was missing or malformed."
 		axiomPassed = false
-	} else if !axiomPassed {
+	} else if outputParsed && !axiomPassed {
 		status = "AXIOM_POLICY_REJECTED"
 		summary = "Lean compiled the candidate, but its theorem depends on an axiom outside the approved set."
 	}
@@ -473,6 +633,10 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		LeanPreflightReceiptSHA256: preflightReceiptSHA256,
 		LeanPreflightReceiptSchema: preflightReceiptSchema,
 		Imports:                    imports,
+		ImportedArtifacts:          importedArtifactReceipts(v.ImportedArtifact),
+		TheoremName:                theoremName,
+		CandidateModuleName:        candidateModuleName,
+		CandidateBinding:           binding.id,
 		AllowedAxioms:              allowedAxioms,
 		ObservedAxioms:             observedAxioms,
 		KernelPassed:               kernelPassed,
@@ -480,6 +644,7 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		Status:                     status,
 		Summary:                    summary,
 		AxiomOutput:                axiomOutput,
+		BoundAudit:                 boundEvidence,
 		StdoutSHA256:               stdoutSHA256,
 		StderrSHA256:               stderrSHA256,
 		StdoutExcerpt:              stdoutExcerpt,
@@ -496,7 +661,7 @@ func (v LeanVerifier) Verify(ctx context.Context, problem domain.MathProblem, pr
 		OutputTruncated:            outputTruncated,
 		ExitCode:                   exitCode,
 		ElapsedMilliseconds:        ended.Sub(started).Milliseconds(),
-		ExecutionIsolation:         leanExecutionIsolation(runtime.Image),
+		ExecutionIsolation:         leanExecutionIsolationForArgs(runtime.Image, sandboxExecution.CommandArgv),
 		ExecutionImage:             runtime.Image,
 		SandboxExecution:           sandboxExecution,
 	}
@@ -565,7 +730,7 @@ func ValidateExecutionBoundAttemptReceipt(receipt LeanVerificationReceipt, probl
 		return LeanAttemptProofPassed, nil
 	case "KERNEL_REJECTED":
 		if receipt.KernelPassed || receipt.AxiomsPassed || receipt.OutputTruncated || receipt.ExitCode <= 0 || receipt.ExitCode >= 125 ||
-			checks.axiomOutputParsed || len(checks.observed) != 0 || receipt.CompiledArtifactStatus != "NOT_PRODUCED" ||
+			receipt.CompiledArtifactStatus != "NOT_PRODUCED" ||
 			!leanCompilerRejectedDiagnostic(receipt.StdoutExcerpt+"\n"+receipt.StderrExcerpt) {
 			return "", errors.New("Lean attempt KERNEL_REJECTED status lacks a bounded compiler-rejection result")
 		}
@@ -649,7 +814,8 @@ type executionBoundReceiptChecks struct {
 
 func validateExecutionBoundReceiptInputs(receipt LeanVerificationReceipt, problem domain.MathProblem) (executionBoundReceiptChecks, error) {
 	checks := executionBoundReceiptChecks{allowedAxioms: make(map[string]struct{})}
-	if receipt.SchemaVersion != leanVerifierSchema {
+	if receipt.SchemaVersion != leanVerifierSchema && !(receipt.SchemaVersion == legacyLeanVerifierV3 &&
+		len(receipt.ImportedArtifacts) == 0 && receipt.TheoremName == "" && receipt.CandidateModuleName == "" && receipt.CandidateBinding == "") {
 		return checks, fmt.Errorf("Lean receipt schema %q lacks the current execution-bound input and sandbox fields", receipt.SchemaVersion)
 	}
 	if receipt.EvidenceID == "" || receipt.ProblemID != problem.ID {
@@ -687,7 +853,29 @@ func validateExecutionBoundReceiptInputs(receipt LeanVerificationReceipt, proble
 	if err != nil {
 		return checks, err
 	}
-	source := generatedLeanSource(problem.LeanStatement, proofBody, imports)
+	importedModules, err := validateLeanImportedArtifactReceipts(receipt.ImportedArtifacts, imports)
+	if err != nil {
+		return checks, err
+	}
+	binding, err := resolveLeanCandidateBinding(receipt.CandidateBinding, imports, len(importedModules) == 1)
+	if err != nil {
+		return checks, fmt.Errorf("Lean receipt candidate binding is unsupported: %w", err)
+	}
+	if err := ValidateLeanCandidateBinding(receipt.CandidateBinding, problem, imports, len(importedModules) == 1); err != nil {
+		return checks, fmt.Errorf("Lean receipt candidate binding does not match the exact problem: %w", err)
+	}
+	theoremName := receipt.TheoremName
+	if theoremName == "" {
+		theoremName = binding.theorem
+	}
+	candidateModuleName := receipt.CandidateModuleName
+	if candidateModuleName == "" {
+		candidateModuleName = binding.module
+	}
+	if theoremName != binding.theorem || candidateModuleName != binding.module {
+		return checks, errors.New("Lean receipt theorem and module names do not match its candidate binding")
+	}
+	source := generatedLeanSourceForBinding(problem.LeanStatement, proofBody, imports, binding)
 	sourceDigest := sha256.Sum256([]byte(source))
 	if receipt.GeneratedSourceSHA256 != hex.EncodeToString(sourceDigest[:]) {
 		return checks, errors.New("Lean receipt generated-source digest does not match its retained proof and dossier statement")
@@ -707,6 +895,13 @@ func validateExecutionBoundReceiptInputs(receipt LeanVerificationReceipt, proble
 	manifest, err := validateReceiptSnapshotLink(receipt.SnapshotID, receipt.SnapshotManifestPath, receipt.SnapshotManifestSHA256, receipt.ExecutionImage, receipt.ProjectSnapshot)
 	if err != nil {
 		return checks, err
+	}
+	for _, imported := range receipt.ImportedArtifacts {
+		if imported.SourceSnapshotID != receipt.SnapshotID || imported.SourceSnapshotManifestSHA256 != receipt.SnapshotManifestSHA256 ||
+			imported.SourceImage != receipt.ExecutionImage || imported.SourceToolchain != receipt.Toolchain ||
+			containsString(manifest.AllowedImports, imported.ModuleName) {
+			return checks, errors.New("Lean receipt imported artifact is not isolated from, or does not match, the qualified snapshot")
+		}
 	}
 	if err := validateLeanSnapshotImageCheck(receipt.SnapshotImageCheck, manifest, receipt.ExecutionImage); err != nil {
 		return checks, err
@@ -733,10 +928,27 @@ func validateExecutionBoundReceiptInputs(receipt LeanVerificationReceipt, proble
 		if !validReceiptOutputDigest(receipt.StdoutExcerpt, receipt.StdoutSHA256) || !validReceiptOutputDigest(receipt.StderrExcerpt, receipt.StderrSHA256) {
 			return checks, errors.New("Lean receipt captured output does not match its recorded stdout/stderr digests")
 		}
-		if receipt.AxiomOutput != receipt.StdoutExcerpt {
-			return checks, errors.New("Lean receipt axiom output is not the exact captured stdout")
+		if receipt.BoundAudit != nil {
+			verdict, auditErr := validateLeanBoundAudit(receipt.BoundAudit, receipt, problem.LeanStatement, manifest)
+			if auditErr != nil {
+				return checks, fmt.Errorf("Lean receipt isolated audit is invalid: %w", auditErr)
+			}
+			if receipt.AxiomOutput != boundAxiomOutput(verdict.Axioms) {
+				return checks, errors.New("Lean receipt axiom output does not match the isolated audit")
+			}
+			observed, parsed = verification.ParseAxiomOutput(leanDefaultTheoremName, receipt.AxiomOutput)
+		} else if !knownLeanReceiptStatus(receipt.Status) {
+			return checks, fmt.Errorf("Lean receipt status %q is not a recognised attempt status", receipt.Status)
+		} else if receipt.Status == "KERNEL_REJECTED" && receipt.CompiledArtifactStatus == "NOT_PRODUCED" {
+			// A compiler rejection can never close a case, so its axiom text stays untrusted information.
+			observed, parsed = verification.ParseAxiomOutput(theoremName, receipt.AxiomOutput)
+		} else if receipt.AxiomOutput != "" || len(receipt.ObservedAxioms) != 0 || receipt.CompiledArtifactStatus == "CAPTURED" ||
+			receipt.Status == "PASSED" || receipt.Status == "AXIOM_POLICY_REJECTED" {
+			if !leanBindingCoveredByIsolatedAudit(theoremName, candidateModuleName, len(importedModules) == 1) {
+				return checks, fmt.Errorf("Lean receipt %s: the isolated audit covers only the default candidate theorem", LeanIsolatedAuditNotCovered)
+			}
+			return checks, errors.New("Lean receipt lacks an isolated environment audit")
 		}
-		observed, parsed = verification.ParseAxiomOutput("mathcase_candidate", receipt.AxiomOutput)
 		if parsed && !sameSortedStrings(observed, receipt.ObservedAxioms) {
 			return checks, errors.New("Lean receipt observed axioms do not match its captured output")
 		}
@@ -744,7 +956,7 @@ func validateExecutionBoundReceiptInputs(receipt LeanVerificationReceipt, proble
 			return checks, errors.New("Lean receipt claims observed axioms without parseable captured output")
 		}
 	}
-	if len(receipt.AllowedAxioms) == 0 {
+	if receipt.AllowedAxioms == nil {
 		return checks, errors.New("Lean receipt has no explicit allowed-axiom policy")
 	}
 	allowed, err := validateAllowedAxioms(receipt.AllowedAxioms)
@@ -910,17 +1122,32 @@ func validateSandboxExecutionInvocation(receipt LeanVerificationReceipt) error {
 		return errors.New("Lean receipt is missing the captured Docker executable, container, or argv")
 	}
 	args := execution.CommandArgv[1:]
-	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128"}
+	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=128"}
 	for _, value := range required {
 		if !containsArg(args, value) {
 			return fmt.Errorf("Lean receipt Docker argv is missing required isolation argument %q", value)
 		}
+	}
+	if _, err := leanSandboxResourceProfileFromArgs(args); err != nil {
+		return fmt.Errorf("Lean receipt Docker argv has an invalid resource profile: %w", err)
 	}
 	if !containsArg(args, "--name") || !containsArg(args, execution.ContainerName) || !containsArg(args, receipt.ExecutionImage) {
 		return errors.New("Lean receipt Docker argv does not bind its container and immutable image")
 	}
 	if !leanSandboxImagePattern.MatchString(receipt.ExecutionImage) || !strings.Contains(receipt.ExecutionIsolation, receipt.ExecutionImage) {
 		return errors.New("Lean receipt does not identify its immutable execution image")
+	}
+	imports, err := validateLeanImports(receipt.Imports)
+	if err != nil {
+		return err
+	}
+	importedModules, err := validateLeanImportedArtifactReceipts(receipt.ImportedArtifacts, imports)
+	if err != nil {
+		return err
+	}
+	candidateModuleName := receipt.CandidateModuleName
+	if candidateModuleName == "" {
+		candidateModuleName = leanCandidateModuleName
 	}
 	if receipt.ArtifactSnapshotSchema == LeanArtifactSnapshotSchemaVersion {
 		if execution.ExecutionMode != LeanExecutionModeDirect {
@@ -936,8 +1163,8 @@ func validateSandboxExecutionInvocation(receipt LeanVerificationReceipt) error {
 		if execution.ImportPreparation != nil && execution.ImportPreparation.ConsumerSourceSHA256 != receipt.GeneratedSourceSHA256 {
 			return errors.New("Lean receipt import preparation consumer source differs")
 		}
-		if err := validateLeanSnapshotInvocation(execution, receipt.ExecutionImage, strings.Join(manifest.ModuleSearchPath, ":"), "MathCaseCandidate.lean", "MathCaseCandidate.olean", true,
-			leanSnapshotRuntime{Imports: receipt.Imports, Docker: execution.DockerExecutable, Image: receipt.ExecutionImage, Manifest: manifest, ManifestPath: receipt.SnapshotManifestPath, ManifestSHA256: receipt.SnapshotManifestSHA256}); err != nil {
+		if err := validateLeanSnapshotInvocation(execution, receipt.ExecutionImage, leanSnapshotModuleSearchPath(manifest, importedModules), candidateModuleName+".lean", candidateModuleName+".olean", true,
+			leanSnapshotRuntime{Imports: receipt.Imports, ImportedArtifacts: receipt.ImportedArtifacts, Docker: execution.DockerExecutable, Image: receipt.ExecutionImage, Manifest: manifest, ManifestPath: receipt.SnapshotManifestPath, ManifestSHA256: receipt.SnapshotManifestSHA256}); err != nil {
 			return fmt.Errorf("Lean receipt Docker argv is not bound to its qualified snapshot: %w", err)
 		}
 	} else if !containsArgPrefix(args, "type=bind,source=", ",target=/mathcase/project,readonly") ||
@@ -1017,11 +1244,19 @@ func validateLeanVersionCheck(check LeanVersionCheck, version string, manifest L
 		return errors.New("Lean version check did not finish before the proof execution")
 	}
 	args := execution.CommandArgv[1:]
-	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128"}
+	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=128"}
 	for _, value := range required {
 		if !containsArg(args, value) {
 			return fmt.Errorf("Lean version check Docker argv is missing required isolation argument %q", value)
 		}
+	}
+	if _, err := leanSandboxResourceProfileFromArgs(args); err != nil {
+		return fmt.Errorf("Lean version check Docker argv has an invalid resource profile: %w", err)
+	}
+	proofProfile, proofProfileErr := leanSandboxResourceProfileFromArgs(proofExecution.CommandArgv)
+	versionProfile, versionProfileErr := leanSandboxResourceProfileFromArgs(args)
+	if proofProfileErr != nil || versionProfileErr != nil || proofProfile != versionProfile {
+		return errors.New("Lean version check and proof execution resource profiles differ")
 	}
 	if !containsArg(args, "--name") || !containsArg(args, execution.ContainerName) || !containsArg(args, image) || !leanSandboxImagePattern.MatchString(image) {
 		return errors.New("Lean version check Docker argv does not bind its container and immutable image")
@@ -1119,7 +1354,11 @@ func normalizeLeanProof(proof string) (string, error) {
 	if len(proof) > maxLeanProofBytes || strings.ContainsRune(proof, '\x00') {
 		return "", errors.New("lean verifier: proof is missing or exceeds the local input limit")
 	}
-	trimmed := strings.TrimSpace(proof)
+	trimmed, err := normalizeLeanLineEndings(proof)
+	if err != nil {
+		return "", err
+	}
+	trimmed = strings.TrimSpace(trimmed)
 	if len(trimmed) < 2 || trimmed[:2] != "by" || (len(trimmed) > 2 && !isLeanSpace(trimmed[2]) && trimmed[2] != '\n') {
 		return "", errors.New("lean verifier: proof candidate must be a Lean by-block")
 	}
@@ -1127,10 +1366,147 @@ func normalizeLeanProof(proof string) (string, error) {
 	if body == "" {
 		return "", errors.New("lean verifier: proof candidate has an empty by-block")
 	}
-	if unsafeLeanPattern.MatchString(body) {
+	if unsafeLeanPattern.MatchString(body) || blockedProofCommand.MatchString(body) {
 		return "", errors.New("lean verifier: proof uses a blocked command or metaprogramming token")
 	}
+	if err := validateBalancedLeanDelimiters(body); err != nil {
+		return "", err
+	}
 	return dedentSubsequentLines(body), nil
+}
+
+// normalizeLeanLineEndings accepts LF and Windows CRLF while preserving the
+// caller's original bytes in its input receipt. A lone CR is ambiguous in Lean
+// source and is rejected instead of being silently rewritten.
+func normalizeLeanLineEndings(value string) (string, error) {
+	normalized := strings.ReplaceAll(value, "\r\n", "\n")
+	if strings.ContainsRune(normalized, '\r') {
+		return "", errors.New("lean verifier: use LF or CRLF line endings; lone carriage returns are unsupported")
+	}
+	return normalized, nil
+}
+
+// validateBalancedLeanDelimiters is a narrow preflight guard. It ignores Lean
+// line/block comments and strings, then checks the grouping delimiters that
+// most often turn a proof typo into a misleading error at a later command.
+// Lean remains authoritative for the complete syntax and proof check.
+func validateBalancedLeanDelimiters(source string) error {
+	stack := make([]byte, 0, 8)
+	blockCommentDepth := 0
+	inString := false
+	escaped := false
+	inLineComment := false
+	for index := 0; index < len(source); index++ {
+		current := source[index]
+		if inLineComment {
+			if current == '\n' {
+				inLineComment = false
+			}
+			continue
+		}
+		if blockCommentDepth > 0 {
+			if index+1 < len(source) && source[index:index+2] == "/-" {
+				blockCommentDepth++
+				index++
+			} else if index+1 < len(source) && source[index:index+2] == "-/" {
+				blockCommentDepth--
+				index++
+			}
+			continue
+		}
+		if inString {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if current == '\\' {
+				escaped = true
+				continue
+			}
+			if current == '"' {
+				inString = false
+			}
+			continue
+		}
+		if index+1 < len(source) {
+			switch source[index : index+2] {
+			case "--":
+				inLineComment = true
+				index++
+				continue
+			case "/-":
+				blockCommentDepth = 1
+				index++
+				continue
+			}
+		}
+		if current == '"' {
+			inString = true
+			continue
+		}
+		if current == '\'' && !leanIdentifierRuneBefore(source, index) {
+			if end, ok := leanCharLiteralEnd(source, index); ok {
+				index = end
+				continue
+			}
+		}
+		switch current {
+		case '(', '[', '{':
+			stack = append(stack, current)
+		case ')', ']', '}':
+			if len(stack) == 0 || !leanDelimitersMatch(stack[len(stack)-1], current) {
+				return errors.New("lean verifier: proof has an unmatched or misordered grouping delimiter")
+			}
+			stack = stack[:len(stack)-1]
+		}
+	}
+	if inString || blockCommentDepth > 0 {
+		return errors.New("lean verifier: proof has an unterminated string or block comment")
+	}
+	if len(stack) != 0 {
+		return errors.New("lean verifier: proof has an unclosed grouping delimiter")
+	}
+	return nil
+}
+
+func leanDelimitersMatch(opening, closing byte) bool {
+	return opening == '(' && closing == ')' || opening == '[' && closing == ']' || opening == '{' && closing == '}'
+}
+
+func leanIdentifierRuneBefore(source string, index int) bool {
+	if index == 0 {
+		return false
+	}
+	r, _ := utf8.DecodeLastRuneInString(source[:index])
+	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || r == '\''
+}
+
+func leanCharLiteralEnd(source string, start int) (int, bool) {
+	index := start + 1
+	if index >= len(source) || source[index] == '\n' {
+		return 0, false
+	}
+	if source[index] != '\\' {
+		_, size := utf8.DecodeRuneInString(source[index:])
+		if size == 0 || size == 1 && source[index] >= utf8.RuneSelf {
+			return 0, false
+		}
+		index += size
+		if index < len(source) && source[index] == '\'' {
+			return index, true
+		}
+		return 0, false
+	}
+	for index++; index < len(source) && source[index] != '\n'; index++ {
+		if source[index] == '\\' {
+			index++
+			continue
+		}
+		if source[index] == '\'' {
+			return index, true
+		}
+	}
+	return 0, false
 }
 
 func dedentSubsequentLines(block string) string {
@@ -1170,12 +1546,33 @@ func isLeanSpace(value byte) bool {
 }
 
 func generatedLeanSource(statement, proofBody string, imports []string) string {
+	return generatedLeanSourceNamed(statement, proofBody, imports, leanDefaultTheoremName)
+}
+
+func generatedLeanSourceNamed(statement, proofBody string, imports []string, theoremName string) string {
+	return generatedLeanSourceNamedInNamespace(statement, proofBody, imports, theoremName, "")
+}
+
+func generatedLeanSourceForBinding(statement, proofBody string, imports []string, binding leanCandidateBinding) string {
+	return generatedLeanSourceNamedInNamespace(statement, proofBody, imports, binding.theorem, binding.namespace)
+}
+
+func generatedLeanSourceNamedInNamespace(statement, proofBody string, imports []string, theoremName, namespace string) string {
 	var source strings.Builder
 	for _, importPath := range imports {
 		fmt.Fprintf(&source, "import %s\n", importPath)
 	}
 	if len(imports) > 0 {
 		source.WriteByte('\n')
+	}
+	declName := theoremName
+	if namespace != "" {
+		prefix := namespace + "."
+		if !strings.HasPrefix(theoremName, prefix) {
+			return ""
+		}
+		declName = strings.TrimPrefix(theoremName, prefix)
+		fmt.Fprintf(&source, "namespace %s\n\n", namespace)
 	}
 	proposition, theoremSignature, err := normalizeLeanProblemStatement(statement)
 	if err != nil {
@@ -1187,12 +1584,15 @@ func generatedLeanSource(statement, proofBody string, imports []string) string {
 		// Keep the declared telescope around the proof body. The model sees the
 		// original theorem header, so a proof such as `by exact Nat.add_zero n`
 		// must be checked with `n` in scope rather than against a closed `∀` goal.
-		fmt.Fprintf(&source, "theorem mathcase_candidate %s := by\n", theoremSignature)
+		fmt.Fprintf(&source, "theorem %s %s := by\n", declName, theoremSignature)
 	} else {
-		fmt.Fprintf(&source, "theorem mathcase_candidate : (%s) := by\n", proposition)
+		fmt.Fprintf(&source, "theorem %s : (%s) := by\n", declName, proposition)
 	}
 	source.WriteString(indentLeanBlock(proofBody))
-	source.WriteString("\n#print axioms mathcase_candidate\n")
+	fmt.Fprintf(&source, "\n#print axioms %s\n", theoremName)
+	if namespace != "" {
+		fmt.Fprintf(&source, "\nend %s\n", namespace)
+	}
 	return source.String()
 }
 
@@ -1201,8 +1601,11 @@ func generatedLeanSource(statement, proofBody string, imports []string) string {
 // and assumption when it is normalized to a proposition for checking.
 func ValidateLeanStatement(statement string) error {
 	trimmed := strings.TrimSpace(statement)
-	if len(statement) > maxLeanTermBytes || trimmed == "" || strings.ContainsAny(statement, "\x00\r\n") {
-		return errors.New("Lean statement must be a bounded, non-empty single-line target")
+	if len(statement) > maxLeanTermBytes || trimmed == "" || strings.ContainsRune(statement, '\x00') {
+		return errors.New("Lean statement must be a bounded, non-empty target")
+	}
+	if strings.ContainsAny(statement, "\r\n") && !strings.HasPrefix(trimmed, "theorem ") {
+		return errors.New("Lean proposition expressions must be single-line; multiline input is supported only for one theorem header")
 	}
 	if strings.Contains(statement, ":=") || strings.Contains(statement, "#") || strings.Contains(statement, "--") ||
 		strings.Contains(statement, "/-") || strings.Contains(statement, "-/") || strings.Contains(statement, ";") || unsafeLeanPattern.MatchString(statement) {
@@ -1220,6 +1623,14 @@ func ValidateLeanStatement(statement string) error {
 	return nil
 }
 
+// ValidateLeanProofTerm checks that a proof candidate is one bounded Lean
+// by-block and contains no blocked command or metaprogramming syntax. Lean
+// remains the authority on whether the proof inhabits the pinned target.
+func ValidateLeanProofTerm(proof string) error {
+	_, err := normalizeLeanProof(proof)
+	return err
+}
+
 // normalizeLeanProblemStatement preserves the original problem text elsewhere
 // in the case/context and returns its equivalent proposition for Lean. Only a
 // single theorem declaration with explicit binder groups is accepted.
@@ -1229,7 +1640,9 @@ func normalizeLeanProblemStatement(statement string) (proposition, theoremSignat
 		return statement, "", nil
 	}
 	rest := strings.TrimPrefix(trimmed, "theorem ")
-	nameEnd := strings.IndexFunc(rest, func(r rune) bool { return r == ' ' || r == '\t' || r == '(' || r == '{' || r == '[' })
+	nameEnd := strings.IndexFunc(rest, func(r rune) bool {
+		return r == ' ' || r == '\t' || r == '\r' || r == '\n' || r == '(' || r == '{' || r == '['
+	})
 	if nameEnd <= 0 {
 		return "", "", errors.New("unsupported theorem declaration: add a simple theorem name and one top-level ':'")
 	}
@@ -1255,10 +1668,7 @@ func normalizeLeanProblemStatement(statement string) (proposition, theoremSignat
 		case '}':
 			braceDepth--
 		case ':':
-			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
-				if colonIndex >= 0 {
-					return "", "", errors.New("unsupported theorem declaration: more than one top-level ':'")
-				}
+			if colonIndex < 0 && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
 				colonIndex = index
 			}
 		}
@@ -1300,7 +1710,7 @@ func validSimpleLeanDeclarationName(name string) bool {
 
 func validLeanDeclarationBinderGroups(binders string) bool {
 	for index := 0; index < len(binders); {
-		for index < len(binders) && (binders[index] == ' ' || binders[index] == '\t') {
+		for index < len(binders) && isLeanSpace(binders[index]) {
 			index++
 		}
 		if index >= len(binders) {
@@ -1352,7 +1762,8 @@ func validateLeanImports(imports []string) ([]string, error) {
 }
 
 func validateAllowedAxioms(axioms []string) ([]string, error) {
-	result := append([]string(nil), axioms...)
+	result := make([]string, len(axioms))
+	copy(result, axioms)
 	if axioms == nil {
 		result = []string{"Classical.choice", "Quot.sound", "propext"}
 	}
@@ -1553,4 +1964,24 @@ func indentLeanBlock(block string) string {
 		indented.WriteByte('\n')
 	}
 	return indented.String()
+}
+
+// LeanIsolatedAuditNotCovered names the refusal for a receipt, or a proof that
+// compiled, whose theorem or module the isolated audit does not cover. The audit
+// is fixed to the default candidate theorem; any other binding fails closed
+// rather than falling back to an unaudited axiom parse.
+const LeanIsolatedAuditNotCovered = "LEAN_ISOLATED_AUDIT_NOT_COVERED"
+
+func leanBindingCoveredByIsolatedAudit(theoremName, candidateModuleName string, hasImportedArtifact bool) bool {
+	return theoremName == leanDefaultTheoremName && candidateModuleName == leanCandidateModuleName && !hasImportedArtifact
+}
+
+// knownLeanReceiptStatus is the closed set of attempt statuses a receipt may carry.
+func knownLeanReceiptStatus(status string) bool {
+	switch status {
+	case "PASSED", "KERNEL_REJECTED", "AXIOM_POLICY_REJECTED", "EXECUTION_ERROR", "TIMED_OUT", "OUTPUT_LIMIT",
+		"COMPILED_ARTIFACT_MISSING", "COMPILED_ARTIFACT_CAPTURE_FAILED", "AXIOM_OUTPUT_INVALID":
+		return true
+	}
+	return false
 }

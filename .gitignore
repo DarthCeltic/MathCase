@@ -9,3 +9,13 @@
 __pycache__/
 *.py[cod]
 **/.lake/
+
+# Local data, tooling and machine-specific state
+.lake/
+.tools/
+.ci/
+.venv/
+venv/
+/data/local/
+/ui/prototype/data/case-library/
+/dist/

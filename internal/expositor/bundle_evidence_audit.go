@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"reflect"
 
 	"github.com/DarthCeltic/MathCase/internal/domain"
 )
@@ -21,6 +22,12 @@ type M7BundleEvidenceAuditRequest struct {
 	Policy                EvaluationPolicy
 	WordLimits            WordLimits
 	IdentityTrustRegistry *M7IdentityTrustRegistry
+	// StudentTaskSet is the legacy single frozen set applied to every tier.
+	// StudentTaskSets supplies one caller-frozen set per tier; the two are
+	// mutually exclusive. With neither, each tier's own manifest names its set.
+	// Per-tier sets must be identical except for the explanation text.
+	StudentTaskSet  domain.M7StudentTaskSetV1
+	StudentTaskSets map[domain.AudienceTier]domain.M7StudentTaskSetV1
 }
 
 // M7TierEvidenceAuditReport preserves the exact per-tier manifest and audit
@@ -131,6 +138,10 @@ func AuditM7BundleEvidence(req M7BundleEvidenceAuditRequest) (M7BundleEvidenceAu
 	if err := validateReviewTierKeySet(req.Reviews); err != nil {
 		return report, err
 	}
+	tierTaskSets, err := resolveTierTaskSets(req)
+	if err != nil {
+		return report, err
+	}
 	wordLimitsSHA, err := req.WordLimits.Digest()
 	if err != nil {
 		return report, err
@@ -152,7 +163,7 @@ func AuditM7BundleEvidence(req M7BundleEvidenceAuditRequest) (M7BundleEvidenceAu
 		if !ok {
 			return report, fmt.Errorf("expositor: validated bundle is missing %s tier", tier)
 		}
-		audit, err := AuditM7Evidence(req.EvidenceFS, manifestPath, req.Bundle, output, review, req.Policy, req.WordLimits, req.IdentityTrustRegistry)
+		audit, err := AuditM7EvidenceWithStudentTaskSet(req.EvidenceFS, manifestPath, req.Bundle, output, review, req.Policy, req.WordLimits, tierTaskSets[tier], req.IdentityTrustRegistry)
 		if err != nil {
 			return report, fmt.Errorf("expositor: audit %s tier: %w", tier, err)
 		}
@@ -252,4 +263,67 @@ func sameAuthorExecution(left, right M7EvidenceAuditReport) bool {
 
 func tierReviewEvidenceIDs(review TierEvaluation) []string {
 	return []string{review.RoundTrip.EvidenceID, review.Canon.EvidenceID, review.Leakage.EvidenceID, review.Student.EvidenceID}
+}
+
+// resolveTierTaskSets returns the frozen student task set each tier is audited
+// against. Evidence recorded under the one-text rule has five identical sets and
+// still reopens. Otherwise every tier needs its own set, and the five must be
+// identical except for the explanation text and its digest, so the plan, tasks,
+// answer key, model, prompts and seed cannot differ between levels.
+func resolveTierTaskSets(req M7BundleEvidenceAuditRequest) (map[domain.AudienceTier]domain.M7StudentTaskSetV1, error) {
+	single := req.StudentTaskSet.SchemaVersion != ""
+	if single && len(req.StudentTaskSets) > 0 {
+		return nil, errors.New("expositor: supply one shared student task set or per-tier student task sets, not both")
+	}
+	sets := make(map[domain.AudienceTier]domain.M7StudentTaskSetV1, len(m7AudienceTiers))
+	if len(req.StudentTaskSets) > 0 {
+		for tier := range req.StudentTaskSets {
+			if !validM7AudienceTier(tier) {
+				return nil, fmt.Errorf("expositor: unknown tier %q in the per-tier student task sets", tier)
+			}
+		}
+	}
+	for _, tier := range m7AudienceTiers {
+		switch {
+		case single:
+			sets[tier] = req.StudentTaskSet
+		case len(req.StudentTaskSets) > 0:
+			set, ok := req.StudentTaskSets[tier]
+			if !ok {
+				return nil, fmt.Errorf("expositor: missing %s frozen student task set", tier)
+			}
+			sets[tier] = set
+		default:
+			set, err := ReadM7StudentTaskSet(req.EvidenceFS, req.ManifestPaths[tier])
+			if err != nil {
+				return nil, fmt.Errorf("expositor: missing %s frozen student task set: %w", tier, err)
+			}
+			sets[tier] = set
+		}
+		if err := sets[tier].Validate(); err != nil {
+			return nil, fmt.Errorf("expositor: %s frozen student task set: %w", tier, err)
+		}
+	}
+	first := m7AudienceTiers[0]
+	reference := withoutExplanationText(sets[first])
+	for _, tier := range m7AudienceTiers[1:] {
+		if !reflect.DeepEqual(reference, withoutExplanationText(sets[tier])) {
+			return nil, fmt.Errorf("expositor: %s frozen student task set differs from the %s set beyond the explanation text", tier, first)
+		}
+	}
+	return sets, nil
+}
+
+func withoutExplanationText(set domain.M7StudentTaskSetV1) domain.M7StudentTaskSetV1 {
+	set.ExpositionText, set.ExpositionSHA256 = "", ""
+	return set
+}
+
+func validM7AudienceTier(tier domain.AudienceTier) bool {
+	for _, known := range m7AudienceTiers {
+		if tier == known {
+			return true
+		}
+	}
+	return false
 }

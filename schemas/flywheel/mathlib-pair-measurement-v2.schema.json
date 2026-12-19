@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/mathlib-pair-measurement-v2.schema.json",
+  "title": "MathCase M3 execution-bound proof-pair measurement vector",
+  "description": "Versioned replacement measurement record derived from the exact accepted pair, two or more replay receipts, Lean stdout metrics, and per-replay cache provenance. This record adds no pair-count delta and is not a human taste judgment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pair_id", "taxonomy_version", "source", "accepted_pair_binding", "proofs", "replay_runs", "measurements", "axis_evidence", "measurement_provenance", "claim_boundary"],
+  "properties": {
+    "schema_version": {"const": "mathcase-m3-pair-measurement-v2"},
+    "pair_id": {"type": "string", "minLength": 1},
+    "taxonomy_version": {"const": "mathcase-taxonomy-v1"},
+    "source": {"$ref": "#/$defs/source"},
+    "accepted_pair_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["registry_path", "registry_event_line", "registry_event_sha256", "prior_measurement_path", "prior_measurement_sha256", "prior_measurement_link_path", "prior_measurement_link_sha256", "pair_acceptance_validation_receipt_path", "pair_acceptance_validation_receipt_sha256", "pair_count_delta"],
+      "properties": {
+        "registry_path": {"type": "string", "minLength": 1},
+        "registry_event_line": {"type": "integer", "minimum": 1},
+        "registry_event_sha256": {"$ref": "#/$defs/sha256"},
+        "prior_measurement_path": {"type": "string", "minLength": 1},
+        "prior_measurement_sha256": {"$ref": "#/$defs/sha256"},
+        "prior_measurement_link_path": {"type": "string", "minLength": 1},
+        "prior_measurement_link_sha256": {"$ref": "#/$defs/sha256"},
+        "pair_acceptance_validation_receipt_path": {"type": "string", "minLength": 1},
+        "pair_acceptance_validation_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "pair_count_delta": {"const": 0}
+      }
+    },
+    "proofs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["before_sha256", "after_sha256", "before_declaration", "after_declaration", "before_replay_receipt_ids", "after_replay_receipt_ids"],
+      "properties": {
+        "before_sha256": {"$ref": "#/$defs/sha256"},
+        "after_sha256": {"$ref": "#/$defs/sha256"},
+        "before_declaration": {"type": "string", "minLength": 1},
+        "after_declaration": {"type": "string", "minLength": 1},
+        "before_replay_receipt_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/receipt_id"}},
+        "after_replay_receipt_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/receipt_id"}}
+      }
+    },
+    "replay_runs": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/replay_run"}},
+    "measurements": {
+      "type": "object", "additionalProperties": false,
+      "required": ["node_count_delta", "depth_delta", "axiom_delta", "tactic_family_change"],
+      "properties": {
+        "node_count_delta": {"type": "integer", "description": "after minus before from identical per-replay Lean expression metrics"},
+        "depth_delta": {"type": "integer", "description": "after minus before from identical per-replay Lean expression metrics"},
+        "axiom_delta": {"$ref": "#/$defs/axiom_delta"},
+        "tactic_family_change": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "basis", "before", "after", "introduced", "removed", "before_proof_sha256", "after_proof_sha256", "registry_event_sha256"],
+          "properties": {
+            "status": {"const": "UNREVIEWED_ACCEPTANCE_RECORD_CANDIDATE"},
+            "basis": {"const": "APPEND_ONLY_ACCEPTANCE_REGISTRY_EVENT"},
+            "before": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/method_family"}},
+            "after": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/method_family"}},
+            "introduced": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/method_family"}},
+            "removed": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/method_family"}},
+            "before_proof_sha256": {"$ref": "#/$defs/sha256"},
+            "after_proof_sha256": {"$ref": "#/$defs/sha256"},
+            "registry_event_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        }
+      }
+    },
+    "axis_evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["node_count", "depth", "axiom_delta", "tactic_family_change"],
+      "properties": {
+        "node_count": {"$ref": "#/$defs/axis_evidence"},
+        "depth": {"$ref": "#/$defs/axis_evidence"},
+        "axiom_delta": {"$ref": "#/$defs/axis_evidence"},
+        "tactic_family_change": {"$ref": "#/$defs/axis_evidence"}
+      }
+    },
+    "measurement_provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["metrics_schema", "metrics_implementation_path", "metrics_implementation_sha256", "metrics_implementation_scope", "snapshot_image_digest", "receipt_ids", "replay_metrics_identical"],
+      "properties": {
+        "metrics_schema": {"const": "mathcase-lean-expr-metrics-v2"},
+        "metrics_implementation_path": {"type": "string", "minLength": 1},
+        "metrics_implementation_sha256": {"$ref": "#/$defs/sha256"},
+        "metrics_implementation_scope": {"enum": ["HELPER_PREFIX_BEFORE_UNIVERSE_SECTION", "UNIQUE_HELPER_PREFIX_BEFORE_CANDIDATE_SECTION; DECLARATIONS_AND_PROOFS_EXCLUDED", "FULL_REPLAY_TEMPLATE_NO_SEPARATOR"]},
+        "snapshot_image_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "receipt_ids": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/receipt_id"}},
+        "replay_metrics_identical": {"const": true}
+      }
+    },
+    "claim_boundary": {"const": "LEVEL_0_TAGGING_ONLY_NOT_HUMAN_TASTE_OR_MODEL_CAPABILITY"}
+  },
+  "$defs": {
+    "axis_evidence": {
+      "type": "object", "additionalProperties": true,
+      "required": ["state", "value", "source_artifacts", "producer", "execution_receipts", "review"],
+      "properties": {
+        "state": {"enum": ["OBSERVED_COMPUTED", "AUTOMATED_CANDIDATE", "UNCLASSIFIED", "INVALID_QUARANTINED", "INDEPENDENTLY_REVIEWED"]},
+        "value": {},
+        "source_artifacts": {"type": "array", "items": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}}},
+        "producer": {"type": "object", "required": ["path", "sha256", "version", "trust_class"], "properties": {"path": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}, "version": {"type": "string"}, "trust_class": {"type": "string"}}},
+        "execution_receipts": {"type": "array", "items": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}}},
+        "review": {"type": "object", "required": ["state"], "properties": {"state": {"type": "string"}}}
+      }
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "receipt_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "source_path", "revision", "source_sha256", "rights_evidence_id", "rights_evidence_sha256", "license", "allowed_uses"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "source_path": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "rights_evidence_id": {"type": "string", "minLength": 1},
+        "rights_evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "license": {"type": "string", "minLength": 1},
+        "allowed_uses": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "metric": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "declaration", "core_expr_nodes", "core_expr_depth", "core_expr_nodes_by_kind"],
+      "properties": {
+        "schema": {"const": "mathcase-lean-expr-metrics-v2"},
+        "declaration": {"type": "string", "minLength": 1},
+        "core_expr_nodes": {"type": "integer", "minimum": 1},
+        "core_expr_depth": {"type": "integer", "minimum": 1},
+        "core_expr_nodes_by_kind": {"$ref": "#/$defs/node_kind_counts"},
+        "binder_nodes": {"type": "integer", "minimum": 0},
+        "constant_reference_nodes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "node_kind_counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["applications", "lambdas", "forall_expressions", "let_expressions", "metadata", "projections", "bound_variables", "free_variables", "metavariables", "sorts", "constants", "literals"],
+      "properties": {
+        "applications": {"type": "integer", "minimum": 0}, "lambdas": {"type": "integer", "minimum": 0},
+        "forall_expressions": {"type": "integer", "minimum": 0}, "let_expressions": {"type": "integer", "minimum": 0},
+        "metadata": {"type": "integer", "minimum": 0}, "projections": {"type": "integer", "minimum": 0},
+        "bound_variables": {"type": "integer", "minimum": 0}, "free_variables": {"type": "integer", "minimum": 0},
+        "metavariables": {"type": "integer", "minimum": 0}, "sorts": {"type": "integer", "minimum": 0},
+        "constants": {"type": "integer", "minimum": 0}, "literals": {"type": "integer", "minimum": 0}
+      }
+    },
+    "axiom_delta": {
+      "type": "object", "additionalProperties": false, "required": ["before", "after", "added", "removed"],
+      "properties": {
+        "before": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "after": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "added": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "removed": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "method_family": {"enum": ["AUTOMATION", "CONTRADICTION", "EXTENSIONALITY", "INDUCTION", "LIBRARY_LEMMA", "MANUAL", "NORM_NUM", "OMEGA", "OTHER", "REFLEXIVITY", "REWRITE", "RING_NF", "SIMP", "SIMPA", "SIMPA_NORMALIZATION", "SIMP_ALL", "SIMP_ONLY", "SPLIT_IFS", "UNFOLD", "WITNESS_CONSTRUCTION"]},
+    "cache_provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "cache_root_path", "cache_mount_path", "cache_mount_read_only", "provenance_class", "mathlib_revision", "lean_toolchain", "lake_manifest_sha256", "cache_run_receipt_path", "cache_run_receipt_sha256", "inventory_path", "inventory_sha256", "target_modules", "module_olean"],
+      "properties": {
+        "schema_version": {"const": "mathcase-m3-cache-provenance-v1"},
+        "cache_root_path": {"type": "string", "minLength": 1},
+        "cache_mount_path": {"const": "/mathcase/cache"},
+        "cache_mount_read_only": {"const": true},
+        "provenance_class": {"enum": ["LOCAL_ISOLATED_SOURCE_BUILD", "OFFICIAL_CI_PREBUILT_CACHE", "MIXED_CACHE_PROVENANCE"]},
+        "mathlib_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "lean_toolchain": {"type": "string", "pattern": "^Lean [0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "lake_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "cache_run_receipt_path": {"type": "string", "minLength": 1},
+        "cache_run_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "inventory_path": {"type": "string", "minLength": 1},
+        "inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "target_modules": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/module_olean"}},
+        "module_olean": {"$ref": "#/$defs/module_olean"}
+      }
+    },
+    "module_olean": {
+      "type": "object", "additionalProperties": false, "required": ["module", "relative_path", "sha256"],
+      "properties": {"module": {"type": "string", "minLength": 1}, "relative_path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "replay_run": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempt", "receipt_path", "receipt_sha256", "status", "exit_code", "replay_source_path", "replay_source_sha256", "stdout_path", "stdout_sha256", "snapshot_image_digest", "cache_provenance", "observed_axioms", "metrics"],
+      "properties": {
+        "attempt": {"type": "integer", "minimum": 1}, "receipt_path": {"type": "string", "minLength": 1}, "receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "status": {"const": "EXECUTED_PASS"}, "exit_code": {"const": 0},
+        "replay_source_path": {"type": "string", "minLength": 1}, "replay_source_sha256": {"$ref": "#/$defs/sha256"},
+        "stdout_path": {"type": "string", "minLength": 1}, "stdout_sha256": {"$ref": "#/$defs/sha256"},
+        "snapshot_image_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "cache_provenance": {"$ref": "#/$defs/cache_provenance"},
+        "observed_axioms": {"type": "object", "additionalProperties": false, "required": ["before", "after"], "properties": {"before": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}, "after": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}}},
+        "metrics": {"type": "object", "additionalProperties": false, "required": ["before", "after"], "properties": {"before": {"$ref": "#/$defs/metric"}, "after": {"$ref": "#/$defs/metric"}}}
+      }
+    }
+  }
+}

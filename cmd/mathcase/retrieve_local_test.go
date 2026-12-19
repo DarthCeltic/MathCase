@@ -49,8 +49,8 @@ func TestLoadValidatedRetrievalHintsReopensRightsAndProofBindings(t *testing.T) 
 			Lane: catalog.LaneMathlibProofPairs, Revision: "revision-1", RetrievedAt: now,
 			ContentSHA256: contentDigest, AuthorOrHolder: "Mathlib contributors",
 			License: "Apache-2.0", LicenseTermsURL: "https://www.apache.org/licenses/LICENSE-2.0",
-			TermsNote: "Reviewed for local indexing.", Attribution: "Mathlib contributors, Apache-2.0.",
-			AllowedUses:      []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex},
+			TermsNote: "Synthetic test rights permit indexing, local proof attempts, and local derivatives.", Attribution: "Mathlib contributors, Apache-2.0.",
+			AllowedUses:      []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex, catalog.UseLocalProofAttempt, catalog.UseDerivative},
 			RightsReviewerID: "reviewer", RightsReviewedAt: now, RightsEvidenceID: "rights-" + id,
 			Rights: catalog.RightsCleared,
 		}
@@ -153,5 +153,71 @@ func TestLoadValidatedRetrievalHintsReopensRightsAndProofBindings(t *testing.T) 
 	}
 	if _, _, err := loadValidatedRetrievalHints(outputPath, snapshotPath, proofRoot, sourceRoot, target); err == nil || !strings.Contains(err.Error(), "proof content digest") {
 		t.Fatalf("changed retrieved proof was accepted: %v", err)
+	}
+}
+
+func TestRequireLocalProofUseRightsRequiresBothUsesForEverySource(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 10, 25, 12, 0, 0, 0, time.UTC)
+	source := func(id string, uses []catalog.SourceUse) catalog.SourceVersion {
+		return catalog.SourceVersion{
+			ID: id, URL: "https://example.test/" + id, ItemLocator: "item " + id,
+			Lane: catalog.LaneMathlibProofPairs, Revision: "revision-1", RetrievedAt: now,
+			ContentSHA256: strings.Repeat("a", 64), AuthorOrHolder: "Test source holder",
+			License: "Apache-2.0", LicenseTermsURL: "https://www.apache.org/licenses/LICENSE-2.0",
+			TermsNote: "Synthetic rights fixture for unit testing.", Attribution: "Test source holder, Apache-2.0.",
+			AllowedUses: uses, RightsReviewerID: "test-reviewer", RightsReviewedAt: now,
+			RightsEvidenceID: "rights-" + id, Rights: catalog.RightsCleared,
+		}
+	}
+	problem := func(id, sourceID string) catalog.Problem {
+		return catalog.Problem{
+			ID: id, Title: id, InformalStatement: "Synthetic rights test statement.",
+			LeanStatement: "True", Status: catalog.StatusUnassessed, SourceIDs: []string{sourceID},
+		}
+	}
+	fullUses := []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex, catalog.UseLocalProofAttempt, catalog.UseDerivative}
+	cases := []struct {
+		name       string
+		problemID  string
+		targetUses []catalog.SourceUse
+		lemmaUses  []catalog.SourceUse
+		wantErr    string
+	}{
+		{name: "target storage and index do not grant proof attempts", problemID: "target", targetUses: []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex}, lemmaUses: fullUses, wantErr: "LOCAL_PROOF_ATTEMPT"},
+		{name: "target proof attempt does not grant derivative use", problemID: "target", targetUses: []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex, catalog.UseLocalProofAttempt}, lemmaUses: fullUses, wantErr: "DERIVATIVE"},
+		{name: "lemma storage and index do not grant proof attempts", problemID: "lemma", targetUses: fullUses, lemmaUses: []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex}, wantErr: "LOCAL_PROOF_ATTEMPT"},
+		{name: "lemma proof attempt does not grant derivative use", problemID: "lemma", targetUses: fullUses, lemmaUses: []catalog.SourceUse{catalog.UseLocalStorage, catalog.UseIndex, catalog.UseLocalProofAttempt}, wantErr: "DERIVATIVE"},
+		{name: "all required local uses", targetUses: fullUses, lemmaUses: fullUses},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			snapshot, err := catalog.NewSnapshot(now, []catalog.SourceVersion{
+				source("source-target", test.targetUses),
+				source("source-lemma", test.lemmaUses),
+			}, []catalog.Problem{problem("target", "source-target"), problem("lemma", "source-lemma")})
+			if err != nil {
+				t.Fatalf("NewSnapshot() error = %v, want nil", err)
+			}
+			if test.problemID == "" {
+				for _, problemID := range []string{"target", "lemma"} {
+					if err := requireLocalProofUseRights(snapshot, problemID); err != nil {
+						t.Fatalf("requireLocalProofUseRights(%q) error = %v, want nil", problemID, err)
+					}
+				}
+				return
+			}
+			err = requireLocalProofUseRights(snapshot, test.problemID)
+			if test.wantErr == "" {
+				if err != nil {
+					t.Fatalf("requireLocalProofUseRights(%q) error = %v, want nil", test.problemID, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), test.wantErr) {
+				t.Fatalf("requireLocalProofUseRights(%q) error = %v, want error containing %q", test.problemID, err, test.wantErr)
+			}
+		})
 	}
 }

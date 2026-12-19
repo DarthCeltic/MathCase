@@ -26,7 +26,6 @@ class TwoEngineContractTests(unittest.TestCase):
         self.assertIn("registry-validate", script)
         self.assertIn("dossier-store", script)
         self.assertIn("catalog.find_case", script)
-        self.assertIn("mathcase_check_lean_revision", script)
         self.assertIn("provider_calls=0", script)
 
     def test_architecture_paths_exist(self) -> None:

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mathcase-attempt-authorization-v1.schema.json",
+  "title": "MathCase one-attempt authorization packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "case_id",
+    "attempt_id",
+    "problem_id",
+    "statement_sha256",
+    "catalog_snapshot_sha256",
+    "knowledge_search_event_sha256",
+    "authorized_by",
+    "authorized_at_utc",
+    "maximum_attempts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mathcase-attempt-authorization-v1"
+    },
+    "status": {
+      "const": "AUTHORIZED_FOR_ONE_ATTEMPT"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^mc-[0-9a-f]{64}$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "problem_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "statement_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "catalog_snapshot_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "knowledge_search_event_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "authorized_by": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "authorized_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "maximum_attempts": {
+      "const": 1
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

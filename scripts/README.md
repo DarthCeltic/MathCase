@@ -25,7 +25,7 @@ file and manifest; the frozen v2–v9 files remain available for exact replay.
 
 ## Current, non-versioned tools
 
-`build_case_registry.py`, `build_visitor_case_index.py`, the plain-question
+`build_case_registry.py`, the plain-question
 scoreboard, the parity walk, and the public case-desk launchers are current
 release tooling. Run their `--check` or documented test command before a
 release; do not infer a research claim from a tool name alone.

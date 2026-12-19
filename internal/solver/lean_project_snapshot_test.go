@@ -192,6 +192,8 @@ func TestLeanSandboxBuildsInProjectSourceAndSeedsBoundedLakeTmpfs(t *testing.T) 
 		return filepath.ToSlash(canonical)
 	}
 	for _, expected := range []string{
+		"--cpus=" + leanContainerCPUs,
+		"--memory=" + leanContainerMemory,
 		"type=bind,source=" + canonicalMountSource(snapshotRoot) + ",target=/mathcase/project,readonly",
 		leanProjectLakeTmpfsSpec,
 		"type=bind,source=" + canonicalMountSource(cachePlan.seedPath) + ",target=/mathcase/cache-seed,readonly",

@@ -31,6 +31,10 @@ func buildPantographDockerArgs(image, containerName, projectRoot, bridgePath str
 	if !validImageDigest(image) || pantographSandboxRuntimeProfile == "" {
 		return nil, domain.ContainerExecutionIdentity{}, errors.New("solver: Pantograph sandbox requires an immutable image ID")
 	}
+	resourceProfile, err := configuredPantographResourceProfile()
+	if err != nil {
+		return nil, domain.ContainerExecutionIdentity{}, fmt.Errorf("solver: Pantograph sandbox: %w", err)
+	}
 	root, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return nil, domain.ContainerExecutionIdentity{}, err
@@ -80,7 +84,7 @@ func buildPantographDockerArgs(image, containerName, projectRoot, bridgePath str
 	args = append(args,
 		"--pull=never", "--network=none", "--read-only", "--user=65532:65532",
 		"--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-		"--cpus=2", "--memory=4g", "--pids-limit=128",
+		"--cpus="+resourceProfile.cpus, "--memory="+resourceProfile.memory, "--pids-limit=128",
 		"--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
 		"--tmpfs", "/mathcase/app/proofs/r0b/.lake:rw,noexec,nosuid,nodev,size=64m,mode=1777",
 		"--tmpfs", "/mathcase/cache:rw,noexec,nosuid,nodev,size=64m,mode=1777",
@@ -95,7 +99,7 @@ func buildPantographDockerArgs(image, containerName, projectRoot, bridgePath str
 	identity := domain.ContainerExecutionIdentity{
 		ImageID: image, ContainerName: containerName, NetworkMode: "none", PullPolicy: "never",
 		ReadOnlyRoot: true, User: "65532:65532", DroppedAllCapabilities: true, NoNewPrivileges: true,
-		CPULimit: "2", MemoryLimit: "4g", PidsLimit: 128,
+		CPULimit: resourceProfile.cpus, MemoryLimit: resourceProfile.memory, PidsLimit: 128,
 	}
 	if err := identity.Validate(args); err != nil {
 		return nil, domain.ContainerExecutionIdentity{}, err
@@ -109,6 +113,10 @@ func buildPantographSearchDockerArgs(image, containerName, repositoryRoot, leanP
 	}
 	if !validImageDigest(image) {
 		return nil, domain.ContainerExecutionIdentity{}, errors.New("solver: Pantograph search sandbox requires an immutable image ID")
+	}
+	resourceProfile, err := configuredPantographResourceProfile()
+	if err != nil {
+		return nil, domain.ContainerExecutionIdentity{}, fmt.Errorf("solver: Pantograph search: %w", err)
 	}
 	root, err := filepath.Abs(repositoryRoot)
 	if err != nil {
@@ -215,7 +223,7 @@ func buildPantographSearchDockerArgs(image, containerName, repositoryRoot, leanP
 	args = append(args,
 		"--pull=never", "--network=none", "--read-only", "--user=65532:65532",
 		"--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-		"--cpus=2", "--memory=4g", "--pids-limit=128",
+		"--cpus="+resourceProfile.cpus, "--memory="+resourceProfile.memory, "--pids-limit=128",
 		"--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
 		"--tmpfs", "/mathcase/cache:rw,noexec,nosuid,nodev,size=64m,mode=1777",
 		"--mount", "type=bind,source="+scriptMount+",target=/mathcase/app/scripts,readonly",
@@ -258,7 +266,7 @@ func buildPantographSearchDockerArgs(image, containerName, repositoryRoot, leanP
 	identity := domain.ContainerExecutionIdentity{
 		ImageID: image, ContainerName: containerName, NetworkMode: "none", PullPolicy: "never",
 		ReadOnlyRoot: true, User: "65532:65532", DroppedAllCapabilities: true, NoNewPrivileges: true,
-		CPULimit: "2", MemoryLimit: "4g", PidsLimit: 128,
+		CPULimit: resourceProfile.cpus, MemoryLimit: resourceProfile.memory, PidsLimit: 128,
 	}
 	if err := identity.Validate(args); err != nil {
 		return nil, domain.ContainerExecutionIdentity{}, err

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/m7-identity-trust-v1.schema.json",
+  "title": "MathCase M7 host-controlled run identity trust registry",
+  "description": "Out-of-band host trust pins for exact M7 run-receipt bytes and independently reviewed principals. The registry is the trust root; embedded provider-attestation fields remain claims and are not cryptographically verified by this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "entries"],
+  "properties": {
+    "schema_version": { "const": "mathcase-m7-identity-trust-v1" },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100000,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "call_id", "run_id", "receipt_sha256", "principal_id", "reviewed_by", "reviewed_at"],
+      "properties": {
+        "role": { "enum": ["AUTHOR", "ROUND_TRIP_REVIEW", "CANON_REVIEW", "LEAKAGE_AUDIT", "STUDENT_ATTEMPT"] },
+        "call_id": { "type": "string", "minLength": 1 },
+        "run_id": { "type": "string", "minLength": 1 },
+        "receipt_sha256": { "$ref": "#/$defs/sha256" },
+        "principal_id": { "type": "string", "minLength": 1 },
+        "reviewed_by": { "type": "string", "minLength": 1 },
+        "reviewed_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

@@ -702,6 +702,7 @@ func TestAttackabilityOutcomeStoreReopensOutputLimitAsInfrastructureFailure(t *t
 
 func rewriteSyntheticAttemptAsKernelRejected(t *testing.T, root string, receipt *solver.LeanVerificationReceipt) {
 	t.Helper()
+	receipt.BoundAudit = nil
 	receipt.InputProof = "by\n  exact False.elim (by trivial)"
 	receipt.ProofSHA256 = digestForTest([]byte(receipt.InputProof))
 	receipt.GeneratedSource = "import Init\n\ntheorem mathcase_candidate : (True) := by\n  exact False.elim (by trivial)\n\n#print axioms mathcase_candidate\n"
@@ -732,6 +733,7 @@ func rewriteSyntheticAttemptAsKernelRejected(t *testing.T, root string, receipt 
 
 func rewriteSyntheticAttemptAsExecutionFailure(t *testing.T, root string, receipt *solver.LeanVerificationReceipt) {
 	t.Helper()
+	receipt.BoundAudit = nil
 	receipt.CompiledArtifactStatus = "NOT_PRODUCED"
 	receipt.CompiledArtifact = nil
 	receipt.CompiledArtifactSHA256 = ""
@@ -758,6 +760,7 @@ func rewriteSyntheticAttemptAsExecutionFailure(t *testing.T, root string, receip
 
 func rewriteSyntheticAttemptAsOutputLimit(t *testing.T, root string, receipt *solver.LeanVerificationReceipt) {
 	t.Helper()
+	receipt.BoundAudit = nil
 	prefix := []byte("12345678")
 	receipt.KernelPassed = false
 	receipt.AxiomsPassed = false
@@ -790,6 +793,66 @@ func rewriteSyntheticAttemptAsOutputLimit(t *testing.T, root string, receipt *so
 	}
 	if err := os.WriteFile(filepath.Join(root, receipt.EvidenceID+".json"), data, 0o600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// These records exercise the receipt boundary with synthetic artifacts only.
+func syntheticAttackabilityBoundAudit(t *testing.T, receipt solver.LeanVerificationReceipt) *solver.LeanBoundAuditEvidence {
+	t.Helper()
+	checker, err := os.ReadFile(filepath.Join("..", "solver", "MathCaseAudit.lean"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checker = []byte(strings.ReplaceAll(string(checker), "MathCaseSubmitted", "MathCaseCandidate"))
+	target := []byte("import Init\ndef MathCaseTrusted.target : Prop :=\n  (True)\n")
+	targetArtifact, checkerArtifact := []byte("synthetic target"), []byte("synthetic checker")
+	base := receipt.SandboxExecution
+	compile := func(name string) solver.LeanSandboxExecution {
+		execution := base
+		execution.CommandArgv = make([]string, len(base.CommandArgv))
+		for i, arg := range base.CommandArgv {
+			execution.CommandArgv[i] = strings.ReplaceAll(arg, "MathCaseCandidate", name)
+		}
+		return execution
+	}
+	bound := func(kernel bool) solver.LeanSandboxExecution {
+		execution := base
+		var args []string
+		for i := 0; i < len(base.CommandArgv); i++ {
+			arg := base.CommandArgv[i]
+			if arg == "--mount" && i+1 < len(base.CommandArgv) && strings.HasSuffix(base.CommandArgv[i+1], ",target=/mathcase/output") {
+				i++
+				continue
+			}
+			if arg == "--entrypoint=lean" {
+				args = append(args, "--mount", "type=bind,source=C:/synthetic/bound,target=/mathcase/bound,readonly")
+				for _, prior := range base.CommandArgv {
+					if strings.HasPrefix(prior, "--env=LEAN_PATH=") {
+						args = append(args, "--env=LEAN_PATH=/mathcase/bound:"+strings.TrimPrefix(prior, "--env=LEAN_PATH="))
+						break
+					}
+				}
+				if kernel {
+					args = append(args, "--entrypoint=leanchecker", receipt.ExecutionImage, "MathCaseCandidate")
+				} else {
+					args = append(args, arg, receipt.ExecutionImage, "--run", "/mathcase/input/MathCaseDriver.lean", "mathcase_candidate")
+					args = append(args, receipt.AllowedAxioms...)
+				}
+				break
+			}
+			args = append(args, strings.ReplaceAll(arg, "MathCaseCandidate", "MathCaseDriver"))
+		}
+		execution.CommandArgv = args
+		return execution
+	}
+	output := `{"status":"ACCEPT","axioms":["propext"]}`
+	return &solver.LeanBoundAuditEvidence{
+		TargetSourceSHA256: digestForTest(target), CheckerSourceSHA256: digestForTest(checker),
+		TargetArtifact: targetArtifact, TargetSHA256: digestForTest(targetArtifact),
+		CheckerArtifact: checkerArtifact, CheckerSHA256: digestForTest(checkerArtifact),
+		CandidateSHA256: receipt.CompiledArtifactSHA256, TargetExecution: compile("MathCaseTrusted"),
+		CheckerExecution: compile("MathCaseAudit"), KernelExecution: bound(true), AuditExecution: bound(false),
+		Stdout: output, StdoutSHA256: digestForTest([]byte(output)), StderrSHA256: digestForTest(nil),
 	}
 }
 
@@ -835,7 +898,7 @@ func putAttackabilitySolverAttemptReceipt(t *testing.T, root string, forecast At
 	}
 	exitCode := 0
 	receipt := solver.LeanVerificationReceipt{
-		SchemaVersion: "mathcase-lean-verification-v3", EvidenceID: "synthetic-proof-attempt-001", RecordedAtUTC: finished.Add(10 * time.Millisecond),
+		SchemaVersion: solver.LeanVerificationSchema, EvidenceID: "synthetic-proof-attempt-001", RecordedAtUTC: finished.Add(10 * time.Millisecond),
 		ProblemID: problem.ID, InputProof: proof, ProblemStatementSHA256: statementDigest, ProofSHA256: digestForTest([]byte(proof)),
 		GeneratedSourceSHA256: digestForTest([]byte(generatedSource)), ArtifactSnapshotSchema: solver.LeanArtifactSnapshotSchemaVersion, GeneratedSource: generatedSource,
 		CompiledArtifactStatus: "CAPTURED", CompiledArtifact: compiled, CompiledArtifactSHA256: digestForTest(compiled), CompiledArtifactSize: int64(len(compiled)),
@@ -851,6 +914,7 @@ func putAttackabilitySolverAttemptReceipt(t *testing.T, root string, forecast At
 		SandboxExecution: solver.LeanSandboxExecution{DockerExecutable: "docker", ContainerName: container, ExecutionMode: solver.LeanExecutionModeDirect,
 			CommandArgv: argv, StartedAtUTC: started, FinishedAtUTC: finished, ExitCode: &exitCode},
 	}
+	receipt.BoundAudit = syntheticAttackabilityBoundAudit(t, receipt)
 	data, err := json.Marshal(receipt)
 	if err != nil {
 		t.Fatal(err)

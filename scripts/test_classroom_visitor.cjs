@@ -45,7 +45,8 @@ async function main() {
     "teacher-case", "make-assignment", "teacher-case-status", "assignment-prompt",
     "assignment-file", "assignment-status", "learner-assignment", "learner-notes",
     "learner-source", "make-submission", "review-assignment", "submission-file",
-    "review-status", "review-content", "review-decision", "review-notes", "make-review"
+    "review-status", "review-content", "review-decision", "review-notes", "make-review",
+    "learner-submission-file", "learner-review-content", "learner-review-file", "learner-review-status"
   ];
   const nodes = Object.fromEntries(ids.map((id) => [id, new FakeNode()]));
   nodes["review-decision"].value = "needs_revision";
@@ -64,7 +65,9 @@ async function main() {
     URL: { createObjectURL: (blob) => { context.lastBlob = blob; return "blob:test"; }, revokeObjectURL() {} },
     setTimeout() {}
   };
-  vm.runInNewContext(readFileSync("visitor/classroom.js", "utf8"), context, { filename: "classroom.js" });
+  vm.createContext(context);
+  vm.runInContext(readFileSync("visitor/classroom-case.js", "utf8"), context, { filename: "classroom-case.js" });
+  vm.runInContext(readFileSync("visitor/classroom.js", "utf8"), context, { filename: "classroom.js" });
 
   const target = "∀ n : Nat, n + 0 = n";
   const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(target))).toString("hex");
@@ -131,7 +134,46 @@ async function main() {
   assert.equal(nodes["make-review"].disabled, true, "a delayed older read must not re-enable a newer invalid selection");
   assert.equal(nodes["review-content"].textContent, "", "a delayed older read must not restore stale review content");
 
-  process.stdout.write("classroom visitor handoff tests passed: learner brief, proof omission, bound review, invalid replacement, and stale-read race\n");
+  // Learner-review flow: the teacher's review file is stored by download, then the learner restores it.
+  nodes["submission-file"].files = [makeFile(submission)];
+  await trigger(nodes, "submission-file", "change");
+  assert.equal(nodes["make-review"].disabled, false);
+  nodes["review-decision"].value = "needs_revision";
+  nodes["review-notes"].value = "Name the lemma you used.";
+  await trigger(nodes, "make-review", "click");
+  const reviewText = await context.lastBlob.text();
+  const review = JSON.parse(reviewText);
+  assert.equal(review.schema_version, "mathcase-class-review-v1");
+  assert.equal(review.decision, "needs_revision");
+  assert.equal(review.submission_id, submission.submission_id);
+  const learnerOpen = async (id, value) => { nodes[id].files = [makeFile(value)]; await trigger(nodes, id, "change"); };
+  // Feedback first: it waits for the submission.
+  await learnerOpen("learner-review-file", review);
+  assert.ok(nodes["learner-review-status"].textContent.includes("Feedback loaded"), "feedback alone is held, not shown");
+  assert.equal(nodes["learner-review-content"].textContent, "", "nothing is shown before the submission is chosen");
+  // Then the original submission: the matching feedback is restored and shown.
+  await learnerOpen("learner-submission-file", submission);
+  assert.ok(nodes["learner-review-status"].textContent.includes("Feedback matches the exact submission file"), "matching pair is accepted");
+  const shown = nodes["learner-review-content"].textContent;
+  assert.ok(shown.includes(submission.learner_notes), "the learner's own notes are shown back");
+  assert.ok(shown.includes("Name the lemma you used."), "the teacher feedback is shown");
+  assert.ok(shown.includes("Needs revision"), "the decision is shown");
+  // A submission that differs by one byte is a different file: refused.
+  await learnerOpen("learner-submission-file", { ...submission, learner_notes: "Use the additive identity!" });
+  assert.ok(nodes["learner-review-status"].textContent.includes("do not match"), "a changed submission file is refused");
+  assert.equal(nodes["learner-review-content"].textContent, "", "a refused pair shows no feedback");
+  // Back to the original: restored again.
+  await learnerOpen("learner-submission-file", submission);
+  assert.ok(nodes["learner-review-status"].textContent.includes("Feedback matches"), "re-choosing the original restores the feedback");
+  // Feedback for another statement, a foreign schema and a bad decision are refused.
+  await learnerOpen("learner-review-file", { ...review, lean_statement_sha256: "0".repeat(64) });
+  assert.ok(nodes["learner-review-status"].textContent.includes("do not match"), "feedback for another statement is refused");
+  await learnerOpen("learner-review-file", { ...review, schema_version: "other" });
+  assert.equal(nodes["learner-review-content"].textContent, "", "a foreign review file shows nothing");
+  await learnerOpen("learner-review-file", { ...review, decision: "approved" });
+  assert.equal(nodes["learner-review-content"].textContent, "", "an unknown decision shows nothing");
+
+  process.stdout.write("classroom visitor handoff tests passed: learner brief, proof omission, bound review, invalid replacement, stale-read race, and the learner-review round trip\n");
 }
 
 main().catch((error) => {

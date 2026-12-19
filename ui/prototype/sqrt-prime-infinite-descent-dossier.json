@@ -1,0 +1,161 @@
+{
+  "schema_version": "mathcase-local-proof-case-dossier-v1",
+  "case_id": "sqrt-prime-infinite-descent-local-r1",
+  "revision": 1,
+  "recorded_at_utc": "2026-10-27T17:01:08.737856Z",
+  "status": "LOCAL_KNOWN_RESULT_CASE_DRAFT",
+  "title": "Why the square root of every prime is irrational: infinite descent",
+  "question": "Prove that for every prime p there are no positive natural numbers a and b with a² = p·b², and use this to show that √p is irrational. Then instantiate the result at p = 3.",
+  "informal_statement": "For each prime natural number p, no positive integer pair solves a² = p·b²; consequently p has no rational square root and its positive real square root is irrational.",
+  "formal_statements": [
+    "∀ p : Nat, Nat.Prime p → ∀ a b : Nat, 0 < a → 0 < b → a ^ 2 = p * b ^ 2 → False",
+    "∀ p : Nat, Nat.Prime p → Irrational (Real.sqrt (p : ℝ))",
+    "Irrational (Real.sqrt (3 : ℝ))"
+  ],
+  "answer": "The assumed equation forces p to divide both a and b. Writing a=p·k and b=p·l reduces it to k²=p·l², with 0<k<a. Strong induction rules out the smaller pair. A rational root would give the forbidden integer equation with b=1; the real square-root criterion then proves √p irrational.",
+  "proof": {
+    "method": "Manual strong-induction infinite descent uniform over primes, followed by rational-to-natural and natural-to-real bridges.",
+    "source_path": "proofs/first-rung/MathCasePrimeInfiniteDescent.lean",
+    "source_sha256": "f601080d3480afcb3a78c8a5a743cbbb8d8c0e31d63b07d1adfe132854bd272e",
+    "run_record_path": "proofs/first-rung/evidence/sqrt-prime-infinite-descent-r1/run-record.json",
+    "result": "PASS_LOCAL_LEAN_TYPECHECK",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "checked_declarations": [
+      "MathCasePrimeInfiniteDescent.prime_dvd_square_implies_prime_dvd",
+      "MathCasePrimeInfiniteDescent.cancel_prime_factor",
+      "MathCasePrimeInfiniteDescent.no_positive_pair_for_prime",
+      "MathCasePrimeInfiniteDescent.no_rational_square_root_prime",
+      "MathCasePrimeInfiniteDescent.sqrt_prime_irrational",
+      "MathCasePrimeInfiniteDescent.sqrt_three_irrational"
+    ],
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sorryAx_present": false,
+    "proof_origin": "MANUAL_LOCAL_KNOWN_RESULT",
+    "novelty": "KNOWN_RESULT"
+  },
+  "mathematical_structure": {
+    "kernel_check": "PASSED",
+    "pantograph_search": "NOT_RUN_FOR_THIS_MANUAL_PROOF",
+    "provider_calls": 0,
+    "provider_cost_usd": 0,
+    "m6_proof_shape_measurement": "NOT_PERFORMED",
+    "proof_quality": "NOT_MEASURED",
+    "educational_effectiveness": "NOT_MEASURED"
+  },
+  "proof_chunks": [
+    {
+      "id": "prime-divides-square-root",
+      "theorem": "MathCasePrimeInfiniteDescent.prime_dvd_square_implies_prime_dvd",
+      "mathematical_step": "For a prime p, if p divides n squared, then p divides n. This is Euclid's prime-divisor property, used twice in the descent."
+    },
+    {
+      "id": "first-cancellation",
+      "theorem": "MathCasePrimeInfiniteDescent.cancel_prime_factor",
+      "mathematical_step": "From a squared equation a² = p·b², p divides a, so write a = p·k. Substitution and cancellation give b² = p·k²."
+    },
+    {
+      "id": "second-divisibility",
+      "theorem": "MathCasePrimeInfiniteDescent.no_positive_pair_for_prime",
+      "mathematical_step": "Now p divides b², so p divides b. Write b = p·l; substitute again and cancel p to obtain k² = p·l²."
+    },
+    {
+      "id": "strict-descent",
+      "theorem": "MathCasePrimeInfiniteDescent.no_positive_pair_for_prime",
+      "mathematical_step": "Because b is positive, l is positive; the last equation makes k positive. Since p ≥ 2, k < p·k = a, so strong induction contradicts the assumed solution."
+    },
+    {
+      "id": "rational-real-bridge",
+      "theorems": [
+        "MathCasePrimeInfiniteDescent.no_rational_square_root_prime",
+        "MathCasePrimeInfiniteDescent.sqrt_prime_irrational",
+        "MathCasePrimeInfiniteDescent.sqrt_three_irrational"
+      ],
+      "mathematical_step": "A rational square root of p would produce a natural square representation, giving the forbidden pair with b = 1. The generic square-root criterion then proves √p irrational; p = 3 gives the concrete √3 result."
+    }
+  ],
+  "five_explanation_drafts": [
+    {
+      "tier": "HIGH_SCHOOL",
+      "title": "A smaller answer would always follow",
+      "explanation": "Pretend two positive whole numbers satisfy a² = p·b², where p is prime. A prime that divides a square must divide the number, so p divides a. Write a = p·k. The equation then shows p divides b too; write b = p·l. After simplifying, k and l satisfy the same kind of equation, but k is smaller than a. Repeating this would make a never-ending chain of smaller positive whole numbers, which cannot happen.",
+      "boundary": "This explains the descent for positive natural numbers. The separate rational and real steps are formalized in the checked source."
+    },
+    {
+      "tier": "ASSOCIATE",
+      "title": "Primality forces both terms to shrink",
+      "explanation": "Assume a² = p·b² with p prime and a,b positive. Since p divides a², p divides a; put a=p·k. Cancel one p to get b²=p·k², so p divides b; put b=p·l. Cancel again to obtain k²=p·l². The new pair is positive and k<a because p≥2. Strong induction on a rules it out.",
+      "boundary": "The strict decrease uses p≥2 and positivity of k; Lean checks both from the displayed hypotheses."
+    },
+    {
+      "tier": "BACHELOR",
+      "title": "Induction over the smaller numerator",
+      "explanation": "Fix a prime p and use strong induction on a. From p∣a², primality yields a=p·k. Rewriting a²=p·b² and canceling p gives b²=p·k². A second application of Euclid's lemma yields b=p·l, and cancellation gives k²=p·l². Positivity gives k>0; since p≥2 and a=p·k, k<a. The induction hypothesis contradicts the reduced solution.",
+      "boundary": "The pair theorem is stated over Nat. Rational-to-natural and natural-to-real transfers are separate checked lemmas."
+    },
+    {
+      "tier": "MASTER",
+      "title": "Reusable prime-root theorem",
+      "explanation": "The core statement is uniform in p: for every Nat.Prime p, no positive a,b satisfy a²=p·b². The proof factors p out of a and then b, with Nat.mul_left_cancel making each algebraic cancellation explicit. The inequality k<a supplies the well-founded measure for strong induction. A rational square root would imply IsSquare (p : ℚ), which Rat.isSquare_natCast_iff converts into a natural square representation.",
+      "boundary": "This is a manually authored formalization of classical mathematics, not solver discovery or a novelty claim."
+    },
+    {
+      "tier": "DOCTORATE",
+      "title": "Kernel and claim boundary",
+      "explanation": "Lean 4.33.1 with the pinned Mathlib revision checked the generic pair descent, rational bridge, generic real irrationality theorem, and its p=3 instance. The printed axiom dependencies are propext, Classical.choice, and Quot.sound; sorryAx is absent. The proof does not invoke a specialized pre-proved theorem that prime square roots are irrational.",
+      "boundary": "Independent statement review, proof-quality metrics, M4/M6/M7 receipts, and official gate promotion remain pending."
+    }
+  ],
+  "review_questions": [
+    {
+      "id": "statement",
+      "question": "Does the informal claim exactly match the generic Lean theorem and its positivity hypotheses?"
+    },
+    {
+      "id": "prime_divisibility",
+      "question": "Does primality justify p | a from p | a², and then p | b from p | b²?"
+    },
+    {
+      "id": "cancellation",
+      "question": "Do the two substitutions and cancellations yield k² = p·l²?"
+    },
+    {
+      "id": "strict_descent",
+      "question": "Do positivity and p≥2 establish 0<k<a?"
+    },
+    {
+      "id": "bridges",
+      "question": "Do the rational-square and real-square-root bridges prove the stated irrationality claim?"
+    }
+  ],
+  "independent_review": "PENDING",
+  "queue_intake": "NOT_CREATED",
+  "gate_promotion": false,
+  "signature": "NONE",
+  "evidence_files": {
+    "source": {
+      "path": "proofs/first-rung/MathCasePrimeInfiniteDescent.lean",
+      "sha256": "f601080d3480afcb3a78c8a5a743cbbb8d8c0e31d63b07d1adfe132854bd272e"
+    },
+    "run_record": {
+      "path": "proofs/first-rung/evidence/sqrt-prime-infinite-descent-r1/run-record.json",
+      "sha256": "be63fdc8de166ac706103f7e4646ae68dd6f93a25032e67d0b348bd0858fb5db"
+    },
+    "lean_output": {
+      "path": "proofs/first-rung/evidence/sqrt-prime-infinite-descent-r1/lean-stdout.txt",
+      "sha256": "c4115d5ebce05a2582b05c57cd30911dacc6201284fb2294a5da59542e818eca"
+    },
+    "proof_chunks": {
+      "path": "proofs/first-rung/evidence/sqrt-prime-infinite-descent-r1/proof-chunks.json",
+      "sha256": "bb16d86bd0306aa1bde00d285106497aff93f129d90b7a04cb32926fe478d971"
+    },
+    "explanation_drafts": {
+      "path": "proofs/first-rung/evidence/sqrt-prime-infinite-descent-r1/explanation-drafts.json",
+      "sha256": "fc5442277c77f16437b7fd07c6163e424695e14dc15e420c72bde919c3c2be42"
+    }
+  }
+}

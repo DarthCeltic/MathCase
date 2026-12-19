@@ -54,6 +54,34 @@ jobs:
       - name: Check the committed live explanation evidence audit
         run: python -I -B scripts/check_explanations.py --check reproduction/EXPLANATION_AUDIT.json
 
+  scripts-suite:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned archive and visitor source revisions
+        run: >-
+          git fetch --no-tags --depth=1 origin
+          5579b4738e39c7d9d6334a0f153bc6340434cea2
+          4d1aea2f1124e60371a50265e739b740f03bcdbe
+          f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76
+          839fdde23132312bf064f407a1caea774bf77b74
+          28d1edcc88061b1883f978fdbceb230ad996cdb5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: ./.github/actions/setup-lean
+      - run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-mcp.txt
+      - name: Run the scripts Python suite
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
+
   lean:
     name: Replay the 23-step Collatz theorem
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

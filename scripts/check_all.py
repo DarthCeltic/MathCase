@@ -24,7 +24,8 @@ MOJIBAKE_ALLOWLIST = {"tests/test_two_engine_contract.py"}
 HISTORY_PATTERN = re.compile(r"\[\s*[\"']git[\"']\s*,\s*[\"'](?:rev-list|log|show|cat-file)[\"']")
 SHALLOW_SAFE_HISTORY_FILES = {
     "tests/test_registered_replay.py": "needs full history: source revision",
-    "tests/test_public_release_artifacts.py": "needs full history: pinned visitor source revision",
+    "scripts/check_text_hygiene.py": "needs full history: commit-range scan",
+    "scripts/build_visitor_manifest.py": "needs full history: engine pin ancestry",
 }
 
 
@@ -108,15 +109,32 @@ def check_no_history_calls(root: Path) -> None:
     print("PASS_SHALLOW_HISTORY_GUARD")
 
 
+# test_static_case_desk.cjs takes an exported directory as an argument; the
+# export test in scripts/test_public_case_desk.py runs it with one.
+NODE_TESTS_NEEDING_ARGUMENTS = frozenset({"scripts/test_static_case_desk.cjs"})
+
+
+def _node_checks(root: Path) -> None:
+    # The runner provides Node unpinned; print its version so every run records it.
+    _run(["node", "--version"], cwd=root, label="node-version")
+    runner = [str(path.relative_to(root).as_posix()) for path in sorted((root / "tests").glob("*.cjs"))]
+    if runner:
+        _run(["node", "--test", *runner], cwd=root, label="node-tests")
+    for path in sorted((root / "scripts").glob("test_*.cjs")):
+        relative = path.relative_to(root).as_posix()
+        if relative not in NODE_TESTS_NEEDING_ARGUMENTS:
+            _run(["node", relative], cwd=root, label=f"node:{relative}")
+
+
 def _source_checks(root: Path) -> None:
     check_text_integrity(root)
     check_no_history_calls(root)
     _run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=root, label="python")
     _run([sys.executable, "-I", "-B", "-O", "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=root, label="python-optimized")
     _run(["go", "test", "./..."], cwd=root, label="go-test", timeout=1200)
+    _node_checks(root)
     _run(["go", "vet", "./..."], cwd=root, label="go-vet", timeout=1200)
     _run([sys.executable, "-I", "-B", "scripts/build_case_registry.py", "--check"], cwd=root, label="case-registry")
-    _run([sys.executable, "-I", "-B", "scripts/build_visitor_case_index.py", "--check"], cwd=root, label="visitor-index")
     _run(["go", "run", "./cmd/mathcase", "package-index", "--root", ".", "--check", "reproduction/PACKAGE_INDEX.json"], cwd=root, label="package-index", timeout=1200)
     _run([sys.executable, "-I", "-B", "scripts/check_citations.py", "--check", "reproduction/CITATION_AUDIT.json"], cwd=root, label="citations")
     _run([sys.executable, "-I", "-B", "scripts/check_explanations.py", "--check", "reproduction/EXPLANATION_AUDIT.json"], cwd=root, label="explanations")

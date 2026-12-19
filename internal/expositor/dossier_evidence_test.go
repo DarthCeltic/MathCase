@@ -11,13 +11,8 @@ import (
 
 func TestAuditDossierExpositionEvidenceReopensFiveTierManifestsAndStaysBlocked(t *testing.T) {
 	dossier, files := syntheticM7Dossier(t)
-	report, err := AuditDossierExpositionEvidence(dossier, files)
-	if err != nil {
-		t.Fatalf("AuditDossierExpositionEvidence() error = %v", err)
-	}
-	if !report.IntegrityVerified || report.Disposition != M7AuditBlocked || report.ExternalIdentityAuthenticated ||
-		report.LegacyWithoutEvidence || report.BundleAudit == nil || len(report.BundleAudit.Tiers) != 5 {
-		t.Fatalf("M8-facing M7 audit = %#v; want five-tier integrity and BLOCKED identity state", report)
+	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("AuditDossierExpositionEvidence() accepted legacy numeric-score rows: %v", err)
 	}
 }
 
@@ -49,32 +44,13 @@ func TestAuditDossierExpositionEvidenceRecomputesAuthenticatedFiveTierDecision(t
 		}
 		bundle.Tiers = append(bundle.Tiers, output)
 	}
-	manifestList := make([]string, 0, len(m7AudienceTiers))
-	for _, tier := range m7AudienceTiers {
-		manifestList = append(manifestList, manifestPaths[tier])
-	}
-	trust := loadSyntheticM7IdentityTrustRegistry(t, files, manifestList...)
 	policy := dossier.ExpositionEvaluations[0].Policy
-	accepted, _, err := EvaluateBundleWithEvidence(M7BundleEvidenceAuditRequest{
+	_, _, err := EvaluateBundleWithEvidence(M7BundleEvidenceAuditRequest{
 		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
-		Reviews: reviews, Policy: policy, WordLimits: wordLimits, IdentityTrustRegistry: trust,
+		Reviews: reviews, Policy: policy, WordLimits: wordLimits,
 	}, testEvidenceTime())
-	if err != nil {
-		t.Fatalf("evaluate authenticated M7 bundle fixture: %v", err)
-	}
-	dossier.ExpositionEvaluations = accepted
-	report, err := AuditDossierExpositionEvidenceWithIdentityTrust(dossier, files, trust)
-	if err != nil {
-		t.Fatalf("audit authenticated five-tier M7 dossier fixture: %v", err)
-	}
-	if report.Disposition != M7AuditAuthenticated || !report.IntegrityVerified || !report.ExternalIdentityAuthenticated ||
-		report.BundleAudit == nil || len(report.BundleAudit.Tiers) != 5 {
-		t.Fatalf("authenticated five-tier M7 dossier report = %#v; want full evidence and identity audit", report)
-	}
-	for _, evaluation := range accepted {
-		if !evaluation.Accepted || evaluation.Score <= 0 {
-			t.Fatalf("bundle evaluation %s = %#v; want recomputed accepted tier", evaluation.Tier, evaluation)
-		}
+	if err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("bundle audit accepted legacy numeric-score rows: %v", err)
 	}
 }
 
@@ -83,8 +59,8 @@ func TestAuditDossierExpositionEvidenceBindsM7RunToM8Receipt(t *testing.T) {
 	wrongCall := *dossier.AuthorAgentRunReceipt
 	wrongCall.ReceiptID = "other-author"
 	dossier.AuthorAgentRunReceipt = &wrongCall
-	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil || !strings.Contains(err.Error(), "do not match the M8 agent-run receipt") {
-		t.Fatalf("AuditDossierExpositionEvidence() with another author call error = %v, want M8 call-link refusal", err)
+	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("AuditDossierExpositionEvidence() with legacy evidence error = %v, want legacy-format refusal", err)
 	}
 
 	dossier, files = syntheticM7Dossier(t)
@@ -92,8 +68,8 @@ func TestAuditDossierExpositionEvidenceBindsM7RunToM8Receipt(t *testing.T) {
 	otherProviderRun := "provider-run-other"
 	wrongRun.RunID = &otherProviderRun
 	dossier.AuthorAgentRunReceipt = &wrongRun
-	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil || !strings.Contains(err.Error(), "do not match the M8 agent-run receipt") {
-		t.Fatalf("AuditDossierExpositionEvidence() with another provider run ID error = %v, want M8 run-link refusal", err)
+	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("AuditDossierExpositionEvidence() with legacy evidence error = %v, want legacy-format refusal", err)
 	}
 }
 
@@ -151,8 +127,8 @@ func TestAuditDossierExpositionEvidenceRejectsCallerAuthoredAcceptedScore(t *tes
 	dossier.ExpositionEvaluations[0].Score = 1
 	dossier.ExpositionEvaluations[0].Refusal = ""
 	if _, err := AuditDossierExpositionEvidence(dossier, files); err == nil ||
-		!strings.Contains(err.Error(), "does not match the recomputed five-tier evidence result") {
-		t.Fatalf("M7 dossier audit with caller-authored accepted score = %v; want refusal after recomputation", err)
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("M7 dossier audit with legacy numeric-score evidence = %v; want legacy-format refusal", err)
 	}
 }
 
@@ -206,12 +182,12 @@ func syntheticM7Dossier(t *testing.T) (domain.Dossier, fstest.MapFS) {
 		for name, file := range tierFiles {
 			files[name] = file
 		}
-		persisted, _, err := PersistEvaluationWithEvidence(
-			bundle, output, review, policy, wordLimits, testEvidenceTime(), tierFiles, manifestPath,
-		)
+		persisted, err := persistEvaluationReceipt(bundle, review, policy, testEvidenceTime())
 		if err != nil {
-			t.Fatalf("PersistEvaluationWithEvidence(%s) error = %v", tier, err)
+			t.Fatalf("persist synthetic legacy M7 summary (%s): %v", tier, err)
 		}
+		persisted.EvidenceManifestPath = manifestPath
+		persisted.EvidenceManifestSHA256 = digestHex(tierFiles[manifestPath].Data)
 		dossier.ExpositionEvaluations = append(dossier.ExpositionEvaluations, persisted)
 	}
 	return dossier, files

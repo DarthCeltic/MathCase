@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Congruence-system solver · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+    main{width:min(1020px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:850px;color:#d5dfe4}.boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card p{color:var(--muted)}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.fields label{display:grid;gap:5px;color:#e4cfa8;font-size:13px;font-weight:700}.fields input{width:100%;min-width:0;padding:11px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:15px ui-monospace,Consolas,monospace}
+    .button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer}.button.secondary{background:#102334}.button.quiet{padding:6px 9px;background:#1a2630}.button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}.status{min-height:26px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}.mathline{padding:13px;border:1px solid #93c5a755;border-radius:9px;background:#0c201c;color:#e6f4e9;font:17px/1.7 Georgia,serif;overflow-wrap:anywhere}.steps{display:grid;gap:10px;counter-reset:step}.step{padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#091925;counter-increment:step}.step::before{content:"Step " counter(step);display:block;margin-bottom:5px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.step strong{color:#f4dfbd}.step details{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff20}.step summary{color:#e9cd9d;cursor:pointer;font-size:13px;font-weight:700}.witness-lines{display:grid;gap:5px;margin:8px 0 0;padding-left:20px;color:#d8e4e8;font:13px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.mono{font:14px/1.6 ui-monospace,Consolas,monospace;color:#fff;overflow-wrap:anywhere}.checks{width:100%;border-collapse:collapse;font-size:13px}.checks th,.checks td{padding:9px;border-bottom:1px solid #ffffff20;text-align:left;vertical-align:top}.checks th{color:#e9cd9d}.pass{color:var(--green)}.fail{color:var(--red)}.small{font-size:12px;color:#aebbc2}.hidden{display:none!important}.constraint-list{display:grid;gap:9px}.constraint-row{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) auto;gap:9px;align-items:end;padding:10px;border:1px solid #ffffff18;border-radius:9px;background:#091925}.constraint-row .constraint-name{padding:10px 0;color:var(--gold);font-size:13px;font-weight:800}.constraint-row label{display:grid;gap:5px;color:#e4cfa8;font-size:12px;font-weight:700}.constraint-row input{width:100%;min-width:0;padding:10px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:14px ui-monospace,Consolas,monospace}
+    @media(max-width:700px){main{width:min(100% - 18px,1020px);margin-top:10px}.head,.card{padding:13px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.constraint-row{grid-template-columns:1fr 1fr}.constraint-row .constraint-name{grid-column:1/-1;padding:0}.constraint-row .button{grid-column:1/-1}.button{flex:1}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">Generalized Chinese remainder theorem · exact local arithmetic</span>
+      <h1>Solve a system of congruences</h1>
+      <p>For up to eight integer remainders and positive moduli, find every integer satisfying the whole system. The solver composes checked two-congruence steps. Shared factors are allowed: compatible systems produce one exact family; an incompatible prefix produces a gcd contradiction.</p>
+      <p class="boundary"><strong>Claim boundary:</strong> For arbitrary inputs, this page produces a local arithmetic certificate. The exact three-condition example also has a separate hash-checked Lean proof companion. That direct local typecheck is not a typed M4 receipt, M6 metric, independent review, evaluation result, or dossier gate. Inputs are not saved or sent to a provider.</p>
+      <a class="link" href="index.html#intake">Back to MathCase</a>
+      <span aria-hidden="true"> · </span><a class="link" href="?example=shared-factor">Open the three-condition worked example</a>
+    </header>
+
+    <section class="card" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">1 · Build the system</h2>
+      <p>Residues may be negative. Moduli must be positive. Add 2–8 conditions; each input is limited to 12 digits, so the exact combined period stays within 96 digits.</p>
+      <div id="constraints" class="constraint-list" aria-label="Congruence conditions"></div>
+      <div class="actions"><button class="button secondary" id="add-constraint" type="button">＋ Add a congruence</button><button class="button" id="solve" type="button">Solve and check</button><button class="button secondary" id="pinned-example" type="button">Load the pinned two-congruence example</button><button class="button secondary" id="shared-factor-example" type="button">Try a three-condition shared-factor example</button></div>
+      <p id="status" class="status" role="status" aria-live="polite">Ready to calculate locally.</p>
+    </section>
+
+    <section class="card hidden" id="answer-card" aria-labelledby="answer-title" aria-live="polite">
+      <h2 id="answer-title">2 · Complete solution</h2>
+      <div class="mathline" id="answer"></div>
+      <p id="check-summary" class="status"></p>
+      <div id="proof-chunks" class="steps"></div>
+      <p id="lean-proof-companion" class="small hidden"><a class="link" href="three-congruence-proof-companion.html">Open the exact Lean-checked proof, five explanation drafts, review form, and reopened case record</a></p>
+      <details><summary>Independent certificate checks</summary>
+        <table class="checks"><thead><tr><th>Mathematical condition</th><th>Check</th></tr></thead><tbody id="checks"></tbody></table>
+      </details>
+      <p class="small" id="limits"></p>
+    </section>
+
+    <section class="card hidden" id="member-card" aria-labelledby="member-title">
+      <h2 id="member-title">3 · Inspect one family member</h2>
+      <p>This spot check evaluates one integer parameter against every input condition. The checked merge chain establishes all solutions.</p>
+      <div class="fields" style="grid-template-columns:minmax(180px,260px)">
+        <label for="k">Integer parameter k<input id="k" inputmode="text" maxlength="101" value="0" autocomplete="off"></label>
+      </div>
+      <div class="actions"><button class="button secondary" id="check-member" type="button">Check this value</button></div>
+      <div class="mathline hidden" id="member-result"></div>
+      <p class="status" id="member-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="gcd-certificate.js"></script>
+  <script src="integer-equation.js"></script>
+  <script src="two-congruence.js"></script>
+  <script src="multi-congruence.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const solver = window.MathCaseMultiCongruence;
+      const $ = id => document.getElementById(id);
+      let currentCertificate = null;
+
+      function setStatus(text, state) {
+        $("status").textContent = text;
+        $("status").dataset.state = state || "";
+      }
+      function invalidate() {
+        currentCertificate = null;
+        $("answer-card").classList.add("hidden");
+        $("member-card").classList.add("hidden");
+        $("lean-proof-companion").classList.add("hidden");
+        setStatus("Inputs changed. Solve and check again to refresh the certificate.", "");
+      }
+      function renderInputs(values) {
+        const host = $("constraints");
+        host.replaceChildren();
+        values.forEach((value, index) => {
+          const row = document.createElement("div");
+          row.className = "constraint-row";
+          const name = document.createElement("span");
+          name.className = "constraint-name";
+          name.textContent = "Condition " + (index + 1);
+          row.appendChild(name);
+          for (const field of [
+            { key: "residue", label: "Remainder r" + (index + 1), max: solver.MAX_CONSTRAINT_DIGITS + 1, mode: "text" },
+            { key: "modulus", label: "Modulus m" + (index + 1), max: solver.MAX_CONSTRAINT_DIGITS, mode: "numeric" }
+          ]) {
+            const label = document.createElement("label");
+            const id = field.key + "-" + index;
+            label.htmlFor = id;
+            label.append(document.createTextNode(field.label));
+            const input = document.createElement("input");
+            input.id = id;
+            input.dataset.field = field.key;
+            input.inputMode = field.mode;
+            input.maxLength = field.max;
+            input.autocomplete = "off";
+            input.value = value[field.key];
+            input.addEventListener("input", invalidate);
+            label.appendChild(input);
+            row.appendChild(label);
+          }
+          if (index >= 2) {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "button quiet";
+            remove.textContent = "Remove";
+            remove.setAttribute("aria-label", "Remove condition " + (index + 1));
+            remove.addEventListener("click", () => {
+              const remaining = readInputs();
+              remaining.splice(index, 1);
+              renderInputs(remaining);
+              invalidate();
+            });
+            row.appendChild(remove);
+          }
+          host.appendChild(row);
+        });
+        $("add-constraint").disabled = values.length >= solver.MAX_CONGRUENCES;
+      }
+      function readInputs() {
+        return [...$("constraints").querySelectorAll(".constraint-row")].map(row => ({
+          residue: row.querySelector('[data-field="residue"]').value,
+          modulus: row.querySelector('[data-field="modulus"]').value
+        }));
+      }
+      function addChunk(title, body, witnessLines) {
+        const item = document.createElement("div");
+        const heading = document.createElement("strong");
+        heading.textContent = title + ". ";
+        item.className = "step";
+        item.append(heading, document.createTextNode(body));
+        if (Array.isArray(witnessLines) && witnessLines.length) {
+          const details = document.createElement("details");
+          const summary = document.createElement("summary");
+          const lines = document.createElement("ol");
+          summary.textContent = "Show the checked arithmetic";
+          lines.className = "witness-lines";
+          for (const line of witnessLines) {
+            const entry = document.createElement("li");
+            entry.textContent = line;
+            lines.appendChild(entry);
+          }
+          details.append(summary, lines);
+          item.appendChild(details);
+        }
+        $("proof-chunks").appendChild(item);
+      }
+      function addCheck(label, passed) {
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        const result = document.createElement("td");
+        name.textContent = label;
+        result.textContent = passed ? "Checked" : "Failed";
+        result.className = passed ? "pass" : "fail";
+        row.append(name, result);
+        $("checks").appendChild(row);
+      }
+      function checkedPairArithmetic(pair) {
+        const m = BigInt(pair.inputs.modulus1), n = BigInt(pair.inputs.modulus2);
+        const gcd = BigInt(pair.gcd_certificate.d);
+        const bezoutX = BigInt(pair.gcd_certificate.x), bezoutY = BigInt(pair.gcd_certificate.y);
+        const residue1 = BigInt(pair.normalized_residues.residue1);
+        const residue2 = BigInt(pair.normalized_residues.residue2);
+        const difference = BigInt(pair.residue_difference);
+        if (bezoutX * m + bezoutY * n !== gcd) throw new Error("The displayed Bézout identity does not match the checked gcd certificate.");
+        const lines = ["(" + bezoutX + ") × " + m + " + (" + bezoutY + ") × " + n + " = " + gcd + "."];
+        if (pair.outcome === "NO_COMMON_SOLUTION") {
+          const remainder = BigInt(pair.incompatibility_witness.remainder);
+          const quotient = (difference - remainder) / gcd;
+          if (gcd <= 0n || remainder <= 0n || remainder >= gcd || gcd * quotient + remainder !== difference) {
+            throw new Error("The displayed gcd contradiction does not match the checked incompatibility witness.");
+          }
+          lines.push("Normalized residue difference: " + residue2 + " − " + residue1 + " = " + difference + ".");
+          lines.push(difference + " = " + gcd + " × (" + quotient + ") + " + remainder + ", with 0 < " + remainder + " < " + gcd + ".");
+          lines.push("A common solution would make this difference divisible by gcd(" + m + ", " + n + ") = " + gcd + "; the nonzero remainder rules that out.");
+          return lines;
+        }
+        const particular = pair.linear_equation_certificate.solution_family.particular;
+        const t = BigInt(particular.x), q = BigInt(particular.y);
+        if (m * t + n * q !== difference) throw new Error("The displayed linear-equation witness does not match its checked certificate.");
+        const rawFromFirst = residue1 + m * t;
+        const rawFromSecond = residue2 - n * q;
+        const family = pair.solution_family;
+        const representative = BigInt(family.least_nonnegative), period = BigInt(family.exact_period);
+        const expectedPeriod = (m / gcd) * n;
+        const normalizationCount = (rawFromFirst - representative) / period;
+        if (rawFromFirst !== rawFromSecond || period !== expectedPeriod || rawFromFirst - representative !== normalizationCount * period) {
+          throw new Error("The displayed CRT construction does not match the checked solution family.");
+        }
+        lines.push("Normalized residue difference: " + residue2 + " − " + residue1 + " = " + difference + ".");
+        lines.push("Particular equation witness: " + m + " × (" + t + ") + " + n + " × (" + q + ") = " + difference + ".");
+        lines.push("The same integer is " + residue1 + " + " + m + " × (" + t + ") = " + residue2 + " − " + n + " × (" + q + ") = " + rawFromFirst + ".");
+        lines.push("The exact period is lcm(" + m + ", " + n + ") = " + m + "/" + gcd + " × " + n + " = " + period + ".");
+        lines.push(rawFromFirst + " = " + representative + " + (" + normalizationCount + ") × " + period + "; reducing gives the new least nonnegative family x ≡ " + representative + " (mod " + period + ").");
+        return lines;
+      }
+      function appendMergeSteps(certificate) {
+        const first = certificate.inputs[0];
+        const normalized = ((BigInt(first.residue) % BigInt(first.modulus)) + BigInt(first.modulus)) % BigInt(first.modulus);
+        addChunk("Start with condition 1", "Its solutions are x ≡ " + normalized + " (mod " + first.modulus + ").");
+        for (const step of certificate.steps) {
+          const index = step.constraint_index;
+          const pair = step.pair_certificate;
+          const left = pair.inputs.residue1 + " (mod " + pair.inputs.modulus1 + ")";
+          const right = pair.inputs.residue2 + " (mod " + pair.inputs.modulus2 + ")";
+          const divisor = pair.gcd_certificate.d;
+          const difference = pair.residue_difference;
+          if (pair.outcome === "NO_COMMON_SOLUTION") {
+            const witness = pair.incompatibility_witness;
+            addChunk("Reject condition " + (index + 1), "Merge the current family x ≡ " + left + " with x ≡ " + right
+              + ". Their modulus gcd is " + divisor + ", but the normalized residue difference " + difference
+            + " has remainder " + witness.remainder + " modulo " + divisor + ". The gcd does not divide the difference, so this prefix has no solution.", checkedPairArithmetic(pair));
+            break;
+          }
+          const result = pair.solution_family;
+          addChunk("Merge condition " + (index + 1), "Combine x ≡ " + left + " with x ≡ " + right + ". The gcd " + divisor
+            + " divides the residue difference " + difference + "; the checked two-condition result is x ≡ "
+            + result.least_nonnegative + " (mod " + result.exact_period + "). Every solution of this prefix is represented.", checkedPairArithmetic(pair));
+        }
+      }
+      function showNoSolution(certificate, verification) {
+        $("lean-proof-companion").classList.add("hidden");
+        const failedIndex = certificate.failure_index;
+        $("answer").textContent = "No integer satisfies the full system. Conditions 1–" + (failedIndex + 1)
+          + " already contradict one another at condition " + (failedIndex + 1) + ".";
+        $("check-summary").textContent = verification.reason;
+        $("proof-chunks").replaceChildren();
+        appendMergeSteps(certificate);
+        $("checks").replaceChildren();
+        addCheck("Input list is canonical and within the fixed bounds", verification.checks.normalized_inputs_valid);
+        addCheck("Initial family matches condition 1", verification.checks.initial_family_valid);
+        addCheck("Each merge is bound to the preceding family and next condition", verification.checks.merge_certificates_valid && verification.checks.all_inputs_bound);
+        addCheck("GCD nondivisibility witness proves incompatibility", verification.checks.incompatibility_witness_valid);
+        $("member-card").classList.add("hidden");
+        $("limits").textContent = "The contradiction is exact for the entered conditions. No proof engine was run.";
+      }
+      function showFamily(certificate, verification) {
+        const family = certificate.solution_family;
+        const exactSharedFactorExample = certificate.inputs.length === 3
+          && certificate.inputs[0].residue === "2" && certificate.inputs[0].modulus === "6"
+          && certificate.inputs[1].residue === "5" && certificate.inputs[1].modulus === "9"
+          && certificate.inputs[2].residue === "11" && certificate.inputs[2].modulus === "15"
+          && family.least_nonnegative === "86" && family.exact_period === "90";
+        $("lean-proof-companion").classList.toggle("hidden", !exactSharedFactorExample);
+        $("answer").textContent = "Every solution is x = " + family.least_nonnegative + " + " + family.exact_period + "k, for k ∈ ℤ.";
+        $("check-summary").textContent = verification.reason;
+        $("proof-chunks").replaceChildren();
+        appendMergeSteps(certificate);
+        addChunk("Conclude by induction through the merge chain", "At each condition, the checked pairwise certificate replaces the prior solution family with exactly the solutions satisfying one more condition. Therefore the final family satisfies every input, and every solution of the full system appears in it.");
+        $("checks").replaceChildren();
+        addCheck("Input list and each merge certificate", verification.checks.normalized_inputs_valid && verification.checks.merge_certificates_valid);
+        addCheck("Every input is bound to the correct prefix", verification.checks.all_inputs_bound);
+        addCheck("Representative satisfies every condition", verification.checks.final_membership_valid);
+        addCheck("Representative is least nonnegative", verification.checks.least_nonnegative_valid);
+        addCheck("Period is the exact lcm of all moduli", verification.checks.exact_period_valid);
+        addCheck("Checked merge induction covers all solutions", verification.checks.all_solutions_covered);
+        $("member-card").classList.remove("hidden");
+        $("limits").textContent = "At most " + solver.MAX_CONGRUENCES + " conditions; at most " + solver.MAX_CONSTRAINT_DIGITS + " input digits each; exact period bounded to " + solver.MAX_INPUT_PERIOD_DIGITS + " digits. This is a local certificate, not Lean or M6.";
+      }
+      function solve() {
+        $("answer-card").classList.add("hidden");
+        $("member-card").classList.add("hidden");
+        currentCertificate = null;
+        try {
+          const certificate = solver.computeCertificate(readInputs());
+          const verification = solver.verifyCertificate(certificate);
+          if (verification.valid !== true) throw new Error(verification.reason || "The independent arithmetic checker rejected the result.");
+          currentCertificate = certificate;
+          $("answer-card").classList.remove("hidden");
+          if (certificate.outcome === "NO_COMMON_SOLUTION") showNoSolution(certificate, verification);
+          else showFamily(certificate, verification);
+          setStatus("Computed with exact integer arithmetic and independently checked.", "pass");
+        } catch (error) {
+          $("answer-card").classList.add("hidden");
+          $("member-card").classList.add("hidden");
+          setStatus(String(error && error.message || error), "fail");
+        }
+      }
+      function loadSharedFactorExample() {
+        renderInputs([
+          { residue: "2", modulus: "6" },
+          { residue: "5", modulus: "9" },
+          { residue: "11", modulus: "15" }
+        ]);
+        $("k").value = "-1";
+        solve();
+        $("check-member").click();
+      }
+      $("add-constraint").addEventListener("click", () => {
+        const values = readInputs();
+        if (values.length >= solver.MAX_CONGRUENCES) return;
+        values.push({ residue: "0", modulus: "2" });
+        renderInputs(values);
+        invalidate();
+      });
+      $("solve").addEventListener("click", solve);
+      $("pinned-example").addEventListener("click", () => {
+        renderInputs([{ residue: "1", modulus: "6" }, { residue: "4", modulus: "9" }]);
+        solve();
+      });
+      $("shared-factor-example").addEventListener("click", loadSharedFactorExample);
+      $("check-member").addEventListener("click", () => {
+        const output = $("member-result"), status = $("member-status");
+        output.classList.add("hidden");
+        try {
+          if (!currentCertificate) throw new Error("Solve and check a compatible system first.");
+          const member = solver.checkFamilyMember(currentCertificate, $("k").value);
+          output.textContent = "k = " + member.parameter + " gives x = " + member.value + ". "
+            + member.checks.map((item, index) => "condition " + (index + 1) + ": " + member.value + " = (" + item.quotient + " × " + item.modulus + ") + " + item.remainder
+              + " ; required remainder " + item.expected_remainder + (item.matches ? " ✓" : " ✗")).join(" · ");
+          output.classList.remove("hidden");
+          status.textContent = member.valid ? "All Euclidean remainder checks pass. This is a family-member spot check." : "A remainder check failed.";
+          status.dataset.state = member.valid ? "pass" : "fail";
+        } catch (error) {
+          status.textContent = String(error && error.message || error);
+          status.dataset.state = "fail";
+        }
+      });
+      const params = new URLSearchParams(location.search);
+      if (params.get("example") === "shared-factor") {
+        loadSharedFactorExample();
+        return;
+      }
+      const initial = [{ residue: "1", modulus: "6" }, { residue: "4", modulus: "9" }];
+      const parameterFields = [["residue1", 0, "residue"], ["modulus1", 0, "modulus"], ["residue2", 1, "residue"], ["modulus2", 1, "modulus"]];
+      for (const [parameter, index, field] of parameterFields) {
+        if (params.has(parameter) && params.getAll(parameter).length === 1) initial[index][field] = params.get(parameter);
+      }
+      renderInputs(initial);
+      solve();
+    })();
+  </script>
+</body>
+</html>

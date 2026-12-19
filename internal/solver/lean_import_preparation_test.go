@@ -43,11 +43,83 @@ func TestLeanImportDockerExecutableCanonicalIdentity(t *testing.T) {
 }
 
 func TestLeanImportEnvironmentCrossLanguageContract(t *testing.T) {
-	runtime := leanSnapshotRuntime{Image: leanImportImage, ManifestPath: filepath.FromSlash("C:/MathCase/snapshot.json"), ManifestSHA256: strings.Repeat("a", 64),
+	runtime := leanSnapshotRuntime{Image: leanImportImage, ManifestPath: filepath.FromSlash("C:/work/project/snapshot.json"), ManifestSHA256: strings.Repeat("a", 64),
 		Manifest: LeanSnapshotManifest{SnapshotID: strings.Repeat("b", 64), Toolchain: defaultLeanToolchain, ModuleSearchPath: []string{"/mathcase/project/.lake/build/lib/lean"}}}
 	got := leanImportEnvironment(runtime, []string{"Mathlib.Data.Nat.Prime.Basic"}, leanImportSHA([]byte("cross-language fixture worker")))
-	if got != "5b95224abc0f85e3355f882997dd32cfcb69c67a0138911d4690e6e69e3d3db8" {
+	if got != "3153ebdb55e71ddb0f5bbeb21c4250b745efc47080cf3d79be7eebb2f8c0f442" {
 		t.Fatalf("Go/Python preparation environment contract = %s", got)
+	}
+}
+
+func TestLeanImportEnvironmentCrossLanguageCustomResourceProfile(t *testing.T) {
+	runtime := leanSnapshotRuntime{Image: leanImportImage, ManifestPath: filepath.FromSlash("C:/work/project/snapshot.json"), ManifestSHA256: strings.Repeat("a", 64),
+		Manifest: LeanSnapshotManifest{SnapshotID: strings.Repeat("b", 64), Toolchain: defaultLeanToolchain, ModuleSearchPath: []string{"/mathcase/project/.lake/build/lib/lean"}}}
+	profile := leanSandboxResourceProfile{cpus: "6.5", memory: "7g"}
+	got := leanImportEnvironmentForProfile(runtime, []string{"Mathlib.Data.Nat.Prime.Basic"}, leanImportSHA([]byte("cross-language fixture worker")), leanImportEnvironmentSchema, profile)
+	if got != "6bc7924448cc47ce1c47e3af6c8cf953a0f98477cd311adb88ed87be527207c2" {
+		t.Fatalf("Go/Python custom-profile preparation environment contract = %s", got)
+	}
+}
+
+func TestLeanImportEnvironmentCrossLanguageCustomTimeout(t *testing.T) {
+	runtime := leanSnapshotRuntime{Image: leanImportImage, ManifestPath: filepath.FromSlash("C:/work/project/snapshot.json"), ManifestSHA256: strings.Repeat("a", 64),
+		Manifest: LeanSnapshotManifest{SnapshotID: strings.Repeat("b", 64), Toolchain: defaultLeanToolchain, ModuleSearchPath: []string{"/mathcase/project/.lake/build/lib/lean"}}}
+	profile := leanSandboxResourceProfile{cpus: "6.5", memory: "7g"}
+	got := leanImportEnvironmentForProfileAndTimeout(runtime, []string{"Mathlib.Data.Nat.Prime.Basic"}, leanImportSHA([]byte("cross-language fixture worker")), leanImportEnvironmentSchema, profile, 180)
+	if got != "4f13a491ea52e57dcc6fefbb04c670db00a0f303a3db5d706235171be697c33e" {
+		t.Fatalf("Go/Python custom-timeout preparation environment contract = %s", got)
+	}
+}
+
+func TestLeanImportPreparationBindsConfiguredDockerResourceProfile(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	profile := leanSandboxResourceProfile{cpus: "6.5", memory: "7g"}
+	receipt := f.receipt
+	receipt.RequestedTimeoutSecs = 180
+	receipt.SandboxExecution.CommandArgv = replaceLeanResourceFlags(receipt.SandboxExecution.CommandArgv, profile.cpus, profile.memory)
+	receipt.EnvironmentSHA256 = leanImportEnvironmentForProfileAndTimeout(f.runtime, receipt.Imports, receipt.WorkerSourceSHA256, leanImportEnvironmentSchema, profile, receipt.RequestedTimeoutSecs)
+	for index, argument := range receipt.SandboxExecution.CommandArgv {
+		if strings.HasPrefix(argument, "com.mathcase.environment-sha256=") {
+			receipt.SandboxExecution.CommandArgv[index] = "com.mathcase.environment-sha256=" + receipt.EnvironmentSHA256
+		}
+		if strings.HasPrefix(argument, "type=bind,source=") && strings.HasSuffix(argument, ",target=/mathcase/input/WarmImports.lean,readonly") {
+			sourcePath := filepath.Join(f.root, "data", "local", "state", "lean-runtime-warm", "import-preparations", receipt.EnvironmentSHA256, receipt.EvidenceID, leanImportSourceName)
+			receipt.SandboxExecution.CommandArgv[index] = "type=bind,source=" + filepath.ToSlash(sourcePath) + ",target=/mathcase/input/WarmImports.lean,readonly"
+		}
+	}
+	if err := validateLeanImportReceipt(receipt, f.runtime, receipt.Imports, f.now); err != nil {
+		t.Fatalf("validateLeanImportReceipt(custom but bounded profile) error = %v", err)
+	}
+
+	tampered := receipt
+	tampered.SandboxExecution.CommandArgv = replaceLeanResourceFlags(receipt.SandboxExecution.CommandArgv, profile.cpus, "8g")
+	if err := validateLeanImportReceipt(tampered, f.runtime, receipt.Imports, f.now); err == nil {
+		t.Fatal("validateLeanImportReceipt accepted a resource profile changed after binding")
+	}
+}
+
+func TestLeanChildImportProfileIsBoundToRecoveredSnapshot(t *testing.T) {
+	runtime := leanSnapshotRuntime{
+		Image: leanChildImportImage, ManifestPath: filepath.FromSlash("C:/work/project/child-manifest.json"),
+		ManifestSHA256: leanChildImportManifestSHA,
+		Manifest:       LeanSnapshotManifest{SnapshotID: leanChildImportSnapshotID, Toolchain: defaultLeanToolchain},
+	}
+	imports := []string{"MathCaseSqrtTwoInfiniteDescent"}
+	if !leanImportSupported(runtime, imports) || leanImportTimeoutSeconds(runtime, imports) != 600 {
+		t.Fatal("the exact recovered child warm-import profile was not recognized with its bounded 10-minute producer cap")
+	}
+	wrong := runtime
+	wrong.ManifestSHA256 = strings.Repeat("a", 64)
+	if leanImportSupported(wrong, imports) {
+		t.Fatal("child warm-import profile accepted a jointly relabeled manifest digest")
+	}
+	wrong = runtime
+	wrong.Manifest.SnapshotID = strings.Repeat("b", 64)
+	if leanImportSupported(wrong, imports) {
+		t.Fatal("child warm-import profile accepted a different sealed snapshot")
+	}
+	if leanImportSupported(runtime, []string{"Mathlib.Data.Nat.Prime.Basic"}) {
+		t.Fatal("child image profile accepted the unrelated Nat import list")
 	}
 }
 
@@ -141,20 +213,26 @@ func newImportPreparationFixture(t *testing.T) importPreparationFixture {
 		DependenciesSHA256: leanImportSHA(deps), DependenciesBytes: int64(len(deps)), Status: "PASSED", StdoutSHA256: leanImportSHA(nil), StderrSHA256: leanImportSHA(nil),
 		SandboxExecution: LeanSandboxExecution{DockerExecutable: executable, ContainerName: container, ExecutionMode: LeanExecutionModeDirect, StartedAtUTC: now.Add(-3 * time.Second), FinishedAtUTC: now.Add(-2 * time.Second), ExitCode: &zero},
 	}
+	receipt.StdoutBytes = leanImportArtifactTransferBytes(int64(len(header)), int64(len(deps)))
+	receipt.StdoutSHA256 = leanImportArtifactTransferSHA(header, deps)
 	receipt.ProducerSourceSHA256 = leanImportSHA([]byte(receipt.ProducerSource))
 	receipt.EnvironmentSHA256 = leanImportEnvironment(runtime, receipt.Imports, receipt.WorkerSourceSHA256)
-	baseArgs := leanImportDockerPrefix(executable, container, leanImportImage, strings.Join(manifest.ModuleSearchPath, ":"), "fsize=134217728:134217728")
-	args := append([]string(nil), baseArgs[:5]...)
-	args = append(args, "--label", "com.mathcase.component=lean-import-preparation", "--label", "com.mathcase.worker-owner="+owner, "--label", "com.mathcase.environment-sha256="+receipt.EnvironmentSHA256)
-	args = append(args, baseArgs[5:]...)
-	args = append(args, "--mount", "type=bind,source="+filepath.ToSlash(filepath.Join(root, "WarmImports.lean"))+",target=/mathcase/input/WarmImports.lean,readonly",
-		"--mount", "type=bind,source="+filepath.ToSlash(filepath.Join(root, "output"))+",target=/mathcase/output", "--entrypoint=lean", leanImportImage,
-		"--root=/mathcase/input", "--incr-header-save=/mathcase/output/imports.snap", "/mathcase/input/WarmImports.lean")
-	receipt.SandboxExecution.CommandArgv = args
 	packet := filepath.Join(root, "data", "local", "state", "lean-runtime-warm", "import-preparations", receipt.EnvironmentSHA256, receipt.EvidenceID)
 	if err := os.MkdirAll(packet, 0700); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(packet, leanImportSourceName), []byte(receipt.ProducerSource), 0400); err != nil {
+		t.Fatal(err)
+	}
+	baseArgs := leanImportDockerPrefix(executable, container, leanImportImage, strings.Join(manifest.ModuleSearchPath, ":"), "fsize=134217728:134217728")
+	args := append([]string(nil), baseArgs[:5]...)
+	args = append(args, "--label", "com.mathcase.component=lean-import-preparation", "--label", "com.mathcase.worker-owner="+owner, "--label", "com.mathcase.environment-sha256="+receipt.EnvironmentSHA256)
+	args = append(args, baseArgs[5:]...)
+	args = append(args, "--tmpfs", leanImportOutputTmpfs,
+		"--mount", "type=bind,source="+filepath.ToSlash(filepath.Join(packet, leanImportSourceName))+",target=/mathcase/input/WarmImports.lean,readonly",
+		"--entrypoint=sh", leanImportImage, "-c", leanImportExportScript, "mathcase-import-export",
+		"--root=/mathcase/input", "--incr-header-save=/mathcase/output/imports.snap", "/mathcase/input/WarmImports.lean")
+	receipt.SandboxExecution.CommandArgv = args
 	data, _ = json.Marshal(receipt)
 	for name, contents := range map[string][]byte{"preparation.json": data, "imports.snap": header, "imports.snap.deps": deps} {
 		if err := os.WriteFile(filepath.Join(packet, name), contents, 0600); err != nil {
@@ -196,6 +274,7 @@ func TestLeanImportPreparationValidationAndRefusal(t *testing.T) {
 		{"truncated", func(r *LeanImportPreparationReceipt) { r.OutputTruncated = true }},
 		{"timeout", func(r *LeanImportPreparationReceipt) { r.SandboxExecution.TimedOut = true }},
 		{"diagnostics", func(r *LeanImportPreparationReceipt) { r.StderrBytes = 1 }},
+		{"artifact transfer size", func(r *LeanImportPreparationReceipt) { r.StdoutBytes++ }},
 		{"header bound", func(r *LeanImportPreparationReceipt) { r.HeaderBytes = leanImportHeaderLimit + 1 }},
 		{"deps bound", func(r *LeanImportPreparationReceipt) { r.DependenciesBytes = leanImportDepsLimit + 1 }},
 		{"unsafe producer argv", func(r *LeanImportPreparationReceipt) {
@@ -224,6 +303,92 @@ func TestLeanImportPreparationValidationAndRefusal(t *testing.T) {
 	bad[6] ^= 1
 	if validateLeanImportHeader(bad, f.receipt) == nil {
 		t.Fatal("changed native header accepted")
+	}
+}
+
+func TestLeanImportProducerRejectsHostWritableOutputBind(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	execution := f.receipt.SandboxExecution
+	args := append([]string(nil), execution.CommandArgv...)
+	replaced := false
+	for index := 0; index+1 < len(args); index++ {
+		if args[index] == "--tmpfs" && args[index+1] == leanImportOutputTmpfs {
+			mount := "type=bind,source=" + filepath.ToSlash(t.TempDir()) + ",target=/mathcase/output"
+			args = append(args[:index], append([]string{"--mount", mount}, args[index+2:]...)...)
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		t.Fatal("synthetic import producer did not contain its container-owned output tmpfs")
+	}
+	execution.CommandArgv = args
+	if err := validateLeanImportProducerInvocation(execution, f.runtime, f.receipt.EnvironmentSHA256, f.receipt.EvidenceID, f.receipt.SchemaVersion); err == nil ||
+		!strings.Contains(err.Error(), "changes pinned compiler/options/security configuration") {
+		t.Fatalf("validateLeanImportProducerInvocation(host output bind) error = %v, want fail-closed mount refusal", err)
+	}
+}
+
+func TestLeanImportProducerRejectsSourceMountFromDifferentEvidencePacket(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	execution := f.receipt.SandboxExecution
+	args := append([]string(nil), execution.CommandArgv...)
+	wrongEvidenceID := "import-" + strings.Repeat("3", 32)
+	wrongPath := filepath.Join(f.root, "data", "local", "state", "lean-runtime-warm", "import-preparations", f.receipt.EnvironmentSHA256, wrongEvidenceID, leanImportSourceName)
+	replaced := false
+	for index, arg := range args {
+		if strings.HasPrefix(arg, "type=bind,source=") && strings.HasSuffix(arg, ",target=/mathcase/input/WarmImports.lean,readonly") {
+			args[index] = "type=bind,source=" + filepath.ToSlash(wrongPath) + ",target=/mathcase/input/WarmImports.lean,readonly"
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		t.Fatal("synthetic import producer did not contain its input source mount")
+	}
+	execution.CommandArgv = args
+	if err := validateLeanImportProducerInvocation(execution, f.runtime, f.receipt.EnvironmentSHA256, f.receipt.EvidenceID, f.receipt.SchemaVersion); err == nil ||
+		!strings.Contains(err.Error(), "source mount does not match its evidence identity") {
+		t.Fatalf("validateLeanImportProducerInvocation(source from another evidence packet) error = %v, want evidence-identity refusal", err)
+	}
+}
+
+func TestLeanImportPreparationRejectsChangedProducerSourceFile(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	sourcePath := filepath.Join(f.packet, leanImportSourceName)
+	if err := os.Remove(sourcePath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sourcePath, []byte(f.receipt.ProducerSource+"theorem injected : False := by sorry\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	prepared := f.v.prepareOptionalLeanImports(t.Context(), f.runtime, f.receipt.Imports, t.TempDir(), leanImportSHA([]byte("consumer")))
+	if prepared != nil {
+		t.Fatal("prepareOptionalLeanImports accepted source bytes that differ from the bound producer statement")
+	}
+}
+
+func TestLeanImportPreparationLegacyBindMountReceiptStillReopens(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	receipt := f.receipt
+	receipt.SchemaVersion = leanImportPreparationLegacySchema
+	receipt.EnvironmentSHA256 = leanImportEnvironmentForSchema(f.runtime, receipt.Imports, receipt.WorkerSourceSHA256, leanImportEnvironmentLegacySchema)
+	receipt.StdoutBytes = 0
+	receipt.StdoutSHA256 = leanImportSHA(nil)
+	legacySourcePath := filepath.Join(f.root, "data", "local", "state", "lean-runtime-warm", "import-preparations", receipt.EnvironmentSHA256, receipt.EvidenceID, leanImportSourceName)
+	base := leanImportDockerPrefixWithProfile(receipt.SandboxExecution.DockerExecutable, receipt.SandboxExecution.ContainerName,
+		f.runtime.Image, strings.Join(f.runtime.Manifest.ModuleSearchPath, ":"), "fsize=134217728:134217728", legacyLeanContainerCPUs, legacyLeanContainerMemory)
+	owner := strings.Repeat("1", 32)
+	args := append([]string(nil), base[:5]...)
+	args = append(args, "--label", "com.mathcase.component=lean-import-preparation", "--label", "com.mathcase.worker-owner="+owner,
+		"--label", "com.mathcase.environment-sha256="+receipt.EnvironmentSHA256)
+	args = append(args, base[5:]...)
+	args = append(args, "--mount", "type=bind,source="+filepath.ToSlash(legacySourcePath)+",target=/mathcase/input/WarmImports.lean,readonly",
+		"--mount", "type=bind,source="+filepath.ToSlash(filepath.Join(f.root, "output"))+",target=/mathcase/output",
+		"--entrypoint=lean", f.runtime.Image, "--root=/mathcase/input", "--incr-header-save=/mathcase/output/imports.snap", "/mathcase/input/WarmImports.lean")
+	receipt.SandboxExecution.CommandArgv = args
+	if err := validateLeanImportReceipt(receipt, f.runtime, receipt.Imports, f.now); err != nil {
+		t.Fatalf("legacy v1 bind-mount receipt no longer reopens: %v", err)
 	}
 }
 
@@ -277,6 +442,15 @@ func TestLeanImportPreparationColdFallbackAndHistoricalEvidence(t *testing.T) {
 	if err := validateLeanSnapshotInvocation(execution, f.runtime.Image, strings.Join(f.runtime.Manifest.ModuleSearchPath, ":"), "MathCaseCandidate.lean", "MathCaseCandidate.olean", true, f.runtime); err != nil {
 		t.Fatalf("historical typed execution = %v, want no workspace/source/current-age dependency", err)
 	}
+	legacyExecution := execution
+	legacyExecution.CommandArgv = replaceLeanResourceFlags(execution.CommandArgv, legacyLeanContainerCPUs, legacyLeanContainerMemory)
+	if err := validateLeanSnapshotInvocation(legacyExecution, f.runtime.Image, strings.Join(f.runtime.Manifest.ModuleSearchPath, ":"), "MathCaseCandidate.lean", "MathCaseCandidate.olean", true, f.runtime); err != nil {
+		t.Fatalf("historical 2 CPU/4 GiB import consumer receipt no longer reopens: %v", err)
+	}
+	legacyExecution.CommandArgv = append(legacyExecution.CommandArgv, "--cpus=99")
+	if err := validateLeanSnapshotInvocation(legacyExecution, f.runtime.Image, strings.Join(f.runtime.Manifest.ModuleSearchPath, ":"), "MathCaseCandidate.lean", "MathCaseCandidate.olean", true, f.runtime); err == nil {
+		t.Fatal("duplicate CPU limit passed typed import invocation validation")
+	}
 	execution.ImportPreparation = nil
 	if err := validateLeanSnapshotInvocation(execution, f.runtime.Image, strings.Join(f.runtime.Manifest.ModuleSearchPath, ":"), "MathCaseCandidate.lean", "MathCaseCandidate.olean", true); err == nil {
 		t.Fatal("untyped --incr-load accepted")
@@ -286,6 +460,73 @@ func TestLeanImportPreparationColdFallbackAndHistoricalEvidence(t *testing.T) {
 	if f.v.prepareOptionalLeanImports(ctx, f.runtime, f.receipt.Imports, t.TempDir(), sourceSHA) != nil {
 		t.Fatal("canceled optional preparation accepted")
 	}
+}
+
+func TestLeanImportPreparationRejectsArtifactTransferDigestMismatch(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	receipt := f.receipt
+	receipt.StdoutSHA256 = strings.Repeat("a", 64)
+	data, err := json.Marshal(receipt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(f.packet, "preparation.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if prepared := f.v.prepareOptionalLeanImports(t.Context(), f.runtime, receipt.Imports, t.TempDir(), "consumer"); prepared != nil {
+		t.Fatal("artifact transfer with a mismatched digest was accepted")
+	}
+}
+
+func TestLeanImportPreparationUsesConfiguredWarmStateRoot(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	stateRoot := t.TempDir()
+	t.Setenv(leanWarmStateRootEnv, stateRoot)
+	packet := filepath.Join(stateRoot, "import-preparations", f.receipt.EnvironmentSHA256, f.receipt.EvidenceID)
+	if err := os.MkdirAll(packet, 0700); err != nil {
+		t.Fatal(err)
+	}
+	sourcePath := filepath.Join(packet, leanImportSourceName)
+	sourceMountUpdated := false
+	for index, argument := range f.receipt.SandboxExecution.CommandArgv {
+		if strings.HasPrefix(argument, "type=bind,source=") && strings.HasSuffix(argument, ",target=/mathcase/input/WarmImports.lean,readonly") {
+			f.receipt.SandboxExecution.CommandArgv[index] = "type=bind,source=" + filepath.ToSlash(sourcePath) + ",target=/mathcase/input/WarmImports.lean,readonly"
+			sourceMountUpdated = true
+			break
+		}
+	}
+	if !sourceMountUpdated {
+		t.Fatal("configured-root fixture did not contain its input source mount")
+	}
+	if err := os.WriteFile(sourcePath, []byte(f.receipt.ProducerSource), 0400); err != nil {
+		t.Fatal(err)
+	}
+	for name, contents := range map[string][]byte{
+		"preparation.json":               mustJSON(t, f.receipt),
+		leanImportSnapshotName:           f.header,
+		leanImportSnapshotName + ".deps": f.deps,
+	} {
+		if err := os.WriteFile(filepath.Join(packet, name), contents, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.v.ImportPreparationReceiptPath = filepath.Join(packet, "preparation.json")
+	prepared := f.v.prepareOptionalLeanImports(t.Context(), f.runtime, f.receipt.Imports, t.TempDir(), "configured-root-consumer")
+	if prepared == nil {
+		t.Fatal("valid packet in the configured warm state root was not accepted")
+	}
+	if prepared.evidence.ProducerReceiptSHA256 != leanImportSHA(mustJSON(t, f.receipt)) {
+		t.Fatal("consumer did not bind the configured-root producer receipt bytes")
+	}
+}
+
+func mustJSON(t *testing.T, value any) []byte {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
 }
 
 func TestLeanImportPreparationStatementAndFreshCandidates(t *testing.T) {
@@ -376,12 +617,52 @@ func TestLeanImportPreparationExpiryBeforeLaunchChoosesColdCommand(t *testing.T)
 	}
 	t.Setenv(statementReadinessDockerHelperEnv, config)
 	_, _, err, execution := runLeanSnapshotPreparedCommand(t.Context(), f.runtime, input, "MathCaseCandidate.lean", leanImportSHA(source), output, "MathCaseCandidate.olean",
-		[]string{"--root=/mathcase/input", "-o", "/mathcase/output/MathCaseCandidate.olean", "/mathcase/input/MathCaseCandidate.lean"}, defaultOutputLimit, prepared)
+		[]string{"--root=/mathcase/input", "-o", "/mathcase/output/MathCaseCandidate.olean", "/mathcase/input/MathCaseCandidate.lean"}, defaultOutputLimit, prepared, false)
 	if err != nil || execution.ImportPreparation != nil || strings.Contains(strings.Join(execution.CommandArgv, " "), "--incr-load") {
 		t.Fatalf("expired preparation started warm command: %#v / %v", execution, err)
 	}
 	data, err = os.ReadFile(marker)
 	if err != nil || strings.Count(string(data), "--root=/mathcase/input") != 1 {
 		t.Fatalf("cold fallback executions = %s/%v, want one fresh process and no retry", data, err)
+	}
+}
+
+func TestLeanImportPreparationExpiryRefusesColdFallbackWhenRequired(t *testing.T) {
+	f := newImportPreparationFixture(t)
+	workspace := t.TempDir()
+	source := []byte("synthetic consumer source")
+	prepared := f.v.prepareOptionalLeanImports(t.Context(), f.runtime, f.receipt.Imports, workspace, leanImportSHA(source))
+	if prepared == nil {
+		t.Fatal("valid synthetic preparation was not staged")
+	}
+	r := f.receipt
+	r.RecordedAtUTC = f.now.Add(-25 * time.Hour)
+	r.ExpiresAtUTC = r.RecordedAtUTC.Add(leanImportLifetime)
+	r.SandboxExecution.StartedAtUTC = r.RecordedAtUTC.Add(-2 * time.Second)
+	r.SandboxExecution.FinishedAtUTC = r.RecordedAtUTC.Add(-time.Second)
+	prepared.evidence.ProducerReceipt, _ = json.Marshal(r)
+	prepared.evidence.ProducerReceiptSHA256 = leanImportSHA(prepared.evidence.ProducerReceipt)
+	input, err := writeLeanCandidateInput(workspace, "MathCaseCandidate.lean", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := prepareLeanArtifactOutput(workspace)
+	if err != nil {
+		t.Fatal(err)
+	}
+	marker := filepath.Join(t.TempDir(), "must-not-run")
+	config := filepath.Join(t.TempDir(), "config.json")
+	data, _ := json.Marshal(map[string]any{"Image": f.runtime.Image, "Labels": testSnapshotImageCheck(f.runtime.Manifest).Labels, "Marker": marker})
+	if err := os.WriteFile(config, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(statementReadinessDockerHelperEnv, config)
+	_, _, err, execution := runLeanSnapshotPreparedCommand(t.Context(), f.runtime, input, "MathCaseCandidate.lean", leanImportSHA(source), output, "MathCaseCandidate.olean",
+		[]string{"--root=/mathcase/input", "-o", "/mathcase/output/MathCaseCandidate.olean", "/mathcase/input/MathCaseCandidate.lean"}, defaultOutputLimit, prepared, true)
+	if err == nil || execution.ImportPreparation == nil || execution.ExitCode != nil {
+		t.Fatalf("expired required preparation should refuse before Lean launch: %#v / %v", execution, err)
+	}
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Fatalf("required preparation failure fell back to Docker/Lean: %v", err)
 	}
 }

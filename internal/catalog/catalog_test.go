@@ -1,6 +1,8 @@
 package catalog
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"strings"
 	"testing"
 	"time"
@@ -93,6 +95,30 @@ func TestSnapshotIsContentAddressedAndInputOrderIndependent(t *testing.T) {
 	}
 	if got := first.Problems[0].DomainTags[0]; got != "alpha" {
 		t.Fatalf("domain tags were not canonicalized: first tag = %q", got)
+	}
+}
+
+func TestSnapshotCanonicalPayloadReopensRecordedDigest(t *testing.T) {
+	snapshot := fixtureSnapshot(t, RightsCleared)
+	payload, err := snapshot.CanonicalPayload()
+	if err != nil {
+		t.Fatalf("Snapshot.CanonicalPayload() error = %v, want nil", err)
+	}
+	digest := sha256.Sum256(payload)
+	if got := hex.EncodeToString(digest[:]); got != snapshot.ContentSHA256 {
+		t.Fatalf("canonical payload digest = %q, want snapshot digest %q", got, snapshot.ContentSHA256)
+	}
+	mutated := snapshot
+	mutated.Sources = append([]SourceVersion(nil), snapshot.Sources...)
+	mutated.Sources[0].AllowedUses = append([]SourceUse(nil), snapshot.Sources[0].AllowedUses...)
+	mutated.Sources[0].TermsNote = "changed after snapshot"
+	if _, err := mutated.CanonicalPayload(); err == nil || !strings.Contains(err.Error(), "does not match") {
+		t.Fatalf("CanonicalPayload(mutated snapshot) error = %v, want digest mismatch", err)
+	}
+	mutated = snapshot
+	mutated.SchemaVersion = "mathcase-catalog-v999"
+	if _, err := mutated.CanonicalPayload(); err == nil || !strings.Contains(err.Error(), "unsupported snapshot schema") {
+		t.Fatalf("CanonicalPayload(unsupported schema) error = %v, want schema refusal", err)
 	}
 }
 
@@ -246,7 +272,7 @@ func TestSourceUsesRejectUnknownAndDuplicatePermissions(t *testing.T) {
 	}
 }
 
-func TestMathCaseAuthoredSourceHasExactLocalComputationScope(t *testing.T) {
+func TestMathCaseAuthoredSourceScopesAreExplicitAndLocalOnly(t *testing.T) {
 	now := time.Date(2026, time.October, 25, 12, 0, 0, 0, time.UTC)
 	source := SourceVersion{
 		ID: "source-authored-case", URL: "local://mathcase-authored/case", ItemLocator: "exact local problem",
@@ -259,10 +285,68 @@ func TestMathCaseAuthoredSourceHasExactLocalComputationScope(t *testing.T) {
 	if err := source.Validate(); err != nil {
 		t.Fatalf("owner-cleared exact local scope rejected: %v", err)
 	}
-	if !source.EligibleFor(UseLocalComputation) || source.EligibleFor(UseProviderInput) || source.EligibleFor(UseLocalProofAttempt) || source.EligibleFor(UseTraining) || source.EligibleFor(UsePublicExport) {
+	if !source.EligibleFor(UseLocalComputation) || source.EligibleFor(UseIndex) || source.EligibleFor(UseProviderInput) ||
+		source.EligibleFor(UseLocalProofAttempt) || source.EligibleFor(UseDerivative) || source.EligibleFor(UseTraining) || source.EligibleFor(UsePublicExport) {
 		t.Fatal("owner-cleared local exercise acquired a use outside local storage and computation")
 	}
-	for _, use := range []SourceUse{UseProviderInput, UseLocalProofAttempt, UseTraining, UsePublicExport} {
+
+	proofSource := source
+	proofSource.AllowedUses = []SourceUse{UseLocalStorage, UseLocalComputation, UseLocalProofAttempt}
+	proofSource.TermsNote = "Reviewed local proof-attempt use in addition to storage and computation."
+	if err := proofSource.Validate(); err != nil {
+		t.Fatalf("owner-cleared local proof scope rejected: %v", err)
+	}
+	if !proofSource.EligibleFor(UseLocalStorage) || !proofSource.EligibleFor(UseLocalComputation) || !proofSource.EligibleFor(UseLocalProofAttempt) ||
+		proofSource.EligibleFor(UseIndex) || proofSource.EligibleFor(UseDerivative) || proofSource.EligibleFor(UseProviderInput) ||
+		proofSource.EligibleFor(UseTraining) || proofSource.EligibleFor(UsePublicExport) {
+		t.Fatal("owner-cleared local proof source acquired a use outside storage, computation, and a proof attempt")
+	}
+
+	indexSource := source
+	indexSource.AllowedUses = []SourceUse{UseLocalStorage, UseLocalComputation, UseIndex}
+	indexSource.UsePolicyVersion = MathCaseAuthoredUsePolicyV2
+	indexSource.TermsNote = "Reviewed local indexing use in addition to storage and computation."
+	if err := indexSource.Validate(); err != nil || !indexSource.EligibleFor(UseIndex) || indexSource.EligibleFor(UseLocalProofAttempt) || indexSource.EligibleFor(UseDerivative) {
+		t.Fatalf("explicit owner-cleared index scope = (%v, %v), want only the requested index use", indexSource.Validate(), indexSource.EligibleFor(UseIndex))
+	}
+
+	legacyIndexSource := indexSource
+	legacyIndexSource.UsePolicyVersion = ""
+	if err := legacyIndexSource.Validate(); err == nil || !strings.Contains(err.Error(), MathCaseAuthoredUsePolicyV2) {
+		t.Fatalf("unversioned owner-cleared index scope error = %v, want explicit policy-version refusal", err)
+	}
+	unknownPolicySource := indexSource
+	unknownPolicySource.UsePolicyVersion = "mathcase-authored-local-v999"
+	if err := unknownPolicySource.Validate(); err == nil || !strings.Contains(err.Error(), "unsupported MathCase-authored use policy version") {
+		t.Fatalf("unknown owner-authored use policy error = %v, want refusal", err)
+	}
+
+	reuseSource := source
+	reuseSource.AllowedUses = []SourceUse{UseLocalStorage, UseLocalComputation, UseLocalProofAttempt, UseIndex, UseDerivative}
+	reuseSource.UsePolicyVersion = MathCaseAuthoredUsePolicyV2
+	reuseSource.TermsNote = "Reviewed local indexing, proof-attempt, and derivative use in addition to storage and computation."
+	if err := reuseSource.Validate(); err != nil {
+		t.Fatalf("explicit owner-cleared local reuse scope rejected: %v", err)
+	}
+	for _, use := range []SourceUse{UseLocalStorage, UseLocalComputation, UseLocalProofAttempt, UseIndex, UseDerivative} {
+		if !reuseSource.EligibleFor(use) {
+			t.Fatalf("explicit owner-cleared local reuse scope does not permit %s", use)
+		}
+	}
+	for _, use := range []SourceUse{UseReference, UseProviderInput, UseTraining, UsePublicExport} {
+		if reuseSource.EligibleFor(use) {
+			t.Fatalf("local reuse scope silently permits %s", use)
+		}
+	}
+
+	derivativeWithoutAttempt := source
+	derivativeWithoutAttempt.AllowedUses = []SourceUse{UseLocalStorage, UseLocalComputation, UseDerivative}
+	derivativeWithoutAttempt.UsePolicyVersion = MathCaseAuthoredUsePolicyV2
+	if err := derivativeWithoutAttempt.Validate(); err == nil || !strings.Contains(err.Error(), "LOCAL_PROOF_ATTEMPT") {
+		t.Fatalf("MathCase-authored derivative without local proof-attempt permission error = %v, want explicit refusal", err)
+	}
+
+	for _, use := range []SourceUse{UseProviderInput, UseTraining, UsePublicExport} {
 		broader := source
 		broader.AllowedUses = append(append([]SourceUse(nil), source.AllowedUses...), use)
 		if err := broader.Validate(); err == nil {

@@ -164,11 +164,14 @@ func validateToolchainProbeExecution(receipt LeanToolchainProbeFailureReceipt) e
 		return errors.New("Lean toolchain probe does not show a failing process or mismatched version")
 	}
 	args := execution.CommandArgv[1:]
-	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128"}
+	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=128"}
 	for _, value := range required {
 		if !containsArg(args, value) {
 			return fmt.Errorf("Lean toolchain probe Docker argv is missing required isolation argument %q", value)
 		}
+	}
+	if err := validateLeanToolchainProbeResourceProfile(receipt.SchemaVersion, args); err != nil {
+		return err
 	}
 	if !containsArg(args, "--name") || !containsArg(args, execution.ContainerName) || !containsArg(args, receipt.Image) {
 		return errors.New("Lean toolchain probe argv does not bind its container and immutable image")
@@ -213,6 +216,25 @@ func validateToolchainProbeExecution(receipt LeanToolchainProbeFailureReceipt) e
 	}
 	if (execution.TimedOut || check.OutputTruncated) && !execution.CleanupAttempted {
 		return errors.New("interrupted Lean toolchain probe did not attempt container cleanup")
+	}
+	return nil
+}
+
+func validateLeanToolchainProbeResourceProfile(schema string, args []string) error {
+	profile, err := leanSandboxResourceProfileFromArgs(args)
+	if err != nil {
+		return fmt.Errorf("Lean toolchain probe Docker argv has an invalid resource profile: %w", err)
+	}
+	switch schema {
+	case leanToolchainProbeFailureSchemaV1, leanToolchainProbeFailureSchemaV2:
+		expected := leanSandboxResourceProfile{cpus: legacyLeanContainerCPUs, memory: legacyLeanContainerMemory}
+		if profile != expected {
+			return fmt.Errorf("Lean toolchain probe schema %s requires resource profile %s CPU/%s memory", schema, expected.cpus, expected.memory)
+		}
+	case leanToolchainProbeFailureSchema:
+		return nil
+	default:
+		return errors.New("Lean toolchain probe resource profile schema is unsupported")
 	}
 	return nil
 }

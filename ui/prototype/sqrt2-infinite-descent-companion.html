@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>√2 infinite descent · MathCase</title>
+  <style>
+    :root{color-scheme:dark;--ink:#08131e;--panel:#102131;--line:#d2ae7f55;--gold:#edcf9e;--paper:#f3eee4;--muted:#c3d0d7;--green:#a8d5bb;--red:#f0a5a0;--amber:#f3d38b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1d3445 0,#091620 52%,#070e16 100%);color:var(--paper);font:15px/1.58 system-ui,Segoe UI,sans-serif}
+    main{width:min(1060px,calc(100% - 28px));margin:24px auto 60px}.head{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#142b3c,#0e1e2c 72%,#30271d)}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:7px 0 8px;font:500 clamp(25px,4vw,38px)/1.15 Georgia,serif;color:#f3dfbd}.head p{max-width:900px;color:#d5dfe4}
+    .card{margin:12px 0;padding:16px;border:1px solid #ffffff22;border-radius:12px;background:#102131dd}.card h2{margin:0 0 7px;color:#ebc88f;font:500 20px Georgia,serif}.card p{color:var(--muted)}
+    .answer{padding:15px;border:1px solid #93c5a766;border-radius:10px;background:#0c201c;color:#e6f4e9;font:20px/1.5 Georgia,serif;overflow-wrap:anywhere}
+    .boundary{padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:#efc17912;color:#f0dfc3;font-size:13px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}.button{padding:10px 14px;border:1px solid #d2ae7f77;border-radius:8px;background:#9b6633;color:#fff;font:700 13px system-ui;cursor:pointer;text-decoration:none}.button.secondary{background:#102334}.button:disabled{opacity:.55;cursor:not-allowed}
+    .status{min-height:25px;color:var(--muted);font-size:13px}.status[data-state=pass]{color:var(--green)}.status[data-state=fail]{color:var(--red)}.code{overflow:auto;padding:12px;border-radius:8px;background:#050e17;color:#edf1f2;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:10px;border:1px solid #ffffff20;border-radius:8px;background:#071522}.metric strong{display:block;color:#e9cd9d;font-size:12px}.metric span{display:block;margin-top:4px;color:#fff;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+    .steps{display:grid;gap:10px;padding-left:0;list-style:none;counter-reset:chunk}.step{padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#091925;counter-increment:chunk}.step::before{content:'Proof step ' counter(chunk);display:block;margin-bottom:5px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.step strong{color:#f4dfbd}
+    .draft{margin:11px 0;padding:13px;border:1px solid #ffffff20;border-radius:9px;background:#0b1a27}.draft h3{margin:0;color:#edcf9e;font-size:14px}.draft p{margin-bottom:4px}.small{font-size:12px;color:#aebbc2;overflow-wrap:anywhere}
+    .review-row{display:grid;grid-template-columns:minmax(200px,1fr) minmax(170px,260px);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #ffffff1d}.review-row label{display:grid;gap:5px;color:#e4cfa8;font-weight:700}.review-row select,.review-row textarea{width:100%;min-width:0;padding:9px;border:1px solid #c8945277;border-radius:8px;background:#071522;color:#fff;font:14px system-ui}.review-row textarea{min-height:62px;resize:vertical}.link{color:#f0d6aa;text-decoration:underline;text-underline-offset:3px}.hidden{display:none!important}
+    @media(max-width:700px){main{width:min(100% - 18px,1060px);margin-top:10px}.head,.card{padding:13px}.grid,.review-row{grid-template-columns:1fr}.button{flex:1}}
+  </style>
+  <script src="sqrt2-infinite-descent-companion.js?v=20261027-r2" defer></script>
+</head>
+<body>
+  <main>
+    <header class="head">
+      <span class="eyebrow">A classical theorem · local Lean proof</span>
+      <h1>Why √2 is irrational: the infinite-descent proof</h1>
+      <p>If positive integers p and q satisfied p² = 2q², both would be even. Dividing them by two gives a smaller positive pair satisfying the same equation. Strong induction rules out that endless descent.</p>
+      <div id="answer" class="answer" hidden>No positive integers p and q satisfy p² = 2q²; therefore √2 is irrational.</div>
+      <p id="status" class="status" role="status" aria-live="polite">Reopening the exact proof case and local evidence…</p>
+      <p class="boundary"><strong>Evidence boundary:</strong> This is a manually authored formalization of a known result. Local Lean compilation passed; proof metrics and independent review remain pending. This page's notes cannot promote a MathCase gate.</p>
+      <div class="actions"><a class="button secondary" href="sqrt2-proof-companion.html">Back to the coprime-equivalence case</a><a class="button secondary" href="index.html#intake">Return to Case Desk</a><a class="button secondary" id="download" download>Download exact dossier</a><button class="button secondary" id="reopen" type="button">Reopen exact dossier</button></div>
+    </header>
+    <div id="content" hidden>
+      <section class="card"><h2>Question and formal result</h2><p id="question"></p><div id="statements"></div><p id="metrics" class="small"></p></section>
+      <section class="card"><h2>The proof in chunks</h2><p>Lean checked the complete source together. These named sections explain its logical steps; they were not separately compiled as isolated claims.</p><ol id="chunks" class="steps"></ol><details><summary>Open the exact Lean source</summary><pre id="source" class="code"></pre></details></section>
+      <section class="card"><h2>Five explanation drafts</h2><p>These drafts are tied to the reopened proof source and await independent review.</p><div id="drafts"></div></section>
+      <section class="card"><h2>Review this local case</h2><p class="boundary">Notes are stored only in this browser and bound to this dossier hash. They do not authenticate a mathematician, satisfy independent statement review, or change any gate.</p><form id="review"><div id="review-rows"></div><div class="actions"><button class="button" type="submit">Save local review notes</button></div></form><p id="review-status" class="status" role="status" aria-live="polite"></p></section>
+      <section class="card"><h2>Reopened evidence</h2><div id="evidence" class="grid"></div><details><summary>Lean output</summary><pre id="output" class="code"></pre></details><details><summary>Exact dossier JSON</summary><pre id="dossier" class="code"></pre></details><p id="digest" class="small"></p></section>
+    </div>
+  </main>
+</body>
+</html>

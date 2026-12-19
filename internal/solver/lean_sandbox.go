@@ -18,9 +18,12 @@ import (
 )
 
 const (
-	leanSandboxImageEnv  = "MATHCASE_LEAN_SANDBOX_IMAGE"
-	leanSandboxDockerEnv = "MATHCASE_DOCKER_EXECUTABLE"
-	leanSandboxProfile   = "Docker: network disabled; read-only root and per-run project snapshot; generated source inside the snapshot; direct pinned Lean executable with LEAN_PATH derived from snapshotted build artifacts; 512 MiB disposable writable .lake tmpfs seeded from snapshot; read-only dependency packages; separate compiled-artifact output; uid 65532; capabilities dropped; no-new-privileges; 2 CPU, 4 GiB memory, 128 processes; bounded tmpfs; wall-clock timeout"
+	leanSandboxImageEnv       = "MATHCASE_LEAN_SANDBOX_IMAGE"
+	leanSandboxDockerEnv      = "MATHCASE_DOCKER_EXECUTABLE"
+	leanContainerCPUs         = "4"
+	leanContainerMemory       = "8g"
+	legacyLeanContainerCPUs   = "2"
+	legacyLeanContainerMemory = "4g"
 	// LeanArtifactSnapshotSchemaVersion marks receipts that retain their exact
 	// generated Lean source and compiled .olean bytes, not only their hashes.
 	LeanArtifactSnapshotSchemaVersion       = "mathcase-lean-artifact-snapshot-v2"
@@ -30,27 +33,111 @@ const (
 	maxCompiledArtifactBytes                = 16 << 20
 )
 
+type leanSandboxResourceProfile struct {
+	cpus   string
+	memory string
+}
+
+func leanSandboxResourceProfileFromArgs(args []string) (leanSandboxResourceProfile, error) {
+	profile := leanSandboxResourceProfile{}
+	for _, arg := range args {
+		switch {
+		case strings.HasPrefix(arg, "--cpus="):
+			if profile.cpus != "" {
+				return leanSandboxResourceProfile{}, errors.New("Lean Docker invocation duplicates its CPU limit")
+			}
+			profile.cpus = strings.TrimPrefix(arg, "--cpus=")
+		case strings.HasPrefix(arg, "--memory="):
+			if profile.memory != "" {
+				return leanSandboxResourceProfile{}, errors.New("Lean Docker invocation duplicates its memory limit")
+			}
+			profile.memory = strings.TrimPrefix(arg, "--memory=")
+		}
+	}
+	if err := validateSandboxResourceProfile(profile); err != nil {
+		return leanSandboxResourceProfile{}, errors.New("Lean Docker invocation has an unsupported resource profile: " + err.Error())
+	}
+	return profile, nil
+}
+
 // LeanSandboxExecution records the exact host-side Docker invocation that
 // launched one isolated Lean process. The surrounding Lean receipt owns the
 // captured stdout/stderr digests and semantic result.
 type LeanSandboxExecution struct {
-	ImportPreparation *LeanImportConsumptionEvidence `json:"import_preparation,omitempty"`
-	DockerExecutable  string                         `json:"docker_executable"`
-	ContainerName     string                         `json:"container_name"`
-	ExecutionMode     string                         `json:"execution_mode,omitempty"`
-	CommandArgv       []string                       `json:"command_argv"`
-	StartedAtUTC      time.Time                      `json:"started_at_utc"`
-	FinishedAtUTC     time.Time                      `json:"finished_at_utc"`
-	ExitCode          *int                           `json:"exit_code"`
-	TimedOut          bool                           `json:"timed_out"`
-	CleanupAttempted  bool                           `json:"cleanup_attempted"`
-	CleanupSucceeded  bool                           `json:"cleanup_succeeded"`
-	CleanupExitCode   *int                           `json:"cleanup_exit_code,omitempty"`
-	CleanupError      string                         `json:"cleanup_error,omitempty"`
+	RequestedTimeoutMilliseconds int64                          `json:"requested_timeout_milliseconds,omitempty"`
+	ResourceSamples              []LeanContainerResourceSample  `json:"resource_samples,omitempty"`
+	ContainerState               *LeanContainerState            `json:"container_state,omitempty"`
+	ContextStatusAtCompletion    string                         `json:"context_status_at_completion,omitempty"`
+	ImportPreparation            *LeanImportConsumptionEvidence `json:"import_preparation,omitempty"`
+	DockerExecutable             string                         `json:"docker_executable"`
+	ContainerName                string                         `json:"container_name"`
+	ExecutionMode                string                         `json:"execution_mode,omitempty"`
+	CommandArgv                  []string                       `json:"command_argv"`
+	StartedAtUTC                 time.Time                      `json:"started_at_utc"`
+	FinishedAtUTC                time.Time                      `json:"finished_at_utc"`
+	ExitCode                     *int                           `json:"exit_code"`
+	TimedOut                     bool                           `json:"timed_out"`
+	CleanupAttempted             bool                           `json:"cleanup_attempted"`
+	CleanupSucceeded             bool                           `json:"cleanup_succeeded"`
+	CleanupExitCode              *int                           `json:"cleanup_exit_code,omitempty"`
+	CleanupError                 string                         `json:"cleanup_error,omitempty"`
+}
+
+const (
+	leanExecutionContextActive           = "ACTIVE"
+	leanExecutionContextCancelled        = "CANCELLED"
+	leanExecutionContextDeadlineExceeded = "DEADLINE_EXCEEDED"
+)
+
+func leanExecutionTimedOut(commandErr error, finishedAt, deadline time.Time, contextErr error) bool {
+	return commandErr != nil && errors.Is(contextErr, context.DeadlineExceeded) &&
+		(deadline.IsZero() || !finishedAt.Before(deadline))
+}
+
+func leanExecutionCompletionContextStatus(commandErr error, finishedAt, deadline time.Time, contextErr error) string {
+	if leanExecutionTimedOut(commandErr, finishedAt, deadline, contextErr) {
+		return leanExecutionContextDeadlineExceeded
+	}
+	if commandErr != nil && errors.Is(contextErr, context.Canceled) {
+		return leanExecutionContextCancelled
+	}
+	return leanExecutionContextActive
+}
+
+func leanExecutionContextError(status string) error {
+	switch status {
+	case leanExecutionContextDeadlineExceeded:
+		return context.DeadlineExceeded
+	case leanExecutionContextCancelled:
+		return context.Canceled
+	default:
+		return nil
+	}
+}
+
+// LeanContainerResourceSample records Docker's raw bounded stats output. Raw
+// values are retained because Docker formats memory units and CPU percentages
+// by engine version; unavailable samples carry an explicit error.
+type LeanContainerResourceSample struct {
+	ObservedAtUTC time.Time `json:"observed_at_utc"`
+	Memory        string    `json:"memory,omitempty"`
+	CPUPercent    string    `json:"cpu_percent,omitempty"`
+	PIDs          string    `json:"pids,omitempty"`
+	Error         string    `json:"error,omitempty"`
+}
+
+// LeanContainerState is best-effort Docker state collected before cleanup.
+type LeanContainerState struct {
+	ObservedAtUTC time.Time `json:"observed_at_utc"`
+	Status        string    `json:"status,omitempty"`
+	OOMKilled     *bool     `json:"oom_killed,omitempty"`
+	ExitCode      *int      `json:"exit_code,omitempty"`
+	Error         string    `json:"error,omitempty"`
 }
 
 func hasSandboxExecutionRecord(execution LeanSandboxExecution) bool {
 	return execution.ImportPreparation != nil || execution.DockerExecutable != "" || execution.ContainerName != "" || execution.ExecutionMode != "" ||
+		execution.RequestedTimeoutMilliseconds != 0 || len(execution.ResourceSamples) != 0 || execution.ContainerState != nil || execution.ContextStatusAtCompletion != "" ||
 		len(execution.CommandArgv) != 0 || !execution.StartedAtUTC.IsZero() || !execution.FinishedAtUTC.IsZero() ||
 		execution.ExitCode != nil || execution.TimedOut || execution.CleanupAttempted || execution.CleanupSucceeded ||
 		execution.CleanupExitCode != nil || execution.CleanupError != ""
@@ -151,7 +238,23 @@ func (v LeanVerifier) resolveLeanSandbox() (string, string, error) {
 }
 
 func leanExecutionIsolation(image string) string {
-	return "Docker: qualified content-addressed Lean snapshot; image " + image + "; network disabled; read-only image root; read-only candidate input; per-run writable tmpfs and output mount; uid 65532; capabilities dropped; no-new-privileges; 2 CPU, 4 GiB memory, 128 processes; wall-clock timeout"
+	profile, err := configuredLeanSandboxResourceProfile()
+	if err != nil {
+		profile = leanSandboxResourceProfile{cpus: leanContainerCPUs, memory: leanContainerMemory}
+	}
+	return leanExecutionIsolationWithProfile(image, profile)
+}
+
+func leanExecutionIsolationForArgs(image string, args []string) string {
+	profile, err := leanSandboxResourceProfileFromArgs(args)
+	if err != nil {
+		return "Docker: qualified content-addressed Lean snapshot; image " + image + "; network disabled; read-only image root; read-only candidate input; per-run writable tmpfs and output mount; uid 65532; capabilities dropped; no-new-privileges; resource limits unavailable from captured Docker argv; pids-limit=128; wall-clock timeout"
+	}
+	return leanExecutionIsolationWithProfile(image, profile)
+}
+
+func leanExecutionIsolationWithProfile(image string, profile leanSandboxResourceProfile) string {
+	return "Docker: qualified content-addressed Lean snapshot; image " + image + "; network disabled; read-only image root; read-only candidate input; per-run writable tmpfs and output mount; uid 65532; capabilities dropped; no-new-privileges; resource limits --cpus=" + profile.cpus + " --memory=" + profile.memory + "; pids-limit=128; wall-clock timeout"
 }
 
 func runLeanVersion(ctx context.Context, docker, image, projectRoot string, cachePlan leanProjectCachePlan, outputLimit int) (LeanVersionCheck, error) {
@@ -255,6 +358,10 @@ func runLeanSandboxWithOutput(ctx context.Context, docker, image, projectRoot, s
 }
 
 func buildLeanSandboxArgs(image, containerName, projectRoot, sourceName string, cachePlan leanProjectCachePlan, artifactRoot, artifactName string, leanArgs []string) ([]string, error) {
+	profile, err := configuredLeanSandboxResourceProfile()
+	if err != nil {
+		return nil, fmt.Errorf("lean sandbox: %w", err)
+	}
 	projectSource, err := dockerMountSource(projectRoot)
 	if err != nil {
 		return nil, fmt.Errorf("lean sandbox: resolve project mount: %w", err)
@@ -270,7 +377,7 @@ func buildLeanSandboxArgs(image, containerName, projectRoot, sourceName string, 
 	args = append(args,
 		"--pull=never", "--network=none", "--read-only", "--user=65532:65532",
 		"--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-		"--cpus=2", "--memory=4g", "--pids-limit=128",
+		"--cpus="+profile.cpus, "--memory="+profile.memory, "--pids-limit=128",
 		"--ulimit", fmt.Sprintf("fsize=%d:%d", maxCompiledArtifactBytes, maxCompiledArtifactBytes),
 		"--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
 		"--mount", "type=bind,source="+projectSource+",target=/mathcase/project,readonly",
@@ -662,5 +769,11 @@ func leanContainerRejectedProof(err error, output string) bool {
 
 func leanCompilerRejectedDiagnostic(output string) bool {
 	output = strings.ToLower(output)
-	return strings.Contains(output, "error:") || strings.Contains(output, "unsolved goals")
+	// A duplicate declaration can arise when an allowed import transitively
+	// exports the wrapper's fixed theorem name. Lean has not checked the new
+	// proof term in that case, so preserve it as an execution/setup failure.
+	if strings.Contains(output, "has already been declared") {
+		return false
+	}
+	return strings.Contains(output, "error:") || strings.Contains(output, "error(lean.") || strings.Contains(output, "unsolved goals")
 }

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/m3-cache-provenance-v1.schema.json",
+  "title": "MathCase M3 replay cache provenance",
+  "description": "Pins the exact Mathlib cache copy, build class, revision, manifest, inventory, and item module artifact used by one replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cache_root_path",
+    "cache_mount_path",
+    "cache_mount_read_only",
+    "provenance_class",
+    "mathlib_revision",
+    "lean_toolchain",
+    "lake_manifest_sha256",
+    "cache_run_receipt_path",
+    "cache_run_receipt_sha256",
+    "inventory_path",
+    "inventory_sha256",
+    "target_modules",
+    "module_olean"
+  ],
+  "properties": {
+    "schema_version": {"const": "mathcase-m3-cache-provenance-v1"},
+    "cache_root_path": {"type": "string", "minLength": 1},
+    "cache_mount_path": {"const": "/mathcase/cache"},
+    "cache_mount_read_only": {"const": true},
+    "provenance_class": {
+      "enum": [
+        "LOCAL_ISOLATED_SOURCE_BUILD",
+        "OFFICIAL_CI_PREBUILT_CACHE",
+        "MIXED_CACHE_PROVENANCE"
+      ]
+    },
+    "mathlib_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "lean_toolchain": {"type": "string", "pattern": "^Lean [0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "lake_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "cache_run_receipt_path": {"type": "string", "minLength": 1},
+    "cache_run_receipt_sha256": {"$ref": "#/$defs/sha256"},
+    "inventory_path": {"type": "string", "minLength": 1},
+    "inventory_sha256": {"$ref": "#/$defs/sha256"},
+    "target_modules": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {"$ref": "#/$defs/module_olean"}
+    },
+    "module_olean": {"$ref": "#/$defs/module_olean"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "module_olean": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "relative_path", "sha256"],
+      "properties": {
+        "module": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

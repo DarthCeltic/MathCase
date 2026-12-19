@@ -136,6 +136,15 @@ func TestParseAxiomOutputRequiresOneWellFormedTheoremLine(t *testing.T) {
 	}
 }
 
+func TestParseAxiomOutputAcceptsVersionedNamespacedTheorem(t *testing.T) {
+	theorem := "MathCasePrimeSqrt2ReplayR2.prime_divisibility_r2"
+	output := "'" + theorem + "' depends on axioms: [propext, Quot.sound]\n"
+	got, ok := ParseAxiomOutput(theorem, output)
+	if !ok || len(got) != 2 || got[0] != "propext" || got[1] != "Quot.sound" {
+		t.Fatalf("ParseAxiomOutput(namespaced theorem) = (%v, %v), want [propext Quot.sound], true", got, ok)
+	}
+}
+
 func TestV3RequiresPinnedDualCheckAndBoundaryProbes(t *testing.T) {
 	informal := "For all n, n plus zero equals n."
 	lean := "forall n : Nat, n + 0 = n"
@@ -344,5 +353,20 @@ func TestV7OpenPriorityClaimRemainsBlockedWithoutSearchResultReader(t *testing.T
 	record := AssessV7(evidence, evidenceTime())
 	if record.Status != domain.VerificationBlocked || !strings.Contains(record.Summary, "result reader") {
 		t.Fatalf("caller-authored open-priority V7 record = %#v, want BLOCKED pending search result reader", record)
+	}
+}
+
+func TestV2RefusesCompilerTrustAxiomNames(t *testing.T) {
+	standard := []string{"Classical.choice", "Quot.sound", "propext"}
+	for _, name := range []string{
+		"Papers.example._native.native_decide.ax_1_1",
+		"Lean.ofReduceBool",
+		"Lean.trustCompiler",
+		"sorryAx",
+	} {
+		evidence := V2AxiomEvidence{ProblemID: "problem-a", ProblemStatementSHA256: problemStatementSHA256(t), ProofSHA256: strings.Repeat("a", 64), Theorem: "theorem-a", PrintOutput: "'theorem-a' depends on axioms: [propext, " + name + "]", ObservedAxioms: []string{"propext", name}, AllowedAxioms: standard, EvidenceID: "evidence-v2"}
+		if got := AssessV2(evidence, evidenceTime()).Status; got != domain.VerificationFailed {
+			t.Fatalf("axiom %q status = %q, want FAILED", name, got)
+		}
 	}
 }
