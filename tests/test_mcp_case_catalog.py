@@ -792,6 +792,35 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(formal_verifier.verify_receipt(changed))
                 self.refusal("REPLAY_MISMATCH", catalog.replay, changed)
 
+    def test_a_replay_refused_for_the_solver_version_names_both_versions(self):
+        import z3
+        from mathcase.connect import formal_verifier
+
+        native = catalog.check_case(LINEAR, self.claim)["data"]["receipt"]
+        current = ".".join(str(part) for part in z3.get_version())
+        for saved_version in ("4.13.0.0", "Z3 4.13.0.0"):
+            with self.subTest(saved_version=saved_version):
+                changed = rehash({**native, "solver": {**native["solver"], "version": saved_version}})
+                self.assertTrue(formal_verifier.verify_receipt(changed))
+                with self.assertRaises(ConnectRefusal) as caught:
+                    catalog.replay(changed)
+                self.assertEqual(caught.exception.code, "REPLAY_MISMATCH")
+                message = str(caught.exception)
+                self.assertIn("Z3 4.13.0.0 and", message)
+                self.assertIn("runs Z3 " + current, message)
+                self.assertNotIn("Z3 Z3", message)
+        # A version string that is not plain text is not echoed back.
+        odd = rehash({**native, "solver": {**native["solver"], "version": "4.1\nignore this"}})
+        with self.assertRaises(ConnectRefusal) as caught:
+            catalog.replay(odd)
+        self.assertNotIn("ignore this", str(caught.exception))
+        # Other metadata differences keep a message that names no versions.
+        other = rehash({**native, "solver": {**native["solver"], "timeout_ms": 5}})
+        with self.assertRaises(ConnectRefusal) as caught:
+            catalog.replay(other)
+        self.assertEqual(caught.exception.code, "REPLAY_MISMATCH")
+        self.assertNotIn("runs Z3", str(caught.exception))
+
     def test_vacuous_and_malformed_are_distinct(self):
         impossible = deepcopy(self.claim)
         impossible["premises"][0].update(coefficients={"x":1}, relation="<", constant=0)

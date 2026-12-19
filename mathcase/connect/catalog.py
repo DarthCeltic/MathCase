@@ -1047,6 +1047,30 @@ def check_case(case_id: str, inputs: dict[str, Any]) -> dict:
     raise _unsupported()
 
 
+_SOLVER_METADATA_REFUSAL = "The saved solver metadata does not match this verifier."
+_PLAIN_VERSION = re.compile(r"[0-9A-Za-z. +_-]{1,40}")
+
+
+def _name_solver_versions(refusal: projection.ConnectRefusal, packet: dict[str, Any]) -> projection.ConnectRefusal | None:
+    """Re-word the solver-metadata refusal so it names both versions.
+
+    The linear-integer checker's bytes are registered for historical receipts, so the
+    wording is added here and the checker stays as it was. Returns None for any other
+    refusal, and when the saved version is not plain text (it is never echoed back)."""
+    if refusal.code != "REPLAY_MISMATCH" or refusal.why != _SOLVER_METADATA_REFUSAL:
+        return None
+    from mathcase.connect import formal_verifier
+    solver = packet.get("solver")
+    saved = solver.get("version") if isinstance(solver, dict) else None
+    current = formal_verifier._solver_metadata(1_000)["version"]
+    if not isinstance(saved, str) or saved == current or not _PLAIN_VERSION.fullmatch(saved):
+        return None
+    return projection.ConnectRefusal(
+        "REPLAY_MISMATCH",
+        f"The receipt was made with Z3 {saved.removeprefix('Z3 ')} and this verifier runs Z3 {current}. "
+        "Replay it with the version that made it.")
+
+
 def replay(packet: dict[str, Any]) -> dict:
     if not isinstance(packet, dict):
         raise projection.ConnectRefusal("REPLAY_INVALID", "Supply the whole receipt or case packet.")
@@ -1159,7 +1183,13 @@ def replay(packet: dict[str, Any]) -> dict:
         result = check_case(midpoint.CASE_ID, packet.get("input"))
     elif schema == "mathcase-formal-affine-int-v1":
         from mathcase.connect import linear_smt
-        return labeled(linear_smt.replay(packet))
+        try:
+            return labeled(linear_smt.replay(packet))
+        except projection.ConnectRefusal as refusal:
+            named = _name_solver_versions(refusal, packet)
+            if named is None:
+                raise
+            raise named from None
     else:
         raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", "This receipt schema has no registered verifier.")
     fresh = result["data"]["receipt"]

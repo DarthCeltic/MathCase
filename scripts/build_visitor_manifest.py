@@ -200,11 +200,20 @@ def expected_served(root: Path) -> dict[str, bytes]:
 
 def check_pin_ancestry(root: Path, pin: str) -> str:
     # needs full history: engine pin ancestry
-    """'ok', 'not-ancestor' or 'unavailable' (shallow checkout or pin not fetched)."""
+    """'ok', 'not-ancestor' or 'unavailable' (shallow checkout or pin not fetched).
+
+    A shallow repository can show that the pin is an ancestor but cannot show that it is not:
+    the history that would connect them may be cut off. So a "no" from a shallow repository is
+    'unavailable', and only a full repository can answer 'not-ancestor'."""
     if subprocess.run(["git", "cat-file", "-e", pin + "^{commit}"], cwd=root, capture_output=True).returncode:
         return "unavailable"
     result = subprocess.run(["git", "merge-base", "--is-ancestor", pin, "HEAD"], cwd=root, capture_output=True)
-    return "ok" if result.returncode == 0 else "not-ancestor"
+    if result.returncode == 0:
+        return "ok"
+    shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=root, capture_output=True, text=True)
+    if shallow.returncode != 0 or shallow.stdout.strip() != "false":
+        return "unavailable"
+    return "not-ancestor"
 
 
 def compare_site_root(root: Path, site_root: Path) -> list[str]:

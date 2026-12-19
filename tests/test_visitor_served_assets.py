@@ -96,6 +96,9 @@ class VisitorServedAssetsTests(unittest.TestCase):
     def test_engine_pin_is_an_ancestor_of_this_checkout(self) -> None:
         outcome = manifest_tool.check_pin_ancestry(ROOT, self.manifest["engine_pin"])
         if outcome == "unavailable":
+            if os.environ.get("MATHCASE_REQUIRE_FULL_HISTORY"):
+                self.fail("the engine pin cannot be checked here: the job that sets MATHCASE_REQUIRE_FULL_HISTORY "
+                          "needs a checkout with full history")
             self.skipTest("needs full history: engine pin revision")
         self.assertEqual(outcome, "ok")
 
@@ -316,6 +319,111 @@ class BoardLoaderModulesTests(unittest.TestCase):
         attempted = set(json.loads(marker[len("LOADER_RUN_OK "):]))
         # every JSON file the code tried to read is one the browser is given
         self.assertEqual(sorted(attempted - set(data)), [])
+
+
+class PinAncestryTests(unittest.TestCase):
+    """check_pin_ancestry in throwaway repositories shaped like the hosted checkouts.
+
+    A shallow checkout can prove that the pin is an ancestor but not that it is not one, so
+    only a full repository answers 'not-ancestor'."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name).resolve()
+        self.origin = self.base / "origin"
+        self.origin.mkdir()
+        self.git(self.origin, "init", "-q", "-b", "main")
+        self.git(self.origin, "config", "uploadpack.allowAnySHA1InWant", "true")
+        self.git(self.origin, "config", "user.name", "Test")
+        self.git(self.origin, "config", "user.email", "test@example.invalid")
+        self.pin = self.commit("pin")                       # the revision the pin names
+        self.commit("second")
+        self.main_tip = self.commit("third")
+        self.git(self.origin, "checkout", "-q", "-b", "side", self.pin)
+        self.side = self.commit("on a side branch only")    # not an ancestor of main
+        self.git(self.origin, "checkout", "-q", "-b", "topic", "main")
+        topic = self.commit("topic work")
+        self.git(self.origin, "checkout", "-q", "main")
+        self.git(self.origin, "merge", "-q", "--no-ff", "-m", "merge ref", "topic")   # first parent is main
+        self.merge = self.git(self.origin, "rev-parse", "HEAD")
+        self.assertEqual(self.git(self.origin, "rev-parse", self.merge + "^1"), self.main_tip)
+        self.assertNotEqual(topic, self.merge)
+        self.git(self.origin, "update-ref", "refs/pull/1/merge", self.merge)
+        self.url = self.origin.as_uri()
+
+    def git(self, cwd: Path, *args: str) -> str:
+        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True)
+        return done.stdout.strip()
+
+    def commit(self, name: str) -> str:
+        (self.origin / (name.replace(" ", "-") + ".txt")).write_text(name + "\n", encoding="utf-8")
+        self.git(self.origin, "add", "-A")
+        self.git(self.origin, "commit", "-q", "-m", name)
+        return self.git(self.origin, "rev-parse", "HEAD")
+
+    def runner_checkout(self, name: str, *fetch_pins: str, depth: int | None = 1) -> Path:
+        """What actions/checkout does for a pull request (the merge ref), then the workflow's fetch line."""
+        work = self.base / name
+        work.mkdir()
+        self.git(work, "init", "-q")
+        self.git(work, "remote", "add", "origin", self.url)
+        depth_args = ["--depth=" + str(depth)] if depth else []
+        self.git(work, "fetch", "--no-tags", *depth_args, "origin", "+refs/pull/1/merge:refs/remotes/pull/1/merge")
+        self.git(work, "checkout", "-q", "--detach", "refs/remotes/pull/1/merge")
+        if fetch_pins:
+            self.git(work, "fetch", "--no-tags", "--depth=1", "origin", *fetch_pins)
+        return work
+
+    def test_a_full_checkout_where_the_pin_is_an_ancestor_is_ok(self) -> None:
+        work = self.runner_checkout("full-ok", depth=None)
+        self.assertEqual(self.git(work, "rev-parse", "--is-shallow-repository"), "false")
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.pin), "ok")
+
+    def test_a_full_checkout_where_the_pin_is_not_an_ancestor_is_not_ancestor(self) -> None:
+        work = self.runner_checkout("full-no", depth=None)
+        self.git(work, "fetch", "--no-tags", "origin", self.side)
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.side), "not-ancestor")
+
+    def test_a_depth_one_checkout_with_the_pin_fetched_at_depth_one_is_unavailable(self) -> None:
+        work = self.runner_checkout("shallow-pin", self.pin)
+        self.assertEqual(self.git(work, "rev-parse", "--is-shallow-repository"), "true")
+        self.git(work, "cat-file", "-e", self.pin + "^{commit}")        # the object is there: the old code asked git
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.pin), "unavailable")
+
+    def test_a_depth_one_checkout_without_the_pin_is_unavailable(self) -> None:
+        work = self.runner_checkout("shallow-nopin")
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.pin), "unavailable")
+
+    def test_a_shallow_checkout_that_can_see_the_pin_in_its_history_is_ok(self) -> None:
+        work = self.runner_checkout("shallow-deep", depth=10)
+        self.assertEqual(self.git(work, "rev-parse", "--is-shallow-repository"), "false")  # the whole history fits
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.pin), "ok")
+        work = self.runner_checkout("shallow-cut", depth=3)
+        self.assertEqual(self.git(work, "rev-parse", "--is-shallow-repository"), "true")
+        self.git(work, "fetch", "--no-tags", "--depth=3", "origin", self.main_tip)
+        self.assertEqual(manifest_tool.check_pin_ancestry(work, self.main_tip), "ok")   # a yes from a shallow one stays ok
+
+    def test_the_workflow_runs_the_check_on_full_history_and_does_not_fetch_the_pin_at_depth_one(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+        pin = json.loads((ROOT / "visitor" / "SERVED-ASSETS.json").read_text(encoding="utf-8"))["engine_pin"]
+        self.assertNotIn(pin, workflow)
+        job = workflow.split("  engine-pin:\n", 1)[1].split("\n  lean:\n", 1)[0]
+        self.assertIn("fetch-depth: 0", job)
+        self.assertIn("MATHCASE_REQUIRE_FULL_HISTORY", job)
+
+    def test_the_required_history_variable_turns_a_skip_into_a_failure(self) -> None:
+        code = ("import unittest; import tests.test_visitor_served_assets as t; "
+                "t.manifest_tool.check_pin_ancestry = lambda root, pin: 'unavailable'; "
+                "r = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.loadTestsFromName("
+                "'tests.test_visitor_served_assets.VisitorServedAssetsTests.test_engine_pin_is_an_ancestor_of_this_checkout')); "
+                "print('RESULT', len(r.failures), len(r.skipped))")
+        env = {key: value for key, value in os.environ.items() if key != "MATHCASE_REQUIRE_FULL_HISTORY"}
+        done = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, capture_output=True, text=True,
+                              env={**env, "MATHCASE_REQUIRE_FULL_HISTORY": "1"})
+        self.assertIn("RESULT 1 0", done.stdout + done.stderr)
+        done = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, capture_output=True, text=True, env=env)
+        self.assertIn("RESULT 0 1", done.stdout + done.stderr)
 
 
 if __name__ == "__main__":

@@ -695,7 +695,8 @@ func runLeanSnapshotBoundContainer(ctx context.Context, runtime leanSnapshotRunt
 	}
 	if boundDir != "" {
 		if prepared != nil || candidateName != "MathCaseDriver.lean" || artifactRoot != "" {
-			return stdout, stderr, errors.New("invalid bound audit invocation"), execution
+			return stdout, stderr, newLeanContainmentError(LeanAuditInputNotRederived,
+				"the audit step may mount only the bound artifacts, never a compile step's output directory"), execution
 		}
 		mount, mountErr := dockerMountSource(boundDir)
 		if mountErr != nil {
@@ -811,6 +812,7 @@ func runLeanSnapshotBoundContainer(ctx context.Context, runtime leanSnapshotRunt
 		}
 		cancel()
 	}
+	runErr = settleLeanContainer(runtime.Docker, &execution, runErr)
 	return stdout, stderr, runErr, execution
 }
 

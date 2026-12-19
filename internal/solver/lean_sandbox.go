@@ -81,6 +81,9 @@ type LeanSandboxExecution struct {
 	CleanupSucceeded             bool                           `json:"cleanup_succeeded"`
 	CleanupExitCode              *int                           `json:"cleanup_exit_code,omitempty"`
 	CleanupError                 string                         `json:"cleanup_error,omitempty"`
+	// ContainerGoneConfirmed records that the engine reported no container of this name
+	// after the step, so none of the step's processes were left running.
+	ContainerGoneConfirmed bool `json:"container_gone_confirmed,omitempty"`
 }
 
 const (
@@ -140,7 +143,7 @@ func hasSandboxExecutionRecord(execution LeanSandboxExecution) bool {
 		execution.RequestedTimeoutMilliseconds != 0 || len(execution.ResourceSamples) != 0 || execution.ContainerState != nil || execution.ContextStatusAtCompletion != "" ||
 		len(execution.CommandArgv) != 0 || !execution.StartedAtUTC.IsZero() || !execution.FinishedAtUTC.IsZero() ||
 		execution.ExitCode != nil || execution.TimedOut || execution.CleanupAttempted || execution.CleanupSucceeded ||
-		execution.CleanupExitCode != nil || execution.CleanupError != ""
+		execution.CleanupExitCode != nil || execution.CleanupError != "" || execution.ContainerGoneConfirmed
 }
 
 // LeanVersionCheck binds the asserted compiler identity to the process that
@@ -349,6 +352,7 @@ func runLeanSandboxWithOutput(ctx context.Context, docker, image, projectRoot, s
 		}
 		cancel()
 	}
+	runErr = settleLeanContainer(docker, &execution, runErr)
 	if artifactRoot != "" {
 		if err := os.Chmod(artifactRoot, 0o700); err != nil && runErr == nil {
 			runErr = fmt.Errorf("lean sandbox: restrict compiled artifact output after execution: %w", err)
