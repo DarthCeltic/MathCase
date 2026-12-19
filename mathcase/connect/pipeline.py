@@ -2327,11 +2327,14 @@ def _is_terminating_fraction(value: Any) -> bool:
     if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
         return False
     try:
+        numerator = int(value["numerator"])
         denominator = abs(int(value["denominator"]))
     except (TypeError, ValueError):
         return False
     if denominator == 0:
         return False
+    # Only the denominator in lowest terms decides: 3/6 = 1/2 and 0/7 = 0 terminate.
+    denominator //= math.gcd(numerator, denominator)
     for factor in (2, 5):
         while denominator % factor == 0:
             denominator //= factor
@@ -4007,7 +4010,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
         payload = {"numerator": str(numerator), "denominator": str(denominator)}
         if not _is_terminating_fraction(payload):
             return _review_formalization(
-                f"{fraction} repeats forever as a decimal, so no finite decimal equals it exactly and I did not run a checker.",
+                f"In lowest terms the denominator of {fraction} has a prime factor other than 2 and 5, which is the exact test for a repeating decimal, so no finite decimal equals it exactly and I did not run a checker.",
                 [
                     "How many decimal places should I round to?",
                     "Or would you like the exact fraction in lowest terms instead?",

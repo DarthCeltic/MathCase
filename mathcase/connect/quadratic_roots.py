@@ -85,7 +85,7 @@ def _receipt(inputs: Any, schema: str) -> dict[str, Any]:
     else:
         discriminant = b * b - 4 * a * c
         if discriminant < 0:
-            raise projection.ConnectRefusal("EQUATION_COMPLEX_ROOTS_UNSUPPORTED", "The equation has no real roots; complex-root output is outside this case.")
+            raise projection.ConnectRefusal("EQUATION_COMPLEX_ROOTS_UNSUPPORTED", "The discriminant b² - 4ac is negative (exact integer arithmetic), so the equation has no real roots; complex-root output is outside this case.")
         square_root = isqrt(discriminant)
         if square_root * square_root != discriminant:
             raise projection.ConnectRefusal("EQUATION_IRRATIONAL_ROOTS_UNSUPPORTED", "The discriminant is not a square, so this case does not return irrational roots.")

@@ -55,3 +55,51 @@ class SolverReportWordingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactDecisionWordingTests(unittest.TestCase):
+    """An exact "no solution" sentence names the complete exact procedure that decided it."""
+
+    def refusal(self, call, *args):
+        from mathcase.connect import projection
+
+        with self.assertRaises(projection.ConnectRefusal) as caught:
+            call(*args)
+        return caught.exception.why
+
+    def test_congruences_name_the_gcd_test(self):
+        text = self.refusal(number_theory._crt, [(1, 4), (2, 6)])
+        self.assertIn("gcd of the moduli does not divide the difference of the remainders", text)
+
+    def test_quadratic_names_the_discriminant(self):
+        from mathcase.connect import quadratic_roots
+
+        text = self.refusal(quadratic_roots.check, {"coefficients": [1, 0, 1]})
+        self.assertIn("discriminant b² - 4ac is negative", text)
+        self.assertIn("no real roots", text)
+
+    def test_singular_matrix_names_the_row_reduction(self):
+        from mathcase.connect import matrices
+
+        text = self.refusal(matrices.check_matrices, "matrix_inverse", "[[1,2],[2,4]]", "x")
+        self.assertIn("Exact row reduction", text)
+        self.assertIn("no exact inverse", text)
+
+    def test_inconsistent_systems_name_the_row_reduction(self):
+        for path in ("linear_systems.py", "matrices.py"):
+            source = (ROOT / "mathcase" / "connect" / path).read_text(encoding="utf-8")
+            self.assertIn("reaches a row that reads 0 = a non-zero number, so the exact system has no solution", source)
+        self.assertNotIn('"The exact system has no solution."', source)
+
+    def test_a_repeating_decimal_is_decided_on_the_denominator_in_lowest_terms(self):
+        from mathcase.connect import pipeline
+
+        def terminating(numerator, denominator):
+            return pipeline._is_terminating_fraction({"numerator": str(numerator), "denominator": str(denominator)})
+
+        self.assertTrue(terminating(3, 6))
+        self.assertTrue(terminating(0, 7))
+        self.assertTrue(terminating(5, -10))
+        self.assertTrue(terminating(1, 8))
+        self.assertFalse(terminating(1, 3))
+        self.assertFalse(terminating(1, 6))

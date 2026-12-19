@@ -168,7 +168,7 @@ def _inverse(matrix: list[list[Fraction]]) -> list[list[Fraction]]:
     for column in range(size):
         pivot = next((row for row in range(column, size) if work[row][column]), None)
         if pivot is None:
-            raise _refusal("MATRIX_SINGULAR", "The matrix is singular and has no exact inverse.")
+            raise _refusal("MATRIX_SINGULAR", "Exact row reduction over the rationals finds a column with no pivot, so the matrix is singular and has no exact inverse.")
         if pivot != column:
             work[column], work[pivot] = work[pivot], work[column]
         pivot_value = work[column][column]
@@ -214,7 +214,7 @@ def _solve(matrix: list[list[Fraction]], vector: list[Fraction]) -> list[Fractio
     rref, rank = _rref(augmented)
     for row in rref:
         if all(value == 0 for value in row[:size]) and row[size] != 0:
-            raise _refusal("MATRIX_NO_SOLUTION", "The exact system has no solution.")
+            raise _refusal("MATRIX_NO_SOLUTION", "Exact row reduction over the rationals reaches a row that reads 0 = a non-zero number, so the exact system has no solution.")
     if rank < size:
         raise _refusal("MATRIX_NON_UNIQUE", "The exact system does not have a unique solution.")
     return [rref[index][size] for index in range(size)]

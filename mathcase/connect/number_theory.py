@@ -491,7 +491,7 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
         gcd, inverse, _ = _egcd(modulus, next_modulus)
         difference = next_residue - residue
         if difference % gcd:
-            raise _refusal("NUMBER_CONGRUENCE_INCOMPATIBLE", "These congruences have no common solution.")
+            raise _refusal("NUMBER_CONGRUENCE_INCOMPATIBLE", "The gcd of the moduli does not divide the difference of the remainders (the exact compatibility test for congruences), so these congruences have no common solution.")
         step = (difference // gcd * inverse) % (next_modulus // gcd)
         residue += modulus * step
         modulus = math.lcm(modulus, next_modulus)
