@@ -132,6 +132,9 @@ served, or its bytes changed) is not used and not ignored: the next slot of the
 run is an error that names up to three such files, and `late_files()` lists all
 of them. Pre-placed files for a later round are left alone.
 
+The markers are plain files in the inbox folder, so anyone who can write that folder can also forge a
+`.served` marker. Rely on the external head file, not on the markers, to detect tampering.
+
 ## Record a decision
 
 An independent authority supplies a decision for a candidate already in the

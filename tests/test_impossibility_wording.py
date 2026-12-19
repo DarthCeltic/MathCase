@@ -42,6 +42,8 @@ class SolverReportWordingTests(unittest.TestCase):
         text = catalog.get_evidence("linear-integer-implication")["data"]["interpretation"]
         self.assertIn("Z3 reported the negated conclusion unsatisfiable", text)
         self.assertIn("its proof was not checked", text)
+        self.assertIn("FALSE includes Z3's integer counterexample; replaying the receipt checks it by arithmetic", text)
+        self.assertNotIn("checked by arithmetic. Infeasible", text)
 
     def test_the_retired_phrases_are_gone_from_product_source(self):
         for folder in ("mathcase", "internal", "visitor"):

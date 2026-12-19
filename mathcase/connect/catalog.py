@@ -775,8 +775,8 @@ def get_evidence(case_id: str) -> dict:
         result = linear_smt.evidence()
         result["data"]["interpretation"] = (
             "TRUE means the premises are feasible and Z3 reported the negated conclusion unsatisfiable within "
-            "the time limit; that is the solver's report, and its proof was not checked. FALSE includes a "
-            "counterexample that is checked by arithmetic. Infeasible premises and unknown outcomes have "
+            "the time limit; that is the solver's report, and its proof was not checked. FALSE includes Z3's "
+            "integer counterexample; replaying the receipt checks it by arithmetic. Infeasible premises and unknown outcomes have "
             "separate statuses.")
         result["data"]["registry"] = _registry_pointer(case_id)
         return _label_result(result, case_id)
