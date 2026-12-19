@@ -34,6 +34,10 @@ func init() {
 	if json.Unmarshal(data, &config) != nil {
 		os.Exit(92)
 	}
+	if len(os.Args) > 1 && os.Args[1] == "ps" {
+		// The check that a step's container is gone: this stand-in never leaves one behind.
+		os.Exit(0)
+	}
 	marker, err := os.OpenFile(config.Marker, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
 	if err != nil {
 		os.Exit(93)

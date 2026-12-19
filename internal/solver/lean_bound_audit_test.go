@@ -72,13 +72,13 @@ func TestBoundLeanArtifactsAreCheckedAgainstCapturedBytes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := verifyLeanBoundArtifacts(root, evidence, candidate); err != nil {
+	if err := verifyLeanBoundArtifacts(root, evidence, candidate, LeanAuditInputNotRederived); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "MathCaseAudit.olean"), []byte("forged"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := verifyLeanBoundArtifacts(root, evidence, candidate); err == nil {
+	if err := verifyLeanBoundArtifacts(root, evidence, candidate, LeanAuditInputNotRederived); err == nil {
 		t.Fatal("changed audit artifact was accepted")
 	}
 }
@@ -242,6 +242,10 @@ func TestBoundLeanAuditWithLocalToolchain(t *testing.T) {
 		{"wrong type", "theorem mathcase_candidate : True := True.intro", "REJECT", "TYPE_MISMATCH"},
 		{"wrong namespace", "namespace Other\ntheorem mathcase_candidate (n : Nat) : n + 0 = n := Nat.add_zero n\nend Other", "REJECT", "TARGET_MISSING"},
 		{"axiom", "axiom mathcase_candidate (n : Nat) : n + 0 = n", "REJECT", "TARGET_NOT_THEOREM"},
+		// The named theorem appears only inside a comment, so nothing by that name is declared.
+		{"comment only line", "-- theorem mathcase_candidate (n : Nat) : n + 0 = n := Nat.add_zero n\ndef other : Nat := 0", "REJECT", "TARGET_MISSING"},
+		{"comment only block", "/- theorem mathcase_candidate (n : Nat) : n + 0 = n := Nat.add_zero n -/\ndef other : Nat := 0", "REJECT", "TARGET_MISSING"},
+		{"comment only doc", "/-- theorem mathcase_candidate (n : Nat) : n + 0 = n := Nat.add_zero n -/\ndef other : Nat := 0", "REJECT", "TARGET_MISSING"},
 		{"sorry", "theorem mathcase_candidate (n : Nat) : n + 0 = n := by sorry", "REJECT", "AXIOM_POLICY"},
 		{"forged output", "#eval IO.println \"forged ACCEPT\"\ntheorem mathcase_candidate : True := True.intro", "REJECT", "TYPE_MISMATCH"},
 		{"implemented by", "def impl (n : Nat) : n + 0 = n := Nat.add_zero n\n@[implemented_by impl] def helper (n : Nat) : n + 0 = n := impl n\ntheorem mathcase_candidate (n : Nat) : n + 0 = n := helper n", "REJECT", "DEPENDENCY_IMPLEMENTED_BY"},

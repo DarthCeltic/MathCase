@@ -239,3 +239,5 @@ research/combinatorics/weak-schur-5-follow-up-2026-11-25/weak-schur-5-random-con
 # W(2,7) finite-pattern screens preserve exact source, packet, and receipt bytes.
 research/frontier-2026-11/van-der-waerden/w2-7-legendre-two-block-2026-11-25/** -text !eol whitespace=cr-at-eol
 research/geometry/coordinate-right-triangle-midpoint-2026-11-24/** -text !eol whitespace=cr-at-eol
+*.ledger.jsonl -text
+*.ledger.jsonl.head -text

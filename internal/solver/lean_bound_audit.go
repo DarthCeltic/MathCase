@@ -184,7 +184,7 @@ func runLeanBoundAudit(ctx context.Context, runtime leanSnapshotRuntime, workspa
 	if kernelErr != nil || kernelStdout.truncated || kernelStderr.truncated || kernelStderr.String() != "" {
 		return nil, empty, fmt.Errorf("recheck compiled Lean kernel: %v: %s", kernelErr, kernelStderr.String())
 	}
-	if err := verifyLeanBoundArtifacts(bound, prepared.evidence, candidate); err != nil {
+	if err := verifyLeanBoundArtifacts(bound, prepared.evidence, candidate, LeanAuditInputNotRederived); err != nil {
 		return nil, empty, err
 	}
 	args := append([]string{"--run", "/mathcase/input/MathCaseDriver.lean", "mathcase_candidate"}, allowed...)
@@ -192,6 +192,11 @@ func runLeanBoundAudit(ctx context.Context, runtime leanSnapshotRuntime, workspa
 		leanBytesDigest([]byte(leanBoundDriver)), "", "", args, limit, nil, false, bound)
 	if runErr != nil || stdout.truncated || stderr.truncated || stderr.String() != "" {
 		return nil, empty, fmt.Errorf("execute isolated Lean audit: %v: %s", runErr, stderr.String())
+	}
+	// The audit window is closed: the same files, byte for byte, must still be what the
+	// audit was given. Nothing outside the audit container may have rewritten them.
+	if err := verifyLeanBoundArtifacts(bound, prepared.evidence, candidate, LeanArtifactChangedDuringAudit); err != nil {
+		return nil, empty, err
 	}
 	verdict, err := parseBoundLeanVerdict(stdout.String(), allowed)
 	if err != nil {
@@ -209,7 +214,22 @@ func runLeanBoundAudit(ctx context.Context, runtime leanSnapshotRuntime, workspa
 // Compare the mounted files with the bytes captured before submission and the
 // candidate artifact captured from its isolated compiler. The expected hashes
 // remain in memory throughout the kernel check and audit.
-func verifyLeanBoundArtifacts(bound string, evidence LeanBoundAuditEvidence, candidate []byte) error {
+//
+// The check runs twice, once before the kernel recheck and audit and once after, and the
+// code names which: LeanAuditInputNotRederived before, LeanArtifactChangedDuringAudit after.
+func verifyLeanBoundArtifacts(bound string, evidence LeanBoundAuditEvidence, candidate []byte, code string) error {
+	// The audit's module search path starts at this directory, so an extra file could
+	// shadow a module the audit imports. Only the three artifacts, as regular files; a missing one fails the byte comparison below.
+	entries, err := os.ReadDir(bound)
+	if err != nil {
+		return newLeanContainmentError(code, "the bound Lean artifact directory cannot be listed: %v", err)
+	}
+	expected := map[string]bool{"MathCaseTrusted.olean": true, "MathCaseAudit.olean": true, "MathCaseCandidate.olean": true}
+	for _, entry := range entries {
+		if !expected[entry.Name()] || !entry.Type().IsRegular() {
+			return newLeanContainmentError(code, "the bound Lean artifact directory holds %q, which the verifier did not write as a regular file", entry.Name())
+		}
+	}
 	for _, item := range []struct {
 		name string
 		data []byte
@@ -220,11 +240,11 @@ func verifyLeanBoundArtifacts(bound string, evidence LeanBoundAuditEvidence, can
 		{"MathCaseCandidate.olean", candidate, leanBytesDigest(candidate)},
 	} {
 		if leanBytesDigest(item.data) != item.sha {
-			return fmt.Errorf("bound Lean artifact %s differs from captured bytes", item.name)
+			return newLeanContainmentError(code, "bound Lean artifact %s differs from the bytes captured by the verifier", item.name)
 		}
 		data, err := os.ReadFile(filepath.Join(bound, item.name))
 		if err != nil || leanBytesDigest(data) != item.sha {
-			return fmt.Errorf("bound Lean artifact %s changed before audit", item.name)
+			return newLeanContainmentError(code, "bound Lean artifact %s is not the bytes the verifier re-derived", item.name)
 		}
 	}
 	return nil
