@@ -1,7 +1,7 @@
 # Local MathCase MCP bundle
 
 The checked-in `manifest.json` is the source of truth for this bundle's version
-and tool list. At this revision, version `1.21.0` lists 11 tools over stdio.
+and tool list. At this revision, version `1.22.0` lists 11 tools over stdio.
 Ask your client to find a case,
 read its assumptions, run it with your inputs, and replay its receipt. The
 bundle also exposes the generated coverage map, the plain-question front door,

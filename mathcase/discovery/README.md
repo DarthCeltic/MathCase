@@ -17,10 +17,10 @@ Run these from the repository root. Use `-m` with the interpreter's `-B` flag.
 Isolated mode (`-I`) removes the repository from the import path, so the
 package cannot be found with it; the product commands run this way.
 
-    python -B -m mathcase.discovery.cli run --problem sumfree --n 13 --k 3 --script proposals.json --ledger demo.ledger.jsonl
+    python -B -m mathcase.discovery.cli run --problem sumfree --n 13 --k 3 --script mathcase/discovery/examples/sumfree-13-3-proposals.json --ledger demo.ledger.jsonl
     python -B -m mathcase.discovery.cli report --ledger demo.ledger.jsonl
 
-The script is a JSON array of strings. A sum-free body has one digit per
+The example script is in the package; the runbook shows what these two commands print. The script is a JSON array of strings. A sum-free body has one digit per
 integer. A grid body has one line of digits per row. Colours start at zero. The
 supported ranges are 3–14 integers with up to 3 colours and 3–5 grid rows with
 up to 2 colours. A problem with no known-good control is refused.

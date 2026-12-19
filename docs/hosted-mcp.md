@@ -1,6 +1,6 @@
 # Connect MathCase to your AI client
 
-Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp.onrender.com/mcp`**. The free public preview needs no MathCase account or installation. It may take 20 seconds or longer to wake. If the first connection times out, [wake the service](https://mathcase-mcp.onrender.com/healthz) and retry.
+Add a Streamable HTTP server named `mathcase_preview` at **`https://mathcase-mcp.onrender.com/mcp`**. The public preview needs no MathCase account or installation. The first call after a deploy or a restart can take 20 seconds or longer. If the first connection times out, [wake the service](https://mathcase-mcp.onrender.com/healthz) and retry.
 
 | Client | Add the server |
 | --- | --- |
@@ -58,7 +58,7 @@ The connected AI proposes the interpretation. Check the units, the meaning of th
 
 ## Where the work runs
 
-The public URL runs in a free Render container. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
+The public URL runs in a Render container, set up as `render.yaml` describes: a web service on the Starter plan with a 1 GB disk. A visitor can use it with the publisher’s computer turned off. Its tools receive their declared arguments and read the public files bundled into the container. The operator diagnostics credential stays on the server. The downloadable bundle runs on the machine where it is installed. A separately enabled IDE terminal or filesystem tool has its own permissions.
 
 ### Free hosting and privacy limits
 
@@ -66,9 +66,10 @@ The static visitor can stay on GitHub Pages at no hosting cost for a public
 repository. GitHub documents a 1 GB published-site limit, a soft 100 GB/month
 bandwidth limit and a soft ten-builds/hour limit; Pages is not a suitable host
 for a commercial SaaS or a service that collects sensitive transactions. The
-current MCP preview is on Render Free: it is useful for a public, credential-
-free demo, but the service sleeps after 15 minutes of inactivity, has an
-ephemeral filesystem and is explicitly not a production tier.
+MCP preview is a Render web service on the plan `render.yaml` names (Starter),
+used here as a public, credential-free demo. The transport is stateless, and
+`render.yaml` keeps pipeline checkpoints on the service's disk. The host's own
+pages state its current limits and prices.
 
 Cloudflare Pages is the strongest no-cost next option for the static site:
 static requests are free and unlimited. A small Pages Function/Worker can
@@ -192,10 +193,10 @@ Ask for the evidence for `kit-order`, confirm the fixed loss per pack, then call
 
 To continue a pipeline in another chat or on a restarted server, save the latest `data.checkpoint` privately and pass it as `checkpoint` to `mathcase_pipeline_status` or `mathcase_continue_pipeline`. It contains your claim and edits. The server reconstructs the work and checks the digests. Use `action="clarify_claim"` with a JSON note containing `meaning`, `domain`, `assumptions`, and optional `exact_target` to record the front-half decision without calling it a proof. If clarification yields one bounded catalog suggestion, `accept_case` can bind that sole reviewed match; with several, name one suggested ID or use `select_case` for the explicit review path. Neither action executes a checker. A `pipeline_id` alone is a shortcut on the same running server. [Checkpoint format and limits](mathcase-mcp-pipeline.md#resume-in-a-fresh-chat-or-after-a-restart).
 
-The public credential-free preview keeps its ID cache process-local and does
-not enable `MATHCASE_PIPELINE_STORE`. Use the checkpoint for cross-client or
-restart recovery. The opt-in file-backed store is documented for a private,
-self-hosted operator; it is not an account or tenant service.
+The public credential-free preview, as `render.yaml` sets it up, keeps pipeline
+checkpoints on the service's disk (`MATHCASE_PIPELINE_STORE`) and has no tenant
+tokens. Use the checkpoint for cross-client or restart recovery. The file-backed
+store is not an account or tenant service.
 
 For a private operator deployment that needs ID-only recovery per trusted
 tenant, enable the store and bearer map together:
@@ -209,8 +210,8 @@ Pass the matching `Authorization: Bearer ...` header on `/mcp`. The app rejects
 missing or invalid credentials before the MCP request is parsed and stores each
 tenant under a hashed directory below `MATHCASE_PIPELINE_STORE/tenants/`.
 This is an operator-owned setting, not MathCase account authentication or a
-credential-free hosted feature. Keep the public Render service in its current
-stateless mode; do not put bearer tokens in a client prompt, repository, or
+credential-free hosted feature. Keep the public Render service without tenant
+tokens; do not put bearer tokens in a client prompt, repository, or
 public deployment log.
 
 The [1.4.0 live protocol receipt](../deploy/mcp-http/verification/1.4.0.json)
@@ -254,7 +255,7 @@ python -I -B verify_host.py https://mathcase-mcp.onrender.com/mcp --expect-versi
 
 The expected status for this archived capture is `PASS_PUBLIC_HTTPS_CATALOG_FOURTEEN`. This versioned protocol verifier checks the deployed catalog, receipts, replay and refusal controls. It does not certify that an AI client chose to call a tool in a conversation. If a call fails, record the client, tool name, time and request ID. [Report a problem](https://github.com/DarthCeltic/MathCase/issues)
 
-To verify a service built from this source, run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.21.0 --question-contract config/plain_question_contract.json`. A successful current run checks the source-tree version, the current catalog and titles, the 40-question plain-language contract, replay controls, the guided-action boundary and the reply size budgets above (including a start, a status and three continue steps on a native-check claim and on an open problem). The service's `initialize` response is the authority for the version; a mismatch is a release failure. `GET /healthz` also returns `{"status":"ok","version":"1.21.0","commit":"<40-hex Render commit or empty when unknown>"}`.
+To verify a service built from this source, run `python -I -B deploy/mcp-http/verify_hosted.py https://mathcase-mcp.onrender.com/mcp --expect-version 1.22.0 --question-contract config/plain_question_contract.json`. A successful current run checks the source-tree version, the current catalog and titles, the 40-question plain-language contract, replay controls, the guided-action boundary and the reply size budgets above (including a start, a status and three continue steps on a native-check claim and on an open problem). The service's `initialize` response is the authority for the version; a mismatch is a release failure. `GET /healthz` also returns `{"status":"ok","version":"1.22.0","commit":"<40-hex Render commit or empty when unknown>"}`.
 
 The blueprint records the intended Render settings, but a merge does not change an existing service until the owner enables auto-deploy (On Commit) in the Render dashboard or links that service to the Blueprint. Once enabled, the host deploys on every commit to `main`; only pull requests whose checks passed are merged. Because the service has a disk, a deploy is not zero-downtime, and a failed health check can leave the host unavailable until the next good deploy. The host-verification workflow is therefore gated by the repository variable `MATHCASE_HOST_AUTODEPLOY=on`; it can also be started with `workflow_dispatch` after that setting is in place. The same workflow also runs `verify_hosted.py` against the public host every six hours, whether or not that variable is set, so a host that is down, behind the source or over a reply budget shows as a failed scheduled run. With the setting enabled, the release path is: merge to `main` (only pull requests whose checks passed) -> Render deploys that commit -> the host-verification workflow waits for `/healthz` to report it and runs `verify_hosted.py` -> a version bump creates the bundle, release and registry handoff.
 

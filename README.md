@@ -82,6 +82,10 @@ To replay someone else’s saved fraction or midpoint case, pass the same [versi
 The sections below hold saved evidence, research records, the local Go workbench,
 and project history. They are separate from the hosted plain-question door.
 
+MathCase is built by one person directing AI coding agents. Changes are run
+through the test suite before they are merged. Since 13 December 2026, changes to
+the checking code have also had a separate review pass before merging.
+
 ## Follow a proof
 
 Does 4 dividing a square mean 4 divides its root? Try 2. Its square is 4, yet 4 does not divide 2. The [saved case reader](https://darthceltic.github.io/mathcase/reader.html?scope=public#case/hero-composite-counterexample-r1) follows that counterexample, the corrected theorem about prime divisors, and its reuse in a proof about √2.
