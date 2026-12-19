@@ -23,7 +23,7 @@ Developers: the complete provider-free release gate and the test commands are in
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
-| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
+| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. It runs on a free tier, so the first request after idle time or a restart can take 20 seconds or longer. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
 | Downloadable MCP bundle | 11 | The latest published bundle is [1.21.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.21.0). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json) (in a source checkout that file may already name the next version, not yet published). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and the guided prompt and step tools. |
 
