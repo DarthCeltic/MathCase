@@ -40,7 +40,7 @@ class McpBundleBuildTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
-            self.assertEqual(payload["tag"], "mathcase-fractions-v1.21.0")
+            self.assertEqual(payload["tag"], "mathcase-fractions-v1.22.0")
             self.assertEqual(
                 payload["revision"],
                 subprocess.check_output(
@@ -56,7 +56,7 @@ class McpBundleBuildTests(unittest.TestCase):
             self.assertIn("mathcase/connect/answer_printout.py", names)
             self.assertIn("mathcase/connect/answer_app.html", names)
             server = json.loads((output / "server.json").read_text(encoding="utf-8"))
-            self.assertEqual(server["version"], "1.21.0")
+            self.assertEqual(server["version"], "1.22.0")
             self.assertEqual(server["name"], "io.github.DarthCeltic/mathcase-fractions")
 
 

@@ -21,7 +21,7 @@ from mathcase.connect.tool_results import (
 )
 
 
-VERSION = "1.21.0"
+VERSION = "1.22.0"
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,

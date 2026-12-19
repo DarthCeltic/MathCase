@@ -134,7 +134,7 @@ class HostedVerifierProfiles(unittest.TestCase):
 
         legacy_tools = [{"name": "mathcase_" + name} for name in verifier.TOOLS]
         replies = [
-            response({"status": "ok", "version": "1.21.0", "commit": ""}),
+            response({"status": "ok", "version": "1.22.0", "commit": ""}),
             response({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL, "serverInfo": {"version": verifier.CURRENT_RELEASE}}}),
             (202, b"", None),
             response({"id": 2, "result": {"tools": legacy_tools}}),
@@ -204,7 +204,7 @@ class HostedVerifierTiming(unittest.TestCase):
         def fake_request(*_args, **_kwargs):
             calls.append(1)
             if len(calls) == 1:
-                return reply({"status": "ok", "version": "1.21.0", "commit": ""})
+                return reply({"status": "ok", "version": "1.22.0", "commit": ""})
             verifier.LAST_TIMING.clear()
             verifier.LAST_TIMING.update(peer="216.24.57.18", connect_ms=100, wait_ms=19700, read_ms=40)
             return reply({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL,
