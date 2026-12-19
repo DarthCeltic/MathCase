@@ -20,6 +20,7 @@ This map is generated from the top-level tree of the public source checkout. It 
 | `NOTICE` | Third-party notices | contributors, CI or site readers | no |
 | `PUBLIC_SNAPSHOT_SCOPE.md` | Public snapshot scope and limits | contributors, CI or site readers | no |
 | `README.md` | First-screen product entry point | contributors, CI or site readers | no |
+| `records.lock.json` | The published records repository pinned to one commit, with each bundle's manifest hash | contributors, CI or site readers | no |
 | `SECURITY.md` | Security reporting and boundaries | contributors, CI or site readers | no |
 | `SOURCE_NOTICE.md` | Source and evidence notices | contributors, CI or site readers | no |
 | `app.css` | Static case-desk stylesheet | static case desk | no |

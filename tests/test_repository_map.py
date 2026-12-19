@@ -14,7 +14,7 @@ class RepositoryMapTests(unittest.TestCase):
         "ARCHITECTURE.md", "CITATION.cff", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DATASETS.md", "DCO", "LICENSE",
         "NOTICE", "PUBLIC_SNAPSHOT_SCOPE.md", "README.md", "SECURITY.md", "SOURCE_NOTICE.md", "app.css", "app.js",
         "assets", "cmd", "config", "deploy", "docs", "examples", "go.mod", "index.html", "internal",
-        "lean-toolchain", "llms.txt", "mathcase", "paper", "proofs", "public-case-desk.json", "render.yaml",
+        "lean-toolchain", "llms.txt", "mathcase", "paper", "proofs", "public-case-desk.json", "records.lock.json", "render.yaml",
         "reproduction", "requirements-corpus.txt", "requirements-mcp.txt", "requirements-research.txt", "requirements-smt.txt",
         "research", "sandbox", "saved-demo", "schemas", "scripts", "tests", "tools", "ui", "visitor",
     }

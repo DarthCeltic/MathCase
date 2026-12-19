@@ -1,0 +1,44 @@
+{
+  "schema": "mathcase-records-lock-v1",
+  "repository": "https://github.com/DarthCeltic/MathCase-records",
+  "commit": "588a4f5acaf009ddc7dc8848d0e4289a76bc0512",
+  "tag": null,
+  "tag_note": "no tag yet",
+  "bundles": [
+    {
+      "name": "lean-kernel-14576-regression",
+      "path": "bundles/lean-kernel-14576-regression",
+      "manifest_sha256": "4dee2f6dd4d8b3416f6f6955bb9c2a6cfa719601dac017c8f7cef220afcb525a"
+    },
+    {
+      "name": "catchup-even-totals",
+      "path": "bundles/catchup-even-totals",
+      "manifest_sha256": "8b727f65dd5522430c3c369d555a31b0959e22b343fda8a645afdcfaa15d81c4"
+    },
+    {
+      "name": "zarankiewicz-k33-lower-bounds",
+      "path": "bundles/zarankiewicz-k33-lower-bounds",
+      "manifest_sha256": "a85f7478b60e4fcfb343fabd048549f6f132f7a4a14c405cca379a7a59a91e8c"
+    },
+    {
+      "name": "conway-99-t27-orbit-matrix",
+      "path": "bundles/conway-99-t27-orbit-matrix",
+      "manifest_sha256": "517201b6bab94b2f9a1c4eca5453b1bc78d2b2543e9855177076bfb58f75c69e"
+    },
+    {
+      "name": "beal-lean-static-audit",
+      "path": "bundles/beal-lean-static-audit",
+      "manifest_sha256": "7ccf2a399d3cfb4d2ce778fce592dc1e5495c0239f96079e0d6298b26a91862c"
+    },
+    {
+      "name": "erdos-396-lean-file-check",
+      "path": "bundles/erdos-396-lean-file-check",
+      "manifest_sha256": "f47a8f88feee567e68fabde849bcf89255281d6656ba368aa80c964d1040493d"
+    },
+    {
+      "name": "navier-stokes-statement-brief",
+      "path": "bundles/navier-stokes-statement-brief",
+      "manifest_sha256": "f7f703bd3337501b3b4bb9697a83f223cfdb2b2f9c600bf22e2a7efbf187cfb1"
+    }
+  ]
+}

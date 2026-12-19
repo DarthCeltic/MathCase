@@ -120,6 +120,20 @@ This is an evidence-contract audit, not a claim of English/formal semantic
 equivalence, prose review, or literature review; package and archive records
 remain outside its live-connector scope.
 
+## Published records
+
+The records behind the results above are published in a separate repository, pinned here to one commit (see [`records.lock.json`](records.lock.json)). Each bundle states what it shows, what it does not, and how to replay it, and carries a SHA-256 manifest of its files.
+
+| Bundle | What it shows |
+| --- | --- |
+| [`lean-kernel-14576-regression`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/lean-kernel-14576-regression) | A regression test that Lean's kernel rejects the reproducer from a closed soundness issue (14576), on two toolchains that contain the fix. |
+| [`catchup-even-totals`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/catchup-even-totals) | Exact values of the game Catch-Up for N = 0 to 28 from three separately written programs; every even total tested is a draw. |
+| [`zarankiewicz-k33-lower-bounds`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/zarankiewicz-k33-lower-bounds) | Two lower bounds, Z(11,21;3,3) >= 116 and Z(11,22;3,3) >= 121, given as matrices with no 3 x 3 all-ones submatrix and checked by an independent program and by the Lean kernel. |
+| [`conway-99-t27-orbit-matrix`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/conway-99-t27-orbit-matrix) | Two SAT refutations, each checked with a proof checker, for the two cycle layouts of the T = 27 case of an order-3 symmetry of a Conway 99-graph. |
+| [`beal-lean-static-audit`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/beal-lean-static-audit) | A source-only audit of a public Lean formalization of Beal's conjecture at one commit. |
+| [`erdos-396-lean-file-check`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/erdos-396-lean-file-check) | A third-party Lean file for Erdos problem 396 compiled with Mathlib: three standard axioms only; the record states what was and was not kept of the compiled copy. |
+| [`navier-stokes-statement-brief`](https://github.com/DarthCeltic/MathCase-records/tree/588a4f5acaf009ddc7dc8848d0e4289a76bc0512/bundles/navier-stokes-statement-brief) | A text-only comparison of two public Lean repositories' Navier-Stokes statements with the Clay problem text; not a check of any proof. |
+
 ## Work on your own claim
 
 Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for your inputs. The [local Case Desk](docs/public-case-desk.md) opens saved records with `python -B scripts/start_public_case_desk.py`. For Lean, the checkout's proof workbench has **Save a backup** and **Load checker receipt**. The recorded checker binds the submitted statement and source to the compiler verdict and axiom report. [Run a local check](docs/LOCAL_DEVELOPMENT.md)
