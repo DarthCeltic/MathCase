@@ -55,6 +55,27 @@ class ClaimsAuditDocsTests(unittest.TestCase):
                     with self.subTest(page=page, target=target):
                         self.assertTrue((base / path).exists(), f"{page} links to missing {target}")
 
+    def test_records_lock_has_its_shape_and_the_readme_table_lists_exactly_its_bundles(self):
+        import json
+        lock = json.loads((ROOT / "records.lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["schema"], "mathcase-records-lock-v1")
+        self.assertEqual(lock["repository"], "https://github.com/DarthCeltic/MathCase-records")
+        self.assertRegex(lock["commit"], r"^[0-9a-f]{40}$")
+        self.assertIsNone(lock["tag"])
+        self.assertTrue(lock["tag_note"])
+        names = [item["name"] for item in lock["bundles"]]
+        self.assertEqual(len(names), len(set(names)))
+        for item in lock["bundles"]:
+            self.assertEqual(item["path"], "bundles/" + item["name"])
+            self.assertRegex(item["manifest_sha256"], r"^[0-9a-f]{64}$")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        section = readme.split("## Published records", 1)[1].split("\n## ", 1)[0]
+        base = lock["repository"] + "/tree/" + lock["commit"] + "/bundles/"
+        listed = re.findall(r"^\| \[`([^`]+)`\]\(([^)]+)\)", section, flags=re.M)
+        self.assertEqual([name for name, _ in listed], names)
+        for name, link in listed:
+            self.assertEqual(link, base + name)
+
 
 if __name__ == "__main__":
     unittest.main()
