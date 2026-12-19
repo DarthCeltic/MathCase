@@ -9,8 +9,10 @@ your own results and debugging notes.
 
 `mathcase_start_pipeline(claim, title?)` accepts one sentence (up to 4,000
 characters). It uses no provider key, makes no network call, and spends no
-paid credits. Today the automatic formalizer is intentionally narrow: numerals,
-`+`, `*`, `^`, and equality over `Nat`. For example, `What is 2 + 2?` produces
+paid credits. Today the automatic formalizer is intentionally narrow: a
+question of the form `What is …?` (optionally with `= value` after it) made
+only of numerals, `+`, `*` and `^`, with no parentheses, is typed as an
+equality over `Nat`. For example, `What is 2 + 2?` produces
 the target `(2 + 2 : Nat) = 4` and this candidate:
 
 ```lean
@@ -26,7 +28,12 @@ geometry, probability, calculus, discrete mathematics, or an unmatched
 question needing clarification, then gives a six-step
 breakdown and bounded guidance for any AI helping with the next step. A human
 can compare the target with the question before accepting it. A false equality
-receives a candidate expected to fail; it is not reported as a proof. A broad sentence such as “Every prime divides a square” returns
+written as a question (`What is 2 + 2 =5`) receives a candidate expected to
+fail; it is not reported as a proof. Every other arithmetic wording
+(parentheses, subtraction, division, decimals, `Is 2 + 2 = 5?`, a bare
+`2 + 2 = 5`) is answered exactly by the native checker and receives no Lean
+candidate; nothing is typed over `Nat` where Lean's truncating subtraction or
+division would change the meaning. A broad sentence such as “Every prime divides a square” returns
 `NEEDS_FORMALIZATION_REVIEW` and asks for domains, assumptions, and an exact
 conclusion. That is a safety feature, not a failed guess.
 
@@ -52,7 +59,10 @@ claim-tree node make the distinction visible.
 
 `mathcase_continue_pipeline` accepts one bounded event:
 
-- `accept_formalization` or `run_check` records the next local step;
+- `accept_formalization` or `run_check` records the next local step. It sets
+  the status to `CHECK_READY_LOCAL_ONLY`, records the step and starts no Lean
+  process: a Lean receipt comes only from running the generated source in the
+  separate pinned-image checker;
 - `add_result` records a user result;
 - `report_issue` records a debugging issue;
 - `request_explanation` asks for the teaching boundary again;

@@ -87,10 +87,10 @@ that package-local receipts share the `mathcase-connect-v1` envelope.
 The retained D28, VP/VNP, Riemann-source, cubic short-cycle, saved Lean-record and Hadamard-gate adapters additionally use the machine-readable
 `reproduction/CASE_BRIDGE.json` contract for checker command, input schema,
 receipt format, source/license, toolchain and claim-boundary metadata.
-The local MCP also has one fixed Lean-core proof-revision route:
-`r0b-nat-add-assoc-v1` returns the real diagnostic for a flawed induction
-step, accepts the corrected source, and replays the accepted receipt in a
-fresh process. It is deliberately an allowlisted proof demonstration, not a
+The local MCP also has one fixed saved proof record: `mathcase_r0b_receipt`
+reads the recorded R0b gate receipt for `r0b-nat-add-assoc-v1` (its Lean
+version, printed axioms and proof hash) and `mathcase_get_evidence` reads its
+saved goal states. Neither tool starts Lean. It is a saved demonstration, not a
 general English formalizer or proof-search service.
 
 ## Whole-system audit: the five-step loop

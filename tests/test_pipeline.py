@@ -1685,6 +1685,12 @@ class PlainArithmeticQuestionTypingTests(unittest.TestCase):
         ("2^-1 = 1/2", "DETERMINISTIC_CHECKED_TRUE", "", "NATIVE_CHECKED"),
         ("2^(1-3+3) = 2", "DETERMINISTIC_CHECKED_TRUE", "", "NATIVE_CHECKED"),
         ("1 = 0.999...", "NOT_INTERPRETED", "", "NEEDS_FORMALIZATION_REVIEW"),
+        ("what is 2+2", "DETERMINISTIC_CHECKED_TRUE", "(2 + 2 : Nat) = 4", "READY_FOR_LEAN_CHECK"),
+        ("What is 2 + 2 =5", "DETERMINISTIC_CHECKED_FALSE", "(2 + 2 : Nat) = 5", "READY_FOR_LEAN_CHECK"),
+        ("What is 2 ^ 100?", "DETERMINISTIC_CHECKED_TRUE", "(2 ^ 100 : Nat) = 1267650600228229401496703205376", "READY_FOR_LEAN_CHECK"),
+        ("What is (2 + 3) * 4?", "DETERMINISTIC_CHECKED_TRUE", "", "NATIVE_CHECKED"),
+        ("Is 2 + 2 = 5?", "DETERMINISTIC_CHECKED_FALSE", "", "NATIVE_CHECKED"),
+        ("What is 7 - 2?", "DETERMINISTIC_CHECKED_TRUE", "", "NATIVE_CHECKED"),
     )
 
     def test_verdict_target_and_status_for_plain_arithmetic(self):
@@ -1703,6 +1709,16 @@ class PlainArithmeticQuestionTypingTests(unittest.TestCase):
                     self.assertNotEqual(target, f"({target.rsplit('= ', 1)[1]}) = {target.rsplit('= ', 1)[1]}")
                 else:
                     self.assertEqual(formal["lean_source"], "")
+
+    def test_run_check_records_a_local_step_and_starts_no_process(self):
+        state = pipeline.start_pipeline("What is 2 + 2?")["data"]["pipeline"]
+        with mock.patch("subprocess.run", side_effect=AssertionError("run_check must not start a process")), \
+                mock.patch("subprocess.Popen", side_effect=AssertionError("run_check must not start a process")):
+            result = pipeline.continue_pipeline(state["pipeline_id"], "run_check")
+        after = result["data"]["pipeline"]
+        self.assertEqual(after["status"], "CHECK_READY_LOCAL_ONLY")
+        self.assertEqual(after["formalization"]["formal_target"], "(2 + 2 : Nat) = 4")
+        self.assertNotIn("lean_receipt", json.dumps(after))
 
     def test_no_nat_target_is_issued_where_lean_would_truncate(self):
         for question in ("What is 10 - 3?", "What is 7/2?", "(7/2)*2 = 7", "3 - 5 + 4 = 2", "2^-1 = 1/2", "2^(1-3+3) = 2"):
