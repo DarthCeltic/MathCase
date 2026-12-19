@@ -20,7 +20,7 @@ class RenderManifestTests(unittest.TestCase):
             "runtime": r"runtime:\s*docker",
             "plan": r"plan:\s*starter",
             "branch": r"branch:\s*main",
-            "auto_deploy": r"autoDeployTrigger:\s*[\"']off[\"']",
+            "auto_deploy": r"autoDeployTrigger:\s*checksPass\b",
             "context": r"dockerContext:\s*\.",
             "dockerfile": r"dockerfilePath:\s*\./deploy/mcp-http/Dockerfile",
             "command": r"dockerCommand:\s*/app/start-render\.sh",
