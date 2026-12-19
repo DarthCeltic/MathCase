@@ -6,16 +6,16 @@ This page explains every machine-checked result in this repository in plain math
 
 | Result | Kind | Lean axioms | Package |
 |---|---|---|---|
-| A prime dividing *n*² divides *n*, proved by a model with Lean feedback, then reused to show √2 is irrational | Known result, model-assisted | `propext, Classical.choice, Quot.sound` | [hero case](portable-hero/README.md) |
-| Collatz: a parity-count descent rule (13 odd steps out of 22) | Explicit instance of a classical argument | `propext, Quot.sound` (descent) | [package](../research/collatz/structure-sample/at-most-thirteen-of-twenty-two-v2/README.md) |
-| Collatz: the same rule with 17 of 27, for *n* ≥ 26,018 | Explicit instance | `propext, Classical.choice, Quot.sound` | [package](../research/collatz/structure-sample/at-most-seventeen-of-twenty-seven-v1/README.md) |
-| Collatz: the power-of-two lift lemma, and 860 descending families | General lemma + explicit families | `propext, Quot.sound` | [package](../research/collatz/m31-branch-lifted-descent-2026-11-25-v1/README.md) |
-| Collatz: affine descent families modulo 2¹⁵ … 2²⁰ | Explicit families | `propext, Quot.sound` (M16–M20) | [index](../research/collatz/README.md) |
-| Collatz: "every number eventually drops" implies "every number reaches 1" | Conditional lemma | `propext, Quot.sound` | [affine-trace](../research/collatz/affine-trace/README.md) |
-| Erdős–Straus for *n* = 28*k* + 21 | Known identity family | `propext, Classical.choice, Quot.sound` | [package](../research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/README.md) |
-| R(6,6) ≥ 102 from the Paley graph on 101 vertices | Known lower bound | `propext, Classical.choice, Quot.sound` | [package](../research/finite-graphs/ramsey-r66-lean-v1/README.md) |
-| The midpoint of a right triangle's hypotenuse is equidistant from all three vertices | Known elementary fact | `propext, Classical.choice, Quot.sound` | [package](../research/geometry/coordinate-right-triangle-midpoint-2026-11-24/README.md) |
-| Weak Schur number S(5) and van der Waerden W(2,7): bounded searches | Searches that found no witness, with verified certificates | not Lean | [Weak Schur](../research/combinatorics/weak-schur-5-near-miss-208-2026-11-24/README.md), [W(2,7)](../research/frontier-2026-11/van-der-waerden/two-block-shift-r1/README.md) |
+| A prime dividing *n*² divides *n*, proved by a model with Lean feedback, then reused to show √2 is irrational | Known result, model-assisted | `propext, Classical.choice, Quot.sound` | [hero case](../reproduction/prime-sqrt2-source-replay-v1/README.md) |
+| Collatz: a parity-count descent rule (13 odd steps out of 22) | Explicit instance of a classical argument | `propext, Quot.sound` (descent) | [package](../reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md) |
+| Collatz: the same rule with 17 of 27, for *n* ≥ 26,018 | Explicit instance | `propext, Classical.choice, Quot.sound` | [package](../reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md) |
+| Collatz: the power-of-two lift lemma, and 860 descending families | General lemma + explicit families | `propext, Quot.sound` | [package](../reproduction/collatz-m31-lift-v1/README.md) |
+| Collatz: affine descent families modulo 2¹⁵ … 2²⁰ | Explicit families | `propext, Quot.sound` (M16–M20) | [index](../reproduction/README.md) |
+| Collatz: "every number eventually drops" implies "every number reaches 1" | Conditional lemma | not checkable here | (source not in this repository) |
+| Erdős–Straus for *n* = 28*k* + 21 | Known identity family | `propext, Classical.choice, Quot.sound` | [package](../research/frontier-2026-11/egyptian-28k-plus-21/README.md) |
+| R(6,6) ≥ 102 from the Paley graph on 101 vertices | Known lower bound | `propext, Classical.choice, Quot.sound` | [package](../reproduction/ramsey-r66-lean-v1/README.md) |
+| The midpoint of a right triangle's hypotenuse is equidistant from all three vertices | Known elementary fact | `propext, Classical.choice, Quot.sound` | [package](../reproduction/coordinate-right-triangle-midpoint-general-v1/README.md) |
+| Weak Schur number S(5) and van der Waerden W(2,7): bounded searches | Searches that found no witness, with verified certificates | not Lean | [Weak Schur](../reproduction/weak-schur-5-candidate-checker-v1/README.md), [W(2,7)](../research/frontier-2026-11/van-der-waerden/w2-7-block-beatty-v1/README.md) |
 
 No listed axiom set contains `sorryAx`. None of the proofs uses `sorry`, `admit`, or `native_decide`.
 
@@ -84,7 +84,7 @@ The M15–M20 packages prove statements of the form
 
 which is one family modulo 2¹⁵. Each theorem follows one residue class along its exact parity path. The slope becomes 3^*a* (here 3⁹ = 19,683), and the class drops because 3^*a* < 2^*m*. Lean checks 173, 476, 961, and 2,652 new families at moduli 2¹⁵, 2¹⁶, 2¹⁸, and 2²⁰. Combined with the earlier baseline, the packages report a certified first drop for 97.4% of residue classes modulo 2²⁰.
 
-A separate lemma proves: *if* every *n* > 1 eventually drops below itself, *then* every positive *n* eventually reaches 1. The proof is strong induction. The premise is the open part of the Collatz conjecture and is not proved anywhere in this repository.
+A separate lemma states: *if* every *n* > 1 eventually drops below itself, *then* every positive *n* eventually reaches 1, by strong induction. Its Lean source is not in this repository, so it cannot be checked here. The premise is the open part of the Collatz conjecture and is not proved anywhere in this repository.
 
 ---
 

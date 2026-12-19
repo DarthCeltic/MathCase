@@ -1183,6 +1183,8 @@ function renderCompactBoard(state) {
       if (steps.length) panel.insertBefore(list, elements["pipeline-explanation-controls"]);
       else details.appendChild(list);
     }
+    // Offer "See steps" only when there is checked working to show.
+    if (elements["pipeline-show-steps"]) elements["pipeline-show-steps"].hidden = !steps.length;
     if (elements["pipeline-missing-working"]) {
       elements["pipeline-missing-working"].hidden = Boolean(steps.length) || !state;
       elements["pipeline-missing-working"].textContent = state?.nativeReceipt

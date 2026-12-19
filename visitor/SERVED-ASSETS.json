@@ -39,7 +39,7 @@
   {
    "path": "visitor/index.html",
    "source_sha256": "dcef6bde5463a5c768f22bc4cf96a3165830c198880a00305c0c5f8119f3f7e4",
-   "served_sha256": "d01db226d3f459a0ec53f8de18b2a50438b29077f06ed32ac79bd00b47ab7fd0",
+   "served_sha256": "9ee8e1fbe94badb307d05ad9d1eebe194d5f3d43bde189b6de33aa8cc9f7a159",
    "bytes": 39664
   },
   {
@@ -200,9 +200,9 @@
   },
   {
    "path": "visitor/workbench.js",
-   "source_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
-   "served_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
-   "bytes": 159464
+   "source_sha256": "554cc9f357d1584fa9bfe89ff9a11ce02a241cca4aae668b94803db3c179dea4",
+   "served_sha256": "554cc9f357d1584fa9bfe89ff9a11ce02a241cca4aae668b94803db3c179dea4",
+   "bytes": 159630
   }
  ],
  "repository_assets": [
@@ -244,7 +244,7 @@
    "kind": "restamped",
    "note": "unchanged source; its stamp follows an edited file it references",
    "imported_served_sha256": "32b029ac44643bf7065ae1285a14e3c24fac4f03cf43af67e8042fe0796ecf16",
-   "served_sha256": "d01db226d3f459a0ec53f8de18b2a50438b29077f06ed32ac79bd00b47ab7fd0"
+   "served_sha256": "9ee8e1fbe94badb307d05ad9d1eebe194d5f3d43bde189b6de33aa8cc9f7a159"
   },
   {
    "path": "visitor/pyodide-engine.js",
@@ -259,6 +259,13 @@
    "note": "module list no longer names mathcase/connect/lean_revision.py (not in this tree) or ten server-only modules the board never imports; data list adds the two research files the case search reads",
    "imported_served_sha256": "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434",
    "served_sha256": "96b62533aefee238636e40ff946ba414ee0ab0a80d1118be156fb553b5e92e64"
+  },
+  {
+   "path": "visitor/workbench.js",
+   "kind": "edited",
+   "note": "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none",
+   "imported_served_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
+   "served_sha256": "554cc9f357d1584fa9bfe89ff9a11ce02a241cca4aae668b94803db3c179dea4"
   }
  ],
  "import_provenance": {
