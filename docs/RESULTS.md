@@ -11,7 +11,7 @@ This page explains every machine-checked result in this repository in plain math
 | Collatz: the same rule with 17 of 27, for *n* ≥ 26,018 | Explicit instance | `propext, Classical.choice, Quot.sound` | [package](../reproduction/collatz-at-most-seventeen-of-twenty-seven-v1/README.md) |
 | Collatz: the power-of-two lift lemma, and 860 descending families | General lemma + explicit families | `propext, Quot.sound` | [package](../reproduction/collatz-m31-lift-v1/README.md) |
 | Collatz: affine descent families modulo 2¹⁵ … 2²⁰ | Explicit families | `propext, Quot.sound` (M16–M20) | [index](../reproduction/README.md) |
-| Collatz: "every number eventually drops" implies "every number reaches 1" | Conditional lemma | `propext, Quot.sound` | [affine-trace](../reproduction/collatz-affine-family-replay-v1/README.md) |
+| Collatz: "every number eventually drops" implies "every number reaches 1" | Conditional lemma | not checkable here | (source not in this repository) |
 | Erdős–Straus for *n* = 28*k* + 21 | Known identity family | `propext, Classical.choice, Quot.sound` | [package](../research/frontier-2026-11/egyptian-28k-plus-21/README.md) |
 | R(6,6) ≥ 102 from the Paley graph on 101 vertices | Known lower bound | `propext, Classical.choice, Quot.sound` | [package](../reproduction/ramsey-r66-lean-v1/README.md) |
 | The midpoint of a right triangle's hypotenuse is equidistant from all three vertices | Known elementary fact | `propext, Classical.choice, Quot.sound` | [package](../reproduction/coordinate-right-triangle-midpoint-general-v1/README.md) |
@@ -84,7 +84,7 @@ The M15–M20 packages prove statements of the form
 
 which is one family modulo 2¹⁵. Each theorem follows one residue class along its exact parity path. The slope becomes 3^*a* (here 3⁹ = 19,683), and the class drops because 3^*a* < 2^*m*. Lean checks 173, 476, 961, and 2,652 new families at moduli 2¹⁵, 2¹⁶, 2¹⁸, and 2²⁰. Combined with the earlier baseline, the packages report a certified first drop for 97.4% of residue classes modulo 2²⁰.
 
-A separate lemma proves: *if* every *n* > 1 eventually drops below itself, *then* every positive *n* eventually reaches 1. The proof is strong induction. The premise is the open part of the Collatz conjecture and is not proved anywhere in this repository.
+A separate lemma states: *if* every *n* > 1 eventually drops below itself, *then* every positive *n* eventually reaches 1, by strong induction. Its Lean source is not in this repository, so it cannot be checked here. The premise is the open part of the Collatz conjecture and is not proved anywhere in this repository.
 
 ---
 
