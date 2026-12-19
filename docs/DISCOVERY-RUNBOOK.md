@@ -61,6 +61,18 @@ A ledger is a hash chain over exact bytes.
   came from the file beside the ledger, `none` when nothing was checked; the last
   two carry a `head_note` saying the check is not against a head kept elsewhere.
 
+To keep that copy as a file instead of by hand, give `run` a path with
+`--head-out PATH`. It writes the same head there after the run. The path must
+lie outside the run folder (the folder of the ledger), and `run` refuses it
+before it starts anything if it does not. Later, `report --ledger L --head-file
+PATH` and `run ... --head-file PATH` check against that file, with the same
+effect as `--expect-head`; the report then says `head_source: external file`
+and carries no `head_note`. A file inside the run folder is refused, since
+whoever can cut the ledger can rewrite it, and so is a file that does not hold
+exactly one 64-character lower-case hexadecimal head. Cutting the end off the
+ledger and rewriting the head file beside it passes the check against that
+head file alone; it fails against the head file kept outside.
+
 A second writer on the same ledger is refused while the first holds it. The
 lock is a file beside the ledger and is removed when the writer finishes.
 
@@ -111,6 +123,14 @@ Implement the proposer protocol and pass the object to the loop. Declare its
 cost tier and return an error when no proposal is available. The loop supplies
 the brief, temperature, seed and round. Keep costs accurate and do not place
 answer keys in briefs.
+
+The inbox proposer reads one file per slot, `<round>-<seed>.proposal.txt`, and
+records beside it, in `<round>-<seed>.served`, whether the file existed and its
+SHA-256 at that moment. A proposal file for an earlier round that was not read
+as it now stands (it arrived after its slot was served, its slot was never
+served, or its bytes changed) is not used and not ignored: the next slot of the
+run is an error that names up to three such files, and `late_files()` lists all
+of them. Pre-placed files for a later round are left alone.
 
 ## Record a decision
 
