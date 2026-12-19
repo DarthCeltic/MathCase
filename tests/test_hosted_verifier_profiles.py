@@ -167,6 +167,54 @@ class SlowReplyHandler(BaseHTTPRequestHandler):
         pass
 
 
+class HostedVerifierRetries(unittest.TestCase):
+    def run_plain_probe(self, statuses):
+        class ProbeDone(Exception):
+            pass
+
+        def reply(payload):
+            return 200, json.dumps(payload).encode(), None
+
+        replies = [
+            reply({"status": "ok", "version": verifier.CURRENT_RELEASE, "commit": ""}),
+            reply({"id": 1, "result": {"protocolVersion": verifier.PROTOCOL,
+                                       "serverInfo": {"version": verifier.CURRENT_RELEASE}}}),
+            (202, b"", None),
+            reply({"id": 2, "result": {"tools": [
+                {"name": "mathcase_" + name, "outputSchema": {"type": "object"}} for name in verifier.CATALOG_SURFACE
+            ]}}),
+        ]
+        replies += [(status, b"unavailable", None) for status in statuses if status != 200]
+        if statuses[-1] == 200:
+            replies.append(reply({"id": 3, "result": {"structuredContent": {"data": {}}}}))
+
+        def check_contract(tool, _path):
+            tool("plain_question", claim="1 + 1")
+            raise ProbeDone()
+
+        receipt = {"requests": []}
+        with patch.object(verifier, "request", side_effect=replies) as request, \
+                patch.object(verifier, "sleep") as sleep, \
+                patch.object(verifier, "check_question_contract", side_effect=check_contract):
+            try:
+                verifier.verify("https://mathcase-mcp.onrender.com/mcp", receipt, False,
+                                question_contract="unused")
+            except (ProbeDone, ValueError) as exc:
+                return type(exc).__name__, receipt, request.call_count, sleep.call_count
+        self.fail("probe did not finish")
+
+    def test_transient_plain_question_retries_are_recorded(self):
+        outcome, receipt, calls, sleeps = self.run_plain_probe([503, 200])
+        self.assertEqual((outcome, calls, sleeps), ("ProbeDone", 6, 1))
+        self.assertEqual([r["http"] for r in receipt["requests"][-2:]], [503, 200])
+
+    def test_permanent_error_and_exhausted_retries_fail(self):
+        self.assertEqual(self.run_plain_probe([400])[0::2], ("ValueError", 5))
+        outcome, receipt, calls, sleeps = self.run_plain_probe([503, 503, 503])
+        self.assertEqual((outcome, calls, sleeps), ("ValueError", 7, 2))
+        self.assertEqual([r["http"] for r in receipt["requests"][-3:]], [503, 503, 503])
+
+
 class HostedVerifierTiming(unittest.TestCase):
     """A slow call must say whether the time went to connecting, waiting or reading."""
 

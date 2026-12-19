@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from time import monotonic
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 PROTOCOL = "2025-11-25"
@@ -538,32 +538,41 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             message["id"] = next(serial)
         label = params.get("name", method)
         start = monotonic()
-        status, raw, request_id = request(
-            url,
-            "POST",
-            "/mcp",
-            json.dumps(message),
-            headers,
-            (
-                CANDIDATE_RESPONSE_BYTES
-                if profile == "candidate"
-                else CURRENT_CATALOG_RESPONSE_BYTES
-                if release == CURRENT_RELEASE and profile != "legacy"
-                else MAX_RESPONSE_BYTES
-            ),
-        )
-        elapsed = monotonic() - start
-        timing = dict(LAST_TIMING)
-        receipt["requests"].append(
-            {
-                "method": label,
-                "http": status,
-                "request_id": request_id,
-                "elapsed_ms": round(1000 * elapsed),
-                "wire_bytes": len(raw),
-                **timing,
-            }
-        )
+        # Only the read-only plain-question call is safe to repeat here.
+        # Retain each attempt in the receipt and enforce the total call budget.
+        retryable = method == "tools/call" and params.get("name") == "mathcase_plain_question"
+        for attempt in range(3):
+            status, raw, request_id = request(
+                url,
+                "POST",
+                "/mcp",
+                json.dumps(message),
+                headers,
+                (
+                    CANDIDATE_RESPONSE_BYTES
+                    if profile == "candidate"
+                    else CURRENT_CATALOG_RESPONSE_BYTES
+                    if release == CURRENT_RELEASE and profile != "legacy"
+                    else MAX_RESPONSE_BYTES
+                ),
+            )
+            elapsed = monotonic() - start
+            timing = dict(LAST_TIMING)
+            receipt["requests"].append(
+                {
+                    "method": label,
+                    "http": status,
+                    "request_id": request_id,
+                    "elapsed_ms": round(1000 * elapsed),
+                    "wire_bytes": len(raw),
+                    **timing,
+                }
+            )
+            if not retryable or status not in (502, 503, 504) or attempt == 2:
+                break
+            if monotonic() - start + 0.5 * (attempt + 1) >= budget:
+                break
+            sleep(0.5 * (attempt + 1))
         expect(label, status, 202 if notification else 200)
         if elapsed > budget:
             raise ValueError(
