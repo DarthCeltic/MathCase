@@ -169,5 +169,33 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("tools/discovery", docs + readme)
 
 
+    def test_the_runbook_commands_run_as_written_and_print_what_the_runbook_shows(self):
+        text = (ROOT / "docs" / "DISCOVERY-RUNBOOK.md").read_text(encoding="utf-8")
+        prefix = "    python -B -m mathcase.discovery.cli "
+        commands = [line[len(prefix):] for line in text.splitlines() if line.startswith(prefix)][:2]
+        self.assertEqual([c.split()[0] for c in commands], ["run", "report"])
+        shown = [line.strip() for line in text.splitlines()
+                 if line.startswith(("    {", "    ledger head ("))]
+        self.assertEqual(len(shown), 3)
+        for command in commands:
+            args = command.split()
+            self.assertIn("demo.ledger.jsonl", args)
+            args[args.index("demo.ledger.jsonl")] = str(self.ledger)
+            done = subprocess.run([sys.executable, "-B", "-m", "mathcase.discovery.cli", *args],
+                                  cwd=str(ROOT), capture_output=True, text=True, timeout=120,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            if args[0] == "run":
+                self.assertEqual(json.loads(done.stdout), json.loads(shown[0]))
+                self.assertEqual(done.stderr.strip(), shown[1])
+            else:
+                self.assertEqual(json.loads(done.stdout), json.loads(shown[2]))
+        example = json.loads((ROOT / "mathcase" / "discovery" / "examples"
+                              / "sumfree-13-3-proposals.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(example), 4)
+        run_result = json.loads(shown[0])
+        self.assertEqual(run_result["tallies"], {"fail": 2, "invalid": 1, "pass_candidate": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

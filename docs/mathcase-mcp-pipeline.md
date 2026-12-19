@@ -214,7 +214,8 @@ tenant is therefore not visible to another, including after a process restart.
 The tokens are operator configuration, not MathCase accounts, identity proof,
 backup, or a public hosted multi-user service. Keep this mode behind an
 operator-controlled HTTPS proxy and rotate secrets using the host's secret
-manager. The credential-free public preview leaves both settings disabled.
+manager. The public preview has no tenant tokens; `render.yaml` sets only the store path, on
+the service's disk.
 
 MathCase rebuilds each candidate and its deterministic arithmetic verdict from
 the original inputs. The digest detects edits relative to the saved record.

@@ -3,10 +3,33 @@
 ## Run and inspect
 
 Use a local JSON array of proposal strings. For a grid, encode row breaks as
-JSON newline escapes. From the repository root:
+JSON newline escapes. The package ships an example script for the sum-free
+problem with 13 integers and 3 colours,
+`mathcase/discovery/examples/sumfree-13-3-proposals.json`. From the repository
+root:
 
-    python -B -m mathcase.discovery.cli run --problem sumfree --n 13 --k 3 --script proposals.json --ledger demo.ledger.jsonl
+    python -B -m mathcase.discovery.cli run --problem sumfree --n 13 --k 3 --script mathcase/discovery/examples/sumfree-13-3-proposals.json --ledger demo.ledger.jsonl
     python -B -m mathcase.discovery.cli report --ledger demo.ledger.jsonl
+
+The example holds four proposals, tried in order: one colour for every integer
+(it fails, because many sums share a colour), `01x` (invalid, because it is not
+one colour digit per integer), a good colouring with its last digit changed (it
+fails, with a score just under 1), and the good colouring itself (it passes and
+becomes a candidate that awaits a decision). The commands write
+`demo.ledger.jsonl` and `demo.ledger.jsonl.head` in the current folder; delete
+both when you are done. The output is the same every time. `run` prints its
+result on standard output and the ledger head on the error stream:
+
+    {"candidate_ids": ["73fe52a8393a50e514d1ab342520ad8673be4a3343d75e945ac5466107d868dd"], "cost": 0.0, "infrastructure": 0, "ledger_head": "59cc371eb53e046d66bd1e647f3b91f4695590eab209805862eaf0021efed64a", "note": "Candidates await a separate decision.", "reason": "pass", "rounds": [{"best_score": 0.0, "cost_units": 0.0, "infrastructure": 0, "new_candidates": 1, "passes": 0, "proposals": 1, "round": 1}, {"best_score": 0.0, "cost_units": 0.0, "infrastructure": 0, "new_candidates": 0, "passes": 0, "proposals": 1, "round": 2}, {"best_score": 0.9761904761904762, "cost_units": 0.0, "infrastructure": 0, "new_candidates": 1, "passes": 0, "proposals": 1, "round": 3}, {"best_score": 1.0, "cost_units": 0.0, "infrastructure": 0, "new_candidates": 1, "passes": 1, "proposals": 1, "round": 4}], "tallies": {"fail": 2, "invalid": 1, "pass_candidate": 1}, "untried": []}
+    ledger head (keep a copy outside this folder; check later with --expect-head): 59cc371eb53e046d66bd1e647f3b91f4695590eab209805862eaf0021efed64a
+
+`report` then prints, on one line:
+
+    {"head_checked": true, "head_note": "not compared with a head kept outside this folder: a ledger cut short together with its head file would pass; compare with the head printed at run time using --expect-head", "head_source": "head file", "ledger_head": "59cc371eb53e046d66bd1e647f3b91f4695590eab209805862eaf0021efed64a", "problems": {"sumfree-13-3": {"candidates": [{"candidate_id": "bfe882700776355a069d1d2f1d07668a51cb7c47be3d635d7d96a803b9c1db75", "evidence": ["4f4a9938356e1c431d621b975302f0dfb35b77316a8b21603e430cbea34f0212"], "status": "open"}, {"candidate_id": "4134a1cabeb53e0ee362ecc009c60b638bb8c2d9bb9211c988effcb12e86bc0b", "evidence": ["45c421642f1c1bc280e3d27ce1cc593c2b32f7d9bd36880e8e050aeec9a31601"], "status": "open"}, {"candidate_id": "73fe52a8393a50e514d1ab342520ad8673be4a3343d75e945ac5466107d868dd", "evidence": ["2d5b6b699980458e7fc8b5ebe506706cbba06a32598ebe6e57024d9e1f37227c"], "status": "candidate"}], "claims": [{"evidence": [], "id": "fab8011174ca3b794064ea38ce4a95c127bf79bd68bb316cb55479fa481f6472", "statement": "Candidate awaiting decision", "status": "candidate"}], "counts": {"candidate": 2, "open": 2}}}, "schema": "discovery/1"}
+
+The `head_note` is there because this report compared the ledger with the head
+file beside it. Copy the printed head somewhere outside this folder and pass it
+as `--expect-head` to check against it (see "Ledgers are byte-exact" below).
 
 This is the one supported command form. Isolated mode (`-I`) leaves out the
 repository from the import path, so it cannot import the package; use `-B -m`

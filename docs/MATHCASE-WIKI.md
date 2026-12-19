@@ -56,7 +56,7 @@ Current-source links on this page use the public main branches; commit hashes in
 dated milestone prose are historical checkpoints and are not the active release.
 
 The visitor stays free by default. GitHub Pages is suitable for the static reader,
-Render Free remains a sleeping preview for the MCP endpoint, and Cloudflare Pages
+Render hosts the MCP endpoint as a Starter-plan web service (see `render.yaml`), and Cloudflare Pages
 is a possible static/very-light-function alternative; none of these is claimed to
 provide durable account storage or long-running Lean/Z3 execution. See the
 [hosting and data boundary](hosted-mcp.md#free-hosting-and-privacy-limits)
