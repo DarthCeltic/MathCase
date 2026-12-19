@@ -237,6 +237,39 @@ class BoardLoaderModulesTests(unittest.TestCase):
                 self.assertIn(name, subprocess.run(["git", "ls-files", name], cwd=ROOT, capture_output=True,
                                                    text=True, check=True).stdout.split())
 
+    # Records every .json file the program opens, relative to its working directory. Both sides are resolved
+    # first, so a short Windows form of the temporary folder and its long form name the same file.
+    OPEN_RECORDER = (
+        "import sys, os, json, re\n"
+        "sys.path.insert(0, '.')\n"
+        "attempted = set()\n"
+        "def hook(event, args):\n"
+        "    if event == 'open' and isinstance(args[0], (str, os.PathLike)):\n"
+        "        name = os.fspath(args[0])\n"
+        "        if name.endswith('.json'):\n"
+        "            try:\n"
+        "                attempted.add(os.path.relpath(os.path.realpath(name), os.path.realpath(os.getcwd())).replace(os.sep, '/'))\n"
+        "            except ValueError:\n"
+        "                pass\n"
+        "sys.addaudithook(hook)\n"
+    )
+
+    def test_a_json_file_outside_the_named_list_is_reported_by_the_recorder(self) -> None:
+        """The check above must still fail when something opens a file that the browser is not given."""
+        program = self.OPEN_RECORDER + (
+            "open('not-in-the-list.json', 'w').close()\n"
+            "print('LOADER_RUN_OK ' + json.dumps(sorted(attempted)))\n"
+        )
+        with tempfile.TemporaryDirectory() as raw:
+            done = subprocess.run([sys.executable, "-I", "-B", "-c", program], cwd=raw, capture_output=True, text=True,
+                                  env={"PYTHONIOENCODING": "utf-8", **({"SYSTEMROOT": os.environ["SYSTEMROOT"]} if "SYSTEMROOT" in os.environ else {})})
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        marker = next(line for line in done.stdout.splitlines() if line.startswith("LOADER_RUN_OK "))
+        attempted = set(json.loads(marker[len("LOADER_RUN_OK "):]))
+        data = self.DATA.findall((ROOT / "visitor/pyodide-worker.js").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(attempted), ["not-in-the-list.json"])
+        self.assertEqual(sorted(attempted - set(data)), ["not-in-the-list.json"])
+
     def test_the_pipeline_runs_from_only_the_named_files(self) -> None:
         """Copy only the named files and the named data files, then run the browser's own entry calls there.
 
@@ -248,18 +281,7 @@ class BoardLoaderModulesTests(unittest.TestCase):
         data = self.DATA.findall(worker)
         self.assertGreaterEqual(len(data), 3)
         program = (
-            "import sys, os, json, re\n"
-            "sys.path.insert(0, '.')\n"
-            "attempted = set()\n"
-            "def hook(event, args):\n"
-            "    if event == 'open' and isinstance(args[0], (str, os.PathLike)):\n"
-            "        name = os.fspath(args[0])\n"
-            "        if name.endswith('.json'):\n"
-            "            try:\n"
-            "                attempted.add(os.path.relpath(name).replace(os.sep, '/'))\n"
-            "            except ValueError:\n"
-            "                pass\n"
-            "sys.addaudithook(hook)\n"
+            self.OPEN_RECORDER +
             "from mathcase.connect.pipeline import start_pipeline, continue_pipeline\n"
             "from mathcase.connect.catalog import replay, find_case\n"
             "from mathcase.connect.projection import ConnectRefusal\n"
