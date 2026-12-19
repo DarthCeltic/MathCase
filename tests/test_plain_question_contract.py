@@ -660,7 +660,7 @@ ROBIN_ABOVE_5040 = (
 
 
 IDONEAL_QUESTIONS = (
-    ("Is 1848 an idoneal number?", "1848 is idoneal: a complete search found no whole numbers 0 < a < b < c with ab + bc + ca = 1848."),
+    ("Is 1848 an idoneal number?", "1848 is idoneal: no whole numbers 0 < a < b < c have ab + bc + ca = 1848, as every a from 1 to 23 (the largest a for which ab + bc + ca can reach 1848) was tried with every divisor d of 1848 + a² having 2a < d and d² < 1848 + a² (the only possible values of a + b)."),
     ("Is 11 an idoneal number?", "11 is not idoneal: 11 = 1×2 + 2×3 + 3×1 (= 2 + 6 + 3), with 0 < 1 < 2 < 3."),
     ("Is 1849 idoneal?", "1849 is not idoneal: 1849 = 1×4 + 4×369 + 369×1 (= 4 + 1476 + 369), with 0 < 1 < 4 < 369."),
 )

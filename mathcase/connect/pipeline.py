@@ -4378,7 +4378,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             ],
             case_id="linear-integer-implication",
             title="bounded linear-integer implication",
-            reason="The live Z3 checker proves only quantified claims over explicitly supplied finite integer bounds; it does not infer missing lower bounds.",
+            reason="The live Z3 checker reports on quantified claims only over explicitly supplied finite integer bounds; it does not infer missing lower bounds.",
         )
     match = _SQUARE_EQUALS_QUESTION.fullmatch(claim_for_math)
     if match:

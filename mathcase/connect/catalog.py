@@ -773,6 +773,11 @@ def get_evidence(case_id: str) -> dict:
     if case_id == LINEAR:
         from mathcase.connect import linear_smt
         result = linear_smt.evidence()
+        result["data"]["interpretation"] = (
+            "TRUE means the premises are feasible and Z3 reported the negated conclusion unsatisfiable within "
+            "the time limit; that is the solver's report, and its proof was not checked. FALSE includes a "
+            "counterexample that is checked by arithmetic. Infeasible premises and unknown outcomes have "
+            "separate statuses.")
         result["data"]["registry"] = _registry_pointer(case_id)
         return _label_result(result, case_id)
     if case_id == kit_order.CASE_ID:
