@@ -48,6 +48,8 @@ REPOSITORY_ONLY = ("visitor/examples/MyCase.lean",)
 # Edits made to the imported files, with the reason. The import itself (site commit and
 # the hash of every imported file) stays recorded under `import_provenance`.
 CHANGE_NOTES = {
+    "visitor/workbench.js": (
+        "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none"),
     "visitor/pyodide-engine.js": (
         "module list no longer names mathcase/connect/lean_revision.py (not in this tree) or ten server-only modules the "
         "board never imports; data list adds research/public-mcp-evidence-v1/allowlist.json and research/public-question-catalog-v1/catalog.json, which the case search reads; the expected worker hash follows the edited worker"),

@@ -11,8 +11,8 @@ Run it from a clean checkout:
 
 ```sh
 python -B scripts/plain_question_scoreboard.py \
-  --json /tmp/mathcase-scoreboard.json \
-  --markdown /tmp/mathcase-scoreboard.md
+  --json scoreboard.json \
+  --markdown scoreboard.md
 ```
 
 The 30 frozen prompts are defined in
@@ -37,12 +37,13 @@ The current local baseline is:
 The separately supplied outside set is reported beside this release table:
 **set 01, 2026-12-05 — 50 right, 0 wrong, 25 declined**, scored before the
 fixes that followed on commit `6683f2f8`. Its questions are not part of the
-checked-in 30-prompt report, and the set was later used diagnostically.
+checked-in 30-prompt report, so this figure cannot be re-run from this repository,
+and the set was later used diagnostically.
 
 The next separately supplied outside set is also reported without changing the
 frozen prompts: **set 02, 2026-12-05 — 64 right, 0 wrong, 33 declined** across
 97 questions, scored before the fixes that followed on commit `0d861879`.
-Both sets were later used to guide fixes, so they are no longer unseen.
+Set 02's questions are not in this repository either. Both sets were later used to guide fixes, so they are no longer unseen.
 
 The 23 checked rows cover exact primality, combinations, fair-coin
 probability, rational and finite-decimal arithmetic (including the false

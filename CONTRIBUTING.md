@@ -32,6 +32,10 @@ mathematical review, or a problem of your own) is offered under CC BY 4.0 so
 that it can be published with attribution to you; the required checkbox on
 those forms records that.
 
+Write each commit subject as one short imperative sentence that says what changed, for
+example "Find Ramsey records without losing or substituting parameters"; the body
+says why.
+
 Merge commits need a sign-off too, because a merge can carry any tree. Use
 `git merge --signoff`, or rebase instead of merging. GitHub's "Update branch"
 button makes a merge commit without a sign-off, so it fails the check; update

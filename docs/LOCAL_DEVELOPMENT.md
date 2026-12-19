@@ -28,6 +28,10 @@ uv run --no-project --with-requirements requirements-mcp.txt python -I -B -O -m 
 
 For the dependency-free subset, run `python -I -B -m unittest discover -s tests -t . -v`. Tests that require the MCP SDK report a skip when it is absent. With the Go version declared by `go.mod`, run `go test ./...` for the CLI and provider core.
 
+## Run the release gate
+
+Run the complete provider-free release gate with `uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_all.py`. Add `--site-root PATH` to include the companion Pages checkout; the command runs the same source, connector-parity, encoding, line-ending and shallow-clone guards before the site checks. The gate needs `uv`, a network connection for the first install of the pinned requirements, Python 3.11 or newer and the Go version declared by `go.mod`. When every check passes it exits 0 and its last line is `CHECK_ALL_PASS`.
+
 ## Other entry points
 
 - Replay the checked [23-step Collatz theorem](../reproduction/collatz-parity-envelopes-2026-11-v1/README.md#reproduce-the-reviewed-2314-proof) or [13-of-22 parity condition](../reproduction/collatz-at-most-thirteen-of-twenty-two-v2/README.md).

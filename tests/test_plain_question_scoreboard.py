@@ -34,6 +34,20 @@ class PlainQuestionScoreboardTests(unittest.TestCase):
         self.assertEqual(report["replay_controls"]["provider_calls"], 0)
         self.assertEqual(report["replay_controls"]["paid_credits_used"], 0)
 
+    def test_stated_scoreboard_numbers_match_the_run(self):
+        counts = run_scoreboard()["counts"]
+        right, declined = counts["checked_right"], counts["declined_useful_reason"]
+        scoreboard = (ROOT / "docs" / "MATHCASE-SCOREBOARD.md").read_text(encoding="utf-8")
+        wiki = (ROOT / "docs" / "MATHCASE-WIKI.md").read_text(encoding="utf-8")
+        self.assertIn(f"| Checked and right | {right} |", scoreboard)
+        self.assertIn(f"| Declined with a useful reason | {declined} |", scoreboard)
+        self.assertIn(f"This reaches {right}/30 on the exact front door", scoreboard)
+        self.assertIn(f"the {right}/30 provider-free scoreboard", wiki)
+        self.assertIn(
+            f"**{right} checked/right, 0 checked/wrong, {declined} useful declines, {right}/{right} changed-input",
+            wiki,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

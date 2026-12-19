@@ -2,8 +2,6 @@
 
 <img src="assets/mathcase-branding-kit/mathcase-lockup-960.png" alt="MathCase logo showing an open case with glowing mathematical symbols" width="330">
 
-[![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)
-
 MathCase checks math your AI gives it. Every checked answer comes with a receipt
 anyone can re-check, and a changed receipt is refused. The AI does not grade its
 own work, and when MathCase cannot check something it says so instead of guessing.
@@ -21,12 +19,12 @@ The same checker, receipt and second-check path is available from Claude, ChatGP
 
 [What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
-Run the complete provider-free release gate with `uv run --no-project --with-requirements requirements-mcp.txt python -I -B scripts/check_all.py`. Add `--site-root PATH` to include the companion Pages checkout; the command runs the same source, connector-parity, encoding, line-ending and shallow-clone guards before the site checks.
+Developers: the complete provider-free release gate and the test commands are in [local development](docs/LOCAL_DEVELOPMENT.md#run-the-release-gate).
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
 | Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | The latest published bundle is [1.21.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.21.0). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Downloadable MCP bundle | 11 | The latest published bundle is [1.21.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.21.0). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json) (in a source checkout that file may already name the next version, not yet published). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and the guided prompt and step tools. |
 
 In a new connected chat, ask the following question.
@@ -83,8 +81,9 @@ The sections below hold saved evidence, research records, the local Go workbench
 and project history. They are separate from the hosted plain-question door.
 
 MathCase is built by one person directing AI coding agents. Changes are run
-through the test suite before they are merged. Since 13 December 2026, changes to
-the checking code have also had a separate review pass before merging.
+through the test suite before they are merged, and each pull request states how
+it was checked and what it does not claim (see the
+[pull request template](.github/pull_request_template.md)).
 
 ## Follow a proof
 
@@ -130,3 +129,5 @@ Use the [visitor board](https://darthceltic.github.io/mathcase/visitor/) for you
 ## Portable package index
 
 The repository currently exposes 60 `mathcase-package-v1` manifests through the committed [portable package index](reproduction/PACKAGE_INDEX.json). From a clean checkout, run `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json` to verify that the checked-in index can be rebuilt exactly, or omit `--check` to inspect a freshly generated copy. This discovery step rehashes every bound file without executing a checker. Run `go run ./cmd/mathcase verify PACKAGE` for hash-only verification, or add `--run-checker` to opt into the package's recorded checker. A package pass confirms the saved bytes and declared scope; it does not silently turn a saved receipt into a new proof. See [the package format](docs/PACKAGE_FORMAT.md) and [the registry view](docs/CASE_REGISTRY.md).
+
+[![MathCase exact checks MCP server](https://mcprush.com/badge/mathcase-fractions-mcp/card.svg)](https://mcprush.com/to/mathcase-fractions-mcp?ref=badge)

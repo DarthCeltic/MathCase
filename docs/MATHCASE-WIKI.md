@@ -177,23 +177,22 @@ clarification; finite misses, timeouts and open claims remain open. The next
 work is consolidation: adapters, replay links, explanation cards, durable
 resume and acceptance measurement—not another pile of independent cases.
 
-## Coverage of the supplied AI-lab math-people page
+## Coverage of recent AI-lab mathematics results
 
-The supplied **1 December 2026** field guide names 12 people across OpenAI,
-Anthropic, Google DeepMind and Meta FAIR. MathCase can be useful around those
-claims, but it should not imply that it has independently reproduced the labs'
-headline results:
+A supplied **1 December 2026** field guide summarizes recent mathematics results from several AI labs.
+MathCase can be useful around such claims, but it should not imply that it has independently
+reproduced the labs' headline results:
 
-| Page subject | What MathCase can do now | What it cannot honestly claim |
+| Topic | What MathCase can do now | What it cannot honestly claim |
 | --- | --- | --- |
-| Bubeck / Ryu | Preserve a source-backed question, classify it, and route a finite or formal artifact when one is supplied. | No Navier–Stokes, matrix-exponent or synthetic-data result is implemented as a MathCase checker. |
-| Alpöge / Furman | Run the pinned Riemann source/statement audit and preserve the Anthropic Lean-record context. | No RH/GRH proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
-| Peng | Replay the small pinned `Nc.eval_one_line` Lean target and its changed-target rejection. | No 13-million-line FLT formalization replay; no claim that the upstream redo is available or independently rebuilt. |
-| Kohli / Hubert / Tsoukalas / Chaudhuri | Reuse the same graph, Lean, receipt and changed-input infrastructure for a supplied public artifact. | No AlphaProof Nexus/AlphaProof Code run, cost claim, or independent reproduction of the named papers. |
-| Rammal / Munos / Moalla | Explain the formal-math benchmark question and accept a pinned finite artifact through the registry when one exists. | No ATLAS, AutoformBot, h1, PutnamBench or IMO benchmark is currently wired as a MathCase checker. |
+| Navier–Stokes, matrix-exponent and synthetic-data claims | Preserve a source-backed question, classify it, and route a finite or formal artifact when one is supplied. | No Navier–Stokes, matrix-exponent or synthetic-data result is implemented as a MathCase checker. |
+| Riemann and generalized Riemann hypothesis Lean records | Run the pinned Riemann source/statement audit and preserve the Lean-record context. | No RH/GRH proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
+| Fermat's Last Theorem formalization | Replay the small pinned `Nc.eval_one_line` Lean target and its changed-target rejection. | No 13-million-line FLT formalization replay; no claim that the upstream redo is available or independently rebuilt. |
+| Lab proof-search systems and their papers | Reuse the same graph, Lean, receipt and changed-input infrastructure for a supplied public artifact. | No AlphaProof Nexus/AlphaProof Code run, cost claim, or independent reproduction of the named papers. |
+| Formal-math benchmarks | Explain the formal-math benchmark question and accept a pinned finite artifact through the registry when one exists. | No ATLAS, AutoformBot, h1, PutnamBench or IMO benchmark is currently wired as a MathCase checker. |
 
-In other words, the page gives MathCase **reusable verification patterns**, not
-12 completed integrations. The nearest public capabilities are exact finite
+In other words, the field guide gives MathCase **reusable verification patterns**, not
+completed integrations. The nearest public capabilities are exact finite
 computation, pinned Lean/source replay, graph certificates, receipt tamper
 rejection, and evidence cards. Each new lab result still needs its own public
 input, checker, source/license review, changed-input control and claim-boundary
@@ -215,7 +214,7 @@ receipt; reopening the link never runs a checker.
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [public main](https://github.com/DarthCeltic/MathCase/tree/main) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 20/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty current manifests are indexed and verified; 59 correspond to top-level registry rows, one is a nested companion, and 23 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
+| MathCase source | [public main](https://github.com/DarthCeltic/MathCase/tree/main) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 23/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty current manifests are indexed and verified; 59 correspond to top-level registry rows, one is a nested companion, and 23 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
 | MathCase Pages | [public main](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/main) | Verified web-worker engine, compact board, smaller hero, calmer home metadata, evidence discovery links, hidden support link, Add MathCase to your chat guidance, and count-check wording |
 | Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 82 packages: 25 runnable, 57 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Source and hosted 1.22.0: eleven MCP tools and eighteen catalog entries; prior bundle/Registry records are historical where explicitly labeled |
@@ -401,7 +400,7 @@ teach the next step. A generated source becomes a proof only after the pinned
 Lean checker produces its own receipt.
 
 The current plain-question scoreboard is a deterministic local baseline:
-**20 checked/right, 0 checked/wrong, 10 useful declines, 20/20 changed-input
+**23 checked/right, 0 checked/wrong, 7 useful declines, 23/23 changed-input
 controls, and 0 provider calls or paid credits**. Typed arithmetic and
 probability responses carry a separate `mathcase-statement-check-v1` record
 with the original words, proposed formal target, domain, assumptions, one true

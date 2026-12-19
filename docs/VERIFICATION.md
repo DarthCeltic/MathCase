@@ -13,7 +13,7 @@ New statement/proof checks use the configured independent Lean job and axiom aud
 
 ## Read the saved examples
 
-Open the [saved-case guide](portable-hero/README.md) and use the ordinary Case Desk **History**, **Sources** and exact-record readers.
+Open the [saved-case guide](public-case-desk.md) and use the ordinary Case Desk **History**, **Sources** and exact-record readers.
 
 - The prime-divisibility parent retains the original rejected model attempt, compiler feedback, corrected proof and saved Lean/axiom receipts.
 - The separate arithmetic witness shows why the unrestricted composite-divisor statement fails. It is not described as input to an earlier model call.

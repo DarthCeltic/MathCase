@@ -57,7 +57,7 @@ class VisitorServedAssetsTests(unittest.TestCase):
         entries = {item["path"]: item for item in self.manifest["changes_since_import"]}
         self.assertEqual(set(entries), differ)
         edited = {name for name, item in entries.items() if item["kind"] == "edited"}
-        self.assertEqual(edited, {"visitor/pyodide-engine.js", "visitor/pyodide-worker.js"})
+        self.assertEqual(edited, {"visitor/pyodide-engine.js", "visitor/pyodide-worker.js", "visitor/workbench.js"})
         for name, item in entries.items():
             with self.subTest(name=name):
                 self.assertEqual(item["imported_served_sha256"], provenance["served_sha256"][name])
