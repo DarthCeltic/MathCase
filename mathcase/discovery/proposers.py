@@ -1,7 +1,10 @@
 """Deterministic proposal sources and bounded population sampling."""
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import re
 from pathlib import Path
 
 from .contract import MAX_SAMPLES_PER_ROUND, Proposal, digest
@@ -45,26 +48,85 @@ class ScriptedProposer:
         return Proposal(self.proposer_id, round, temperature, seed, text=text)
 
 
+_PROPOSAL_FILE = re.compile(r"(\d+)-(\d+)\.proposal\.txt")
+_MAX_NAMED_LATE = 3
+
+
 class InboxProposer:
+    """Reads one proposal file per slot, `<round>-<seed>.proposal.txt`, from a folder.
+
+    When a slot is served the proposer records what it found in `<round>-<seed>.served`: that no
+    proposal file existed, or the SHA-256 of the one it read. A proposal file for a round that is
+    already closed (an earlier round of this run) that was not read as it now stands, whether it
+    appeared after its slot was served, was never served, or changed since, is not used and not
+    ignored: the next slot reports it as an error that names the files (at most three), and
+    `late_files()` lists all of them."""
+
     cost_per_call = 0.0
 
     def __init__(self, proposer_id, inbox_dir, cost_tier):
         self.proposer_id = proposer_id
         self.cost_tier = cost_tier
         self.inbox_dir = Path(inbox_dir)
+        self._reported = set()
+
+    def late_files(self, round=None):
+        """Names of proposal files that arrived or changed after their round was served."""
+        late = []
+        if not self.inbox_dir.is_dir():
+            return late
+        for path in sorted(self.inbox_dir.glob("*.proposal.txt"), key=lambda p: p.name):
+            match = _PROPOSAL_FILE.fullmatch(path.name)
+            if match is None or (round is not None and int(match.group(1)) >= round):
+                continue
+            marker = self.inbox_dir / f"{match.group(1)}-{match.group(2)}.served"
+            try:
+                actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError:
+                continue
+            try:
+                served = json.loads(marker.read_text(encoding="utf-8"))
+                found = served["found"]
+                recorded = served.get("sha256")
+            except FileNotFoundError:
+                if round is not None:
+                    late.append(path.name)
+                continue
+            except (OSError, ValueError, KeyError, TypeError):
+                late.append(path.name)
+                continue
+            if not found or recorded != actual:
+                late.append(path.name)
+        return late
+
+    def _mark(self, stem, data):
+        record = {"found": data is not None}
+        if data is not None:
+            record["sha256"] = hashlib.sha256(data).hexdigest()
+        (self.inbox_dir / f"{stem}.served").write_text(
+            json.dumps(record, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
     def propose(self, brief, temperature, seed, round):
         try:
             self.inbox_dir.mkdir(parents=True, exist_ok=True)
+            fresh = [name for name in self.late_files(round) if name not in self._reported]
+            if fresh:
+                self._reported.update(fresh)
+                named = ", ".join(fresh[:_MAX_NAMED_LATE])
+                more = f" and {len(fresh) - _MAX_NAMED_LATE} more" if len(fresh) > _MAX_NAMED_LATE else ""
+                return Proposal(self.proposer_id, round, temperature, seed,
+                                error=f"proposal file for a closed round: {named}{more}")
             stem = f"{round}-{seed}"
             (self.inbox_dir / f"{stem}.brief.md").write_text(
                 brief, encoding="utf-8", newline="\n")
             try:
-                text = (self.inbox_dir / f"{stem}.proposal.txt").read_text(
-                    encoding="utf-8")
+                data = (self.inbox_dir / f"{stem}.proposal.txt").read_bytes()
             except FileNotFoundError:
+                self._mark(stem, None)
                 return Proposal(self.proposer_id, round, temperature, seed,
                                 error="no proposal")
+            self._mark(stem, data)
+            text = data.decode("utf-8")
             return Proposal(self.proposer_id, round, temperature, seed, text=text)
         except (OSError, UnicodeError) as exc:
             return Proposal(self.proposer_id, round, temperature, seed,
