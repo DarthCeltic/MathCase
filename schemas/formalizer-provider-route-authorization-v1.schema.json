@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathcase:schema:formalizer-provider-route-authorization-v1",
+  "title": "MathCase NL-to-Lean provider route authorization",
+  "description": "A locally retained owner-decision record binding one formalization item to one provider route, model, endpoint, price schedule, token ceiling, and per-call cost ceiling. The decision reference is an audit pointer and is not a cryptographic signature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "authorization_id",
+    "decision_reference",
+    "authorized_at_utc",
+    "expires_at_utc",
+    "provider_id",
+    "account_profile",
+    "protocol_id",
+    "endpoint",
+    "model_id",
+    "operation",
+    "problem_id",
+    "catalog_snapshot_sha256",
+    "statement_sha256",
+    "max_call_cost_micros",
+    "max_output_tokens",
+    "input_price_micros_per_million_tokens",
+    "output_price_micros_per_million_tokens"
+  ],
+  "properties": {
+    "schema_version": {"const": "mathcase-formalizer-provider-route-authorization-v1"},
+    "authorization_id": {"$ref": "#/$defs/id"},
+    "decision_reference": {"type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "authorized_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "expires_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "provider_id": {"$ref": "#/$defs/id"},
+    "account_profile": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "protocol_id": {"enum": ["openai-chat-completions-v1", "anthropic-messages-v1", "google-gemini-generate-content-v1"]},
+    "endpoint": {"type": "string", "format": "uri", "minLength": 1, "maxLength": 2048, "pattern": "^https://[^/?#@]+/"},
+    "model_id": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"},
+    "operation": {"const": "NL_TO_LEAN_FORMALIZATION"},
+    "problem_id": {"$ref": "#/$defs/id"},
+    "catalog_snapshot_sha256": {"$ref": "#/$defs/sha256"},
+    "statement_sha256": {"$ref": "#/$defs/sha256"},
+    "max_call_cost_micros": {"type": "integer", "minimum": 1},
+    "max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "input_price_micros_per_million_tokens": {"type": "integer", "minimum": 0},
+    "output_price_micros_per_million_tokens": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

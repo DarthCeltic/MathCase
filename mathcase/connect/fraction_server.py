@@ -79,9 +79,6 @@ TOOL_TITLES = {
     "mathcase_overview": "View the MathCase overview",
     "mathcase_r0b_receipt": "Read the R0b receipt",
     "mathcase_system_map": "View the MathCase system map",
-    "mathcase_get_lean_revision_case": "Read the Lean revision case",
-    "mathcase_check_lean_revision": "Check a Lean revision",
-    "mathcase_replay_lean_revision": "Replay a Lean revision receipt",
 }
 
 SERVER_INSTRUCTIONS = (
@@ -89,8 +86,7 @@ SERVER_INSTRUCTIONS = (
     "plain-language intake, and reviewable session records. Tool results include "
     "the stated scope, source metadata and a refusal code when an input is not "
     "supported. The connector does not call an AI service and does not spend paid "
-    "credits. It makes no provider calls and does not call an AI service. Lean revision checks use an allowlisted Lean 4.33.1 environment "
-    "without fetching dependencies. Session actions create portable records and "
+    "credits. It makes no provider calls and does not call an AI service. Session actions create portable records and "
     "do not delete prior receipts. Show the first Markdown printout block from a tool result "
     "to the person as given; you may add context, but do not change its verdict or working."
 )

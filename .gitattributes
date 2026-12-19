@@ -142,3 +142,100 @@ research/frontier/c7-rooted-four-conflict-v1/python-four-closure.json -text -eol
 research/frontier/c7-rooted-four-conflict-v1/python-initial.json -text -eol whitespace=cr-at-eol
 research/frontier/ising-six-up-width-scan-v1/verify-normal.stdout.txt -text -eol whitespace=cr-at-eol
 research/frontier/ising-six-up-width-scan-v1/verify-optimized.stdout.txt -text -eol whitespace=cr-at-eol
+docs/portable-hero/evidence/** -text !eol
+docs/portable-hero/manifest.json -text !eol
+proofs/first-rung/MathCaseCongruenceFamily.lean -text !eol
+proofs/first-rung/MathCaseGeneralizedCRT.lean -text !eol
+proofs/first-rung/evidence/** -text !eol
+proofs/first-rung/data/** -text !eol
+ui/prototype/two-congruence-proof-companion-dossier.json -text !eol
+ui/prototype/sqrt-prime-infinite-descent-dossier.json -text !eol
+/data/reference/prize-catalog.csv -text !eol
+/ui/prototype/data/case-library/** -text !eol
+research/collatz/m15/evidence/** -text !eol
+research/collatz/m15/scan/** -text !eol
+research/collatz/m15/m13/*.json -text !eol
+research/collatz/m16/evidence/** -text !eol
+research/collatz/m18/evidence/** -text !eol
+research/collatz/m20/evidence/** -text !eol
+research/collatz/m21-exploratory/evidence/** -text !eol
+research/collatz/affine-trace/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/v1/lean-replay-*/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-unresolved-odd-v1/** -text !eol
+research/collatz/structure-sample/m31-residual-initial-valuation-v1/** -text !eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysecond-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysecond-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysecond-v1/verification-cli-refusal-attempt-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysecond-v1/verification-run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentythird-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentythird-v1/primary-cli-refusal-attempt-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentythird-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentythird-v1/verification-cli-refusal-attempt-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentythird-v1/verification-run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/m21-exploratory/receipts/lean-sample-failure-receipt.json -text !eol
+
+
+# Pinned M15-M20 replay receipts retain captured bytes.
+research/collatz/pinned-replay/2026-11-13-m15-m20/manifest.tsv -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/run-results.tsv -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/progress.log -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/docker-driver-output.txt -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/docker-exit-code.txt -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/started-et.txt -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/finished-et.txt -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/shard-logs/** -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/axiom-audit/outputs/** -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/setup-attempts/** -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/compile-shards.sh -text !eol whitespace=cr-at-eol
+research/collatz/pinned-replay/2026-11-13-m15-m20/axiom-audit/inputs/run-groups.sh -text !eol whitespace=cr-at-eol
+
+# M31 step-24 bundles preserve captured receipt bytes.
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfourth-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfourth-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfourth-v2/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfourth-v2/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfourth-v2/verification-run-1/** -text !eol whitespace=cr-at-eol
+
+# M31 step-25 bundle preserves captured receipt bytes.
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfifth-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfifth-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyfifth-v1/verification-run-1/** -text !eol whitespace=cr-at-eol
+
+# M31 step-26 bundles preserve captured receipt bytes.
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysixth-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysixth-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentysixth-v1/verification-run-1/** -text !eol whitespace=cr-at-eol
+
+# M31 step-27 bundles preserve captured receipt bytes.
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyseventh-v1/evidence/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyseventh-v1/run-1/** -text !eol whitespace=cr-at-eol
+research/collatz/structure-sample/m31-residual-first-descent-through-twentyseventh-v1/verification-run-1/** -text !eol whitespace=cr-at-eol
+
+# Erdős–Straus n=28k+21 receipts retain the exact captured CRLF bytes.
+research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/attempt-start.json -text !eol whitespace=cr-at-eol
+research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/docker.exit-code.txt -text !eol whitespace=cr-at-eol
+research/finite-graphs/ramsey-r66-lean-v1/verification/axiom-audit.txt -text !eol whitespace=cr-at-eol
+research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/artifact-hashes.json -text !eol whitespace=cr-at-eol
+research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/receipt.json -text !eol whitespace=cr-at-eol
+research/number-theory/egyptian-fractions/erdos-straus-n28k-plus-21-2026-11-24/receipt-corrected-v2.json -text !eol whitespace=cr-at-eol
+
+# Weak Schur(5) saved-run records preserve the exact captured CRLF bytes.
+research/combinatorics/weak-schur-5-near-miss-208-2026-11-24/run-01.json -text !eol whitespace=cr-at-eol
+research/combinatorics/weak-schur-5-near-miss-208-2026-11-24/certificate.json -text !eol whitespace=cr-at-eol
+research/combinatorics/weak-schur-5-near-miss-208-2026-11-24/m0-statement-packet.md -text !eol whitespace=cr-at-eol
+
+# Coordinate-geometry attempt and finite-example receipts preserve captured CRLF bytes.
+research/geometry/coordinate-right-triangle-midpoint-2026-11-24/audit.lean -text !eol whitespace=cr-at-eol
+research/geometry/coordinate-right-triangle-midpoint-2026-11-24/arithmetic-check/check_examples.py -text !eol whitespace=cr-at-eol
+research/geometry/coordinate-right-triangle-midpoint-2026-11-24/arithmetic-check/receipt.json -text !eol whitespace=cr-at-eol
+research/geometry/coordinate-right-triangle-midpoint-2026-11-24/arithmetic-check/stdout.log -text !eol whitespace=cr-at-eol
+
+# Weak Schur follow-up bundles preserve captured source, receipt, and output bytes.
+research/combinatorics/weak-schur-5-follow-up-2026-11-25/weak-schur-5-random-conflict-search-2026-11-25-r1/** -text !eol whitespace=cr-at-eol
+research/combinatorics/weak-schur-5-follow-up-2026-11-25/weak-schur-5-full-sat-2026-11-25-r1/** -text !eol whitespace=cr-at-eol
+research/combinatorics/weak-schur-5-follow-up-2026-11-25/prior-radius-22/** -text !eol whitespace=cr-at-eol
+research/combinatorics/weak-schur-5-follow-up-2026-11-25/weak-schur-5-random-conflict-search-2026-11-25-r1/run-02/run_anneal.py -text !eol whitespace=cr-at-eol,-blank-at-eof
+
+# W(2,7) finite-pattern screens preserve exact source, packet, and receipt bytes.
+research/frontier-2026-11/van-der-waerden/w2-7-legendre-two-block-2026-11-25/** -text !eol whitespace=cr-at-eol
+research/geometry/coordinate-right-triangle-midpoint-2026-11-24/** -text !eol whitespace=cr-at-eol

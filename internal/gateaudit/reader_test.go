@@ -274,13 +274,89 @@ func TestLeanDeclarationMatchesExactSourceHonorsRootQualifiedName(t *testing.T) 
 	}
 }
 
+func TestV3PinnedSourceAcceptsExactQualifiedDeclarationWithoutWeakeningStatementBinding(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "raw"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeRaw(t, root, "raw/m0-source.lean", []byte("-- source statement witness\n"))
+	const statement = "Irrational (Real.sqrt (2 : ℝ))"
+	leanSource, err := os.ReadFile(filepath.Join("..", "..", "proofs", "first-rung", "MathCaseSqrtTwoInfiniteDescent.lean"))
+	if err != nil {
+		t.Fatalf("read exact authored Lean source for declaration-binding regression: %v", err)
+	}
+	writeRaw(t, root, "raw/lean-source.lean", leanSource)
+	receipt := V3Receipt{
+		SourceItemPath: "raw/m0-source.lean",
+		LeanSourcePath: "raw/lean-source.lean",
+		Review: domain.V3StatementFidelity{
+			Source: domain.V3SourceStatementPin{RawItemSHA256: digestBytes([]byte("-- source statement witness\n"))},
+			Lean: domain.V3LeanStatementPin{
+				DeclarationName:  "MathCaseInfiniteDescent.sqrt_two_irrational",
+				SourceFileSHA256: digestBytes(leanSource), NormalizedStatement: statement,
+			},
+		},
+	}
+	if err := validateV3PinnedSourceFiles(root, receipt); err != nil {
+		t.Fatalf("validateV3PinnedSourceFiles(exact qualified declaration) error = %v, want accepted binding", err)
+	}
+
+	receipt.Review.Lean.NormalizedStatement = "Irrational (Real.sqrt (3 : ℝ))"
+	if err := validateV3PinnedSourceFiles(root, receipt); err == nil {
+		t.Fatal("validateV3PinnedSourceFiles(changed proposition) error = nil, want statement mismatch refusal")
+	}
+}
+
+func TestV3ProbeReceiptsAcceptOnlyExplicitNotApplicableWithoutExecution(t *testing.T) {
+	t.Parallel()
+
+	statement := "A statement about natural numbers."
+	leanStatement := "∀ n : Nat, n = n"
+	review := syntheticV3Review(time.Date(2026, 10, 21, 4, 0, 0, 0, time.UTC), statement, leanStatement, strings.Repeat("d", 64), strings.Repeat("e", 64))
+	probe := review.BoundaryProbes[0]
+	probe.SourceInstance = ""
+	probe.LeanInstance = ""
+	probe.Outcome = domain.V3BoundaryNotApplicable
+	review.BoundaryProbes[0] = probe
+	review.EmptyObjectApplicability = domain.V3EmptyObjectNotApplicable
+	if err := review.Validate(statement, leanStatement); err != nil {
+		t.Fatalf("V3StatementFidelity.Validate(explicit empty-object NOT_APPLICABLE) error = %v, want accepted disposition", err)
+	}
+	receipt := V3Receipt{Review: review, ProbeReceipts: []V3ProbeReceipt{}}
+	if err := validateV3ProbeReceipts(t.TempDir(), receipt, "synthetic-problem", strings.Repeat("a", 64)); err != nil {
+		t.Fatalf("validateV3ProbeReceipts(explicit empty-object NOT_APPLICABLE without execution) error = %v, want accepted disposition", err)
+	}
+
+	forgedClaim := review
+	forgedClaim.BoundaryProbes = append([]domain.V3BoundaryProbe(nil), review.BoundaryProbes...)
+	forgedClaim.BoundaryProbes[0].LeanInstance = "True"
+	if err := forgedClaim.Validate(statement, leanStatement); err == nil {
+		t.Fatal("V3StatementFidelity.Validate(NOT_APPLICABLE with Lean instance) error = nil, want refusal")
+	}
+
+	forgedReceipt := receipt
+	forgedReceipt.ProbeReceipts = []V3ProbeReceipt{{Probe: probe}}
+	if err := validateV3ProbeReceipts(t.TempDir(), forgedReceipt, "synthetic-problem", strings.Repeat("a", 64)); err == nil {
+		t.Fatal("validateV3ProbeReceipts(NOT_APPLICABLE with claimed execution) error = nil, want refusal")
+	}
+
+	missingRun := receipt
+	missingRun.Review.BoundaryProbes = append([]domain.V3BoundaryProbe(nil), review.BoundaryProbes...)
+	missingRun.Review.BoundaryProbes[0].Outcome = domain.V3BoundaryConsistent
+	if err := validateV3ProbeReceipts(t.TempDir(), missingRun, "synthetic-problem", strings.Repeat("a", 64)); err == nil {
+		t.Fatal("validateV3ProbeReceipts(applicable probe without execution) error = nil, want refusal")
+	}
+}
+
 func makeGateFixture(t *testing.T, gate domain.VerificationGate) gateFixture {
 	t.Helper()
 	now := time.Date(2026, 10, 21, 4, 0, 0, 0, time.UTC)
 	const problemID = "synthetic-problem"
 	const statement = "For elements a, b, and c of a type α, a belongs to the list [b, c] exactly when a equals b or c."
 	const leanStatement = "∀ {α : Type u} {a b c : α}, a ∈ [b, c] ↔ a = b ∨ a = c"
-	rawSource := []byte("lemma synthetic_identity {a b c : α} : a ∈ [b, c] ↔ a = b ∨ a = c := by\n  aesop\n")
+	rawSource := []byte("universe u\nlemma synthetic_identity.{u} {α : Type u} {a b c : α} : a ∈ [b, c] ↔ a = b ∨ a = c := by\n  aesop\n")
 	root := t.TempDir()
 	if err := os.Mkdir(filepath.Join(root, "raw"), 0o700); err != nil {
 		t.Fatal(err)
@@ -544,7 +620,7 @@ func syntheticV3LocalReceipt(t *testing.T, problem domain.MathProblem, probe dom
 		SampleCount: 1, TestsRun: 1, Cases: []solver.LeanRandomizedCaseResult{{Index: 0, Values: []string{}, ClaimHolds: &trueValue, HypothesesHold: &trueValue}},
 		CounterexampleCaseIndices: []int{}, HypothesisWitnessCaseIndex: &zero, Status: "SAMPLES_PASS", Summary: "Synthetic receipt fixture.",
 		StdoutSHA256: digestBytes([]byte(stdout)), StderrSHA256: digestBytes(nil), StdoutExcerpt: stdout, StderrExcerpt: "", OutputTruncated: false,
-		ExitCode: 0, ElapsedMilliseconds: 25000, ExecutionIsolation: "Docker: qualified content-addressed Lean snapshot; image " + snapshot.Manifest.ImageDigest + "; network disabled; read-only image root; read-only candidate input; per-run writable tmpfs and output mount; uid 65532; capabilities dropped; no-new-privileges; 2 CPU, 4 GiB memory, 128 processes; wall-clock timeout",
+		ExitCode: 0, ElapsedMilliseconds: 25000, ExecutionIsolation: "Docker: qualified content-addressed Lean snapshot; image " + snapshot.Manifest.ImageDigest + "; network disabled; read-only image root; read-only candidate input; per-run writable tmpfs and output mount; uid 65532; capabilities dropped; no-new-privileges; resource limits --cpus=2 --memory=4g; pids-limit=128; wall-clock timeout",
 		ExecutionImage: snapshot.Manifest.ImageDigest, SandboxExecution: processExecution,
 	}, container, started, finished
 }

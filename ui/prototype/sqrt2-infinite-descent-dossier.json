@@ -1,0 +1,203 @@
+{
+  "schema_version": "mathcase-local-proof-case-dossier-v1",
+  "case_id": "sqrt2-infinite-descent-local-r1",
+  "revision": 1,
+  "recorded_at_utc": "2026-10-27T16:24:07Z",
+  "status": "LOCAL_KNOWN_RESULT_CASE_DRAFT",
+  "title": "Why the square root of 2 is irrational: infinite descent",
+  "question": "Prove that no positive natural numbers p and q satisfy p^2 = 2q^2, without assuming coprimality, and use this to show that the positive real square root of 2 is irrational.",
+  "informal_statement": "There is no positive integer solution to p^2 = 2q^2. Consequently, 2 has no rational square root and the positive real square root of 2 is irrational.",
+  "formal_statements": [
+    "∀ p q : Nat, 0 < p → 0 < q → p ^ 2 = 2 * q ^ 2 → False",
+    "Irrational (Real.sqrt (2 : ℝ))"
+  ],
+  "answer": "No such positive integer pair exists. If one existed, parity would produce a strictly smaller positive pair satisfying the same equation. Therefore sqrt 2 is irrational.",
+  "proof": {
+    "method": "Manual strong-induction infinite descent with explicit parity and cancellation steps, followed by rational and real square-root bridges.",
+    "source_path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/source.lean",
+    "source_sha256": "1827cd044225521e0b4a567af6faf5ea4db61ac281c4ea4886d62e1144d6da75",
+    "run_record_path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/run-record.json",
+    "result": "PASS_LOCAL_LEAN_TYPECHECK",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "checked_declarations": [
+      "MathCaseInfiniteDescent.two_dvd_square_implies_two_dvd",
+      "MathCaseInfiniteDescent.cancel_even_numerator",
+      "MathCaseInfiniteDescent.no_positive_integer_pair",
+      "MathCaseInfiniteDescent.no_natural_square_root_two",
+      "MathCaseInfiniteDescent.no_rational_square_root_two",
+      "MathCaseInfiniteDescent.sqrt_two_irrational"
+    ],
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sorryAx_present": false,
+    "proof_origin": "MANUAL_LOCAL_KNOWN_RESULT",
+    "novelty": "KNOWN_RESULT"
+  },
+  "mathematical_structure": {
+    "kernel_check": "PASSED",
+    "pantograph_search": "NOT_RUN_FOR_THIS_MANUAL_PROOF",
+    "provider_calls": 0,
+    "provider_cost_usd": 0,
+    "m6_proof_shape_measurement": "NOT_PERFORMED",
+    "proof_quality": "NOT_MEASURED",
+    "educational_effectiveness": "NOT_MEASURED"
+  },
+  "proof_chunks": [
+    {
+      "id": "even-square-root",
+      "theorem": "MathCaseInfiniteDescent.two_dvd_square_implies_two_dvd",
+      "mathematical_step": "Since 2 is prime, if 2 divides n squared, then 2 divides n."
+    },
+    {
+      "id": "force-second-even",
+      "theorem": "MathCaseInfiniteDescent.cancel_even_numerator",
+      "mathematical_step": "After p = 2k is substituted, cancel 2 to obtain q squared = 2k squared; this makes q even."
+    },
+    {
+      "id": "strict-descent",
+      "theorem": "MathCaseInfiniteDescent.no_positive_integer_pair",
+      "mathematical_step": "Write q = 2l. Cancelling 2 again yields k squared = 2l squared, with 0 < k < p, contradicting strong induction."
+    },
+    {
+      "id": "natural-square-bridge",
+      "theorem": "MathCaseInfiniteDescent.no_natural_square_root_two",
+      "mathematical_step": "Use the pair theorem with q = 1 to rule out n squared = 2."
+    },
+    {
+      "id": "rational-and-real-bridges",
+      "theorems": [
+        "MathCaseInfiniteDescent.no_rational_square_root_two",
+        "MathCaseInfiniteDescent.sqrt_two_irrational"
+      ],
+      "mathematical_step": "A rational square root would yield a natural square root of 2; the generic irrational-square-root criterion completes the real statement."
+    }
+  ],
+  "five_explanation_drafts": [
+    {
+      "tier": "HIGH_SCHOOL",
+      "title": "Keep halving the impossible pair",
+      "explanation": "If positive whole numbers p and q satisfied p squared = 2q squared, then p squared would be even, so p would be even. Substituting p = 2k forces q to be even too. Dividing both by 2 produces a smaller positive pair with the same impossible equation, so this process would have to continue forever among positive whole numbers.",
+      "boundary": "The proof shows no positive integer pair exists; zero is excluded by the positivity assumptions."
+    },
+    {
+      "tier": "ASSOCIATE",
+      "title": "Parity forces a smaller solution",
+      "explanation": "Because 2 is prime and divides p squared, it divides p. Write p = 2k. The equation reduces to q squared = 2k squared, so q is also even; write q = 2l. Cancelling again yields k squared = 2l squared. Since 0 < k < p, this contradicts strong induction on p.",
+      "boundary": "The strict decrease depends on p being positive."
+    },
+    {
+      "tier": "BACHELOR",
+      "title": "Formal infinite descent",
+      "explanation": "The theorem is proved by strong induction on p. From p^2 = 2q^2, primality of 2 gives p = 2k. The equation reduces to q^2 = 2k^2, so q = 2l, and then k^2 = 2l^2. Positivity gives k < p, so the induction hypothesis rules out the reduced pair.",
+      "boundary": "Every step is over natural numbers; the induction proves the pair theorem before rational-number conversion."
+    },
+    {
+      "tier": "MASTER",
+      "title": "Lean proof chain",
+      "explanation": "The declarations separate parity of squares, cancellation after substituting p = 2k, the strong-induction descent, exclusion of n^2 = 2, and the rational-to-natural square bridge. Rat.isSquare_natCast_iff converts a hypothetical rational square root into a natural square root, which the integer descent rules out. The generic Mathlib criterion then yields irrationality of the real square root.",
+      "boundary": "This is a manually authored formalization of a classical proof, not solver discovery or an independent review."
+    },
+    {
+      "tier": "DOCTORATE",
+      "title": "Axiom and provenance boundary",
+      "explanation": "Lean 4.33.1 checked the infinite-descent declarations and printed axioms [propext, Classical.choice, Quot.sound]; no sorryAx was present in the successful run. The argument does not invoke Mathlib’s pre-proved irrationality theorem for sqrt 2. It uses the generic rational-square characterization and generic irrational-square-root criterion.",
+      "boundary": "No M4 receipt, M6 metrics, independent review, gate promotion, signature, or public release is claimed."
+    }
+  ],
+  "review_questions": [
+    {
+      "id": "statement",
+      "question": "Does the informal question match the two exact Lean statements, including positivity of p and q?"
+    },
+    {
+      "id": "parity",
+      "question": "Does primality of 2 justify that 2 dividing a square implies it divides the root?"
+    },
+    {
+      "id": "descent",
+      "question": "After writing p=2k and q=2l, does cancellation give k^2=2l^2 with 0<k<p?"
+    },
+    {
+      "id": "rational_bridge",
+      "question": "Does a rational square root of 2 yield a natural square root n^2=2 under the pinned Mathlib bridge?"
+    },
+    {
+      "id": "real_bridge",
+      "question": "Does the generic nonnegative-rational square-root criterion support the stated real irrationality conclusion?"
+    },
+    {
+      "id": "explanation_accuracy",
+      "question": "Are the five audience drafts accurate and understandable at their intended levels?"
+    }
+  ],
+  "evidence_files": {
+    "source": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/source.lean",
+      "sha256": "1827cd044225521e0b4a567af6faf5ea4db61ac281c4ea4886d62e1144d6da75"
+    },
+    "run_record": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/run-record.json",
+      "sha256": "8557fc05061ef9edaa47275f9ec885071a6e0dc2d3aafb1a72a732386835356e"
+    },
+    "lean_output": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/lean-stdout.txt",
+      "sha256": "92cfbf662b95e8ecaca861b3316455d935a92bf1c06ccf038d02c688226239d5"
+    },
+    "proof_chunks": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/proof-chunks.json",
+      "sha256": "5be1de4515f0e3b39e32712823e3c27717d2fc8c0c8dfa20344c49ccb8c5e175"
+    },
+    "explanation_drafts": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/explanation-drafts.json",
+      "sha256": "d2bb0bc3cb94fc6e41ca2732c489db74812954c09824c8803827888260a11a4c"
+    },
+    "evidence_checksums": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/SHA256SUMS.txt",
+      "sha256": "455fc0942995f5c3b9146ca54bf792fef226b3be88ee03fb1a224e0483256263"
+    },
+    "readme": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r2/README.md",
+      "sha256": "0d8fc1a0dbb072c52326b7041cf7ac48a7213d0f7643eb4058cc9ddcbe5fcb71"
+    },
+    "prior_failed_source": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r1/attempt-01.lean",
+      "sha256": "168936b81b69803a8cbb5d58f63278c5e434421091126a8a83e4402f4740793c"
+    },
+    "prior_failed_diagnostic": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r1/lean-output.txt",
+      "sha256": "b0997eb87a6feab3615a3b4d1f9b677bfea63ee8a2f380fbcd0c8e1afbcac2b5"
+    },
+    "prior_failure_classification": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r1/failure-classification.json",
+      "sha256": "956243b96107b4cb67277e8226c91ce366cf6f57104b83ddca6ee40cecaa3300"
+    },
+    "prior_failure_checksums": {
+      "path": "proofs/first-rung/evidence/sqrt2-infinite-descent-r1/SHA256SUMS.txt",
+      "sha256": "949691132afb4aaed518e91a738d08a0eea3d1efd88d57286f8937655a65ce5c"
+    }
+  },
+  "dossier_state": {
+    "statement_review": "PENDING_INDEPENDENT_REVIEW",
+    "formal_result": "PROVED_IN_HASH_BOUND_LOCAL_LEAN_SOURCE",
+    "local_lean_check": "PASSED_HASH_BOUND_KNOWN_RESULT",
+    "standard_m4_receipt": "NOT_CREATED",
+    "m6": "NOT_PERFORMED",
+    "m7": "NOT_PERFORMED",
+    "m8": "LOCAL_UNSIGNED_CASE_DRAFT_ONLY",
+    "case_gate_promotion": "NONE",
+    "training_use": "NOT_AUTHORIZED",
+    "public_export": "NOT_CLEARED",
+    "review_identity": "NO_QUALIFIED_REVIEWER_BOUND"
+  },
+  "review_store": {
+    "scope": "LOCAL_BROWSER_NOTES_BOUND_TO_CASE_DOSSIER_SHA256",
+    "identity_status": "UNVERIFIED_LOCAL_BROWSER_NOTE",
+    "gate_effect": "NONE",
+    "m7_effect": "NONE",
+    "training_effect": "NOT_AUTHORIZED"
+  }
+}

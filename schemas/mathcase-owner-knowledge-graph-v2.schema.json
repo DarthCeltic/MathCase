@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mathcase-owner-knowledge-graph-v2.schema.json",
+  "title": "MathCase owner-local normalized knowledge graph v2 manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "statement_hash_basis",
+    "normalizer_script_sha256",
+    "source_build_report_sha256",
+    "source_index_sha256",
+    "source_attempts_sha256",
+    "record_count",
+    "statement_hash_correction_count",
+    "statement_hash_corrections",
+    "index_path",
+    "index_sha256",
+    "attempts_path",
+    "attempts_sha256",
+    "m4_promotions",
+    "external_calls",
+    "cost_usd",
+    "public_export"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mathcase-owner-knowledge-graph-v2"
+    },
+    "status": {
+      "const": "OWNER_LOCAL_NORMALIZED"
+    },
+    "statement_hash_basis": {
+      "const": "SHA256_UTF8_LEAN_STATEMENT_EXACT"
+    },
+    "normalizer_script_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_build_report_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_index_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_attempts_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "statement_hash_correction_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "statement_hash_corrections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "source_statement_sha256",
+          "recomputed_statement_sha256",
+          "source_row_sha256"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "source_statement_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "recomputed_statement_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "source_row_sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "index_path": {
+      "const": "index.jsonl"
+    },
+    "index_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "attempts_path": {
+      "const": "attempts.jsonl"
+    },
+    "attempts_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "m4_promotions": {
+      "const": 0
+    },
+    "external_calls": {
+      "const": 0
+    },
+    "cost_usd": {
+      "const": 0
+    },
+    "public_export": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

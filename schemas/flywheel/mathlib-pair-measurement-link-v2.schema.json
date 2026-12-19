@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/mathlib-pair-measurement-link-v2.schema.json",
+  "title": "MathCase M3 pair measurement v2 evidence link",
+  "description": "Links a v2 measurement reassessment to its prior accepted artifacts, the append-only accepted event, raw evidence, and replay receipts without adding a pair count.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pair_id", "measurement_path", "measurement_sha256", "prior_measurement_path", "prior_measurement_sha256", "prior_measurement_link_path", "prior_measurement_link_sha256", "pair_acceptance_validation_receipt_path", "pair_acceptance_validation_receipt_sha256", "taste_labels_path", "taste_labels_sha256", "simplification_evidence_path", "simplification_evidence_sha256", "registry_path", "registry_event_line", "registry_event_sha256", "replay_run_receipts", "pair_count_delta", "training_started"],
+  "properties": {
+    "schema_version": {"const": "mathcase-m3-pair-measurement-link-v2"},
+    "pair_id": {"type": "string", "minLength": 1},
+    "measurement_path": {"type": "string", "minLength": 1},
+    "measurement_sha256": {"$ref": "#/$defs/sha256"},
+    "prior_measurement_path": {"type": "string", "minLength": 1},
+    "prior_measurement_sha256": {"$ref": "#/$defs/sha256"},
+    "prior_measurement_link_path": {"type": "string", "minLength": 1},
+    "prior_measurement_link_sha256": {"$ref": "#/$defs/sha256"},
+    "pair_acceptance_validation_receipt_path": {"type": "string", "minLength": 1},
+    "pair_acceptance_validation_receipt_sha256": {"$ref": "#/$defs/sha256"},
+    "taste_labels_path": {"type": "string", "minLength": 1},
+    "taste_labels_sha256": {"$ref": "#/$defs/sha256"},
+    "simplification_evidence_path": {"type": "string", "minLength": 1},
+    "simplification_evidence_sha256": {"$ref": "#/$defs/sha256"},
+    "registry_path": {"type": "string", "minLength": 1},
+    "registry_event_line": {"type": "integer", "minimum": 1},
+    "registry_event_sha256": {"$ref": "#/$defs/sha256"},
+    "replay_run_receipts": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/replay_ref"}},
+    "pair_count_delta": {"const": 0},
+    "training_started": {"const": false}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "replay_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempt", "receipt_path", "receipt_sha256", "status", "exit_code", "replay_source_path", "replay_source_sha256", "stdout_path", "stdout_sha256"],
+      "properties": {
+        "attempt": {"type": "integer", "minimum": 1},
+        "receipt_path": {"type": "string", "minLength": 1},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "status": {"const": "EXECUTED_PASS"},
+        "exit_code": {"const": 0},
+        "replay_source_path": {"type": "string", "minLength": 1},
+        "replay_source_sha256": {"$ref": "#/$defs/sha256"},
+        "stdout_path": {"type": "string", "minLength": 1},
+        "stdout_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

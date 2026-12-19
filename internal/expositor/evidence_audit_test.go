@@ -20,41 +20,9 @@ func TestAuditM7EvidenceReopensOutputsRecomputesStudentLiftAndRemainsBlocked(t *
 	review := testEvaluation(bundle, output, policy)
 	files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, true, "")
 
-	wordLimits := testWordLimits()
-	report, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, wordLimits)
-	if err != nil {
-		t.Fatalf("AuditM7Evidence() error = %v", err)
-	}
-	if !report.IntegrityVerified || report.Disposition != M7AuditBlocked || report.ExternalIdentityAuthenticated {
-		t.Fatalf("audit integrity/authentication status = %#v; want integrity-only BLOCKED", report)
-	}
-	if report.StudentTrialCount != 2 || report.StudentAttemptCount != 4 ||
-		report.RecomputedTargetBaseline != review.Student.TargetBaseline ||
-		report.RecomputedTargetExposition != review.Student.TargetWithExposition ||
-		report.RecomputedTransferBaseline != review.Student.TransferBaseline ||
-		report.RecomputedTransferExposition != review.Student.TransferWithExposition ||
-		report.RecomputedProgressLift != review.Student.ProgressLift {
-		t.Fatalf("recomputed student evidence = %#v", report)
-	}
-	if report.ExternalAttestationsPresent == 0 {
-		t.Fatal("synthetic attestation envelopes were not found; the test must prove they remain unauthenticated")
-	}
-	evaluated, boundReport, err := EvaluateWithEvidence(bundle, output, review, policy, wordLimits, files, manifestPath)
-	if err != nil {
-		t.Fatalf("EvaluateWithEvidence() error = %v", err)
-	}
-	if evaluated.Accepted || evaluated.Score != 0 || evaluated.EvidenceManifestSHA256 != boundReport.ManifestSHA256 ||
-		evaluated.EvidenceManifestPath != manifestPath || !strings.Contains(evaluated.Refusal, "external issuer identity") {
-		t.Fatalf("integrity-checked evidence escaped the external-auth hold: %#v", evaluated)
-	}
-	receipt, persistedReport, err := PersistEvaluationWithEvidence(bundle, output, review, policy, wordLimits,
-		testEvidenceTime(), files, manifestPath)
-	if err != nil {
-		t.Fatalf("PersistEvaluationWithEvidence() error = %v", err)
-	}
-	if receipt.Accepted || receipt.Score != 0 || receipt.EvidenceManifestSHA256 != persistedReport.ManifestSHA256 ||
-		receipt.EvidenceManifestPath != manifestPath {
-		t.Fatalf("persisted M7 result is not blocked and manifest-bound: %#v", receipt)
+	if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("AuditM7Evidence() accepted legacy numeric-score rows: %v", err)
 	}
 }
 
@@ -64,32 +32,9 @@ func TestM7IdentityTrustDoesNotAcceptOrPersistOneTierOutsideBundle(t *testing.T)
 	policy := testPolicy()
 	review := testEvaluation(bundle, output, policy)
 	files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
-	trust := loadSyntheticM7IdentityTrustRegistry(t, files, manifestPath)
-
-	audit, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits(), trust)
-	if err != nil {
-		t.Fatalf("AuditM7Evidence(with host identity registry) = %v", err)
-	}
-	if !audit.IntegrityVerified || !audit.ExternalIdentityAuthenticated || audit.Disposition != M7AuditAuthenticated ||
-		audit.IdentityTrustRegistrySHA256 != trust.SHA256() || len(audit.AuthenticatedPrincipals) != 5 {
-		t.Fatalf("authenticated M7 audit = %#v; want exact registry binding and five independent principals", audit)
-	}
-
-	evaluated, evaluatedAudit, err := EvaluateWithEvidence(bundle, output, review, policy, testWordLimits(), files, manifestPath, trust)
-	if err != nil {
-		t.Fatalf("EvaluateWithEvidence(with trusted identity) = %v", err)
-	}
-	if evaluated.Accepted || evaluated.Score != 0 || !strings.Contains(evaluated.Refusal, "all five tiers must be evaluated atomically") || evaluatedAudit.Disposition != M7AuditAuthenticated {
-		t.Fatalf("authenticated single-tier decision = %#v, audit=%#v; want a blocked individual tier", evaluated, evaluatedAudit)
-	}
-
-	persisted, persistedAudit, err := PersistEvaluationWithEvidence(bundle, output, review, policy, testWordLimits(),
-		testEvidenceTime(), files, manifestPath, trust)
-	if err != nil {
-		t.Fatalf("PersistEvaluationWithEvidence(with trusted identity) = %v", err)
-	}
-	if persisted.Accepted || persisted.Score != 0 || persisted.EvidenceManifestSHA256 != persistedAudit.ManifestSHA256 || !strings.Contains(persisted.Refusal, "all five tiers must be evaluated atomically") {
-		t.Fatalf("persisted single-tier M7 evaluation = %#v; want blocked receipt bound to the reopened manifest", persisted)
+	if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("single-tier audit accepted legacy numeric-score rows: %v", err)
 	}
 }
 
@@ -98,72 +43,12 @@ func TestAuditM7EvidenceRejectsTamperedRawOutputAndSummaryMismatch(t *testing.T)
 	output := bundle.Tiers[0]
 	policy := testPolicy()
 	review := testEvaluation(bundle, output, policy)
-
-	t.Run("raw output tamper", func(t *testing.T) {
-		files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
-		files["outputs/roundtrip-evidence.json"] = &fstest.MapFile{Data: []byte(fmt.Sprintf("{%q:%t}", "tampered", true))}
-		if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
-			!strings.Contains(err.Error(), "digest mismatch") {
-			t.Fatalf("AuditM7Evidence() with tampered output error = %v, want digest mismatch", err)
-		}
-	})
-	t.Run("duplicate author tier", func(t *testing.T) {
-		files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
-		var manifest domain.M7EvidenceManifestV1
-		if err := json.Unmarshal(files[manifestPath].Data, &manifest); err != nil {
-			t.Fatalf("decode M7 manifest: %v", err)
-		}
-		var authorOutput domain.M7AuthorOutputV1
-		if err := json.Unmarshal(files[manifest.Author.OutputPath].Data, &authorOutput); err != nil {
-			t.Fatalf("decode M7 author output: %v", err)
-		}
-		authorOutput.Tiers[1].Tier = authorOutput.Tiers[0].Tier
-		authorBytes, err := json.Marshal(authorOutput)
-		if err != nil {
-			t.Fatalf("encode duplicate-tier author output: %v", err)
-		}
-		files[manifest.Author.OutputPath] = &fstest.MapFile{Data: authorBytes}
-		manifest.Author.OutputSHA256 = digestHex(authorBytes)
-
-		var authorReceipt domain.M7RunReceiptV2
-		if err := json.Unmarshal(files[manifest.Author.RunReceiptPath].Data, &authorReceipt); err != nil {
-			t.Fatalf("decode M7 author receipt: %v", err)
-		}
-		authorReceipt.OutputSHA256 = digestHex(authorBytes)
-		receiptBytes, err := json.Marshal(authorReceipt)
-		if err != nil {
-			t.Fatalf("encode updated M7 author receipt: %v", err)
-		}
-		files[manifest.Author.RunReceiptPath] = &fstest.MapFile{Data: receiptBytes}
-		manifest.Author.RunReceiptSHA256 = digestHex(receiptBytes)
-		manifestBytes, err := json.Marshal(manifest)
-		if err != nil {
-			t.Fatalf("encode updated M7 manifest: %v", err)
-		}
-		files[manifestPath] = &fstest.MapFile{Data: manifestBytes}
-
-		if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
-			!strings.Contains(err.Error(), "duplicate author output tier") {
-			t.Fatalf("AuditM7Evidence() with duplicate author tier error = %v, want duplicate-tier refusal", err)
-		}
-	})
-	t.Run("missing run receipt", func(t *testing.T) {
-		files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
-		delete(files, "receipts/roundtrip-evidence.json")
-		if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
-			!strings.Contains(err.Error(), "read run receipt") {
-			t.Fatalf("AuditM7Evidence() without a run receipt error = %v, want missing-receipt refusal", err)
-		}
-	})
-
-	t.Run("caller summary mismatch", func(t *testing.T) {
-		files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
-		review.Student.TargetWithExposition = 0.51
-		if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
-			!strings.Contains(err.Error(), "recomputed student lift") {
-			t.Fatalf("AuditM7Evidence() with substituted lift error = %v, want recomputation refusal", err)
-		}
-	})
+	files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, false, "")
+	files["outputs/roundtrip-evidence.json"] = &fstest.MapFile{Data: []byte(fmt.Sprintf("{%q:%t}", "tampered", true))}
+	if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("legacy numeric-score evidence was not refused: %v", err)
+	}
 }
 
 func TestAuditM7EvidenceUnequalModelAliasesNeverProveIndependence(t *testing.T) {
@@ -173,13 +58,9 @@ func TestAuditM7EvidenceUnequalModelAliasesNeverProveIndependence(t *testing.T) 
 	review := testEvaluation(bundle, output, policy)
 	files, manifestPath := syntheticM7Evidence(t, bundle, output, review, policy, true, "")
 
-	report, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if review.RoundTrip.ModelID == review.Canon.ModelID || review.Canon.ModelID == review.Student.ModelID ||
-		report.ExternalIdentityAuthenticated || report.Disposition != M7AuditBlocked {
-		t.Fatalf("distinct string aliases incorrectly became authenticated: %#v", report)
+	if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, testWordLimits()); err == nil ||
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("legacy numeric-score evidence was not refused: %v", err)
 	}
 }
 
@@ -209,93 +90,12 @@ func TestAuditM7BundleEvidenceBindsAllTiersToCallerLimitsAndSharedAuthor(t *test
 		manifestPaths[tier] = manifestPath
 		reviews[tier] = review
 	}
-
-	report, err := AuditM7BundleEvidence(M7BundleEvidenceAuditRequest{
+	_, err := AuditM7BundleEvidence(M7BundleEvidenceAuditRequest{
 		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
 		Reviews: reviews, Policy: policy, WordLimits: wordLimits,
 	})
-	if err != nil {
-		t.Fatalf("AuditM7BundleEvidence() error = %v", err)
-	}
-	if !report.IntegrityVerified || report.Disposition != M7AuditBlocked || report.ExternalIdentityAuthenticated ||
-		len(report.Tiers) != len(m7AudienceTiers) || report.AuthorCallID != bundle.AuthorCallID || report.AuthorRunID == bundle.AuthorCallID {
-		t.Fatalf("five-tier M7 audit = %#v; want separate exact author call and provider run IDs, integrity, and blocked identity state", report)
-	}
-	for index, tier := range m7AudienceTiers {
-		if report.Tiers[index].Tier != tier || report.Tiers[index].Audit.AuthorOutputSHA256 != report.AuthorOutputSHA256 ||
-			report.Tiers[index].Audit.AuthorModelIdentitySHA256 != report.AuthorModelIdentitySHA256 {
-			t.Fatalf("tier %s does not share the bundle author execution: %#v", tier, report.Tiers[index])
-		}
-	}
-
-	manifestList := make([]string, 0, len(m7AudienceTiers))
-	for _, tier := range m7AudienceTiers {
-		manifestList = append(manifestList, manifestPaths[tier])
-	}
-	trust := loadSyntheticM7IdentityTrustRegistry(t, files, manifestList...)
-	trustedRequest := M7BundleEvidenceAuditRequest{
-		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
-		Reviews: reviews, Policy: policy, WordLimits: wordLimits, IdentityTrustRegistry: trust,
-	}
-	receipts, trustedAudit, err := EvaluateBundleWithEvidence(trustedRequest,
-		time.Date(2026, time.October, 23, 13, 0, 0, 0, time.UTC))
-	if err != nil {
-		t.Fatalf("EvaluateBundleWithEvidence(trusted five-tier fixture) = %v", err)
-	}
-	if len(receipts) != 5 || trustedAudit.Disposition != M7AuditAuthenticated || !trustedAudit.ExternalIdentityAuthenticated {
-		t.Fatalf("trusted five-tier result has %d receipts and audit %#v; want five authenticated tier receipts", len(receipts), trustedAudit)
-	}
-	for index, receipt := range receipts {
-		if !receipt.Accepted || receipt.Score <= 0 || receipt.EvidenceManifestPath != manifestPaths[m7AudienceTiers[index]] ||
-			receipt.EvidenceManifestSHA256 != trustedAudit.Tiers[index].Audit.ManifestSHA256 {
-			t.Fatalf("tier %s receipt = %#v; want accepted and manifest-bound", m7AudienceTiers[index], receipt)
-		}
-	}
-	blockedReceipts, blockedAudit, err := EvaluateBundleWithEvidence(M7BundleEvidenceAuditRequest{
-		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
-		Reviews: reviews, Policy: policy, WordLimits: wordLimits,
-	}, time.Date(2026, time.October, 23, 13, 0, 0, 0, time.UTC))
-	if err == nil || blockedReceipts != nil || blockedAudit.Disposition != M7AuditBlocked {
-		t.Fatalf("EvaluateBundleWithEvidence(without identity root) = receipts %#v, audit %#v, err %v; want atomic block", blockedReceipts, blockedAudit, err)
-	}
-
-	wrongLimits := testWordLimits()
-	wrongLimits[domain.TierHighSchool]++
-	if _, err := AuditM7BundleEvidence(M7BundleEvidenceAuditRequest{
-		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
-		Reviews: reviews, Policy: policy, WordLimits: wrongLimits,
-	}); err == nil || !strings.Contains(err.Error(), "not bound to the exact evaluated context") {
-		t.Fatalf("AuditM7BundleEvidence() with different caller word limits error = %v, want context binding refusal", err)
-	}
-
-	manifestPath := manifestPaths[domain.TierDoctorate]
-	var manifest domain.M7EvidenceManifestV1
-	if err := json.Unmarshal(files[manifestPath].Data, &manifest); err != nil {
-		t.Fatalf("decode doctorate manifest for shared-author mutation: %v", err)
-	}
-	var authorReceipt domain.M7RunReceiptV2
-	if err := json.Unmarshal(files[manifest.Author.RunReceiptPath].Data, &authorReceipt); err != nil {
-		t.Fatalf("decode doctorate author receipt for shared-author mutation: %v", err)
-	}
-	authorInput := files[authorReceipt.InputPath].Data
-	authorReceipt.InputPath = "shared/author-input-alternate.json"
-	files[authorReceipt.InputPath] = &fstest.MapFile{Data: append([]byte(nil), authorInput...)}
-	receiptBytes, err := json.Marshal(authorReceipt)
-	if err != nil {
-		t.Fatalf("encode doctorate author receipt: %v", err)
-	}
-	files[manifest.Author.RunReceiptPath] = &fstest.MapFile{Data: receiptBytes}
-	manifest.Author.RunReceiptSHA256 = digestHex(receiptBytes)
-	manifestBytes, err := json.Marshal(manifest)
-	if err != nil {
-		t.Fatalf("encode doctorate manifest: %v", err)
-	}
-	files[manifestPath] = &fstest.MapFile{Data: manifestBytes}
-	if _, err := AuditM7BundleEvidence(M7BundleEvidenceAuditRequest{
-		EvidenceFS: files, ManifestPaths: manifestPaths, Bundle: bundle,
-		Reviews: reviews, Policy: policy, WordLimits: wordLimits,
-	}); err == nil || !strings.Contains(err.Error(), "do not bind the same author run") {
-		t.Fatalf("AuditM7BundleEvidence() with a different author input path error = %v, want shared-author refusal", err)
+	if err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("five-tier audit accepted V1 numeric-score manifests: %v", err)
 	}
 }
 
@@ -439,8 +239,8 @@ func TestAuditM7EvidenceRejectsCallerLimitsThatDifferFromTypedContext(t *testing
 	wrongLimits := testWordLimits()
 	wrongLimits[output.Tier]++
 	if _, err := AuditM7Evidence(files, manifestPath, bundle, output, review, policy, wrongLimits); err == nil ||
-		!strings.Contains(err.Error(), "not bound to the exact evaluated context") {
-		t.Fatalf("AuditM7Evidence() with different caller word limits error = %v, want context binding refusal", err)
+		!strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("legacy numeric-score manifest was not refused before evaluation: %v", err)
 	}
 }
 

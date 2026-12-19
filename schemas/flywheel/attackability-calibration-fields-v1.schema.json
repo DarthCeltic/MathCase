@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/attackability-calibration-fields-v1.schema.json",
+  "title": "MathCase attackability calibration join fields",
+  "description": "A joined forecast/outcome view. Synthetic dry-run rows are visible for plumbing checks but are excluded from calibration observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evidence_class", "forecast_sha256", "outcome_sha256", "record_id", "target", "feature_profile_sha256", "predicted_success_probability", "observed_outcome_class", "calibration_eligible", "observed_success", "brier_score", "forecast_count", "matched_outcome_count", "feature_profile_count", "eligible_observation_count", "excluded_observation_count", "exclusion_reason"],
+  "properties": {
+    "schema_version": { "const": "mathcase-attackability-calibration-fields-v1" },
+    "evidence_class": { "const": "SYNTHETIC_DRY_RUN_ONLY" },
+    "forecast_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+    "outcome_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+    "record_id": { "type": "string", "minLength": 1 },
+    "target": { "$ref": "attackability-forecast-input-v1.schema.json#/$defs/target" },
+    "feature_profile_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+    "predicted_success_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "observed_outcome_class": { "const": "FORMALIZATION_FAILURE" },
+    "calibration_eligible": { "const": false },
+    "observed_success": { "type": "null" },
+    "brier_score": { "type": "null" },
+    "forecast_count": { "const": 1 },
+    "matched_outcome_count": { "const": 1 },
+    "feature_profile_count": { "const": 1 },
+    "eligible_observation_count": { "const": 0 },
+    "excluded_observation_count": { "const": 1 },
+    "exclusion_reason": { "const": "synthetic dry-run evidence cannot enter calibration" }
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "schema_version": "mathcase-formal-proof-companion-dossier-v1",
+  "companion_id": "two-congruence-example-formal-companion",
+  "revision": 8,
+  "record_view": "NARRATIVE_ONLY_RELEASE_VIEW",
+  "original_record_sha256": "1abe4af1ff03f2911660ca0e766a7ae8c12687207732a54ebe7e6b30391c90bd",
+  "title": "Two congruences, all integer solutions",
+  "case_id": "two-congruence-example",
+  "problem_statement": "Find every integer x that leaves remainder 1 when divided by 6 and remainder 4 when divided by 9; express all solutions as one least nonnegative value plus an integer multiple of the smallest positive period.",
+  "formal_statement": "For every integer x, (x % 6 = 1 and x % 9 = 4) if and only if there is an integer k such that x = 13 + 18*k.",
+  "formal_statement_lean": "(x % 6 = 1 ∧ x % 9 = 4) ↔ ∃ k : Int, x = 13 + 18 * k",
+  "authorization": {
+    "basis": "Private local formalization of the stated arithmetic example, with local proof checking, expression measurement, draft explanations, and browser-local review notes limited to the listed scope.",
+    "identity_verification": "The user identity is not cryptographically verified by this record.",
+    "permitted_scope": [
+      "Private local formalization of this exact owner-authored example",
+      "Local Lean proof checking and expression measurement",
+      "Local draft explanations and browser-local review notes"
+    ],
+    "excluded_scope": [
+      "Provider input or paid calls",
+      "Training use",
+      "Verification-gate promotion",
+      "Signing or public export"
+    ]
+  },
+  "parent_arithmetic_case": {
+    "case_id": "two-congruence-example",
+    "m0_state": "UNASSESSED",
+    "m0_catalog_snapshot_path": "data/local/staging/two-congruence-example/m0-catalog.snapshot.json",
+    "m0_catalog_snapshot_sha256": "c90edfb9178fa594c159044a087c1189754137adb26dd531bb9e7c5f2eeb77eb",
+    "problem_statement_sha256": "95d6c7cefdfa8fffb3b9b888b74f4fe97c9821cae3a910df11cecfab10ed6d2e",
+    "m8_dossier_path": "proofs/first-rung/evidence/two-congruence-parent-r1/parent-dossier.json",
+    "m8_dossier_sha256": "620eb0c9b8014090559494b4488f6e14360c4433d8224b1c7c2e220938ffdf6c",
+    "m8_dossier_view_sha256": "02b0ac54c69a84dd35206d5265362863e85d76b47e507d6083770abbcdc2528c",
+    "checked_arithmetic_artifact_path": "proofs/first-rung/evidence/two-congruence-parent-r1/parent-arithmetic-artifact.json",
+    "checked_arithmetic_artifact_sha256": "2dc3dfd9bd0fbfc4a6b9ea92464674f7fa4cf1e03a16aaf2779aabe64fa8f157",
+    "separation_note": "This is a separate proof companion. It does not rewrite the LOCAL_ARITHMETIC_TASK dossier or make that dossier claim Lean evidence."
+  },
+  "proof": {
+    "status": "PINNED_LEAN_EXECUTION_PASSED",
+    "theorem": "twoCongruenceExample_all_solutions",
+    "source_path": "proofs/first-rung/MathCaseTwoCongruence.lean",
+    "source_sha256": "376587e4ac73de7a5eadb9264ca01fdbd68af7e4bdb00eaa7f5f55c1462cc54b",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "metrics_receipt_path": "proofs/first-rung/evidence/two-congruence-m6-r3/metrics-receipt.json",
+    "metrics_receipt_sha256": "64377cc117167f96008c85443f24e54409b5ac2f199cfe03ee1e76c037a02ab6",
+    "run_receipt_path": "proofs/first-rung/evidence/two-congruence-m6-r3/run-receipt.json",
+    "run_receipt_sha256": "1578f889355fbe4bac64878f96ec54ae33ccf2c2346cad5ad300e4892905e319",
+    "snapshot_manifest_path": "proofs/first-rung/evidence/two-congruence-m6-r3/snapshot/snapshot-manifest.json",
+    "snapshot_manifest_sha256": "ee29ea51b9d6e088ed8f60f4d724e179c57ca36bebd3d203f2b90255115f4647",
+    "observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "sorryAx_observed": false,
+    "checker_boundary": "Lean accepted the exact theorem source during the pinned isolated M6 elaboration and printed the listed axioms. This is not a typed M4 proof receipt and does not advance a verification gate.",
+    "preflight_receipt_path": "proofs/first-rung/evidence/two-congruence-m6-r3/lean-version-preflight.json",
+    "preflight_receipt_sha256": "726fcd8bdf5caa6e8c90263b46deba2ec0d78d7e102b4a2194e5b9c632170b77"
+  },
+  "metrics": {
+    "evidence_class": "PINNED_ISOLATED_EXECUTION",
+    "scope": "Elaborated Lean expression shape only; not proof quality, improvement, M6 rewrite acceptance, or V5 essentiality.",
+    "core_expression_nodes": 6114,
+    "core_expression_depth": 51,
+    "binder_nodes": 55,
+    "constant_reference_nodes": 2313
+  },
+  "preserved_m6_attempts": [
+    {
+      "attempt": "two-congruence-m6-r1",
+      "status": "FAILED_PREFLIGHT",
+      "run_receipt_path": "proofs/first-rung/evidence/two-congruence-m6-r1/run-receipt.json",
+      "run_receipt_sha256": "d3153697168fc768f6fc456b3cf8104611db2277183a0e5886745ff15785beda",
+      "preflight_path": "proofs/first-rung/evidence/two-congruence-m6-r1/lean-version-preflight.json",
+      "preflight_sha256": "546f8feaa8473c30659fbaec2ebbe9534a436e17fc18f80ecb59fdc29197c796",
+      "source_sha256": "3b068e10c5d76c8dbb6f3d6825cce9bbf3ed79039fc8f90e93fc5b73fba4ee72",
+      "summary": "Pinned image version preflight timed out. The created container appeared after the runner cleanup check; that exact container was removed by ID before the next attempt. No proof or metric result was recorded."
+    },
+    {
+      "attempt": "two-congruence-m6-r2",
+      "status": "EXECUTED_FAIL_OR_INCOMPLETE",
+      "run_receipt_path": "proofs/first-rung/evidence/two-congruence-m6-r2/run-receipt.json",
+      "run_receipt_sha256": "910ddac407cd072176cbf7ed05647bbb62bcdf83b3ced360b97ee6fbf25a806d",
+      "preflight_path": "proofs/first-rung/evidence/two-congruence-m6-r2/lean-version-preflight.json",
+      "preflight_sha256": "4edf15210da3eb2e801ea22e5a08f9a0f0c11e73099ef1b491feaf5d136547ba",
+      "source_sha256": "3b068e10c5d76c8dbb6f3d6825cce9bbf3ed79039fc8f90e93fc5b73fba4ee72",
+      "summary": "The isolated Lean process timed out after 180 seconds (exit 137) on the version that imported Mathlib.Data.Int.ModEq; captured stdout and stderr were empty. The proof was then rewritten using Lean core integer division identities."
+    }
+  ],
+  "explanation_drafts": [
+    {
+      "tier": "HIGH_SCHOOL",
+      "status": "DRAFT_ONLY",
+      "authorship": "Coding-agent-authored; no separate proof-provider call.",
+      "text": "Numbers with remainder 1 after division by 6 include …, -5, 1, 7, 13, 19, 25, …. Their remainders after division by 9 repeat every three steps of 6. The value 13 gives remainder 4; stepping three places forward or backward changes the number by 18 and keeps both remainders. So every answer is 13 + 18k, including answers below zero."
+    },
+    {
+      "tier": "ASSOCIATE",
+      "status": "DRAFT_ONLY",
+      "authorship": "Coding-agent-authored; no separate proof-provider call.",
+      "text": "Write x = 1 + 6t to encode the first remainder. The second remainder requires 1 + 6t = 4 + 9q, so 2t - 3q = 1 after dividing by 3. This forces t to leave remainder 2 on division by 3; put t = 2 + 3k. Substitution gives x = 13 + 18k."
+    },
+    {
+      "tier": "BACHELOR",
+      "status": "DRAFT_ONLY",
+      "authorship": "Coding-agent-authored; no separate proof-provider call.",
+      "text": "The generalized Chinese remainder condition is satisfied because gcd(6,9)=3 divides the residue difference 4-1=3. The value 13 satisfies both congruences. Any two common solutions differ by a multiple of both 6 and 9, hence by a multiple of lcm(6,9)=18. Therefore the solutions form the single class 13 modulo 18, whose least nonnegative representative is 13."
+    },
+    {
+      "tier": "MASTER",
+      "status": "DRAFT_ONLY",
+      "authorship": "Coding-agent-authored; no separate proof-provider call.",
+      "text": "For completeness, set x=1+6t. The second condition is 6t≡3 (mod 9), equivalent to 2t≡1 (mod 3); since 2 is its own inverse modulo 3, t≡2 (mod 3). Thus t=2+3k and x=13+18k. Conversely, every value of this form reduces to 1 modulo 6 and 4 modulo 9. The representative 13 lies in [0,18), so it is least nonnegative."
+    },
+    {
+      "tier": "DOCTORATE",
+      "status": "DRAFT_ONLY",
+      "authorship": "Coding-agent-authored; no separate proof-provider call.",
+      "text": "The two residue classes are compatible exactly when gcd(6,9) divides 4-1, which holds since 3 divides 3. Generalized CRT gives one residue class modulo lcm(6,9)=18. The explicit representative 13 has residues 1 and 4, and 0≤13<18; hence the intersection is 13+18ℤ, equivalently x=13+18k for k∈ℤ."
+    }
+  ],
+  "review": {
+    "status": "NOT_REVIEWED",
+    "reviewer_identity": "UNVERIFIED",
+    "storage": "Browser localStorage only, bound to the exact dossier JSON SHA-256.",
+    "m7_effect": "NONE",
+    "gate_effect": "NONE",
+    "training_effect": "NONE"
+  },
+  "dossier_state": {
+    "signature": "ABSENT",
+    "delivery_ready": false,
+    "m0": "UNASSESSED",
+    "m4_typed_receipt": "NOT_ISSUED",
+    "m7": "DRAFT_ONLY_NOT_ACCEPTED",
+    "v1": "PENDING",
+    "v2": "PENDING",
+    "v3": "PENDING",
+    "v4": "PENDING",
+    "v5": "PENDING",
+    "v6": "PENDING",
+    "v7": "PENDING",
+    "gate_effect": "NONE",
+    "provider_calls": 0,
+    "training_authorized": false,
+    "public_export_authorized": false
+  },
+  "general_family_proof": {
+    "status": "PASSED_LOCAL_LEAN_CHECK",
+    "result_class": "KNOWN_MATH_FORMALIZATION",
+    "theorem": "twoCongruences_allSolutions_fromSeed",
+    "informal_statement": "If x₀ is one common solution of two integer congruences, then every common solution is exactly x₀ plus an integer multiple of the least common multiple of the moduli.",
+    "formal_statement": "(x ≡ r₁ [ZMOD m] ∧ x ≡ r₂ [ZMOD n]) ↔ ∃ k : Int, x = x₀ + m.lcm n * k",
+    "assumptions": "The seed x₀ satisfies both congruences: x₀ ≡ r₁ [ZMOD m] and x₀ ≡ r₂ [ZMOD n].",
+    "application_to_pinned_case": {
+      "gcd": "3",
+      "residue_difference": "3",
+      "bezout_witness": {
+        "x": "-1",
+        "y": "1",
+        "identity": "6 × (-1) + 9 × 1 = 3"
+      },
+      "raw_common_solution": "-5",
+      "normalization_step": "-5 + 18 = 13",
+      "least_nonnegative": "13",
+      "least_common_multiple": "18",
+      "all_solutions": "13 + 18*k"
+    },
+    "source_path": "proofs/first-rung/MathCaseCongruenceFamily.lean",
+    "source_sha256": "8f8b32333351236935cbb548f4daaf6bcae1c63e25d66c248fcf131393e510a1",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "passing_attempt": {
+      "attempt_id": "congruence-family-r2",
+      "attempt_path": "proofs/first-rung/evidence/congruence-family-r2/attempt.json",
+      "attempt_sha256": "3b6d433b667135bb957ebb5fe58c6d3c2af0c37055d6275f2b8767ce6039d61e",
+      "output_path": "proofs/first-rung/evidence/congruence-family-r2/lean-output.txt",
+      "output_sha256": "d20927a80a6bac9ca948ffdd1604f8025b6e75230facd8e97931dbb98bb23353",
+      "exit_code": 0,
+      "lean_version_observed": "Lean (version 4.33.1, x86_64-w64-mingw32, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "evidence_class": "LOCAL_WORKSPACE_EXECUTION",
+      "isolated": false
+    },
+    "preserved_failed_attempt": {
+      "attempt_id": "congruence-family-r1",
+      "attempt_path": "proofs/first-rung/evidence/congruence-family-r1/attempt.json",
+      "attempt_sha256": "0ac9702e1dc2021cfc2b49fa4236cb2a77c2451dc7e0734e7320bce8ecae5b78",
+      "source_path": "proofs/first-rung/evidence/congruence-family-r1/source.lean",
+      "source_sha256": "b734c3e220096b9af9b9534505e576127601279539216700869b92e5c2990768",
+      "output_path": "proofs/first-rung/evidence/congruence-family-r1/lean-output.txt",
+      "output_sha256": "32dca652dd4db34dbd501a61c2f4991db1c7af0ef59fdd4a1a0fbec2d6d03c14",
+      "exit_code": 1,
+      "reason": "The first proof used the unavailable ring tactic; Lean exposed the exact cancellation goal and the missing tactic import. The source was corrected using simplification."
+    },
+    "observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "sorryAx_observed": false,
+    "proof_boundary": "A local Windows Lean 4.33.1 check of a known general solution-family theorem. This theorem assumes a common seed; it does not prove that every arbitrary pair of congruences has a solution. It has no isolated M6 receipt, does not alter M0/M4/M7/M8, authenticate review, advance a gate, or establish novel mathematics.",
+    "gate_effect": "NONE",
+    "provider_calls": 0,
+    "training_use": false
+  },
+  "generalized_crt_proof": {
+    "status": "PASSED_LOCAL_LEAN_CHECK",
+    "result_class": "KNOWN_MATH_FORMALIZATION",
+    "theorems": [
+      "generalizedCRT_exists_iff_gcd_int",
+      "generalizedCRT_integer_solution_family",
+      "generalizedCRT_exists_iff_gcd",
+      "generalizedCRT_canonical_solution",
+      "generalizedCRT_allSolutions_unique_mod_lcm",
+      "twoCongruenceExample_crt_representative_is_13",
+      "twoCongruenceExample_crt_period_is_18",
+      "incompatibleCRTExample_has_no_solution",
+      "twoCongruenceExample_integer_solution_family"
+    ],
+    "informal_statement": "For arbitrary integer residues and moduli, two congruences have a common integer solution exactly when the residue difference is divisible by the gcd of the moduli. When compatible, the natural-number CRT construction also gives a canonical representative below the lcm for positive natural moduli, and every common solution differs by an integer multiple of the lcm.",
+    "formal_statement": "Int.ModEq (m.gcd n) a b ↔ ∃ x : Int, Int.ModEq m x a ∧ Int.ModEq n x b",
+    "scope": "The integer compatibility criterion and full solution-family theorem are formalized for all a, b, m, n : Int without positivity hypotheses. A concrete Lean theorem proves exactly that the pinned system has solutions 13 + 18*k for integer k. Separate Nat results construct the canonical representative below the lcm for nonzero natural moduli, prove uniqueness modulo the lcm, and check compatible and incompatible examples.",
+    "application_to_pinned_case": {
+      "residue1": "1",
+      "residue2": "4",
+      "modulus1": "6",
+      "modulus2": "9",
+      "gcd": "3",
+      "residue_difference": "3",
+      "compatible": true,
+      "canonical_representative": "13",
+      "least_common_multiple": "18",
+      "all_integer_solutions": "13 + 18*k"
+    },
+    "incompatible_example": {
+      "residue1": "1",
+      "residue2": "2",
+      "modulus1": "6",
+      "modulus2": "9",
+      "gcd": "3",
+      "residue_difference": "1",
+      "compatible": false,
+      "conclusion": "No natural-number solution exists."
+    },
+    "source_path": "proofs/first-rung/MathCaseGeneralizedCRT.lean",
+    "source_sha256": "d71846002e1885e5b102d930889da9cbd6b51e8467af7f6e4fc0b242d1dadc05",
+    "passing_attempt": {
+      "attempt_id": "generalized-crt-r8",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r8/attempt.json",
+      "attempt_sha256": "219b7bb8073aee9d411fe172154e31f8c3fa8eb6d848eff4dc46bb513e782851",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r8/lean-output.txt",
+      "output_sha256": "c0a094f215822e8ed585b24f4fee09cf0ee38ba3136a7ef048ce0a8efa683e76",
+      "exit_code": 0,
+      "lean_version_observed": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "evidence_class": "LOCAL_WORKSPACE_EXECUTION",
+      "isolated": false,
+      "source_sha256": "d71846002e1885e5b102d930889da9cbd6b51e8467af7f6e4fc0b242d1dadc05",
+      "source_path": "proofs/first-rung/MathCaseGeneralizedCRT.lean",
+      "sorryAx_observed": false,
+      "observed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "integer_criterion_observed_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "integer_solution_family_observed_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "concrete_integer_solution_family_observed_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "preserved_failed_attempt": {
+      "attempt_id": "generalized-crt-r1",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r1/attempt.json",
+      "attempt_sha256": "ebf9486382aa19e4f884df4177c80dca4ef545caebf18ca937d4cff8b21dce68",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r1/lean-output.txt",
+      "output_sha256": "4043cc038bfaad189f6657d871a1d8dceeef4d76afc9fcb7ddf77933fa1081c3",
+      "exit_code": 1,
+      "reason": "The first family-to-period proof tried to apply Nat.mod_lcm directly at modulus 18. Lean exposed that its conclusion was modulo Nat.lcm 6 9; the proof was corrected by deriving the lcm-modulus result first, then using Nat.lcm 6 9 = 18.",
+      "source_snapshot_status": "NOT_RETAINED_AT_ATTEMPT_TIME"
+    },
+    "earlier_passing_attempt": {
+      "attempt_id": "generalized-crt-r2",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r2/attempt.json",
+      "attempt_sha256": "9319f26fe9e80bb526818c94d5daa1c1f9a060e2b00f55c8d38c6cde2ad6d93e",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r2/lean-output.txt",
+      "output_sha256": "e11eb3faf88b02d3ed65f1f1a1129b362ce331e5b84b22dea34e4a597a87ad27",
+      "source_snapshot_path": "proofs/first-rung/evidence/generalized-crt-r2/source.lean",
+      "source_sha256": "64b4172dc0863a6240fd5d4385819f9b1f3601e24e2a21a0a49b8b7e6f2403ec",
+      "exit_code": 0
+    },
+    "observed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sorryAx_observed": false,
+    "proof_boundary": "Lean 4.33.1 accepted both constructive integer results: gcd compatibility gives a seed via Bezout coefficients, and every solution then lies in the seed plus lcm family. A third integer theorem proves the pinned example exactly as 13 + 18*k. All three integer results depend only on [propext, Quot.sound]. The separate Nat canonical construction uses Mathlib Nat.chineseRemainder' and reports Classical.choice. This is known mathematics, not a discovery, isolated M6 execution, expression-metrics run, independent review, or evidence for M0, M4, M7, or any gate promotion.",
+    "gate_effect": "NONE",
+    "provider_calls": 0,
+    "training_use": false,
+    "natural_formal_statement": "(a ≡ b [MOD Nat.gcd m n]) ↔ ∃ x : Nat, x ≡ a [MOD m] ∧ x ≡ b [MOD n]",
+    "integer_witness_construction": "Let d = gcd(m,n) and choose k with b-a=d*k. Bezout gives d=m*gcdA(m,n)+n*gcdB(m,n). Then x=a+m*(gcdA(m,n)*k) satisfies both congruences.",
+    "integer_criterion_observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "integer_criterion_sorryAx_observed": false,
+    "previous_passing_attempt": {
+      "attempt_id": "generalized-crt-r5",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r5/attempt.json",
+      "attempt_sha256": "91ba05ba24be2c465ce4198fb58b56a37856050af60800f76fd47357980ce0e6",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r5/lean-output.txt",
+      "output_sha256": "bb2eeadcd61423a1a3b1e10e3a9f57662a26823577b67c0dbe7d3709a3c70987",
+      "source_snapshot_path": "proofs/first-rung/evidence/generalized-crt-r5/source.lean",
+      "source_sha256": "438684070c0ed6599eeb9f61f23319ffb1a023d6b11994ecc0bef65266ff2c0b",
+      "exit_code": 0
+    },
+    "integer_solution_family_formal_statement": "Int.ModEq (m.gcd n) a b → ∃ x₀ : Int, (Int.ModEq m x₀ a ∧ Int.ModEq n x₀ b) ∧ ∀ x : Int, (Int.ModEq m x a ∧ Int.ModEq n x b) ↔ ∃ k : Int, x = x₀ + m.lcm n * k",
+    "integer_solution_family_observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "integer_solution_family_sorryAx_observed": false,
+    "previous_passing_attempt_r3": {
+      "attempt_id": "generalized-crt-r3",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r3/attempt.json",
+      "attempt_sha256": "a542de78e2bbe9a0ebd88da3dc9f3c2e8c9f0aa8eeaaae8c1f7d0c4065948431",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r3/lean-output.txt",
+      "output_sha256": "880521a780322ec2da2c84999e455045df3da7b2fd96f912e34ff14d06e2d695",
+      "source_snapshot_path": "proofs/first-rung/evidence/generalized-crt-r3/source.lean",
+      "source_sha256": "d4e0f6364432872a406af16033d3ac089bf7dbd91cef31e4d86971bf45cf101b",
+      "exit_code": 0
+    },
+    "recent_failed_attempts": [
+      {
+        "attempt_id": "generalized-crt-r6",
+        "attempt_path": "proofs/first-rung/evidence/generalized-crt-r6/attempt.json",
+        "attempt_sha256": "5b40598e502a37c1a3c87f53b44fcf3e4c2990bc9d30fd201765f2dc48bd23eb",
+        "source_path": "proofs/first-rung/evidence/generalized-crt-r6/source.lean",
+        "source_sha256": "8cdc1f092395e6918c5bf1f46800fed97ebb61927d490be6355cf976394296a0",
+        "output_path": "proofs/first-rung/evidence/generalized-crt-r6/lean-output.txt",
+        "output_sha256": "c7093ef3eb920c34a94b88b17cbe91439d9d6a5e2baf9675be8f69c08084fa79",
+        "exit_code": 1
+      },
+      {
+        "attempt_id": "generalized-crt-r7",
+        "attempt_path": "proofs/first-rung/evidence/generalized-crt-r7/attempt.json",
+        "attempt_sha256": "3e11b795b108efec266f73d09853f0e487ad1fd66f1a7c1f09ab53cd47f0a26a",
+        "source_path": "proofs/first-rung/evidence/generalized-crt-r7/source.lean",
+        "source_sha256": "03ed6f264d433894a3b6beebe7e2e464d2fc827d5f39f060e0a81d7769f1102d",
+        "output_path": "proofs/first-rung/evidence/generalized-crt-r7/lean-output.txt",
+        "output_sha256": "ad638d35459d9dc84b5b4337be51261926d128a0ad45f8dae676f5f7edb44fe7",
+        "exit_code": 1
+      }
+    ],
+    "concrete_integer_solution_family_formal_statement": "∀ x : Int, (Int.ModEq 6 x 1 ∧ Int.ModEq 9 x 4) ↔ ∃ k : Int, x = 13 + 18 * k",
+    "concrete_integer_solution_family_observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "concrete_integer_solution_family_sorryAx_observed": false,
+    "preceding_passing_attempt": {
+      "attempt_id": "generalized-crt-r4",
+      "attempt_path": "proofs/first-rung/evidence/generalized-crt-r4/attempt.json",
+      "attempt_sha256": "4785f97d11f3b40dea40befa3344955d99a3df66012f5297b68e1cd8bfe692d9",
+      "output_path": "proofs/first-rung/evidence/generalized-crt-r4/lean-output.txt",
+      "output_sha256": "0b274dcdd9b70554d93041293558c2da35d37918e4ef01a70624a9bd094b0bc3",
+      "source_snapshot_path": "proofs/first-rung/evidence/generalized-crt-r4/source.lean",
+      "source_sha256": "a7fec2767a243826e965932b0c6e0895c573ab173ce40ecb5e69bde4b511658d",
+      "exit_code": 0
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.local/schemas/reviewer-attestation-v1.schema.json",
+  "title": "MathCase reviewer identity attestation",
+  "description": "Identity and exact statement binding, accepted only when its raw bytes match an independently controlled reviewer trust registry entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "reviewer_id",
+    "issuer",
+    "subject",
+    "problem_statement_sha256",
+    "recorded_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-reviewer-attestation-v1" },
+    "evidence_id": { "type": "string", "minLength": 1 },
+    "reviewer_id": { "type": "string", "minLength": 1 },
+    "issuer": { "type": "string", "minLength": 1 },
+    "subject": { "type": "string", "minLength": 1 },
+    "problem_statement_sha256": { "$ref": "#/$defs/sha256" },
+    "recorded_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

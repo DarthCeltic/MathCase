@@ -158,6 +158,8 @@ func TestPantographSearchDockerRequestMarkerDisarmsSetupWatchdog(t *testing.T) {
 func TestQueueRunLabelIsIncludedInPantographSearchCommand(t *testing.T) {
 	const runID = "attempt-queue-label-test"
 	t.Setenv("MATHCASE_QUEUE_RUN_ID", runID)
+	t.Setenv(pantographContainerCPUsEnv, "3")
+	t.Setenv(pantographContainerMemEnv, "6g")
 	root := t.TempDir()
 	scriptsRoot := filepath.Join(root, "scripts")
 	projectRoot := filepath.Join(root, "project")
@@ -196,6 +198,9 @@ func TestQueueRunLabelIsIncludedInPantographSearchCommand(t *testing.T) {
 	}
 	if !containsArg(args, "--label") || !containsArg(args, queueRunContainerLabel+"="+runID) || identity.ImageID != "sha256:"+strings.Repeat("a", 64) {
 		t.Fatalf("Pantograph search args do not bind the exact queue run and immutable image: %#v", args)
+	}
+	if !containsArg(args, "--cpus=3") || !containsArg(args, "--memory=6g") || identity.CPULimit != "3" || identity.MemoryLimit != "6g" {
+		t.Fatalf("Pantograph search does not bind its configured resource profile: args=%v identity=%#v", args, identity)
 	}
 }
 

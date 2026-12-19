@@ -142,6 +142,34 @@ func TestProviderProofPromptIncludesOnlyDigestBoundProblemContext(t *testing.T) 
 	}
 }
 
+func TestProviderProofResponseRequiresBareWellFormedLeanByBlock(t *testing.T) {
+	tests := []struct {
+		name     string
+		response string
+		wantPass bool
+	}{
+		{name: "plain by block", response: "by\n  exact True.intro", wantPass: true},
+		{name: "CRLF by block", response: "by\r\n  exact True.intro", wantPass: true},
+		{name: "markdown fence", response: "```lean\nby\n  exact True.intro\n```"},
+		{name: "prose prefix", response: "Here is the proof:\nby\n  exact True.intro"},
+		{name: "response markers", response: "PROOF_BEGIN\nby\n  exact True.intro\nPROOF_END"},
+		{name: "trailing response marker", response: "by\n  exact True.intro\nPROOF_END"},
+		{name: "theorem declaration", response: "theorem proof : True := by trivial"},
+		{name: "unbalanced delimiters", response: "by\n  exact True.intro ("},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			proof := extractLeanProofTerm(test.response)
+			gotPass := proof != "" && isLeanProofTerm(proof) && ValidateLeanProofTerm(proof) == nil
+			if gotPass != test.wantPass {
+				t.Errorf("provider proof response %q accepted = %t, want %t (normalized proof %q)", test.response, gotPass, test.wantPass, proof)
+			}
+		})
+	}
+}
+
 func TestProofRetryStartsOverAndUsesLeanDiagnostics(t *testing.T) {
 	feedback := formatProofFeedback(SolverFeedback{
 		PreviousProof: "by split; exact h",
@@ -437,7 +465,7 @@ func TestChatCompletionsCascadeUsesVerifierFeedbackAndReceiptsEachCall(t *testin
 				!strings.Contains(request.Messages[2].Content, "rejected proof text is intentionally omitted") {
 				t.Errorf("corrective request echoed a rejected proof or omitted bounded Lean feedback: %#v", request.Messages)
 			}
-			response = `{"id":"chatcmpl-pass-2","model":"test-model","choices":[{"message":{"role":"assistant","content":"` + "```lean\\nby\\n  intro n; rfl\\n```" + `"},"finish_reason":"stop"}],"usage":{"prompt_tokens":24,"completion_tokens":6,"total_tokens":30}}`
+			response = `{"id":"chatcmpl-pass-2","model":"test-model","choices":[{"message":{"role":"assistant","content":"by\n  intro n; rfl"},"finish_reason":"stop"}],"usage":{"prompt_tokens":24,"completion_tokens":6,"total_tokens":30}}`
 		default:
 			t.Errorf("unexpected provider call %d", calls)
 		}

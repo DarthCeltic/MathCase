@@ -1,0 +1,1627 @@
+{
+  "schema_version": "mathcase-bridge-candidate-rules-v1",
+  "claim_class": "UNREVIEWED_DOMAIN_PAIR_PRIORS",
+  "purpose": "Generate explicit bridge hypotheses from multi-label domain pairs. These rules are candidate priors, not item-level interpretations or validation.",
+  "field_policy": {
+    "solves_on_domain": "null unless the item record contains direct support",
+    "returns_via": "null unless the item record contains direct support",
+    "candidate_grade": "UNREVIEWED"
+  },
+  "rules": [
+    {
+      "rule_id": "BR-ALGEBRA-GEOMETRY-001",
+      "domain_families": [
+        "ALGEBRA",
+        "GEOMETRY"
+      ],
+      "basis_kind": "OWNER_ORDER_EXAMPLE",
+      "basis_note": "The owner named coordinate embedding and analytic identification as candidate translations for algebra × geometry.",
+      "candidate_bridges": [
+        "coordinate embedding",
+        "analytic identification"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-ANALYSIS-001",
+      "domain_families": [
+        "ALGEBRA",
+        "ANALYSIS"
+      ],
+      "basis_kind": "OWNER_ORDER_EXAMPLE",
+      "basis_note": "The owner named generating functions and linearization as candidate translations for algebra × analysis.",
+      "candidate_bridges": [
+        "generating-function encoding",
+        "linearization"
+      ]
+    },
+    {
+      "rule_id": "BR-COMBINATORICS-NUMBER-THEORY-001",
+      "domain_families": [
+        "COMBINATORICS",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "OWNER_ORDER_EXAMPLE",
+      "basis_note": "The owner named counting arguments and bijections as candidate translations for number theory × combinatorics.",
+      "candidate_bridges": [
+        "counting argument",
+        "bijection"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-NUMBER-THEORY-001",
+      "domain_families": [
+        "ALGEBRA",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through ring, group, or modular structure; item-specific use requires review.",
+      "candidate_bridges": [
+        "ring or group representation",
+        "modular reduction"
+      ]
+    },
+    {
+      "rule_id": "BR-GEOMETRY-NUMBER-THEORY-001",
+      "domain_families": [
+        "GEOMETRY",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through arithmetic geometry or a coordinate model; item-specific use requires review.",
+      "candidate_bridges": [
+        "arithmetic-geometric embedding",
+        "coordinate model"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-NUMBER-THEORY-001",
+      "domain_families": [
+        "ANALYSIS",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate analytic encoding of arithmetic data, such as exponential sums or a generating series.",
+      "candidate_bridges": [
+        "analytic encoding of arithmetic data",
+        "exponential-sum transform"
+      ]
+    },
+    {
+      "rule_id": "BR-COMBINATORICS-ANALYSIS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "COMBINATORICS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through generating functions or analytic estimates of combinatorial counts.",
+      "candidate_bridges": [
+        "generating-function encoding",
+        "analytic estimate of a count"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-COMBINATORICS-001",
+      "domain_families": [
+        "ALGEBRA",
+        "COMBINATORICS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through generating functions, algebraic encodings, or group actions.",
+      "candidate_bridges": [
+        "generating-function encoding",
+        "group action on combinatorial objects"
+      ]
+    },
+    {
+      "rule_id": "BR-COMBINATORICS-GRAPH-001",
+      "domain_families": [
+        "COMBINATORICS",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate translation through graph encoding, decomposition, or counting of graph structures.",
+      "candidate_bridges": [
+        "graph encoding",
+        "graph decomposition and counting"
+      ]
+    },
+    {
+      "rule_id": "BR-COMBINATORICS-PROBABILITY-001",
+      "domain_families": [
+        "COMBINATORICS",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate translation through random construction, expectation, or the probabilistic method.",
+      "candidate_bridges": [
+        "probabilistic method",
+        "random-object expectation"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-GRAPH-001",
+      "domain_families": [
+        "ALGEBRA",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through adjacency representations, spectra, or graph automorphism actions.",
+      "candidate_bridges": [
+        "adjacency-matrix representation",
+        "group action on graph structure"
+      ]
+    },
+    {
+      "rule_id": "BR-GRAPH-PROBABILITY-001",
+      "domain_families": [
+        "GRAPH",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through random graphs or probabilistic graph arguments.",
+      "candidate_bridges": [
+        "random-graph model",
+        "probabilistic graph argument"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-GRAPH-001",
+      "domain_families": [
+        "ANALYSIS",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through spectral or operator representations of a graph.",
+      "candidate_bridges": [
+        "spectral representation",
+        "operator representation"
+      ]
+    },
+    {
+      "rule_id": "BR-GEOMETRY-ANALYSIS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through coordinates, metric identities, or local analytic/geometric models.",
+      "candidate_bridges": [
+        "coordinate or metric identity",
+        "local analytic model"
+      ]
+    },
+    {
+      "rule_id": "BR-GEOMETRY-TOPOLOGY-001",
+      "domain_families": [
+        "GEOMETRY",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through geometric realization, charts, or topological invariants.",
+      "candidate_bridges": [
+        "geometric realization",
+        "coordinate chart"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-TOPOLOGY-001",
+      "domain_families": [
+        "ALGEBRA",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through algebraic invariants such as groups or homology.",
+      "candidate_bridges": [
+        "algebraic invariant",
+        "fundamental-group or homology representation"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-TOPOLOGY-001",
+      "domain_families": [
+        "ANALYSIS",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through continuity, compactness, or function-space structure.",
+      "candidate_bridges": [
+        "continuity or compactness argument",
+        "function-space representation"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-PROBABILITY-001",
+      "domain_families": [
+        "ANALYSIS",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through measure, expectation, or limit/interchange arguments.",
+      "candidate_bridges": [
+        "measure-theoretic expectation",
+        "limit interchange"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-DIFFERENTIAL-EQUATIONS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "DIFFERENTIAL_EQUATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through linearization, integral transforms, or function-space estimates.",
+      "candidate_bridges": [
+        "linearization",
+        "integral-transform representation"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-DIFFERENTIAL-EQUATIONS-001",
+      "domain_families": [
+        "ALGEBRA",
+        "DIFFERENTIAL_EQUATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through matrix/operator representation or linearization.",
+      "candidate_bridges": [
+        "matrix or operator representation",
+        "linearization"
+      ]
+    },
+    {
+      "rule_id": "BR-STATISTICS-PROBABILITY-001",
+      "domain_families": [
+        "PROBABILITY",
+        "STATISTICS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through distributions, likelihoods, or expectation identities.",
+      "candidate_bridges": [
+        "distributional representation",
+        "likelihood or expectation identity"
+      ]
+    },
+    {
+      "rule_id": "BR-FOUNDATIONS-LOGIC-001",
+      "domain_families": [
+        "FOUNDATIONS",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through formal encoding or model-theoretic interpretation.",
+      "candidate_bridges": [
+        "formal encoding",
+        "model-theoretic translation"
+      ]
+    },
+    {
+      "rule_id": "BR-LOGIC-SET-THEORY-001",
+      "domain_families": [
+        "LOGIC",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through set encodings, semantics, or model interpretation.",
+      "candidate_bridges": [
+        "set encoding",
+        "semantic or model translation"
+      ]
+    },
+    {
+      "rule_id": "BR-COMPUTABILITY-LOGIC-001",
+      "domain_families": [
+        "COMPUTABILITY",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through effective encoding or reduction.",
+      "candidate_bridges": [
+        "effective encoding",
+        "computability reduction"
+      ]
+    },
+    {
+      "rule_id": "BR-CATEGORY-ALGEBRA-001",
+      "domain_families": [
+        "ALGEBRA",
+        "CATEGORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through functors or structure-preserving maps.",
+      "candidate_bridges": [
+        "functorial translation",
+        "structure-preserving map"
+      ]
+    },
+    {
+      "rule_id": "BR-CATEGORY-TOPOLOGY-001",
+      "domain_families": [
+        "CATEGORY",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through functorial topological invariants or realizations.",
+      "candidate_bridges": [
+        "functorial topological invariant",
+        "geometric realization"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-ORDER-001",
+      "domain_families": [
+        "ALGEBRA",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through order-compatible operations or lattice structure.",
+      "candidate_bridges": [
+        "order-compatible structure map",
+        "lattice representation"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-DYNAMICAL-001",
+      "domain_families": [
+        "ALGEBRA",
+        "DYNAMICAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through group actions, conjugacy, or linearization.",
+      "candidate_bridges": [
+        "group action",
+        "conjugacy or linearization"
+      ]
+    },
+    {
+      "rule_id": "BR-COMPUTATIONAL-ANALYSIS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "COMPUTATIONAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through discretization and explicit error bounds.",
+      "candidate_bridges": [
+        "discretization",
+        "error-bound transfer"
+      ]
+    },
+    {
+      "rule_id": "BR-COMBINATORICS-COMPUTATIONAL-001",
+      "domain_families": [
+        "COMBINATORICS",
+        "COMPUTATIONAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through recurrence, algorithmic encoding, or finite search structure.",
+      "candidate_bridges": [
+        "recurrence encoding",
+        "algorithmic representation"
+      ]
+    },
+    {
+      "rule_id": "BR-INFORMATION-PROBABILITY-001",
+      "domain_families": [
+        "INFORMATION",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through entropy or information measures on probability spaces.",
+      "candidate_bridges": [
+        "entropy representation",
+        "information measure"
+      ]
+    },
+    {
+      "rule_id": "BR-INFORMATION-COMBINATORICS-001",
+      "domain_families": [
+        "COMBINATORICS",
+        "INFORMATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through entropy bounds or coding/counting arguments.",
+      "candidate_bridges": [
+        "entropy bound",
+        "coding or counting argument"
+      ]
+    },
+    {
+      "rule_id": "BR-APPLIED-COMPUTATIONAL-001",
+      "domain_families": [
+        "APPLIED",
+        "COMPUTATIONAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through algorithmic modeling or discretization; item-specific direction remains unknown.",
+      "candidate_bridges": [
+        "algorithmic model reduction",
+        "discretization"
+      ]
+    },
+    {
+      "rule_id": "BR-APPLIED-ANALYSIS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "APPLIED"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through model scaling, analytic estimates, or variational reformulation.",
+      "candidate_bridges": [
+        "model scaling",
+        "analytic estimate or variational reformulation"
+      ]
+    },
+    {
+      "rule_id": "BR-DISCRETE-PROBABILITY-001",
+      "domain_families": [
+        "DISCRETE",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through random discrete structures or expectation arguments.",
+      "candidate_bridges": [
+        "random discrete structure",
+        "expectation argument"
+      ]
+    },
+    {
+      "rule_id": "BR-DISCRETE-GRAPH-001",
+      "domain_families": [
+        "DISCRETE",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate translation through finite graph encoding or decomposition.",
+      "candidate_bridges": [
+        "finite graph encoding",
+        "graph decomposition"
+      ]
+    },
+    {
+      "rule_id": "BR-ORDER-TOPOLOGY-001",
+      "domain_families": [
+        "ORDER",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through order topology or monotone structure.",
+      "candidate_bridges": [
+        "order topology",
+        "monotone structure map"
+      ]
+    },
+    {
+      "rule_id": "BR-TOPOLOGY-SET-THEORY-001",
+      "domain_families": [
+        "SET_THEORY",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Candidate transfer through open-set families or topological constructions on sets.",
+      "candidate_bridges": [
+        "open-set family representation",
+        "topological construction"
+      ]
+    },
+    {
+      "rule_id": "BR-ALGEBRA-ALGEBRA-001",
+      "domain_families": [
+        "ALGEBRA",
+        "ALGEBRA"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "For distinct algebra subdomains, candidate transfer by specialization, representation, or change of structure.",
+      "candidate_bridges": [
+        "structure specialization",
+        "representation change"
+      ]
+    },
+    {
+      "rule_id": "BR-GEOMETRY-GEOMETRY-001",
+      "domain_families": [
+        "GEOMETRY",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "For distinct geometry subdomains, candidate transfer by coordinate realization or metric specialization.",
+      "candidate_bridges": [
+        "coordinate realization",
+        "metric specialization"
+      ]
+    },
+    {
+      "rule_id": "BR-ANALYSIS-ANALYSIS-001",
+      "domain_families": [
+        "ANALYSIS",
+        "ANALYSIS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "For distinct analysis subdomains, candidate transfer by domain specialization or analytic transform.",
+      "candidate_bridges": [
+        "analytic domain specialization",
+        "analytic transform"
+      ]
+    },
+    {
+      "rule_id": "BR-TOPOLOGY-TOPOLOGY-001",
+      "domain_families": [
+        "TOPOLOGY",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "For distinct topology subdomains, candidate transfer through a topological or algebraic invariant.",
+      "candidate_bridges": [
+        "topological invariant",
+        "algebraic-topological invariant"
+      ]
+    },
+    {
+      "rule_id": "BR-ORDER-ORDER-001",
+      "domain_families": [
+        "ORDER",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "For order and lattice subdomains, candidate transfer by monotone or completion structure.",
+      "candidate_bridges": [
+        "monotone embedding",
+        "order completion"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-APPLIED",
+      "domain_families": [
+        "ALGEBRA",
+        "APPLIED"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied models may expose algebraic constraints or invariants preserving the target relation. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "algebraic model reformulation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-COMPUTABILITY",
+      "domain_families": [
+        "ALGEBRA",
+        "COMPUTABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computable algebra studies effective presentations and reductions of algebraic structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "computable structure encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-COMPUTATIONAL",
+      "domain_families": [
+        "ALGEBRA",
+        "COMPUTATIONAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computational algebra translates statements into symbolic representations and normal forms. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "symbolic algebra and normal forms"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-DISCRETE",
+      "domain_families": [
+        "ALGEBRA",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Finite groups, rings, and actions provide standard representations of discrete objects. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite algebraic structure encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-FORMALIZATION",
+      "domain_families": [
+        "ALGEBRA",
+        "FORMALIZATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Formalization represents algebraic structures as typed objects and can use verified normalization. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "typed structure encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-INFORMATION",
+      "domain_families": [
+        "ALGEBRA",
+        "INFORMATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Algebraic codes and group structure provide representations for information-theoretic quantities. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "algebraic coding construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-LOGIC",
+      "domain_families": [
+        "ALGEBRA",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Boolean, Heyting, and related algebras model logical connectives and consequence. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "algebraic semantics"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-PROBABILITY",
+      "domain_families": [
+        "ALGEBRA",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Expectation is linear; moments translate probabilistic questions into algebraic identities. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "expectation as a linear functional"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-SET_THEORY",
+      "domain_families": [
+        "ALGEBRA",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Set cardinality and Boolean operations connect set-theoretic statements to algebraic structure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "cardinality or Boolean-algebra invariant"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ALGEBRA-STATISTICS",
+      "domain_families": [
+        "ALGEBRA",
+        "STATISTICS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Algebraic statistics studies models through polynomial constraints and parameter transformations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "polynomial constraint model"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-DISCRETE",
+      "domain_families": [
+        "ANALYSIS",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discretization and sum-to-integral estimates transfer between discrete and analytic formulations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "discrete approximation with error control"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-DYNAMICAL",
+      "domain_families": [
+        "ANALYSIS",
+        "DYNAMICAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Analytic evolution operators connect to trajectories, invariant measures, and ergodic properties. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "flow or semigroup representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-FOUNDATIONS",
+      "domain_families": [
+        "ANALYSIS",
+        "FOUNDATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Foundational analysis examines constructive content and set-theoretic assumptions behind analytic objects. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "constructive analytic interpretation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-INFORMATION",
+      "domain_families": [
+        "ANALYSIS",
+        "INFORMATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Continuous information quantities use measure, integration, and limiting operations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "entropy or information-rate functional"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-LOGIC",
+      "domain_families": [
+        "ANALYSIS",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Analytic definitions expose nested quantifiers and bounds that can be represented as logical predicates. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "quantifier-level epsilon-delta translation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-SET_THEORY",
+      "domain_families": [
+        "ANALYSIS",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Measure and descriptive set theory link analytic properties to structured families of sets and functions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "measurable-set construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ANALYSIS-TRIGONOMETRY",
+      "domain_families": [
+        "ANALYSIS",
+        "TRIGONOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Fourier expansions and complex exponentials translate periodic analytic behavior into coefficient form. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "Fourier or trigonometric expansion"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-COMBINATORICS",
+      "domain_families": [
+        "APPLIED",
+        "COMBINATORICS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied design and allocation questions often reduce to finite combinatorial configurations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "optimization over discrete configurations"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-DIFFERENTIAL_EQUATIONS",
+      "domain_families": [
+        "APPLIED",
+        "DIFFERENTIAL_EQUATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Scaling, variational principles, and phase-space models translate applied differential equations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "nondimensionalized model equation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-DISCRETE",
+      "domain_families": [
+        "APPLIED",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied discrete models arise through controlled discretization or finite network representations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "discretized model with error bound"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-GEOMETRY",
+      "domain_families": [
+        "APPLIED",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied geometry connects models to coordinate, metric, and variational structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "geometric model embedding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-INFORMATION",
+      "domain_families": [
+        "APPLIED",
+        "INFORMATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied information problems express resource constraints through entropy and coding. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "entropy-constrained model"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-LOGIC",
+      "domain_families": [
+        "APPLIED",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Decision and planning problems can be represented as logical constraints or satisfiability tasks. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "constraint-system encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-NUMBER_THEORY",
+      "domain_families": [
+        "APPLIED",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied arithmetic problems reduce to modular constraints or arithmetic invariants. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "modular constraint encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-ORDER",
+      "domain_families": [
+        "APPLIED",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Monotone systems and order-constrained optimization expose partial-order structure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "order-constrained optimization"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-APPLIED-SET_THEORY",
+      "domain_families": [
+        "APPLIED",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Applied models use feasible sets, set-valued maps, and membership constraints. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "feasible-set representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-CATEGORY-LOGIC",
+      "domain_families": [
+        "CATEGORY",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Categorical logic interprets theories through categories, fibrations, and topos semantics. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "categorical logic interpretation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-COMPUTABILITY",
+      "domain_families": [
+        "COMBINATORICS",
+        "COMPUTABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computable combinatorics studies effective constructions, colorings, and enumerations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "effective combinatorial construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-DISCRETE",
+      "domain_families": [
+        "COMBINATORICS",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Combinatorial objects are finite structures whose counts and recurrences provide discrete encodings. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-structure or recurrence encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-FOUNDATIONS",
+      "domain_families": [
+        "COMBINATORICS",
+        "FOUNDATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Infinite combinatorics connects existence principles with choice and compactness assumptions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "infinite combinatorial principle"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-GEOMETRY",
+      "domain_families": [
+        "COMBINATORICS",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Combinatorial geometry translates point, line, and incidence questions into finite structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "incidence-structure translation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-LOGIC",
+      "domain_families": [
+        "COMBINATORICS",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Finite model theory and Ramsey methods connect logical properties with combinatorial structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-model or Ramsey transfer"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-ORDER",
+      "domain_families": [
+        "COMBINATORICS",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Posets, chains, antichains, and lattices are standard structures for combinatorial arguments. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "poset or lattice representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMBINATORICS-SET_THEORY",
+      "domain_families": [
+        "COMBINATORICS",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Extremal set theory studies families of subsets through intersection and cardinality constraints. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "set-system encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-COMPUTATIONAL",
+      "domain_families": [
+        "COMPUTABILITY",
+        "COMPUTATIONAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computable analysis formalizes which analytic objects and operations admit algorithms. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "effective algorithmic realization"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-DISCRETE",
+      "domain_families": [
+        "COMPUTABILITY",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computability on discrete structures uses graph encodings and effective enumerations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "computable graph or finite-structure encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-FOUNDATIONS",
+      "domain_families": [
+        "COMPUTABILITY",
+        "FOUNDATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Recursion theory supplies effective coding and degree hierarchies for foundational constructions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "recursion-theoretic hierarchy"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-NUMBER_THEORY",
+      "domain_families": [
+        "COMPUTABILITY",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computable number theory studies effective arithmetic procedures and reductions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "algorithmic arithmetic reduction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-ORDER",
+      "domain_families": [
+        "COMPUTABILITY",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computable structure theory treats partial orders through effective presentations and embeddings. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "computable partial-order presentation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTABILITY-SET_THEORY",
+      "domain_families": [
+        "COMPUTABILITY",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Effective descriptive set theory studies definable sets with computability and reducibility. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "effective descriptive-set coding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-DISCRETE",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discrete computation uses finite states, graph algorithms, and recurrences. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-state or graph encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-FOUNDATIONS",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "FOUNDATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computational foundations connect formal syntax and constructive objects through explicit encodings. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "verified representation of syntax"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-GEOMETRY",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computational geometry represents configurations by coordinates and exact or bounded predicates. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "coordinate algorithm with certified bounds"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-GRAPH",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Graph computation uses adjacency, incidence, and algorithmic representations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "graph-algorithm representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-LOGIC",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computational logic connects formulas to satisfiability and decision procedures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "SAT or decision-procedure encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-NUMBER_THEORY",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Algorithmic number theory uses modular representations and effective arithmetic procedures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "algorithmic number-theory reduction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-PROBABILITY",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Probabilistic algorithms are analyzed through expectations, concentration, and exact counting. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "randomized algorithm analysis"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-COMPUTATIONAL-SET_THEORY",
+      "domain_families": [
+        "COMPUTATIONAL",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Computational set representations use explicit encodings and permitted finite approximations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite approximation of set structure"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DIFFERENTIAL_EQUATIONS-DISCRETE",
+      "domain_families": [
+        "DIFFERENTIAL_EQUATIONS",
+        "DISCRETE"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Differential equations connect to recurrences by time stepping subject to stability and error bounds. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "time-step recurrence representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DIFFERENTIAL_EQUATIONS-GEOMETRY",
+      "domain_families": [
+        "DIFFERENTIAL_EQUATIONS",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Geometric differential equations use flows, vector fields, and local coordinate charts. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "flow on a geometric space"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DIFFERENTIAL_EQUATIONS-LOGIC",
+      "domain_families": [
+        "DIFFERENTIAL_EQUATIONS",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Verification of differential systems uses transition relations and invariants. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "invariant or transition-system encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DIFFERENTIAL_EQUATIONS-NUMBER_THEORY",
+      "domain_families": [
+        "DIFFERENTIAL_EQUATIONS",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Arithmetic dynamics connects number-theoretic maps with orbit and recurrence questions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetic recurrence or orbit encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-DYNAMICAL",
+      "domain_families": [
+        "DISCRETE",
+        "DYNAMICAL"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discrete dynamics is represented by state transitions, shifts, and symbolic sequences. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-state transition system"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-FOUNDATIONS",
+      "domain_families": [
+        "DISCRETE",
+        "FOUNDATIONS"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Foundational distinctions determine which induction or compactness arguments apply. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-versus-infinite construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-GEOMETRY",
+      "domain_families": [
+        "DISCRETE",
+        "GEOMETRY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Finite geometry and simplicial complexes encode discrete incidence in geometric form. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite incidence or simplicial-complex construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-INFORMATION",
+      "domain_families": [
+        "DISCRETE",
+        "INFORMATION"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discrete entropy and coding bounds translate information quantities into counts and finite code structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "combinatorial entropy bound"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-LOGIC",
+      "domain_families": [
+        "DISCRETE",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discrete constraints are represented by formulas and finite models, including SAT and CSP. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "constraint-satisfaction encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-NUMBER_THEORY",
+      "domain_families": [
+        "DISCRETE",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Discrete arithmetic combines residue classes, congruences, and finite-range counting. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "modular counting argument"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-ORDER",
+      "domain_families": [
+        "DISCRETE",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Finite orders and lattices provide structures for discrete monotonicity and decomposition. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "poset or lattice encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-SET_THEORY",
+      "domain_families": [
+        "DISCRETE",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Finite set systems and subset lattices translate configurations into set-theoretic objects. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "finite-set-system representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DISCRETE-TOPOLOGY",
+      "domain_families": [
+        "DISCRETE",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Simplicial complexes and graph invariants connect finite combinatorial data to topology. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "simplicial-complex construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DYNAMICAL-LOGIC",
+      "domain_families": [
+        "DYNAMICAL",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Dynamical behavior can be encoded as transitions and checked through invariant properties. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "transition-system semantics"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DYNAMICAL-NUMBER_THEORY",
+      "domain_families": [
+        "DYNAMICAL",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Arithmetic dynamics studies iteration of arithmetic maps and their orbit structure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetic dynamics and orbit encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DYNAMICAL-PROBABILITY",
+      "domain_families": [
+        "DYNAMICAL",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Random dynamical systems connect transition laws with invariant measures and ergodic behavior. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "Markov-process representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-DYNAMICAL-SET_THEORY",
+      "domain_families": [
+        "DYNAMICAL",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Dynamical arguments study invariant and recurrent subsets of the state space. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "invariant-set construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-FOUNDATIONS-SET_THEORY",
+      "domain_families": [
+        "FOUNDATIONS",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Set-theoretic foundations make axioms, cardinalities, and models explicit. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "axiom or cardinality dependence"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GEOMETRY-GRAPH",
+      "domain_families": [
+        "GEOMETRY",
+        "GRAPH"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Geometric graphs encode spatial proximity or incidence as vertices and edges. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "geometric graph embedding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GEOMETRY-LOGIC",
+      "domain_families": [
+        "GEOMETRY",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Coordinate methods interpret incidence statements algebraically; model theory studies their structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "coordinate interpretation of incidence axioms"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GEOMETRY-ORDER",
+      "domain_families": [
+        "GEOMETRY",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Convexity and oriented matroids encode geometric separation through order-like structure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "convexity-induced order"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GEOMETRY-PROBABILITY",
+      "domain_families": [
+        "GEOMETRY",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Random geometric structures combine spatial constraints with probability and measure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "random geometric configuration"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GEOMETRY-SET_THEORY",
+      "domain_families": [
+        "GEOMETRY",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Geometric measure and incidence problems treat objects as structured sets with size or dimension. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "geometric set-system representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GRAPH-LOGIC",
+      "domain_families": [
+        "GRAPH",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Graph properties can be expressed in first-order or monadic logic and finite models. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "graph-property formula encoding"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GRAPH-NUMBER_THEORY",
+      "domain_families": [
+        "GRAPH",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Arithmetic graphs encode number-theoretic relations as edges; spectra and congruences give invariants. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetic graph construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GRAPH-ORDER",
+      "domain_families": [
+        "GRAPH",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Directed acyclic graphs induce reachability orders, and orders can be encoded by graphs. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "reachability partial order"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-GRAPH-SET_THEORY",
+      "domain_families": [
+        "GRAPH",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Graphs are relations on vertex sets; colorings and homomorphisms form structured families. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "graph as a set relation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-INFORMATION-LOGIC",
+      "domain_families": [
+        "INFORMATION",
+        "LOGIC"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Information and logic meet through description complexity and definability. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "logical description complexity"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-INFORMATION-NUMBER_THEORY",
+      "domain_families": [
+        "INFORMATION",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Arithmetic sequences can be studied through coding, density, and information rates. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetic coding construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-LOGIC-NUMBER_THEORY",
+      "domain_families": [
+        "LOGIC",
+        "NUMBER_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Arithmetization encodes formulas and proofs as natural numbers. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetization of syntax"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-LOGIC-ORDER",
+      "domain_families": [
+        "LOGIC",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Intuitionistic and modal logic use ordered frames; consequence has lattice structure. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "Kripke-frame or order semantics"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-LOGIC-PROBABILITY",
+      "domain_families": [
+        "LOGIC",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Probabilistic logics assign measures to worlds or propositions. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "probabilistic logic semantics"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-LOGIC-TOPOLOGY",
+      "domain_families": [
+        "LOGIC",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Stone duality and locale semantics connect logical algebras with spaces and open sets. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "Stone-space semantics"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-NUMBER_THEORY-ORDER",
+      "domain_families": [
+        "NUMBER_THEORY",
+        "ORDER"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Divisibility and valuations give natural partial orders and ordered-monoid structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "divisibility partial order"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-NUMBER_THEORY-PROBABILITY",
+      "domain_families": [
+        "NUMBER_THEORY",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Probabilistic number theory studies densities and distributions of arithmetic sequences. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "probabilistic number-theory model"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-NUMBER_THEORY-SET_THEORY",
+      "domain_families": [
+        "NUMBER_THEORY",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Number-theoretic sets are analyzed through density, additive structure, and set operations. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "arithmetic set or density construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-NUMBER_THEORY-TOPOLOGY",
+      "domain_families": [
+        "NUMBER_THEORY",
+        "TOPOLOGY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "p-adic topology and arithmetic-topology analogies provide established bridges for suitable arithmetic statements. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "p-adic or arithmetic-topology representation"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ORDER-PROBABILITY",
+      "domain_families": [
+        "ORDER",
+        "PROBABILITY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Stochastic orders compare distributions and monotone couplings preserve order. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "stochastic order comparison"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-ORDER-SET_THEORY",
+      "domain_families": [
+        "ORDER",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Order topologies, cuts, and subset lattices translate between order and set structures. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "order topology or cut construction"
+      ]
+    },
+    {
+      "rule_id": "BR-R9-PROBABILITY-SET_THEORY",
+      "domain_families": [
+        "PROBABILITY",
+        "SET_THEORY"
+      ],
+      "basis_kind": "STANDARD_METHOD_PRIOR",
+      "basis_note": "Probability measures are defined on sigma-algebras of events. Candidate is an unreviewed pair-level prior; item-level fit requires review.",
+      "candidate_bridges": [
+        "event sigma-algebra representation"
+      ]
+    }
+  ]
+}

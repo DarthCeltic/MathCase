@@ -8,9 +8,11 @@ import (
 )
 
 const (
-	LocalComputationTwoCongruenceToolID      = "two-congruence"
-	LocalComputationTwoCongruenceToolVersion = "v1"
-	LocalComputationTwoCongruenceInputLimit  = 100
+	LocalComputationTwoCongruenceToolID        = "two-congruence"
+	LocalComputationFractionIdentityToolID     = "egyptian-fraction-identity"
+	LocalComputationFractionIdentityInputLimit = 80
+	LocalComputationTwoCongruenceToolVersion   = "v1"
+	LocalComputationTwoCongruenceInputLimit    = 100
 )
 
 var localComputationIntegerPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
@@ -24,6 +26,9 @@ type LocalComputationSpec struct {
 }
 
 func (spec LocalComputationSpec) Validate() error {
+	if spec.ToolID == LocalComputationFractionIdentityToolID {
+		return spec.validateFractionIdentityInputs()
+	}
 	if spec.ToolID != LocalComputationTwoCongruenceToolID {
 		return fmt.Errorf("local computation: unsupported tool %q", spec.ToolID)
 	}
@@ -63,4 +68,32 @@ func digitCount(value string) int {
 		return len(value) - 1
 	}
 	return len(value)
+}
+
+// validateFractionIdentityInputs admits an exact supplied identity, not a proof
+// that it is true. The registered fraction checker must still check the equality.
+// Route and caller identity are separate from these canonical shared inputs.
+func (spec LocalComputationSpec) validateFractionIdentityInputs() error {
+	if len(spec.Inputs) != 4 {
+		return errors.New("local computation: fraction identity requires n, x, y and z")
+	}
+	values := make(map[string]*big.Int, 4)
+	for _, key := range []string{"n", "x", "y", "z"} {
+		text := spec.Inputs[key]
+		if !localComputationNaturalPattern.MatchString(text) || len(text) > LocalComputationFractionIdentityInputLimit {
+			return fmt.Errorf("local computation: %s must be a positive canonical integer of at most 80 digits", key)
+		}
+		number, ok := new(big.Int).SetString(text, 10)
+		if !ok || number.Sign() <= 0 || number.String() != text {
+			return fmt.Errorf("local computation: %s must be positive", key)
+		}
+		values[key] = number
+	}
+	if values["n"].Cmp(big.NewInt(2)) < 0 {
+		return errors.New("local computation: fraction identity requires n at least 2")
+	}
+	if values["x"].Cmp(values["y"]) >= 0 || values["y"].Cmp(values["z"]) >= 0 {
+		return errors.New("local computation: fraction identity requires distinct ordered denominators x < y < z")
+	}
+	return nil
 }

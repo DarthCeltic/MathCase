@@ -99,12 +99,51 @@ func loadValidatedRetrievalHints(outputPath, snapshotPath, proofRoot, sourceRoot
 	if !reflect.DeepEqual(verifiedMatches, output.Matches) {
 		return nil, "", errors.New("retrieval output does not exactly match a fresh rights- and proof-hash-checked ranking")
 	}
+	if err := requireLocalProofUseRights(snapshot, target.ID); err != nil {
+		return nil, "", fmt.Errorf("retrieval-assisted proof attempt: %w", err)
+	}
 	hints := make([]string, 0, len(verifiedMatches))
 	for _, match := range verifiedMatches {
+		if err := requireLocalProofUseRights(snapshot, match.TheoremID); err != nil {
+			return nil, "", fmt.Errorf("retrieved lemma %q: %w", match.TheoremID, err)
+		}
 		hints = append(hints, match.LeanTheoremName)
 	}
 	digest := sha256.Sum256(outputData)
 	return hints, hex.EncodeToString(digest[:]), nil
+}
+
+// requireLocalProofUseRights checks the exact M0 source items whose statement
+// or lemma names may influence a local proof attempt. Retrieval has already
+// reopened LOCAL_STORAGE and INDEX eligibility; use as a proof hint additionally
+// requires both local proof-attempt and derivative permission for every item.
+func requireLocalProofUseRights(snapshot catalog.Snapshot, problemID string) error {
+	var problem *catalog.Problem
+	for index := range snapshot.Problems {
+		if snapshot.Problems[index].ID == problemID {
+			problem = &snapshot.Problems[index]
+			break
+		}
+	}
+	if problem == nil {
+		return fmt.Errorf("problem %q is absent from the exact M0 snapshot", problemID)
+	}
+	sources := make(map[string]catalog.SourceVersion, len(snapshot.Sources))
+	for _, source := range snapshot.Sources {
+		sources[source.ID] = source
+	}
+	for _, sourceID := range problem.SourceIDs {
+		source, exists := sources[sourceID]
+		if !exists {
+			return fmt.Errorf("M0 source %q is missing", sourceID)
+		}
+		for _, use := range []catalog.SourceUse{catalog.UseLocalProofAttempt, catalog.UseDerivative} {
+			if !source.EligibleFor(use) {
+				return fmt.Errorf("M0 source %q is not cleared for %s use", sourceID, use)
+			}
+		}
+	}
+	return nil
 }
 
 func runRetrieveLocal(args []string, stdout, stderr io.Writer) int {

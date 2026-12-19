@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/DarthCeltic/MathCase/internal/domain"
 	"github.com/DarthCeltic/MathCase/internal/solver"
@@ -157,5 +158,16 @@ func TestLocalSearchRuntimeUsesSelectedProjectAndImports(t *testing.T) {
 	}
 	if receipt.Status != "PASSED" || !receipt.KernelPassed || !receipt.AxiomsPassed || receipt.ProofSHA256 != attempt.VerifiedProofSHA256 {
 		t.Fatalf("local search receipt = %#v, want matching kernel and axiom pass", receipt)
+	}
+}
+
+func TestVerificationTimeoutIsTheRequestCeilingAndStepLimitStaysTwoMinutes(t *testing.T) {
+	limited := withVerificationRequestLimit(solver.LeanVerifier{}, 360*time.Second)
+	if limited.RequestCeiling != 360*time.Second || limited.Timeout != 0 {
+		t.Fatalf("verifier limits = request ceiling %s, per-step %s; want a 360s ceiling and the per-step default untouched", limited.RequestCeiling, limited.Timeout)
+	}
+	unchanged := withVerificationRequestLimit(solver.LeanVerifier{Timeout: 45 * time.Second}, 0)
+	if unchanged.RequestCeiling != 0 || unchanged.Timeout != 45*time.Second {
+		t.Fatalf("a zero setting changed the verifier: %+v", unchanged)
 	}
 }

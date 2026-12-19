@@ -11,6 +11,7 @@ import (
 
 	"github.com/DarthCeltic/MathCase/internal/catalog"
 	"github.com/DarthCeltic/MathCase/internal/domain"
+	"github.com/DarthCeltic/MathCase/internal/persistence"
 )
 
 func TestCaseInitCreatesUnassessedDossierFromLocalStorageClearedM0Item(t *testing.T) {
@@ -70,6 +71,13 @@ func TestCaseInitCreatesUnassessedDossierFromLocalStorageClearedM0Item(t *testin
 	metadata := dossier.Sources[0].Metadata
 	if metadata["m0_content_sha256"] != snapshot.Sources[0].ContentSHA256 || metadata["m0_rights_evidence_id"] != snapshot.Sources[0].RightsEvidenceID || metadata["m0_allowed_uses"] != "LOCAL_STORAGE" {
 		t.Fatalf("source metadata did not preserve the scoped M0 rights/pins: %#v", metadata)
+	}
+	if got := dossier.Sources[0].Author; got != snapshot.Sources[0].AuthorOrHolder {
+		t.Fatalf("case-init source author = %q, want exact M0 rights holder %q", got, snapshot.Sources[0].AuthorOrHolder)
+	}
+	audit, err := persistence.AuditDossierCatalogSnapshot(snapshotPath, dossier)
+	if err != nil || audit.Status != "VERIFIED" || audit.SourceRightsMatched != 1 {
+		t.Fatalf("AuditDossierCatalogSnapshot(case-init dossier) = %#v, %v; want exact M0 source provenance verified", audit, err)
 	}
 
 	stdout.Reset()

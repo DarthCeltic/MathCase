@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.local/schemas/statement-review-request-v1.schema.json",
+  "title": "MathCase source-bound statement review request",
+  "description": "A preparation-only request bound to one exact M0 problem and source context. It is not a V3 decision, proof permission, or queue authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "request_schema", "status", "problem_id", "problem_title",
+    "problem_statement_sha256", "informal_statement", "lean_statement", "m0_binding",
+    "source_references", "source_context", "review_questions", "review_scope",
+    "reviewer_trust", "boundary", "request_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "mathcase-statement-review-request-v1" },
+    "request_schema": { "const": "schemas/statement-review-request-v1.schema.json" },
+    "status": { "const": "PREPARATION_ONLY" },
+    "problem_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+    "problem_title": { "type": ["string", "null"], "maxLength": 512 },
+    "problem_statement_sha256": { "$ref": "#/$defs/sha256" },
+    "informal_statement": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "lean_statement": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "m0_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_path", "snapshot_file_sha256", "snapshot_content_sha256", "current_intake_source_uses"],
+      "properties": {
+        "snapshot_path": { "type": "string", "minLength": 1 },
+        "snapshot_file_sha256": { "$ref": "#/$defs/sha256" },
+        "snapshot_content_sha256": { "$ref": "#/$defs/sha256" },
+        "current_intake_source_uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "queue_item_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["item_id", "case_id", "intake_dossier_sha256"],
+          "properties": {
+            "item_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+            "case_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+            "intake_dossier_sha256": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      }
+    },
+    "source_references": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["source_id", "url", "item_locator", "revision", "content_sha256"],
+        "properties": {
+          "source_id": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
+          "item_locator": { "type": "string", "minLength": 1 },
+          "revision": { "type": "string", "minLength": 1 },
+          "content_sha256": { "$ref": "#/$defs/sha256" },
+          "license": { "type": ["string", "null"] },
+          "license_terms_url": { "type": ["string", "null"] },
+          "attribution": { "type": ["string", "null"] },
+          "rights_status": { "type": ["string", "null"] },
+          "allowed_uses": { "type": ["array", "null"], "items": { "type": "string" } }
+        }
+      }
+    },
+    "source_context": { "$ref": "#/$defs/sourceContext" },
+    "review_questions": { "type": "array", "minItems": 4, "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "review_scope": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "reviewer_trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registry_schema", "attestation_schema", "response_schema", "identity_status", "note"],
+      "properties": {
+        "registry_schema": { "const": "schemas/reviewer-trust-registry-v1.schema.json" },
+        "attestation_schema": { "const": "schemas/reviewer-attestation-v1.schema.json" },
+        "response_schema": { "const": "schemas/statement-review-response-v1.schema.json" },
+        "identity_status": { "const": "NOT_VERIFIED" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_effect", "queue_effect", "solver_dispatch", "note"],
+      "properties": {
+        "gate_effect": { "const": "NONE" },
+        "queue_effect": { "const": "NONE" },
+        "solver_dispatch": { "const": "NOT_AUTHORIZED_BY_THIS_PACKET" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "request_sha256": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "contextLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "kind", "text"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["SECTION", "NAMESPACE", "INHERITED_TYPE_VARIABLE", "INHERITED_TYPE_CLASS_ASSUMPTION", "DECLARATION_SIGNATURE"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "sourceContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "status", "source_id", "item_locator", "source_revision",
+        "source_file_sha256", "declaration_name", "declaration_line", "declaration_signature",
+        "context_lines", "inherited_assumptions", "context_sha256", "availability_note"
+      ],
+      "properties": {
+        "schema_version": { "const": "mathcase-source-bound-declaration-context-v1" },
+        "status": { "enum": ["SOURCE_BYTES_REOPENED", "SOURCE_CONTEXT_UNAVAILABLE", "SOURCE_HASH_MISMATCH", "SOURCE_DECLARATION_NOT_UNIQUE", "SOURCE_DECLARATION_MISMATCH"] },
+        "source_id": { "type": "string", "minLength": 1 },
+        "item_locator": { "type": "string", "minLength": 1 },
+        "source_revision": { "type": "string", "minLength": 1 },
+        "source_file_sha256": { "$ref": "#/$defs/sha256" },
+        "declaration_name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "declaration_line": { "type": ["integer", "null"], "minimum": 1 },
+        "declaration_signature": { "type": "string", "maxLength": 20000 },
+        "context_lines": { "type": "array", "maxItems": 128, "items": { "$ref": "#/$defs/contextLine" } },
+        "inherited_assumptions": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/contextLine" } },
+        "context_sha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "availability_note": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/attackability-outcome-v1.schema.json",
+  "title": "MathCase attackability prediction and outcome record",
+  "description": "Separates predictions and priors from observed results. Each MODEL_PREDICTION record binds to exactly one inference run receipt. JSP triage is a PRIOR_ESTIMATE and may never populate an attempted outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "record_revision", "target", "prediction", "actual_outcome", "attempts", "cost", "recorded_at_utc"],
+  "properties": {
+    "schema_version": { "const": "mathcase-attackability-outcome-v1" },
+    "record_id": { "type": "string", "minLength": 1 },
+    "campaign_id": { "type": "string", "minLength": 1 },
+    "run_receipt_id": { "type": "string", "minLength": 1 },
+    "record_revision": { "type": "integer", "minimum": 1 },
+    "supersedes_record_id": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["problem_id", "statement_id", "catalog_snapshot_sha256", "statement_sha256"],
+      "properties": {
+        "problem_id": { "type": "string", "minLength": 1 },
+        "statement_id": { "type": "string", "minLength": 1 },
+        "catalog_snapshot_sha256": { "$ref": "#/$defs/sha256" },
+        "statement_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "prediction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "class", "source", "source_record_id", "horizon_proof_attempts"],
+      "properties": {
+        "kind": { "enum": ["MODEL_PREDICTION", "PRIOR_ESTIMATE", "HUMAN_RATING"] },
+        "class": { "enum": ["VERY_LOW", "LOW", "MEDIUM", "HIGH", "VERY_HIGH", "UNKNOWN"] },
+        "source": { "type": "string", "minLength": 1 },
+        "source_record_id": { "type": "string", "minLength": 1 },
+        "model_id": { "type": "string", "minLength": 1 },
+        "model_identity_captured_at_utc": { "type": "string", "format": "date-time" },
+        "model_snapshot_id": { "type": "string", "minLength": 1 },
+        "success_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "horizon_proof_attempts": { "type": "integer", "minimum": 0 },
+        "prior_record_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "actual_outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "evidence_ids", "recorded_at_utc"],
+      "properties": {
+        "status": { "enum": ["NOT_ATTEMPTED", "IN_PROGRESS", "FORMALIZATION_VERIFIED", "PROOF_VERIFIED", "NO_SUCCESS_WITHIN_BUDGET", "INCONCLUSIVE", "CANCELLED"] },
+        "result_artifact_sha256": { "$ref": "#/$defs/sha256" },
+        "evidence_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "recorded_at_utc": { "type": "string", "format": "date-time" }
+      }
+    },
+    "attempts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["inference_runs", "formalization_attempts", "proof_attempts", "attempt_budget", "run_receipt_ids"],
+      "properties": {
+        "inference_runs": { "type": "integer", "minimum": 0 },
+        "formalization_attempts": { "type": "integer", "minimum": 0 },
+        "proof_attempts": { "type": "integer", "minimum": 0 },
+        "attempt_budget": { "type": "integer", "minimum": 0 },
+        "run_receipt_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "cost": {
+      "type": "object", "additionalProperties": false,
+      "required": ["accounting_mode", "resource_receipt_ids"],
+      "properties": {
+        "accounting_mode": { "enum": ["NO_RUN", "AGENT_QUOTA", "PROVIDER_API", "LOCAL_COMPUTE", "MIXED"] },
+        "provider_amount_usd": { "type": "number", "minimum": 0 },
+        "agent_quota_calls": { "type": "integer", "minimum": 0 },
+        "local_elapsed_millis": { "type": "integer", "minimum": 0 },
+        "resource_receipt_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "recorded_at_utc": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "prediction": { "properties": { "kind": { "const": "MODEL_PREDICTION" } } } },
+        "required": ["prediction"]
+      },
+      "then": {
+        "required": ["run_receipt_id"],
+        "properties": {
+          "attempts": {
+            "properties": {
+              "inference_runs": { "const": 1 },
+              "run_receipt_ids": { "type": "array", "minItems": 1, "maxItems": 1 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+}

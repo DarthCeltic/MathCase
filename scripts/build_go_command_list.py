@@ -32,7 +32,7 @@ def command_output(go: str = "go") -> tuple[list[str], dict[str, str]]:
     if result.returncode not in {1, 2}:
         raise SystemExit(f"MATHCASE_USAGE_EXIT_{result.returncode}")
     commands = match.group(1).split("|")
-    if len(commands) != 34 or len(set(commands)) != len(commands):
+    if not commands or len(set(commands)) != len(commands):
         raise SystemExit(f"MATHCASE_COMMAND_COUNT_{len(commands)}")
     purposes = dict(PURPOSE.findall(result.stdout or ""))
     requirements = dict(REQUIREMENT.findall(result.stdout or ""))
@@ -76,10 +76,10 @@ def main() -> int:
         if actual != expected:
             print("FAIL_GO_COMMAND_LIST")
             return 1
-        print("PASS_GO_COMMAND_LIST 34")
+        print(f"PASS_GO_COMMAND_LIST {len(commands)}")
         return 0
     args.output.write_text(expected, encoding="utf-8", newline="\n")
-    print(f"WROTE_GO_COMMAND_LIST {args.output} 34")
+    print(f"WROTE_GO_COMMAND_LIST {args.output} {len(commands)}")
     return 0
 
 

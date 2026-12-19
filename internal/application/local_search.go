@@ -124,9 +124,7 @@ func NewLocalSearchRuntime(config LocalSearchConfig) (LocalSearchRuntime, error)
 	if err := verifier.ValidateSnapshotConfiguration(imports); err != nil {
 		return LocalSearchRuntime{}, fmt.Errorf("application: preflight local Lean verifier environment: %w", err)
 	}
-	if config.VerificationTimeout > 0 {
-		verifier.Timeout = config.VerificationTimeout
-	}
+	verifier = withVerificationRequestLimit(verifier, config.VerificationTimeout)
 	smtSolver := solver.Z3SMTSearchSolver{
 		PythonExecutable: python,
 		BridgePath:       filepath.Join(repositoryRoot, "scripts", "z3_smt_search.py"),
@@ -254,4 +252,14 @@ func resolveLeanProject(projectRoot, expectedToolchain string) (string, string, 
 // verification and V2 axiom auditing.
 func (r LocalSearchRuntime) Solve(ctx context.Context, runID string) (solver.Result, error) {
 	return r.Cascade.Solve(ctx, runID, r.Problem)
+}
+
+// withVerificationRequestLimit applies the configured verification time as the
+// ceiling for one whole verification request. Each isolated container step keeps
+// its own per-step limit (the verifier's default is two minutes).
+func withVerificationRequestLimit(verifier solver.LeanVerifier, limit time.Duration) solver.LeanVerifier {
+	if limit > 0 {
+		verifier.RequestCeiling = limit
+	}
+	return verifier
 }

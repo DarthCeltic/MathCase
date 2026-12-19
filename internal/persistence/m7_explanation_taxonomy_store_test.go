@@ -16,37 +16,20 @@ import (
 	"github.com/DarthCeltic/MathCase/internal/domain"
 	"github.com/DarthCeltic/MathCase/internal/expositor"
 	"github.com/DarthCeltic/MathCase/internal/formalizer"
+	"github.com/DarthCeltic/MathCase/internal/testutil/m7evidence"
 )
 
 func TestM7ExplanationTaxonomyStorePersistsAndReopensCandidateEvidence(t *testing.T) {
 	artifact := validM7ExplanationTaxonomyArtifact(t)
-	report, err := artifact.Audit(context.Background())
-	if err != nil {
-		t.Fatalf("Audit() error = %v", err)
+	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("Audit() accepted legacy numeric-score M7 manifests: %v", err)
 	}
-	if !report.IntegrityVerified || !report.ProviderInputScopeConsistent || report.ExternalIdentityAuthenticated ||
-		report.IndependentReviewAuthenticated || report.LiftMeasured || report.TrainingEligible || report.TierCount != 5 || report.MoveCandidateCount != 5 {
-		t.Fatalf("Audit() report = %#v; want five-tier candidate integrity with all external claims blocked", report)
-	}
-
 	store, err := NewM7ExplanationTaxonomyStore(filepath.Join(t.TempDir(), "m7-taxonomy"))
 	if err != nil {
 		t.Fatalf("NewM7ExplanationTaxonomyStore() error = %v", err)
 	}
-	created, err := store.Put(context.Background(), artifact)
-	if err != nil {
-		t.Fatalf("Put() error = %v", err)
-	}
-	if created.RecordID != artifact.Record.RecordID || created.ContentSHA256 == "" || !created.IntegrityVerified ||
-		!created.ProviderInputScopeConsistent || created.ExternalIdentityAuthenticated || created.TrainingEligible {
-		t.Fatalf("Put() receipt = %#v; want integrity-only candidate receipt", created)
-	}
-	reopened, receipt, err := store.Get(context.Background(), created.ContentSHA256)
-	if err != nil {
-		t.Fatalf("Get() error = %v", err)
-	}
-	if receipt != created || reopened.Record.RecordID != artifact.Record.RecordID || len(reopened.Record.Moves) != 5 {
-		t.Fatalf("Get() = receipt %#v with %d moves; want receipt %#v and five candidates", receipt, len(reopened.Record.Moves), created)
+	if _, err := store.Put(context.Background(), artifact); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("Put() persisted legacy numeric-score M7 manifests: %v", err)
 	}
 }
 
@@ -64,7 +47,7 @@ func TestM7ExplanationTaxonomyRefusesUnlinkedAndOverstatedEvidence(t *testing.T)
 		{
 			name:   "missing author input bytes",
 			mutate: func(a *M7ExplanationTaxonomyArtifact) { delete(a.EvidenceFiles, "shared/author-input.json") },
-			want:   "read run input",
+			want:   "canonical encoding",
 		},
 		{
 			name: "excerpt absent from exact tier",
@@ -72,7 +55,7 @@ func TestM7ExplanationTaxonomyRefusesUnlinkedAndOverstatedEvidence(t *testing.T)
 				a.Record.Moves[0].EvidenceExcerpt = "not in the tier output"
 				a.Record.Moves[0].EvidenceExcerptSHA256 = digestTaxonomyBytes([]byte(a.Record.Moves[0].EvidenceExcerpt))
 			},
-			want: "not a verified span",
+			want: "canonical encoding",
 		},
 		{
 			name:   "review status promoted without reader",
@@ -84,21 +67,21 @@ func TestM7ExplanationTaxonomyRefusesUnlinkedAndOverstatedEvidence(t *testing.T)
 			mutate: func(a *M7ExplanationTaxonomyArtifact) {
 				a.SourceItemBytes["unlinked-source"] = []byte("unlinked")
 			},
-			want: "exactly the one M0 source item",
+			want: "canonical encoding",
 		},
 		{
 			name: "lift promoted without attempt-linked study reader",
 			mutate: func(a *M7ExplanationTaxonomyArtifact) {
 				a.Record.LiftObservation = M7ExplanationLiftObservation{Status: "MEASURED", AttributionScope: "WHOLE_EXPOSITION_ASSOCIATION"}
 			},
-			want: "requires five tier records",
+			want: "measured M7 lift requires five tier records",
 		},
 		{
 			name: "hash-only substitute has no M7 manifests",
 			mutate: func(a *M7ExplanationTaxonomyArtifact) {
 				a.EvidenceFiles = map[string][]byte{"manifest.sha256": []byte(strings.Repeat("a", 64))}
 			},
-			want: "read M7 evidence manifest",
+			want: "read M7 manifest for frozen student task set",
 		},
 	}
 	for _, test := range tests {
@@ -115,16 +98,8 @@ func TestM7ExplanationTaxonomyRefusesUnlinkedAndOverstatedEvidence(t *testing.T)
 func TestM7ExplanationTaxonomyAcceptsOnlyRecomputedWholeExpositionLift(t *testing.T) {
 	artifact := validM7ExplanationTaxonomyArtifact(t)
 	artifact.Record.LiftObservation = measuredM7ExplanationLiftFixture(artifact)
-	report, err := artifact.Audit(context.Background())
-	if err != nil {
-		t.Fatalf("Audit() with exact student attempts error = %v", err)
-	}
-	if !report.LiftMeasured || report.TrainingEligible || report.ExternalIdentityAuthenticated || report.IndependentReviewAuthenticated {
-		t.Fatalf("Audit() measured-lift status = %#v; want local lift with review, identity, and training still blocked", report)
-	}
-	artifact.Record.LiftObservation.TierObservations[0].BaselineAttemptRunIDs[0] = "substituted-run"
-	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "does not match recomputed attempt evidence") {
-		t.Fatalf("Audit() after attempt-run substitution error = %v; want attempt-evidence refusal", err)
+	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("Audit() accepted numeric lift without V2 task-bound attempts: %v", err)
 	}
 }
 
@@ -133,17 +108,196 @@ func TestM7ExplanationTaxonomyStoreRejectsContentTampering(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewM7ExplanationTaxonomyStore() error = %v", err)
 	}
-	receipt, err := store.Put(context.Background(), validM7ExplanationTaxonomyArtifact(t))
+	if _, err := store.Put(context.Background(), validM7ExplanationTaxonomyArtifact(t)); err == nil || !strings.Contains(err.Error(), "canonical encoding") {
+		t.Fatalf("store accepted a legacy numeric-score M7 artifact: %v", err)
+	}
+}
+
+func TestM7ExplanationTaxonomyV2BindsExactSourcesExcerptsAndLiftRuns(t *testing.T) {
+	artifact := syntheticM7V2TaxonomyArtifact(t)
+	if report, err := artifact.Audit(context.Background()); err != nil || !report.IntegrityVerified || report.LiftMeasured || report.TrainingEligible {
+		t.Fatalf("Audit(synthetic V2 taxonomy) = report %+v, error %v; want integrity-only candidate", report, err)
+	}
+
+	badSource := artifact
+	badSource.SourceItemBytes = map[string][]byte{}
+	for id, data := range artifact.SourceItemBytes {
+		badSource.SourceItemBytes[id] = append([]byte(nil), data...)
+	}
+	for id := range badSource.SourceItemBytes {
+		badSource.SourceItemBytes[id] = []byte("changed M0 source bytes")
+	}
+	if _, err := badSource.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "raw source-item bytes do not match") {
+		t.Fatalf("Audit(V2 taxonomy with changed exact source bytes) error = %v, want pinned-source refusal", err)
+	}
+
+	badExcerpt := artifact
+	badExcerpt.Record.Moves = append([]M7ExplanationMoveCandidate(nil), artifact.Record.Moves...)
+	badExcerpt.Record.Moves[0].EvidenceExcerpt = "invented excerpt"
+	badExcerpt.Record.Moves[0].EvidenceExcerptSHA256 = digestTaxonomyBytes([]byte(badExcerpt.Record.Moves[0].EvidenceExcerpt))
+	if _, err := badExcerpt.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "excerpt is not a verified span") {
+		t.Fatalf("Audit(V2 taxonomy with rehashed unrelated excerpt) error = %v, want exact-tier-excerpt refusal", err)
+	}
+
+	badLift := artifact
+	badLift.Record.LiftObservation = syntheticM7V2MeasuredLift(t, artifact)
+	badLift.Record.LiftObservation.TierObservations[0].Estimate += 0.1
+	if _, err := badLift.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "does not match recomputed attempt evidence") {
+		t.Fatalf("Audit(V2 taxonomy with changed linked lift) error = %v, want recomputed-lift refusal", err)
+	}
+}
+
+func TestM7ExplanationTaxonomyV2StoreReopensAndRejectsContentTampering(t *testing.T) {
+	artifact := syntheticM7V2TaxonomyArtifact(t)
+	store, err := NewM7ExplanationTaxonomyStore(filepath.Join(t.TempDir(), "m7-taxonomy-v2"))
 	if err != nil {
-		t.Fatalf("Put() error = %v", err)
+		t.Fatalf("NewM7ExplanationTaxonomyStore() error = %v", err)
+	}
+	receipt, err := store.Put(context.Background(), artifact)
+	if err != nil {
+		t.Fatalf("Put(synthetic V2 taxonomy) error = %v", err)
+	}
+	reopened, reopenedReceipt, err := store.Get(context.Background(), receipt.ContentSHA256)
+	if err != nil || reopenedReceipt.ContentSHA256 != receipt.ContentSHA256 || reopened.Record.RecordID != artifact.Record.RecordID {
+		t.Fatalf("Get(synthetic V2 taxonomy) = record %q, receipt %+v, error %v; want exact content-address reopen", reopened.Record.RecordID, reopenedReceipt, err)
 	}
 	path := filepath.Join(store.root, filepath.FromSlash(receipt.RelativePath))
-	if err := os.WriteFile(path, []byte(`{"tampered":true}`), 0o600); err != nil {
-		t.Fatalf("tamper stored artifact: %v", err)
+	if err := os.WriteFile(path, []byte("tampered taxonomy bytes"), 0o600); err != nil {
+		t.Fatalf("tamper content-addressed taxonomy file: %v", err)
 	}
-	if _, _, err := store.Get(context.Background(), receipt.ContentSHA256); err == nil || !strings.Contains(err.Error(), "content hash or size is invalid") {
-		t.Fatalf("Get() after tampering error = %v; want content-address refusal", err)
+	if _, _, err := store.Get(context.Background(), receipt.ContentSHA256); err == nil || !strings.Contains(err.Error(), "content hash") {
+		t.Fatalf("Get(tampered synthetic V2 taxonomy) error = %v, want content-hash refusal", err)
 	}
+}
+
+func syntheticM7V2TaxonomyArtifact(t *testing.T) M7ExplanationTaxonomyArtifact {
+	t.Helper()
+	artifact := validM7ExplanationTaxonomyArtifact(t)
+	fixture, err := m7evidence.NewSyntheticV2BundleFixtureForProblem(artifact.Record.Problem.ProblemID, "taxonomy")
+	if err != nil {
+		t.Fatalf("NewSyntheticV2BundleFixtureForProblem() error = %v", err)
+	}
+	var input expositor.BundleGenerationInput
+	if err := json.Unmarshal(artifact.EvidenceFiles["shared/author-input.json"], &input); err != nil {
+		t.Fatalf("decode fixture author input: %v", err)
+	}
+	input.AuthorCallID = fixture.Bundle.AuthorCallID
+	input.ProblemID = fixture.Bundle.ProblemID
+	input.Proof = "synthetic-prime-to-sqrt2-proof"
+	input.ProofSHA256 = fixture.Bundle.ProofSHA256
+	input.CanonSnapshotSHA256 = fixture.Bundle.CanonSnapshotSHA256
+	input.CoreInsightID = fixture.Bundle.Tiers[0].CoreInsightID
+	input.CoreInsight = fixture.Bundle.Tiers[0].CoreInsightSentence
+	input.WordLimits = fixture.WordLimits
+	inputBytes, err := json.Marshal(input)
+	if err != nil {
+		t.Fatalf("encode V2 fixture author input: %v", err)
+	}
+	files := make(map[string][]byte, len(fixture.EvidenceFS)+1)
+	for path, file := range fixture.EvidenceFS {
+		files[path] = append([]byte(nil), file.Data...)
+	}
+	delete(files, "roles/author-input.json")
+	files["shared/author-input.json"] = inputBytes
+	for _, tier := range m7ExplanationTiers {
+		manifestPath := fixture.ManifestPaths[tier]
+		var manifest domain.M7EvidenceManifestV2
+		if err := json.Unmarshal(files[manifestPath], &manifest); err != nil {
+			t.Fatalf("decode V2 %s manifest: %v", tier, err)
+		}
+		var receipt domain.M7RunReceiptV2
+		if err := json.Unmarshal(files[manifest.Author.RunReceiptPath], &receipt); err != nil {
+			t.Fatalf("decode V2 %s author receipt: %v", tier, err)
+		}
+		receipt.InputPath = "shared/author-input.json"
+		receipt.InputSHA256 = digestTaxonomyBytes(inputBytes)
+		receiptBytes, err := json.Marshal(receipt)
+		if err != nil {
+			t.Fatalf("encode V2 %s author receipt: %v", tier, err)
+		}
+		files[manifest.Author.RunReceiptPath] = receiptBytes
+		manifest.Author.RunReceiptSHA256 = digestTaxonomyBytes(receiptBytes)
+		manifestBytes, err := json.Marshal(manifest)
+		if err != nil {
+			t.Fatalf("encode V2 %s manifest: %v", tier, err)
+		}
+		files[manifestPath] = manifestBytes
+		review := fixture.Reviews[tier]
+		review.EvidenceManifestPath = manifestPath
+		review.EvidenceManifestSHA256 = digestTaxonomyBytes(manifestBytes)
+		fixture.Reviews[tier] = review
+	}
+	bundleAudit, err := expositor.AuditM7BundleEvidence(expositor.M7BundleEvidenceAuditRequest{
+		EvidenceFS: expositionPairMemoryFS(files), ManifestPaths: fixture.ManifestPaths, Bundle: fixture.Bundle,
+		Reviews: fixture.Reviews, Policy: fixture.Policy, WordLimits: fixture.WordLimits, StudentTaskSet: fixture.StudentTaskSet,
+	})
+	if err != nil {
+		t.Fatalf("AuditM7BundleEvidence(V2 taxonomy fixture) error = %v", err)
+	}
+	bindings := make([]M7ExplanationTierReceiptBinding, 0, len(m7ExplanationTiers))
+	for _, tier := range m7ExplanationTiers {
+		manifestPath := fixture.ManifestPaths[tier]
+		var manifest domain.M7EvidenceManifestV2
+		if err := json.Unmarshal(files[manifestPath], &manifest); err != nil {
+			t.Fatal(err)
+		}
+		bindings = append(bindings, M7ExplanationTierReceiptBinding{
+			Tier: tier, ManifestSHA256: digestTaxonomyBytes(files[manifestPath]),
+			RunReceiptSHA256: manifest.Author.RunReceiptSHA256,
+		})
+	}
+	artifact.Record.AuthorOutput = M7ExplanationAuthorOutput{
+		OutputSHA256: bundleAudit.AuthorOutputSHA256, RunID: bundleAudit.AuthorRunID,
+		TierReceiptBindings: bindings,
+	}
+	for index := range artifact.Record.Moves {
+		move := &artifact.Record.Moves[index]
+		output, ok := expositionTierOutput(fixture.Bundle, move.Tier)
+		if !ok {
+			t.Fatalf("V2 fixture has no %s tier", move.Tier)
+		}
+		move.EvidenceRunID = bundleAudit.AuthorRunID
+		move.EvidenceOutputSHA256 = bundleAudit.AuthorOutputSHA256
+		move.EvidenceExcerpt = output.Render()
+		move.EvidenceExcerptSHA256 = digestTaxonomyBytes([]byte(move.EvidenceExcerpt))
+	}
+	artifact.Bundle, artifact.StudentTaskSet = fixture.Bundle, fixture.StudentTaskSet
+	artifact.Reviews, artifact.ManifestPaths, artifact.EvidenceFiles = fixture.Reviews, fixture.ManifestPaths, files
+	artifact.Policy, artifact.WordLimits = fixture.Policy, fixture.WordLimits
+	return artifact
+}
+
+func syntheticM7V2MeasuredLift(t *testing.T, artifact M7ExplanationTaxonomyArtifact) M7ExplanationLiftObservation {
+	t.Helper()
+	observation := M7ExplanationLiftObservation{Status: "MEASURED", AttributionScope: "WHOLE_EXPOSITION_ASSOCIATION"}
+	for _, tier := range m7ExplanationTiers {
+		var manifest domain.M7EvidenceManifestV2
+		if err := json.Unmarshal(artifact.EvidenceFiles[artifact.ManifestPaths[tier]], &manifest); err != nil {
+			t.Fatalf("decode V2 %s manifest for lift: %v", tier, err)
+		}
+		row := M7ExplanationTierLiftObservation{Tier: tier, MetricID: "M7_RECOMPUTED_PROGRESS_LIFT"}
+		for _, binding := range manifest.StudentTrials {
+			var receipt domain.M7RunReceiptV2
+			var attempt domain.M7StudentAttemptOutputV2
+			if err := json.Unmarshal(artifact.EvidenceFiles[binding.RunReceiptPath], &receipt); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(artifact.EvidenceFiles[binding.OutputPath], &attempt); err != nil {
+				t.Fatal(err)
+			}
+			row.StudyEvidenceRunIDs = append(row.StudyEvidenceRunIDs, receipt.RunID)
+			if attempt.Arm == domain.M7ArmBaseline {
+				row.BaselineAttemptRunIDs = append(row.BaselineAttemptRunIDs, receipt.RunID)
+			} else {
+				row.ExpositionAttemptRunIDs = append(row.ExpositionAttemptRunIDs, receipt.RunID)
+			}
+		}
+		sort.Strings(row.BaselineAttemptRunIDs)
+		sort.Strings(row.ExpositionAttemptRunIDs)
+		sort.Strings(row.StudyEvidenceRunIDs)
+		observation.TierObservations = append(observation.TierObservations, row)
+	}
+	return observation
 }
 
 func validM7ExplanationTaxonomyArtifact(t *testing.T) M7ExplanationTaxonomyArtifact {

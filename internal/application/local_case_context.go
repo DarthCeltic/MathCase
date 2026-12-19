@@ -126,16 +126,16 @@ func LoadValidatedLocalCaseContextHints(repositoryRoot, contextPath string, prob
 		!binding.KnownProofAvailable || binding.SavedProofSupplied || binding.TheoremBodySupplied || binding.ProofBodySupplied {
 		return nil, "", errors.New("application: local source context lacks a bounded, proof-body-free source binding")
 	}
-	allowed := false
+	allowedUses := make(map[string]bool, len(binding.AllowedUses))
 	for _, use := range binding.AllowedUses {
-		if use == "LOCAL_PROOF_ATTEMPT" {
-			allowed = true
-			break
-		}
+		allowedUses[use] = true
 	}
-	if !allowed || !strings.Contains(binding.RightsStatus, "NO_PROVIDER_INPUT") ||
+	if !allowedUses["LOCAL_STORAGE"] || !allowedUses["LOCAL_PROOF_ATTEMPT"] || !allowedUses["DERIVATIVE"] {
+		return nil, "", errors.New("application: local source context requires explicit LOCAL_STORAGE, LOCAL_PROOF_ATTEMPT, and DERIVATIVE permissions")
+	}
+	if !strings.Contains(binding.RightsStatus, "NO_PROVIDER_INPUT") ||
 		!strings.Contains(binding.RightsStatus, "TRAINING") || !strings.Contains(binding.RightsStatus, "PUBLIC_EXPORT") {
-		return nil, "", errors.New("application: local source context does not grant a local proof attempt with external-use holds")
+		return nil, "", errors.New("application: local source context must keep provider input, training, and public export on hold")
 	}
 	moduleImported := false
 	for _, module := range context.LeanEnvironment.Imports {

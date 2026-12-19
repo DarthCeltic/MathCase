@@ -39,5 +39,9 @@ The workbench is command-line only. A command marked with provider or Lean requi
 | `dossier-store` | Store a complete or incomplete dossier as a content-addressed immutable snapshot. | dossier JSON and private content-addressed store root. |
 | `dossier-audit` | Audit a dossier's pinned catalog, evidence, formalizer and cost/run-ledger bindings. | dossier, validated catalog, evidence/formalizer/Lean roots and cost/run ledgers. |
 | `dossier-verify` | Verify an immutable dossier and its evidence, cost and run-ledger bindings. | case/dossier digest, catalog, evidence/formalizer/Lean roots and cost/run ledgers. |
+| `research-case` | Create, list, review, search, plan, pause and resume owner-local research cases and export their immutable history. | an owner-local evidence root; the action (create, list, export, review, search, suggest-related, status, plan, run-local-roles, pause, resume) comes first. |
+| `verify-imported-proof` | Check an imported or operator-authored Lean proof term in the pinned sandbox and write an imported-proof packet. | exact problem JSON, validated M0 catalog snapshot, one proof term or proof-worker response, Docker, a pinned Lean image and snapshot manifest, receipt root. |
+| `dossier-attach-imported-proof` | Attach a verified imported-proof packet and its Lean receipt to an unsigned dossier revision. | unsigned dossier, imported-proof packet, validated M0 catalog snapshot, receipt root, artifact root and a new output path. |
+| `dossier-sign` | Sign a stored dossier with a trusted Ed25519 signer after checking its evidence bindings. | dossier store root, case ID, dossier digest, signer ID and private key, trusted-signers file, evidence and receipt roots. |
 
-Generated command count: **34**.
+Generated command count: **38**.

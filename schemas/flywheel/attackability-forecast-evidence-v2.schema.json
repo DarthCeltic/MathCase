@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/attackability-forecast-evidence-v2.schema.json",
+  "title": "MathCase pre-attempt attackability forecast evidence",
+  "description": "Private, content-addressed forecast artifact with exact prediction-time input bytes, run output, M0 snapshot, and per-item provider-input clearance bytes. It records local integrity and scope consistency, not provider or clearance-issuer authentication.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record", "forecast_input_bytes", "forecast_receipt_bytes", "forecast_output_bytes", "catalog_snapshot_bytes", "provider_inputs"],
+  "properties": {
+    "schema_version": { "const": "mathcase-attackability-forecast-evidence-v2" },
+    "record": { "$ref": "attackability-outcome-v2.schema.json" },
+    "forecast_input_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 },
+    "forecast_receipt_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 },
+    "forecast_output_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 },
+    "catalog_snapshot_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 },
+    "provider_inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["statement_id", "problem_id", "source_id", "source_item_bytes", "clearance_register_bytes"],
+        "properties": {
+          "statement_id": { "type": "string", "minLength": 1 },
+          "problem_id": { "type": "string", "minLength": 1 },
+          "source_id": { "type": "string", "minLength": 1 },
+          "source_item_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 },
+          "clearance_register_bytes": { "type": "string", "contentEncoding": "base64", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -70,6 +70,10 @@ var commandSpecs = []commandSpec{
 	{"dossier-store", "Store a complete or incomplete dossier as a content-addressed immutable snapshot.", "dossier JSON and private content-addressed store root"},
 	{"dossier-audit", "Audit a dossier's pinned catalog, evidence, formalizer and cost/run-ledger bindings.", "dossier, validated catalog, evidence/formalizer/Lean roots and cost/run ledgers"},
 	{"dossier-verify", "Verify an immutable dossier and its evidence, cost and run-ledger bindings.", "case/dossier digest, catalog, evidence/formalizer/Lean roots and cost/run ledgers"},
+	{"research-case", "Create, list, review, search, plan, pause and resume owner-local research cases and export their immutable history.", "an owner-local evidence root; the action (create, list, export, review, search, suggest-related, status, plan, run-local-roles, pause, resume) comes first"},
+	{"verify-imported-proof", "Check an imported or operator-authored Lean proof term in the pinned sandbox and write an imported-proof packet.", "exact problem JSON, validated M0 catalog snapshot, one proof term or proof-worker response, Docker, a pinned Lean image and snapshot manifest, receipt root"},
+	{"dossier-attach-imported-proof", "Attach a verified imported-proof packet and its Lean receipt to an unsigned dossier revision.", "unsigned dossier, imported-proof packet, validated M0 catalog snapshot, receipt root, artifact root and a new output path"},
+	{"dossier-sign", "Sign a stored dossier with a trusted Ed25519 signer after checking its evidence bindings.", "dossier store root, case ID, dossier digest, signer ID and private key, trusted-signers file, evidence and receipt roots"},
 }
 
 func usageText() string {
@@ -147,6 +151,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runPackageIndex(args[1:], stdout, stderr)
 	case "case-init":
 		return runCaseInit(args[1:], stdout, stderr)
+	case "research-case":
+		return runResearchCase(args[1:], stdout, stderr)
 	case "catalog-build":
 		return runCatalogBuild(args[1:], stdout, stderr)
 	case "catalog-validate":
@@ -173,6 +179,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runProofDependencies(args[1:], stdout, stderr)
 	case "solve-local":
 		return runSolveLocal(args[1:], stdout, stderr)
+	case "verify-imported-proof":
+		return runVerifyImportedProof(args[1:], stdout, stderr)
 	case "solve-local-validate":
 		return runSolveLocalValidate(args[1:], stdout, stderr)
 	case "solve-provider":
@@ -195,6 +203,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDossierReviseM4(args[1:], stdout, stderr)
 	case "dossier-attach-queue-m4":
 		return runDossierAttachQueueM4(args[1:], stdout, stderr)
+	case "dossier-attach-imported-proof":
+		return runDossierAttachImportedProof(args[1:], stdout, stderr)
 	case "dossier-attach-m6":
 		return runDossierAttachM6(args[1:], stdout, stderr)
 	case "dossier-read-m6":
@@ -209,6 +219,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDossierAudit(args[1:], stdout, stderr)
 	case "dossier-verify":
 		return runDossierVerify(args[1:], stdout, stderr)
+	case "dossier-sign":
+		return runDossierSign(args[1:], stdout, stderr)
 	default:
 		printUsage(stderr)
 		return 2
@@ -379,7 +391,7 @@ func runSolveLocal(args []string, stdout, stderr io.Writer) int {
 	maxNodes := flags.Int("max-nodes", 64, "maximum Pantograph search states (1-128)")
 	maxDepth := flags.Int("max-depth", 4, "maximum tactic depth (1-6)")
 	searchTimeout := flags.Duration("search-timeout", 0, "total local Pantograph request budget including setup and cleanup; zero uses the bounded phase profile")
-	verificationTimeout := flags.Duration("verification-timeout", 2*time.Minute, "maximum independent Lean verification duration")
+	verificationTimeout := flags.Duration("verification-timeout", 6*time.Minute, "maximum independent Lean verification duration for one request (each container step also has its own 2-minute limit)")
 	m0CatalogSnapshot := flags.String("m0-catalog-snapshot", "", "exact M0 catalog snapshot required to use a retrieval result")
 	retrievalOutput := flags.String("retrieval-output", "", "optional exact retrieve-local output to validate and use as tactic-order hints")
 	retrievalProofRoot := flags.String("retrieval-proof-root", "", "local root containing the exact proof files named by retrieval output")
@@ -609,7 +621,7 @@ func runFalsifyLocal(args []string, stdout, stderr io.Writer) int {
 	randomizedSamples := flags.Int("random-samples", 64, "deterministic Nat/Int/Bool assignments to evaluate (1-256)")
 	smtTimeout := flags.Duration("smt-timeout", 10*time.Second, "maximum optional local Z3 SMT search duration (1s-30s)")
 	searchTimeout := flags.Duration("search-timeout", 0, "total local Pantograph request budget including setup and cleanup; zero uses the bounded phase profile")
-	verificationTimeout := flags.Duration("verification-timeout", 2*time.Minute, "maximum independent Lean verification duration")
+	verificationTimeout := flags.Duration("verification-timeout", 6*time.Minute, "maximum independent Lean verification duration for one request (each container step also has its own 2-minute limit)")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0

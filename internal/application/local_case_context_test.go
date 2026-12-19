@@ -12,8 +12,11 @@ import (
 	"github.com/DarthCeltic/MathCase/internal/domain"
 )
 
-func writeLocalContextFixture(t *testing.T, root string, rights string) string {
+func writeLocalContextFixture(t *testing.T, root string, rights string, uses ...string) string {
 	t.Helper()
+	if len(uses) == 0 {
+		uses = []string{"LOCAL_PROOF_ATTEMPT", "LOCAL_STORAGE", "DERIVATIVE"}
+	}
 	sourcePath := filepath.Join(root, "source.lean")
 	source := []byte("namespace Demo\ntheorem replay : True := by trivial\nend Demo\n")
 	if err := os.WriteFile(sourcePath, source, 0o600); err != nil {
@@ -38,7 +41,7 @@ func writeLocalContextFixture(t *testing.T, root string, rights string) string {
 			"source_line":                     2,
 			"source_module":                   "Demo",
 			"import_cache_identity_sha256":    string(makeHash('a')),
-			"allowed_uses":                    []string{"LOCAL_PROOF_ATTEMPT", "LOCAL_STORAGE"},
+			"allowed_uses":                    uses,
 			"rights_status":                   rights,
 			"known_proof_available":           true,
 			"saved_proof_supplied_to_search":  false,
@@ -96,6 +99,15 @@ func TestLoadValidatedLocalCaseContextHintsRefusesExternalRights(t *testing.T) {
 	problem := domain.MathProblem{ID: "test-problem", Statement: "A trivial truth.", LeanStatement: "theorem target : True"}
 	if _, _, err := LoadValidatedLocalCaseContextHints(root, contextPath, problem); err == nil {
 		t.Fatal("LoadValidatedLocalCaseContextHints() accepted a context without external-use holds")
+	}
+}
+
+func TestLoadValidatedLocalCaseContextHintsRequiresDerivativePermission(t *testing.T) {
+	root := t.TempDir()
+	contextPath := writeLocalContextFixture(t, root, "LOCAL_ONLY; NO_PROVIDER_INPUT, TRAINING, OR PUBLIC_EXPORT", "LOCAL_PROOF_ATTEMPT", "LOCAL_STORAGE")
+	problem := domain.MathProblem{ID: "test-problem", Statement: "A trivial truth.", LeanStatement: "theorem target : True"}
+	if _, _, err := LoadValidatedLocalCaseContextHints(root, contextPath, problem); err == nil || !strings.Contains(err.Error(), "DERIVATIVE") {
+		t.Fatalf("LoadValidatedLocalCaseContextHints() missing derivative permission error = %v, want DERIVATIVE refusal", err)
 	}
 }
 

@@ -26,9 +26,6 @@ TOOL_INVALID_INPUTS = {
     "mathcase_continue_pipeline": lambda: mcp_server.mathcase_continue_pipeline(action=""),
     "mathcase_guided_step": lambda: mcp_server.mathcase_guided_step(step=""),
     "mathcase_pipeline_status": lambda: mcp_server.mathcase_pipeline_status(checkpoint={}),
-    "mathcase_get_lean_revision_case": lambda: mcp_server.mathcase_get_lean_revision_case(unexpected=1),
-    "mathcase_check_lean_revision": lambda: mcp_server.mathcase_check_lean_revision(""),
-    "mathcase_replay_lean_revision": lambda: mcp_server.mathcase_replay_lean_revision({}),
 }
 
 SOURCE_INVALID_INPUTS = {
@@ -111,13 +108,10 @@ class McpDirectoryTests(unittest.TestCase):
             "mathcase_continue_pipeline": {"pipeline_id": 3, "action": 3},
             "mathcase_guided_step": {"pipeline_id": 3, "step": 3},
             "mathcase_pipeline_status": {"pipeline_id": 3},
-            "mathcase_get_lean_revision_case": {"unexpected": True},
-            "mathcase_check_lean_revision": {"source": 3},
-            "mathcase_replay_lean_revision": {"receipt": "not-json"},
         }
         no_input_tools = {
             "mathcase_get_coverage", "mathcase_get_guided_prompt", "mathcase_overview",
-            "mathcase_r0b_receipt", "mathcase_system_map", "mathcase_get_lean_revision_case",
+            "mathcase_r0b_receipt", "mathcase_system_map",
         }
 
         async def exercise():

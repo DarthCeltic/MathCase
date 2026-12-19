@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/mathlib-pair-measurement-v1.schema.json",
+  "title": "MathCase M3 LEVEL-0 proof-pair measurement vector",
+  "description": "Per-axis measurements for a replay-accepted before/after proof pair. The vector is retained without a scalar preference score and cannot replace the replay, axiom, rights, or provenance gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pair_id", "taxonomy_version", "source", "proofs", "measurements", "measurement_provenance", "claim_boundary"],
+  "properties": {
+    "schema_version": {"const": "mathcase-m3-pair-measurement-v1"},
+    "pair_id": {"type": "string", "minLength": 1},
+    "taxonomy_version": {"const": "mathcase-taxonomy-v1"},
+    "source": {"$ref": "#/$defs/source"},
+    "proofs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before_sha256", "after_sha256", "before_replay_receipt_id", "after_replay_receipt_id"],
+      "properties": {
+        "before_sha256": {"$ref": "#/$defs/sha256"},
+        "after_sha256": {"$ref": "#/$defs/sha256"},
+        "before_replay_receipt_id": {"type": "string", "minLength": 1},
+        "after_replay_receipt_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_count_delta", "depth_delta", "axiom_delta", "tactic_family_change"],
+      "properties": {
+        "node_count_delta": {"type": "integer", "description": "after minus before from the same pinned expression-metrics implementation"},
+        "depth_delta": {"type": "integer", "description": "after minus before from the same pinned expression-metrics implementation"},
+        "axiom_delta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["before", "after", "added", "removed"],
+          "properties": {
+            "before": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "after": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "added": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "removed": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+          }
+        },
+        "tactic_family_change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["before", "after", "introduced", "removed"],
+          "properties": {
+            "before": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "after": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "introduced": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "removed": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+          }
+        }
+      }
+    },
+    "measurement_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metrics_implementation_sha256", "snapshot_image_digest", "receipt_ids", "cache_provenance"],
+      "properties": {
+        "metrics_implementation_sha256": {"$ref": "#/$defs/sha256"},
+        "snapshot_image_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "receipt_ids": {"type": "array", "minItems": 2, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "cache_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["before", "after"],
+          "properties": {
+            "before": {"$ref": "#/$defs/cache_provenance_record"},
+            "after": {"$ref": "#/$defs/cache_provenance_record"}
+          }
+        }
+      }
+    },
+    "claim_boundary": {"const": "LEVEL_0_TAGGING_ONLY_NOT_HUMAN_TASTE_OR_MODEL_CAPABILITY"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "revision", "source_sha256", "rights_evidence_id", "rights_evidence_sha256"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "rights_evidence_id": {"type": "string", "minLength": 1},
+        "rights_evidence_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "cache_provenance_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provenance_class", "cache_root_path", "mathlib_revision", "lean_toolchain", "lake_manifest_sha256", "cache_run_receipt_sha256", "inventory_sha256", "module_olean_sha256"],
+      "properties": {
+        "provenance_class": {"enum": ["LOCAL_ISOLATED_SOURCE_BUILD", "OFFICIAL_CI_PREBUILT_CACHE", "MIXED_CACHE_PROVENANCE"]},
+        "cache_root_path": {"type": "string", "minLength": 1},
+        "mathlib_revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "lean_toolchain": {"type": "string", "pattern": "^Lean [0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "lake_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "cache_run_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "module_olean_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

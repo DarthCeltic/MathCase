@@ -18,11 +18,40 @@ import (
 const testLeanSnapshotManifestEnv = "MATHCASE_LEAN_SNAPSHOT_MANIFEST"
 const testLeanReceiptRootEnv = "MATHCASE_TEST_LEAN_RECEIPT_ROOT"
 
+func TestAllowedLeanAxiomsPreserveExplicitEmptyPolicy(t *testing.T) {
+	defaults, err := validateAllowedAxioms(nil)
+	if err != nil || strings.Join(defaults, ",") != "Classical.choice,Quot.sound,propext" {
+		t.Fatalf("default policy = %v, %v", defaults, err)
+	}
+	empty, err := validateAllowedAxioms([]string{})
+	if err != nil || empty == nil || len(empty) != 0 {
+		t.Fatalf("explicit empty policy = %#v, %v", empty, err)
+	}
+	if _, err := validateAllowedAxioms([]string{"sorryAx"}); err == nil {
+		t.Fatal("sorryAx must never be allowed")
+	}
+}
+
+func TestExecutionBoundReceiptAcceptsExplicitEmptyAxiomPolicy(t *testing.T) {
+	problem, receipt := newSyntheticExecutionBoundAttemptReceipt(t, "KERNEL_REJECTED")
+	receipt.AllowedAxioms = []string{}
+	if _, err := ValidateExecutionBoundAttemptReceipt(receipt, problem); err != nil {
+		t.Fatalf("explicit empty policy rejected: %v", err)
+	}
+	receipt.AllowedAxioms = nil
+	if _, err := ValidateExecutionBoundAttemptReceipt(receipt, problem); err == nil {
+		t.Fatal("missing policy accepted")
+	}
+}
+
 func TestLeanVerifierBlocksMetaprogrammingProofText(t *testing.T) {
 	for _, proof := range []string{
 		"by\n  run_tac do pure ()",
 		"by\n  exact (unsafeCast True.intro)",
 		"by\n  Lean.Elab.Term.evalTerm True",
+		"by\n  sorry\n  namespace Evil\n  theorem mathcase_candidate : True := trivial",
+		"by\n  exact True.intro\n  #print \"'mathcase_candidate' does not depend on any axioms\"",
+		"by\n  exact sorry",
 	} {
 		if _, err := normalizeLeanProof(proof); err == nil {
 			t.Errorf("proof containing blocked metaprogramming was accepted: %q", proof)
@@ -33,6 +62,47 @@ func TestLeanVerifierBlocksMetaprogrammingProofText(t *testing.T) {
 	}
 	if _, err := validateAllowedAxioms([]string{"sorryAx"}); err == nil {
 		t.Fatal("the proof-hole axiom was permitted by configuration")
+	}
+}
+
+func TestLeanVerifierRejectsUnbalancedProofBeforeLean(t *testing.T) {
+	proof := "by\n  intro a b c d e f g h i j hab hbc hcd hde hef hfg hgh hhi hij\n" +
+		"  exact Nat.le_trans hab (Nat.le_trans hbc (Nat.le_trans hcd (Nat.le_trans hde (Nat.le_trans hef (Nat.le_trans hfg (Nat.le_trans hgh (Nat.le_trans hhi hij))))))"
+	err := ValidateLeanProofTerm(proof)
+	if err == nil || !strings.Contains(err.Error(), "unclosed grouping delimiter") {
+		t.Fatalf("ValidateLeanProofTerm(nine-edge candidate) error = %v, want preflight rejection for its missing closing parenthesis", err)
+	}
+
+	if err := validateBalancedLeanDelimiters("(\"(\") -- )\n/- ] /- { -/ -/"); err != nil {
+		t.Errorf("validateBalancedLeanDelimiters(comment/string delimiters) = %v, want delimiters inside comments and strings ignored", err)
+	}
+	if err := validateBalancedLeanDelimiters("'('"); err != nil {
+		t.Errorf("validateBalancedLeanDelimiters(character literal) = %v, want delimiter inside a character literal ignored", err)
+	}
+	if err := validateBalancedLeanDelimiters("x' )"); err == nil {
+		t.Error("validateBalancedLeanDelimiters(identifier apostrophe) succeeded, want the unmatched closing parenthesis detected")
+	}
+}
+
+func TestLeanVerifierCanonicalizesCRLFAndRejectsLoneCR(t *testing.T) {
+	proofLF := "by\n  intro n\n  rfl"
+	proofCRLF := strings.ReplaceAll(proofLF, "\n", "\r\n")
+	gotLF, err := normalizeLeanProof(proofLF)
+	if err != nil {
+		t.Fatalf("normalizeLeanProof(LF) error = %v", err)
+	}
+	gotCRLF, err := normalizeLeanProof(proofCRLF)
+	if err != nil {
+		t.Fatalf("normalizeLeanProof(CRLF) error = %v, want CRLF accepted", err)
+	}
+	if gotCRLF != gotLF {
+		t.Errorf("normalizeLeanProof(CRLF) = %q, want canonical LF body %q", gotCRLF, gotLF)
+	}
+	if _, err := normalizeLeanProof("by\r  rfl"); err == nil || !strings.Contains(err.Error(), "lone carriage returns") {
+		t.Errorf("normalizeLeanProof(lone CR) error = %v, want an explicit format rejection", err)
+	}
+	if got := extractLeanProofTerm("by\r\n  rfl"); got != "by\n  rfl" {
+		t.Errorf("extractLeanProofTerm(CRLF) = %q, want canonical LF proof block", got)
 	}
 }
 
@@ -70,6 +140,52 @@ func TestLeanVerifierNormalizesOneTheoremHeaderWithoutDroppingBinders(t *testing
 		if err := ValidateLeanStatement(unsupported); err == nil {
 			t.Errorf("ValidateLeanStatement(%q) succeeded, want unsupported declaration syntax rejected before dispatch", unsupported)
 		}
+	}
+}
+
+func TestLeanVerifierNormalizesMultilineTheoremHeaderWithoutChangingTarget(t *testing.T) {
+	statement := "theorem prime_divides_fourth_power_transfer_r1 :\n    ∀ (p n : Nat), Nat.Prime p → p ∣ n ^ 4 → p ∣ n"
+	if err := ValidateLeanStatement(statement); err != nil {
+		t.Fatalf("ValidateLeanStatement(multiline theorem header) = %v, want supported theorem-header formatting accepted", err)
+	}
+	proposition, theoremSignature, err := normalizeLeanProblemStatement(statement)
+	if err != nil {
+		t.Fatalf("normalizeLeanProblemStatement(multiline theorem header) error = %v", err)
+	}
+	wantProposition := "∀ (p n : Nat), Nat.Prime p → p ∣ n ^ 4 → p ∣ n"
+	wantSignature := ":\n    " + wantProposition
+	if proposition != wantProposition || theoremSignature != wantSignature {
+		t.Fatalf("normalized multiline theorem header = proposition %q, signature %q; want exact target %q and signature %q", proposition, theoremSignature, wantProposition, wantSignature)
+	}
+	source := generatedLeanSource(statement, "intro p n hp hdiv\nexact hp.dvd_of_dvd_pow hdiv", []string{"Mathlib.Data.Nat.Prime.Basic"})
+	if !strings.Contains(source, "theorem mathcase_candidate :\n    "+wantProposition+" := by") ||
+		!strings.Contains(source, "exact hp.dvd_of_dvd_pow hdiv") {
+		t.Fatalf("generated source did not preserve the multiline theorem target and proof body:\n%s", source)
+	}
+	if err := ValidateLeanStatement("∀ (p n : Nat), Nat.Prime p →\n  p ∣ n ^ 4 → p ∣ n"); err == nil {
+		t.Fatal("multiline proposition expression succeeded; want multiline acceptance limited to supported theorem headers")
+	}
+}
+
+func TestLeanVerifierAcceptsForallBindersInTheoremTarget(t *testing.T) {
+	statement := "theorem every_nat_has_larger : ∀ m : Nat, ∃ n : Nat, m < n"
+	if err := ValidateLeanStatement(statement); err != nil {
+		t.Fatalf("ValidateLeanStatement(%q) = %v, want a quantified target with typed binders accepted", statement, err)
+	}
+	proposition, theoremSignature, err := normalizeLeanProblemStatement(statement)
+	if err != nil {
+		t.Fatalf("normalizeLeanProblemStatement(%q) error = %v", statement, err)
+	}
+	wantProposition := "∀ m : Nat, ∃ n : Nat, m < n"
+	wantSignature := ": " + wantProposition
+	if proposition != wantProposition || theoremSignature != wantSignature {
+		t.Errorf("normalizeLeanProblemStatement(%q) = proposition %q, signature %q; want proposition %q, signature %q", statement, proposition, theoremSignature, wantProposition, wantSignature)
+	}
+	proofBody := "intro m\n  exact ⟨Nat.succ m, Nat.lt_succ_self m⟩"
+	source := generatedLeanSource(statement, proofBody, []string{"Mathlib.Data.Nat.Prime.Basic"})
+	if !strings.Contains(source, "theorem mathcase_candidate : ∀ m : Nat, ∃ n : Nat, m < n := by") ||
+		!strings.Contains(source, "exact ⟨Nat.succ m, Nat.lt_succ_self m⟩") {
+		t.Errorf("generatedLeanSource(%q) did not preserve the exact quantified target and proof body:\n%s", statement, source)
 	}
 }
 
@@ -207,6 +323,33 @@ func TestLeanToolchainProbeFailureReceiptIsInputAndExecutionBound(t *testing.T) 
 	}
 }
 
+func TestLeanToolchainProbeResourceProfileIsBoundToSchema(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		schema string
+		args   []string
+		wantOK bool
+	}{
+		{name: "legacy v1 profile", schema: leanToolchainProbeFailureSchemaV1, args: []string{"--cpus=2", "--memory=4g"}, wantOK: true},
+		{name: "legacy v2 profile", schema: leanToolchainProbeFailureSchemaV2, args: []string{"--cpus=2", "--memory=4g"}, wantOK: true},
+		{name: "current v3 profile", schema: leanToolchainProbeFailureSchema, args: []string{"--cpus=4", "--memory=8g"}, wantOK: true},
+		{name: "current custom profile", schema: leanToolchainProbeFailureSchema, args: []string{"--cpus=6.5", "--memory=8g"}, wantOK: true},
+		{name: "legacy schema rejects new profile", schema: leanToolchainProbeFailureSchemaV2, args: []string{"--cpus=4", "--memory=8g"}},
+		{name: "out of range memory refused", schema: leanToolchainProbeFailureSchema, args: []string{"--cpus=4", "--memory=512m"}},
+		{name: "duplicate cap refused", schema: leanToolchainProbeFailureSchema, args: []string{"--cpus=4", "--cpus=4", "--memory=8g"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			err := validateLeanToolchainProbeResourceProfile(test.schema, test.args)
+			if test.wantOK && err != nil {
+				t.Fatalf("resource profile rejected: %v", err)
+			}
+			if !test.wantOK && err == nil {
+				t.Fatal("resource profile with the wrong schema or duplicate cap was accepted")
+			}
+		})
+	}
+}
+
 func TestLeanVerifierCompilesR0bAndAuditsProofAndAxioms(t *testing.T) {
 	verifier, available := localLeanVerifier(t)
 	if !available {
@@ -229,14 +372,40 @@ func TestLeanVerifierCompilesR0bAndAuditsProofAndAxioms(t *testing.T) {
 	if receipt.Status != "PASSED" || receipt.Toolchain != defaultLeanToolchain || receipt.ProjectSnapshotSHA256 == "" {
 		t.Fatalf("R0b receipt is incomplete: %#v", receipt)
 	}
-	if !strings.Contains(receipt.ExecutionIsolation, "Docker: network disabled") || receipt.ExecutionImage != os.Getenv(leanSandboxImageEnv) {
+	if !strings.Contains(receipt.ExecutionIsolation, "Docker: qualified content-addressed Lean snapshot") || !strings.Contains(receipt.ExecutionIsolation, "network disabled") || receipt.ExecutionImage != os.Getenv(leanSandboxImageEnv) {
 		t.Fatalf("verification isolation boundary or image is not recorded: isolation=%q image=%q", receipt.ExecutionIsolation, receipt.ExecutionImage)
 	}
 	if err := ValidateExecutionBoundReceipt(receipt, problem); err != nil {
 		t.Fatalf("actual pinned-sandbox receipt did not reconcile to its exact inputs and execution: %v", err)
 	}
-	if err := validateLeanProjectInvocation(receipt.SandboxExecution, "MathCaseCandidate.lean", "MathCaseCandidate.olean", true); err != nil {
-		t.Fatalf("actual R0b Docker argv did not use the in-project source and isolated Lake/output mounts: %v", err)
+	// The receipt records the sealed-snapshot route: reopen its invocation against its own
+	// manifest and image, then show that an altered argv no longer reopens.
+	if receipt.ArtifactSnapshotSchema != LeanArtifactSnapshotSchemaVersion || receipt.SandboxExecution.ExecutionMode != LeanExecutionModeDirect {
+		t.Fatalf("R0b receipt does not record the sealed-snapshot direct route: schema=%q mode=%q", receipt.ArtifactSnapshotSchema, receipt.SandboxExecution.ExecutionMode)
+	}
+	if err := validateSandboxExecutionInvocation(receipt); err != nil {
+		t.Fatalf("actual R0b Docker argv is not bound to its qualified snapshot and isolation profile: %v", err)
+	}
+	for _, mutation := range []struct{ name, from, to string }{
+		{"network enabled", "--network=none", "--network=bridge"},
+		{"writable root", "--read-only", "--read-only=false"},
+		{"other entrypoint", "--entrypoint=lean", "--entrypoint=sh"},
+	} {
+		altered := receipt
+		altered.SandboxExecution.CommandArgv = append([]string(nil), receipt.SandboxExecution.CommandArgv...)
+		changed := false
+		for index, value := range altered.SandboxExecution.CommandArgv {
+			if value == mutation.from {
+				altered.SandboxExecution.CommandArgv[index] = mutation.to
+				changed = true
+			}
+		}
+		if !changed {
+			t.Fatalf("mutation %q: argument %q is not in the recorded argv %v", mutation.name, mutation.from, receipt.SandboxExecution.CommandArgv)
+		}
+		if err := validateSandboxExecutionInvocation(altered); err == nil {
+			t.Errorf("mutation %q: an altered Docker argv still reopened as the recorded snapshot invocation", mutation.name)
+		}
 	}
 }
 
@@ -289,15 +458,8 @@ func TestLeanVerifierRejectsAxiomAndKernelFailuresWithReceipts(t *testing.T) {
 		t.Skip("pinned local Lake executable is not installed")
 	}
 	problem := domain.MathProblem{ID: "simple-truth", Statement: "Truth is true.", LeanStatement: "True"}
-	axiomResult, err := verifier.Verify(context.Background(), problem, "by\n  exact sorry")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !axiomResult.KernelPassed || axiomResult.AxiomsPassed {
-		t.Fatalf("sorry axiom was not rejected by policy: %#v", axiomResult)
-	}
-	if got := readLeanReceipt(t, verifier.ReceiptRoot, axiomResult.EvidenceID); got.Status != "AXIOM_POLICY_REJECTED" {
-		t.Fatalf("wrong axiom rejection status: %#v", got)
+	if _, err := verifier.Verify(context.Background(), problem, "by\n  exact sorry"); err == nil {
+		t.Fatal("sorry was not rejected at the proof boundary")
 	}
 
 	kernelResult, err := verifier.Verify(context.Background(), problem, "by\n  exact False.elim (by trivial)")
@@ -342,6 +504,80 @@ func TestExecutionBoundAttemptReceiptSeparatesProofAndInfrastructureResults(t *t
 			}
 		})
 	}
+}
+
+func TestExecutionBoundAttemptReceiptQualifiesCompilerRejectionWithRecoveryAxioms(t *testing.T) {
+	problem, receipt := newSyntheticExecutionBoundAttemptReceipt(t, "KERNEL_REJECTED")
+	output := "/mathcase/input/MathCaseCandidate.lean:3:8: error: unsolved goals\n" +
+		"'mathcase_candidate' depends on axioms: [Classical.choice, Quot.sound, propext, sorryAx]\n"
+	receipt.StdoutExcerpt = output
+	receipt.AxiomOutput = output
+	receipt.StdoutSHA256 = digestHex([]byte(output))
+	receipt.ObservedAxioms = []string{"Classical.choice", "Quot.sound", "propext", "sorryAx"}
+
+	got, err := ValidateExecutionBoundAttemptReceipt(receipt, problem)
+	if err != nil || got != LeanAttemptRejectedProof {
+		t.Fatalf("ValidateExecutionBoundAttemptReceipt() = (%q, %v), want (%q, nil)", got, err, LeanAttemptRejectedProof)
+	}
+	if receipt.KernelPassed || receipt.AxiomsPassed || receipt.CompiledArtifactStatus != "NOT_PRODUCED" {
+		t.Fatalf("rejected proof fixture was incorrectly represented as passing: %#v", receipt)
+	}
+}
+
+func TestExecutionBoundAttemptReceiptReopensConfiguredResourceProfiles(t *testing.T) {
+	problem, receipt := newSyntheticExecutionBoundAttemptReceipt(t, "PASSED")
+	for _, profile := range []struct{ cpus, memory string }{
+		{cpus: legacyLeanContainerCPUs, memory: legacyLeanContainerMemory},
+		{cpus: leanContainerCPUs, memory: leanContainerMemory},
+		{cpus: "6.5", memory: "8g"},
+	} {
+		candidate := receipt
+		candidate.SandboxExecution.CommandArgv = replaceLeanResourceFlags(candidate.SandboxExecution.CommandArgv, profile.cpus, profile.memory)
+		candidate.LeanVersionCheck.Execution.CommandArgv = replaceLeanResourceFlags(candidate.LeanVersionCheck.Execution.CommandArgv, profile.cpus, profile.memory)
+		if _, err := ValidateExecutionBoundAttemptReceipt(candidate, problem); err != nil {
+			t.Fatalf("receipt with resource profile %s CPU/%s memory was rejected: %v", profile.cpus, profile.memory, err)
+		}
+	}
+
+	for _, test := range []struct {
+		name   string
+		change func([]string) []string
+	}{
+		{name: "duplicate CPU flag", change: func(argv []string) []string { return append(argv, "--cpus=99") }},
+		{name: "out of range CPU", change: func(argv []string) []string {
+			return replaceLeanResourceFlags(argv, "9", leanContainerMemory)
+		}},
+		{name: "missing memory flag", change: func(argv []string) []string {
+			result := append([]string(nil), argv...)
+			for index, arg := range result {
+				if strings.HasPrefix(arg, "--memory=") {
+					return append(result[:index], result[index+1:]...)
+				}
+			}
+			return result
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			candidate := receipt
+			candidate.SandboxExecution.CommandArgv = test.change(append([]string(nil), receipt.SandboxExecution.CommandArgv...))
+			if _, err := ValidateExecutionBoundAttemptReceipt(candidate, problem); err == nil {
+				t.Fatal("receipt with an ambiguous or unsupported resource profile passed validation")
+			}
+		})
+	}
+}
+
+func replaceLeanResourceFlags(argv []string, cpus, memory string) []string {
+	result := append([]string(nil), argv...)
+	for index, argument := range result {
+		if strings.HasPrefix(argument, "--cpus=") {
+			result[index] = "--cpus=" + cpus
+		}
+		if strings.HasPrefix(argument, "--memory=") {
+			result[index] = "--memory=" + memory
+		}
+	}
+	return result
 }
 
 func TestBoundedCaptureRetainsPrefixAndCancelsOnceAtLimit(t *testing.T) {
@@ -469,7 +705,11 @@ func TestExecutionBoundAttemptReceiptRefusesMisboundAndHashOnlyEvidence(t *testi
 func newSyntheticExecutionBoundAttemptReceipt(t *testing.T, status string) (domain.MathProblem, LeanVerificationReceipt) {
 	t.Helper()
 	problem := domain.MathProblem{ID: "synthetic-attempt", Statement: "Truth is true.", LeanStatement: "True"}
-	proof := "by\n  exact True.intro"
+	return newSyntheticExecutionBoundAttemptReceiptFor(t, status, problem, "by\n  exact True.intro")
+}
+
+func newSyntheticExecutionBoundAttemptReceiptFor(t *testing.T, status string, problem domain.MathProblem, proof string) (domain.MathProblem, LeanVerificationReceipt) {
+	t.Helper()
 	proofBody, err := normalizeLeanProof(proof)
 	if err != nil {
 		t.Fatal(err)
@@ -594,6 +834,10 @@ func newSyntheticExecutionBoundAttemptReceipt(t *testing.T, status string) (doma
 			CleanupExitCode: cleanupExit,
 		},
 	}
+	if status == "PASSED" || status == "AXIOM_POLICY_REJECTED" {
+		receipt.BoundAudit = syntheticBoundLeanAudit(t, base, problem.LeanStatement, imports,
+			observed, receipt.AllowedAxioms, compiledArtifactSHA)
+	}
 	if status == "OUTPUT_LIMIT" {
 		receipt.StdoutSHA256 = ""
 		receipt.StderrSHA256 = ""
@@ -635,7 +879,8 @@ func localLeanVerifier(t *testing.T) (LeanVerifier, bool) {
 		WorkspaceRoot:        filepath.Join(temp, "workspaces"),
 		ReceiptRoot:          filepath.Join(temp, "receipts"),
 		ExpectedToolchain:    defaultLeanToolchain,
-		Timeout:              90 * time.Second,
+		Timeout:              defaultLeanTimeout,
+		RequestCeiling:       defaultLeanRequestCeiling,
 		Now:                  time.Now,
 	}, true
 }

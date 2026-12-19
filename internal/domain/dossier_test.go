@@ -67,7 +67,7 @@ func validDossier() Dossier {
 			Phase:     PhaseComplete,
 			CreatedAt: now,
 			UpdatedAt: now,
-			OwnerUID:  "ryan-local",
+			OwnerUID:  "owner-local",
 			Version:   1,
 		},
 		Problem: problem,
@@ -124,6 +124,32 @@ func validDossier() Dossier {
 			EvidenceIDs: []string{"evidence-proof"},
 			RecordedAt:  now,
 		},
+	}
+}
+
+func TestExpositionEvaluationPreservesSignedProgressLift(t *testing.T) {
+	dossier := validDossier()
+	evaluation := dossier.ExpositionEvaluations[0]
+	evaluation.Student.ProgressLift = -0.4
+	wordCount := len(strings.Fields(dossier.Expositions[0].Text))
+	targetLift := evaluation.Student.TargetWithExposition - evaluation.Student.TargetBaseline
+	transferLift := evaluation.Student.TransferWithExposition - evaluation.Student.TransferBaseline
+	combined := (1-evaluation.Policy.TransferWeight)*targetLift + evaluation.Policy.TransferWeight*transferLift + evaluation.Policy.ProgressWeight*evaluation.Student.ProgressLift
+	evaluation.Score = combined / math.Pow(float64(wordCount), evaluation.Policy.LengthExponent)
+	if err := evaluation.validate(); err != nil {
+		t.Fatalf("negative but in-range progress lift was rejected: %v", err)
+	}
+	if err := evaluation.validateDecision(dossier.Expositions[0]); err != nil {
+		t.Fatalf("negative but in-range progress lift was rejected: %v", err)
+	}
+	if evaluation.Student.ProgressLift != -0.4 {
+		t.Fatalf("signed progress lift was normalized to %v", evaluation.Student.ProgressLift)
+	}
+	positive := evaluation
+	positive.Student.ProgressLift = 0.4
+	positive.Score = (combined + 2*evaluation.Policy.ProgressWeight*0.4) / math.Pow(float64(wordCount), evaluation.Policy.LengthExponent)
+	if positive.Score <= evaluation.Score {
+		t.Fatalf("negative progress did not reduce the score: negative=%v positive=%v", evaluation.Score, positive.Score)
 	}
 }
 

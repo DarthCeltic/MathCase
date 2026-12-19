@@ -22,3 +22,13 @@ class CheckAllGuardsTests(unittest.TestCase):
         self.assertRegex(f'[{git!r}, {cat_file!r}, "blob", "revision:path"]', check_all.HISTORY_PATTERN)
         self.assertRegex(f'[{git!r}, {cat_file!r}, "-e", "revision^{{commit}}"]', check_all.HISTORY_PATTERN)
         self.assertRegex(f'[{git!r}, "show", "revision:path"]', check_all.HISTORY_PATTERN)
+
+    def test_a_ci_job_runs_the_pantograph_tests_for_real(self) -> None:
+        """tests/test_pantograph_search.py skips without PyPantograph; one CI job must check out the pinned source and require it."""
+        workflow = (ROOT / ".github" / "workflows" / "text-hygiene.yml").read_text(encoding="utf-8")
+        pin = (ROOT / "sandbox" / "pantograph" / "Dockerfile").read_text(encoding="utf-8")
+        self.assertRegex(pin, r"(?m)^ARG PANTOGRAPH_SOURCE_COMMIT=[0-9a-f]{40}$")
+        self.assertIn("sandbox/pantograph/Dockerfile", workflow)
+        self.assertIn("stanford-centaur/PyPantograph", workflow)
+        self.assertIn('MATHCASE_REQUIRE_PANTOGRAPH: "1"', workflow)
+        self.assertIn("python -m unittest discover -s tests", workflow)

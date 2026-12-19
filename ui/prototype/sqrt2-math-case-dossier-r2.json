@@ -1,0 +1,151 @@
+{
+  "schema_version": "mathcase-local-proof-case-dossier-v1",
+  "case_id": "sqrt2-irrational-equivalence-local-r2",
+  "revision": 2,
+  "recorded_at_utc": "2026-10-27T14:52:39Z",
+  "status": "LOCAL_KNOWN_RESULT_CASE_DRAFT",
+  "title": "Why the square root of 2 is irrational",
+  "question": "Prove that the positive real square root of 2 is irrational, and connect that claim exactly to the coprime natural-number equation.",
+  "informal_statement": "The positive real square root of 2 is irrational exactly when there are no positive coprime natural numbers p and q satisfying p² = 2q².",
+  "formal_statement": "Irrational (Real.sqrt (2 : ℝ)) ↔ (∀ p q : Nat, 0 < p → 0 < q → Nat.Coprime p q → p ^ 2 = 2 * q ^ 2 → False)",
+  "answer": "The checked Lean theorem sqrt_two_irrational_iff_no_coprime_pair proves both implications.",
+  "proof": {
+    "method": "Manually authored prime-divisibility proof, with formal rational and real bridges in both directions.",
+    "source_path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/source.lean",
+    "source_sha256": "a3d16b21bbc9ff93b54d864f64ba1ea5e62957099c7fd5f57cbaf49dfa8a7207",
+    "run_record_path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/run-record.json",
+    "run_record_sha256": "0658e43d2da208fb32d1958a6773a3dabf93d4ea2bca812475b1c9ef4cf5216e",
+    "lean_output_path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/lean-stdout.txt",
+    "lean_output_sha256": "9545d8746cfcb68d7cbb36be49f77e530690a2204935ac24fe0a88c593106f7a",
+    "result": "PASS",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "checked_declaration_count": 12,
+    "checked_declarations": [
+      "two_dvd_square_implies_two_dvd",
+      "sqrt2_cancel_even_numerator",
+      "sqrt2_even_numerator_forces_even_denominator",
+      "sqrt2_coprime_not_both_even",
+      "sqrt2_no_coprime_positive_numerator_denominator",
+      "rational_square_two_is_nat_square",
+      "nat_square_eq_two_via_coprime_contradiction",
+      "no_rational_square_root_two_via_coprime_contradiction",
+      "sqrt_two_irrational_from_coprime_contradiction",
+      "sqrt_two_irrational_from_no_coprime_pair",
+      "irrational_sqrt_two_implies_no_coprime_pair",
+      "sqrt_two_irrational_iff_no_coprime_pair"
+    ],
+    "observed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "sorryAx_present": false,
+    "pantograph": "NOT_RUN_FOR_THIS_MANUAL_COMPOSITE_PROOF",
+    "provider_calls": 0,
+    "provider_cost_usd": 0
+  },
+  "mathematical_structure": {
+    "checked_declarations": 12,
+    "helper_lemmas": 11,
+    "source_lines": 132,
+    "direct_lean_kernel_checks": 2,
+    "captured_run_records": 1,
+    "retrieval_runs": 0,
+    "solver_candidates": 0,
+    "proof_quality": "NOT_MEASURED",
+    "educational_effectiveness": "NOT_MEASURED",
+    "m6_proof_shape_measurement": "NOT_PERFORMED",
+    "novelty": "KNOWN_RESULT"
+  },
+  "proof_chunks": [
+    {
+      "id": "C1",
+      "title": "A prime dividing a square divides its root",
+      "declarations": ["two_dvd_square_implies_two_dvd"],
+      "source_lines": [6, 8],
+      "explanation": "From p² = 2q², the natural number 2 divides p². Since 2 is prime, it divides p; choose k with p = 2k."
+    },
+    {
+      "id": "C2",
+      "title": "Substitute p = 2k and cancel",
+      "declarations": ["sqrt2_cancel_even_numerator", "sqrt2_even_numerator_forces_even_denominator"],
+      "source_lines": [10, 29],
+      "explanation": "Substitute p = 2k and cancel the common factor 2. The resulting equation q² = 2k² makes q² divisible by 2, so primality gives 2 ∣ q."
+    },
+    {
+      "id": "C3",
+      "title": "Coprimality rules out a shared factor 2",
+      "declarations": ["sqrt2_coprime_not_both_even", "sqrt2_no_coprime_positive_numerator_denominator"],
+      "source_lines": [31, 53],
+      "explanation": "The witnesses for 2 ∣ p and 2 ∣ q give a common divisor. Coprimality forces that divisor to equal 1, contradicting 2 ≠ 1."
+    },
+    {
+      "id": "C4",
+      "title": "A rational pair would be a rational square root",
+      "declarations": ["irrational_sqrt_two_implies_no_coprime_pair"],
+      "source_lines": [105, 119],
+      "explanation": "For q > 0, regard p/q as rational. Clearing its nonzero squared denominator turns p² = 2q² into (p/q)² = 2. That contradicts irrationality of the real square root."
+    },
+    {
+      "id": "C5",
+      "title": "A rational square root would give the coprime pair (n,1)",
+      "declarations": ["sqrt_two_irrational_from_no_coprime_pair", "sqrt_two_irrational_iff_no_coprime_pair"],
+      "source_lines": [85, 132],
+      "explanation": "Normalize a rational square root to n² = 2. The no-coprime-pair theorem applied to n and 1 contradicts their positivity and coprimality. Mathlib's general criterion then yields Irrational (Real.sqrt 2). Together with C4 this proves the iff."
+    }
+  ],
+  "evidence_files": {
+    "source": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/source.lean",
+      "sha256": "a3d16b21bbc9ff93b54d864f64ba1ea5e62957099c7fd5f57cbaf49dfa8a7207"
+    },
+    "run_record": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/run-record.json",
+      "sha256": "0658e43d2da208fb32d1958a6773a3dabf93d4ea2bca812475b1c9ef4cf5216e"
+    },
+    "lean_output": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/lean-stdout.txt",
+      "sha256": "9545d8746cfcb68d7cbb36be49f77e530690a2204935ac24fe0a88c593106f7a"
+    },
+    "explanation_drafts": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/explanation-drafts-r2.json",
+      "sha256": "82972a1094a345dc3ab74b499bd225f45d3c1e0d048daa42fb7c48f0b09b7e48"
+    },
+    "proof_chunks": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/proof-chunks-r2.json",
+      "sha256": "dbae636a244a9ae3d8a65834bff16ccc36e79810f6869d7e163fca985d99a773"
+    },
+    "readme": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/README.md",
+      "sha256": "c23e7129efc15a66c694de6b0734e94dd0f8d21fbb52a6f9ed41686367c51e6e"
+    },
+    "checksums": {
+      "path": "proofs/first-rung/evidence/sqrt2-equivalence-r2/SHA256SUMS.txt",
+      "sha256": "fd34ab1659c536fb08611547419ebf891c22b34e54fc5d242c30cba6b13b1e7c"
+    }
+  },
+  "review_questions": [
+    "Does the informal statement match the exact formal iff?",
+    "Does the forward direction correctly use q > 0 to construct p/q and clear the denominator?",
+    "Does the reverse direction correctly normalize a rational square to n² = 2 and use the pair (n,1)?",
+    "Are both uses of Mathlib's generic rational/real bridge correctly explained?",
+    "Are the five tiered drafts accurate, with the valuation view clearly separated from the Lean proof?"
+  ],
+  "dossier_state": {
+    "statement_review": "PENDING_INDEPENDENT_REVIEW",
+    "formal_equivalence": "PROVED_IN_HASH_BOUND_LOCAL_LEAN_SOURCE",
+    "m0_binding": "NOT_BOUND",
+    "local_lean_check": "PASSED_HASH_BOUND_KNOWN_RESULT",
+    "standard_m4_receipt": "NOT_CREATED",
+    "m6": "NOT_PERFORMED",
+    "m7": "NOT_PERFORMED",
+    "m8": "LOCAL_UNSIGNED_CASE_DRAFT_ONLY",
+    "case_gate_promotion": "NONE",
+    "training_use": "NOT_AUTHORIZED",
+    "public_export": "NOT_CLEARED",
+    "review_identity": "NO_QUALIFIED_REVIEWER_BOUND"
+  },
+  "review_store": {
+    "scope": "LOCAL_BROWSER_NOTES_BOUND_TO_CASE_DOSSIER_SHA256",
+    "identity_status": "UNVERIFIED_LOCAL_BROWSER_NOTE",
+    "gate_effect": "NONE",
+    "m7_effect": "NONE",
+    "training_effect": "NOT_AUTHORIZED"
+  }
+}

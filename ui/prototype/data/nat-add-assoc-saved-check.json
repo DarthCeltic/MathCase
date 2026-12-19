@@ -1,0 +1,44 @@
+{
+  "schema_version": "mathcase-public-saved-check-v1",
+  "record_kind": "SAVED_LEAN_CHECK_SUMMARY",
+  "case_id": "nat-add-assoc",
+  "problem_id": "nat-add-assoc",
+  "title": "Associativity of natural-number addition",
+  "claim_class": "BOOTSTRAP/CALIBRATION",
+  "informal_statement": "For all natural numbers n, m, and k, (n + m) + k = n + (m + k).",
+  "lean_statement": "forall (n m k : Nat), (n + m) + k = n + (m + k)",
+  "statement_sha256": "8816c65f45064123345aea7ca20f21156c001e8fdb1c5897b88e5123f32cd7b6",
+  "selected_run": {
+    "run_id": "r0b-solve-local-control-20261023-r3",
+    "recorded_at_utc": "2026-10-23T17:11:38.9634046Z",
+    "proof": "by\n  intro\n  omega",
+    "proof_sha256": "25a4376e9cf1f423de2ae27137035614b2019cc7f3b0066e8cf0a1ecaf9155b1",
+    "status": "PASSED",
+    "kernel_passed": true,
+    "axioms_passed": true,
+    "observed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "lean_version": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+    "original_receipt_sha256": "e4abfaac779a1508eda8534c3f20128c109c4e76575dd04ae63164170dbb4092"
+  },
+  "source": {
+    "source_id": "lean4_nat_basic_v4331",
+    "repository": "leanprover/lean4",
+    "revision": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+    "path": "src/Init/Data/Nat/Basic.lean",
+    "declaration": "Nat.add_assoc",
+    "declaration_line": 166,
+    "declaration_header": "protected theorem add_assoc : ∀ (n m k : Nat), (n + m) + k = n + (m + k)",
+    "source_sha256": "92edcd298633bc57f70cf6c9cea73a3b6f984b91b3c8cc8fcc72f57bada0ee36",
+    "license": "Apache-2.0",
+    "license_url": "https://github.com/leanprover/lean4/blob/819816b2e0a3bf405af45ae5c7af2491d8f5bee6/LICENSE",
+    "license_sha256": "8b28515ffffc5c0fe2807d8ae3735b00b324d9b7ce807dd63ff6ac8922fbce7e",
+    "acquisition_receipt_sha256": "e4e9d0beaaba11ed601501e25f297c4bfd598ef4d928d2e9653d84c4a3763790",
+    "statement_fidelity": "NOT_REVIEWED",
+    "semantic_review": "NOT_PERFORMED"
+  },
+  "scope_note": "This is a saved check summary for a known library theorem. A judge clone can inspect the recorded statement, proof, and digests; this summary does not rerun Lean or establish a new result or broad mathematical capability.",
+  "delivery_ready": false
+}

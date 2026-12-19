@@ -31,10 +31,11 @@ const (
 // integrity-only: this object does not authenticate provider identity or
 // provider-input clearance.
 type ExpositionPairCandidateEvidence struct {
-	Bundle        expositor.Bundle         `json:"bundle"`
-	Review        expositor.TierEvaluation `json:"review"`
-	ManifestPath  string                   `json:"manifest_path"`
-	EvidenceFiles map[string][]byte        `json:"evidence_files"`
+	Bundle         expositor.Bundle          `json:"bundle"`
+	Review         expositor.TierEvaluation  `json:"review"`
+	StudentTaskSet domain.M7StudentTaskSetV1 `json:"student_task_set"`
+	ManifestPath   string                    `json:"manifest_path"`
+	EvidenceFiles  map[string][]byte         `json:"evidence_files"`
 }
 
 // ExpositionPairEvidenceArtifact binds one domain pair to the M0 snapshot and
@@ -416,8 +417,8 @@ func auditExpositionPairCandidate(
 	if evidence.Review.EvidenceManifestPath != evidence.ManifestPath {
 		return empty, nil, errors.New("M7 review manifest path does not match the embedded manifest")
 	}
-	M7Report, err := expositor.AuditM7Evidence(evidenceFS, evidence.ManifestPath, evidence.Bundle, output,
-		evidence.Review, artifact.Policy, artifact.WordLimits)
+	M7Report, err := expositor.AuditM7EvidenceWithStudentTaskSet(evidenceFS, evidence.ManifestPath, evidence.Bundle, output,
+		evidence.Review, artifact.Policy, artifact.WordLimits, evidence.StudentTaskSet)
 	if err != nil {
 		return empty, nil, fmt.Errorf("reopen typed M7 evidence: %w", err)
 	}
@@ -486,8 +487,8 @@ func comparePairCanon(pair domain.ExpositionPairCanon, review expositor.CanonRev
 	return nil
 }
 
-func readExpositionPairBindings(evidenceFS fs.FS, manifestPath string) (domain.M7EvidenceManifestV1, map[domain.M7RunRole]domain.M7RunReceiptV2, error) {
-	var manifest domain.M7EvidenceManifestV1
+func readExpositionPairBindings(evidenceFS fs.FS, manifestPath string) (domain.M7EvidenceManifestV2, map[domain.M7RunRole]domain.M7RunReceiptV2, error) {
+	var manifest domain.M7EvidenceManifestV2
 	manifestBytes, err := fs.ReadFile(evidenceFS, manifestPath)
 	if err != nil {
 		return manifest, nil, fmt.Errorf("read M7 manifest for pair linkage: %w", err)
@@ -520,8 +521,27 @@ func readExpositionPairBindings(evidenceFS fs.FS, manifestPath string) (domain.M
 	return manifest, receipts, nil
 }
 
-func validateExpositionPairEvidenceFilesExactly(evidence ExpositionPairCandidateEvidence, manifest domain.M7EvidenceManifestV1, receipts map[domain.M7RunRole]domain.M7RunReceiptV2) error {
-	expected := map[string]struct{}{evidence.ManifestPath: {}}
+func validateExpositionPairEvidenceFilesExactly(evidence ExpositionPairCandidateEvidence, manifest domain.M7EvidenceManifestV2, receipts map[domain.M7RunRole]domain.M7RunReceiptV2) error {
+	expected := map[string]struct{}{
+		evidence.ManifestPath: {}, manifest.StudentTaskSetPath: {}, evidence.StudentTaskSet.Source.SourcePath: {},
+		evidence.StudentTaskSet.AnswerKeyPath: {}, evidence.StudentTaskSet.AnswerKeyCheckPath: {},
+	}
+	checkBytes, found := evidence.EvidenceFiles[evidence.StudentTaskSet.AnswerKeyCheckPath]
+	if !found {
+		return errors.New("M7 evidence file set is missing the frozen student answer-key checks")
+	}
+	var keyChecks domain.M7StudentAnswerKeyCheckSetV1
+	if err := decodeStrictEvidenceJSON(checkBytes, &keyChecks); err != nil {
+		return fmt.Errorf("decode M7 answer-key checks for exact evidence file binding: %w", err)
+	}
+	for _, check := range keyChecks.Checks {
+		expected[check.ReceiptPath] = struct{}{}
+	}
+	for _, task := range evidence.StudentTaskSet.Tasks {
+		for _, item := range task.Items {
+			expected[item.SourcePath] = struct{}{}
+		}
+	}
 	bindings := []domain.M7ArtifactBinding{manifest.Author, manifest.RoundTrip, manifest.Canon, manifest.Leakage}
 	bindings = append(bindings, manifest.StudentTrials...)
 	for _, binding := range bindings {
@@ -536,6 +556,12 @@ func validateExpositionPairEvidenceFilesExactly(evidence ExpositionPairCandidate
 		expected[binding.RunReceiptPath] = struct{}{}
 		expected[receipt.InputPath] = struct{}{}
 		expected[binding.OutputPath] = struct{}{}
+		if receipt.ProviderResponsePath != "" {
+			expected[receipt.ProviderResponsePath] = struct{}{}
+			expected[receipt.ProviderContentPath] = struct{}{}
+			expected[receipt.ProviderCostReceiptPath] = struct{}{}
+			expected[receipt.ProviderCostLedgerPath] = struct{}{}
+		}
 		if binding.Role != domain.M7RunStudentAttempt {
 			validated, ok := receipts[binding.Role]
 			if !ok || validated.RunID != receipt.RunID {

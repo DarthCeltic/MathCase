@@ -1,0 +1,3 @@
+# Numerical arrays used by the Collatz research verifiers and their tests.
+# 2.4.6 is the newest release that supports the pinned Python 3.11 environment.
+numpy==2.4.6

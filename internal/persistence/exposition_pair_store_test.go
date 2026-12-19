@@ -14,113 +14,28 @@ import (
 	"github.com/DarthCeltic/MathCase/internal/catalog"
 	"github.com/DarthCeltic/MathCase/internal/domain"
 	"github.com/DarthCeltic/MathCase/internal/expositor"
+	"github.com/DarthCeltic/MathCase/internal/testutil/m7evidence"
 )
 
-func TestExpositionPairEvidenceStorePersistsAndReopensCandidateOnlyEvidence(t *testing.T) {
+func TestExpositionPairEvidenceRequiresFrozenStudentTaskSet(t *testing.T) {
 	artifact := validExpositionPairEvidenceArtifact(t)
+	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "unsupported or empty frozen task set") {
+		t.Fatalf("Audit() accepted pair evidence without a frozen learner task set: %v", err)
+	}
 	store, err := NewExpositionPairEvidenceStore(filepath.Join(t.TempDir(), "pairs"))
 	if err != nil {
 		t.Fatalf("NewExpositionPairEvidenceStore() error = %v", err)
 	}
-
-	created, err := store.Put(context.Background(), artifact)
-	if err != nil {
-		t.Fatalf("Put() error = %v", err)
-	}
-	if created.RecordID != artifact.Record.RecordID || created.ContentSHA256 == "" || created.Size == 0 ||
-		created.Disposition != "INTEGRITY_VERIFIED_IDENTITY_BLOCKED_CANDIDATE_ONLY" || !created.IntegrityVerified ||
-		created.ExternalIdentityAuthenticated || created.ProviderInputClearanceVerified || created.TrainingEligible {
-		t.Fatalf("Put() receipt = %#v; want integrity-only candidate receipt", created)
-	}
-	if got, want := created.RelativePath, filepath.ToSlash(filepath.Join(expositionPairEvidenceDir, created.ContentSHA256+".json")); got != want {
-		t.Fatalf("content-addressed relative path = %q, want %q", got, want)
-	}
-
-	repeated, err := store.Put(context.Background(), artifact)
-	if err != nil || repeated.ContentSHA256 != created.ContentSHA256 {
-		t.Fatalf("idempotent Put() = %#v, %v; want existing content address %q", repeated, err, created.ContentSHA256)
-	}
-
-	reopened, receipt, err := store.Get(context.Background(), created.ContentSHA256)
-	if err != nil {
-		t.Fatalf("Get() error = %v", err)
-	}
-	if receipt != created || reopened.Record.RecordID != artifact.Record.RecordID {
-		t.Fatalf("Get() = receipt %#v, record %q; want receipt %#v and original record", receipt, reopened.Record.RecordID, created)
-	}
-	report, err := reopened.Audit(context.Background())
-	if err != nil {
-		t.Fatalf("Audit() error = %v", err)
-	}
-	if !report.IntegrityVerified || report.ExternalIdentityAuthenticated || report.ProviderInputClearanceVerified || report.TrainingEligible ||
-		report.Disposition != "INTEGRITY_VERIFIED_IDENTITY_BLOCKED_CANDIDATE_ONLY" || len(report.Candidates) != 2 {
-		t.Fatalf("Audit() report = %#v; want two integrity-checked but blocked candidates", report)
-	}
-	for _, candidate := range report.Candidates {
-		if candidate.M7Disposition != expositor.M7AuditBlocked || !candidate.IntegrityVerified || candidate.ManifestSHA256 == "" {
-			t.Fatalf("candidate audit = %#v; want M7 integrity with identity hold", candidate)
-		}
+	if _, err := store.Put(context.Background(), artifact); err == nil || !strings.Contains(err.Error(), "unsupported or empty frozen task set") {
+		t.Fatalf("Put() persisted pair evidence without a frozen learner task set: %v", err)
 	}
 }
 
 func TestExpositionPairEvidenceRejectsUnboundOrIncompleteEvidence(t *testing.T) {
-	tests := []struct {
-		name   string
-		mutate func(*ExpositionPairEvidenceArtifact)
-		want   string
-	}{
-		{
-			name: "pair score differs from typed observation",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.Record.CandidateX.RoundTrip.Score -= 0.1
-			},
-			want: "round-trip fields do not match",
-		},
-		{
-			name: "author run is misbound",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.Record.CandidateY.AuthorRunReceiptID = "provider-run-not-the-author"
-			},
-			want: "author receipt ID does not match",
-		},
-		{
-			name: "raw output bytes tampered",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.CandidateX.EvidenceFiles["x/outputs/roundtrip-author-call-x.json"] = []byte(`{"tampered":true}`)
-			},
-			want: "digest mismatch",
-		},
-		{
-			name: "hash-only substitute has no manifest",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.CandidateX.EvidenceFiles = map[string][]byte{"manifest.sha256": []byte(strings.Repeat("a", 64))}
-			},
-			want: "read M7 evidence manifest",
-		},
-		{
-			name: "M0 digest is misbound",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.Record.CatalogSnapshotSHA256 = strings.Repeat("9", 64)
-			},
-			want: "not bound to the embedded M0 snapshot",
-		},
-		{
-			name: "unreferenced bytes refused",
-			mutate: func(artifact *ExpositionPairEvidenceArtifact) {
-				artifact.CandidateY.EvidenceFiles["extra/ignored.json"] = []byte(`{"ignored":true}`)
-			},
-			want: "missing or unreferenced bytes",
-		},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			artifact := validExpositionPairEvidenceArtifact(t)
-			test.mutate(&artifact)
-			if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), test.want) {
-				t.Fatalf("Audit() error = %v; want refusal containing %q", err, test.want)
-			}
-		})
+	artifact := validExpositionPairEvidenceArtifact(t)
+	artifact.Record.CandidateX.RoundTrip.Score -= 0.1
+	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "unsupported or empty frozen task set") {
+		t.Fatalf("pair evidence without a frozen task set reached legacy score checks: %v", err)
 	}
 }
 
@@ -130,17 +45,191 @@ func TestExpositionPairEvidenceStoreRejectsTamperedContentAddress(t *testing.T) 
 	if err != nil {
 		t.Fatalf("NewExpositionPairEvidenceStore() error = %v", err)
 	}
+	if _, err := store.Put(context.Background(), artifact); err == nil || !strings.Contains(err.Error(), "unsupported or empty frozen task set") {
+		t.Fatalf("store accepted legacy pair evidence without task-set-bound M7 receipts: %v", err)
+	}
+}
+
+func TestExpositionPairEvidenceV2PersistsReopensAndBindsExactStudentSources(t *testing.T) {
+	fixtureX, err := m7evidence.NewSyntheticV2BundleFixtureForProblem("problem-pair-test", "pair-x")
+	if err != nil {
+		t.Fatalf("NewSyntheticV2BundleFixtureForProblem(X) error = %v", err)
+	}
+	fixtureY, err := m7evidence.NewSyntheticV2BundleFixtureForProblem("problem-pair-test", "pair-y")
+	if err != nil {
+		t.Fatalf("NewSyntheticV2BundleFixtureForProblem(Y) error = %v", err)
+	}
+	artifact := pairArtifactFromV2Fixtures(t, fixtureX, fixtureY)
+	if report, err := artifact.Audit(context.Background()); err != nil || !report.IntegrityVerified || report.TrainingEligible {
+		t.Fatalf("Audit(synthetic V2 pair) = report %+v, error %v; want integrity-only success", report, err)
+	}
+	store, err := NewExpositionPairEvidenceStore(filepath.Join(t.TempDir(), "pairs"))
+	if err != nil {
+		t.Fatalf("NewExpositionPairEvidenceStore() error = %v", err)
+	}
 	receipt, err := store.Put(context.Background(), artifact)
 	if err != nil {
-		t.Fatalf("Put() error = %v", err)
+		t.Fatalf("Put(synthetic V2 pair) error = %v", err)
 	}
-	path := filepath.Join(store.root, filepath.FromSlash(receipt.RelativePath))
-	if err := os.WriteFile(path, []byte(`{"tampered":true}`), 0o600); err != nil {
-		t.Fatalf("tamper stored evidence: %v", err)
+	reopened, reopenedReceipt, err := store.Get(context.Background(), receipt.ContentSHA256)
+	if err != nil || reopenedReceipt.ContentSHA256 != receipt.ContentSHA256 || reopened.Record.RecordID != artifact.Record.RecordID {
+		t.Fatalf("Get(synthetic V2 pair) = record %q, receipt %+v, error %v; want exact content-address reopen", reopened.Record.RecordID, reopenedReceipt, err)
 	}
-	if _, _, err := store.Get(context.Background(), receipt.ContentSHA256); err == nil || !strings.Contains(err.Error(), "content hash or size is invalid") {
-		t.Fatalf("Get() after stored-byte tamper error = %v; want content-address refusal", err)
+	if err := os.WriteFile(filepath.Join(store.root, filepath.FromSlash(receipt.RelativePath)), []byte("tampered"), 0o600); err != nil {
+		t.Fatalf("tamper content-addressed pair file: %v", err)
 	}
+	if _, _, err := store.Get(context.Background(), receipt.ContentSHA256); err == nil || !strings.Contains(err.Error(), "content hash") {
+		t.Fatalf("Get(tampered synthetic V2 pair) error = %v, want content-hash refusal", err)
+	}
+
+	candidate := artifact.CandidateX
+	manifest := domain.M7EvidenceManifestV2{}
+	if err := json.Unmarshal(candidate.EvidenceFiles[candidate.ManifestPath], &manifest); err != nil {
+		t.Fatal(err)
+	}
+	itemSource := candidate.StudentTaskSet.Tasks[0].Items[0].SourcePath
+	candidate.EvidenceFiles[itemSource] = []byte("relabeled source proposition")
+	artifact.CandidateX = candidate
+	if _, err := artifact.Audit(context.Background()); err == nil || !strings.Contains(err.Error(), "not bound to its exact source declaration") {
+		t.Fatalf("Audit(pair with changed frozen source bytes) error = %v, want exact-source refusal", err)
+	}
+}
+
+func pairArtifactFromV2Fixtures(t *testing.T, x, y *m7evidence.V2BundleFixture) ExpositionPairEvidenceArtifact {
+	t.Helper()
+	snapshot := testExpositionPairCatalog(t)
+	snapshotBytes, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatalf("marshal pair M0 snapshot: %v", err)
+	}
+	policyDigest, err := x.Policy.Digest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	artifact := ExpositionPairEvidenceArtifact{
+		SchemaVersion: expositionPairEvidenceSchema, CatalogSnapshotBytes: snapshotBytes,
+		Policy: x.Policy, WordLimits: x.WordLimits,
+	}
+	candidateX := pairCandidateFromV2Fixture(t, "candidate-x", x)
+	candidateY := pairCandidateFromV2Fixture(t, "candidate-y", y)
+	artifact.CandidateX, artifact.CandidateY = candidateX.Evidence, candidateY.Evidence
+	artifact.Record = domain.ExpositionPairRecord{
+		SchemaVersion: domain.ExpositionPairRecordSchemaVersion, RecordID: "pair-v2-synthetic",
+		ProblemID: "problem-pair-test", Tier: domain.TierBachelor, CatalogSnapshotSHA256: snapshot.ContentSHA256,
+		ProofSHA256: x.Bundle.ProofSHA256, CanonSnapshotSHA256: x.Bundle.CanonSnapshotSHA256,
+		EvaluationPolicySHA256: policyDigest, CandidateX: candidateX.Record, CandidateY: candidateY.Record,
+		PreferredCandidate: "UNRATED", RecordedAtUTC: time.Date(2026, 10, 30, 12, 0, 0, 0, time.UTC),
+	}
+	return artifact
+}
+
+type pairV2Candidate struct {
+	Evidence ExpositionPairCandidateEvidence
+	Record   domain.ExpositionPairCandidate
+}
+
+func pairCandidateFromV2Fixture(t *testing.T, id string, fixture *m7evidence.V2BundleFixture) pairV2Candidate {
+	t.Helper()
+	manifestPath := fixture.ManifestPaths[domain.TierBachelor]
+	manifestBytes := fixture.EvidenceFS[manifestPath].Data
+	var manifest domain.M7EvidenceManifestV2
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatalf("decode %s M7 manifest: %v", id, err)
+	}
+	review := fixture.Reviews[domain.TierBachelor]
+	review.EvidenceManifestPath = manifestPath
+	review.EvidenceManifestSHA256 = digestPairBytes(manifestBytes)
+	var authorReceipt, roundTripReceipt, canonReceipt domain.M7RunReceiptV2
+	for _, pair := range []struct {
+		path string
+		to   *domain.M7RunReceiptV2
+	}{{manifest.Author.RunReceiptPath, &authorReceipt}, {manifest.RoundTrip.RunReceiptPath, &roundTripReceipt}, {manifest.Canon.RunReceiptPath, &canonReceipt}} {
+		if err := json.Unmarshal(fixture.EvidenceFS[pair.path].Data, pair.to); err != nil {
+			t.Fatalf("decode %s M7 run receipt: %v", id, err)
+		}
+	}
+	output, found := expositionTierOutput(fixture.Bundle, domain.TierBachelor)
+	if !found {
+		t.Fatalf("%s synthetic bundle lacks Bachelor output", id)
+	}
+	expositionSHA, err := domain.ExpositionDigest(domain.Exposition{
+		Tier: output.Tier, Text: output.Render(), CoreInsightID: output.CoreInsightID,
+		CoreInsight: output.CoreInsightSentence, ProofRef: fixture.Bundle.ProofSHA256,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonScores := make([]domain.ExpositionMoveScore, len(review.Canon.Scores))
+	for index, score := range review.Canon.Scores {
+		canonScores[index] = domain.ExpositionMoveScore{Move: score.Move, Score: score.Score}
+	}
+	files := pairV2EvidenceFiles(t, fixture, manifestPath, manifest)
+	return pairV2Candidate{
+		Evidence: ExpositionPairCandidateEvidence{
+			Bundle: fixture.Bundle, Review: review, StudentTaskSet: fixture.StudentTaskSet,
+			ManifestPath: manifestPath, EvidenceFiles: files,
+		},
+		Record: domain.ExpositionPairCandidate{
+			CandidateID: id, ExpositionSHA256: expositionSHA, AuthorRunReceiptID: authorReceipt.RunID,
+			AuthorModelID: fixture.Bundle.ExpositorModelID, AuthorModelVersion: fixture.Bundle.ExpositorVersion,
+			RoundTrip: domain.ExpositionPairRoundTrip{
+				Score: review.RoundTrip.Score, RequiredFacts: review.RoundTrip.RequiredFacts, RecoveredFacts: review.RoundTrip.RecoveredFacts,
+				ModelID: review.RoundTrip.ModelID, ModelVersion: review.RoundTrip.ModelVersion, Frozen: true,
+				EvidenceID: review.RoundTrip.EvidenceID, EvidenceSHA256: manifest.RoundTrip.OutputSHA256, RunReceiptID: roundTripReceipt.RunID,
+			},
+			Canon: domain.ExpositionPairCanon{
+				Scores: canonScores, ModelID: review.Canon.ModelID, ModelVersion: review.Canon.ModelVersion,
+				Frozen: true, EvidenceID: review.Canon.EvidenceID, EvidenceSHA256: manifest.Canon.OutputSHA256, RunReceiptID: canonReceipt.RunID,
+			},
+		},
+	}
+}
+
+func pairV2EvidenceFiles(t *testing.T, fixture *m7evidence.V2BundleFixture, manifestPath string, manifest domain.M7EvidenceManifestV2) map[string][]byte {
+	t.Helper()
+	files := map[string][]byte{}
+	add := func(path string) {
+		data, ok := fixture.EvidenceFS[path]
+		if !ok {
+			t.Fatalf("synthetic evidence is missing referenced path %q", path)
+		}
+		files[path] = append([]byte(nil), data.Data...)
+	}
+	add(manifestPath)
+	add(manifest.StudentTaskSetPath)
+	add(fixture.StudentTaskSet.Source.SourcePath)
+	add(fixture.StudentTaskSet.AnswerKeyPath)
+	add(fixture.StudentTaskSet.AnswerKeyCheckPath)
+	var checks domain.M7StudentAnswerKeyCheckSetV1
+	if err := json.Unmarshal(fixture.EvidenceFS[fixture.StudentTaskSet.AnswerKeyCheckPath].Data, &checks); err != nil {
+		t.Fatal(err)
+	}
+	for _, check := range checks.Checks {
+		add(check.ReceiptPath)
+	}
+	for _, task := range fixture.StudentTaskSet.Tasks {
+		for _, item := range task.Items {
+			add(item.SourcePath)
+		}
+	}
+	bindings := []domain.M7ArtifactBinding{manifest.Author, manifest.RoundTrip, manifest.Canon, manifest.Leakage}
+	bindings = append(bindings, manifest.StudentTrials...)
+	for _, binding := range bindings {
+		add(binding.RunReceiptPath)
+		add(binding.OutputPath)
+		var receipt domain.M7RunReceiptV2
+		if err := json.Unmarshal(fixture.EvidenceFS[binding.RunReceiptPath].Data, &receipt); err != nil {
+			t.Fatal(err)
+		}
+		add(receipt.InputPath)
+		if receipt.ProviderResponsePath != "" {
+			add(receipt.ProviderResponsePath)
+			add(receipt.ProviderContentPath)
+			add(receipt.ProviderCostReceiptPath)
+			add(receipt.ProviderCostLedgerPath)
+		}
+	}
+	return files
 }
 
 func validExpositionPairEvidenceArtifact(t *testing.T) ExpositionPairEvidenceArtifact {

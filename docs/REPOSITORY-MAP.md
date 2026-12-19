@@ -40,14 +40,22 @@ This map is generated from the top-level tree of the public source checkout. It 
 | `public-case-desk.json` | Static case-desk data | static case desk | no |
 | `render.yaml` | Render service definition | contributors, CI or site readers | no |
 | `reproduction` | Saved receipts, replay packages and generated registry | research records and replay readers | yes where a manifest/receipt cites it |
+| `requirements-corpus.txt` | Optional parsers for the reference corpus indexer | contributors, CI or site readers | no |
 | `requirements-mcp.txt` | Pinned Python/MCP dependencies | contributors, CI or site readers | no |
+| `requirements-research.txt` | Numerical dependency for the research verifiers and their tests | contributors, CI or site readers | no |
+| `requirements-smt.txt` | Optional local SMT checker dependency | contributors, CI or site readers | no |
 | `research` | Versioned research records and provenance | research records and replay readers | yes where a manifest/receipt cites it |
+| `sandbox` | Pinned Lean and Pantograph sandbox image definitions | CLI and CI | no |
 | `saved-demo` | Saved reader/demo assets | static case desk | no |
 | `schemas` | Receipt and interchange schemas | CLI, host, MCP and CI | no |
 | `scripts` | Build, replay, audit and release scripts | CLI, host, MCP and CI | no |
 | `tests` | Python and Go regression suites | CLI, host, MCP and CI | no |
 | `ui` | Workbench and connector UI assets | contributors, CI or site readers | no |
 | `visitor` | Generated visitor/catalog assets and example visitor inputs | contributors, CI or site readers | no |
+
+One file is a named exception to the rule that the system tree carries one version of each part. `scripts/serve_ui_preview.py` is the saved-case server of the public edition; `public-case-desk.json` pins its exact bytes and the case desk starts only if they match, so it is kept as the public edition's server, plus two defect fixes taken from the fuller rewrite (a Lean receipt is read as a proof by one shared rule that also accepts an audited version-4 receipt, and a closed browser connection no longer raises) with their tests, and the manifest was refreshed for exactly those two files. Reason: the fuller local server rewrite needs research data and owner-local records that this tree does not carry. It names the desk launcher in a start-up message and one optional evidence file in its route list; neither is part of this tree, and `tests/test_no_dangling_references.py` lists both as the only allowed references. Two other pinned public-edition files, `scripts/problem_queue.py` and `ui/prototype/index.html`, name the campaign proposal file `config/pyramid_campaign_proposal.json`, which is published with the research data and is not in this tree; the queue reports it as unavailable when it is absent, and the same test allows that one name there and nothing else. The exception closes when the research data is published with the full local server, or when the server is changed to start without an evidence package as its own reviewed change, whichever is first.
+
+Two Z3 versions are pinned on purpose. `requirements-mcp.txt` pins `z3-solver==4.15.4.0`: the hosted service, the product's linear-integer checks (`mathcase/connect/linear_smt.py`) and CI use it, and the receipts those checks save record that version. `requirements-smt.txt` pins `z3-solver==5.3.1.0` for the local SMT search scripts (`scripts/z3_smt_search.py`) and the Go solver bridge, which are used for research runs. The two pins cannot be installed into one environment, so use a separate environment for each. A saved Z3 receipt replays only on the solver version it records: replay refuses a receipt whose recorded solver metadata differs from the installed solver instead of giving a different answer (`tests/test_concrete_math.py` checks both facts). Unifying the two pins is a separate decision.
 
 The static case desk is the root `index.html`, `app.js`, `app.css`, `public-case-desk.json` and `saved-demo/` set. The versioned Egyptian-fraction scripts under `scripts/` are frozen when run manifests cite them; use the newest documented version for a new range and preserve older versions.
 

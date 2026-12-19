@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +13,33 @@ import (
 )
 
 const dockerLaunchMarkerEnv = "MATHCASE_TEST_DOCKER_LAUNCH_MARKER"
+
+func TestLeanCommandCompletionSnapshotPreventsTelemetryDrainTimeoutRelabel(t *testing.T) {
+	started := time.Date(2026, 10, 30, 20, 0, 0, 0, time.UTC)
+	deadline := started.Add(time.Minute)
+	commandFinished := deadline.Add(-time.Millisecond)
+	contextErrAtCommandReturn := error(nil)
+	statusAtCommandReturn := leanExecutionCompletionContextStatus(nil, commandFinished, deadline, contextErrAtCommandReturn)
+
+	// Simulate stats draining past the deadline after an on-time successful
+	// command. Classification must use the captured command-return state.
+	telemetryDrainFinished := deadline.Add(time.Second)
+	lateContextErr := context.DeadlineExceeded
+	if !telemetryDrainFinished.After(deadline) || lateContextErr == nil {
+		t.Fatal("test setup did not cross the deadline during telemetry drain")
+	}
+	if leanExecutionTimedOut(nil, commandFinished, deadline, contextErrAtCommandReturn) {
+		t.Fatal("on-time successful command was relabeled timed out after telemetry drain")
+	}
+	if statusAtCommandReturn != leanExecutionContextActive || leanExecutionContextError(statusAtCommandReturn) != nil {
+		t.Fatalf("frozen on-time context status = %q, want active", statusAtCommandReturn)
+	}
+
+	if !leanExecutionTimedOut(errors.New("process killed"), deadline, deadline, context.DeadlineExceeded) ||
+		leanExecutionCompletionContextStatus(errors.New("process killed"), deadline, deadline, context.DeadlineExceeded) != leanExecutionContextDeadlineExceeded {
+		t.Fatal("deadline-terminated command was not classified as timed out")
+	}
+}
 
 func init() {
 	marker := os.Getenv(dockerLaunchMarkerEnv)
@@ -30,6 +58,23 @@ func TestLeanSnapshotManifestIsAnExplicitInvocationInput(t *testing.T) {
 	_, err := verifier.prepareLeanSnapshotRuntime(t.Context(), []string{"Init"})
 	if err == nil || !strings.Contains(err.Error(), "a qualified snapshot manifest is required") {
 		t.Fatalf("prepareLeanSnapshotRuntime(with ambient manifest only) error = %v, want fail-closed explicit-input refusal", err)
+	}
+}
+
+func TestLeanSnapshotDockerArgsUseConfiguredResourceProfile(t *testing.T) {
+	t.Setenv(leanContainerCPUsEnv, "6")
+	t.Setenv(leanContainerMemoryEnv, "8g")
+	base := newTestLeanSnapshot(t)
+
+	args, err := buildLeanSnapshotDockerArgs(
+		base.Manifest.ImageDigest, "mathcase-configured-profile", base.Manifest,
+		"", "", "", "", []string{"--version"},
+	)
+	if err != nil {
+		t.Fatalf("buildLeanSnapshotDockerArgs() error = %v", err)
+	}
+	if !containsArg(args, "--cpus=6") || !containsArg(args, "--memory=8g") {
+		t.Fatalf("configured Docker resource limits missing from argv: %v", args)
 	}
 }
 
@@ -252,8 +297,14 @@ func TestLeanCompilerRejectedDiagnosticDoesNotTreatSetupFailureAsProofRejection(
 	if leanCompilerRejectedDiagnostic("input file must be contained in root directory (/mathcase/work)") {
 		t.Fatal("Lean path setup error was classified as a rejected proof")
 	}
+	if leanCompilerRejectedDiagnostic("MathCaseCandidate.lean:3:8: error: `mathcase_candidate` has already been declared") {
+		t.Fatal("duplicate imported declaration was classified as a rejected proof")
+	}
 	if !leanCompilerRejectedDiagnostic("MathCaseCandidate.lean:3:0: error: unsolved goals") {
 		t.Fatal("Lean compiler error was not recognized as a proof rejection")
+	}
+	if !leanCompilerRejectedDiagnostic("MathCaseTransferConsumer.lean:6:8: error(lean.unknownIdentifier): Unknown identifier `mathcase_candidate`") {
+		t.Fatal("Lean 4 diagnostic code was not recognized as a proof rejection")
 	}
 }
 

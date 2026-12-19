@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/mathcase-named-bridge-candidate-v1.schema.json",
+  "title": "MathCase named bridge seed candidate overlay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "candidate_id", "seed_id", "seed_title", "domain_pair", "scope_mode",
+    "bridge_name_candidate", "mechanism_candidate", "direction_candidate_from_seed",
+    "canonical_example_candidate_from_seed", "candidate_grade", "proposal_status",
+    "existing_candidate_names", "existing_rule_ids", "seed_source_path", "seed_source_sha256",
+    "solves_on_domain", "returns_via", "item_specific_evidence_ids", "resolution_status"
+  ],
+  "properties": {
+    "schema_version": {"const": "mathcase-named-bridge-candidate-v1"},
+    "candidate_id": {"type": "string", "pattern": "^named-bridge-[a-f0-9]{20}$"},
+    "seed_id": {"type": "string", "pattern": "^NB-(0[1-9]|1[0-8])$"},
+    "seed_title": {"type": "string", "minLength": 1},
+    "domain_pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+    "scope_mode": {"enum": ["DOMAIN_FAMILY_PAIR_CANDIDATE_PRIOR", "EXACT_DOMAIN_PAIR_CANDIDATE_PRIOR"]},
+    "bridge_name_candidate": {"type": "string", "minLength": 1},
+    "mechanism_candidate": {"type": "string", "minLength": 1},
+    "direction_candidate_from_seed": {"type": "string", "minLength": 1},
+    "canonical_example_candidate_from_seed": {"type": "string", "minLength": 1},
+    "candidate_grade": {"const": "UNREVIEWED"},
+    "proposal_status": {"enum": ["REUSE_EXISTING_CANDIDATE", "ADDITIVE_CANDIDATE"]},
+    "existing_candidate_names": {"type": "array", "items": {"type": "string"}},
+    "existing_rule_ids": {"type": "array", "items": {"type": "string"}},
+    "seed_source_path": {"type": "string", "minLength": 1},
+    "seed_source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "solves_on_domain": {"type": "null"},
+    "returns_via": {"type": "null"},
+    "item_specific_evidence_ids": {"type": "array", "maxItems": 0},
+    "resolution_status": {"const": "NO_ITEM_SPECIFIC_SUPPORT"}
+  }
+}

@@ -387,13 +387,13 @@ func reopenDossierM6Snapshot(projectRoot, snapshotDirectory string, snapshotMani
 }
 
 func projectRelativeEvidencePath(projectRoot, evidencePath string, directory bool) (string, error) {
-	root, err := filepath.EvalSymlinks(projectRoot)
+	root, err := canonicalEvidencePath(projectRoot)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("resolve project root %q: %w", projectRoot, err)
 	}
-	resolved, err := filepath.EvalSymlinks(evidencePath)
+	resolved, err := canonicalEvidencePath(evidencePath)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("resolve evidence path %q: %w", evidencePath, err)
 	}
 	if directory {
 		info, err := os.Stat(resolved)
@@ -401,11 +401,29 @@ func projectRelativeEvidencePath(projectRoot, evidencePath string, directory boo
 			return "", errors.New("evidence path is not a directory")
 		}
 	}
-	relative, err := filepath.Rel(root, resolved)
-	if err != nil || relative == "." || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) || filepath.IsAbs(relative) {
-		return "", errors.New("evidence path must remain inside the project root")
+	if relative, ok := pathRelativeTo(root, resolved); ok && relative != "." {
+		return filepath.ToSlash(relative), nil
 	}
-	return filepath.ToSlash(relative), nil
+
+	// data/local is the one explicitly supported external mount. Resolve both
+	// sides before allowing it so an arbitrary junction elsewhere in the
+	// project cannot escape the project root.
+	localDataRoot, err := canonicalEvidencePath(filepath.Join(projectRoot, "data", "local"))
+	if err == nil {
+		if localRelative, ok := pathRelativeTo(localDataRoot, resolved); ok {
+			logicalRelative := filepath.Join("data", "local", localRelative)
+			return filepath.ToSlash(logicalRelative), nil
+		}
+	}
+	return "", errors.New("evidence path must remain inside the project root or its configured data/local mount")
+}
+
+func pathRelativeTo(root, path string) (string, bool) {
+	relative, err := filepath.Rel(root, path)
+	if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) || filepath.IsAbs(relative) {
+		return "", false
+	}
+	return relative, true
 }
 
 func m4DeclaresSourceName(source, declaration string) bool {

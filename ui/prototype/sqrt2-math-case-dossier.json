@@ -1,0 +1,142 @@
+{
+  "schema_version": "mathcase-local-proof-case-dossier-v1",
+  "case_id": "sqrt2-irrational-unified-local-r1",
+  "revision": 1,
+  "recorded_at_utc": "2026-10-27T14:39:24Z",
+  "status": "LOCAL_KNOWN_RESULT_CASE_DRAFT",
+  "title": "Why the square root of 2 is irrational",
+  "question": "Prove that the positive real square root of 2 is irrational.",
+  "informal_statement": "The positive real number whose square is 2 cannot be written as a ratio of integers with nonzero denominator.",
+  "formal_statement": "Irrational (Real.sqrt (2 : ℝ))",
+  "answer": "Irrational (Real.sqrt (2 : ℝ))",
+  "proof": {
+    "method": "Manually authored natural-number divisibility argument, connected to the rational and real statements through named Mathlib equivalences.",
+    "source_path": "proofs/first-rung/evidence/sqrt2-unified-r1/source.lean",
+    "source_sha256": "6de960a70fc2263b60e779a2e84461e0d200cbadc0b02aeb255a11e712179084",
+    "run_record_path": "proofs/first-rung/evidence/sqrt2-unified-r1/run-record.json",
+    "run_record_sha256": "9d73a4214ce05444ca95168ffacf85ea8fcb3bbf547061779c94778f9f82ca47",
+    "lean_output_path": "proofs/first-rung/evidence/sqrt2-unified-r1/lean-stdout.txt",
+    "lean_output_sha256": "8695cade39f1df0e1a748f27f5355de67afcca9473e4ef698f8f6fa4181cc666",
+    "result": "PASS",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "checked_declaration_count": 9,
+    "checked_declarations": [
+      "two_dvd_square_implies_two_dvd",
+      "sqrt2_cancel_even_numerator",
+      "sqrt2_even_numerator_forces_even_denominator",
+      "sqrt2_coprime_not_both_even",
+      "sqrt2_no_coprime_positive_numerator_denominator",
+      "rational_square_two_is_nat_square",
+      "nat_square_eq_two_via_coprime_contradiction",
+      "no_rational_square_root_two_via_coprime_contradiction",
+      "sqrt_two_irrational_from_coprime_contradiction"
+    ],
+    "observed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "sorryAx_present": false,
+    "pantograph": "NOT_RUN_FOR_THIS_MANUAL_COMPOSITE_PROOF",
+    "provider_calls": 0,
+    "provider_cost_usd": 0
+  },
+  "mathematical_structure": {
+    "checked_declarations": 9,
+    "helper_lemmas": 8,
+    "source_lines": 87,
+    "direct_lean_kernel_checks": 1,
+    "retrieval_runs": 0,
+    "solver_candidates": 0,
+    "proof_quality": "NOT_MEASURED",
+    "educational_effectiveness": "NOT_MEASURED",
+    "m6_proof_shape_measurement": "NOT_PERFORMED",
+    "novelty": "KNOWN_RESULT"
+  },
+  "proof_chunks": [
+    {
+      "id": "C1",
+      "title": "A prime dividing a square divides its root",
+      "declarations": ["two_dvd_square_implies_two_dvd"],
+      "source_lines": [6, 8],
+      "explanation": "From p² = 2q², 2 divides p². Since 2 is prime, Euclid's lemma gives 2 ∣ p. The Lean proof turns that divisibility into a witness p = 2k."
+    },
+    {
+      "id": "C2",
+      "title": "Substitute the even numerator and cancel",
+      "declarations": ["sqrt2_cancel_even_numerator"],
+      "source_lines": [10, 22],
+      "explanation": "Write p = 2k in p² = 2q². Reassociate the products, cancel the common factor 2 in the natural numbers, and obtain q² = 2k²."
+    },
+    {
+      "id": "C3",
+      "title": "The denominator is even too",
+      "declarations": ["sqrt2_even_numerator_forces_even_denominator"],
+      "source_lines": [24, 29],
+      "explanation": "The new equation shows 2 divides q². Apply the prime-divisor lemma again to get 2 ∣ q."
+    },
+    {
+      "id": "C4",
+      "title": "Coprimality rules out a shared factor 2",
+      "declarations": ["sqrt2_coprime_not_both_even", "sqrt2_no_coprime_positive_numerator_denominator"],
+      "source_lines": [31, 52],
+      "explanation": "A common divisor of coprime naturals must be 1. The proof makes that common divisor 2, then contradicts 2 ≠ 1."
+    },
+    {
+      "id": "C5",
+      "title": "Carry the contradiction from naturals to the real square root",
+      "declarations": ["rational_square_two_is_nat_square", "nat_square_eq_two_via_coprime_contradiction", "no_rational_square_root_two_via_coprime_contradiction", "sqrt_two_irrational_from_coprime_contradiction"],
+      "source_lines": [54, 85],
+      "explanation": "A rational square root would normalize to a natural square n² = 2. Set p = n and q = 1 in the coprime theorem; this would make 1 even. That rules out rational square roots. Mathlib's general criterion for nonnegative rational square roots then yields Irrational (Real.sqrt 2)."
+    }
+  ],
+  "evidence_files": {
+    "source": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/source.lean",
+      "sha256": "6de960a70fc2263b60e779a2e84461e0d200cbadc0b02aeb255a11e712179084"
+    },
+    "run_record": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/run-record.json",
+      "sha256": "9d73a4214ce05444ca95168ffacf85ea8fcb3bbf547061779c94778f9f82ca47"
+    },
+    "lean_output": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/lean-stdout.txt",
+      "sha256": "8695cade39f1df0e1a748f27f5355de67afcca9473e4ef698f8f6fa4181cc666"
+    },
+    "explanation_drafts": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/explanation-drafts-r1.json",
+      "sha256": "ce23b685035e72733f8b995f8d4fb6280e7d1b5cfff3e39d40d22df98075ccc7"
+    },
+    "readme": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/README.md",
+      "sha256": "02cd2c04df40350040d76ac4da9839c528542da8ef462ab9e4478491070d7735"
+    },
+    "checksums": {
+      "path": "proofs/first-rung/evidence/sqrt2-unified-r1/SHA256SUMS.txt",
+      "sha256": "a6f983920a6c7b5ed7863938de9211f3093131eea444327ea19549c77297be23"
+    }
+  },
+  "five_explanation_drafts_path": "proofs/first-rung/evidence/sqrt2-unified-r1/explanation-drafts-r1.json",
+  "review_questions": [
+    "Does the informal statement match Irrational (Real.sqrt (2 : ℝ))?",
+    "Is the route from a rational square root to a natural square stated clearly?",
+    "Does the (n,1) specialization of the coprime theorem read correctly?",
+    "Do the five audience-level drafts explain the checked proof without implying that the valuation alternative was formalized?"
+  ],
+  "dossier_state": {
+    "statement_review": "PENDING_INDEPENDENT_REVIEW",
+    "m0_binding": "NOT_BOUND",
+    "local_lean_check": "PASSED_HASH_BOUND_KNOWN_RESULT",
+    "standard_m4_receipt": "NOT_CREATED",
+    "m6": "NOT_PERFORMED",
+    "m7": "NOT_PERFORMED",
+    "m8": "LOCAL_UNSIGNED_CASE_DRAFT_ONLY",
+    "case_gate_promotion": "NONE",
+    "training_use": "NOT_AUTHORIZED",
+    "public_export": "NOT_CLEARED",
+    "review_identity": "NO_QUALIFIED_REVIEWER_BOUND"
+  },
+  "review_store": {
+    "scope": "LOCAL_BROWSER_NOTES_BOUND_TO_CASE_DOSSIER_SHA256",
+    "identity_status": "UNVERIFIED_LOCAL_BROWSER_NOTE",
+    "gate_effect": "NONE",
+    "m7_effect": "NONE",
+    "training_effect": "NOT_AUTHORIZED"
+  }
+}

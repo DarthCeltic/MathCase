@@ -65,7 +65,7 @@ func verifyDossierLeanExecutionReceipts(root string, dossier domain.Dossier) (*d
 		return audit, err
 	}
 	audit.ReceiptSchema = receipt.SchemaVersion
-	if receipt.SchemaVersion != "mathcase-lean-verification-v3" {
+	if receipt.SchemaVersion != solver.LeanVerificationSchema {
 		audit.Status = "INCOMPLETE_LEGACY_PROVENANCE"
 		audit.Provenance = "EXECUTION_BOUND_RECEIPT_WITHOUT_RETAINED_INPUT_OR_DOCKER_ARGV"
 		audit.Warnings = []string{"This legacy receipt records a real Lean result, but does not retain the exact proof input or outer sandbox invocation; it cannot satisfy the current M8 execution-chain gate."}

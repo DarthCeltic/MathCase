@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/flywheel/attackability-forecast-output-v2.schema.json",
+  "title": "MathCase attackability forecast model response",
+  "description": "Structured raw response captured before work attempts and bound to the exact typed input bundle and prediction-time feature profile. This does not authenticate the model surface.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "target", "model_id", "model_identity_captured_at_utc", "predicted_at_utc", "success_probability", "horizon_proof_attempts", "solver_configuration_sha256", "forecast_input_sha256", "feature_profile_sha256"],
+  "properties": {
+    "schema_version": { "const": "mathcase-attackability-forecast-output-v2" },
+    "record_id": { "type": "string", "minLength": 1 },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["problem_id", "statement_id", "catalog_snapshot_sha256", "statement_sha256"],
+      "properties": {
+        "problem_id": { "type": "string", "minLength": 1 },
+        "statement_id": { "type": "string", "minLength": 1 },
+        "catalog_snapshot_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+        "statement_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" }
+      }
+    },
+    "model_id": { "type": "string", "minLength": 1 },
+    "model_identity_captured_at_utc": { "type": "string", "format": "date-time" },
+    "model_snapshot_id": { "type": "string", "minLength": 1 },
+    "predicted_at_utc": { "type": "string", "format": "date-time" },
+    "success_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "horizon_proof_attempts": { "type": "integer", "minimum": 1 },
+    "solver_configuration_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+    "forecast_input_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" },
+    "feature_profile_sha256": { "$ref": "attackability-outcome-v2.schema.json#/$defs/sha256" }
+  }
+}

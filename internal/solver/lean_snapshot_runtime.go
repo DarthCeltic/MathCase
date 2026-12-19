@@ -12,19 +12,21 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
 type leanSnapshotRuntime struct {
-	Imports        []string
-	Docker         string
-	Image          string
-	Manifest       LeanSnapshotManifest
-	ManifestPath   string
-	ManifestSHA256 string
-	ImageCheck     LeanSnapshotImageCheck
+	Imports           []string
+	ImportedArtifacts []LeanImportedArtifactReceipt
+	Docker            string
+	Image             string
+	Manifest          LeanSnapshotManifest
+	ManifestPath      string
+	ManifestSHA256    string
+	ImageCheck        LeanSnapshotImageCheck
 }
 
 type LeanSnapshotImageCheck struct {
@@ -67,7 +69,23 @@ func (v LeanVerifier) loadQualifiedSnapshot(imports []string) (leanSnapshotRunti
 	if manifest.Toolchain != toolchain {
 		return leanSnapshotRuntime{}, fmt.Errorf("lean verifier: snapshot toolchain %q does not match requested toolchain %q", manifest.Toolchain, toolchain)
 	}
+	if err := v.ImportedArtifact.Validate(imports); err != nil {
+		return leanSnapshotRuntime{}, fmt.Errorf("lean verifier: imported MathCase artifact: %w", err)
+	}
+	importedModule := ""
+	if v.ImportedArtifact != nil {
+		importedModule = v.ImportedArtifact.ModuleName
+		if containsString(manifest.AllowedImports, importedModule) ||
+			v.ImportedArtifact.SourceSnapshotID != manifest.SnapshotID ||
+			v.ImportedArtifact.SourceSnapshotManifestSHA256 != manifestSHA ||
+			v.ImportedArtifact.SourceImage != image || v.ImportedArtifact.SourceToolchain != manifest.Toolchain {
+			return leanSnapshotRuntime{}, errors.New("lean verifier: imported artifact does not match or conflicts with the qualified snapshot")
+		}
+	}
 	for _, imported := range imports {
+		if imported == importedModule {
+			continue
+		}
 		if !containsString(manifest.AllowedImports, imported) {
 			return leanSnapshotRuntime{}, fmt.Errorf("lean verifier: requested import %q is outside the qualified snapshot import closure", imported)
 		}
@@ -77,14 +95,15 @@ func (v LeanVerifier) loadQualifiedSnapshot(imports []string) (leanSnapshotRunti
 			return leanSnapshotRuntime{}, fmt.Errorf("lean verifier: supplied working project does not match its qualified source manifest: %w", err)
 		}
 	}
-	return leanSnapshotRuntime{
-		Imports:        append([]string(nil), imports...),
-		Docker:         docker,
-		Image:          image,
-		Manifest:       manifest,
-		ManifestPath:   manifestPath,
+	runtime := leanSnapshotRuntime{
+		Imports: append([]string(nil), imports...),
+		Docker:  docker, Image: image, Manifest: manifest, ManifestPath: manifestPath,
 		ManifestSHA256: manifestSHA,
-	}, nil
+	}
+	if v.ImportedArtifact != nil {
+		runtime.ImportedArtifacts = []LeanImportedArtifactReceipt{*v.ImportedArtifact.receipt()}
+	}
+	return runtime, nil
 }
 
 // prepareLeanSnapshotRuntime adds the live Docker image-label preflight after
@@ -209,11 +228,50 @@ func validateLeanSnapshotInvocation(execution LeanSandboxExecution, image, modul
 			return errors.New("typed import consumer changes pinned compiler options or source")
 		}
 	}
-	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--cpus=2", "--memory=4g", "--pids-limit=128", "--tmpfs", "/mathcase/work:rw,noexec,nosuid,nodev,size=128m,mode=1777", "/mathcase/cache:rw,noexec,nosuid,nodev,size=512m,mode=1777", "--entrypoint=lean", image, "--env=LEAN_PATH=" + moduleSearchPath}
+	baseSearchPath := ""
+	importedModules := []string(nil)
+	if len(importRuntime) > 1 {
+		return errors.New("Lean snapshot invocation has ambiguous qualified runtime evidence")
+	}
+	if len(importRuntime) == 1 {
+		baseSearchPath = strings.Join(importRuntime[0].Manifest.ModuleSearchPath, ":")
+		var err error
+		importedModules, err = validateLeanImportedArtifactReceipts(importRuntime[0].ImportedArtifacts, importRuntime[0].Imports)
+		if err != nil {
+			return err
+		}
+	}
+	expectedSearchPath := moduleSearchPath
+	if baseSearchPath != "" {
+		expectedSearchPath = leanSnapshotModuleSearchPath(importRuntime[0].Manifest, importedModules)
+	}
+	if moduleSearchPath != expectedSearchPath {
+		return errors.New("Lean snapshot invocation module search path does not match its qualified imported artifacts")
+	}
+	importMountCount := 0
+	for _, arg := range args {
+		if strings.Contains(arg, ",target=/mathcase/imports") {
+			if !strings.HasPrefix(arg, "type=bind,source=") || !strings.HasSuffix(arg, ",target=/mathcase/imports,readonly") {
+				return errors.New("Lean snapshot invocation has a malformed imported artifact mount")
+			}
+			source := strings.TrimSuffix(strings.TrimPrefix(arg, "type=bind,source="), ",target=/mathcase/imports,readonly")
+			if source == "" || strings.Contains(source, ",") {
+				return errors.New("Lean snapshot invocation has an invalid imported artifact mount source")
+			}
+			importMountCount++
+		}
+	}
+	if (len(importedModules) == 0 && importMountCount != 0) || (len(importedModules) == 1 && importMountCount != 1) {
+		return errors.New("Lean snapshot invocation imported artifact mount count does not match its receipt")
+	}
+	required := []string{"run", "--rm", "--pull=never", "--network=none", "--read-only", "--user=65532:65532", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=128", "--tmpfs", "/mathcase/work:rw,noexec,nosuid,nodev,size=128m,mode=1777", "/mathcase/cache:rw,noexec,nosuid,nodev,size=512m,mode=1777", "--entrypoint=lean", image, "--env=LEAN_PATH=" + moduleSearchPath}
 	for _, value := range required {
 		if !containsArg(args, value) {
 			return fmt.Errorf("Lean snapshot invocation is missing required argument %q", value)
 		}
+	}
+	if _, err := leanSandboxResourceProfileFromArgs(args); err != nil {
+		return fmt.Errorf("Lean snapshot invocation has an invalid resource profile: %w", err)
 	}
 	if !containsConsecutiveArgs(args, "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777") ||
 		!containsArg(args, "--env=HOME=/tmp") || !containsArg(args, "--env=TMPDIR=/tmp") || !containsArg(args, "--env=TMP=/tmp") {
@@ -237,6 +295,68 @@ func validateLeanSnapshotInvocation(execution LeanSandboxExecution, image, modul
 		return errors.New("Lean snapshot version invocation unexpectedly includes candidate/output mounts or omits --version")
 	}
 	return nil
+}
+
+// Validate the separate read-only audit container without treating its output
+// as output from the candidate compiler.
+func validateLeanBoundAuditInvocation(execution LeanSandboxExecution, runtime leanSnapshotRuntime, allowed []string) error {
+	args := execution.CommandArgv
+	entry := -1
+	for i, arg := range args {
+		if arg == "--entrypoint=lean" {
+			entry = i
+			break
+		}
+	}
+	tail := append([]string{runtime.Image, "--run", "/mathcase/input/MathCaseDriver.lean", "mathcase_candidate"}, allowed...)
+	if entry < 0 || !reflect.DeepEqual(args[entry+1:], tail) || execution.ImportPreparation != nil {
+		return errors.New("Lean bound audit has an unexpected command")
+	}
+	var base []string
+	mounts, paths := 0, 0
+	for i := 0; i < entry; i++ {
+		if args[i] == "--mount" && i+1 < entry && strings.HasPrefix(args[i+1], "type=bind,source=") &&
+			strings.HasSuffix(args[i+1], ",target=/mathcase/bound,readonly") {
+			mounts++
+			i++
+			continue
+		}
+		if args[i] == "--env=LEAN_PATH=/mathcase/bound:"+strings.Join(runtime.Manifest.ModuleSearchPath, ":") {
+			paths++
+			continue
+		}
+		base = append(base, args[i])
+	}
+	if mounts != 1 || paths != 1 {
+		return errors.New("Lean bound audit lacks its unique read-only artifact mount")
+	}
+	// Reuse the common isolation checks with a synthetic output mount. The
+	// actual audit command above has no writable host output mount.
+	base = append(base, "--mount", "type=bind,source=unused,target=/mathcase/output",
+		"--entrypoint=lean", runtime.Image, "--root=/mathcase/input", "-o",
+		"/mathcase/output/MathCaseDriver.olean", "/mathcase/input/MathCaseDriver.lean")
+	copyExecution := execution
+	copyExecution.CommandArgv = base
+	return validateLeanSnapshotInvocation(copyExecution, runtime.Image,
+		strings.Join(runtime.Manifest.ModuleSearchPath, ":"), "MathCaseDriver.lean", "MathCaseDriver.olean", true)
+}
+
+func validateLeanBoundKernelInvocation(execution LeanSandboxExecution, runtime leanSnapshotRuntime, allowed []string) error {
+	args := append([]string(nil), execution.CommandArgv...)
+	entry := -1
+	for i, arg := range args {
+		if arg == "--entrypoint=leanchecker" {
+			entry = i
+			break
+		}
+	}
+	if entry < 0 || !reflect.DeepEqual(args[entry+1:], []string{runtime.Image, "MathCaseCandidate"}) {
+		return errors.New("Lean kernel recheck has an unexpected command")
+	}
+	args = append(args[:entry], "--entrypoint=lean", runtime.Image, "--run", "/mathcase/input/MathCaseDriver.lean", "mathcase_candidate")
+	args = append(args, allowed...)
+	execution.CommandArgv = args
+	return validateLeanBoundAuditInvocation(execution, runtime, allowed)
 }
 
 func ensureJSONEOF(decoder *json.Decoder) error {
@@ -384,13 +504,42 @@ func verifyLeanCandidateInput(path, expectedSHA256 string) error {
 	return nil
 }
 
-func buildLeanSnapshotDockerArgs(image, containerName string, manifest LeanSnapshotManifest, candidatePath, candidateName, artifactRoot, artifactName string, leanArgs []string) ([]string, error) {
+func buildLeanSnapshotDockerArgs(image, containerName string, manifest LeanSnapshotManifest, candidatePath, candidateName, artifactRoot, artifactName string, leanArgs []string, importedArtifactRoot ...string) ([]string, error) {
 	if !validImageDigest(image) || manifest.ImageDigest != image {
 		return nil, errors.New("Lean snapshot image argument does not match its manifest")
+	}
+	profile, err := configuredLeanSandboxResourceProfile()
+	if err != nil {
+		return nil, fmt.Errorf("Lean snapshot sandbox: %w", err)
 	}
 	queueLabelArgs, err := queueRunContainerLabelArgs()
 	if err != nil {
 		return nil, err
+	}
+	if len(importedArtifactRoot) > 1 {
+		return nil, errors.New("Lean snapshot accepts at most one imported artifact directory")
+	}
+	moduleSearchPath := strings.Join(manifest.ModuleSearchPath, ":")
+	var importedMount string
+	if len(importedArtifactRoot) == 1 && importedArtifactRoot[0] != "" {
+		root := importedArtifactRoot[0]
+		info, statErr := os.Lstat(root)
+		entries, readErr := os.ReadDir(root)
+		if statErr != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() || readErr != nil || len(entries) != 1 {
+			return nil, errors.New("Lean imported artifact mount must contain exactly one supported .olean file in a dedicated directory")
+		}
+		moduleName := strings.TrimSuffix(entries[0].Name(), ".olean")
+		moduleInfo, moduleErr := os.Lstat(filepath.Join(root, entries[0].Name()))
+		if !strings.HasSuffix(entries[0].Name(), ".olean") || !supportedLeanImportedArtifactModule(moduleName) || moduleErr != nil ||
+			moduleInfo.Mode()&os.ModeSymlink != 0 || !moduleInfo.Mode().IsRegular() {
+			return nil, errors.New("Lean imported artifact mount must contain one regular, allowlisted MathCase module in a dedicated directory")
+		}
+		source, mountErr := dockerMountSource(root)
+		if mountErr != nil {
+			return nil, fmt.Errorf("resolve imported artifact mount: %w", mountErr)
+		}
+		importedMount = "type=bind,source=" + source + ",target=/mathcase/imports,readonly"
+		moduleSearchPath = "/mathcase/imports:" + moduleSearchPath
 	}
 	args := []string{
 		"run", "--rm", "--name", containerName,
@@ -399,15 +548,18 @@ func buildLeanSnapshotDockerArgs(image, containerName string, manifest LeanSnaps
 	args = append(args,
 		"--pull=never", "--network=none", "--read-only", "--user=65532:65532",
 		"--cap-drop=ALL", "--security-opt=no-new-privileges:true",
-		"--cpus=2", "--memory=4g", "--pids-limit=128",
+		"--cpus="+profile.cpus, "--memory="+profile.memory, "--pids-limit=128",
 		"--ulimit", fmt.Sprintf("fsize=%d:%d", maxCompiledArtifactBytes, maxCompiledArtifactBytes),
 		"--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
 		"--tmpfs", "/mathcase/work:rw,noexec,nosuid,nodev,size=128m,mode=1777",
 		"--tmpfs", "/mathcase/cache:rw,noexec,nosuid,nodev,size=512m,mode=1777",
 		"--workdir=/mathcase/work", "--env=HOME=/tmp", "--env=TMPDIR=/tmp", "--env=TMP=/tmp",
 		"--env=LAKE_HOME=/mathcase/cache", "--env=LEAN_SYSROOT=/opt/lean",
-		"--env=LEAN_PATH="+strings.Join(manifest.ModuleSearchPath, ":"),
+		"--env=LEAN_PATH="+moduleSearchPath,
 	)
+	if importedMount != "" {
+		args = append(args, "--mount", importedMount)
+	}
 	if candidatePath != "" {
 		if filepath.Base(candidateName) != candidateName || candidateName == "." || candidateName == ".." || strings.ContainsAny(candidateName, `/\\`) {
 			return nil, errors.New("Lean candidate source name must be a single filename")
@@ -442,10 +594,87 @@ func buildLeanSnapshotDockerArgs(image, containerName string, manifest LeanSnaps
 }
 
 func runLeanSnapshotCommand(ctx context.Context, runtime leanSnapshotRuntime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName string, leanArgs []string, outputLimit int) (*boundedCapture, *boundedCapture, error, LeanSandboxExecution) {
-	return runLeanSnapshotPreparedCommand(ctx, runtime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName, leanArgs, outputLimit, nil)
+	return runLeanSnapshotPreparedCommand(ctx, runtime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName, leanArgs, outputLimit, nil, false)
 }
 
-func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRuntime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName string, leanArgs []string, outputLimit int, prepared *preparedLeanImports) (*boundedCapture, *boundedCapture, error, LeanSandboxExecution) {
+func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRuntime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName string, leanArgs []string, outputLimit int, prepared *preparedLeanImports, requirePreparation bool, importedArtifactRoot ...string) (*boundedCapture, *boundedCapture, error, LeanSandboxExecution) {
+	return runLeanSnapshotBoundCommand(ctx, runtime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName, leanArgs, outputLimit, prepared, requirePreparation, "", importedArtifactRoot...)
+}
+
+// runLeanSnapshotBoundCommand is the shared launcher. A non-empty boundDir mounts the
+// trusted audit artifacts read-only for the isolated audit; it is refused with prepared imports.
+func runLeanSnapshotBoundCommand(ctx context.Context, runtime leanSnapshotRuntime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName string, leanArgs []string, outputLimit int, prepared *preparedLeanImports, requirePreparation bool, boundDir string, importedArtifactRoot ...string) (*boundedCapture, *boundedCapture, error, LeanSandboxExecution) {
+	label := leanStepLabel(candidateName, leanArgs)
+	step := leanStepLogFrom(ctx).begin(ctx, label)
+	stepCtx, cancelStep, limit := newLeanStepContext(ctx)
+	defer cancelStep()
+	stdout, stderr, runErr, execution := runLeanSnapshotBoundContainer(step.bind(stepCtx), runtime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName, leanArgs, outputLimit, prepared, requirePreparation, boundDir, importedArtifactRoot...)
+	if limit > 0 && runErr != nil && execution.TimedOut {
+		runErr = &LeanStepDeadlineError{Step: label, Limit: limit, Ceiling: leanRequestCeilingReached(ctx, execution.FinishedAtUTC), Err: runErr}
+	}
+	step.finish(runErr, execution)
+	return stdout, stderr, runErr, execution
+}
+
+type leanStepTimeoutKey struct{}
+type leanRequestCeilingKey struct{}
+
+type leanRequestCeiling struct {
+	deadline time.Time
+	limit    time.Duration
+}
+
+// newLeanRequestContext bounds one verification request: every container step
+// gets its own stepTimeout, and the whole request has an overall ceiling.
+func newLeanRequestContext(parent context.Context, stepTimeout, ceiling time.Duration) (context.Context, context.CancelFunc) {
+	if stepTimeout <= 0 {
+		stepTimeout = defaultLeanTimeout
+	}
+	if ceiling <= 0 {
+		ceiling = defaultLeanRequestCeiling
+	}
+	ctx, cancel := context.WithTimeout(parent, ceiling)
+	deadline, _ := ctx.Deadline()
+	ctx = context.WithValue(ctx, leanRequestCeilingKey{}, leanRequestCeiling{deadline: deadline, limit: ceiling})
+	return context.WithValue(ctx, leanStepTimeoutKey{}, stepTimeout), cancel
+}
+
+// newLeanStepContext gives one container step its own deadline under the
+// request's ceiling. Without a request context it changes nothing (limit 0).
+func newLeanStepContext(ctx context.Context) (context.Context, context.CancelFunc, time.Duration) {
+	limit, _ := ctx.Value(leanStepTimeoutKey{}).(time.Duration)
+	if limit <= 0 {
+		return ctx, func() {}, 0
+	}
+	stepCtx, cancel := context.WithTimeout(ctx, limit)
+	return stepCtx, cancel, limit
+}
+
+func leanRequestCeilingReached(ctx context.Context, finishedAt time.Time) bool {
+	ceiling, ok := ctx.Value(leanRequestCeilingKey{}).(leanRequestCeiling)
+	return ok && !finishedAt.Before(ceiling.deadline)
+}
+
+// LeanStepDeadlineError names the container step whose deadline ended it, and
+// whether it was the per-step limit or the whole request's ceiling.
+type LeanStepDeadlineError struct {
+	Step    string
+	Limit   time.Duration
+	Ceiling bool
+	Err     error
+}
+
+func (e *LeanStepDeadlineError) Error() string {
+	reason := fmt.Sprintf("the %s per-step limit", e.Limit)
+	if e.Ceiling {
+		reason = "the request ceiling"
+	}
+	return fmt.Sprintf("lean step %s: DEADLINE_EXCEEDED at %s: %v", e.Step, reason, e.Err)
+}
+
+func (e *LeanStepDeadlineError) Unwrap() error { return e.Err }
+
+func runLeanSnapshotBoundContainer(ctx context.Context, runtime leanSnapshotRuntime, candidatePath, candidateName, candidateSHA256, artifactRoot, artifactName string, leanArgs []string, outputLimit int, prepared *preparedLeanImports, requirePreparation bool, boundDir string, importedArtifactRoot ...string) (*boundedCapture, *boundedCapture, error, LeanSandboxExecution) {
 	stdout := newBoundedCapture(outputLimit)
 	stderr := newBoundedCapture(outputLimit)
 	execution := LeanSandboxExecution{DockerExecutable: runtime.Docker, ExecutionMode: LeanExecutionModeDirect}
@@ -460,9 +689,30 @@ func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRun
 			return stdout, stderr, fmt.Errorf("Lean snapshot candidate preflight failed before container launch: %w", err), execution
 		}
 	}
-	args, err := buildLeanSnapshotDockerArgs(runtime.Image, containerName, runtime.Manifest, candidatePath, candidateName, artifactRoot, artifactName, leanArgs)
+	args, err := buildLeanSnapshotDockerArgs(runtime.Image, containerName, runtime.Manifest, candidatePath, candidateName, artifactRoot, artifactName, leanArgs, importedArtifactRoot...)
 	if err != nil {
 		return stdout, stderr, err, execution
+	}
+	if boundDir != "" {
+		if prepared != nil || candidateName != "MathCaseDriver.lean" || artifactRoot != "" {
+			return stdout, stderr, errors.New("invalid bound audit invocation"), execution
+		}
+		mount, mountErr := dockerMountSource(boundDir)
+		if mountErr != nil {
+			return stdout, stderr, mountErr, execution
+		}
+		for i, arg := range args {
+			if arg == "--entrypoint=lean" {
+				extra := []string{"--mount", "type=bind,source=" + mount + ",target=/mathcase/bound,readonly",
+					"--env=LEAN_PATH=/mathcase/bound:" + strings.Join(runtime.Manifest.ModuleSearchPath, ":")}
+				args = append(append(append([]string(nil), args[:i]...), extra...), args[i:]...)
+				if len(leanArgs) == 1 && leanArgs[0] == "MathCaseCandidate" {
+					index := i + len(extra)
+					args[index] = "--entrypoint=leanchecker"
+				}
+				break
+			}
+		}
 	}
 	if prepared != nil {
 		evidence := prepared.evidence
@@ -498,13 +748,17 @@ func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRun
 	command := exec.CommandContext(runCtx, runtime.Docker, args...)
 	command.Stdout = stdout
 	command.Stderr = stderr
+	runDeadline, _ := runCtx.Deadline()
 	execution.StartedAtUTC = time.Now().UTC()
 	if execution.ImportPreparation != nil {
 		receipt, receiptErr := decodeLeanImportReceipt(execution.ImportPreparation.ProducerReceipt)
 		if receiptErr != nil || validateLeanImportReceipt(receipt, runtime, runtime.Imports, execution.StartedAtUTC) != nil {
+			if requirePreparation {
+				return stdout, stderr, errors.New("required import preparation failed its final reopen check; cold fallback is disabled"), execution
+			}
 			// Preparation may expire during staging. Select the existing cold
 			// command before any Lean process starts; never retry after launch.
-			coldArgs, coldErr := buildLeanSnapshotDockerArgs(runtime.Image, containerName, runtime.Manifest, candidatePath, candidateName, artifactRoot, artifactName, leanArgs)
+			coldArgs, coldErr := buildLeanSnapshotDockerArgs(runtime.Image, containerName, runtime.Manifest, candidatePath, candidateName, artifactRoot, artifactName, leanArgs, importedArtifactRoot...)
 			if coldErr != nil {
 				return stdout, stderr, coldErr, execution
 			}
@@ -514,8 +768,16 @@ func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRun
 			command.Stdout, command.Stderr = stdout, stderr
 		}
 	}
+	stopResourceSamples := sampleLeanContainerResources(runtime.Docker, containerName)
+	stopPhaseLog := leanStepFromContext(ctx).launch(runtime.Docker, containerName)
 	runErr := command.Run()
-	execution.FinishedAtUTC = time.Now().UTC()
+	stopPhaseLog()
+	commandFinishedAt := time.Now().UTC()
+	commandContextErr := runCtx.Err()
+	execution.FinishedAtUTC = commandFinishedAt
+	execution.ContextStatusAtCompletion = leanExecutionCompletionContextStatus(runErr, commandFinishedAt, runDeadline, commandContextErr)
+	execution.TimedOut = leanExecutionTimedOut(runErr, commandFinishedAt, runDeadline, commandContextErr)
+	execution.ResourceSamples = stopResourceSamples()
 	if runErr == nil {
 		code := 0
 		execution.ExitCode = &code
@@ -527,8 +789,10 @@ func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRun
 		}
 	}
 	outputLimited := stdout.truncated || stderr.truncated
-	execution.TimedOut = errors.Is(ctx.Err(), context.DeadlineExceeded)
-	if ctx.Err() != nil || outputLimited {
+	if execution.TimedOut {
+		execution.ContainerState = inspectLeanContainerState(runtime.Docker, containerName)
+	}
+	if commandContextErr != nil || outputLimited {
 		execution.CleanupAttempted = true
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		cleanup := exec.CommandContext(cleanupCtx, runtime.Docker, "rm", "--force", containerName)
@@ -548,6 +812,74 @@ func runLeanSnapshotPreparedCommand(ctx context.Context, runtime leanSnapshotRun
 		cancel()
 	}
 	return stdout, stderr, runErr, execution
+}
+
+func sampleLeanContainerResources(docker, container string) func() []LeanContainerResourceSample {
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	var samples []LeanContainerResourceSample
+	var samplesMu sync.Mutex
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				output, err := exec.CommandContext(ctx, docker, "stats", "--no-stream", "--format", "{{.MemUsage}}|{{.CPUPerc}}|{{.PIDs}}", container).Output()
+				cancel()
+				sample := LeanContainerResourceSample{ObservedAtUTC: time.Now().UTC()}
+				if err != nil {
+					sample.Error = err.Error()
+				} else {
+					parts := strings.Split(strings.TrimSpace(string(output)), "|")
+					if len(parts) != 3 || strings.TrimSpace(string(output)) == "" {
+						sample.Error = "Docker stats returned an unexpected record"
+					} else {
+						sample.Memory, sample.CPUPercent, sample.PIDs = parts[0], parts[1], parts[2]
+					}
+				}
+				samplesMu.Lock()
+				samples = append(samples, sample)
+				samplesMu.Unlock()
+			}
+		}
+	}()
+	return func() []LeanContainerResourceSample {
+		close(stop)
+		<-done
+		samplesMu.Lock()
+		defer samplesMu.Unlock()
+		return append([]LeanContainerResourceSample(nil), samples...)
+	}
+}
+
+func inspectLeanContainerState(docker, container string) *LeanContainerState {
+	state := &LeanContainerState{ObservedAtUTC: time.Now().UTC()}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	output, err := exec.CommandContext(ctx, docker, "inspect", "--format", "{{.State.Status}}|{{.State.OOMKilled}}|{{.State.ExitCode}}", container).Output()
+	if err != nil {
+		state.Error = err.Error()
+		return state
+	}
+	parts := strings.Split(strings.TrimSpace(string(output)), "|")
+	if len(parts) != 3 {
+		state.Error = "Docker inspect returned an unexpected state record"
+		return state
+	}
+	state.Status = parts[0]
+	if parts[1] == "true" || parts[1] == "false" {
+		value := parts[1] == "true"
+		state.OOMKilled = &value
+	}
+	if value, err := strconv.Atoi(parts[2]); err == nil {
+		state.ExitCode = &value
+	}
+	return state
 }
 
 // newLeanPhaseContext gives each isolated Lean process its own timeout budget.
@@ -578,4 +910,196 @@ func runLeanSnapshotVersion(ctx context.Context, runtime leanSnapshotRuntime, ou
 	}
 	check.Version = version
 	return check, nil
+}
+
+// leanStepEvent is one line of the optional per-step timing log. It records when
+// each container step started and finished, how much of the shared deadline was
+// left, and which Docker phase the container was seen in. It is a diagnostic
+// record only; it is never part of a receipt or a verdict.
+type leanStepEvent struct {
+	Step                        string    `json:"step"`
+	Event                       string    `json:"event"` // start, launch, docker_phase, finish
+	AtUTC                       time.Time `json:"at_utc"`
+	ContainerName               string    `json:"container_name,omitempty"`
+	DockerPhase                 string    `json:"docker_phase,omitempty"`
+	BudgetRemainingMilliseconds *int64    `json:"budget_remaining_ms,omitempty"`
+	ElapsedMilliseconds         int64     `json:"elapsed_ms,omitempty"`
+	ExitCode                    *int      `json:"exit_code,omitempty"`
+	ContextStatus               string    `json:"context_status,omitempty"`
+	TimedOut                    bool      `json:"timed_out,omitempty"`
+	Error                       string    `json:"error,omitempty"`
+}
+
+type leanStepLog struct {
+	mu   sync.Mutex
+	file *os.File
+}
+
+type leanStepLogKey struct{}
+type leanStepKey struct{}
+
+// openLeanStepLog opens (appending) a JSON-lines step log. An empty path means no log.
+func openLeanStepLog(path string) (*leanStepLog, error) {
+	if path == "" {
+		return nil, nil
+	}
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		return nil, fmt.Errorf("lean step log: %w", err)
+	}
+	return &leanStepLog{file: file}, nil
+}
+
+func (l *leanStepLog) Close() error {
+	if l == nil {
+		return nil
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.file.Close()
+}
+
+func (l *leanStepLog) write(event leanStepEvent) {
+	if l == nil {
+		return
+	}
+	data, err := json.Marshal(event)
+	if err != nil {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	_, _ = l.file.Write(append(data, '\n'))
+}
+
+func withLeanStepLog(ctx context.Context, log *leanStepLog) context.Context {
+	if log == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, leanStepLogKey{}, log)
+}
+
+func leanStepLogFrom(ctx context.Context) *leanStepLog {
+	log, _ := ctx.Value(leanStepLogKey{}).(*leanStepLog)
+	return log
+}
+
+// leanStepLabel names a container step from its fixed inputs.
+func leanStepLabel(candidateName string, leanArgs []string) string {
+	switch {
+	case len(leanArgs) == 1 && leanArgs[0] == "--version":
+		return "version-check"
+	case candidateName == "MathCaseTrusted.lean":
+		return "audit-build-trusted"
+	case candidateName == "MathCaseAudit.lean":
+		return "audit-build-checker"
+	case candidateName == "MathCaseDriver.lean" && len(leanArgs) == 1 && leanArgs[0] == "MathCaseCandidate":
+		return "audit-kernel-recheck"
+	case candidateName == "MathCaseDriver.lean":
+		return "audit-run"
+	}
+	return "candidate-compile"
+}
+
+type leanStepRecord struct {
+	log         *leanStepLog
+	step        string
+	started     time.Time
+	deadline    time.Time
+	hasDeadline bool
+}
+
+func leanBudgetRemaining(ctx context.Context) *int64 {
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		return nil
+	}
+	remaining := time.Until(deadline).Milliseconds()
+	return &remaining
+}
+
+// begin records the start of a step. It is nil-safe: with no log it returns a no-op record.
+func (l *leanStepLog) begin(ctx context.Context, step string) *leanStepRecord {
+	if l == nil {
+		return nil
+	}
+	now := time.Now().UTC()
+	l.write(leanStepEvent{Step: step, Event: "start", AtUTC: now, BudgetRemainingMilliseconds: leanBudgetRemaining(ctx)})
+	deadline, hasDeadline := ctx.Deadline()
+	return &leanStepRecord{log: l, step: step, started: now, deadline: deadline, hasDeadline: hasDeadline}
+}
+
+func (r *leanStepRecord) bind(ctx context.Context) context.Context {
+	if r == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, leanStepKey{}, r)
+}
+
+func leanStepFromContext(ctx context.Context) *leanStepRecord {
+	record, _ := ctx.Value(leanStepKey{}).(*leanStepRecord)
+	return record
+}
+
+// launch records the moment the Docker command is started and then watches the
+// container's Docker phase (absent, created, running, exited) until the returned stop function is called.
+func (r *leanStepRecord) launch(docker, container string) func() {
+	if r == nil {
+		return func() {}
+	}
+	r.log.write(leanStepEvent{Step: r.step, Event: "launch", AtUTC: time.Now().UTC(), ContainerName: container})
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		last := ""
+		observe := func() {
+			phase := "absent"
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			output, err := exec.CommandContext(ctx, docker, "inspect", "--format", "{{.State.Status}}|{{.State.OOMKilled}}|{{.State.ExitCode}}", container).Output()
+			cancel()
+			if err == nil {
+				phase = strings.SplitN(strings.TrimSpace(string(output)), "|", 2)[0]
+			}
+			if phase != last {
+				last = phase
+				r.log.write(leanStepEvent{Step: r.step, Event: "docker_phase", AtUTC: time.Now().UTC(), ContainerName: container, DockerPhase: phase})
+			}
+		}
+		ticker := time.NewTicker(500 * time.Millisecond)
+		defer ticker.Stop()
+		observe()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-ticker.C:
+				observe()
+			}
+		}
+	}()
+	return func() {
+		close(stop)
+		<-done
+	}
+}
+
+func (r *leanStepRecord) finish(runErr error, execution LeanSandboxExecution) {
+	if r == nil {
+		return
+	}
+	now := time.Now().UTC()
+	event := leanStepEvent{
+		Step: r.step, Event: "finish", AtUTC: now, ContainerName: execution.ContainerName,
+		ElapsedMilliseconds: now.Sub(r.started).Milliseconds(), ExitCode: execution.ExitCode,
+		ContextStatus: execution.ContextStatusAtCompletion, TimedOut: execution.TimedOut,
+	}
+	if runErr != nil {
+		event.Error = runErr.Error()
+	}
+	if r.hasDeadline {
+		remaining := r.deadline.Sub(now).Milliseconds()
+		event.BudgetRemainingMilliseconds = &remaining
+	}
+	r.log.write(event)
 }

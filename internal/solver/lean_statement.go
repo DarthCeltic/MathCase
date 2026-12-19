@@ -173,7 +173,7 @@ func (v LeanVerifier) CheckProposition(ctx context.Context, problem domain.MathP
 			Summary:                "Pinned Lean version preflight did not complete; the proposition-check process was not started.",
 			ExitCode:               -1,
 			ElapsedMilliseconds:    ended.Sub(started).Milliseconds(),
-			ExecutionIsolation:     leanExecutionIsolation(runtime.Image),
+			ExecutionIsolation:     leanExecutionIsolationForArgs(runtime.Image, leanVersionCheck.Execution.CommandArgv),
 			ExecutionImage:         runtime.Image,
 		}
 		if writeErr := v.writeStatementCheckReceipt(receipt); writeErr != nil {
@@ -188,8 +188,7 @@ func (v LeanVerifier) CheckProposition(ctx context.Context, problem domain.MathP
 
 	proofCtx, cancelProof := newLeanPhaseContext(ctx, timeout)
 	prepared := v.prepareOptionalLeanImports(proofCtx, runtime, imports, workspace, hex.EncodeToString(sourceHash[:]))
-	stdout, stderr, runErr, sandboxExecution := runLeanSnapshotPreparedCommand(proofCtx, runtime, candidatePath, sourceName, hex.EncodeToString(sourceHash[:]), artifactRoot, artifactName, []string{"--root=/mathcase/input", "-o", "/mathcase/output/" + artifactName, "/mathcase/input/" + sourceName}, maxOutput, prepared)
-	proofContextErr := proofCtx.Err()
+	stdout, stderr, runErr, sandboxExecution := runLeanSnapshotPreparedCommand(proofCtx, runtime, candidatePath, sourceName, hex.EncodeToString(sourceHash[:]), artifactRoot, artifactName, []string{"--root=/mathcase/input", "-o", "/mathcase/output/" + artifactName, "/mathcase/input/" + sourceName}, maxOutput, prepared, false)
 	cancelProof()
 	compiledArtifact, compiledArtifactStatus, compiledArtifactErr := captureLeanCompiledArtifact(artifactRoot, artifactName)
 	ended := now().UTC()
@@ -197,36 +196,7 @@ func (v LeanVerifier) CheckProposition(ctx context.Context, problem domain.MathP
 		ended = started
 	}
 	outputTruncated := stdout.truncated || stderr.truncated
-	typecheckPassed := runErr == nil && !outputTruncated
-	status := "PASSED"
-	summary := "Lean elaborated the candidate expression as a proposition in the selected project."
-	exitCode := 0
-	if outputTruncated {
-		status = "OUTPUT_LIMIT"
-		summary = "Lean output exceeded the configured capture limit; statement checking failed closed."
-		typecheckPassed = false
-		exitCode = -1
-	} else if proofContextErr != nil {
-		status = "CANCELLED"
-		if errors.Is(proofContextErr, context.DeadlineExceeded) {
-			status = "TIMED_OUT"
-		}
-		summary = "Lean statement checking did not finish within the bounded isolated-container window."
-		typecheckPassed = false
-		exitCode = -1
-	} else if runErr != nil {
-		var exitError *exec.ExitError
-		if errors.As(runErr, &exitError) && leanContainerRejectedProof(runErr, stdout.String()+"\n"+stderr.String()) {
-			status = "REJECTED"
-			summary = "Lean rejected the candidate expression or it did not elaborate as Prop."
-			exitCode = exitError.ExitCode()
-		} else {
-			status = "EXECUTION_ERROR"
-			summary = "Lean could not execute the statement-checking process."
-			typecheckPassed = false
-			exitCode = -1
-		}
-	}
+	status, summary, typecheckPassed, exitCode := leanStatementExecutionOutcome(runErr, outputTruncated, sandboxExecution, stdout.String()+"\n"+stderr.String())
 	compiledArtifactSHA256 := ""
 	compiledArtifactSize := int64(0)
 	if compiledArtifactStatus == "CAPTURED" {
@@ -316,7 +286,7 @@ func (v LeanVerifier) CheckProposition(ctx context.Context, problem domain.MathP
 		OutputTruncated:        outputTruncated,
 		ExitCode:               exitCode,
 		ElapsedMilliseconds:    ended.Sub(started).Milliseconds(),
-		ExecutionIsolation:     leanExecutionIsolation(runtime.Image),
+		ExecutionIsolation:     leanExecutionIsolationForArgs(runtime.Image, sandboxExecution.CommandArgv),
 		ExecutionImage:         runtime.Image,
 		SandboxExecution:       sandboxExecution,
 	}
@@ -341,6 +311,30 @@ func (v LeanVerifier) CheckProposition(ctx context.Context, problem domain.MathP
 		return receipt, errors.New("lean statement checker: compiled artifact snapshot was not complete")
 	}
 	return receipt, nil
+}
+
+func leanStatementExecutionOutcome(runErr error, outputTruncated bool, execution LeanSandboxExecution, diagnostic string) (status, summary string, typecheckPassed bool, exitCode int) {
+	typecheckPassed = runErr == nil && !outputTruncated
+	status = "PASSED"
+	summary = "Lean elaborated the candidate expression as a proposition in the selected project."
+	if outputTruncated {
+		return "OUTPUT_LIMIT", "Lean output exceeded the configured capture limit; statement checking failed closed.", false, -1
+	}
+	if contextErr := leanExecutionContextError(execution.ContextStatusAtCompletion); contextErr != nil {
+		status = "CANCELLED"
+		if errors.Is(contextErr, context.DeadlineExceeded) {
+			status = "TIMED_OUT"
+		}
+		return status, "Lean statement checking did not finish within the bounded isolated-container window.", false, -1
+	}
+	if runErr == nil {
+		return status, summary, typecheckPassed, 0
+	}
+	var exitError *exec.ExitError
+	if errors.As(runErr, &exitError) && leanContainerRejectedProof(runErr, diagnostic) {
+		return "REJECTED", "Lean rejected the candidate expression or it did not elaborate as Prop.", typecheckPassed, exitError.ExitCode()
+	}
+	return "EXECUTION_ERROR", "Lean could not execute the statement-checking process.", false, -1
 }
 
 func generatedLeanTypecheckSource(proposition string, imports []string) string {

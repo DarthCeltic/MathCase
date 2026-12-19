@@ -366,10 +366,8 @@ func PersistEvaluation(bundle Bundle, output TierOutput, review TierEvaluation, 
 	return persistEvaluationReceipt(bundle, verified, policy, recordedAt)
 }
 
-// EvaluateWithEvidence reopens one tier's M7 input, receipts, and raw output,
-// then recomputes student lift from matched attempt rows. A single-tier call
-// never accepts or emits a delivery result; all five tiers must pass together
-// through EvaluateBundleWithEvidence.
+// EvaluateWithEvidence is a fail-closed compatibility entry point for callers
+// that do not supply the frozen student task set.
 func EvaluateWithEvidence(
 	bundle Bundle,
 	output TierOutput,
@@ -380,7 +378,36 @@ func EvaluateWithEvidence(
 	manifestPath string,
 	identityTrust ...*M7IdentityTrustRegistry,
 ) (TierEvaluation, M7EvidenceAuditReport, error) {
-	report, err := AuditM7Evidence(evidenceFS, manifestPath, bundle, output, review, policy, wordLimits, identityTrust...)
+	return EvaluateWithStudentTaskSet(bundle, output, review, policy, wordLimits, evidenceFS, manifestPath,
+		domain.M7StudentTaskSetV1{}, identityTrust...)
+}
+
+// EvaluateWithStudentTaskSet reopens one tier's M7 input, receipts, raw
+// learner answers, and deterministic grading outputs. A single-tier call
+// never accepts or emits a delivery result; all five tiers must pass together
+// through EvaluateBundleWithEvidence.
+func EvaluateWithStudentTaskSet(
+	bundle Bundle,
+	output TierOutput,
+	review TierEvaluation,
+	policy EvaluationPolicy,
+	wordLimits WordLimits,
+	evidenceFS fs.FS,
+	manifestPath string,
+	studentTaskSet domain.M7StudentTaskSetV1,
+	identityTrust ...*M7IdentityTrustRegistry,
+) (TierEvaluation, M7EvidenceAuditReport, error) {
+	if len(identityTrust) > 1 {
+		return TierEvaluation{}, M7EvidenceAuditReport{}, errors.New("expositor: at most one M7 identity trust registry may be supplied")
+	}
+	if studentTaskSet.SchemaVersion == "" {
+		var err error
+		studentTaskSet, err = ReadM7StudentTaskSet(evidenceFS, manifestPath)
+		if err != nil {
+			return TierEvaluation{}, M7EvidenceAuditReport{}, err
+		}
+	}
+	report, err := AuditM7EvidenceWithStudentTaskSet(evidenceFS, manifestPath, bundle, output, review, policy, wordLimits, studentTaskSet, identityTrust...)
 	if err != nil {
 		return TierEvaluation{}, report, err
 	}
@@ -399,8 +426,8 @@ func EvaluateWithEvidence(
 	return verified, report, nil
 }
 
-// PersistEvaluationWithEvidence stores the manifest path and digest alongside
-// the blocked M7 result so a later dossier verifier can reopen the same bytes.
+// PersistEvaluationWithEvidence is a fail-closed compatibility entry point
+// for callers that do not supply the frozen student task set.
 func PersistEvaluationWithEvidence(
 	bundle Bundle,
 	output TierOutput,
@@ -412,10 +439,28 @@ func PersistEvaluationWithEvidence(
 	manifestPath string,
 	identityTrust ...*M7IdentityTrustRegistry,
 ) (domain.ExpositionEvaluation, M7EvidenceAuditReport, error) {
+	return PersistEvaluationWithStudentTaskSet(bundle, output, review, policy, wordLimits, recordedAt,
+		evidenceFS, manifestPath, domain.M7StudentTaskSetV1{}, identityTrust...)
+}
+
+// PersistEvaluationWithStudentTaskSet stores the manifest path and digest
+// alongside a result whose student scores were recomputed from frozen tasks.
+func PersistEvaluationWithStudentTaskSet(
+	bundle Bundle,
+	output TierOutput,
+	review TierEvaluation,
+	policy EvaluationPolicy,
+	wordLimits WordLimits,
+	recordedAt time.Time,
+	evidenceFS fs.FS,
+	manifestPath string,
+	studentTaskSet domain.M7StudentTaskSetV1,
+	identityTrust ...*M7IdentityTrustRegistry,
+) (domain.ExpositionEvaluation, M7EvidenceAuditReport, error) {
 	if recordedAt.IsZero() {
 		return domain.ExpositionEvaluation{}, M7EvidenceAuditReport{}, errors.New("expositor: evaluation receipt time is required")
 	}
-	verified, report, err := EvaluateWithEvidence(bundle, output, review, policy, wordLimits, evidenceFS, manifestPath, identityTrust...)
+	verified, report, err := EvaluateWithStudentTaskSet(bundle, output, review, policy, wordLimits, evidenceFS, manifestPath, studentTaskSet, identityTrust...)
 	if err != nil {
 		return domain.ExpositionEvaluation{}, report, err
 	}
@@ -548,7 +593,7 @@ func validateEvidenceIDs(review TierEvaluation) error {
 	if !unit(review.Leakage.NgramOverlap) || !unit(review.Leakage.StructureOverlap) || strings.TrimSpace(review.Leakage.Method) == "" {
 		return errors.New("expositor: leakage audit is incomplete")
 	}
-	if !review.Student.Frozen || review.Student.AttemptBudget <= 0 || !unit(review.Student.TargetBaseline) || !unit(review.Student.TargetWithExposition) || !unit(review.Student.TransferBaseline) || !unit(review.Student.TransferWithExposition) || !unit(review.Student.ProgressLift) {
+	if !review.Student.Frozen || review.Student.AttemptBudget <= 0 || !unit(review.Student.TargetBaseline) || !unit(review.Student.TargetWithExposition) || !unit(review.Student.TransferBaseline) || !unit(review.Student.TransferWithExposition) || !signedUnit(review.Student.ProgressLift) {
 		return errors.New("expositor: student lift record is invalid")
 	}
 	return nil
@@ -633,5 +678,6 @@ func validDigest(value string) bool {
 	return true
 }
 
-func finite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
-func unit(value float64) bool   { return finite(value) && value >= 0 && value <= 1 }
+func finite(value float64) bool     { return !math.IsNaN(value) && !math.IsInf(value, 0) }
+func unit(value float64) bool       { return finite(value) && value >= 0 && value <= 1 }
+func signedUnit(value float64) bool { return finite(value) && value >= -1 && value <= 1 }

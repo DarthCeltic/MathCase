@@ -9,6 +9,7 @@ import (
 
 const (
 	M7EvidenceManifestSchemaV1  = "mathcase-m7-evidence-v1"
+	M7EvidenceManifestSchemaV2  = "mathcase-m7-evidence-v2"
 	M7RunReceiptSchemaV2        = "mathcase-m7-run-receipt-v2"
 	M7ObservationOutputSchemaV1 = "mathcase-m7-observation-v1"
 )
@@ -92,16 +93,28 @@ type M7ModelIdentity struct {
 // M7RunReceiptV2 binds one provider call and run's exact input/output bytes to its
 // claimed model identity and to the evaluated M7 context.
 type M7RunReceiptV2 struct {
-	SchemaVersion  string          `json:"schema_version"`
-	CallID         string          `json:"call_id"`
-	RunID          string          `json:"run_id"`
-	ProviderCallID string          `json:"provider_call_id,omitempty"`
-	Role           M7RunRole       `json:"role"`
-	Context        M7OutputContext `json:"context"`
-	InputPath      string          `json:"input_path"`
-	InputSHA256    string          `json:"input_sha256"`
-	OutputSHA256   string          `json:"output_sha256"`
-	Model          M7ModelIdentity `json:"model"`
+	SchemaVersion             string          `json:"schema_version"`
+	CallID                    string          `json:"call_id"`
+	RunID                     string          `json:"run_id"`
+	ProviderCallID            string          `json:"provider_call_id,omitempty"`
+	Role                      M7RunRole       `json:"role"`
+	Context                   M7OutputContext `json:"context"`
+	InputPath                 string          `json:"input_path"`
+	InputSHA256               string          `json:"input_sha256"`
+	ProviderResponsePath      string          `json:"provider_response_path,omitempty"`
+	ProviderResponseSHA256    string          `json:"provider_response_sha256,omitempty"`
+	ProviderContentPath       string          `json:"provider_content_path,omitempty"`
+	ProviderContentSHA256     string          `json:"provider_content_sha256,omitempty"`
+	ProviderCostReceiptPath   string          `json:"provider_cost_receipt_path,omitempty"`
+	ProviderCostReceiptSHA256 string          `json:"provider_cost_receipt_sha256,omitempty"`
+	ProviderCostRunID         string          `json:"provider_cost_run_id,omitempty"`
+	ProviderCostLedgerPath    string          `json:"provider_cost_ledger_path,omitempty"`
+	ProviderCostLedgerSHA256  string          `json:"provider_cost_ledger_sha256,omitempty"`
+	ProviderHTTPStatusCode    int             `json:"provider_http_status_code,omitempty"`
+	ProviderTransportOutcome  string          `json:"provider_transport_outcome,omitempty"`
+	ProviderResponseTruncated bool            `json:"provider_response_truncated,omitempty"`
+	OutputSHA256              string          `json:"output_sha256"`
+	Model                     M7ModelIdentity `json:"model"`
 }
 
 func (r M7RunReceiptV2) Validate() error {
@@ -127,6 +140,26 @@ func (r M7RunReceiptV2) Validate() error {
 	}
 	if strings.TrimSpace(r.InputPath) == "" || !validSHA256(r.InputSHA256) || !validSHA256(r.OutputSHA256) {
 		return errors.New("m7 evidence: run receipt requires an input path and canonical input/output SHA-256 values")
+	}
+	if r.Role == M7RunStudentAttempt {
+		if err := state.ValidateIdentifier("M7 provider cost run ID", r.ProviderCostRunID); err != nil {
+			return err
+		}
+		if strings.TrimSpace(r.ProviderResponsePath) == "" || !validSHA256(r.ProviderResponseSHA256) ||
+			strings.TrimSpace(r.ProviderContentPath) == "" || !validSHA256(r.ProviderContentSHA256) ||
+			strings.TrimSpace(r.ProviderCostReceiptPath) == "" || !validSHA256(r.ProviderCostReceiptSHA256) ||
+			strings.TrimSpace(r.ProviderCostLedgerPath) == "" || !validSHA256(r.ProviderCostLedgerSHA256) ||
+			r.ProviderHTTPStatusCode < 0 || r.ProviderHTTPStatusCode > 599 || (r.ProviderHTTPStatusCode > 0 && r.ProviderHTTPStatusCode < 100) ||
+			(r.ProviderHTTPStatusCode == 0 && r.ProviderTransportOutcome != "error") ||
+			(r.ProviderHTTPStatusCode > 0 && r.ProviderTransportOutcome != "returned" && r.ProviderTransportOutcome != "error") {
+			return errors.New("m7 evidence: student run receipt requires exact provider envelope, parsed content, and HTTP status bindings")
+		}
+	} else if r.ProviderResponsePath != "" || r.ProviderResponseSHA256 != "" ||
+		r.ProviderContentPath != "" || r.ProviderContentSHA256 != "" ||
+		r.ProviderCostReceiptPath != "" || r.ProviderCostReceiptSHA256 != "" || r.ProviderCostRunID != "" ||
+		r.ProviderCostLedgerPath != "" || r.ProviderCostLedgerSHA256 != "" || r.ProviderHTTPStatusCode != 0 ||
+		r.ProviderTransportOutcome != "" || r.ProviderResponseTruncated {
+		return errors.New("m7 evidence: non-student run receipt cannot carry learner response fields")
 	}
 	if strings.TrimSpace(r.Model.Provider) == "" || strings.TrimSpace(r.Model.Surface) == "" ||
 		strings.TrimSpace(r.Model.ModelID) == "" || strings.TrimSpace(r.Model.ModelVersion) == "" {
@@ -161,6 +194,22 @@ type M7EvidenceManifestV1 struct {
 	Leakage           M7ArtifactBinding   `json:"leakage"`
 	StudentEvidenceID string              `json:"student_evidence_id"`
 	StudentTrials     []M7ArtifactBinding `json:"student_trials"`
+}
+
+// M7EvidenceManifestV2 binds every student attempt to the externally frozen
+// answer-key task set. V1 is retained as a historical wire type; it is not
+// sufficient for an auditable learning-effect score.
+type M7EvidenceManifestV2 struct {
+	SchemaVersion        string              `json:"schema_version"`
+	Context              M7OutputContext     `json:"context"`
+	Author               M7ArtifactBinding   `json:"author"`
+	RoundTrip            M7ArtifactBinding   `json:"round_trip"`
+	Canon                M7ArtifactBinding   `json:"canon"`
+	Leakage              M7ArtifactBinding   `json:"leakage"`
+	StudentEvidenceID    string              `json:"student_evidence_id"`
+	StudentTaskSetSHA256 string              `json:"student_task_set_sha256"`
+	StudentTaskSetPath   string              `json:"student_task_set_path"`
+	StudentTrials        []M7ArtifactBinding `json:"student_trials"`
 }
 
 type M7AuthorOutputV1 struct {

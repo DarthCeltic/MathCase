@@ -25,8 +25,11 @@ LEAN_RECEIPT_SCHEMAS = frozenset(
         "mathcase-lean-runtime-preflight-v1",
         "mathcase-lean-statement-check-v3",
         "mathcase-lean-verification-v3",
+        "mathcase-lean-verification-v4",
     }
 )
+LEAN_VERIFICATION_V3 = "mathcase-lean-verification-v3"
+LEAN_VERIFICATION_V4 = "mathcase-lean-verification-v4"
 
 # Summary labels are intentionally allowlisted. Unknown provider/model labels
 # are omitted instead of forwarded from an arbitrary receipt.
@@ -367,6 +370,27 @@ def _receipt_status(receipt: dict[str, Any], label: str) -> str:
     return _required_string(receipt.get("status"), label)
 
 
+def lean_receipt_counts_as_proof(receipt: object) -> bool:
+    """Whether a Lean verification receipt's schema may be read as proof of a pass.
+
+    A v3 receipt is read as before. A v4 receipt counts only when it carries the
+    isolated-audit block (`bound_audit`) the verifier writes; a v4 pass without it
+    is not proof. This is a shape check only: the Go verifier does the validation.
+    """
+    if not isinstance(receipt, dict):
+        return False
+    schema = receipt.get("schema_version")
+    if schema == LEAN_VERIFICATION_V3:
+        return True
+    if schema == LEAN_VERIFICATION_V4:
+        audit = receipt.get("bound_audit")
+        return isinstance(audit, dict) and all(
+            isinstance(audit.get(key), (dict, str)) and bool(audit.get(key))
+            for key in ("audit_execution", "candidate_sha256")
+        )
+    return False
+
+
 def _result_summary(
     root: Path,
     entry: _FileEntry,
@@ -499,6 +523,8 @@ def _add_completion(
         if receipt_run_id is not None and _checked_run_id(receipt_run_id) != run_id:
             raise RunArchiveError("Lean receipt run id does not match completion")
         status = _receipt_status(receipt, "Lean receipt status")
+        if schema == LEAN_VERIFICATION_V4 and status == "PASSED" and not lean_receipt_counts_as_proof(receipt):
+            raise RunArchiveError("Lean receipt claims a pass without an isolated audit block")
         artifact = _artifact(lean_entry, "lean_receipt")
         builder.lean_receipts.append(LeanReceiptSummary(schema, status, artifact))
         builder.artifact_refs[("lean_receipt", lean_entry.source_path)] = artifact

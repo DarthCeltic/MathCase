@@ -131,6 +131,7 @@ func runCaseInit(args []string, stdout, stderr io.Writer) int {
 		}
 		sources = append(sources, domain.Source{
 			ID: source.ID, CaseID: *caseID, URL: source.URL, Title: source.ID,
+			Author:     source.AuthorOrHolder,
 			SourceType: domain.SourceTypeOther, Primary: false,
 			FetchStatus: domain.FetchStatusPending, AuditStatus: domain.AuditStatusUnaudited,
 			Metadata: metadata,

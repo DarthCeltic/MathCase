@@ -1,0 +1,1077 @@
+{
+  "schema_version": "mathcase-taste-style-reference-proposal-v1",
+  "created_date": "2026-10-25",
+  "purpose": "Reference examples and implementation guidance; not a production M7 evidence artifact.",
+  "record_view": "NARRATIVE_ONLY_RELEASE_VIEW",
+  "original_record_sha256": "75b1ed41c4e2dc65da7608e792cf74f61fbb8edb768d9e8925ca6846847d5314",
+  "counts": {
+    "examples": 16,
+    "versions": 33,
+    "reference_links": 10
+  },
+  "evidence_boundary": {
+    "examples_are_original_explanations_of_known_mathematics": true,
+    "upstream_full_text_copied": false,
+    "source_snapshots_created": false,
+    "locked_evaluation_bundles_opened": false,
+    "paid_calls": 0,
+    "source_permissions_promoted": false,
+    "numerical_or_lean_tests_run": false,
+    "status": "REFERENCE_PROPOSAL_ONLY",
+    "prohibition": "Do not fabricate M0 source IDs, M7 author runs, reviewer identities, lift estimates, ratings, or clearance from this packet.",
+    "exposure_policy": "All listed examples are exposed instructional references. Before any runtime use, apply the existing overlap and rights firewall; a renamed or equivalent theorem is not an unseen evaluation item."
+  },
+  "existing_integration": {
+    "taxonomy_schema": "mathcase-m7-explanation-taxonomy-v2",
+    "taxonomy_reader": "internal/persistence/m7_explanation_taxonomy_store.go",
+    "canon_reader": "internal/domain/exposition.go",
+    "canon_moves": [
+      "motivation_before_statement",
+      "example_before_generality",
+      "naming_the_invariant",
+      "point_is_compression",
+      "naive_approach_failure",
+      "closing_moral"
+    ],
+    "working_mathlib_commit_observed": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "rule": "Map proposed labels to existing canonical IDs with an explicit crosswalk; keep unresolved mappings visible. Only create production taxonomy records after exact M0 and real M7 output/receipt bindings exist.",
+    "lift_rule": "A whole-exposition association is not a causal effect of an individual stylistic move."
+  },
+  "quality_dimensions": [
+    "statement fidelity and proof correctness (hard requirements)",
+    "problem significance and useful next questions",
+    "fit between method, mathematical structure, and audience",
+    "conceptual economy with dependency costs exposed",
+    "assumptions and equality or boundary cases explained",
+    "generalization and reuse without gratuitous abstraction",
+    "human readability and ability to transfer the idea",
+    "formal-code maintainability, verification cost, and reproducibility"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Tao: What is good mathematics?",
+      "url": "https://arxiv.org/abs/math/0702396v1",
+      "use": "Research-quality discussion; metadata/link reference only.",
+      "rights": "Not cleared for copying or provider input by this packet.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S2",
+      "title": "Thurston: On proof and progress in mathematics",
+      "url": "https://arxiv.org/abs/math/9404236v1",
+      "use": "Understanding and mathematical progress; metadata/link reference only.",
+      "rights": "Not cleared for copying or provider input by this packet.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S3",
+      "title": "Strogatz interviews Tao: What Makes for Good Mathematics?",
+      "url": "https://www.quantamagazine.org/what-makes-for-good-mathematics-20240201/",
+      "use": "Primary interview on different mathematical values. This is the 2024 Quanta interview, not the requested October Daily episode.",
+      "rights": "Link only; no transcript copied.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S4",
+      "title": "Mathlib Library Style Guidelines",
+      "url": "https://leanprover-community.github.io/contribute/style.html",
+      "use": "Formal-code readability and maintenance conventions.",
+      "rights": "Link only; upstream license and exact item scope required for ingestion.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S5",
+      "title": "Mathematics in Lean: Basics",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/C02_Basics.html",
+      "use": "Calculations, rewriting, and abstractions.",
+      "rights": "Reuse existing exact chapter pin and clearance if applicable; this link grants no new scope.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S6",
+      "title": "Mathematics in Lean: Elementary Number Theory",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/C05_Elementary_Number_Theory.html",
+      "use": "Irrationality, induction, prime arguments.",
+      "rights": "Reuse existing exact chapter pin and clearance if applicable; this link grants no new scope.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S7",
+      "title": "Mathematics in Lean: Discrete Mathematics",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/C06_Discrete_Mathematics.html",
+      "use": "Finite sets, counting, sums.",
+      "rights": "Reuse existing exact chapter pin and clearance if applicable; this link grants no new scope.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S8",
+      "title": "Mathematics in Lean: Linear Algebra",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/C10_Linear_Algebra.html",
+      "use": "Concrete matrices and abstract linear maps.",
+      "rights": "Reuse existing exact chapter pin and clearance if applicable; this link grants no new scope.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S9",
+      "title": "Mathematics in Lean: Topology",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html",
+      "use": "Limits and topological abstraction.",
+      "rights": "Reuse existing exact chapter pin and clearance if applicable; this link grants no new scope.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    },
+    {
+      "id": "S10",
+      "title": "PFR blueprint and dependency graph",
+      "url": "https://teorth.github.io/pfr/blueprint/",
+      "use": "Research-scale organization reference. Not evidence MathCase can prove PFR.",
+      "rights": "Link only; existing reference-only snapshot is not promoted.",
+      "access_date": "2026-10-25",
+      "relationship": "Reference for the approach or process, not a claim that this page contains every authored example below."
+    }
+  ],
+  "examples": [
+    {
+      "id": "TS01",
+      "title": "Odd numbers build squares",
+      "claim": "For every natural n, 1 + 3 + ... + (2n - 1) = n^2, with the empty sum 0.",
+      "domains": [
+        "arithmetic",
+        "combinatorics",
+        "geometry"
+      ],
+      "features": [
+        "finite_sum",
+        "successor_recurrence",
+        "geometric_growth"
+      ],
+      "prerequisites": [
+        "natural numbers",
+        "squares"
+      ],
+      "methods": [
+        "geometric_decomposition",
+        "induction",
+        "algebraic_normalization"
+      ],
+      "sources": [
+        "S5",
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Growing-square picture",
+          "kind": "informal_argument",
+          "method": "geometric_decomposition",
+          "mode": "visual",
+          "text": "Start with an n-by-n square. The next square adds a row of n cells, a column of n cells, and one corner: 2n+1 new cells. Starting from the empty square gives successive odd layers and hence n^2 cells.",
+          "best_for": "Seeing why the formula has a square.",
+          "tradeoff": "A picture must explain all n, not just a few drawings."
+        },
+        {
+          "name": "Induction",
+          "kind": "informal_argument",
+          "method": "induction",
+          "mode": "structured",
+          "text": "At n=0 both sides are 0. If the sum through 2n-1 is n^2, adding 2n+1 gives n^2+2n+1=(n+1)^2.",
+          "best_for": "A recurrence or an explicit proof skeleton.",
+          "tradeoff": "Mechanically correct steps can hide the geometric reason."
+        },
+        {
+          "name": "Sum formula",
+          "kind": "informal_argument",
+          "method": "algebraic_normalization",
+          "mode": "calculation",
+          "text": "For n>=1, sum(2k-1)=2 sum(k)-n=2[n(n+1)/2]-n=n^2. Handle n=0 directly.",
+          "best_for": "A reader who already knows the arithmetic-series formula.",
+          "tradeoff": "Depends on another theorem; not automatically simpler overall."
+        }
+      ],
+      "trap": "Do not call a three-square illustration a proof for every n. Count the corner exactly once.",
+      "transfer": "Explain the change from n^2 to (n+1)^2, then derive a sum of consecutive even numbers.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS02",
+      "title": "A long sum that cancels",
+      "claim": "For a natural n>=1, sum from k=1 to n of 1/[k(k+1)] equals 1-1/(n+1), interpreted in the real numbers.",
+      "domains": [
+        "algebra",
+        "analysis"
+      ],
+      "features": [
+        "finite_sum",
+        "adjacent_cancellation",
+        "nonzero_denominators"
+      ],
+      "prerequisites": [
+        "fractions",
+        "finite sums"
+      ],
+      "methods": [
+        "telescoping",
+        "induction"
+      ],
+      "sources": [
+        "S5",
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Expose cancellation",
+          "kind": "informal_argument",
+          "method": "telescoping",
+          "mode": "calculation",
+          "text": "Rewrite 1/[k(k+1)] as 1/k-1/(k+1). In the finite sum every interior term cancels, leaving 1-1/(n+1).",
+          "best_for": "Finding a reusable local difference.",
+          "tradeoff": "Must justify the identity and nonzero denominators."
+        },
+        {
+          "name": "Recurrence check",
+          "kind": "informal_argument",
+          "method": "induction",
+          "mode": "structured",
+          "text": "The n=1 value is 1/2. Add 1/[(n+1)(n+2)] to 1-1/(n+1); the result is 1-1/(n+2).",
+          "best_for": "Verifying a guessed formula.",
+          "tradeoff": "Checks the formula but gives less help discovering it."
+        }
+      ],
+      "trap": "Do not cancel across an infinite sum without a convergence argument.",
+      "transfer": "Find the boundary terms when summing 1/(k+1)-1/(k+2).",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS03",
+      "title": "An inequality with its equality case",
+      "claim": "For real a and b, a^2+b^2 >= 2ab, with equality exactly when a=b.",
+      "domains": [
+        "algebra",
+        "analysis"
+      ],
+      "features": [
+        "ordered_field",
+        "quadratic_inequality",
+        "equality_case"
+      ],
+      "prerequisites": [
+        "real numbers",
+        "nonnegative squares"
+      ],
+      "methods": [
+        "sum_of_squares",
+        "optimization"
+      ],
+      "sources": [
+        "S5"
+      ],
+      "versions": [
+        {
+          "name": "One square",
+          "kind": "informal_argument",
+          "method": "sum_of_squares",
+          "mode": "conceptual",
+          "text": "Subtract the right side. The difference is (a-b)^2, which is nonnegative and is zero exactly when a=b.",
+          "best_for": "A short explanation that also identifies equality.",
+          "tradeoff": "A compressed Lean tactic may conceal this identity."
+        },
+        {
+          "name": "Minimum of a quadratic",
+          "kind": "informal_argument",
+          "method": "optimization",
+          "mode": "calculation",
+          "text": "For fixed b, the function a -> a^2-2ab+b^2 has derivative 2(a-b) and positive second derivative 2. Its minimum is 0 at a=b.",
+          "best_for": "Connecting to a broader optimization lesson.",
+          "tradeoff": "Calculus is unnecessary overhead for this isolated claim."
+        }
+      ],
+      "trap": "There is no compatible ordered-field interpretation over complex numbers; domain matters.",
+      "transfer": "Find the equality condition in x^2+4y^2 >= 4xy.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS04",
+      "title": "Why primes do not run out",
+      "claim": "There are infinitely many prime natural numbers.",
+      "domains": [
+        "number_theory"
+      ],
+      "features": [
+        "infinitude",
+        "divisibility",
+        "finite_list_escape"
+      ],
+      "prerequisites": [
+        "prime divisors",
+        "remainders"
+      ],
+      "methods": [
+        "contradiction",
+        "constructive_escape"
+      ],
+      "sources": [
+        "S6"
+      ],
+      "versions": [
+        {
+          "name": "Escape any finite list",
+          "kind": "informal_argument",
+          "method": "constructive_escape",
+          "mode": "worked_example_then_general",
+          "text": "For a finite list of primes p1,...,pk, form N=p1...pk+1. N>1 has a prime divisor q. No listed pi divides N, because it would divide 1. Thus q is outside the list.",
+          "best_for": "A reusable way to defeat any claimed complete list.",
+          "tradeoff": "Constructs an integer, then uses existence of a prime divisor."
+        },
+        {
+          "name": "Contradiction",
+          "kind": "informal_argument",
+          "method": "contradiction",
+          "mode": "structured",
+          "text": "Assume a finite list contains all primes. Apply the preceding construction; its new prime divisor contradicts completeness.",
+          "best_for": "A concise universal argument.",
+          "tradeoff": "Same mechanism as the first version; not an independent discovery."
+        }
+      ],
+      "trap": "The product plus one need not be prime. For example 2*3*5*7*11*13+1=30031=59*509.",
+      "transfer": "Explain why finding one composite product-plus-one does not refute Euclid's proof.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS05",
+      "title": "Square root of two is irrational",
+      "claim": "There are no positive coprime integers p,q with p^2=2q^2; therefore sqrt(2) is irrational.",
+      "domains": [
+        "number_theory"
+      ],
+      "features": [
+        "parity",
+        "coprimality",
+        "rationality"
+      ],
+      "prerequisites": [
+        "lowest terms",
+        "even and odd squares"
+      ],
+      "methods": [
+        "contradiction",
+        "infinite_descent"
+      ],
+      "sources": [
+        "S6"
+      ],
+      "versions": [
+        {
+          "name": "Lowest terms",
+          "kind": "informal_argument",
+          "method": "contradiction",
+          "mode": "structured",
+          "text": "If p^2=2q^2, p is even. Write p=2r; then q^2=2r^2, so q is even too. This contradicts coprimality.",
+          "best_for": "A short argument with visible assumptions.",
+          "tradeoff": "Requires the fact that an odd integer has an odd square."
+        },
+        {
+          "name": "Smallest denominator",
+          "kind": "informal_argument",
+          "method": "infinite_descent",
+          "mode": "conceptual",
+          "text": "Choose a positive denominator q as small as possible among such representations. The parity argument makes p and q both even; dividing both by 2 gives a smaller positive denominator, a contradiction.",
+          "best_for": "Teaching well-founded descent.",
+          "tradeoff": "Requires the least-element property, not an unexplained endless process."
+        }
+      ],
+      "trap": "Lowest terms or a well-founded minimum must be stated; repeated halving alone is incomplete.",
+      "transfer": "Check which step must change for sqrt(3).",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS06",
+      "title": "More objects than boxes",
+      "claim": "If n>=1, any placement of n+1 objects into n boxes puts at least two objects in one box.",
+      "domains": [
+        "combinatorics"
+      ],
+      "features": [
+        "finite_cardinality",
+        "collision",
+        "capacity_bound"
+      ],
+      "prerequisites": [
+        "counting"
+      ],
+      "methods": [
+        "pigeonhole",
+        "counting_bound"
+      ],
+      "sources": [
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Capacity story",
+          "kind": "informal_argument",
+          "method": "pigeonhole",
+          "mode": "concrete",
+          "text": "If each box held at most one object, all n boxes together could hold at most n objects. There are n+1, so some box holds at least two.",
+          "best_for": "A first explanation and choosing the right boxes.",
+          "tradeoff": "The hard part in applications is defining the boxes."
+        },
+        {
+          "name": "Fibers of a function",
+          "kind": "informal_argument",
+          "method": "counting_bound",
+          "mode": "structural",
+          "text": "A function from a set of size n+1 to a set of size n cannot have every fiber of size at most one: summing fiber sizes would give n+1<=n.",
+          "best_for": "Generalizing to multiplicity and counting maps.",
+          "tradeoff": "Abstract notation can obscure a simple argument."
+        }
+      ],
+      "trap": "Finite cardinal arithmetic cannot be transferred unchanged to infinite sets.",
+      "transfer": "Choose residue classes as boxes to show two of n+1 integers agree modulo n.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS07",
+      "title": "Count a graph from both ends",
+      "claim": "In a finite undirected loopless graph, the sum of vertex degrees is twice the number of edges; consequently the number of odd-degree vertices is even.",
+      "domains": [
+        "combinatorics",
+        "graph_theory"
+      ],
+      "features": [
+        "incidence_relation",
+        "finite_cardinality",
+        "parity"
+      ],
+      "prerequisites": [
+        "vertices",
+        "edges",
+        "degree"
+      ],
+      "methods": [
+        "double_counting",
+        "incidence_matrix"
+      ],
+      "sources": [
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Incidences",
+          "kind": "informal_argument",
+          "method": "double_counting",
+          "mode": "conceptual",
+          "text": "Count pairs (vertex, incident edge). Grouping by vertex gives the degree sum. Grouping by edge gives two pairs per edge. Reducing the degree sum modulo 2 proves the parity consequence.",
+          "best_for": "A reusable counting pattern.",
+          "tradeoff": "Must specify how loops would contribute if allowed."
+        },
+        {
+          "name": "Matrix view",
+          "kind": "informal_argument",
+          "method": "incidence_matrix",
+          "mode": "structural",
+          "text": "Use the vertex-edge incidence matrix with two 1s in each column. Summing by rows gives degrees; summing by columns gives 2 per edge.",
+          "best_for": "Linking graph problems to linear algebra.",
+          "tradeoff": "Matrix machinery is extra overhead for a beginner."
+        }
+      ],
+      "trap": "A directed graph requires separate in-degree/out-degree definitions; do not reuse the undirected statement silently.",
+      "transfer": "State the corresponding total in-degree identity for a finite directed graph.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS08",
+      "title": "A tiling impossible for a simple reason",
+      "claim": "An 8-by-8 chessboard with two opposite corner squares removed cannot be tiled by ordinary 1-by-2 dominoes.",
+      "domains": [
+        "combinatorics",
+        "geometry"
+      ],
+      "features": [
+        "tiling",
+        "coloring",
+        "conserved_balance"
+      ],
+      "prerequisites": [
+        "checkerboard coloring"
+      ],
+      "methods": [
+        "invariant",
+        "contradiction"
+      ],
+      "sources": [
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Color balance",
+          "kind": "informal_argument",
+          "method": "invariant",
+          "mode": "visual",
+          "text": "Each domino covers one black and one white square. Opposite corners have the same color. Removing them leaves 30 squares of that color and 32 of the other, so dominoes cannot cover the board.",
+          "best_for": "Finding an obstruction before expensive search.",
+          "tradeoff": "Color balance is a necessary condition, not a complete tiling criterion."
+        },
+        {
+          "name": "Signed weight",
+          "kind": "informal_argument",
+          "method": "invariant",
+          "mode": "algebraic",
+          "text": "Assign weight +1 to black and -1 to white squares. Every domino has total weight 0, but the damaged board has total weight +2 or -2. A partition into dominoes is impossible.",
+          "best_for": "Generalizing coloring to weighted invariants.",
+          "tradeoff": "The weights need to fit every allowed tile."
+        }
+      ],
+      "trap": "A board with equal color counts may still be untileable; do not turn a necessary condition into a sufficient one.",
+      "transfer": "Explain why removing adjacent opposite-colored squares defeats this obstruction but does not, by itself, prove tileability.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS09",
+      "title": "A set identity with three levels of compression",
+      "claim": "For subsets A,B,C of the same universe, A intersect (B union C) = (A intersect B) union (A intersect C).",
+      "domains": [
+        "logic",
+        "set_theory"
+      ],
+      "features": [
+        "extensional_equality",
+        "membership",
+        "disjunction"
+      ],
+      "prerequisites": [
+        "and",
+        "or",
+        "set membership"
+      ],
+      "methods": [
+        "extensionality",
+        "library_reuse"
+      ],
+      "sources": [
+        "S5",
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Follow one element",
+          "kind": "informal_argument",
+          "method": "extensionality",
+          "mode": "structured",
+          "text": "An element is on the left exactly when it belongs to A and to at least one of B,C. That means either it belongs to both A,B or to both A,C, which is membership on the right.",
+          "best_for": "Teaching what equality of sets means.",
+          "tradeoff": "A diagram illustrates the statement but should not replace the element argument."
+        },
+        {
+          "name": "Reuse the established identity",
+          "kind": "proof_plan",
+          "method": "library_reuse",
+          "mode": "formal_library",
+          "text": "In production Lean, locate and apply the matching distributivity lemma, checking its exact statement and imported dependencies. Keep the membership explanation for the reader.",
+          "best_for": "Maintainable code when the library already proves it.",
+          "tradeoff": "This packet does not name or verify a particular Lean declaration."
+        }
+      ],
+      "trap": "A one-line library application is not evidence of a new theorem or of reader understanding.",
+      "transfer": "Write the membership argument for union distributing over intersection.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS10",
+      "title": "An injectivity test that scales",
+      "claim": "For a linear map T:V->W between vector spaces over a field, T is injective exactly when ker(T)={0}.",
+      "domains": [
+        "linear_algebra",
+        "algebra"
+      ],
+      "features": [
+        "structure_preserving_map",
+        "zero_fiber",
+        "injectivity"
+      ],
+      "prerequisites": [
+        "linear map",
+        "kernel",
+        "subtraction"
+      ],
+      "methods": [
+        "structural_reduction",
+        "matrix_elimination"
+      ],
+      "sources": [
+        "S8"
+      ],
+      "versions": [
+        {
+          "name": "Difference of two inputs",
+          "kind": "informal_argument",
+          "method": "structural_reduction",
+          "mode": "conceptual",
+          "text": "If the kernel is {0} and T(x)=T(y), then T(x-y)=0, so x-y=0 and x=y. Conversely, injectivity and T(0)=0 make every kernel element equal to 0.",
+          "best_for": "A reusable argument; finite dimension is unnecessary.",
+          "tradeoff": "The subtraction step relies on algebraic structure."
+        },
+        {
+          "name": "Coordinates when available",
+          "kind": "special_case_method",
+          "method": "matrix_elimination",
+          "mode": "calculation",
+          "text": "In a finite-dimensional space with chosen bases, solve Ax=0 by row reduction. A unique zero solution establishes injectivity via the kernel criterion.",
+          "best_for": "A concrete matrix or an algorithmic certificate.",
+          "tradeoff": "Adds bases and finite-dimensional hypotheses; not a replacement for the general theorem."
+        }
+      ],
+      "trap": "An arbitrary nonlinear map having a single zero need not be injective. For example x -> x^2 on the real line.",
+      "transfer": "Identify exactly why the proof also works for suitable module homomorphisms.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS11",
+      "title": "Adding convergent sequences",
+      "claim": "For real sequences x_n->a and y_n->b, x_n+y_n->a+b.",
+      "domains": [
+        "analysis",
+        "topology"
+      ],
+      "features": [
+        "limit",
+        "quantifier_order",
+        "error_budget"
+      ],
+      "prerequisites": [
+        "absolute value",
+        "epsilon definition",
+        "triangle inequality"
+      ],
+      "methods": [
+        "epsilon_estimate",
+        "abstract_limit_rule"
+      ],
+      "sources": [
+        "S9"
+      ],
+      "versions": [
+        {
+          "name": "Split the error budget",
+          "kind": "informal_argument",
+          "method": "epsilon_estimate",
+          "mode": "calculation",
+          "text": "Given epsilon>0, choose Nx,Ny making the two errors less than epsilon/2. For n>=max(Nx,Ny), the triangle inequality makes the sum's error less than epsilon.",
+          "best_for": "Understanding quantifiers and control of errors.",
+          "tradeoff": "The indices depend on epsilon; a few numerical values do not prove convergence."
+        },
+        {
+          "name": "Continuity packages the work",
+          "kind": "proof_plan",
+          "method": "abstract_limit_rule",
+          "mode": "structural",
+          "text": "Pair the convergent sequences and apply continuity of addition, or use the corresponding filter limit theorem after verifying its hypotheses.",
+          "best_for": "Reusing the fact across limit settings.",
+          "tradeoff": "Hides foundational work in established continuity and limit lemmas."
+        }
+      ],
+      "trap": "A theorem valid for a fixed n or a fixed epsilon is not the required universally quantified limit claim.",
+      "transfer": "Use unequal error allocations, such as epsilon/3 and 2epsilon/3, and explain why they still work.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS12",
+      "title": "A convincing pattern that breaks",
+      "claim": "The conjecture that n^2+n+41 is prime for every natural n is false.",
+      "domains": [
+        "number_theory",
+        "experimental_mathematics"
+      ],
+      "features": [
+        "universal_claim",
+        "counterexample",
+        "finite_testing"
+      ],
+      "prerequisites": [
+        "prime",
+        "factorization"
+      ],
+      "methods": [
+        "counterexample",
+        "symbolic_factorization"
+      ],
+      "sources": [
+        "S6"
+      ],
+      "versions": [
+        {
+          "name": "One exact witness",
+          "kind": "informal_argument",
+          "method": "counterexample",
+          "mode": "worked_example",
+          "text": "At n=41 the expression is 41^2+41+41=41*43, which is composite. One witness disproves the universal claim.",
+          "best_for": "Closing a false conjecture decisively.",
+          "tradeoff": "Does not classify all n for which the expression is prime."
+        },
+        {
+          "name": "An infinite obstruction",
+          "kind": "informal_argument",
+          "method": "symbolic_factorization",
+          "mode": "structural",
+          "text": "At n=41m for any natural m>=1, the expression is 41*(41m^2+m+1). Both factors exceed 1.",
+          "best_for": "Turning a failed conjecture into reusable information.",
+          "tradeoff": "This is a familiar example, not a novel discovery."
+        }
+      ],
+      "trap": "Successful numerical tests do not prove a universal statement, and a found counterexample does not explain every failure.",
+      "transfer": "Record a revised question that remains meaningful without asserting an unproved answer.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_COUNTEREXAMPLE",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS13",
+      "title": "An existence proof using averages",
+      "claim": "Every finite undirected loopless graph has a cut containing at least half its edges.",
+      "domains": [
+        "combinatorics",
+        "probability",
+        "algorithms"
+      ],
+      "features": [
+        "finite_expectation",
+        "existence",
+        "optimization"
+      ],
+      "prerequisites": [
+        "expectation",
+        "two-coloring"
+      ],
+      "methods": [
+        "probabilistic_method",
+        "conditional_expectation"
+      ],
+      "sources": [
+        "S7"
+      ],
+      "versions": [
+        {
+          "name": "Random partition",
+          "kind": "informal_argument",
+          "method": "probabilistic_method",
+          "mode": "conceptual",
+          "text": "Put each vertex independently on either side with probability 1/2. Each edge crosses with probability 1/2, so linearity of expectation gives expected cut size |E|/2. Some cut has at least the average size.",
+          "best_for": "A short existence proof without enumerating every cut.",
+          "tradeoff": "Edge indicators need not be independent for linearity of expectation."
+        },
+        {
+          "name": "Turn existence into a procedure",
+          "kind": "algorithm_outline",
+          "method": "conditional_expectation",
+          "mode": "algorithmic",
+          "text": "Assign vertices one at a time. Of the two choices, select one whose conditional expected final cut is at least the current expectation; their average equals it. After all assignments, the realized cut meets the bound.",
+          "best_for": "Finding a witness, not only proving one exists.",
+          "tradeoff": "Implementation needs correct conditional-expectation accounting and a separate checker."
+        }
+      ],
+      "trap": "Expected value is not a guarantee for every random sample. This is not a claim to solve maximum cut optimally.",
+      "transfer": "Explain which changes are required for nonnegative weighted edges.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS14",
+      "title": "A computation with a small certificate",
+      "claim": "gcd(84,30)=6; Euclidean reduction preserves common divisors for integers a>=0,b>0.",
+      "domains": [
+        "number_theory",
+        "algorithms"
+      ],
+      "features": [
+        "divisibility",
+        "certificate",
+        "decreasing_measure"
+      ],
+      "prerequisites": [
+        "division with remainder",
+        "common divisors"
+      ],
+      "methods": [
+        "invariant",
+        "termination_measure",
+        "bezout_certificate"
+      ],
+      "sources": [
+        "S6"
+      ],
+      "versions": [
+        {
+          "name": "Euclidean steps",
+          "kind": "informal_argument",
+          "method": "invariant",
+          "mode": "algorithmic",
+          "text": "84=2*30+24, 30=1*24+6, 24=4*6. Replacing (a,b) by (b,a mod b) preserves the common divisors. Positive remainders decrease, so the process terminates at 6.",
+          "best_for": "An efficient general computation with a termination reason.",
+          "tradeoff": "Preservation and termination are two different obligations."
+        },
+        {
+          "name": "Check the certificate",
+          "kind": "informal_argument",
+          "method": "bezout_certificate",
+          "mode": "calculation",
+          "text": "6 divides both 84 and 30. Also 6=3*30-84, so every common divisor divides 6. These two facts certify the gcd.",
+          "best_for": "A cheap independent check after a computation.",
+          "tradeoff": "A correct numeric answer without the certificate is less informative."
+        }
+      ],
+      "trap": "Do not confuse the invariant (common divisors) with the decreasing quantity (remainder).",
+      "transfer": "Find and check a Bezout certificate for gcd(55,21).",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS15",
+      "title": "Why a maximum exists",
+      "claim": "For a nonempty compact subset K of the real line and a continuous real-valued f on K, f attains a maximum.",
+      "domains": [
+        "analysis",
+        "topology"
+      ],
+      "features": [
+        "compactness",
+        "continuity",
+        "extremum",
+        "existence"
+      ],
+      "prerequisites": [
+        "compact sets",
+        "supremum",
+        "continuity"
+      ],
+      "methods": [
+        "compact_image",
+        "subsequence_argument"
+      ],
+      "sources": [
+        "S9"
+      ],
+      "versions": [
+        {
+          "name": "Image and supremum",
+          "kind": "informal_argument",
+          "method": "compact_image",
+          "mode": "structural",
+          "text": "The nonempty continuous image f(K) is compact, hence closed and bounded in the real line. Its supremum is in its closure, therefore in f(K). A preimage is a maximizer.",
+          "best_for": "A short reusable topological argument.",
+          "tradeoff": "Relies on established image, compactness, and completeness theorems."
+        },
+        {
+          "name": "Follow nearly best points",
+          "kind": "proof_outline",
+          "method": "subsequence_argument",
+          "mode": "conceptual",
+          "text": "First bound f on compact K using continuity and a finite subcover. Choose points whose values approach the supremum. Compactness gives a convergent subsequence in K; continuity makes its limit attain that supremum.",
+          "best_for": "Seeing how a maximizer emerges from approximations.",
+          "tradeoff": "Sequential compactness here is used in a metric space; do not assume this proof works in every topological space."
+        }
+      ],
+      "trap": "On K=(0,1), f(x)=x has no maximum. Nonempty, compact, and continuous are substantive assumptions.",
+      "transfer": "Explain separately what goes wrong after dropping compactness or continuity.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    },
+    {
+      "id": "TS16",
+      "title": "A conditional prediction about decay",
+      "claim": "Let k>0 and x:[0,infinity)->R be continuous, differentiable for t>0, with x'(t)=-k*x(t) and x(0)=x0. Then x(t)=x0*exp(-k*t) and x(t)->0.",
+      "domains": [
+        "analysis",
+        "differential_equations",
+        "mathematical_modeling"
+      ],
+      "features": [
+        "conditional_model",
+        "linear_ode",
+        "initial_value",
+        "asymptotic_behavior"
+      ],
+      "prerequisites": [
+        "derivative",
+        "exponential",
+        "product rule"
+      ],
+      "methods": [
+        "integrating_factor",
+        "candidate_and_uniqueness"
+      ],
+      "sources": [
+        "S5"
+      ],
+      "versions": [
+        {
+          "name": "Conserved transformed quantity",
+          "kind": "informal_argument",
+          "method": "integrating_factor",
+          "mode": "calculation",
+          "text": "For t>0, differentiate exp(k*t)*x(t). The two terms cancel, so it is constant on (0,infinity). Continuity at 0 identifies the constant as x0. Since k>0, exp(-k*t) tends to zero.",
+          "best_for": "Solving the equation and explaining the mechanism.",
+          "tradeoff": "This proves a conditional mathematical statement about the model."
+        },
+        {
+          "name": "Propose, check, establish uniqueness",
+          "kind": "informal_argument",
+          "method": "candidate_and_uniqueness",
+          "mode": "structured",
+          "text": "The proposed function has the required derivative and initial value. For any other solution, its difference from the candidate solves the same homogeneous equation with initial value 0; the integrating-factor argument makes that difference zero.",
+          "best_for": "Separating generation, verification, and uniqueness.",
+          "tradeoff": "Checking a candidate alone proves it is a solution, not that every solution equals it."
+        }
+      ],
+      "trap": "A checked differential equation does not establish that a physical material, population, or fault obeys it. Physical validity needs external evidence.",
+      "transfer": "State what changes at k=0 and k<0 without claiming the same decay conclusion.",
+      "status": "ORIGINAL_EXPOSITION_CANDIDATE",
+      "statement_status": "KNOWN_RESULT",
+      "tag_status": "PROPOSED_SEMANTIC_TAGS_NOT_CANONICAL_IDS",
+      "preference_status": "UNRATED_CANDIDATE",
+      "lean_verification": "NOT_RUN",
+      "independent_mathematical_review": "NOT_RECORDED",
+      "reader_understanding_measurement": "NOT_RUN",
+      "evaluation_overlap": "NOT_CHECKED_EXPOSED_REFERENCE_NOT_HOLDOUT",
+      "exact_source_item_clearance": "NOT_ASSIGNED_BY_THIS_PACKET",
+      "applicability": "Select by the statement's structure, assumptions, reader prerequisites and purpose; domain is not a deterministic routing rule."
+    }
+  ]
+}
+

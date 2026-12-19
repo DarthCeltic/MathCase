@@ -1,0 +1,3 @@
+# Optional parsers used only by the reference-only corpus indexer.
+pyarrow==26.0.0
+pypdf==6.10.0
