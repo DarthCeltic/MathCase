@@ -12,7 +12,7 @@ class PortableHeroRecordsTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="mathcase-portable-hero-")
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         source = Path(__file__).resolve().parents[1] / "docs" / "portable-hero"
         shutil.copytree(source, self.root / "docs" / "portable-hero")
 

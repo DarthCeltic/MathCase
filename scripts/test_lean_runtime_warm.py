@@ -259,7 +259,8 @@ class WarmWorkerTests(unittest.TestCase):
 
     def test_stale_idle_pause_cannot_overwrite_new_generation(self):
         self.ready()
-        self.worker._last_activity = 0
+        # idle for longer than the pause threshold, whatever the machine's uptime is
+        self.worker._last_activity = time.monotonic() - self.worker.idle_pause_seconds - 1
         def pause(*args, **kwargs):
             self.worker._generation = 2
             self.worker._status = {"state": "READY", "generation": 2, "marker": "new"}

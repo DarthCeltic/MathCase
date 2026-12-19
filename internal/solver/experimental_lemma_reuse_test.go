@@ -288,6 +288,13 @@ func TestExperimentalLemmaReusePassingSyntheticReceiptRemainsCandidateOnly(t *te
 	if err := os.WriteFile(dockerPath, []byte("synthetic Docker identity; never executed"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// The verifier compares the canonical spelling of the executable's path. A temporary folder
+	// reached through a short (8.3) or linked name has a different canonical spelling, so the
+	// receipt is given the one the verifier will compute.
+	dockerPath, err := filepath.EvalSymlinks(dockerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
 	receipt.SandboxExecution.DockerExecutable = dockerPath
 	receipt.SandboxExecution.CommandArgv[0] = dockerPath
 	receipt.LeanVersionCheck.Execution.DockerExecutable = dockerPath

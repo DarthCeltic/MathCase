@@ -132,7 +132,8 @@ class PantographSearchStrategyTests(unittest.TestCase):
 
     def test_lean_environment_uses_pinned_cached_build_paths_without_lake(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            # the function names paths by their canonical spelling, so the test starts from that spelling too
+            root = Path(temp).resolve()
             project_build = root / ".lake" / "build" / "lib" / "lean"
             package_build = root / ".lake" / "packages" / "mathlib" / ".lake" / "build" / "lib" / "lean"
             plausible_build = root / ".lake" / "packages" / "plausible" / ".lake" / "build" / "lib" / "lean"

@@ -47,7 +47,9 @@ def make_directory_link(case: unittest.TestCase, link: Path, target: Path) -> No
 class ProjectPathTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
-        base = Path(self.temporary.name)
+        # the checkout is named by its canonical spelling, as a real one is: a short (8.3) temporary folder
+        # name is a different spelling of the same folder
+        base = Path(self.temporary.name).resolve()
         self.root = base / "checkout"
         self.external = base / "relocated-local"
         self.elsewhere = base / "elsewhere"
