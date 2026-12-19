@@ -72,6 +72,9 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Run scripts Python suite
         run: python -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Run declaration index tests
+        working-directory: tools/declindex
+        run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Check checkout bytes and text encoding
         run: python scripts/check_text_hygiene.py
       - name: Run text-hygiene regression tests

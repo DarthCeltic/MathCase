@@ -50,6 +50,7 @@ This map is generated from the top-level tree of the public source checkout. It 
 | `schemas` | Receipt and interchange schemas | CLI, host, MCP and CI | no |
 | `scripts` | Build, replay, audit and release scripts | CLI, host, MCP and CI | no |
 | `tests` | Python and Go regression suites | CLI, host, MCP and CI | no |
+| `tools` | Lean declaration indexer, a development tool that is not part of the hosted service | contributors and CI | no |
 | `ui` | Workbench and connector UI assets | contributors, CI or site readers | no |
 | `visitor` | Generated visitor/catalog assets and example visitor inputs | contributors, CI or site readers | no |
 

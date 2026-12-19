@@ -16,7 +16,7 @@ class RepositoryMapTests(unittest.TestCase):
         "assets", "cmd", "config", "deploy", "docs", "examples", "go.mod", "index.html", "internal",
         "lean-toolchain", "llms.txt", "mathcase", "paper", "proofs", "public-case-desk.json", "render.yaml",
         "reproduction", "requirements-corpus.txt", "requirements-mcp.txt", "requirements-research.txt", "requirements-smt.txt",
-        "research", "sandbox", "saved-demo", "schemas", "scripts", "tests", "ui", "visitor",
+        "research", "sandbox", "saved-demo", "schemas", "scripts", "tests", "tools", "ui", "visitor",
     }
 
     def test_covers_top_level_tree(self) -> None:
