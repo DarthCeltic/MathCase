@@ -404,7 +404,7 @@ class MillerPrimalityTests(unittest.TestCase):
                 self.assertGreaterEqual(result["base_bound"], 2 * math.log(n) ** 2)
                 self.assertEqual(result["bases_tested"], len(number_theory._primes_through(result["base_bound"])))
                 self.assertIn("that test is exact if GRH for Dirichlet L-functions holds. Reported by others, not checked by MathCase:", data["answer_sentence"])
-                self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
+                self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
                 self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
                 self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
@@ -760,7 +760,7 @@ class PrimeCountTests(unittest.TestCase):
         self.assertEqual(above["rests_on"], "certified Riemann proof")
         sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**30))
         self.assertIn("if the Riemann hypothesis holds. Reported by others, not checked by MathCase:", sentence)
-        self.assertIn("Rests on: the certified Riemann proof.", sentence)
+        self.assertIn("Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase.", sentence)
         self.assertIn("Schoenfeld's published proof, which MathCase has not replayed", sentence)
 
     def test_the_formal_door_checks_a_claimed_count(self):
@@ -826,7 +826,7 @@ class RestsOnTests(unittest.TestCase):
         result = data["receipt"]["result"]
         self.assertEqual(result["rests_on"], "certified Riemann proof")
         self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
-        self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
+        self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_the_bound_itself_and_the_jaeschke_pseudoprime_are_composites_found_by_exact_computation(self):

@@ -423,7 +423,9 @@ def _primality_process(evidence: Any = None) -> list[str]:
         elif "theorem" in evidence:
             steps.append(f"Used the finite bound in {number_theory.SORENSON_WEBSTER_CITATION}; no hypothesis is needed.")
         else:
-            steps.append(f"Used the recorded base cutoff {evidence['base_bound']} and the upstream-certified Dirichlet-GRH result; {number_theory.PRIMALITY_STEP}.")
+            steps.append(f"Used the recorded base cutoff {evidence['base_bound']}. The test is exact if the generalized Riemann hypothesis for "
+                         "Dirichlet L-functions (Dirichlet-GRH) holds; a Lean proof of it is reported by others and not checked by MathCase. "
+                         f"The step from the hypothesis to the test is {number_theory.PRIMALITY_STEP}.")
             steps.append("The Riemann source audit checks pinned source identity; it is not a Lean proof replay.")
         return steps
     return ["The receipt records the primality method; no trial-division run is claimed."]

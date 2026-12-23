@@ -265,8 +265,8 @@ _RIEMANN_PLAIN_ANSWERS = {
         "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of "
         "the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
         "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
-        "statement certifying that the formal statement and the Lean proof are correct. That is a machine check of a "
-        "formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
+        "statement certifying the formal statement of the Riemann hypothesis and its Lean proof; that statement "
+        "does not name the generalized one. That is a machine check of a formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
         f"{_RIEMANN_AUDIT}"
     ),
     "generalized": (
@@ -406,7 +406,7 @@ def _riemann_scope(claim: str) -> str | None:
             named = qualifier.group("q")
             harmless = re.match(
                 r"(?:sure|good|certain(?:ty)?|today|now|real|true|this|that|me|us|everyone|math(?:ematics)?|lean|claude|alp[oö]ge|"
-                r"the\s+proof|a\s+proof|proof)\b",
+                r"the\s+proof|a\s+proof|proof|(?:the\s+)?(?:(?:seven|open|unsolved|clay)\s+)*millennium(?:\s+prize)?\s+problems?)\b",
                 named,
             )
             covered = re.search(
@@ -3663,7 +3663,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if riemann_scope in {"finite_field", "other_family"}:
         result = _review_formalization(
             "This is a different statement from the one the released Lean proof covers, and MathCase has not checked it.",
-            ["Did you mean the Riemann hypothesis for the zeta function, or the generalized Riemann hypothesis for Dirichlet L-functions? The released Lean proof covers both."],
+            ["Did you mean the Riemann hypothesis for the zeta function, or the generalized Riemann hypothesis for Dirichlet L-functions? The release states both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS[riemann_scope],
         )
         result["breakdown"] = [
@@ -3676,7 +3676,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if riemann_scope == "extended":
         result = _review_formalization(
             "The extended Riemann hypothesis is not covered by the released Lean proof; MathCase has no released proof of it to check.",
-            ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? The released Lean proof covers both."],
+            ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? The release states both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS["extended"],
         )
         result["breakdown"] = [

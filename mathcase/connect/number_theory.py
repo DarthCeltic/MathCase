@@ -311,7 +311,7 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
             "November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the verification page the "
             "joint statement points to lists it as checked; the announcement, the joint statement and the verification page do not mention peer review "
             f"(see {PRIMALITY_SOURCE_PACKAGE}). "
-            + ("Rests on: the certified Riemann proof. " if evidence.get("rests_on") else "")
+            + ("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase. " if evidence.get("rests_on") else "")
             + f"The step from GRH to this test is {PRIMALITY_STEP}."
         )
     else:
@@ -1080,7 +1080,7 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
         "verification page do not mention peer review (see riemann-source-audit-v1). "
     )
     if evidence.get("rests_on"):
-        sentence += "Rests on: the certified Riemann proof. "
+        sentence += "Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase. "
     sentence += "The step from the Riemann hypothesis to that bound is Schoenfeld's published proof, which MathCase has not replayed."
     return sentence
 
