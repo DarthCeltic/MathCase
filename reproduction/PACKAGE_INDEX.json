@@ -2169,6 +2169,162 @@
       ]
     },
     {
+      "package_id": "intake-antedb-v1",
+      "version": "v1",
+      "statement": "Records exponent pairs and reference keys from ANTEDB. The checker re-runs only exact arithmetic side facts; that a pair is an exponent pair is recorded only.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "exact_replay",
+      "package_path": "reproduction/intake-antedb-v1",
+      "manifest_path": "reproduction/intake-antedb-v1/mathcase-package.json",
+      "manifest_sha256": "5d176cb7fab9367093425c0c119be773dfec7a6a2d992a4c9113dabf8e78c412",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "build_checks.py",
+          "--check"
+        ],
+        "runtime": "Python 3",
+        "version": "exact rational arithmetic",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "c0fa3fd4ab0e9cbea55dd2c7fc0bbf7e09f57c3384398c6f68760300fb8ae0c5"
+        },
+        {
+          "path": "UPSTREAM-LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "path": "records.json",
+          "sha256": "2ae35f2b9757ea579ab77e06b715229dfe604e438d443d9305680aee9e69de68"
+        },
+        {
+          "path": "extract_records.py",
+          "sha256": "b8468617f839e6938282e02bbe4bc1476b7937d557c0dc900b85c7845c3d4ab8"
+        },
+        {
+          "path": "build_checks.py",
+          "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "checks.json",
+          "sha256": "a4d1f36b0196b4b26c34b822f4e9f24700aaa9f7bfa77066816abdd8b1f18d25"
+        }
+      ]
+    },
+    {
+      "package_id": "intake-equational-theories-v1",
+      "version": "v1",
+      "statement": "Records magma laws, implications and non-implications from the Equational Theories Project. The checker re-runs the finite enumerations behind each stored non-implication witness; implications and laws are recorded only.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "exact_replay",
+      "package_path": "reproduction/intake-equational-theories-v1",
+      "manifest_path": "reproduction/intake-equational-theories-v1/mathcase-package.json",
+      "manifest_sha256": "4cdd850be3c4eb0af92f466b7a3807bf6716bf5977fac0832b348c1e9cd1617d",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "build_checks.py",
+          "--check"
+        ],
+        "runtime": "Python 3",
+        "version": "exact finite enumeration over stored magmas",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "a1b60c644a4c961d6b0bb02030dc8997a300aaf57347cda9557fbcca5f4e127f"
+        },
+        {
+          "path": "UPSTREAM-LICENSE",
+          "sha256": "c6be243aa954228fc83b68a08e769bf3c561a64fb515cbbd470046d006c18bbf"
+        },
+        {
+          "path": "records.json",
+          "sha256": "742ab352bc8d16169858579f81c7555b9f7be01af92a5c61f6a7fe6c73361b89"
+        },
+        {
+          "path": "extract_records.py",
+          "sha256": "3ebb555884ff5392062d60bf15539bb3491eed345e31d5e85af5d1806de04ad4"
+        },
+        {
+          "path": "build_checks.py",
+          "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "checks.json",
+          "sha256": "ab4925e933be88ccd8054b1bd4f782e2f2aae417df12e5b6db124f9720907961"
+        }
+      ]
+    },
+    {
+      "package_id": "intake-fungrim-v1",
+      "version": "v1",
+      "statement": "Records exact values, table rows and identities translated from Fungrim. The checker re-runs the existing exact MathCase checkers on each record they accept; the rest is recorded only.",
+      "claim_scope": "bounded_computation",
+      "evidence_class": "exact_replay",
+      "package_path": "reproduction/intake-fungrim-v1",
+      "manifest_path": "reproduction/intake-fungrim-v1/mathcase-package.json",
+      "manifest_sha256": "254bea8e1a4ed1331b8db0db8fa41518685542cf90275fff9f5389e413bfed90",
+      "integrity_status": "PASS_INTEGRITY",
+      "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+      "checker": {
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "build_checks.py",
+          "--check"
+        ],
+        "runtime": "Python 3",
+        "version": "exact integer, rational, complex and standard-angle arithmetic",
+        "expected_exit_code": 0
+      },
+      "inputs": [
+        {
+          "path": "README.md",
+          "sha256": "a637e816152ab5384d803d77643c3a5e9b3564da54b3876799a6b5ae098b891b"
+        },
+        {
+          "path": "UPSTREAM-LICENSE",
+          "sha256": "ddb9a5a27f20c40396e39fb252a6ca1e1bfa62ae31ccd832026ce18ed94107a5"
+        },
+        {
+          "path": "records.json",
+          "sha256": "00a74f14944758a246fc7b483fff4f108bf6f4aa0c524370ab4650520f7d06bb"
+        },
+        {
+          "path": "extract_records.py",
+          "sha256": "ce51b90e0c9656137993a37570162be61aa5f49a6f66b612b4004323ce210479"
+        },
+        {
+          "path": "build_checks.py",
+          "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "checks.json",
+          "sha256": "1d5fec13be6b8937c5499b3a660fa60b14a831e06915a44845405439ce885141"
+        }
+      ]
+    },
+    {
       "package_id": "ising-3x3-fixed-up-logconcavity-v1",
       "version": "v1",
       "statement": "For the periodic 3x3 square-lattice torus, the checker enumerates every spin assignment and independently reproduces all fixed-up-spin profiles with an 8-state column transfer; the positive-middle 45,36,45 failure and the damaged interior-zero control are recorded. This is one finite computation, not a general Ising or thermodynamic claim.",

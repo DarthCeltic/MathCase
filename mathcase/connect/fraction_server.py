@@ -496,7 +496,9 @@ def mathcase_get_coverage(section: CoverageSection = "", offset: CoverageOffset 
 
     Optional section: registry or replays (10 rows a page, from offset) or session (role prompts)."""
     if not section:
-        return coverage.get_map()
+        result = coverage.get_map()
+        result["data"] = {**result["data"], "intake": catalog.intake_state()}
+        return result
     if section == "session":
         return pipeline.session_contract()
     return catalog.inventory_page(section, offset)

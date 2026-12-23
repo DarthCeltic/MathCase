@@ -225,6 +225,31 @@ def check_structured_contract(tool, path):
     return {"schema": contract["schema"], "question_count": len(rows), "counts": counts}
 
 
+# One record of each intake package and the tier it must still derive where it is served.
+INTAKE_PROBES = {
+    "intake-antedb-v1": ("intake:antedb:1", "partly checked"),
+    "intake-equational-theories-v1": ("intake:equational-theories:1", "checked here"),
+    "intake-fungrim-v1": ("intake:fungrim:188", "checked here"),
+}
+
+
+def check_intake(tool):
+    """A deployment that lost the intake reader or a package must fail, not answer quietly without it."""
+    state = tool("get_coverage")["data"].get("intake")
+    expect("intake coverage block is present", isinstance(state, dict), True)
+    expect("intake reader", state.get("reader"), "present")
+    expect("rejected intake packages", state.get("packages_rejected"), {})
+    expect("rejected intake records", state.get("records_rejected"), {})
+    loaded = state.get("packages_loaded") or {}
+    probes = {}
+    for package, (case_id, tier) in sorted(INTAKE_PROBES.items()):
+        expect(f"intake package {package} holds records", loaded.get(package, 0) > 0, True)
+        data = tool("get_evidence", case_id=case_id).get("data") or {}
+        expect(f"intake record {case_id}", data.get("tier"), tier)
+        probes[case_id] = tier
+    return {"coverage": state, "probes": probes}
+
+
 def within(label, size, budget):
     if size > budget:
         raise ValueError(f"{label}: {size} wire bytes is over the {budget} budget")
@@ -888,6 +913,7 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
     if catalog and release == CURRENT_RELEASE:
         receipt["reply_budgets"] = check_reply_budgets(tool, receipt)
         receipt["hosted_pointers"] = check_hosted_pointers(tool, contract_case_ids)
+        receipt["intake"] = check_intake(tool)
 
     expected_called = set(TOOLS) | (CATALOG if catalog else set())
     if catalog and release == CURRENT_RELEASE:

@@ -25,6 +25,21 @@ mathcase/**/*.py[cod]
 !reproduction/
 !reproduction/CASE_REGISTRY.json
 !reproduction/CASE_BRIDGE.json
+!reproduction/intake-antedb-v1/
+!reproduction/intake-antedb-v1/README.md
+!reproduction/intake-antedb-v1/UPSTREAM-LICENSE
+!reproduction/intake-antedb-v1/records.json
+!reproduction/intake-antedb-v1/checks.json
+!reproduction/intake-equational-theories-v1/
+!reproduction/intake-equational-theories-v1/README.md
+!reproduction/intake-equational-theories-v1/UPSTREAM-LICENSE
+!reproduction/intake-equational-theories-v1/records.json
+!reproduction/intake-equational-theories-v1/checks.json
+!reproduction/intake-fungrim-v1/
+!reproduction/intake-fungrim-v1/README.md
+!reproduction/intake-fungrim-v1/UPSTREAM-LICENSE
+!reproduction/intake-fungrim-v1/records.json
+!reproduction/intake-fungrim-v1/checks.json
 !reproduction/prime-sqrt2-source-replay-v1/
 !reproduction/prime-sqrt2-source-replay-v1/README.md
 !reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json
@@ -55,3 +70,5 @@ mathcase/**/*.py[cod]
 !reproduction/riemann-source-audit-v1/README.md
 !reproduction/riemann-source-audit-v1/check_sources.py
 !reproduction/riemann-source-audit-v1/source-check.json
+!schemas/
+!schemas/mathcase-intake-records-v1.schema.json

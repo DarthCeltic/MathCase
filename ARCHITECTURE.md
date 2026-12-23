@@ -54,7 +54,7 @@ Its `source_revision` (`f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76`) pins the
 source tree used for generated registry and visitor links; it is not the
 current release commit.
 
-The 82 registry rows and their package records live under `reproduction/`.
+The 85 registry rows and their package records live under `reproduction/`.
 Lean files and their receipts live in the proof and reproduction trees. They
 are evidence records and local replay inputs, not the hosted runtime. A fresh
 Lean compile is reported separately from a saved receipt replay.

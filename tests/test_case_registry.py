@@ -106,14 +106,14 @@ class CaseRegistryTests(unittest.TestCase):
 
     def test_production_package_counts_and_orphans_are_bound(self):
         summary = registry.audit_counters()
-        self.assertEqual(summary["packages"], 82)
+        self.assertEqual(summary["packages"], 85)
         self.assertEqual(summary["cataloged"], 50)
-        self.assertEqual(summary["indexed"], 50)
+        self.assertEqual(summary["indexed"], 53)
         self.assertEqual(summary["runner_wired"], 25)
         self.assertEqual(summary["runnable"], 25)
         self.assertEqual(summary["orphaned"], 0)
-        self.assertEqual(summary["packages_without_native_receipts"], 8)
-        self.assertEqual(summary["receiptless_with_evidence"], 8)
+        self.assertEqual(summary["packages_without_native_receipts"], 11)
+        self.assertEqual(summary["receiptless_with_evidence"], 11)
         self.assertEqual(summary["receiptless_without_evidence"], 0)
         self.assertEqual(registry.entries(status="orphaned"), [])
         expected_receiptless = {
@@ -122,6 +122,9 @@ class CaseRegistryTests(unittest.TestCase):
             "collatz-window-atlas-v1",
             "egyptian-fractions-v9",
             "ising-fixed-cardinality-log-concavity-v1",
+            "intake-antedb-v1",
+            "intake-equational-theories-v1",
+            "intake-fungrim-v1",
             "ising-square-grid-data-comparison-v1",
             "mcp-question-coverage-v1",
             "riemann-source-audit-v1",
@@ -154,7 +157,7 @@ class CaseRegistryTests(unittest.TestCase):
     def test_package_contracts_bind_current_manifest_bytes(self):
         root = registry.PROJECT_ROOT
         contracts = [row for row in registry.entries() if row.get("package_contract") is not None]
-        self.assertEqual(len(contracts), 59)
+        self.assertEqual(len(contracts), 62)
         visitor = registry.get("visitor-board-lean-check-v1")
         self.assertIsNotNone(visitor)
         contract = visitor["package_contract"]
@@ -219,11 +222,11 @@ class CaseRegistryTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS_CASE_REGISTRY 82 packages", result.stdout)
+        self.assertIn("PASS_CASE_REGISTRY 85 packages", result.stdout)
 
     def test_live_connector_exposes_registry_metadata_without_changing_wire_cases(self):
         result = catalog.find_case()
-        self.assertEqual(result["data"]["registry"]["packages"], 82)
+        self.assertEqual(result["data"]["registry"]["packages"], 85)
         evidence = catalog.get_evidence("kit-order")
         self.assertEqual(evidence["data"]["registry"]["kind"], "connector-only")
         self.assertEqual(evidence["data"]["case_id"], "kit-order")

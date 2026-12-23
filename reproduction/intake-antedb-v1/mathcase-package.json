@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "intake-antedb-v1",
+  "version": "v1",
+  "statement": "Records exponent pairs and reference keys from ANTEDB. The checker re-runs only exact arithmetic side facts; that a pair is an exponent pair is recorded only.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "exact_replay",
+  "inputs": [
+    {"path": "README.md", "sha256": "c0fa3fd4ab0e9cbea55dd2c7fc0bbf7e09f57c3384398c6f68760300fb8ae0c5"},
+    {"path": "UPSTREAM-LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+    {"path": "records.json", "sha256": "2ae35f2b9757ea579ab77e06b715229dfe604e438d443d9305680aee9e69de68"},
+    {"path": "extract_records.py", "sha256": "b8468617f839e6938282e02bbe4bc1476b7937d557c0dc900b85c7845c3d4ab8"},
+    {"path": "build_checks.py", "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "build_checks.py", "--check"],
+    "runtime": "Python 3",
+    "version": "exact rational arithmetic",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "checks.json", "sha256": "a4d1f36b0196b4b26c34b822f4e9f24700aaa9f7bfa77066816abdd8b1f18d25"}
+  ]
+}
