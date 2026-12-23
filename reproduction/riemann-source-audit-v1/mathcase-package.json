@@ -6,7 +6,7 @@
   "claim_scope": "bounded_computation",
   "evidence_class": "historical_saved_receipt",
   "inputs": [
-    {"path": "README.md", "sha256": "836757f9a89f3a102e857d49c148692f487fb5a1be85bd958ac32e9a84d23319"},
+    {"path": "README.md", "sha256": "e505316db66354dc0a7e866849d064fb2af1a77fb21b79b4b42e4b011b838128"},
     {"path": "check_sources.py", "sha256": "ee0134abedbf86a57b23a0b6cf6e82a7190f0b1776429b340ca674cd08ac1515"},
     {"path": "test_check_sources.py", "sha256": "7420b0b460366ff40b5b48a384e10b5b73b0f451250c437fbc15497435b6083f"}
   ],

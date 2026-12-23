@@ -601,7 +601,7 @@ class PrimeCountQuestionTests(unittest.TestCase):
                 sentence = data["answer_sentence"]
                 self.assertTrue(sentence.startswith("The number of primes below 10^100 is between 436197198714070315909950911322916461153875721"))
                 self.assertIn("The first 46 digits are certain: 4361971987140703159099509113229164611538757211. MathCase did not count them.", sentence)
-                self.assertIn("(certified November 21, 2026; see riemann-source-audit-v1)", sentence)
+                self.assertIn("certified it on November 21, 2026; the pinned sources do not mention peer review of a written proof (see riemann-source-audit-v1).", sentence)
                 self.assertIn("Schoenfeld's published proof, which MathCase has not replayed.", sentence)
                 receipt = data["receipt"]
                 self.assertEqual(receipt["evidence"]["certain_digits"], 46)
@@ -655,7 +655,7 @@ ROBIN_QUESTIONS = (
 
 ROBIN_ABOVE_5040 = (
     "sigma(10080) = 39312. The bound e^gamma 10080 ln ln 10080 is 39877.519 (to 3 decimals). The inequality holds. "
-    "It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase)."
+    "It holds for every number above 5040 if the Riemann hypothesis holds, and only then (Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of the Riemann hypothesis in November 2026, and the Lean FRO and Mathlib Initiative certified it; the pinned sources do not mention peer review of a written proof."
 )
 
 
