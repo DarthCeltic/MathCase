@@ -155,7 +155,7 @@ checker. The current integration checkpoint is deliberately explicit:
 - **85** reproduction packages are tracked: **25 runnable**, **60 documented**;
   **0 true zero-reference orphans**. The four former omissions have explicit
   package-local dispositions.
-- **34** shared replay adapters exist: **25 runnable/live** and **9
+- **34** shared replay adapters exist: **23 runnable/live** and **11
   documented/package-replay**. The registry has **0 runnable packages
   outside that live/shared bridge**, **41 package-replay packages outside it**,
   **3 intake packages outside it** (statements from outside collections, with
