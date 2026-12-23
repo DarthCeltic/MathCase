@@ -198,6 +198,14 @@ class RiskTests(FixtureCase):
         said = [data["tier"], data["tier_statement"], data["scope"], data["parts"][0]["reason"]]
         self.assertNotIn("refut", " ".join(said).casefold())
 
+    def test_source_conditions_are_labelled_as_not_checked(self):
+        self.write(one(1, THIRD, conditions={"text": "checked here for every complex z"}), one(2, THIRD))
+        data = self.reply(1)["data"]
+        self.assertEqual(data["conditions"], {"label": "The source's stated conditions, not checked here.",
+                                              "text": "checked here for every complex z"})
+        self.assertNotIn("every complex z", data["tier_statement"])
+        self.assertEqual(self.reply(2)["data"]["conditions"], {})
+
     def test_parts_and_rows_are_tiered_separately(self):
         self.write(
             {"n": 1, "locator": "fixture 1", "parts": [
@@ -210,6 +218,11 @@ class RiskTests(FixtureCase):
         first = self.reply(1)["data"]
         self.assertEqual(first["tier"], "partly checked")
         self.assertEqual([part["tier"] for part in first["parts"]], ["as recorded", "checked here"])
+        checked, unchecked = first["tier_statement"].split("Not checked here:")
+        self.assertIn(first["parts"][1]["statement"], checked)
+        self.assertNotIn("is an exponent pair", checked)
+        self.assertIn("the claim that (1/6, 2/3) is an exponent pair", unchecked)
+        self.assertIn("(1/6, 2/3) is an exponent pair (not checked here)", first["title"])
         self.assertEqual(self.reply(2)["data"]["tier"], "as recorded")
         self.assertIn("NUMBER_GCD_UNDEFINED", self.reply(2)["data"]["parts"][0]["reason"])
         self.assertEqual(self.reply(3)["data"]["tier"], "checked here")

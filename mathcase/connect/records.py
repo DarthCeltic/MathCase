@@ -295,6 +295,21 @@ def statement_text(statement: dict[str, Any]) -> str:
     return f"({s['k']}, {s['l']}) is an exponent pair"
 
 
+CONDITIONS_LABEL = "The source's stated conditions, not checked here."
+
+
+def _unchecked_name(number: int, name: str, statement: dict[str, Any]) -> str:
+    """Name a part that was not checked, carrying none of the record's free text."""
+    if statement.get("type") == "exponent_pair":
+        try:
+            k, l = _rational(statement.get("k")), _rational(statement.get("l"))
+        except Exception:
+            pass
+        else:
+            return f"the claim that ({k}, {l}) is an exponent pair"
+    return f"part {number} ({name})"
+
+
 # --- wording built from a check --------------------------------------------
 
 def _magma_of(domain: str) -> list[list[int]]:
@@ -454,7 +469,9 @@ def method_text(kind: str, problem: str, answer: str, result: Any = None) -> str
 
 def title_of(parts: list[dict[str, Any]]) -> str:
     """Every part's wording, so a record of several steps is not titled by its first."""
-    return _clip("; ".join(part["statement"] for part in parts))
+    mixed = any(part["tier"] == CHECKED for part in parts)
+    return _clip("; ".join(part["statement"] + (" (not checked here)" if mixed and part["tier"] == RECORDED else "")
+                           for part in parts))
 
 
 # --- loading ---------------------------------------------------------------
@@ -893,7 +910,14 @@ def get_evidence(case_id: str) -> dict:
         statement = (f"Checked here: {'; '.join(dict.fromkeys(part['method'] for part in parts))}. "
                      "MathCase checked the statement as written here; how it was copied from the source is not checked.")
     elif tier == PARTLY:
-        statement = f"Partly checked: see each part. Every part not marked checked here is only {recorded[0].lower()}{recorded[1:]}"
+        done = [part for part in parts if part["tier"] == CHECKED]
+        rest = [_unchecked_name(number, name, stated)
+                for number, ((name, stated), part) in enumerate(zip(parts_of(record), parts), 1)
+                if part["tier"] != CHECKED]
+        statement = (f"Partly checked. Checked here: {'; '.join(part['statement'] for part in done)} "
+                     f"({'; '.join(dict.fromkeys(part['method'] for part in done))}). "
+                     f"Not checked here: {'; '.join(rest)}. What is not checked is only {recorded[0].lower()}{recorded[1:]} "
+                     "MathCase checked the statements as written here; how they were copied from the source is not checked.")
     elif tier == NOT_CONFIRMED:
         statement = f"Not confirmed. {recorded} " + next(part["reason"] for part in parts if part["tier"] == NOT_CONFIRMED)
     else:
@@ -904,7 +928,7 @@ def get_evidence(case_id: str) -> dict:
         "tier": tier,
         "tier_statement": statement,
         "parts": parts,
-        "conditions": record.get("conditions") or {},
+        "conditions": {"label": CONDITIONS_LABEL, **record["conditions"]} if record.get("conditions") else {},
         "locator": record.get("locator", ""),
         "source": {key: source[key] for key in ("name", "url", "revision", "license", "license_terms_url", "attribution")},
         "scope": "One record copied from an outside collection. Nothing beyond the parts marked checked here was checked.",
