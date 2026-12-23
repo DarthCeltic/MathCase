@@ -308,8 +308,8 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
         detail = (
             f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact if "
             "GRH for Dirichlet L-functions holds. Reported by others, not checked by MathCase: the Lean release of "
-            "November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the release's "
-            "verification page lists it as checked; the pinned sources do not mention peer review of a written proof "
+            "November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the verification page the "
+            "joint statement points to lists it as checked; the announcement, the joint statement and the verification page do not mention peer review "
             f"(see {PRIMALITY_SOURCE_PACKAGE}). "
             + ("Rests on: the certified Riemann proof. " if evidence.get("rests_on") else "")
             + f"The step from GRH to this test is {PRIMALITY_STEP}."
@@ -577,7 +577,7 @@ def robin_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None)
             f" It holds for every number above {ROBIN_THEOREM_FROM} if the Riemann hypothesis holds, and only then "
             "(Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a "
             "Lean proof of the Riemann hypothesis in November 2026, and the Lean FRO and Mathlib Initiative certified "
-            "it; the pinned sources do not mention peer review of a written proof."
+            "it; the announcement, the joint statement and the verification page do not mention peer review."
         )
     if claimed is None:
         return fact
@@ -1076,8 +1076,8 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
         "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
         "above 2657 if the Riemann hypothesis holds. Reported by others, not checked by MathCase: Levent Alpöge, "
         "working with Claude, released a Lean proof of the Riemann hypothesis on November 20, 2026, and the Lean FRO "
-        "and Mathlib Initiative certified it on November 21, 2026; the pinned sources do not mention peer review of a "
-        "written proof (see riemann-source-audit-v1). "
+        "and Mathlib Initiative certified it on November 21, 2026; the announcement, the joint statement and the "
+        "verification page do not mention peer review (see riemann-source-audit-v1). "
     )
     if evidence.get("rests_on"):
         sentence += "Rests on: the certified Riemann proof. "

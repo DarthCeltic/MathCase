@@ -259,23 +259,23 @@ _RIEMANN_PACKAGE_ID = "riemann-source-audit-v1"
 # MathCase prove it?", "Was it proved by Claude?", "Is it false?"), so it never
 # opens with a bare "Proved." that could read as a yes to the wrong question.
 _RIEMANN_AUDIT = f"MathCase did not prove or replay it; it checks the four pinned source files ({_RIEMANN_PACKAGE_ID})."
-_RIEMANN_NO_PEER_REVIEW = "The pinned sources do not mention peer review of a written proof."
+_RIEMANN_NO_PEER_REVIEW = "The announcement, the joint statement and the verification page do not mention peer review."
 _RIEMANN_PLAIN_ANSWERS = {
     "riemann": (
         "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of "
         "the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
         "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
         "statement certifying that the formal statement and the Lean proof are correct. That is a machine check of a "
-        "formal proof, and the pinned sources do not mention peer review of a written proof. "
+        "formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
         f"{_RIEMANN_AUDIT}"
     ),
     "generalized": (
         "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working "
         "with Claude) includes the generalized Riemann hypothesis for Dirichlet L-functions, for every modulus and "
-        "every character, and the release's verification page lists it among the five statements checked. The joint "
+        "every character, and the verification page the joint statement points to lists it among the five statements checked. The joint "
         "statement of the Lean FRO and the Mathlib Initiative of November 21, 2026 certifies the Riemann hypothesis "
-        "and does not name the generalized statement. That is a machine check of a formal proof, and the pinned "
-        f"sources do not mention peer review of a written proof. {_RIEMANN_AUDIT} "
+        "and does not name the generalized statement. That is a machine check of a formal proof, and the announcement, the joint statement and the "
+        f"verification page do not mention peer review. {_RIEMANN_AUDIT} "
         "The release does not cover other L-functions, such as Dedekind zeta functions and Hecke L-functions."
     ),
     "extended": (
@@ -3695,7 +3695,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "correct."
                 if riemann_scope == "riemann"
                 else "Reported by others, not checked by MathCase: the same Lean release includes the generalized "
-                "Riemann hypothesis for Dirichlet L-functions, and the release's verification page lists it among the "
+                "Riemann hypothesis for Dirichlet L-functions, and the verification page the joint statement points to lists it among the "
                 "statements checked; the joint statement of the Lean FRO and the Mathlib Initiative does not name it. "
                 "The release does not cover other L-functions."
             )
@@ -3722,7 +3722,7 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             (
                 "Checked upstream by the Lean FRO and Mathlib Initiative; not replayed by MathCase. "
                 if riemann_scope == "riemann"
-                else "Checked upstream, as the release's verification page reports; not replayed by MathCase. "
+                else "Checked upstream, as the verification page the joint statement points to reports; not replayed by MathCase. "
             )
             + "The audit compares four pinned source files and does not check the proof. "
             + _RIEMANN_NO_PEER_REVIEW

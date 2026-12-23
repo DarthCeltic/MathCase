@@ -309,7 +309,7 @@ problem: every wording the route catches gets one statement-form sentence that
 starts by saying it is reported by others and not checked by MathCase (Levent
 Alpöge, working with Claude, released a Lean proof; the Lean FRO and Mathlib
 Initiative published a joint statement certifying the Riemann hypothesis), says
-that the pinned sources do not mention peer review of a written proof and that
+that the announcement, the joint statement and the verification page do not mention peer review and that
 MathCase did not prove or replay it, and the question is routed to the
 `riemann-source-audit-v1` package, which compares four pinned source files and
 does not replay the proof. The generalized hypothesis is answered for Dirichlet

@@ -997,7 +997,7 @@ class PipelineTests(unittest.TestCase):
             "of the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
             "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
             "statement certifying that the formal statement and the Lean proof are correct. That is a machine check of "
-            "a formal proof, and the pinned sources do not mention peer review of a written proof. "
+            "a formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
             "MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1)."
         )
         for question in (
@@ -1061,7 +1061,7 @@ class PipelineTests(unittest.TestCase):
                 scopes.add(scope)
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 answer = formalization["plain_answer"]
-                self.assertIn("The pinned sources do not mention peer review of a written proof.", formalization["model_note"])
+                self.assertIn("The announcement, the joint statement and the verification page do not mention peer review.", formalization["model_note"])
                 everything = json.dumps(formalization, ensure_ascii=False).casefold()
                 for forbidden in ("has been proved", "been solved", "is true", "is false", "not an open problem", "was proved in"):
                     self.assertNotIn(forbidden, everything)
