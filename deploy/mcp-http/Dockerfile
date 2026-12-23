@@ -46,6 +46,10 @@ COPY --from=ising-build /mathcase-ising-low-boundary-transfer /usr/local/bin/mat
 COPY research/public-question-catalog-v1/catalog.json research/public-question-catalog-v1/
 COPY reproduction/CASE_REGISTRY.json reproduction/
 COPY reproduction/CASE_BRIDGE.json reproduction/
+COPY schemas/mathcase-intake-records-v1.schema.json schemas/
+COPY reproduction/intake-antedb-v1/README.md reproduction/intake-antedb-v1/UPSTREAM-LICENSE reproduction/intake-antedb-v1/records.json reproduction/intake-antedb-v1/checks.json reproduction/intake-antedb-v1/
+COPY reproduction/intake-equational-theories-v1/README.md reproduction/intake-equational-theories-v1/UPSTREAM-LICENSE reproduction/intake-equational-theories-v1/records.json reproduction/intake-equational-theories-v1/checks.json reproduction/intake-equational-theories-v1/
+COPY reproduction/intake-fungrim-v1/README.md reproduction/intake-fungrim-v1/UPSTREAM-LICENSE reproduction/intake-fungrim-v1/records.json reproduction/intake-fungrim-v1/checks.json reproduction/intake-fungrim-v1/
 COPY reproduction/prime-sqrt2-source-replay-v1/README.md reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json reproduction/prime-sqrt2-source-replay-v1/
 COPY proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseCandidate.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/MathCaseSqrtTwoInfiniteDescent.lean proofs/first-rung/evidence/prime-sqrt2-model-reuse-r2/
 COPY reproduction/ising-d28-transition-v1/README.md reproduction/ising-d28-transition-v1/verify_receipt.py reproduction/ising-d28-transition-v1/receipt.json reproduction/ising-d28-transition-v1/

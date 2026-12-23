@@ -665,6 +665,23 @@ class CatalogHTTPTests(FractionHTTPTests):
                     self.assertLessEqual(size - last, verifier.PIPELINE_STEP_GROWTH, action)
                     last = size
 
+    def test_intake_records_stay_inside_the_hosted_budgets_and_add_no_tool(self):
+        message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        _status, _headers, body = self.request("POST", body=json.dumps(message), headers=self.rpc_headers)
+        self.assertEqual(len(json.loads(body)["result"]["tools"]), 11)
+        for question in ("number", "sin", "equation", "exponent pair", "identity"):
+            with self.subTest(find_case=question):
+                size, result = self.call("mathcase_find_case", question=question)
+                self.assertLessEqual(size, verifier.FIND_CASE_WIRE_BUDGET)
+                self.assertTrue(result["structuredContent"]["data"]["intake_records"])
+        # The largest reply of each pilot package.
+        for case_id in ("intake:antedb:30", "intake:equational-theories:33", "intake:fungrim:190"):
+            with self.subTest(case_id=case_id):
+                size, result = self.call("mathcase_get_evidence", case_id=case_id)
+                self.assertFalse(result["isError"])
+                self.assertIn(result["structuredContent"]["data"]["tier"], ("checked here", "partly checked"))
+                self.assertLessEqual(size, verifier.FIND_CASE_WIRE_BUDGET)
+
     def test_broad_searches_return_at_most_25_registry_rows_and_say_how_many_matched(self):
         for question in ("collatz", "ising", "number", "lean"):
             with self.subTest(question=question):

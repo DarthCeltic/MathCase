@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "intake-fungrim-v1",
+  "version": "v1",
+  "statement": "Records exact values, table rows and identities translated from Fungrim. The checker re-runs the existing exact MathCase checkers on each record they accept; the rest is recorded only.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "exact_replay",
+  "inputs": [
+    {"path": "README.md", "sha256": "386b07132cdcca789da8a121c7770f2aa4114b1d00b644948273e83eb15af46d"},
+    {"path": "UPSTREAM-LICENSE", "sha256": "ddb9a5a27f20c40396e39fb252a6ca1e1bfa62ae31ccd832026ce18ed94107a5"},
+    {"path": "records.json", "sha256": "00a74f14944758a246fc7b483fff4f108bf6f4aa0c524370ab4650520f7d06bb"},
+    {"path": "extract_records.py", "sha256": "ce51b90e0c9656137993a37570162be61aa5f49a6f66b612b4004323ce210479"},
+    {"path": "build_checks.py", "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "build_checks.py", "--check"],
+    "runtime": "Python 3",
+    "version": "exact integer, rational, complex and standard-angle arithmetic",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "checks.json", "sha256": "1d5fec13be6b8937c5499b3a660fa60b14a831e06915a44845405439ce885141"}
+  ]
+}

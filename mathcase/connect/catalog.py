@@ -6,6 +6,7 @@ import json
 import re
 from fractions import Fraction
 import copy
+import importlib
 from typing import Any
 
 from mathcase import case
@@ -720,17 +721,38 @@ def find_case(question: str = "") -> dict:
                 else "Clarify the variables, domains, assumptions, and exact requested conclusion; no checker ran."
             ),
         }
-    return projection.envelope(
+    result = projection.envelope(
         data,
         sources=["reproduction/CASE_REGISTRY.json"],
     )
+    records = _intake_records()
+    return records.attach(result, question) if records else result
 
 
 def _unsupported() -> projection.ConnectRefusal:
     return projection.ConnectRefusal("CASE_UNSUPPORTED", "Use mathcase_find_case to list supported case IDs.")
 
 
+def _intake_records():
+    """The intake record reader, where it is shipped.
+
+    The browser board carries neither this module nor the records, and the engine
+    revision it loads does not hold them, so the import is optional.
+    """
+    try:
+        return importlib.import_module("mathcase.connect.records")
+    except ModuleNotFoundError as exc:
+        if exc.name != "mathcase.connect.records":
+            raise
+        return None
+
+
 def get_evidence(case_id: str) -> dict:
+    if isinstance(case_id, str) and case_id.startswith("intake:"):
+        records = _intake_records()
+        if records is None:
+            raise _unsupported()
+        return records.get_evidence(case_id)
     if case_id == recorded_lean.CASE_ID:
         return recorded_lean.get_evidence()
     if case_id in research_evidence.ALLOWED_IDS and registry.get(case_id) is None:

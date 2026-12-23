@@ -109,3 +109,13 @@ The public MathCase [README](../README.md) links to the live Case Desk, the prim
 - [Integer homology in four standard surface cell models](math-at-f2-surface-homology-v1/integer-cw-v1/README.md) — a standard-library calculation of the classical integer groups, including the Z/2 torsion in the projective-plane and Klein-bottle examples. The scope is the four listed CW models.
 - [Weak Schur positive-anchor refutation](weak-schur-positive-anchors-v1/README.md) — a pinned DRAT proof shows that no Rowley extension to 208 can keep 65 particular old members from classes 1 and 3 in their original colors, even while every other integer and 208 may use any of the five colors. A separate exact scan records individually joinable outsiders and keeps unsaturated classes distinct.
 - [Local intersections of monomial branches](monomial-branch-intersections-v1/README.md) — the classical binomial-resultant formula checked against exact Macaulay ranks over `F₂`, `F₃`, and `F₅`, with a separate monomial-graph sweep of 1,701 small parameter tuples. Shared-component cases are kept distinct from isolated multiplicities.
+
+## Intake records from outside collections
+
+Records copied from openly licensed collections, each with its source revision. MathCase labels a record checked here only when a stored receipt replays and matches it; otherwise it is as recorded by the source.
+
+- [Equational Theories Project](intake-equational-theories-v1/README.md) (`intake-equational-theories-v1`, Apache-2.0)
+- [Fungrim](intake-fungrim-v1/README.md) (`intake-fungrim-v1`, MIT)
+- [ANTEDB exponent pairs](intake-antedb-v1/README.md) (`intake-antedb-v1`, Apache-2.0)
+
+No package was built for Leaps in Bounds, because no data licence was found, or for the optimization constants collection, because it is prose and LaTeX with nothing the existing checkers can check yet.

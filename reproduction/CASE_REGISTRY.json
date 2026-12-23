@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 667,
+    "extra_files": 670,
     "groups": [
       {
         "count": 507,
@@ -729,26 +729,26 @@
       {
         "count": 4,
         "paths": [
+          "reproduction/anthropic-nc-eval-one-line-v1/UPSTREAM-LICENSE",
+          "reproduction/intake-antedb-v1/UPSTREAM-LICENSE",
+          "research/frontier/c7-rooted-degree8-v1/LICENSE",
+          "research/frontier/c7-rooted-four-conflict-v1/LICENSE"
+        ],
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "count": 4,
+        "paths": [
           "reproduction/weak-schur-positive-anchors-v1/inputs/rowley.seq",
           "research/frontier-2026-11/weak-schur-5/block-crossover-2026-11-28/rowley",
           "research/frontier-2026-11/weak-schur-5/class-extensions/inputs/rowley",
           "research/frontier-2026-11/weak-schur-5/offseed-greedy-2026-11-27/inputs/rowley"
         ],
         "sha256": "dadba1c3277c9b360693b23f9309174c92128002785b2752d916b34db4c61e63"
-      },
-      {
-        "count": 4,
-        "paths": [
-          "reproduction/collatz-at-most-thirteen-of-twenty-one-v1/runs/owner-local-replay-2026-11-23/WordResidue.stdout.txt",
-          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/23-14-official-replay/logs/WordResidue.txt",
-          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/23-14-official-replay/public-launcher/logs/WordResidue.txt",
-          "reproduction/collatz-parity-envelopes-2026-11-v1/evidence/23-14-public-main-2026-11-26/logs/WordResidue.txt"
-        ],
-        "sha256": "f7339547ef36c067bf926ea3b4470b31d0d9798425b8835049efeb8096756d0d"
       }
     ],
-    "hash_groups": 84,
-    "participating_files": 751
+    "hash_groups": 85,
+    "participating_files": 755
   },
   "entries": [
     {
@@ -3221,6 +3221,211 @@
       "runner_wired": false,
       "status": "documented",
       "title": "Hadamard order 2396: Legendre-pair arithmetic gate"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "intake-antedb-v1",
+      "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "build_checks.py",
+            "--check"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "exact rational arithmetic"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "intake-antedb-v1",
+        "evidence_class": "exact_replay",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "intake-antedb-v1",
+        "output_count": 1,
+        "path": "reproduction/intake-antedb-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "50d9066a073b9fc8e19b7c836724f024c475e5e68136eb35c730eb4910bb9e0b",
+        "version": "v1"
+      },
+      "path": "reproduction/intake-antedb-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/README.md"
+        ],
+        "entrypoints": [
+          "reproduction/intake-antedb-v1/build_checks.py"
+        ],
+        "evidence": [
+          "reproduction/intake-antedb-v1/checks.json"
+        ],
+        "inputs": [
+          "reproduction/intake-antedb-v1/checks.json",
+          "reproduction/intake-antedb-v1/mathcase-package.json",
+          "reproduction/intake-antedb-v1/records.json"
+        ],
+        "readme": "reproduction/intake-antedb-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        },
+        "receipts": [],
+        "replay_command": "See the package README; no single default replay command is inferred."
+      },
+      "purpose": "Exponent pairs and their literature reference keys copied from the Analytic Number Theory Exponent Database. That a pair is an exponent pair is recorded only; a few exact arithmetic side facts are checked. A record says what the source says. MathCase derives its label when it...",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Intake records: ANTEDB exponent pairs"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay",
+        "bounded-search"
+      ],
+      "id": "intake-equational-theories-v1",
+      "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "build_checks.py",
+            "--check"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "exact finite enumeration over stored magmas"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "intake-equational-theories-v1",
+        "evidence_class": "exact_replay",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "intake-equational-theories-v1",
+        "output_count": 1,
+        "path": "reproduction/intake-equational-theories-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "72aeaa2a42d07495db918dc97d043ecc8c405b1baa423205a54f82885f7259cc",
+        "version": "v1"
+      },
+      "path": "reproduction/intake-equational-theories-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/README.md"
+        ],
+        "entrypoints": [
+          "reproduction/intake-equational-theories-v1/build_checks.py"
+        ],
+        "evidence": [
+          "reproduction/intake-equational-theories-v1/checks.json"
+        ],
+        "inputs": [
+          "reproduction/intake-equational-theories-v1/checks.json",
+          "reproduction/intake-equational-theories-v1/mathcase-package.json",
+          "reproduction/intake-equational-theories-v1/records.json"
+        ],
+        "readme": "reproduction/intake-equational-theories-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        },
+        "receipts": [],
+        "replay_command": "See the package README; no single default replay command is inferred."
+      },
+      "purpose": "Magma laws, implications and non-implications copied from the Equational Theories Project. A non-implication is checked by enumerating the stored finite magma; implications and laws are recorded only. A record says what the source says. MathCase derives its label when it is as...",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Intake records: Equational Theories Project"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": false,
+      "check_class": "historical_saved_receipt",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "lean/formal-check",
+        "exact-finite-computation",
+        "source-replay"
+      ],
+      "id": "intake-fungrim-v1",
+      "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "build_checks.py",
+            "--check"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "exact integer, rational, complex and standard-angle arithmetic"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "intake-fungrim-v1",
+        "evidence_class": "exact_replay",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 5,
+        "manifest_package_id": "intake-fungrim-v1",
+        "output_count": 1,
+        "path": "reproduction/intake-fungrim-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "386dcf274dc144942db625981af80880ed1a4b7b47b5af0f2f207f68b4b0345c",
+        "version": "v1"
+      },
+      "path": "reproduction/intake-fungrim-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/README.md"
+        ],
+        "entrypoints": [
+          "reproduction/intake-fungrim-v1/build_checks.py"
+        ],
+        "evidence": [
+          "reproduction/intake-fungrim-v1/checks.json"
+        ],
+        "inputs": [
+          "reproduction/intake-fungrim-v1/checks.json",
+          "reproduction/intake-fungrim-v1/mathcase-package.json",
+          "reproduction/intake-fungrim-v1/records.json"
+        ],
+        "readme": "reproduction/intake-fungrim-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        },
+        "receipts": [],
+        "replay_command": "See the package README; no single default replay command is inferred."
+      },
+      "purpose": "Exact values, table rows and identities copied from Fungrim and checked, where an existing checker fits, by MathCase's own exact arithmetic. A record says what the source says. MathCase derives its label when it is asked: checked here (a stored receipt replays and matches the...",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Intake records: Fungrim"
     },
     {
       "capability": "package-replay",
@@ -6535,15 +6740,15 @@
   },
   "summary": {
     "cataloged": 50,
-    "documented": 57,
-    "indexed": 50,
+    "documented": 60,
+    "indexed": 53,
     "orphaned": 0,
     "package_manifest_id_mismatches": 0,
-    "package_manifests": 59,
-    "packages": 82,
-    "packages_without_native_receipts": 8,
+    "package_manifests": 62,
+    "packages": 85,
+    "packages_without_native_receipts": 11,
     "packages_without_root_readme": 0,
-    "receiptless_with_evidence": 8,
+    "receiptless_with_evidence": 11,
     "receiptless_without_evidence": 0,
     "runnable": 25,
     "runner_wired": 25

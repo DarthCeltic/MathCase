@@ -1,0 +1,24 @@
+{
+  "schema": "mathcase-package-v1",
+  "package_id": "intake-equational-theories-v1",
+  "version": "v1",
+  "statement": "Records magma laws, implications and non-implications from the Equational Theories Project. The checker re-runs the finite enumerations behind each stored non-implication witness; implications and laws are recorded only.",
+  "claim_scope": "bounded_computation",
+  "evidence_class": "exact_replay",
+  "inputs": [
+    {"path": "README.md", "sha256": "1924b3e505083decbb331d60d753246d5a393a1ce8891750f951fa4a169bf40d"},
+    {"path": "UPSTREAM-LICENSE", "sha256": "c6be243aa954228fc83b68a08e769bf3c561a64fb515cbbd470046d006c18bbf"},
+    {"path": "records.json", "sha256": "742ab352bc8d16169858579f81c7555b9f7be01af92a5c61f6a7fe6c73361b89"},
+    {"path": "extract_records.py", "sha256": "3ebb555884ff5392062d60bf15539bb3491eed345e31d5e85af5d1806de04ad4"},
+    {"path": "build_checks.py", "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"}
+  ],
+  "checker": {
+    "command": ["python", "-I", "-B", "build_checks.py", "--check"],
+    "runtime": "Python 3",
+    "version": "exact finite enumeration over stored magmas",
+    "expected_exit_code": 0
+  },
+  "outputs": [
+    {"path": "checks.json", "sha256": "ab4925e933be88ccd8054b1bd4f782e2f2aae417df12e5b6db124f9720907961"}
+  ]
+}
