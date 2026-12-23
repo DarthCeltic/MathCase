@@ -96,11 +96,14 @@ general English formalizer or proof-search service.
 ## Whole-system audit: the five-step loop
 
 **Registry checkpoint (4 December 2026)**. The generated registry
-tracks 85 packages (25 runnable, 60 documented, 0 true orphans), with 34
+tracks 82 packages (25 runnable, 57 documented, 0 true orphans), with 34
 shared adapters (23 live, 11 package-replay) and 34 explicit bridge records.
 The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
 as a general theorem or priority claim.
+
+**Current figures (23 December 2026).** The generated registry tracks 85
+packages (25 runnable, 60 documented, 0 true orphans).
 
 The portable `mathcase-package-v1` migration is intentionally incremental. The
 committed [`reproduction/PACKAGE_INDEX.json`](../reproduction/PACKAGE_INDEX.json)
@@ -152,11 +155,13 @@ checker. The current integration checkpoint is deliberately explicit:
 - **85** reproduction packages are tracked: **25 runnable**, **60 documented**;
   **0 true zero-reference orphans**. The four former omissions have explicit
   package-local dispositions.
-- **34** shared replay adapters exist: **23 runnable/live** and **11
+- **34** shared replay adapters exist: **25 runnable/live** and **9
   documented/package-replay**. The registry has **0 runnable packages
-  outside that live/shared bridge**, **29 package-replay packages outside it**, and **10
+  outside that live/shared bridge**, **41 package-replay packages outside it**,
+  **3 intake packages outside it** (statements from outside collections, with
+  some parts checked here; not a formal or Lean check), and **7
   explain-only entries**.
-- The registry has **49 cataloged**, **53 indexed**, and **25 runner-wired**
+- The registry has **50 cataloged**, **53 indexed**, and **25 runner-wired**
   entries. Every package has a README or equivalent except one
   (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
 - Exact-byte grouping finds **85 duplicate hash groups**, **755 participating
