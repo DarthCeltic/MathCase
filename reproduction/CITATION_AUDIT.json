@@ -203,7 +203,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "7d5808e11b2bd77ed81457677cf2a68269d0d1264ac5adc62a3d9379eb808c91",
+          "sha256": "5c68871cd17a4f1c48e1c681d9cbcf962ee17c6e3b22f3a34a9f470f85a57deb",
           "status": "located"
         }
       ],
@@ -418,7 +418,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "7d5808e11b2bd77ed81457677cf2a68269d0d1264ac5adc62a3d9379eb808c91",
+          "sha256": "5c68871cd17a4f1c48e1c681d9cbcf962ee17c6e3b22f3a34a9f470f85a57deb",
           "status": "located"
         }
       ],
@@ -504,7 +504,7 @@
           "kind": "local",
           "locator": "reproduction/CASE_REGISTRY.json",
           "path": "reproduction/CASE_REGISTRY.json",
-          "sha256": "7d5808e11b2bd77ed81457677cf2a68269d0d1264ac5adc62a3d9379eb808c91",
+          "sha256": "5c68871cd17a4f1c48e1c681d9cbcf962ee17c6e3b22f3a34a9f470f85a57deb",
           "status": "located"
         }
       ],
