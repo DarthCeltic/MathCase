@@ -2332,7 +2332,7 @@
       "evidence_class": "reported_by_outside_source",
       "package_path": "reproduction/intake-leaps-in-bounds-v1",
       "manifest_path": "reproduction/intake-leaps-in-bounds-v1/mathcase-package.json",
-      "manifest_sha256": "f643dc01bb3b910d6561436b5e7713b2bf110e7145a93f08ee82cccada7b8275",
+      "manifest_sha256": "ce2c0a8c2e55c79a93037f012759f4e85267cd3c78b4dea2a44ac6d11296631d",
       "integrity_status": "PASS_INTEGRITY",
       "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
       "checker": {
@@ -2358,7 +2358,7 @@
         },
         {
           "path": "records.json",
-          "sha256": "64a0aba86b259b242dd499a43c2985bc0321a59212d16d5006b60b2132146afa"
+          "sha256": "735c966e7fa0a59b811ec8e0265730ead25d05522d8072124640830b5ec044ae"
         },
         {
           "path": "certificates.json",
