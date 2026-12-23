@@ -245,7 +245,7 @@ class ServedTests(unittest.TestCase):
 
     def test_every_constant_answers_inside_the_reply_budget(self):
         package = records.packages()["leaps-in-bounds"]
-        self.assertEqual(len(package["series"]), 2535)
+        self.assertEqual(len(package["series"]), 2875)
         for key in package["series"]:
             view = records.view_of(package, key)[0]
             result = records.get_evidence(f"intake:leaps-in-bounds:{key}")
@@ -398,6 +398,81 @@ class FidelityTests(unittest.TestCase):
         for row in [*dated[:10], *dated[-10:]]:
             self.assertEqual(self.reply(row["n"])["date_from"],
                              row["statement"].get("date_from") or row["locator"], row["n"])
+
+    def test_every_id_a_reply_offers_resolves(self):
+        """Find the constant, get its series, get a row, by the tools a reader has."""
+        bad: list = []
+
+        def resolve(case_id):
+            try:
+                return catalog.get_evidence(case_id)["data"]
+            except catalog.projection.ConnectRefusal:
+                bad.append(case_id)
+                return None
+
+        prefix = "intake:leaps-in-bounds:"
+        constants: dict = {}
+        for row, s in self.rows():
+            said = resolve(f"{prefix}{row['n']}")
+            self.assertEqual((said["case_id"], said["constant_case_id"]),
+                             (f"{prefix}{row['n']}", prefix + s["constant"]))
+            constants.setdefault(said["constant_case_id"], set()).add(row["n"])
+        for case_id, rows in constants.items():
+            series = resolve(case_id)
+            if series is None:
+                continue
+            found = catalog.find_case(case_id)["data"]["intake_records"]
+            self.assertEqual([entry["case_id"] for entry in found], [case_id])
+            listed = {entry["row"] for part in (series["series"]["lower"], series["series"]["upper"], series["undated"])
+                      for entry in part}
+            listed |= {series["best_recorded"][side]["row"] for side in ("lower", "upper")
+                       if "row" in series["best_recorded"][side]}
+            self.assertLessEqual(listed, rows, case_id)
+            omitted = case_id[len(prefix):] not in self.data["constants"]
+            self.assertEqual("published tables do not list this constant" in series["tier_statement"], omitted, case_id)
+        self.assertEqual((len(bad), sorted(set(bad))[:3]), (0, []))
+
+    def test_each_summary_count_is_derived_from_the_rows(self):
+        rows = self.data["records"]
+        constants = {row["statement"]["constant"] for row in rows}
+        published = constants & set(self.data["constants"])
+        dates: dict = {}
+        labels: dict = {}
+        for row in rows:
+            s = row["statement"]
+            labels[s["registry_evidence"]] = labels.get(s["registry_evidence"], 0) + 1
+            for side in ("lower", "upper") if s["side"] == "exact" else (s["side"],):
+                dates.setdefault((s["constant"], side), set()).update([s["date"]] if s["date"] else [])
+        counts = dict(self.data["counts"])
+        notes = counts.pop("series_notes")
+        by_label = {name: found for name, found in counts.pop("rows_by_registry_evidence").items() if found}
+        literature = sum(" line " in row["locator"] for row in rows)
+        self.assertEqual(by_label, labels)
+        self.assertEqual(counts, {
+            "rows": len(rows), "literature_rows": literature, "certificate_only_rows": len(rows) - literature,
+            "constants_with_rows": len(constants), "constants_in_registry_published_tables": len(published),
+            "constants_outside_published_tables": len(constants - published),
+            "series_with_two_or_more_dates": sum(len(found) > 1 for found in dates.values())})
+        self.assertEqual((len(constants), len(published), len(constants - published)), (2875, 2535, 340))
+        marked: dict = {}
+        for key in constants:
+            for found in records.view_of(records.packages()["leaps-in-bounds"], key)[1].values():
+                for note in found:
+                    marked[note] = marked.get(note, 0) + 1
+        self.assertEqual({name: found for name, found in notes.items() if found}, marked)
+
+    def test_a_find_reply_says_the_published_tables_omit_the_constant(self):
+        sentence = ("The registry's published tables do not list this constant; these rows are read from its "
+                    "repository at the pinned revision.")
+        for question, said in (("intake:leaps-in-bounds:admissible-tuple-2", True), ("intake:leaps-in-bounds:1", True),
+                               ("intake:leaps-in-bounds:schur-7", False)):
+            entry, = catalog.find_case(question)["data"]["intake_records"]
+            self.assertEqual(entry.get("note") == sentence, said, question)
+
+    def test_a_series_says_whose_reading_the_best_is(self):
+        for key in ("schur-7", "admissible-tuple-2"):
+            self.assertIn("The best recorded bounds are MathCase's reading of the carried rows, not the registry's "
+                          "table.", records.get_evidence(f"intake:leaps-in-bounds:{key}")["data"]["scope"])
 
     def test_the_certificate_table_is_the_pinned_one(self):
         self.assertEqual(digest(self.certificates), CERTIFICATES)
@@ -570,7 +645,7 @@ class FidelityTests(unittest.TestCase):
                 why = data["certificates_not_carried"]["why"]
                 self.assertEqual(sum(why.values()), left[key], key)
                 reasons |= set(why)
-        self.assertEqual(reasons, {"duplicate", "non-improving"})
+        self.assertEqual(reasons, {"duplicate", "non-improving", "out of range"})
         outside = next((path, c) for path, c, *_ in self.certificates if c not in self.data["constants"]
                        and any(s["constant"] == c for _, s in self.rows()))
         row = next(r for r, s in self.rows() if s["constant"] == outside[1])

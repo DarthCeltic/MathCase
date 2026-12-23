@@ -8756,8 +8756,10 @@
    "survey or database only": 43,
    "no source recorded": 0
   },
-  "constants_with_rows": 2535,
-  "series_with_two_or_more_dates": 2365,
+  "constants_with_rows": 2875,
+  "constants_in_registry_published_tables": 2535,
+  "constants_outside_published_tables": 340,
+  "series_with_two_or_more_dates": 2378,
   "series_notes": {
    "no_date": 637,
    "no_source": 216,
