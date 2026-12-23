@@ -2,19 +2,19 @@
 
 Generated from `f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76` by `scripts/build_case_registry.py`.
 
-This index is derived from the 85 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
+This index is derived from the 86 tracked `reproduction/` package directories. `runnable` means a top-level public runner exists; `documented` means the package is indexed or referenced and may have a package-local replay; `orphaned` means no selected index or runner points to it. Historical evidence is not deleted by this registry.
 
 | Total | Runnable | Documented | Orphaned | Cataloged | Indexed | Runner-wired |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 85 | 25 | 60 | 0 | 50 | 53 | 25 |
+| 86 | 25 | 61 | 0 | 50 | 54 | 25 |
 
 ## Audit totals
 
-- Exact tracked-file duplicate groups: **85** (755 files, 670 extras). Historical evidence is retained.
+- Exact tracked-file duplicate groups: **85** (756 files, 671 extras). Historical evidence is retained.
 - Package directories without a literal root `README.md`: **0** (an alternate package note may still be indexed).
 - True zero-reference package directories: **0**; see the `orphan_packages` field in JSON before assigning a catalog/archive disposition.
-- Packages without a package-native receipt: **11**; of these, **11** have explicit retained evidence pointers and **0** have none.
-- Top-level `mathcase-package-v1` manifests: **62**; manifest IDs differing from their directory name: **0** (retained explicitly rather than rewritten).
+- Packages without a package-native receipt: **12**; of these, **12** have explicit retained evidence pointers and **0** have none.
+- Top-level `mathcase-package-v1` manifests: **63**; manifest IDs differing from their directory name: **0** (retained explicitly rather than rewritten).
 
 | Package | Status | Capability | Claim | Check | Search tags | README | Replay/check entry point |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ This index is derived from the 85 tracked `reproduction/` package directories. `
 | `intake-antedb-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | exact-or-finite-checks-replayed-on-read | `reproduction/intake-antedb-v1/README.md` | `reproduction/intake-antedb-v1/build_checks.py` |
 | `intake-equational-theories-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | exact-or-finite-checks-replayed-on-read | `reproduction/intake-equational-theories-v1/README.md` | `reproduction/intake-equational-theories-v1/build_checks.py` |
 | `intake-fungrim-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | exact-or-finite-checks-replayed-on-read | `reproduction/intake-fungrim-v1/README.md` | `reproduction/intake-fungrim-v1/build_checks.py` |
+| `intake-leaps-in-bounds-v1` | `documented` | `package-replay` | `bounded_computation` | `recorded_not_checked` | outside-reports-not-checked | `reproduction/intake-leaps-in-bounds-v1/README.md` | `reproduction/intake-leaps-in-bounds-v1/build_checks.py` |
 | `ising-3x3-fixed-up-logconcavity-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation | `reproduction/ising-3x3-fixed-up-logconcavity-v1/README.md` | `reproduction/ising-3x3-fixed-up-logconcavity-v1/verify_width3_fixed_up.py` |
 | `ising-cubic-k6-n28-census-v1` | `documented` | `package-replay` | `bounded_computation` | `historical_saved_receipt` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ising-cubic-k6-n28-census-v1/README.md` | `reproduction/ising-cubic-k6-n28-census-v1/verify.py` |
 | `ising-cycle-chain-k6-v1` | `documented` | `package-replay` | `bounded_computation` | `independently_recomputed` | lean/formal-check, exact-finite-computation, source-replay, bounded-search | `reproduction/ising-cycle-chain-k6-v1/README.md` | `reproduction/ising-cycle-chain-k6-v1/verify_cycle_chain_k6_replay.py` |

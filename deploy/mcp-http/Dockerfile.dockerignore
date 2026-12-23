@@ -40,6 +40,12 @@ mathcase/**/*.py[cod]
 !reproduction/intake-fungrim-v1/UPSTREAM-LICENSE
 !reproduction/intake-fungrim-v1/records.json
 !reproduction/intake-fungrim-v1/checks.json
+!reproduction/intake-leaps-in-bounds-v1/
+!reproduction/intake-leaps-in-bounds-v1/README.md
+!reproduction/intake-leaps-in-bounds-v1/UPSTREAM-LICENSE
+!reproduction/intake-leaps-in-bounds-v1/records.json
+!reproduction/intake-leaps-in-bounds-v1/checks.json
+!reproduction/intake-leaps-in-bounds-v1/mathcase-package.json
 !reproduction/prime-sqrt2-source-replay-v1/
 !reproduction/prime-sqrt2-source-replay-v1/README.md
 !reproduction/prime-sqrt2-source-replay-v1/prime-sqrt2-replay-2026-11-23.json

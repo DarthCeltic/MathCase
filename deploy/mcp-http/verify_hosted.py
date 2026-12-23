@@ -230,6 +230,7 @@ INTAKE_PROBES = {
     "intake-antedb-v1": ("intake:antedb:1", "partly checked"),
     "intake-equational-theories-v1": ("intake:equational-theories:1", "checked here"),
     "intake-fungrim-v1": ("intake:fungrim:188", "checked here"),
+    "intake-leaps-in-bounds-v1": ("intake:leaps-in-bounds:ramsey-5-5", "as recorded"),
 }
 
 
