@@ -85,6 +85,7 @@ RETAINED_EVIDENCE = {
     "intake-antedb-v1": ("checks.json",),
     "intake-equational-theories-v1": ("checks.json",),
     "intake-fungrim-v1": ("checks.json",),
+    "intake-leaps-in-bounds-v1": ("records.json",),
     "ising-square-grid-data-comparison-v1": ("comparison.json",),
     "mcp-question-coverage-v1": ("audit-summary-1.9.0.json",),
     "riemann-source-audit-v1": ("source-check.json",),
@@ -341,6 +342,8 @@ def _package_contract(package: Path, package_id: str) -> dict[str, object] | Non
 
 
 INTAKE_EVIDENCE_CLASS = "exact-or-finite-checks-replayed-on-read"
+# Packages whose records have no checker are not described as checked.
+INTAKE_REPORTED_ONLY = {"intake-leaps-in-bounds-v1": "outside-reports-not-checked"}
 
 
 def _evidence_classes(text: str) -> list[str]:
@@ -484,7 +487,7 @@ def build_registry(*, source_revision: str | None = None) -> dict:
 
         # Intake packages mention the sources' Lean proofs, which MathCase does not run.
         evidence_class = (
-            [INTAKE_EVIDENCE_CLASS] if package_id.startswith("intake-")
+            [INTAKE_REPORTED_ONLY.get(package_id, INTAKE_EVIDENCE_CLASS)] if package_id.startswith("intake-")
             else EVIDENCE_CLASS_OVERRIDES.get(package_id, _evidence_classes(all_text))
         )
         labels = classify(
@@ -494,6 +497,9 @@ def build_registry(*, source_revision: str | None = None) -> dict:
             bridge=bridge_records.get(package_id),
             runner_wired=runner_wired,
         )
+        if package_id in INTAKE_REPORTED_ONLY:
+            # No checker replays a reported bound, so no receipt label applies.
+            labels = {**labels, "check_class": "recorded_not_checked"}
         docs = [relative for relative in REFERENCE_FILES if package_id in reference_blobs[relative]]
         entry = {
             "id": package_id,

@@ -196,7 +196,7 @@ func (r Registry) Validate() error {
 			return fmt.Errorf("reproduction registry: entry %q has unsupported claim class %q", entry.ID, entry.ClaimClass)
 		}
 		switch entry.CheckClass {
-		case "independently_recomputed", "historical_saved_receipt":
+		case "independently_recomputed", "historical_saved_receipt", "recorded_not_checked":
 		default:
 			return fmt.Errorf("reproduction registry: entry %q has unsupported check class %q", entry.ID, entry.CheckClass)
 		}

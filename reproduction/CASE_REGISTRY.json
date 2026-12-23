@@ -6,7 +6,7 @@
     "top-level-check": "Discoverable through the public runner."
   },
   "duplicate_audit": {
-    "extra_files": 670,
+    "extra_files": 671,
     "groups": [
       {
         "count": 507,
@@ -729,26 +729,26 @@
       {
         "count": 4,
         "paths": [
+          "reproduction/intake-antedb-v1/build_checks.py",
+          "reproduction/intake-equational-theories-v1/build_checks.py",
+          "reproduction/intake-fungrim-v1/build_checks.py",
+          "reproduction/intake-leaps-in-bounds-v1/build_checks.py"
+        ],
+        "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"
+      },
+      {
+        "count": 4,
+        "paths": [
           "reproduction/anthropic-nc-eval-one-line-v1/UPSTREAM-LICENSE",
           "reproduction/intake-antedb-v1/UPSTREAM-LICENSE",
           "research/frontier/c7-rooted-degree8-v1/LICENSE",
           "research/frontier/c7-rooted-four-conflict-v1/LICENSE"
         ],
         "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
-      },
-      {
-        "count": 4,
-        "paths": [
-          "reproduction/weak-schur-positive-anchors-v1/inputs/rowley.seq",
-          "research/frontier-2026-11/weak-schur-5/block-crossover-2026-11-28/rowley",
-          "research/frontier-2026-11/weak-schur-5/class-extensions/inputs/rowley",
-          "research/frontier-2026-11/weak-schur-5/offseed-greedy-2026-11-27/inputs/rowley"
-        ],
-        "sha256": "dadba1c3277c9b360693b23f9309174c92128002785b2752d916b34db4c61e63"
       }
     ],
     "hash_groups": 85,
-    "participating_files": 755
+    "participating_files": 756
   },
   "entries": [
     {
@@ -3419,6 +3419,73 @@
       "runner_wired": false,
       "status": "documented",
       "title": "Intake records: Fungrim"
+    },
+    {
+      "capability": "package-replay",
+      "cataloged": false,
+      "check_class": "recorded_not_checked",
+      "claim_class": "bounded_computation",
+      "evidence_class": [
+        "outside-reports-not-checked"
+      ],
+      "id": "intake-leaps-in-bounds-v1",
+      "indexed": true,
+      "package_contract": {
+        "checker": {
+          "command": [
+            "python",
+            "-I",
+            "-B",
+            "build_checks.py",
+            "--check"
+          ],
+          "expected_exit_code": 0,
+          "runtime": "Python 3",
+          "version": "no bound has a checker; the stored check list is empty"
+        },
+        "claim_scope": "bounded_computation",
+        "directory_id": "intake-leaps-in-bounds-v1",
+        "evidence_class": "reported_by_outside_source",
+        "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
+        "id_matches_directory": true,
+        "input_count": 6,
+        "manifest_package_id": "intake-leaps-in-bounds-v1",
+        "output_count": 1,
+        "path": "reproduction/intake-leaps-in-bounds-v1/mathcase-package.json",
+        "schema": "mathcase-package-v1",
+        "sha256": "f643dc01bb3b910d6561436b5e7713b2bf110e7145a93f08ee82cccada7b8275",
+        "version": "v1"
+      },
+      "path": "reproduction/intake-leaps-in-bounds-v1",
+      "pointers": {
+        "documentation": [
+          "reproduction/README.md"
+        ],
+        "entrypoints": [
+          "reproduction/intake-leaps-in-bounds-v1/build_checks.py"
+        ],
+        "evidence": [
+          "reproduction/intake-leaps-in-bounds-v1/records.json"
+        ],
+        "inputs": [
+          "reproduction/intake-leaps-in-bounds-v1/certificates.json",
+          "reproduction/intake-leaps-in-bounds-v1/checks.json",
+          "reproduction/intake-leaps-in-bounds-v1/mathcase-package.json",
+          "reproduction/intake-leaps-in-bounds-v1/records.json"
+        ],
+        "readme": "reproduction/intake-leaps-in-bounds-v1/README.md",
+        "receipt_format": {
+          "extensions": [],
+          "kind": "package-native-undisclosed",
+          "verification": "No package-native receipt file is tracked; use the explicit evidence pointers and package README."
+        },
+        "receipts": [],
+        "replay_command": "See the package README; no single default replay command is inferred."
+      },
+      "purpose": "Lower and upper bounds on mathematical constants, with the source and date of each, copied from the Leaps in Bounds registry. MathCase has not checked any of them: every row is as recorded, and carries what the registry says about it, as \"recorded by the registry as ...; not c...",
+      "runner_wired": false,
+      "status": "documented",
+      "title": "Intake records: Leaps in Bounds"
     },
     {
       "capability": "package-replay",
@@ -6733,15 +6800,15 @@
   },
   "summary": {
     "cataloged": 50,
-    "documented": 60,
-    "indexed": 53,
+    "documented": 61,
+    "indexed": 54,
     "orphaned": 0,
     "package_manifest_id_mismatches": 0,
-    "package_manifests": 62,
-    "packages": 85,
-    "packages_without_native_receipts": 11,
+    "package_manifests": 63,
+    "packages": 86,
+    "packages_without_native_receipts": 12,
     "packages_without_root_readme": 0,
-    "receiptless_with_evidence": 11,
+    "receiptless_with_evidence": 12,
     "receiptless_without_evidence": 0,
     "runnable": 25,
     "runner_wired": 25

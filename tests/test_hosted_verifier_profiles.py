@@ -82,7 +82,7 @@ class HostedVerifierProfiles(unittest.TestCase):
             verifier.check_catalog(duplicate_tool, verifier.CURRENT_RELEASE, "released")
 
     def test_health_and_discovery_must_give_the_same_named_counts(self):
-        counts = {"typed_cases": 2, "registry_packages": 85}
+        counts = {"typed_cases": 2, "registry_packages": 86}
         tool = Mock(return_value={"data": {"matches": [], "counts": dict(counts)}})
         self.assertEqual(verifier.check_catalog_counts(tool, {"catalog": dict(counts)}, ["a", "b"]), counts)
         tool.assert_called_once_with("find_case")

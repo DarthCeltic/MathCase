@@ -88,6 +88,14 @@
               "EVALUATION"
             ]
           }
+        },
+        "read_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "credit": {
+          "type": "string",
+          "maxLength": 200
         }
       }
     },
@@ -103,6 +111,100 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/record"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object"
+    },
+    "constants": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "family",
+          "subject_class",
+          "definition"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "family": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "subject_class": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "definition": {
+            "type": "string",
+            "maxLength": 1200
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "citation",
+          "date"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "doi": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "not_carried": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   },
@@ -131,7 +233,8 @@
             "nth_prime",
             "totient",
             "pair_triangle",
-            "exponent_pair"
+            "exponent_pair",
+            "bound"
           ]
         },
         "number": {
@@ -148,6 +251,52 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 1000000
+        },
+        "constant": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "via": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "date_basis": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "registry_evidence": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "side": {
+          "enum": [
+            "lower",
+            "upper",
+            "exact"
+          ]
+        },
+        "date_from": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "certificate_recorded": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "certificate_match": {
+          "const": "seven_figures_only"
         }
       }
     },

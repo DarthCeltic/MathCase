@@ -14,7 +14,8 @@ from typing import Any
 
 
 CLAIM_CLASSES = ("lean_kernel_checked", "bounded_computation")
-CHECK_CLASSES = ("independently_recomputed", "historical_saved_receipt")
+# recorded_not_checked: data carried from outside, with no receipt and nothing replayed.
+CHECK_CLASSES = ("independently_recomputed", "historical_saved_receipt", "recorded_not_checked")
 
 
 def _blob(text: str, bridge: Mapping[str, Any] | None) -> str:

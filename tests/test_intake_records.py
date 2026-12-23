@@ -18,7 +18,8 @@ from mathcase.connect import catalog, projection, records, registry
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("intake-antedb-v1", "intake-equational-theories-v1", "intake-fungrim-v1")
+PACKAGES = ("intake-antedb-v1", "intake-equational-theories-v1", "intake-fungrim-v1",
+            "intake-leaps-in-bounds-v1")
 
 
 def wire(result: dict) -> int:
@@ -502,7 +503,8 @@ class VisibleLossTests(FixtureCase):
         with patch.object(records, "PACKAGES_ROOT", ROOT / "reproduction"):
             records.clear_cache()
             good = catalog.intake_state()
-            self.assertEqual(set(verifier.check_intake(tool_for(good))["probes"].values()), {"checked here", "partly checked"})
+            self.assertEqual(set(verifier.check_intake(tool_for(good))["probes"].values()),
+                             {"checked here", "partly checked", "as recorded"})
             without = {**good, "packages_loaded": {k: v for k, v in good["packages_loaded"].items() if "fungrim" not in k}}
             for state in (None, {"reader": "absent"}, without, {**good, "packages_rejected": {"intake-fungrim-v1": "x"}}):
                 with self.subTest(state=state), self.assertRaises(ValueError):
@@ -527,12 +529,13 @@ class PilotPackageTests(unittest.TestCase):
         }
 
     def test_every_record_loads_and_the_tier_split_is_the_documented_one(self):
-        self.assertEqual(set(self.held), {"antedb", "equational-theories", "fungrim"})
+        self.assertEqual(set(self.held), {"antedb", "equational-theories", "fungrim", "leaps-in-bounds"})
         for package in self.held.values():
             self.assertEqual(package["rejected"], [])
         self.assertEqual(self.tiers["equational-theories"], {"checked here": 220, "as recorded": 457})
         self.assertEqual(self.tiers["fungrim"], {"checked here": 267, "as recorded": 59})
         self.assertEqual(self.tiers["antedb"], {"partly checked": 30})
+        self.assertEqual(self.tiers["leaps-in-bounds"], {"as recorded": 12160})
 
     def test_recorded_only_statement_kinds_are_never_checked(self):
         for package in self.held.values():
@@ -579,11 +582,13 @@ class PilotPackageTests(unittest.TestCase):
                 catalog.get_evidence(case_id)
 
     def test_every_evidence_reply_is_bounded(self):
-        largest = max(
-            wire(records.get_evidence(records.record_id(name, number)))
-            for name, package in self.held.items()
-            for number in package["records"]
-        )
+        # One load for every row: the reader otherwise looks at the files on each call.
+        with patch.object(records, "packages", lambda: self.held):
+            largest = max(
+                wire(records.get_evidence(records.record_id(name, number)))
+                for name, package in self.held.items()
+                for number in package["records"]
+            )
         self.assertLess(largest, 16_000)
 
     def test_no_intake_package_carries_a_lean_or_formal_tag(self):
@@ -618,6 +623,8 @@ class PilotPackageTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (ROOT / "reproduction").glob("intake-*")), list(PACKAGES))
         needed = [f"reproduction/{name}/{file}" for name in PACKAGES
                   for file in ("records.json", "checks.json", "README.md", "UPSTREAM-LICENSE")]
+        # Reported bounds are read only against the hash in their manifest, so it travels too.
+        needed.append("reproduction/intake-leaps-in-bounds-v1/mathcase-package.json")
         needed.append("schemas/mathcase-intake-records-v1.schema.json")
         for path in needed:
             with self.subTest(path=path):

@@ -1,0 +1,52 @@
+{
+ "schema": "mathcase-package-v1",
+ "package_id": "intake-leaps-in-bounds-v1",
+ "version": "v1",
+ "statement": "Records bounds on mathematical constants as the Leaps in Bounds registry reports them, with each source and its date. MathCase checks none of the bounds.",
+ "claim_scope": "bounded_computation",
+ "evidence_class": "reported_by_outside_source",
+ "inputs": [
+  {
+   "path": "README.md",
+   "sha256": "993c21c417a20a92bb0af5370700eab3010607e47438fb24d1ea1e864ecb2248"
+  },
+  {
+   "path": "UPSTREAM-LICENSE",
+   "sha256": "d9cdf834feda9eba59b4fb50700a7ae8ba0c09d0dd6bfe461cdea4c03a1d8994"
+  },
+  {
+   "path": "records.json",
+   "sha256": "64a0aba86b259b242dd499a43c2985bc0321a59212d16d5006b60b2132146afa"
+  },
+  {
+   "path": "certificates.json",
+   "sha256": "057513ee12fb9455a00fc2faa53456f8707980aee08c3a73ac14950f00c88051"
+  },
+  {
+   "path": "extract_records.py",
+   "sha256": "da3ab85d4fc14cd626c8470e856fa168beaf9be6001dfea48c019043a9691101"
+  },
+  {
+   "path": "build_checks.py",
+   "sha256": "b57394ea89b02275355b1dc31bbef3740b640970f10126e780dfe635dec1c1f8"
+  }
+ ],
+ "checker": {
+  "command": [
+   "python",
+   "-I",
+   "-B",
+   "build_checks.py",
+   "--check"
+  ],
+  "runtime": "Python 3",
+  "version": "no bound has a checker; the stored check list is empty",
+  "expected_exit_code": 0
+ },
+ "outputs": [
+  {
+   "path": "checks.json",
+   "sha256": "70f9f20972b978d80a99647653d3739daa619ae6f6318b2831ac7d8406347b49"
+  }
+ ]
+}

@@ -34,9 +34,9 @@ explicit opt-in replays._
 
 The current public release anchor is [source main](https://github.com/DarthCeltic/MathCase/tree/main)
 and [Pages main](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/main).
-The source catalog lists 18 case IDs, the generated registry has 85 rows
-(25 runnable, 60 documented, 0 true orphans), and the package index has 63
-portable manifests (62 top-level rows plus one nested companion). The Pages
+The source catalog lists 18 case IDs, the generated registry has 86 rows
+(25 runnable, 61 documented, 0 true orphans), and the package index has 64
+portable manifests (63 top-level rows plus one nested companion). The Pages
 worker qualification matched all 30 source rows and all 30 visible answers;
 the host remains an owner deployment boundary.
 
@@ -76,7 +76,9 @@ turn a code citation or catalog record into a proof or literature claim.
 Every current check and replay response also exposes exactly two trust labels:
 `claim_class` says whether the claim is `lean_kernel_checked` or
 `bounded_computation`, while `check_class` says whether the result was
-`independently_recomputed` or is a `historical_saved_receipt`. These fields
+`independently_recomputed` or is a `historical_saved_receipt`. A registry entry
+whose data came from outside with no receipt and nothing replayed is
+`recorded_not_checked`. These fields
 are shown outside the native receipt so historical bytes stay byte-for-byte
 reopenable. The older `evidence_class` values remain search tags; they never
 promote a saved Lean record into a fresh kernel check.
@@ -102,15 +104,15 @@ The six-mark cubic census and the six-mark triangle/square cycle-chain
 certificates are public, bounded package-replay evidence; neither is presented
 as a general theorem or priority claim.
 
-**Current figures (23 December 2026).** The generated registry tracks 85
-packages (25 runnable, 60 documented, 0 true orphans).
+**Current figures (23 December 2026).** The generated registry tracks 86
+packages (25 runnable, 61 documented, 0 true orphans).
 
 The portable `mathcase-package-v1` migration is intentionally incremental. The
 committed [`reproduction/PACKAGE_INDEX.json`](../reproduction/PACKAGE_INDEX.json)
 is the public machine-readable artifact; from a clean checkout,
 `go run ./cmd/mathcase package-index --root . --check reproduction/PACKAGE_INDEX.json`
 discovers and rehashes
-sixty-three current manifests (the three intake-record packages, the Paley finite graph certificate, the 2x2 matrix
+sixty-four current manifests (the four intake-record packages, the Paley finite graph certificate, the 2x2 matrix
 worked example, the 13-of-22 Collatz Lean replay, the general and normalized
 coordinate-midpoint Lean evidence packages, the bounded parity-envelope
 package, the twelve-of-twenty, at-most-twelve, at-most-seventeen, and at-most-thirteen-of-twenty-one Collatz Lean replays, the R(6,6) and R(5,5) Lean witness replays, periodic width-three through
@@ -131,7 +133,7 @@ board packet is a saved-record package rather than a live backend route. That
 is an integration backlog, not an orphan count: the generated registry still
 reports **0 true orphans**.
 
-Each of the 62 top-level manifests is also projected into the generated
+Each of the 63 top-level manifests is also projected into the generated
 registry as a compact package contract: exact manifest path/digest, claim and
 evidence labels, checker runtime/command, and the explicit opt-in boundary.
 The catalog and provider-free visitor expose that compact status for discovery;
@@ -152,27 +154,28 @@ checker. The current integration checkpoint is deliberately explicit:
 
 ### Inventory numbers, not impressions
 
-- **85** reproduction packages are tracked: **25 runnable**, **60 documented**;
+- **86** reproduction packages are tracked: **25 runnable**, **61 documented**;
   **0 true zero-reference orphans**. The four former omissions have explicit
   package-local dispositions.
 - **34** shared replay adapters exist: **23 runnable/live** and **11
   documented/package-replay**. The registry has **0 runnable packages
   outside that live/shared bridge**, **41 package-replay packages outside it**,
-  **3 intake packages outside it** (statements from outside collections, with
-  some parts checked here; not a formal or Lean check), and **7
+  **4 intake packages outside it** (statements and bounds from outside
+  collections; three have some parts checked here and the bounds package has
+  none; not a formal or Lean check), and **7
   explain-only entries**.
-- The registry has **50 cataloged**, **53 indexed**, and **25 runner-wired**
+- The registry has **50 cataloged**, **54 indexed**, and **25 runner-wired**
   entries. Every package has a README or equivalent except one
   (`m20-public-source-replay-v1`, which has `ORIGINAL_REPLAY.md`).
-- Exact-byte grouping finds **85 duplicate hash groups**, **755 participating
-  files**, and **670 extras**. These are preserved evidence, logs, manifests,
+- Exact-byte grouping finds **85 duplicate hash groups**, **756 participating
+  files**, and **671 extras**. These are preserved evidence, logs, manifests,
   toolchains and copied inputs—not a deletion list.
 - The current bridge metadata has a default command for **16** package entries;
   the rest point readers to package-local README instructions. **74** entries
-  expose native receipt pointers; **11** do not. Those eleven now expose explicit
+  expose native receipt pointers; **12** do not. Those twelve now expose explicit
   retained evidence pointers in the machine-readable registry (audit outputs,
   atlases, inventories, source checks, formulas, or search records), so the
-  audited count is **11 receiptless-with-evidence / 0 receiptless-without-evidence**.
+  audited count is **12 receiptless-with-evidence / 0 receiptless-without-evidence**.
   These are adapter/documentation boundaries, not evidence that the underlying
   work is absent.
 
@@ -219,9 +222,9 @@ receipt; reopening the link never runs a checker.
 
 | Surface | Verified revision | What is live |
 | --- | --- | --- |
-| MathCase source | [public main](https://github.com/DarthCeltic/MathCase/tree/main) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 23/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty-three current manifests are indexed and verified; 62 correspond to top-level registry rows, one is a nested companion, and 23 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
+| MathCase source | [public main](https://github.com/DarthCeltic/MathCase/tree/main) | Public source now carries phrase-aware registry discovery, typed plain-question routing, the 23/30 provider-free scoreboard, separate typed meaning controls for factor and root results, honest package evidence cards, registry-bound pipeline selection, static registry search, connector request preparation, flagship routing, portable checkpoints, reviewed catalog acceptance, shared catalog-result import, bounded portable evidence summaries, 34 record-driven replay adapters (23 live, 11 package-replay), strict saved-receipt verification for prime/√2, finite Ising D28/sign-audit and fixed-D5 routes, record-driven VP/VNP/Riemann/cubic/saved-Lean/Hadamard audits, archive evidence cards, opt-in tenant-scoped persistence, root-README package coverage, the committed deterministic `reproduction/PACKAGE_INDEX.json` checked on both CI runners, and the source-bound citation review record. The portable `mathcase-package-v1` contract is deliberately incremental: sixty-four current manifests are indexed and verified; 63 correspond to top-level registry rows, one is a nested companion, and 23 top-level registry rows remain documented until their inputs and checker boundaries are migrated honestly. |
 | MathCase Pages | [public main](https://github.com/DarthCeltic/DarthCeltic.github.io/tree/main) | Verified web-worker engine, compact board, smaller hero, calmer home metadata, evidence discovery links, hidden support link, Add MathCase to your chat guidance, and count-check wording |
-| Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 85 packages: 25 runnable, 60 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
+| Case registry | [Generated JSON](../reproduction/CASE_REGISTRY.json) · [human view](CASE_REGISTRY.md) · [Go validator](../cmd/mathcase/reproduction_registry.go) | 86 packages: 25 runnable, 61 documented, 0 true orphans; four former orphans have explicit package-local dispositions, and the Go/Python readers share the same generated inventory |
 | MCP surface | [Current hosted instructions](hosted-mcp.md) | Source and hosted 1.22.0: eleven MCP tools and eighteen catalog entries; prior bundle/Registry records are historical where explicitly labeled |
 
 These are release anchors, not a claim that every open research question is solved. Each mathematical item below keeps its own evidence class and review gate.
@@ -245,7 +248,8 @@ the target) or `bounded_computation` (finite arithmetic, a source audit, or a
 saved record without that fresh kernel run). `check_class` is either
 `independently_recomputed` (the declared checker reran its finite inputs) or
 `historical_saved_receipt` (the bytes and provenance were reopened without
-claiming a new computation). The older `evidence_class` values remain search
+claiming a new computation), or `recorded_not_checked` (data carried from
+outside, with no receipt and nothing replayed). The older `evidence_class` values remain search
 tags; a `lean/formal-check` tag alone never upgrades a saved record into a Lean
 kernel check.
 

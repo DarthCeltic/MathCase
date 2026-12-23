@@ -112,11 +112,12 @@ The public MathCase [README](../README.md) links to the live Case Desk, the prim
 
 ## Intake records from outside collections
 
-Records copied from openly licensed collections, each with its source revision. MathCase labels a record checked here only when a stored receipt replays and matches it; otherwise it is as recorded by the source.
+Records copied from openly licensed collections and registries, each with its source revision. MathCase labels a record checked here only when a stored receipt replays and matches it; otherwise it is as recorded by the source.
 
 - [Equational Theories Project](intake-equational-theories-v1/README.md) (`intake-equational-theories-v1`, Apache-2.0)
 - [Fungrim](intake-fungrim-v1/README.md) (`intake-fungrim-v1`, MIT)
 - [ANTEDB exponent pairs](intake-antedb-v1/README.md) (`intake-antedb-v1`, Apache-2.0)
+- [Leaps in Bounds](intake-leaps-in-bounds-v1/README.md) (`intake-leaps-in-bounds-v1`, MIT): reported bounds, none checked by MathCase
 
 ### Rebuild order
 
