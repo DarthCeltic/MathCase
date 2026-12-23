@@ -340,6 +340,9 @@ def _package_contract(package: Path, package_id: str) -> dict[str, object] | Non
     }
 
 
+INTAKE_EVIDENCE_CLASS = "exact-or-finite-checks-replayed-on-read"
+
+
 def _evidence_classes(text: str) -> list[str]:
     lowered = text.casefold()
     classes: list[str] = []
@@ -479,7 +482,11 @@ def build_registry(*, source_revision: str | None = None) -> dict:
         if not (readme and readme.name == "README.md"):
             capability = "explain-only" if status != "orphaned" else capability
 
-        evidence_class = EVIDENCE_CLASS_OVERRIDES.get(package_id, _evidence_classes(all_text))
+        # Intake packages mention the sources' Lean proofs, which MathCase does not run.
+        evidence_class = (
+            [INTAKE_EVIDENCE_CLASS] if package_id.startswith("intake-")
+            else EVIDENCE_CLASS_OVERRIDES.get(package_id, _evidence_classes(all_text))
+        )
         labels = classify(
             text=all_text,
             receipts=receipts,

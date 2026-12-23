@@ -118,4 +118,13 @@ Records copied from openly licensed collections, each with its source revision. 
 - [Fungrim](intake-fungrim-v1/README.md) (`intake-fungrim-v1`, MIT)
 - [ANTEDB exponent pairs](intake-antedb-v1/README.md) (`intake-antedb-v1`, Apache-2.0)
 
-No package was built for Leaps in Bounds, because no data licence was found, or for the optimization constants collection, because it is prose and LaTeX with nothing the existing checkers can check yet.
+### Rebuild order
+
+Each step reads what the one before wrote. The citation audit comes last because it holds the hash of `CASE_REGISTRY.json`.
+
+1. `python -I -B reproduction/<package>/extract_records.py <checkout of the source>`, only when records change.
+2. `python -I -B reproduction/<package>/build_checks.py`
+3. Update the file hashes in `reproduction/<package>/mathcase-package.json`.
+4. `python -I -B scripts/build_case_registry.py`
+5. `go run ./cmd/mathcase package-index --root . --output reproduction/PACKAGE_INDEX.json`
+6. `python -I -B scripts/check_citations.py --json reproduction/CITATION_AUDIT.json`, with `requirements-mcp.txt` installed.

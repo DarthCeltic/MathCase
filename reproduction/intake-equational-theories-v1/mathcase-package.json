@@ -6,7 +6,7 @@
   "claim_scope": "bounded_computation",
   "evidence_class": "exact_replay",
   "inputs": [
-    {"path": "README.md", "sha256": "1924b3e505083decbb331d60d753246d5a393a1ce8891750f951fa4a169bf40d"},
+    {"path": "README.md", "sha256": "a1b60c644a4c961d6b0bb02030dc8997a300aaf57347cda9557fbcca5f4e127f"},
     {"path": "UPSTREAM-LICENSE", "sha256": "c6be243aa954228fc83b68a08e769bf3c561a64fb515cbbd470046d006c18bbf"},
     {"path": "records.json", "sha256": "742ab352bc8d16169858579f81c7555b9f7be01af92a5c61f6a7fe6c73361b89"},
     {"path": "extract_records.py", "sha256": "3ebb555884ff5392062d60bf15539bb3491eed345e31d5e85af5d1806de04ad4"},

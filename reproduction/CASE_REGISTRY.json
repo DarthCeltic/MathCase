@@ -3228,9 +3228,7 @@
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
       "evidence_class": [
-        "lean/formal-check",
-        "exact-finite-computation",
-        "source-replay"
+        "exact-or-finite-checks-replayed-on-read"
       ],
       "id": "intake-antedb-v1",
       "indexed": true,
@@ -3257,7 +3255,7 @@
         "output_count": 1,
         "path": "reproduction/intake-antedb-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "50d9066a073b9fc8e19b7c836724f024c475e5e68136eb35c730eb4910bb9e0b",
+        "sha256": "5d176cb7fab9367093425c0c119be773dfec7a6a2d992a4c9113dabf8e78c412",
         "version": "v1"
       },
       "path": "reproduction/intake-antedb-v1",
@@ -3296,10 +3294,7 @@
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
       "evidence_class": [
-        "lean/formal-check",
-        "exact-finite-computation",
-        "source-replay",
-        "bounded-search"
+        "exact-or-finite-checks-replayed-on-read"
       ],
       "id": "intake-equational-theories-v1",
       "indexed": true,
@@ -3326,7 +3321,7 @@
         "output_count": 1,
         "path": "reproduction/intake-equational-theories-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "72aeaa2a42d07495db918dc97d043ecc8c405b1baa423205a54f82885f7259cc",
+        "sha256": "4cdd850be3c4eb0af92f466b7a3807bf6716bf5977fac0832b348c1e9cd1617d",
         "version": "v1"
       },
       "path": "reproduction/intake-equational-theories-v1",
@@ -3365,9 +3360,7 @@
       "check_class": "historical_saved_receipt",
       "claim_class": "bounded_computation",
       "evidence_class": [
-        "lean/formal-check",
-        "exact-finite-computation",
-        "source-replay"
+        "exact-or-finite-checks-replayed-on-read"
       ],
       "id": "intake-fungrim-v1",
       "indexed": true,
@@ -3394,7 +3387,7 @@
         "output_count": 1,
         "path": "reproduction/intake-fungrim-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "386dcf274dc144942db625981af80880ed1a4b7b47b5af0f2f207f68b4b0345c",
+        "sha256": "254bea8e1a4ed1331b8db0db8fa41518685542cf90275fff9f5389e413bfed90",
         "version": "v1"
       },
       "path": "reproduction/intake-fungrim-v1",

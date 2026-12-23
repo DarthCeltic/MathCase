@@ -674,6 +674,10 @@ class CatalogHTTPTests(FractionHTTPTests):
                 size, result = self.call("mathcase_find_case", question=question)
                 self.assertLessEqual(size, verifier.FIND_CASE_WIRE_BUDGET)
                 self.assertTrue(result["structuredContent"]["data"]["intake_records"])
+        _size, result = self.call("mathcase_get_coverage")
+        state = result["structuredContent"]["data"]["intake"]
+        self.assertEqual((state["reader"], state["packages_rejected"]), ("present", {}))
+        self.assertEqual(len(state["packages_loaded"]), 3)
         # The largest reply of each pilot package.
         for case_id in ("intake:antedb:30", "intake:equational-theories:33", "intake:fungrim:190"):
             with self.subTest(case_id=case_id):

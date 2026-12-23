@@ -747,11 +747,20 @@ def _intake_records():
         return None
 
 
+def intake_state() -> dict:
+    """Whether intake records are served here, for get_coverage."""
+    records = _intake_records()
+    return records.state() if records else {"reader": "absent"}
+
+
 def get_evidence(case_id: str) -> dict:
     if isinstance(case_id, str) and case_id.startswith("intake:"):
         records = _intake_records()
         if records is None:
-            raise _unsupported()
+            raise projection.ConnectRefusal(
+                "INTAKE_UNAVAILABLE",
+                "This deployment does not carry the intake record reader, so it cannot say anything about this record.",
+            )
         return records.get_evidence(case_id)
     if case_id == recorded_lean.CASE_ID:
         return recorded_lean.get_evidence()

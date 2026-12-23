@@ -21,6 +21,7 @@ From the repository root:
 
 ```sh
 python -I -B reproduction/intake-equational-theories-v1/build_checks.py --check
+python -I -B -m unittest discover -s tests -t . -p test_intake_records.py
 ```
 
 `build_checks.py` without `--check` rewrites `checks.json` by running the existing MathCase checkers on `records.json`. `python -I -B reproduction/intake-equational-theories-v1/extract_records.py <checkout>` rewrites `records.json` from a checkout of the source at the pinned revision; it reads the files as text and runs none of them.
