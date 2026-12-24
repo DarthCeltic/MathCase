@@ -62,6 +62,9 @@ class AnswerPrintoutTests(unittest.TestCase):
         for package_id, record in registered_replay.BRIDGE_RECORDS.items():
             for status, code, phrase in (("PASS", 0, "check passed"), ("FAIL", 1, "check failed"), ("TIMEOUT", 124, "check timed out")):
                 with self.subTest(package_id=package_id, status=status):
+                    # This package runs no checker, so its recorded PASS is not reported as a passed check.
+                    if status == "PASS" and registered_replay.FLAGSHIPS[package_id].get("saved_native_receipt"):
+                        phrase = "nothing was run again"
                     report = self.registered_report(package_id, status, code)
                     before = copy.deepcopy(report["data"]["receipt"])
                     text = render_printout(report)

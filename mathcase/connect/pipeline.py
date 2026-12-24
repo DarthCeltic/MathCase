@@ -2252,7 +2252,7 @@ def _native_formalization(
         "exact_target": target,
         "clarification_required": False,
         "teaching": (
-            "MathCase checked the exact values it read. "
+            f"MathCase checked the exact values it read{number_theory.rests_caveat(receipt)}. "
             "The receipt can be checked again; it does not prove a broader theorem and no AI service was called."
         ),
         "questions": [

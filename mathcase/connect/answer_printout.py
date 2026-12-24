@@ -12,7 +12,9 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured, number_theory, projection, registered_replay, registry
+from mathcase.connect import calculus_structured, guided_loop, number_theory, prime_sqrt2, projection, registered_replay, registry
+from mathcase.connect.exponents_roots import _power_base_text
+from mathcase.connect.number_theory import checked_line
 
 import pydantic_core
 from mcp.types import CallToolResult, TextContent
@@ -23,34 +25,41 @@ ANSWER_APP_HTML_PATH = Path(__file__).with_name("answer_app.html")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 EVIDENCE_INDEX_URL = "https://darthceltic.github.io/mathcase/results-index.html"
 ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
-
-
-# The values themselves are the engine's (number_theory.py writes them); a value
-# that is not listed here gets the cautious line.
-_CITED_RESTS = (
-    number_theory.REST_THEOREM,
-    number_theory.REST_RIEMANN,
-    number_theory.REST_GRH,
-    number_theory.EARLIER_REST_RIEMANN,
+_CONCRETE_VERDICTS = {"CONCRETE_COMPUTED", "CONCRETE_TRUE", "CONCRETE_FALSE"}
+# Printed only when nothing was verified or computed: refused, not checked, or a value not known here.
+_NOT_CERTIFIED = "MathCase did not certify an answer."
+_COMPUTED_PREFIX = "Computed; no claimed value was compared. "
+_REPLAY_PREFIX = "The receipt was replayed and matched. "
+_REPLAY_STATUSES = {"REPLAY_MATCH", "ADAPTER_REPLAY_MATCH", "REGISTERED_REPLAY_MATCH"}
+# What each verdict a receipt can record means. A verdict that is not listed is never described.
+_CHECKED_FAMILIES = (
+    "ALGEBRA", "ARITHMETIC", "CALCULUS", "COMPLEX", "CONCRETE", "EXPONENT", "FINITE", "GEOMETRY",
+    "LINEAR_SYSTEM", "MATRIX", "NUMBER", "RATIO", "SEQUENCE", "STATISTICS", "STRUCTURED", "TRIG",
 )
-
-
-def checked_line(receipt: dict[str, Any]) -> str:
-    """The unchecked-limit line for a checked answer. It says no more than MathCase checked."""
-    rests = None
-    for key in ("evidence", "result"):
-        part = receipt.get(key)
-        if rests is None and isinstance(part, dict):
-            rests = part.get("rests_on")
-    if rests is None or rests == number_theory.REST_EXACT:
-        caveat = ""
-    elif rests in _CITED_RESTS:
-        caveat = ", resting on a cited result named in the answer. MathCase did not check that result itself"
-    elif rests == number_theory.REST_ASSUMPTION:
-        caveat = ", resting on the assumption stated in the answer. MathCase did not check that assumption itself"
-    else:
-        caveat = ", resting on something this version does not recognise. MathCase did not check that"
-    return f"Checked with exact arithmetic{caveat}. Not yet proved in Lean."
+_VERDICT_WORDS = {
+    **{f"{family}_TRUE": "the claim was found true" for family in _CHECKED_FAMILIES},
+    **{f"{family}_FALSE": "the claim was found false" for family in _CHECKED_FAMILIES},
+    **{name: "the claim was verified" for name in (
+        "DERIVATIVE_VERIFIED", "PROBABILITY_VERIFIED", "MODEL_RELATION_VERIFIED", "IDENTITY_VERIFIED", "PARITY_VERIFIED")},
+    **{name: "the claim was found false" for name in (
+        "DERIVATIVE_FALSE", "PROBABILITY_FALSE", "MODEL_RELATION_FALSE", "IDENTITY_FALSE", "PARITY_CLAIM_FALSE", "FALSE")},
+    **{name: "a value was computed" for name in (
+        "SYMBOLIC_DERIVATIVE_VERIFIED", "KIT_ORDER_VERIFIED", "FINITE_COUNTS_VERIFIED", "MOTION_COMPUTED")},
+    "TRUE": "the claim was found true",
+    "CALCULUS_TRUE_ON_SMALLER_DOMAIN": "the claim was found true on a smaller domain",
+    "STRUCTURED_TRUE_ON_SMALLER_DOMAIN": "the claim was found true on a smaller domain",
+    "CONCRETE_COMPUTED": "computed; no claimed value was compared",
+    "UNKNOWN": "the solver ran and did not decide",
+    "MOTION_NO_MEETING": "no meeting was found under the stated reading",
+    "PRIME": "the number was found prime",
+    "COMPOSITE": "the number was found composite",
+    "EXACT_RATIONAL_SOLUTIONS": "exact rational roots were found",
+    "ONLY_ZERO_INTEGER_SOLUTION": "only the zero integer solution exists",
+    "INCONCLUSIVE_MODULUS": "the modular test did not decide the equation",
+    "VACUOUS_PREMISES_UNSAT": "the premises cannot all hold, so the conclusion was not tested",
+    "RIGHT_ANGLE_EQUAL_DISTANCES": "a right angle with equal distances",
+    "NOT_RIGHT_ANGLE": "not a right angle, so the theorem does not apply",
+}
 
 
 def _smallest_factorization(n: int) -> str:
@@ -521,12 +530,297 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
     return [f"{operation} was evaluated exactly, giving {result_text}."]
 
 
+def _is_case_check(data: dict[str, Any]) -> bool:
+    """A registered concrete check: it carries a verdict and receipt, and no answer sentence."""
+    receipt = _receipt(data) or {}
+    return (str(receipt.get("schema", "")).startswith("mathcase-bounded-concrete-math-")
+            and data.get("verdict") in _CONCRETE_VERDICTS and "answer_sentence" not in data)
+
+
+def _computed_value(operation: str, arguments: dict[str, Any], result: Any, receipt: dict[str, Any]) -> str:
+    """What was computed, in the plain-question path's words where it has them."""
+    evidence = receipt.get("evidence")
+    if operation in {"is_prime", "is_composite"}:
+        n = int(arguments["n"])
+        if number_theory.rests_basis(receipt) == "cited":
+            return number_theory.primality_sentence(n, evidence)
+        return f"{n} is {'' if result else 'not '}{operation[3:]}."
+    if operation == "is_mersenne_prime" and isinstance(evidence, dict):
+        return number_theory.mersenne_sentence(int(arguments["p"]), evidence)
+    if operation == "prime_count" and isinstance(evidence, dict):
+        shown = number_theory._count_number_text(int(arguments["limit"]))
+        return number_theory.prime_count_sentence(evidence, shown=shown, inclusive=arguments["inclusive"])
+    if operation in {"gcd", "lcm"}:
+        return f"{operation}({arguments['a']}, {arguments['b']}) = {result}."
+    if operation == "choose":
+        return f"{arguments['n']} choose {arguments['k']} = {result}."
+    if operation == "circle_area":
+        return f"{operation} = {_fraction_text(result['coefficient'])}π."
+    if operation == "ratio_simplify":
+        return f"{operation} = {result['a']}:{result['b']}."
+    return f"{operation} = {_fraction_text(result)}."
+
+
+_WHOLE = re.compile(r"-?[0-9]+")
+_EXACT_NUMBER = re.compile(r"(?P<number>-?[0-9]+(?:\.[0-9]+|\s*/\s*[0-9]+)?)\s*(?P<pi>π|pi)?")
+_EXACT_RATIO = re.compile(r"(-?[0-9]+)\s*:\s*(-?[0-9]+)")
+_SAME_VALUE = (". The claimed value is the same value written another way; this check compares the written form, "
+               "so it is marked false.")
+
+
+def _is_whole(value: Any) -> bool:
+    return type(value) is int or (isinstance(value, str) and _WHOLE.fullmatch(value) is not None)
+
+
+def _is_fraction_record(value: Any) -> bool:
+    return (isinstance(value, dict) and set(value) == {"numerator", "denominator"}
+            and all(_is_whole(part) for part in value.values()) and str(value["denominator"]).strip("-0") != "")
+
+
+def _literal(value: Any) -> str:
+    """The recorded value as it stands."""
+    if isinstance(value, str) and value.isprintable():
+        return value
+    if isinstance(value, (bool, int)):
+        return str(value)
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def _plain_value(value: Any) -> str:
+    """A fraction, ratio or coefficient-and-symbol record as the number it stands for.
+
+    Only a structure understood completely is rewritten; anything else prints as recorded.
+    """
+    if _is_fraction_record(value):
+        return _fraction_text(value)
+    if isinstance(value, dict) and set(value) == {"a", "b"} and all(map(_is_whole, value.values())):
+        return f"{value['a']}:{value['b']}"
+    if isinstance(value, dict) and set(value) == {"coefficient", "symbol"}:
+        coefficient, symbol = value["coefficient"], value["symbol"]
+        if (_is_fraction_record(coefficient) or _is_whole(coefficient)) and isinstance(symbol, str) and symbol.isalpha():
+            return f"{_fraction_text(coefficient)}{'π' if symbol == 'pi' else symbol}"
+    return _literal(value)
+
+
+def _exact_value(value: Any) -> tuple | None:
+    """What a recorded value is exactly, for comparing two ways of writing it; None when that is not clear."""
+    try:
+        if type(value) is bool:
+            return ("truth", value)
+        if type(value) is int:
+            return ("number", Fraction(value))
+        if isinstance(value, str):
+            text = value.strip()
+            if text.casefold() in {"true", "false"}:
+                return ("truth", text.casefold() == "true")
+            ratio = _EXACT_RATIO.fullmatch(text)
+            if ratio:
+                return ("ratio", int(ratio[1]), int(ratio[2]))
+            found = _EXACT_NUMBER.fullmatch(text)
+            if not found:
+                return None
+            number = Fraction("".join(found["number"].split()))
+            return ("symbol", "π", number) if found["pi"] else ("number", number)
+        if _is_fraction_record(value):
+            return ("number", Fraction(int(value["numerator"]), int(value["denominator"])))
+        if isinstance(value, dict) and set(value) == {"a", "b"} and all(map(_is_whole, value.values())):
+            return ("ratio", int(value["a"]), int(value["b"]))
+        if isinstance(value, dict) and set(value) == {"coefficient", "symbol"} and isinstance(value["symbol"], str):
+            coefficient = _exact_value(value["coefficient"])
+            if coefficient and coefficient[0] == "number":
+                return ("symbol", "π" if value["symbol"] == "pi" else value["symbol"], coefficient[1])
+    except (ValueError, ZeroDivisionError):
+        pass
+    return None
+
+
+def _same_value(result: Any, expected: Any) -> bool:
+    exact = _exact_value(result)
+    return exact is not None and exact == _exact_value(expected)
+
+
+def _false_line(statement: str, result: Any, expected: Any) -> str:
+    """"False — S = R, not C", never with R and C reading alike."""
+    shown, claimed = _plain_value(result), _plain_value(expected)
+    if _same_value(result, expected):
+        other = "" if shown == claimed else f", not {claimed}"
+        return f"False — {statement} = {shown}{other}{_SAME_VALUE}"
+    if shown == claimed:
+        recorded = [json.dumps(value, ensure_ascii=False, sort_keys=True) for value in (result, expected)]
+        return f"False — {statement}: the result is recorded as {recorded[0]}, and the claim as {recorded[1]}."
+    return f"False — {statement} = {shown}, not {claimed}"
+
+
+def _saved_record_only(receipt: Any) -> bool:
+    """Whether a replay of this receipt only reads saved fields and runs no checker."""
+    if not isinstance(receipt, dict):
+        return False
+    if receipt.get("replay_mode") == "saved-native-receipt" or receipt.get("schema") == prime_sqrt2.SCHEMA:
+        return True
+    package = receipt.get("package_id")
+    # The package table decides: an envelope that dropped its own mark still runs nothing.
+    return (receipt.get("schema") == registered_replay.SCHEMA and isinstance(package, str)
+            and bool(registered_replay.FLAGSHIPS.get(package, {}).get("saved_native_receipt")))
+
+
+def _guided_answer(data: dict[str, Any], receipt: dict[str, Any]) -> str:
+    sentence = "The receipt's fingerprints match its contents."
+    if not receipt.get("linked_receipts"):
+        return sentence + " It links no check, so nothing was run again."
+    runs = data.get("linked_runs") or {}
+    recomputed, checked_only = runs.get("recomputed", 0), runs.get("checked_only", 0)
+    if recomputed:
+        sentence += f" Linked checks recomputed: {recomputed}."
+    if checked_only:
+        sentence += f" Linked checks whose fingerprint or fields were checked only, not run again: {checked_only}."
+    if not recomputed and not checked_only:
+        sentence += " No linked check was run again."
+    return sentence
+
+
+def _replayed(data: dict[str, Any]) -> bool:
+    return data.get("verdict") == "RECEIPT_VERIFIED" or data.get("status") in _REPLAY_STATUSES
+
+
+def _recorded_verdict(receipt: dict[str, Any]) -> Any:
+    """The verdict a receipt records. The Ising recount records it as a status."""
+    verdict = receipt.get("verdict") or receipt.get("status")
+    return "FINITE_COUNTS_VERIFIED" if verdict == "PASS_EXACT_FINITE_RECOUNT" else verdict
+
+
+def _replayed_value(receipt: dict[str, Any]) -> str:
+    """The value a concrete receipt records when no claim was compared with it."""
+    try:
+        operation, arguments, result = receipt["operation"], receipt["arguments"], receipt["result"]
+        if number_theory.rests_basis(receipt) == "cited":
+            if operation in {"is_prime", "is_composite"}:
+                return f" {arguments['n']} is {'' if result else 'not '}{operation[3:]}."
+            where = "up to" if arguments["inclusive"] else "below"
+            return f" The number of primes {where} {arguments['limit']} is between {result['lower']} and {result['upper']}."
+        return " " + _computed_value(operation, arguments, result, receipt)
+    except (KeyError, TypeError, ValueError):
+        return ""
+
+
+def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer: str) -> str | None:
+    """What a replay did. It never presents more than the replay recomputed."""
+    if data.get("replay_mode") == "saved-native-receipt" or _saved_record_only(receipt):
+        if receipt is not None and receipt.get("schema") == registered_replay.SCHEMA:
+            return answer
+        status = (receipt or {}).get("status")
+        recorded = f"Recorded status: {status}." if status else "It records no status."
+        return f"The saved record's fields were validated; nothing was run again. {recorded}"
+    if data.get("status") == "REGISTERED_REPLAY_MATCH":
+        # A failure reproduced is still a failure, so the outcome comes first.
+        record = registered_replay.BRIDGE_RECORDS.get((receipt or {}).get("package_id"))
+        if record and receipt.get("status") == "FAIL":
+            return (f"The recorded result is a failed check for {record['title']}, and running the package checker "
+                    "again reproduced that failure. No result was verified.")
+        if record and receipt.get("status") == "TIMEOUT":
+            return (f"The recorded result is a timed-out check for {record['title']}, and running the package checker "
+                    "again timed out too. No result was verified.")
+        return _REPLAY_PREFIX + answer
+    if receipt is None:
+        return None
+    if receipt.get("schema") == guided_loop.LEGACY_RECEIPT_SCHEMA:
+        return "The receipt's fingerprint matches its contents; nothing was recomputed."
+    if receipt.get("schema") == guided_loop.RECEIPT_SCHEMA:
+        return _guided_answer(data, receipt)
+    verdict = _recorded_verdict(receipt)
+    if not isinstance(verdict, str):
+        return _REPLAY_PREFIX + "It records no single verdict."
+    words = _VERDICT_WORDS.get(verdict)
+    sentence = f"{_REPLAY_PREFIX}Recorded verdict: {verdict} ({words or 'not a verdict this version recognises'})."
+    if verdict == "CONCRETE_COMPUTED":
+        sentence += _replayed_value(receipt)
+    # These answers are built from the receipt's own fields, so a replay can still show them.
+    if receipt.get("schema") in {"mathcase-rational-polynomial-roots-v2", "mathcase-polynomial-symbolic-derivative-v1",
+                                 "mathcase-exponents-roots-v1"} and answer != _NOT_CERTIFIED and answer != "x = .":
+        sentence += " " + answer
+    if number_theory.rests_caveat(receipt):
+        sentence += " " + checked_line(receipt, replayed=True)
+        rests = number_theory.stored_rests_on(receipt)
+        current = number_theory.current_reading(receipt)
+        if rests == number_theory.EARLIER_REST_RIEMANN:
+            sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
+        elif rests:
+            sentence += f" Rests on: {rests}."
+        if current:
+            sentence += f" Current reading: {current}."
+    return sentence
+
+
+def _check_answer(data: dict[str, Any], receipt: dict[str, Any] | None) -> str | None:
+    """The answer of a check that carries a verdict and no sentence, built from the receipt's own fields."""
+    verdict = data.get("verdict") or data.get("status")
+    if verdict == "LEGACY_RECEIPT_SUPERSEDED":
+        current = (data.get("corrected_check") or {}).get("verdict")
+        now = f"The current check gives {current}." if current else "No current verdict is recorded."
+        return ("This receipt is superseded: the current checker reads the claim differently, so its recorded "
+                f"verdict is not current. {now}")
+    # Only a verdict the receipt itself records, and one this code knows, is described.
+    if receipt is None or _recorded_verdict(receipt) != verdict or verdict not in _VERDICT_WORDS:
+        return None
+    try:
+        given = receipt.get("input") or {}
+        lead = "Verified" if _VERDICT_WORDS[verdict] == "the claim was verified" else "False"
+        if verdict.startswith("DERIVATIVE_"):
+            found = _fraction_text(receipt["computed_derivative"])
+            tail = "as claimed" if lead == "Verified" else f"not {_fraction_text(given['expected'])}"
+            return f"{lead}: the derivative at x = {_fraction_text(given['x'])} is {found}, {tail}."
+        if verdict.startswith("PROBABILITY_"):
+            found = _fraction_text(receipt["exact_probability"])
+            tail = "as claimed" if lead == "Verified" else f"not {_fraction_text(receipt['expected_probability'])}"
+            return f"{lead}: the probability of exactly {given['k']} successes in {given['n']} fair trials is {found}, {tail}."
+        if verdict.startswith("MODEL_RELATION_"):
+            found = _fraction_text(receipt["computed_v_squared_m2_s2"])
+            tail = "as claimed" if lead == "Verified" else f"not {_fraction_text(receipt['expected_v_squared_m2_s2'])}"
+            return f"{lead}: in the stated point-mass model the escape speed squared is {found} m^2/s^2, {tail}."
+        if verdict == "KIT_ORDER_VERIFIED":
+            result = receipt["result"]
+            return (f"{_COMPUTED_PREFIX}Minimum packs: {result['minimum_packs']}. Total usable kits: "
+                    f"{result['total_usable_kits']}. Surplus kits: {result['surplus_kits']}.")
+        if verdict == "PRIME":
+            return f"{_COMPUTED_PREFIX}{given['n']} is prime."
+        if verdict == "COMPOSITE":
+            factors = " × ".join(
+                part["prime"] + (f"^{part['exponent']}" if part["exponent"] > 1 else "") for part in receipt["factors"])
+            return f"{_COMPUTED_PREFIX}{given['n']} = {factors}, so it is composite."
+        if verdict == "PARITY_VERIFIED":
+            return "Verified: the sum of two odd integers is even."
+        if verdict == "PARITY_CLAIM_FALSE":
+            return "False: the sum of two odd integers is not odd; it is even (1 + 1 = 2)."
+        if verdict in {"ONLY_ZERO_INTEGER_SOLUTION", "INCONCLUSIVE_MODULUS"}:
+            a, b, c = given["coefficients"]
+            equation = f"({a})x^2 + ({b})y^2 + ({c})z^2 = 0"
+            if verdict == "ONLY_ZERO_INTEGER_SOLUTION":
+                return f"Verified: the only integer solution of {equation} is x = y = z = 0."
+            return f"Undecided: this modular test leaves integer solutions of {equation} open."
+        if verdict == "FINITE_COUNTS_VERIFIED":
+            counts = ", ".join(f"{cut}: {count}" for cut, count in sorted(receipt["cut_counts"].items()))
+            return f"{_COMPUTED_PREFIX}Cut counts on the half-filled 8x8 torus: {counts}."
+        if verdict == "UNKNOWN":
+            return "Undecided: the solver ran and did not decide whether the conclusion follows from the premises."
+        if verdict == "TRUE":
+            return "Verified: the conclusion follows from the premises for every integer within the stated bounds."
+        if verdict == "FALSE":
+            example = ", ".join(f"{name} = {value}" for name, value in receipt["counterexample"].items())
+            return f"False: the conclusion does not follow from the premises; counterexample {example}."
+        if verdict == "VACUOUS_PREMISES_UNSAT":
+            return "No values within the bounds satisfy all premises, so the conclusion was not tested."
+        if verdict in {"RIGHT_ANGLE_EQUAL_DISTANCES", "NOT_RIGHT_ANGLE"}:
+            return _COMPUTED_PREFIX + str(data["message"])
+    except (AttributeError, KeyError, TypeError, ValueError):
+        pass
+    return f"Recorded verdict: {verdict} ({_VERDICT_WORDS[verdict]})."
+
+
 def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]]:
     """Project a human answer and mathematical steps from receipt-backed data."""
     receipt = _receipt(data)
     verdict = str(data.get("verdict") or (receipt or {}).get("verdict", ""))
     answer = data.get("answer_sentence")
-    answer = answer if isinstance(answer, str) else "MathCase did not certify an answer."
+    answer = answer if isinstance(answer, str) else _NOT_CERTIFIED
     working: list[str] = []
     process: list[str] = []
 
@@ -554,7 +848,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             complete = False
         if not complete:
             return f"The check report for {title} is incomplete; no passed check is claimed.", ["The recorded envelope is incomplete or its fingerprint does not match."], ["No replay was performed by this display."]
-        if status == "PASS" and receipt.get("exit_code") == 0:
+        saved = _saved_record_only(receipt)
+        if saved and status == "PASS":
+            answer = f"The saved record's fields were validated for {title}; nothing was run again. Recorded status: {status}."
+        elif status == "PASS" and receipt.get("exit_code") == 0:
             answer = f"The recorded package check passed for {title}."
         elif status == "FAIL":
             answer = f"The recorded package check failed for {title}; no passed check is claimed."
@@ -566,6 +863,9 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         command = receipt.get("command")
         if isinstance(command, list) and all(isinstance(item, str) for item in command):
             process = ["Recorded checker specification: " + " ".join(" ".join(item.split()) for item in command) + ".", "Replay compares this registered check's output hashes."]
+        if saved:
+            working = [working[0], f"Recorded status in the saved record: {status}."]
+            process = process[:1] + ["No checker was run: the saved record's fields were validated."]
     elif receipt and receipt.get("schema") in {
         "mathcase-decimal-rational-equality-v1",
         "mathcase-decimal-rational-equality-v2",
@@ -666,6 +966,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             except json.JSONDecodeError:
                 problem = {}
             base, exponent = str(problem.get("base", "?")), int(problem.get("exponent", 0))
+            try:
+                base = _power_base_text(Fraction(base))  # the check line's rendering
+            except (ValueError, ZeroDivisionError):
+                pass
             if 0 <= exponent <= 12:
                 expression = " × ".join([base] * exponent) or "1"
                 working = [f"{expression} = {receipt.get('computed', data.get('computed', 'the exact value'))}."]
@@ -691,9 +995,9 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         if what_is:
             answer = str(data.get("answer_sentence") or f"{statement} = {result}.")
         elif verdict == "CONCRETE_TRUE":
-            answer = f"True — {statement} = {result}"
+            answer = f"True — {statement} = {_plain_value(result)}"
         elif verdict == "CONCRETE_FALSE":
-            answer = f"False — {statement} = {result}, not {expected}"
+            answer = _false_line(statement, result, expected)
         else:
             answer = data.get("answer_sentence") or answer
         if operation == "choose" and verdict == "CONCRETE_COMPUTED":
@@ -703,14 +1007,25 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         elif operation == "is_prime" and isinstance(arguments, dict) and isinstance(arguments.get("n"), int):
             n = int(arguments["n"])
             if result is False:
-                answer = f"False — {n} is not prime"
+                # A case check that verified the claim "not prime" is not itself false.
+                verified = verdict == "CONCRETE_TRUE" and _is_case_check(data)
+                answer = f"{'True' if verified else 'False'} — {n} is not prime"
+                if verdict == "CONCRETE_FALSE" and _same_value(result, expected):
+                    answer += _SAME_VALUE
             working = [_integer_factorization_sentence(n, receipt.get("evidence"))]
         else:
             working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
             if what_is and operation in {"gcd", "lcm", "is_prime", "is_composite", "is_divisible"}:
                 answer = str(data.get("answer_sentence") or answer)
+        if _is_case_check(data):
+            if verdict == "CONCRETE_COMPUTED" and operation != "choose":
+                answer = _COMPUTED_PREFIX + _computed_value(operation, arguments, result, receipt)
+            elif operation in {"is_prime", "is_composite"} and number_theory.rests_basis(receipt) == "cited":
+                answer = f"{answer.rstrip('.')}. {number_theory.primality_sentence(int(arguments['n']), receipt['evidence'])}"
+            if operation == "is_idoneal" and not _replayed(data):
+                answer = f"{answer.rstrip('.')}. {checked_line(receipt)}"
         if expected is not None and verdict == "CONCRETE_FALSE":
-            working.append(f"The claimed value was {expected}.")
+            working.append(f"The claimed value was {_plain_value(expected)}.")
         if operation in {"is_prime", "is_composite", "is_mersenne_prime"}:
             process = _primality_process(receipt.get("evidence"))
         else:
@@ -744,6 +1059,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         working = ["No checker ran for this question."]
     if not process:
         process = ["The result is tied to the receipt shown above."] if receipt else ["No checker ran."]
+    if _replayed(data):
+        answer = _replay_answer(data, receipt, answer) or _NOT_CERTIFIED
+    elif answer == _NOT_CERTIFIED:
+        answer = _check_answer(data, receipt) or _NOT_CERTIFIED
     return answer, working, process
 
 
@@ -780,7 +1099,7 @@ def render_printout(result: dict[str, Any]) -> str:
     """Render the first MCP content block without executing or trusting HTML."""
     if result.get("refused"):
         reason = str(result.get("why") or result.get("reason") or result.get("code") or "The checker declined this input.")
-        return "\n".join(("# MathCase", "", "**Answer:** MathCase did not certify an answer.", f"**Why:** {reason}"))
+        return "\n".join(("# MathCase", "", f"**Answer:** {_NOT_CERTIFIED}", f"**Why:** {reason}"))
     data = _data(result)
     try:
         answer, working, process = _answer_and_working(data)
@@ -788,7 +1107,7 @@ def render_printout(result: dict[str, Any]) -> str:
         # A printout is presentation.  It must never turn a valid checked
         # result into a tool error.  Fall back to the engine's sentence and
         # keep the receipt-backed result visible.
-        answer = str(data.get("answer_sentence") or "MathCase did not certify an answer.")
+        answer = str(data.get("answer_sentence") or _NOT_CERTIFIED)
         working = ["The exact checked result is shown in the engine answer above."]
         process = ["Displayed the engine result without reinterpreting the question."]
     receipt = _receipt(data)
@@ -800,6 +1119,8 @@ def render_printout(result: dict[str, Any]) -> str:
         not_checked = record["claim_boundary"] if record else "The package and its mathematical scope were not verified."
     if receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
         not_checked = "Checked with exact symbolic algebra."
+    if (_is_case_check(data) or _replayed(data)) and number_theory.rests_caveat(receipt):
+        not_checked = f"{not_checked} {checked_line(receipt, replayed=_replayed(data))}"
     open_problem_name = data.get("open_problem_name")
     if not open_problem_name:
         sentence = str(data.get("answer_sentence", ""))

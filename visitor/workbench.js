@@ -662,11 +662,42 @@ const restsOnStates = {
   "Riemann hypothesis, proof reported by others": "cited",
   "generalized Riemann hypothesis, proof reported by others": "cited",
   "certified Riemann proof": "cited",
-  "stated assumption": "assumed"
+  "stated assumption": "assumed",
+  "idoneal equivalence": "cited"
 };
 
+// An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
+const idonealCaveat = ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself";
+
+// A receipt saved before "rests_on" existed: a named hypothesis or a range is not unconditional.
+function legacyRecord(run) {
+  for (const receipt of [run?.nativeReceipt, run?.formalization?.native_receipt]) {
+    for (const part of [receipt?.evidence, receipt?.result]) {
+      if (!part || typeof part !== "object") continue;
+      if (part.rests_on != null) return null;
+      if ((part.hypothesis != null && part.hypothesis !== "none") || part.exact === false) return part;
+    }
+  }
+  return null;
+}
+
+function legacyCaveat(part) {
+  let named = "";
+  if (String(part.ledger?.needs).startsWith("the Riemann hypothesis")) {
+    named = "the receipt records that its bound needs the Riemann hypothesis";
+  } else if (String(part.hypothesis).startsWith("generalized Riemann hypothesis for Dirichlet L-functions only")) {
+    named = "the receipt records its hypothesis as the generalized Riemann hypothesis for Dirichlet L-functions";
+  }
+  const basis = named ? `a cited result (${named})` : "a cited basis that the receipt records without naming it";
+  return `, resting on ${basis}. MathCase did not check that result itself`;
+}
+
 function restsOn(run) {
-  return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
+  const receipts = [run?.nativeReceipt, run?.formalization?.native_receipt];
+  if (receipts.some(receipt => receipt?.operation === "is_idoneal" || receipt?.kind === "idoneal")) return "idoneal equivalence";
+  if (legacyRecord(run)) return "certified Riemann proof";
+  return receipts.map(receipt => receipt?.evidence?.rests_on ?? receipt?.result?.rests_on)
+    .find(value => value !== undefined && value !== null) ?? null;
 }
 
 // The line under an answer with a receipt. It says no more than MathCase checked: a verdict
@@ -674,7 +705,7 @@ function restsOn(run) {
 const restsOnCaveats = {
   checked: "",
   cited: ", resting on a cited result named in the answer. MathCase did not check that result itself",
-  assumed: ", resting on the assumption stated in the answer",
+  assumed: ", resting on the assumption stated in the answer. MathCase did not check that assumption itself",
   unknown: ", resting on something this board does not recognise. MathCase did not check that"
 };
 
@@ -684,8 +715,26 @@ function restsOnBasis(run) {
   return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : "unknown";
 }
 
+// Empty when the verdict rests on nothing else, so those lines read as they always have.
+function restsOnCaveat(run) {
+  if (restsOn(run) === "idoneal equivalence") return idonealCaveat;
+  const older = legacyRecord(run);
+  return older ? legacyCaveat(older) : restsOnCaveats[restsOnBasis(run)];
+}
+
 function checkedLine(run) {
-  return `Checked: ${window.MathCasePipeline.checkerLabel(run.checkedBy)}${restsOnCaveats[restsOnBasis(run)]}. Not checked: a Lean kernel proof for this statement yet.`;
+  return `Checked: ${window.MathCasePipeline.checkerLabel(run.checkedBy)}${restsOnCaveat(run)}. Not checked: a Lean kernel proof for this statement yet.`;
+}
+
+// The stored rows are left as saved; the method row is qualified where it is shown.
+function answerRows(run) {
+  const caveat = restsOnCaveat(run);
+  return (run.answer?.rows || []).map(([label, value]) =>
+    [label, label === "Method" && caveat ? `${value}${caveat}.` : value]);
+}
+
+function guidedCheckedStatus(run) {
+  return `Checked only your confirmed calculation${restsOnCaveat(run)}. See its verdict above; the original wording was not independently verified.`;
 }
 
 // An exact checker answered the question as typed and no Lean statement is kept in the case.
@@ -760,7 +809,15 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
   }
-  return { state, sentence: claimReviewSentences[state], checks };
+  const caveat = state === "answered" ? restsOnCaveat(item.pipeline) : "";
+  let sentence = caveat
+    ? `MathCase answered this with exact arithmetic${caveat}. It wrote the Lean statement below. No Lean checker has accepted that statement yet.`
+    : claimReviewSentences[state];
+  // The "cited" sentence says the result is named in the answer; an idoneal answer does not name it.
+  if (state === "cited" && restsOn(item.pipeline) === "idoneal equivalence") {
+    sentence = `MathCase answered this${idonealCaveat}. No Lean statement was written for it, so Lean has not checked it.`;
+  }
+  return { state, sentence, checks };
 }
 
 // Sidebar logic. Group, order, chip and the earlier-version label are plain functions of a saved entry.
@@ -973,7 +1030,7 @@ function renderEarlierNotice(item) {
   if (viewNote) {
     viewNote.hidden = !hasResult;
     viewNote.textContent = !hasResult ? "" : fresh
-      ? (item.pipeline?.confirmedTarget ? "Only your confirmed calculation was checked during this visit." : "This question was checked in this browser during this visit.")
+      ? `${item.pipeline?.confirmedTarget ? "Only your confirmed calculation was checked during this visit" : "This question was checked in this browser during this visit"}${restsOnCaveat(item.pipeline)}.`
       : "This is a saved result. Opening this card did not run a check.";
   }
 }
@@ -1007,7 +1064,7 @@ function renderPipeline(state) {
   if (elements["pipeline-target-scope"]) {
     elements["pipeline-target-scope"].hidden = !state.confirmedTarget;
     elements["pipeline-target-scope"].textContent = !state.confirmedTarget ? "" : state.nativeReceipt
-      ? "Checked only the calculation you confirmed: " + state.confirmedTarget + ". Your original wording was not independently verified."
+      ? "Checked only the calculation you confirmed: " + state.confirmedTarget + restsOnCaveat(state) + ". Your original wording was not independently verified."
       : "No receipt was produced for the calculation you proposed: " + state.confirmedTarget + ". Your editable question was kept.";
   }
   const answer = state.answer || {
@@ -1056,7 +1113,7 @@ function renderPipeline(state) {
       }).catch(() => { /* The activity stays available for a fresh calculation. */ });
     }
   }
-  elements["pipeline-answer-rows"].replaceChildren(...(answer.rows || []).flatMap(([label, value]) => {
+  elements["pipeline-answer-rows"].replaceChildren(...answerRows({ ...state, answer }).flatMap(([label, value]) => {
     const dt = document.createElement("dt"); dt.textContent = label;
     const dd = document.createElement("dd"); dd.textContent = value;
     return [dt, dd];
@@ -1377,7 +1434,7 @@ async function leanCheckPacket(state, report) {
     throw new Error("The check's source or proposition could not be matched. Run the check again.");
   }
   const interpretation = {
-    answer: state.answer || null,
+    answer: state.answer ? { ...state.answer, ...(state.answer.rows ? { rows: answerRows(state) } : {}) } : null,
     steps: state.breakdown || [],
     questions: state.questions || []
   };
@@ -1595,7 +1652,7 @@ async function startLocalPipeline(confirmed) {
     openCase(activeId);
     renderPipeline(state);
     if (guided) elements["guided-status"].textContent = state.nativeReceipt
-      ? "Checked only your confirmed calculation. See its verdict above; the original wording was not independently verified."
+      ? guidedCheckedStatus(state)
       : "No receipt was produced for this proposed calculation. Your original question was kept.";
     if (focusResult) {
       elements["pipeline-answer-headline"].focus({ preventScroll: true });
