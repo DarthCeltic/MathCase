@@ -49,7 +49,7 @@ REPOSITORY_ONLY = ("visitor/examples/MyCase.lean",)
 # the hash of every imported file) stays recorded under `import_provenance`.
 CHANGE_NOTES = {
     "visitor/workbench.js": (
-        "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none; the line under an answer says when the verdict rests on a cited result or an assumption"),
+        "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none; the lines that say an answer was checked, and its method row, say when the verdict rests on a cited result or an assumption"),
     "visitor/pyodide-engine.js": (
         "module list no longer names mathcase/connect/lean_revision.py (not in this tree) or ten server-only modules the "
         "board never imports; data list adds research/public-mcp-evidence-v1/allowlist.json and research/public-question-catalog-v1/catalog.json, which the case search reads; the expected worker hash follows the edited worker"),

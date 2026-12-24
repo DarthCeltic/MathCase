@@ -666,7 +666,9 @@ const restsOnStates = {
 };
 
 function restsOn(run) {
-  return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
+  const receipts = [run?.nativeReceipt, run?.formalization?.native_receipt];
+  return receipts.map(receipt => receipt?.evidence?.rests_on ?? receipt?.result?.rests_on)
+    .find(value => value !== undefined && value !== null) ?? null;
 }
 
 // The line under an answer with a receipt. It says no more than MathCase checked: a verdict
@@ -674,7 +676,7 @@ function restsOn(run) {
 const restsOnCaveats = {
   checked: "",
   cited: ", resting on a cited result named in the answer. MathCase did not check that result itself",
-  assumed: ", resting on the assumption stated in the answer",
+  assumed: ", resting on the assumption stated in the answer. MathCase did not check that assumption itself",
   unknown: ", resting on something this board does not recognise. MathCase did not check that"
 };
 
@@ -684,8 +686,24 @@ function restsOnBasis(run) {
   return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : "unknown";
 }
 
+// Empty when the verdict rests on nothing else, so those lines read as they always have.
+function restsOnCaveat(run) {
+  return restsOnCaveats[restsOnBasis(run)];
+}
+
 function checkedLine(run) {
-  return `Checked: ${window.MathCasePipeline.checkerLabel(run.checkedBy)}${restsOnCaveats[restsOnBasis(run)]}. Not checked: a Lean kernel proof for this statement yet.`;
+  return `Checked: ${window.MathCasePipeline.checkerLabel(run.checkedBy)}${restsOnCaveat(run)}. Not checked: a Lean kernel proof for this statement yet.`;
+}
+
+// The stored rows are left as saved; the method row is qualified where it is shown.
+function answerRows(run) {
+  const caveat = restsOnCaveat(run);
+  return (run.answer?.rows || []).map(([label, value]) =>
+    [label, label === "Method" && caveat ? `${value}${caveat}.` : value]);
+}
+
+function guidedCheckedStatus(run) {
+  return `Checked only your confirmed calculation${restsOnCaveat(run)}. See its verdict above; the original wording was not independently verified.`;
 }
 
 // An exact checker answered the question as typed and no Lean statement is kept in the case.
@@ -760,7 +778,11 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
   }
-  return { state, sentence: claimReviewSentences[state], checks };
+  const caveat = state === "answered" ? restsOnCaveat(item.pipeline) : "";
+  const sentence = caveat
+    ? `MathCase answered this with exact arithmetic${caveat}. It wrote the Lean statement below. No Lean checker has accepted that statement yet.`
+    : claimReviewSentences[state];
+  return { state, sentence, checks };
 }
 
 // Sidebar logic. Group, order, chip and the earlier-version label are plain functions of a saved entry.
@@ -973,7 +995,7 @@ function renderEarlierNotice(item) {
   if (viewNote) {
     viewNote.hidden = !hasResult;
     viewNote.textContent = !hasResult ? "" : fresh
-      ? (item.pipeline?.confirmedTarget ? "Only your confirmed calculation was checked during this visit." : "This question was checked in this browser during this visit.")
+      ? `${item.pipeline?.confirmedTarget ? "Only your confirmed calculation was checked during this visit" : "This question was checked in this browser during this visit"}${restsOnCaveat(item.pipeline)}.`
       : "This is a saved result. Opening this card did not run a check.";
   }
 }
@@ -1007,7 +1029,7 @@ function renderPipeline(state) {
   if (elements["pipeline-target-scope"]) {
     elements["pipeline-target-scope"].hidden = !state.confirmedTarget;
     elements["pipeline-target-scope"].textContent = !state.confirmedTarget ? "" : state.nativeReceipt
-      ? "Checked only the calculation you confirmed: " + state.confirmedTarget + ". Your original wording was not independently verified."
+      ? "Checked only the calculation you confirmed: " + state.confirmedTarget + restsOnCaveat(state) + ". Your original wording was not independently verified."
       : "No receipt was produced for the calculation you proposed: " + state.confirmedTarget + ". Your editable question was kept.";
   }
   const answer = state.answer || {
@@ -1056,7 +1078,7 @@ function renderPipeline(state) {
       }).catch(() => { /* The activity stays available for a fresh calculation. */ });
     }
   }
-  elements["pipeline-answer-rows"].replaceChildren(...(answer.rows || []).flatMap(([label, value]) => {
+  elements["pipeline-answer-rows"].replaceChildren(...answerRows({ ...state, answer }).flatMap(([label, value]) => {
     const dt = document.createElement("dt"); dt.textContent = label;
     const dd = document.createElement("dd"); dd.textContent = value;
     return [dt, dd];
@@ -1377,7 +1399,7 @@ async function leanCheckPacket(state, report) {
     throw new Error("The check's source or proposition could not be matched. Run the check again.");
   }
   const interpretation = {
-    answer: state.answer || null,
+    answer: state.answer ? { ...state.answer, ...(state.answer.rows ? { rows: answerRows(state) } : {}) } : null,
     steps: state.breakdown || [],
     questions: state.questions || []
   };
@@ -1595,7 +1617,7 @@ async function startLocalPipeline(confirmed) {
     openCase(activeId);
     renderPipeline(state);
     if (guided) elements["guided-status"].textContent = state.nativeReceipt
-      ? "Checked only your confirmed calculation. See its verdict above; the original wording was not independently verified."
+      ? guidedCheckedStatus(state)
       : "No receipt was produced for this proposed calculation. Your original question was kept.";
     if (focusResult) {
       elements["pipeline-answer-headline"].focus({ preventScroll: true });

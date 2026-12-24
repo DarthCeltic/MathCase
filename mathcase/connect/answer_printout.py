@@ -13,6 +13,7 @@ from math import gcd, isqrt
 from typing import Any
 
 from mathcase.connect import calculus_structured, number_theory, projection, registered_replay, registry
+from mathcase.connect.number_theory import checked_line
 
 import pydantic_core
 from mcp.types import CallToolResult, TextContent
@@ -23,34 +24,7 @@ ANSWER_APP_HTML_PATH = Path(__file__).with_name("answer_app.html")
 BOARD_URL = "https://darthceltic.github.io/mathcase/visitor/"
 EVIDENCE_INDEX_URL = "https://darthceltic.github.io/mathcase/results-index.html"
 ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
-
-
-# The values themselves are the engine's (number_theory.py writes them); a value
-# that is not listed here gets the cautious line.
-_CITED_RESTS = (
-    number_theory.REST_THEOREM,
-    number_theory.REST_RIEMANN,
-    number_theory.REST_GRH,
-    number_theory.EARLIER_REST_RIEMANN,
-)
-
-
-def checked_line(receipt: dict[str, Any]) -> str:
-    """The unchecked-limit line for a checked answer. It says no more than MathCase checked."""
-    rests = None
-    for key in ("evidence", "result"):
-        part = receipt.get(key)
-        if rests is None and isinstance(part, dict):
-            rests = part.get("rests_on")
-    if rests is None or rests == number_theory.REST_EXACT:
-        caveat = ""
-    elif rests in _CITED_RESTS:
-        caveat = ", resting on a cited result named in the answer. MathCase did not check that result itself"
-    elif rests == number_theory.REST_ASSUMPTION:
-        caveat = ", resting on the assumption stated in the answer. MathCase did not check that assumption itself"
-    else:
-        caveat = ", resting on something this version does not recognise. MathCase did not check that"
-    return f"Checked with exact arithmetic{caveat}. Not yet proved in Lean."
+_CONCRETE_VERDICTS = {"CONCRETE_COMPUTED", "CONCRETE_TRUE", "CONCRETE_FALSE"}
 
 
 def _smallest_factorization(n: int) -> str:
@@ -521,6 +495,35 @@ def _concrete_working(operation: str, arguments: Any, result: Any, expected: Any
     return [f"{operation} was evaluated exactly, giving {result_text}."]
 
 
+def _is_case_check(data: dict[str, Any]) -> bool:
+    """A registered concrete check: it carries a verdict and receipt, and no answer sentence."""
+    receipt = _receipt(data) or {}
+    return (str(receipt.get("schema", "")).startswith("mathcase-bounded-concrete-math-")
+            and data.get("verdict") in _CONCRETE_VERDICTS and "answer_sentence" not in data)
+
+
+def _computed_value(operation: str, arguments: dict[str, Any], result: Any, receipt: dict[str, Any]) -> str:
+    """What was computed, in the plain-question path's words where it has them."""
+    evidence = receipt.get("evidence")
+    if operation in {"is_prime", "is_composite"}:
+        n = int(arguments["n"])
+        if number_theory.rests_basis(receipt) == "cited":
+            return number_theory.primality_sentence(n, evidence)
+        return f"{n} is {'' if result else 'not '}{operation[3:]}."
+    if operation == "is_mersenne_prime" and isinstance(evidence, dict):
+        return number_theory.mersenne_sentence(int(arguments["p"]), evidence)
+    if operation == "prime_count" and isinstance(evidence, dict):
+        shown = number_theory._count_number_text(int(arguments["limit"]))
+        return number_theory.prime_count_sentence(evidence, shown=shown, inclusive=arguments["inclusive"])
+    if operation in {"gcd", "lcm"}:
+        return f"{operation}({arguments['a']}, {arguments['b']}) = {result}."
+    if operation == "circle_area":
+        return f"{operation} = {_fraction_text(result['coefficient'])}π."
+    if operation == "ratio_simplify":
+        return f"{operation} = {result['a']}:{result['b']}."
+    return f"{operation} = {_fraction_text(result)}."
+
+
 def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]]:
     """Project a human answer and mathematical steps from receipt-backed data."""
     receipt = _receipt(data)
@@ -709,6 +712,11 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
             if what_is and operation in {"gcd", "lcm", "is_prime", "is_composite", "is_divisible"}:
                 answer = str(data.get("answer_sentence") or answer)
+        if _is_case_check(data):
+            if verdict == "CONCRETE_COMPUTED" and operation != "choose":
+                answer = "Computed; no claimed value was compared. " + _computed_value(operation, arguments, result, receipt)
+            elif operation in {"is_prime", "is_composite"} and number_theory.rests_basis(receipt) == "cited":
+                answer = f"{answer.rstrip('.')}. {number_theory.primality_sentence(int(arguments['n']), receipt['evidence'])}"
         if expected is not None and verdict == "CONCRETE_FALSE":
             working.append(f"The claimed value was {expected}.")
         if operation in {"is_prime", "is_composite", "is_mersenne_prime"}:
@@ -800,6 +808,8 @@ def render_printout(result: dict[str, Any]) -> str:
         not_checked = record["claim_boundary"] if record else "The package and its mathematical scope were not verified."
     if receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
         not_checked = "Checked with exact symbolic algebra."
+    if _is_case_check(data) and number_theory.rests_caveat(receipt):
+        not_checked = f"{not_checked} {checked_line(receipt)}"
     open_problem_name = data.get("open_problem_name")
     if not open_problem_name:
         sentence = str(data.get("answer_sentence", ""))

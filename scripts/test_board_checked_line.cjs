@@ -106,7 +106,10 @@ function answer(restsOn, extra = {}) {
 const LEAN = " Not checked: a Lean kernel proof for this statement yet.";
 const PLAIN = "Checked: exact computation." + LEAN;
 const CITED = "Checked: exact computation, resting on a cited result named in the answer. MathCase did not check that result itself." + LEAN;
-const ASSUMED = "Checked: exact computation, resting on the assumption stated in the answer." + LEAN;
+const CITED_WORDS = ", resting on a cited result named in the answer. MathCase did not check that result itself";
+const ASSUMED_WORDS = ", resting on the assumption stated in the answer. MathCase did not check that assumption itself";
+const UNKNOWN_WORDS = ", resting on something this board does not recognise. MathCase did not check that";
+const ASSUMED = "Checked: exact computation" + ASSUMED_WORDS + "." + LEAN;
 const UNKNOWN = "Checked: exact computation, resting on something this board does not recognise. MathCase did not check that." + LEAN;
 
 async function main() {
@@ -165,6 +168,59 @@ async function main() {
   await listener({ target: nodes["pipeline-copy-answer"] });
   assert.ok(clipboard.text.includes(CITED), clipboard.text);
   assert.ok(!clipboard.text.includes(PLAIN), clipboard.text);
+
+  // A structured receipt keeps rests_on under result.
+  const underResult = (value) => answer(undefined, { nativeReceipt: { receipt_sha256: "0".repeat(64), result: { rests_on: value } } });
+  assert.equal(show(underResult("proved theorem")), CITED);
+  assert.equal(show(underResult("exact computation")), PLAIN);
+  assert.equal(show(answer(undefined, { nativeReceipt: { receipt_sha256: "0".repeat(64), result: true } })), PLAIN);
+
+  const CASES = [["exact computation", ""], [undefined, ""], ["proved theorem", CITED_WORDS],
+    ["stated assumption", ASSUMED_WORDS], ["something new", UNKNOWN_WORDS]];
+  const digest = async (text) => Buffer.from(await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(text))).toString("hex");
+  for (const [value, words] of CASES) {
+    const state = answer(value, { answer: { headline: "An answer.", rows: [["Verdict code", "X"], ["Method", "exact computation"]] } });
+    const stored = JSON.stringify(state);
+
+    // The method row, on the card and in the downloaded Lean check.
+    show(state);
+    assert.equal(nodes["pipeline-answer-rows"].textContent,
+      "Verdict codeXMethodexact computation" + (words ? words + "." : ""), String(value));
+    const target = "1 = 1";
+    const report = {
+      verdict: "LEAN_PROVED", statement: target, statementSha256: await digest(target),
+      claim: { accepted: true, exitCode: 0, statement: target, axioms: [], source: "s", sourceSha256: await digest("s") }
+    };
+    const packet = await context.leanCheckPacket({ ...state, formalTarget: target }, report);
+    assert.ok(packet.working_notes.split("\n").includes("Method: exact computation" + (words ? words + "." : "")), packet.working_notes);
+    assert.equal(JSON.stringify(state), stored, "the saved answer is not changed");
+
+    // The note about this visit.
+    context.shown = state;
+    for (const [confirmedTarget, start] of [
+      [undefined, "This question was checked in this browser during this visit"],
+      ["91 = 7 * 13", "Only your confirmed calculation was checked during this visit"]
+    ]) {
+      context.shown = { ...state, confirmedTarget };
+      vm.runInContext("cases.get(activeId).pipeline = shown; checksThisVisit.add(pipelineRunKey(activeId, shown)); renderEarlierNotice(cases.get(activeId));", context);
+      assert.equal(nodes["pipeline-view-note"].textContent, start + words + ".", String(value));
+    }
+
+    // The two "only what you confirmed" lines.
+    show({ ...state, confirmedTarget: "91 = 7 * 13" });
+    assert.equal(nodes["pipeline-target-scope"].textContent,
+      "Checked only the calculation you confirmed: 91 = 7 * 13" + words + ". Your original wording was not independently verified.");
+    assert.equal(context.guidedCheckedStatus(state),
+      "Checked only your confirmed calculation" + words + ". See its verdict above; the original wording was not independently verified.");
+
+    // The state card when a Lean statement was written for an exact-checked answer.
+    context.item = { statement: "Is 91 prime?", formalTarget: target, theoremName: "t", source: "", pipeline: { ...state, formalTarget: target } };
+    const view = vm.runInContext("claimReviewView(item)", context);
+    assert.equal(view.state, "answered");
+    assert.equal(view.sentence, words
+      ? "MathCase answered this with exact arithmetic" + words + ". It wrote the Lean statement below. No Lean checker has accepted that statement yet."
+      : "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.");
+  }
 
   console.log("PASS_BOARD_CHECKED_LINE");
 }

@@ -101,6 +101,49 @@ def legacy_evidence(active: bool = True):
 # must also replay byte for byte.  A replay regenerates the earlier text only when
 # the saved text equals it exactly; every new receipt gets the attributed text.
 EARLIER_REST_RIEMANN = "certified Riemann proof"
+# The values that mean "a result someone else reports or proved"; a value in neither
+# these, REST_EXACT nor REST_ASSUMPTION gets the cautious wording.
+_CITED_RESTS = (REST_THEOREM, REST_RIEMANN, REST_GRH, EARLIER_REST_RIEMANN)
+_CAVEATS = {
+    "exact": "",
+    "cited": ", resting on a cited result named in the answer. MathCase did not check that result itself",
+    "assumed": ", resting on the assumption stated in the answer. MathCase did not check that assumption itself",
+    "unknown": ", resting on something this version does not recognise. MathCase did not check that",
+}
+# An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
+_IDONEAL_CAVEAT = (
+    ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca "
+    "with 0 < a < b < c). MathCase did not check that result itself"
+)
+
+
+def rests_basis(receipt: object) -> str:
+    """What a receipt's verdict rests on: "exact", "cited", "assumed" or "unknown"."""
+    rests = None
+    for key in ("evidence", "result"):
+        part = receipt.get(key) if isinstance(receipt, dict) else None
+        if rests is None and isinstance(part, dict):
+            rests = part.get("rests_on")
+            # Saved before the field existed: a named hypothesis or a range is not unconditional.
+            if rests is None and (part.get("hypothesis") not in (None, "none") or part.get("exact") is False):
+                rests = EARLIER_REST_RIEMANN
+    if rests is None or rests == REST_EXACT:
+        return "exact"
+    if rests in _CITED_RESTS:
+        return "cited"
+    return "assumed" if rests == REST_ASSUMPTION else "unknown"
+
+
+def rests_caveat(receipt: object) -> str:
+    """The words that follow "checked"; empty when the verdict rests on nothing else."""
+    if isinstance(receipt, dict) and (receipt.get("operation") == "is_idoneal" or receipt.get("kind") == "idoneal"):
+        return _IDONEAL_CAVEAT
+    return _CAVEATS[rests_basis(receipt)]
+
+
+def checked_line(receipt: object) -> str:
+    """The unchecked-limit line for a checked answer. It says no more than MathCase checked."""
+    return f"Checked with exact arithmetic{rests_caveat(receipt)}. Not yet proved in Lean."
 _PRIMALITY_HYPOTHESIS_HEAD = "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions)"
 _STORED_HYPOTHESIS = (
     _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "
@@ -1116,15 +1159,19 @@ def prime_count_sentence(evidence: dict[str, Any], *, shown: str | None = None, 
         sentence += f"The first {digits} digits are certain: {prefix}. "
     else:
         sentence += "No leading digit is certain. "
+    return sentence + prime_count_basis(evidence)
+
+
+def prime_count_basis(evidence: dict[str, Any]) -> str:
+    """What a prime-count range rests on, in the words every answer about that range uses."""
     if evidence.get("rests_on") == REST_THEOREM:
-        sentence += (
+        return (
             "MathCase did not count them. It computed li(x) and used the bound |π(x) − li(x)| < √x · ln x / (8π), which Johnston "
             "(Ramanujan J., 2022, after Büthe 2016) proved with no unproved hypothesis for every x from 2657 to 1.101 × 10^26, "
             "using Platt and Trudgian's 2021 verification of the Riemann hypothesis up to height 3 × 10^12. "
             "Rests on: a proved theorem."
         )
-        return sentence
-    sentence += (
+    sentence = (
         "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
         "above 2657 if the Riemann hypothesis holds. Reported by others, not checked by MathCase: Levent Alpöge, "
         "working with Claude, released a Lean proof of the Riemann hypothesis on November 20, 2026, and the Lean FRO "
@@ -1176,6 +1223,9 @@ def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str
     }
     raw = json.dumps(core, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
     receipt = {**core, "receipt_sha256": hashlib.sha256(raw).hexdigest()}
+    not_checked = "Only this exact formal whole-number statement was checked; no English meaning, floating-point approximation, or unrestricted theorem was inferred."
+    if rests_caveat(receipt):
+        not_checked += " " + checked_line(receipt)
     return projection.envelope(
         {
             "case_id": CASE_ID,
@@ -1183,7 +1233,7 @@ def _result(kind: str, problem: str, answer: str, verdict: str, result: dict[str
             "verdict": verdict,
             "answer_sentence": sentence,
             "how_worked": worked,
-            "not_checked": "Only this exact formal whole-number statement was checked; no English meaning, floating-point approximation, or unrestricted theorem was inferred.",
+            "not_checked": not_checked,
             "scope": SCOPE,
             "limits": core["limits"],
             "receipt": receipt,
@@ -1426,12 +1476,13 @@ def check_number_theory(kind: str, problem: str, answer: str) -> dict[str, Any]:
             if lower <= claimed <= upper:
                 raise _refusal(
                     "NUMBER_PRIME_COUNT_UNDECIDED",
-                    f"{claimed} lies inside the guaranteed range {lower} to {upper} for the primes up to {label}. "
-                    f"Above {PRIME_COUNT_EXACT_LIMIT} MathCase can narrow the count to a range but cannot confirm one exact number.",
+                    f"{claimed} lies inside the range {lower} to {upper} for the primes up to {label}. "
+                    f"Above {PRIME_COUNT_EXACT_LIMIT} MathCase can narrow the count to a range but cannot confirm one exact number. "
+                    + prime_count_basis(evidence),
                 )
             verdict = "NUMBER_FALSE"
             worked = prime_count_working(evidence, shown=label)
-            sentence = f"False — the number of primes up to {label} is between {lower} and {upper}, and {claimed} is outside that range"
+            sentence = f"False — the number of primes up to {label} is between {lower} and {upper}, and {claimed} is outside that range. " + prime_count_basis(evidence)
         result = {**evidence, "claimed": claimed_text}
     else:  # pragma: no cover - KINDS is exhaustive
         raise _refusal("NUMBER_KIND_UNSUPPORTED", "This whole-number kind is not enabled.")

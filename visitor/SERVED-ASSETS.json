@@ -39,7 +39,7 @@
   {
    "path": "visitor/index.html",
    "source_sha256": "dcef6bde5463a5c768f22bc4cf96a3165830c198880a00305c0c5f8119f3f7e4",
-   "served_sha256": "655e1542ce3256c232d1866f1a0e6c78fe8bcdd89f722fbc85b37080457a7273",
+   "served_sha256": "10b8966008faf9d3335213a1f1032be2fb9a9e2f87cb2d717f35817d6843d69d",
    "bytes": 39664
   },
   {
@@ -200,9 +200,9 @@
   },
   {
    "path": "visitor/workbench.js",
-   "source_sha256": "0020adc293fb0968b323d35811adb49a24345a9190e00c83112e5afa7620c258",
-   "served_sha256": "0020adc293fb0968b323d35811adb49a24345a9190e00c83112e5afa7620c258",
-   "bytes": 160684
+   "source_sha256": "9dc11b7429f95f4a3f2c0590ee4e914dd4dad8558eae25ee6e5dbef650801f30",
+   "served_sha256": "9dc11b7429f95f4a3f2c0590ee4e914dd4dad8558eae25ee6e5dbef650801f30",
+   "bytes": 161788
   }
  ],
  "repository_assets": [
@@ -244,7 +244,7 @@
    "kind": "restamped",
    "note": "unchanged source; its stamp follows an edited file it references",
    "imported_served_sha256": "32b029ac44643bf7065ae1285a14e3c24fac4f03cf43af67e8042fe0796ecf16",
-   "served_sha256": "655e1542ce3256c232d1866f1a0e6c78fe8bcdd89f722fbc85b37080457a7273"
+   "served_sha256": "10b8966008faf9d3335213a1f1032be2fb9a9e2f87cb2d717f35817d6843d69d"
   },
   {
    "path": "visitor/pyodide-engine.js",
@@ -263,9 +263,9 @@
   {
    "path": "visitor/workbench.js",
    "kind": "edited",
-   "note": "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none; the line under an answer says when the verdict rests on a cited result or an assumption",
+   "note": "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none; the lines that say an answer was checked, and its method row, say when the verdict rests on a cited result or an assumption",
    "imported_served_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
-   "served_sha256": "0020adc293fb0968b323d35811adb49a24345a9190e00c83112e5afa7620c258"
+   "served_sha256": "9dc11b7429f95f4a3f2c0590ee4e914dd4dad8558eae25ee6e5dbef650801f30"
   }
  ],
  "import_provenance": {
