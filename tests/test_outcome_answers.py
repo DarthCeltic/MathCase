@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from mathcase.connect import fraction_server, registered_replay
+from mathcase.connect import fraction_server, number_theory, registered_replay
 from mathcase.connect.answer_printout import render_printout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,7 +151,7 @@ class CheckAnswerTests(unittest.TestCase):
             receipt = {"schema": "mathcase-formal-affine-int-v1", "verdict": verdict, "counterexample": {"x": 1, "y": 2}}
             with self.subTest(verdict=verdict):
                 self.assertEqual(answer({"data": {"verdict": verdict, "receipt": receipt}}), expected)
-        for verdict in ("UNKNOWN", "INVALID_INPUT", "SOMETHING_NEW"):
+        for verdict in ("INVALID_INPUT", "SOMETHING_NEW"):
             receipt = {"schema": "mathcase-formal-affine-int-v1", "verdict": verdict}
             with self.subTest(verdict=verdict):
                 self.assertEqual(answer({"data": {"verdict": verdict, "receipt": receipt}}), NONE)
@@ -196,13 +198,14 @@ class ReplayAnswerTests(unittest.TestCase):
         saved = {"verdict": "RECEIPT_VERIFIED", "replay_mode": "saved-native-receipt",
                  "receipt": {"schema": "mathcase-public-prime-sqrt2-source-replay-v1", "status": "PASS"}}
         self.assertEqual(answer({"data": saved}),
-                         "The saved receipt matched the pinned record; nothing was run again. Recorded status: PASS.")
+                         "The saved record's fields were validated; nothing was run again. Recorded status: PASS.")
         guided = {"verdict": "RECEIPT_VERIFIED", "status": "REPLAY_MATCH",
                   "receipt": {"schema": "mathcase-guided-receipt-v1"}}
         self.assertEqual(answer({"data": guided}),
                          "The receipt's fingerprint matches its contents; nothing was recomputed.")
         guided["receipt"]["schema"] = "mathcase-guided-receipt-v2"
-        self.assertEqual(answer({"data": guided}), "The receipt was replayed and matched. It records no single verdict.")
+        self.assertEqual(answer({"data": guided}),
+                         "The receipt's fingerprints match its contents. It links no check, so nothing was run again.")
 
     def test_an_older_superseded_receipt_does_not_present_its_verdict(self):
         data = {"verdict": "LEGACY_RECEIPT_SUPERSEDED", "legacy_receipt": {"verdict": "ARITHMETIC_TRUE"},
@@ -232,8 +235,9 @@ class RegisteredPackageTests(unittest.TestCase):
                         line = answer(result)
                         if title is not None:
                             self.assertNotEqual(line, NONE)
-                            self.assertIn(words, line)
-                            self.assertEqual(answer(replay_of(result)), "The receipt was replayed and matched. " + line)
+                            self.assertIn("validated" if result["data"]["receipt"].get("replay_mode") else words, line)
+                            if code == 0 and not result["data"]["receipt"].get("replay_mode"):
+                                self.assertEqual(answer(replay_of(result)), "The receipt was replayed and matched. " + line)
 
 
 class NothingCertifiedTests(unittest.TestCase):
@@ -267,6 +271,234 @@ class NothingCertifiedTests(unittest.TestCase):
                     self.assertEqual(answer({"data": data}), NONE)
         # A verdict the receipt does not record is not repeated.
         self.assertEqual(answer({"data": {"verdict": "PARITY_VERIFIED", "receipt": {"schema": "unknown"}}}), NONE)
+
+
+def _shown(result):
+    """The lines that say what was done."""
+    return " ".join(line for line in render_printout(result).splitlines()
+                    if line.startswith(("**Answer:**", "- ", "**How MathCase checked it:**")))
+
+
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def saved_receipts():
+    return {f"{name}:{key}": receipt
+            for name in ("receipts_before_rests_on.json", "receipts_before_attribution.json")
+            for key, receipt in json.loads((FIXTURES / name).read_text(encoding="utf-8")).items()}
+
+
+def legacy_cited():
+    """Saved before "rests_on" existed, and resting on a hypothesis or a bound."""
+    found = {}
+    for name, receipt in saved_receipts().items():
+        part = receipt.get("evidence") or receipt.get("result")
+        if isinstance(part, dict) and "rests_on" not in part and (
+                part.get("hypothesis") not in (None, "none") or part.get("exact") is False):
+            found[name] = receipt
+    return found
+
+
+class NothingRunAgainTests(unittest.TestCase):
+    """A replay claims a re-run only when a process ran."""
+
+    def _no_process(self):
+        return (mock.patch.object(registered_replay.subprocess, "run", side_effect=AssertionError("ran")),
+                mock.patch.object(registered_replay.subprocess, "Popen", side_effect=AssertionError("ran")))
+
+    def test_every_package_that_runs_no_process_says_nothing_was_run(self):
+        saved = [p for p, row in registered_replay.FLAGSHIPS.items() if row.get("saved_native_receipt")]
+        self.assertEqual(saved, ["prime-sqrt2-source-replay-v1"])
+        run_patch, popen_patch = self._no_process()
+        with run_patch, popen_patch:
+            for package in saved:
+                envelope = registered_replay.run(package)
+                for label, result in (("run", {"data": {"status": envelope["status"], "receipt": envelope}}),
+                                      ("replay", fraction_server.mathcase_replay(envelope))):
+                    with self.subTest(package=package, label=label):
+                        self.assertFalse(result.get("refused"), result)
+                        text = _shown(result)
+                        self.assertIn("fields", answer(result))
+                        self.assertIn("nothing was run again", answer(result))
+                        for claim in ("replayed", "passed", "Replay compares", "exit code"):
+                            self.assertNotIn(claim, text)
+
+    def test_every_other_package_claims_a_replay_only_after_a_process_ran(self):
+        others = [p for p, row in registered_replay.FLAGSHIPS.items() if not row.get("saved_native_receipt")]
+        self.assertEqual(len(others), 33)
+        completed = mock.Mock(returncode=0, stdout=b"", stderr=b"")
+        with mock.patch.object(registered_replay.subprocess, "run", return_value=completed) as process, \
+                mock.patch.object(registered_replay, "_resolve_pinned_lean", return_value=Path("lean")), \
+                mock.patch.object(registered_replay, "_stable_stdout_bytes", return_value=b""):
+            for package in others:
+                with self.subTest(package=package):
+                    envelope = registered_replay.run(package)
+                    before = process.call_count
+                    result = fraction_server.mathcase_replay(envelope)
+                    self.assertGreater(process.call_count, before)
+                    self.assertTrue(answer(result).startswith("The receipt was replayed and matched. "), answer(result))
+
+    def test_a_guided_receipt_says_which_linked_checks_were_run_again(self):
+        def guided(*linked):
+            return {"data": {"verdict": "RECEIPT_VERIFIED", "status": "REPLAY_MATCH",
+                             "receipt": {"schema": "mathcase-guided-receipt-v2",
+                                         "linked_receipts": [{"receipt": item} for item in linked]}}}
+        recomputed = {"schema": "mathcase-symbolic-odd-sum-parity-v1"}
+        saved = {"schema": "mathcase-public-prime-sqrt2-source-replay-v1"}
+        self.assertEqual(answer(guided(recomputed)),
+                         "The receipt's fingerprints match its contents. Linked checks recomputed: 1.")
+        self.assertEqual(answer(guided(recomputed, saved)),
+                         "The receipt's fingerprints match its contents. Linked checks recomputed: 1. Saved records "
+                         "whose fields were validated, with nothing run again: 1.")
+
+
+class RecordedFailureTests(unittest.TestCase):
+    def test_a_replayed_failure_or_timeout_leads_with_the_outcome(self):
+        package = "matrix-exponent-2x2-v1"
+        title = registered_replay.BRIDGE_RECORDS[package]["title"]
+        for label, outcome, expected in (
+            ("fail", {"return_value": mock.Mock(returncode=1, stdout=b"", stderr=b"")},
+             f"The recorded result is a failed check for {title}, and running the package checker again reproduced "
+             "that failure. No result was verified."),
+            ("timeout", {"side_effect": subprocess.TimeoutExpired("checker", 1)},
+             f"The recorded result is a timed-out check for {title}, and running the package checker again timed out "
+             "too. No result was verified."),
+        ):
+            with self.subTest(label=label), mock.patch.object(registered_replay.subprocess, "run", **outcome):
+                envelope = registered_replay.run(package)
+                self.assertEqual(answer(fraction_server.mathcase_replay(envelope)), expected)
+
+
+class OlderReceiptTests(unittest.TestCase):
+    def test_a_receipt_without_rests_on_names_what_it_records(self):
+        saved = legacy_cited()
+        self.assertEqual(len(saved), 6)
+        for name, receipt in saved.items():
+            with self.subTest(name=name):
+                result = fraction_server.mathcase_replay(receipt)
+                printout = render_printout(result)
+                self.assertNotIn("named in the answer", printout)
+                if "prime_count" in name:
+                    named = "resting on a cited result (the receipt records that its bound needs the Riemann hypothesis)"
+                    current = number_theory.REST_RIEMANN
+                else:
+                    named = ("resting on a cited result (the receipt records its hypothesis as the generalized Riemann "
+                             "hypothesis for Dirichlet L-functions)")
+                    current = number_theory.REST_GRH
+                self.assertIn(named, answer(result))
+                self.assertTrue(answer(result).endswith(f" Current reading: {current}."), answer(result))
+                self.assertIn(named, printout.split("**Not checked:**")[1])
+
+    def test_a_cited_basis_the_receipt_does_not_name_is_said_to_be_unnamed(self):
+        receipt = {"schema": "mathcase-number-theory-v1", "kind": "prime_count", "verdict": "NUMBER_FALSE",
+                   "result": {"exact": False}}
+        line = answer({"data": {"verdict": "RECEIPT_VERIFIED", "receipt": receipt}})
+        self.assertIn("resting on a cited basis that the receipt records without naming it", line)
+        self.assertNotIn("named in the answer", line)
+
+    def test_a_replaced_label_is_shown_as_the_recorded_value_with_its_current_reading(self):
+        older = {name: receipt for name, receipt in saved_receipts().items()
+                 if number_theory.EARLIER_REST_RIEMANN in json.dumps(receipt.get("evidence") or receipt.get("result"))}
+        self.assertTrue(older)
+        for name, receipt in older.items():
+            with self.subTest(name=name):
+                line = answer(fraction_server.mathcase_replay(receipt))
+                current = number_theory.REST_RIEMANN if "prime_count" in name else number_theory.REST_GRH
+                self.assertNotIn("Rests on: certified", line)
+                self.assertTrue(line.endswith(
+                    ' Recorded value: "certified Riemann proof", an older label this version has replaced. '
+                    f"Current reading: {current}."), line)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to run the board's script")
+    def test_the_board_says_what_the_printout_says_about_saved_receipts(self):
+        receipts = saved_receipts()
+        receipts["idoneal"] = check(*_concrete("is_idoneal", {"n": 1848}, True))["data"]["receipt"]
+        run = subprocess.run([shutil.which("node"), "scripts/test_board_checked_line.cjs", "--lines"], cwd=ROOT,
+                             input=json.dumps(receipts), capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        board = json.loads(run.stdout)
+        for name, receipt in receipts.items():
+            with self.subTest(name=name):
+                words = number_theory.rests_caveat(receipt)
+                self.assertEqual(board[name], f"Checked: exact computation{words}. Not checked: a Lean kernel proof "
+                                              "for this statement yet.")
+
+
+class SmallLineTests(unittest.TestCase):
+    def test_a_solver_that_did_not_decide_says_undecided(self):
+        receipt = {"schema": "mathcase-formal-affine-int-v1", "verdict": "UNKNOWN"}
+        self.assertEqual(answer({"data": {"verdict": "UNKNOWN", "receipt": receipt}}),
+                         "Undecided: the solver ran and did not decide whether the conclusion follows from the premises.")
+
+    def test_no_line_prints_none(self):
+        for data in ({"verdict": "LEGACY_RECEIPT_SUPERSEDED"},
+                     {"verdict": "LEGACY_RECEIPT_SUPERSEDED", "corrected_check": {"status": "NOT_RUN"}}):
+            with self.subTest(data=data):
+                line = answer({"data": data})
+                self.assertNotIn("None", line)
+                self.assertTrue(line.endswith("No current verdict is recorded."), line)
+        saved = {"verdict": "RECEIPT_VERIFIED", "replay_mode": "saved-native-receipt", "receipt": {"schema": "x"}}
+        self.assertNotIn("None", answer({"data": saved}))
+
+    def test_an_unknown_recorded_verdict_says_it_is_unknown(self):
+        data = {"verdict": "RECEIPT_VERIFIED", "receipt": {"schema": "x", "verdict": "SOMETHING_NEW"}}
+        self.assertEqual(answer({"data": data}), REPLAYED + "SOMETHING_NEW (not a verdict this version recognises).")
+
+    def test_a_replay_still_shows_what_the_receipt_holds(self):
+        for label, result, tail in (
+            ("roots", check("quadratic-rational-roots", {"coefficients": [1, -5, 6]}), " x = 2, 3."),
+            ("derivative", check("polynomial-derivative", {"coefficients": [1, 0, 3]}), None),
+            ("power", fraction_server.mathcase_check_math("power", '{"base": "2", "exponent": 10}', "1024"), None),
+        ):
+            with self.subTest(label=label):
+                self.assertFalse(result.get("refused"), result)
+                line = answer(replay_of(result))
+                self.assertTrue(line.startswith(REPLAYED), line)
+                if label == "derivative":
+                    tail = " is " + result["data"]["receipt"]["computed_polynomial"] + "."
+                    self.assertIn("The derivative of ", line)
+                if label == "power":
+                    tail = "2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 1024." if "×" in line else "2^10 = 1024."
+                self.assertTrue(line.endswith(tail), line)
+
+
+class PlainValueTests(unittest.TestCase):
+    CASES = (
+        ("percent", {"percent": 50, "amount": 24}, "12"),
+        ("unit_convert", {"value": 1, "from_unit": "km", "to_unit": "m"}, "1000"),
+        ("mean", {"values": ["1", "2"]}, "3/2"),
+        ("circle_area", {"radius": 2}, "4π"),
+        ("rectangle_area", {"width": 3, "height": 4}, "12"),
+        ("rectangle_perimeter", {"width": 3, "height": 4}, "14"),
+        ("triangle_area", {"base": 3, "height": 4}, "6"),
+        ("ratio_simplify", {"a": 4, "b": 6}, "2:3"),
+        ("unit_rate", {"amount": 10, "count": 4}, "5/2"),
+    )
+
+    def test_values_print_plainly_in_every_answer_line(self):
+        for operation, arguments, value in self.CASES:
+            computed = check(*_concrete(operation, arguments))
+            result = computed["data"]["result"]
+            for label, outcome, start in (
+                ("computed", computed, COMPUTED),
+                ("true", check(*_concrete(operation, arguments, result)), f"True — {operation} = {value}"),
+                ("false", check(*_concrete(operation, arguments, 999)), f"False — {operation} = {value}, not 999"),
+                ("replay", replay_of(computed), REPLAYED),
+            ):
+                with self.subTest(operation=operation, label=label):
+                    line = answer(outcome)
+                    self.assertTrue(line.startswith(start), line)
+                    self.assertIn(value, line)
+                    self.assertNotIn("{", render_printout(outcome).split("**Board:**")[0].split("**Working:**")[0]
+                                     .split("**Answer:**")[1])
+                    self.assertNotIn("numerator", render_printout(outcome))
+
+    def test_an_equal_number_written_differently_is_explained(self):
+        result = check(*_concrete("percent", {"percent": 50, "amount": 24}, 12))
+        self.assertEqual(result["data"]["verdict"], "CONCRETE_FALSE")
+        self.assertEqual(answer(result),
+                         "False — percent = 12, not 12. The claimed value is the same number written another way; this "
+                         "check compares the written form, so it is marked false.")
 
 
 if __name__ == "__main__":

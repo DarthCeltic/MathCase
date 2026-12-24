@@ -12,7 +12,7 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured, guided_loop, number_theory, projection, registered_replay, registry
+from mathcase.connect import calculus_structured, guided_loop, number_theory, prime_sqrt2, projection, registered_replay, registry
 from mathcase.connect.number_theory import checked_line
 
 import pydantic_core
@@ -48,6 +48,7 @@ _VERDICT_WORDS = {
     "CALCULUS_TRUE_ON_SMALLER_DOMAIN": "the claim was found true on a smaller domain",
     "STRUCTURED_TRUE_ON_SMALLER_DOMAIN": "the claim was found true on a smaller domain",
     "CONCRETE_COMPUTED": "computed; no claimed value was compared",
+    "UNKNOWN": "the solver ran and did not decide",
     "MOTION_NO_MEETING": "no meeting was found under the stated reading",
     "PRIME": "the number was found prime",
     "COMPOSITE": "the number was found composite",
@@ -559,6 +560,48 @@ def _computed_value(operation: str, arguments: dict[str, Any], result: Any, rece
     return f"{operation} = {_fraction_text(result)}."
 
 
+def _plain_value(value: Any) -> str:
+    """A fraction, ratio or circle-area record as the number it stands for."""
+    if isinstance(value, dict):
+        if set(value) == {"a", "b"}:
+            return f"{value['a']}:{value['b']}"
+        if "coefficient" in value:
+            return f"{_fraction_text(value['coefficient'])}π"
+    return _fraction_text(value)
+
+
+def _same_number(expected: Any, result: Any) -> bool:
+    try:
+        return Fraction(_plain_value(expected)) == Fraction(_plain_value(result))
+    except (ValueError, ZeroDivisionError):
+        return False
+
+
+def _saved_record_only(receipt: Any) -> bool:
+    """Whether a replay of this receipt only reads saved fields and runs no checker."""
+    if not isinstance(receipt, dict):
+        return False
+    if receipt.get("replay_mode") == "saved-native-receipt" or receipt.get("schema") == prime_sqrt2.SCHEMA:
+        return True
+    package = receipt.get("package_id")
+    # The package table decides: an envelope that dropped its own mark still runs nothing.
+    return (receipt.get("schema") == registered_replay.SCHEMA and isinstance(package, str)
+            and bool(registered_replay.FLAGSHIPS.get(package, {}).get("saved_native_receipt")))
+
+
+def _guided_answer(receipt: dict[str, Any]) -> str:
+    linked = [item.get("receipt") for item in receipt.get("linked_receipts") or [] if isinstance(item, dict)]
+    saved = sum(_saved_record_only(item) for item in linked)
+    sentence = "The receipt's fingerprints match its contents."
+    if not linked:
+        return sentence + " It links no check, so nothing was run again."
+    if len(linked) > saved:
+        sentence += f" Linked checks recomputed: {len(linked) - saved}."
+    if saved:
+        sentence += f" Saved records whose fields were validated, with nothing run again: {saved}."
+    return sentence
+
+
 def _replayed(data: dict[str, Any]) -> bool:
     return data.get("verdict") == "RECEIPT_VERIFIED" or data.get("status") in _REPLAY_STATUSES
 
@@ -585,27 +628,49 @@ def _replayed_value(receipt: dict[str, Any]) -> str:
 
 def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer: str) -> str | None:
     """What a replay did. It never presents more than the replay recomputed."""
+    if data.get("replay_mode") == "saved-native-receipt" or _saved_record_only(receipt):
+        if receipt is not None and receipt.get("schema") == registered_replay.SCHEMA:
+            return answer
+        status = (receipt or {}).get("status")
+        recorded = f"Recorded status: {status}." if status else "It records no status."
+        return f"The saved record's fields were validated; nothing was run again. {recorded}"
     if data.get("status") == "REGISTERED_REPLAY_MATCH":
+        # A failure reproduced is still a failure, so the outcome comes first.
+        record = registered_replay.BRIDGE_RECORDS.get((receipt or {}).get("package_id"))
+        if record and receipt.get("status") == "FAIL":
+            return (f"The recorded result is a failed check for {record['title']}, and running the package checker "
+                    "again reproduced that failure. No result was verified.")
+        if record and receipt.get("status") == "TIMEOUT":
+            return (f"The recorded result is a timed-out check for {record['title']}, and running the package checker "
+                    "again timed out too. No result was verified.")
         return _REPLAY_PREFIX + answer
     if receipt is None:
         return None
-    if data.get("replay_mode") == "saved-native-receipt":
-        return f"The saved receipt matched the pinned record; nothing was run again. Recorded status: {receipt.get('status')}."
     if receipt.get("schema") == guided_loop.LEGACY_RECEIPT_SCHEMA:
         return "The receipt's fingerprint matches its contents; nothing was recomputed."
+    if receipt.get("schema") == guided_loop.RECEIPT_SCHEMA:
+        return _guided_answer(receipt)
     verdict = _recorded_verdict(receipt)
     if not isinstance(verdict, str):
         return _REPLAY_PREFIX + "It records no single verdict."
     words = _VERDICT_WORDS.get(verdict)
-    sentence = f"{_REPLAY_PREFIX}Recorded verdict: {verdict}{f' ({words})' if words else ''}."
+    sentence = f"{_REPLAY_PREFIX}Recorded verdict: {verdict} ({words or 'not a verdict this version recognises'})."
     if verdict == "CONCRETE_COMPUTED":
         sentence += _replayed_value(receipt)
+    # These answers are built from the receipt's own fields, so a replay can still show them.
+    if receipt.get("schema") in {"mathcase-rational-polynomial-roots-v2", "mathcase-polynomial-symbolic-derivative-v1",
+                                 "mathcase-exponents-roots-v1"} and answer != _NOT_CERTIFIED and answer != "x = .":
+        sentence += " " + answer
     if number_theory.rests_caveat(receipt):
         sentence += " " + checked_line(receipt)
-        rests = next((part["rests_on"] for part in (receipt.get("evidence"), receipt.get("result"))
-                      if isinstance(part, dict) and part.get("rests_on")), None)
-        if rests:
+        rests = number_theory.stored_rests_on(receipt)
+        current = number_theory.current_reading(receipt)
+        if rests == number_theory.EARLIER_REST_RIEMANN:
+            sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
+        elif rests:
             sentence += f" Rests on: {rests}."
+        if current:
+            sentence += f" Current reading: {current}."
     return sentence
 
 
@@ -614,8 +679,9 @@ def _check_answer(data: dict[str, Any], receipt: dict[str, Any] | None) -> str |
     verdict = data.get("verdict") or data.get("status")
     if verdict == "LEGACY_RECEIPT_SUPERSEDED":
         current = (data.get("corrected_check") or {}).get("verdict")
+        now = f"The current check gives {current}." if current else "No current verdict is recorded."
         return ("This receipt is superseded: the current checker reads the claim differently, so its recorded "
-                f"verdict is not current. The current check gives {current}.")
+                f"verdict is not current. {now}")
     # Only a verdict the receipt itself records, and one this code knows, is described.
     if receipt is None or _recorded_verdict(receipt) != verdict or verdict not in _VERDICT_WORDS:
         return None
@@ -657,6 +723,8 @@ def _check_answer(data: dict[str, Any], receipt: dict[str, Any] | None) -> str |
         if verdict == "FINITE_COUNTS_VERIFIED":
             counts = ", ".join(f"{cut}: {count}" for cut, count in sorted(receipt["cut_counts"].items()))
             return f"{_COMPUTED_PREFIX}Cut counts on the half-filled 8x8 torus: {counts}."
+        if verdict == "UNKNOWN":
+            return "Undecided: the solver ran and did not decide whether the conclusion follows from the premises."
         if verdict == "TRUE":
             return "Verified: the conclusion follows from the premises for every integer within the stated bounds."
         if verdict == "FALSE":
@@ -704,7 +772,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             complete = False
         if not complete:
             return f"The check report for {title} is incomplete; no passed check is claimed.", ["The recorded envelope is incomplete or its fingerprint does not match."], ["No replay was performed by this display."]
-        if status == "PASS" and receipt.get("exit_code") == 0:
+        saved = _saved_record_only(receipt)
+        if saved and status == "PASS":
+            answer = f"The saved record's fields were validated for {title}; nothing was run again. Recorded status: {status}."
+        elif status == "PASS" and receipt.get("exit_code") == 0:
             answer = f"The recorded package check passed for {title}."
         elif status == "FAIL":
             answer = f"The recorded package check failed for {title}; no passed check is claimed."
@@ -716,6 +787,9 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         command = receipt.get("command")
         if isinstance(command, list) and all(isinstance(item, str) for item in command):
             process = ["Recorded checker specification: " + " ".join(" ".join(item.split()) for item in command) + ".", "Replay compares this registered check's output hashes."]
+        if saved:
+            working = [working[0], f"Recorded status in the saved record: {status}."]
+            process = process[:1] + ["No checker was run: the saved record's fields were validated."]
     elif receipt and receipt.get("schema") in {
         "mathcase-decimal-rational-equality-v1",
         "mathcase-decimal-rational-equality-v2",
@@ -841,9 +915,12 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         if what_is:
             answer = str(data.get("answer_sentence") or f"{statement} = {result}.")
         elif verdict == "CONCRETE_TRUE":
-            answer = f"True — {statement} = {result}"
+            answer = f"True — {statement} = {_plain_value(result)}"
         elif verdict == "CONCRETE_FALSE":
-            answer = f"False — {statement} = {result}, not {expected}"
+            answer = f"False — {statement} = {_plain_value(result)}, not {_plain_value(expected)}"
+            if _same_number(expected, result):
+                answer += (". The claimed value is the same number written another way; this check compares the "
+                           "written form, so it is marked false.")
         else:
             answer = data.get("answer_sentence") or answer
         if operation == "choose" and verdict == "CONCRETE_COMPUTED":

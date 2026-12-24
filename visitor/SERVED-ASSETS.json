@@ -39,7 +39,7 @@
   {
    "path": "visitor/index.html",
    "source_sha256": "dcef6bde5463a5c768f22bc4cf96a3165830c198880a00305c0c5f8119f3f7e4",
-   "served_sha256": "8f4ef9b425db8c6db234eaec7c0002b27b5c9e4a69fe8197c3ce0373177546c3",
+   "served_sha256": "aa35127266c86e50f413f3f85a609ad1960fb4fefd468f40c5be059b44813288",
    "bytes": 39664
   },
   {
@@ -200,9 +200,9 @@
   },
   {
    "path": "visitor/workbench.js",
-   "source_sha256": "3cd2e23a4273e8538f809798c34665abf1750f56682de739d3503d72122c10fe",
-   "served_sha256": "3cd2e23a4273e8538f809798c34665abf1750f56682de739d3503d72122c10fe",
-   "bytes": 162592
+   "source_sha256": "ed1a75a6cecab0b2fb9a3ca9c9acaa0a2df059d7214ed3a1b3e732c0df12e9d2",
+   "served_sha256": "ed1a75a6cecab0b2fb9a3ca9c9acaa0a2df059d7214ed3a1b3e732c0df12e9d2",
+   "bytes": 163862
   }
  ],
  "repository_assets": [
@@ -244,7 +244,7 @@
    "kind": "restamped",
    "note": "unchanged source; its stamp follows an edited file it references",
    "imported_served_sha256": "32b029ac44643bf7065ae1285a14e3c24fac4f03cf43af67e8042fe0796ecf16",
-   "served_sha256": "8f4ef9b425db8c6db234eaec7c0002b27b5c9e4a69fe8197c3ce0373177546c3"
+   "served_sha256": "aa35127266c86e50f413f3f85a609ad1960fb4fefd468f40c5be059b44813288"
   },
   {
    "path": "visitor/pyodide-engine.js",
@@ -265,7 +265,7 @@
    "kind": "edited",
    "note": "the See steps button is hidden when the answer has no checked working to show, so it no longer opens a panel that only says there is none; the lines that say an answer was checked, and its method row, say when the verdict rests on a cited result or an assumption",
    "imported_served_sha256": "9b7a20b3d21d7d2a42c5cd428f713aaf7f14d23e7ad7e314e8cf88ff01b8eaf0",
-   "served_sha256": "3cd2e23a4273e8538f809798c34665abf1750f56682de739d3503d72122c10fe"
+   "served_sha256": "ed1a75a6cecab0b2fb9a3ca9c9acaa0a2df059d7214ed3a1b3e732c0df12e9d2"
   }
  ],
  "import_provenance": {

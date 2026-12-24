@@ -117,16 +117,48 @@ _IDONEAL_CAVEAT = (
 )
 
 
-def rests_basis(receipt: object) -> str:
-    """What a receipt's verdict rests on: "exact", "cited", "assumed" or "unknown"."""
-    rests = None
+def _rests_record(receipt: object) -> tuple[object, dict | None]:
+    """The stored "rests_on" value, or the part of an older receipt that shows its answer was not unconditional."""
     for key in ("evidence", "result"):
         part = receipt.get(key) if isinstance(receipt, dict) else None
-        if rests is None and isinstance(part, dict):
-            rests = part.get("rests_on")
-            # Saved before the field existed: a named hypothesis or a range is not unconditional.
-            if rests is None and (part.get("hypothesis") not in (None, "none") or part.get("exact") is False):
-                rests = EARLIER_REST_RIEMANN
+        if not isinstance(part, dict):
+            continue
+        rests = part.get("rests_on")
+        # Saved before the field existed: a named hypothesis or a range is not unconditional.
+        if rests is not None or part.get("hypothesis") not in (None, "none") or part.get("exact") is False:
+            return rests, part
+    return None, None
+
+
+def stored_rests_on(receipt: object) -> object:
+    return _rests_record(receipt)[0]
+
+
+def _recorded_basis(part: dict) -> str | None:
+    """The basis an older receipt records about itself, when its own fields name one."""
+    ledger = part.get("ledger")
+    if isinstance(ledger, dict) and str(ledger.get("needs")).startswith("the Riemann hypothesis"):
+        return "the receipt records that its bound needs the Riemann hypothesis"
+    if str(part.get("hypothesis")).startswith(_PRIMALITY_HYPOTHESIS_HEAD):
+        return "the receipt records its hypothesis as the generalized Riemann hypothesis for Dirichlet L-functions"
+    return None
+
+
+def current_reading(receipt: object) -> str | None:
+    """Today's "rests_on" value for a receipt that records the earlier label, or none at all."""
+    rests, part = _rests_record(receipt)
+    if part is None or rests not in (None, EARLIER_REST_RIEMANN) or (rests is None and _recorded_basis(part) is None):
+        return None
+    if "prime_count" in (receipt.get("operation"), receipt.get("kind")):
+        return REST_RIEMANN
+    return REST_GRH if part.get("method") == "miller-strong-probable-prime-test" else None
+
+
+def rests_basis(receipt: object) -> str:
+    """What a receipt's verdict rests on: "exact", "cited", "assumed" or "unknown"."""
+    rests, part = _rests_record(receipt)
+    if rests is None and part is not None:
+        rests = EARLIER_REST_RIEMANN
     if rests is None or rests == REST_EXACT:
         return "exact"
     if rests in _CITED_RESTS:
@@ -138,6 +170,12 @@ def rests_caveat(receipt: object) -> str:
     """The words that follow "checked"; empty when the verdict rests on nothing else."""
     if isinstance(receipt, dict) and (receipt.get("operation") == "is_idoneal" or receipt.get("kind") == "idoneal"):
         return _IDONEAL_CAVEAT
+    rests, part = _rests_record(receipt)
+    if rests is None and part is not None:
+        # No answer sentence names this one, so say what the receipt itself records.
+        named = _recorded_basis(part)
+        basis = f"a cited result ({named})" if named else "a cited basis that the receipt records without naming it"
+        return f", resting on {basis}. MathCase did not check that result itself"
     return _CAVEATS[rests_basis(receipt)]
 
 

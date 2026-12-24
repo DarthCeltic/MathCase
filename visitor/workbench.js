@@ -669,9 +669,33 @@ const restsOnStates = {
 // An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
 const idonealCaveat = ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself";
 
+// A receipt saved before "rests_on" existed: a named hypothesis or a range is not unconditional.
+function legacyRecord(run) {
+  for (const receipt of [run?.nativeReceipt, run?.formalization?.native_receipt]) {
+    for (const part of [receipt?.evidence, receipt?.result]) {
+      if (!part || typeof part !== "object") continue;
+      if (part.rests_on != null) return null;
+      if ((part.hypothesis != null && part.hypothesis !== "none") || part.exact === false) return part;
+    }
+  }
+  return null;
+}
+
+function legacyCaveat(part) {
+  let named = "";
+  if (String(part.ledger?.needs).startsWith("the Riemann hypothesis")) {
+    named = "the receipt records that its bound needs the Riemann hypothesis";
+  } else if (String(part.hypothesis).startsWith("generalized Riemann hypothesis for Dirichlet L-functions only")) {
+    named = "the receipt records its hypothesis as the generalized Riemann hypothesis for Dirichlet L-functions";
+  }
+  const basis = named ? `a cited result (${named})` : "a cited basis that the receipt records without naming it";
+  return `, resting on ${basis}. MathCase did not check that result itself`;
+}
+
 function restsOn(run) {
   const receipts = [run?.nativeReceipt, run?.formalization?.native_receipt];
   if (receipts.some(receipt => receipt?.operation === "is_idoneal" || receipt?.kind === "idoneal")) return "idoneal equivalence";
+  if (legacyRecord(run)) return "certified Riemann proof";
   return receipts.map(receipt => receipt?.evidence?.rests_on ?? receipt?.result?.rests_on)
     .find(value => value !== undefined && value !== null) ?? null;
 }
@@ -693,7 +717,9 @@ function restsOnBasis(run) {
 
 // Empty when the verdict rests on nothing else, so those lines read as they always have.
 function restsOnCaveat(run) {
-  return restsOn(run) === "idoneal equivalence" ? idonealCaveat : restsOnCaveats[restsOnBasis(run)];
+  if (restsOn(run) === "idoneal equivalence") return idonealCaveat;
+  const older = legacyRecord(run);
+  return older ? legacyCaveat(older) : restsOnCaveats[restsOnBasis(run)];
 }
 
 function checkedLine(run) {

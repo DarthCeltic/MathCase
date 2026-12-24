@@ -114,6 +114,15 @@ const UNKNOWN = "Checked: exact computation, resting on something this board doe
 
 async function main() {
   const { context, nodes, clipboard } = loadBoard();
+  if (process.argv[2] === "--lines") {
+    const lines = {};
+    for (const [name, receipt] of Object.entries(JSON.parse(readFileSync(0, "utf8")))) {
+      context.renderPipeline(answer(undefined, { nativeReceipt: receipt }));
+      lines[name] = nodes["pipeline-answer-note"].textContent;
+    }
+    process.stdout.write(JSON.stringify(lines));
+    return;
+  }
   const note = () => nodes["pipeline-answer-note"].textContent;
   const meta = () => nodes["pipeline-case-meta"].textContent;
   const show = (state) => { context.renderPipeline(state); return note(); };
