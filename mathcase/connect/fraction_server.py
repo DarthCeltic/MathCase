@@ -14,7 +14,7 @@ from mathcase import case
 from mathcase.connect import catalog, coverage, decimal_arithmetic_v2, fractions, midpoint, pipeline, projection as P, structured_math
 from mathcase.connect.fraction_app import build_fraction_app
 from mathcase.connect.answer_printout import (
-    ANSWER_TOOL_NAMES, attach_answer_board_url, compact_tool_result, wrap_answer_tool,
+    ANSWER_TOOL_NAMES, attach_answer_board_url, checked_line, compact_tool_result, wrap_answer_tool,
 )
 from mathcase.connect.tool_results import (
     ArithmeticCheck, CatalogMatches, Evidence, FractionCheck, Matches, MidpointCheck, Payload, PipelineState, ReceiptReplay, Result,
@@ -318,7 +318,7 @@ def mathcase_plain_question(claim: PipelineClaim) -> Result[Payload]:
     not_checked = formalization.get("model_note")
     if not isinstance(not_checked, str) or not not_checked:
         not_checked = (
-            "Checked with exact arithmetic. Not yet proved in Lean."
+            checked_line(receipt)
             if receipt is not None
             else "No checker ran; the wording needs one clarification before a safe result."
         )

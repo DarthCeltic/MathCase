@@ -25,6 +25,34 @@ EVIDENCE_INDEX_URL = "https://darthceltic.github.io/mathcase/results-index.html"
 ANSWER_TOOL_NAMES = {"mathcase_plain_question", "mathcase_check_math", "mathcase_check_case", "mathcase_check_fraction"}
 
 
+# The values themselves are the engine's (number_theory.py writes them); a value
+# that is not listed here gets the cautious line.
+_CITED_RESTS = (
+    number_theory.REST_THEOREM,
+    number_theory.REST_RIEMANN,
+    number_theory.REST_GRH,
+    number_theory.EARLIER_REST_RIEMANN,
+)
+
+
+def checked_line(receipt: dict[str, Any]) -> str:
+    """The unchecked-limit line for a checked answer. It says no more than MathCase checked."""
+    rests = None
+    for key in ("evidence", "result"):
+        part = receipt.get(key)
+        if rests is None and isinstance(part, dict):
+            rests = part.get("rests_on")
+    if rests is None or rests == number_theory.REST_EXACT:
+        caveat = ""
+    elif rests in _CITED_RESTS:
+        caveat = ", resting on a cited result named in the answer. MathCase did not check that result itself"
+    elif rests == number_theory.REST_ASSUMPTION:
+        caveat = ", resting on the assumption stated in the answer. MathCase did not check that assumption itself"
+    else:
+        caveat = ", resting on something this version does not recognise. MathCase did not check that"
+    return f"Checked with exact arithmetic{caveat}. Not yet proved in Lean."
+
+
 def _smallest_factorization(n: int) -> str:
     """Return a compact exact factorization for a bounded positive integer."""
     if n < 2:
