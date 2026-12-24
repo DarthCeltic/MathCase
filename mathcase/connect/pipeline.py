@@ -5510,8 +5510,8 @@ def _receipt(state: dict[str, Any], *, profile: str | None = None) -> dict[str, 
 
 
 def _board_url(state: dict[str, Any]) -> str:
-    # The browser restores these six fields. The complete teaching plan and
-    # session history stay in the MCP response, outside the share URL.
+    # The board takes only the claim from a link and runs it again. The complete
+    # teaching plan and session history stay in the MCP response.
     formalization = state["formalization"]
     board_fields = (
         "formalization_status", "deterministic_verdict", "formal_target", "lean_source", "teaching", "questions",
@@ -5526,6 +5526,11 @@ def _board_url(state: dict[str, Any]) -> str:
         "claim": state["claim"],
         "formalization": {key: formalization[key] for key in board_fields if key in formalization},
     }
+    shared = compact["formalization"]
+    check = shared.get("statement_check")
+    if isinstance(check, dict) and check.get("assumptions") == shared.get("assumptions"):
+        # The same sentences are already in the token once.
+        shared["statement_check"] = {key: value for key, value in check.items() if key != "assumptions"}
     selected = state.get("selected_case")
     if selected:
         # Share only the registry identity and availability. The browser can
@@ -5536,9 +5541,10 @@ def _board_url(state: dict[str, Any]) -> str:
             "availability": selected["availability"],
         }
     token = base64.urlsafe_b64encode(_canonical(compact)).rstrip(b"=").decode("ascii")
-    if len(token) > 7_000:
-        return f"{BOARD_URL}?pipeline-id={state['pipeline_id']}#pipeline"
-    return f"{BOARD_URL}#pipeline={token}"
+    if len(token) <= 7_000:
+        return f"{BOARD_URL}#pipeline={token}"
+    # Too big to carry whole: the question-only link, which is all the board reads.
+    return projection.claim_share_url(BOARD_URL, state["claim"]) or BOARD_URL
 
 
 def _bounded_check_projection(claim: str) -> dict[str, Any] | None:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import base64
 from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
@@ -105,6 +104,8 @@ def answer_board_url(data: dict[str, Any]) -> str:
     suffix = existing[len(BOARD_URL):] if isinstance(existing, str) and existing.startswith(BOARD_URL) else ""
     if suffix.startswith(("#pipeline=", "#fraction-receipt=", "?question=")) or re.fullmatch(r"[a-z0-9_-]+\.html(?:[?#].*)?", suffix):
         return existing
+    if existing == BOARD_URL and _claim_too_long_for_a_link(data):
+        return BOARD_URL
     question = _question_for_printout(data)
     if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality" and receipt.get("answer") in {"prime", "composite"}:
         question = f"Is {receipt.get('problem')} {receipt['answer']}?"
@@ -112,9 +113,12 @@ def answer_board_url(data: dict[str, Any]) -> str:
         return EVIDENCE_INDEX_URL
     # This is the existing browser's question-only share protocol. No answer,
     # verdict, source target or receipt fingerprint is accepted from this URL.
-    payload = {"claim": question}
-    token = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).rstrip(b"=").decode("ascii")
-    return f"{BOARD_URL}#pipeline={token}" if len(token) <= 12000 else EVIDENCE_INDEX_URL
+    return projection.claim_share_url(BOARD_URL, question) or EVIDENCE_INDEX_URL
+
+
+def _claim_too_long_for_a_link(data: dict[str, Any]) -> bool:
+    claim = (data.get("pipeline") or {}).get("claim")
+    return isinstance(claim, str) and projection.claim_share_url(BOARD_URL, claim) is None
 
 
 def _answer_link_label(url: str) -> str:
@@ -1138,7 +1142,8 @@ def render_printout(result: dict[str, Any]) -> str:
     lines.extend([
         f"**Not checked:** {not_checked}",
         f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
-        f"**{link_kind}:** [{link_label}]({board_url})",
+        f"**{link_kind}:** [{link_label}]({board_url})"
+        + (" — the question was too long to carry in a link." if board_url == BOARD_URL and _claim_too_long_for_a_link(data) else ""),
         f"**How MathCase checked it:** {' '.join(process)}",
     ])
     return "\n".join(lines)
