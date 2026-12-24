@@ -993,10 +993,10 @@ class PipelineTests(unittest.TestCase):
 
     def test_riemann_hypothesis_is_routed_to_its_source_audit_not_the_open_list(self):
         sentence = (
-            "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof "
-            "of the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
-            "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
-            "statement certifying the formal statement of the Riemann hypothesis and its Lean proof; "
+            "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working "
+            "with Claude) includes the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet "
+            "L-functions. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint statement that "
+            "the formal statement of the Riemann hypothesis and its Lean proof are correct; "
             "that statement does not name the generalized one. That is a machine check of "
             "a formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
             "MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1)."
@@ -1185,7 +1185,9 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "riemann")
                 answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-                self.assertTrue(answer.startswith("Reported by others, not checked by MathCase: Levent Alpöge"))
+                self.assertTrue(answer.startswith(
+                    "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, "
+                    "working with Claude) includes the Riemann hypothesis"))
                 self.assertNotIn("different object", answer)
         # A zeta function of any other field is still a different object, and a numeric instance is still not the whole statement.
         for question in ("Is the Riemann hypothesis true for the zeta function of Q(i)?",):

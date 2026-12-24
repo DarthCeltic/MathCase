@@ -461,7 +461,7 @@ def _primality_process(evidence: Any = None) -> list[str]:
             steps.append(f"Used the finite bound in {number_theory.SORENSON_WEBSTER_CITATION}; no hypothesis is needed.")
         else:
             steps.append(f"Used the recorded base cutoff {evidence['base_bound']}. The test is exact if the generalized Riemann hypothesis for "
-                         "Dirichlet L-functions (Dirichlet-GRH) holds; a Lean proof of it is reported by others and not checked by MathCase. "
+                         f"Dirichlet L-functions (Dirichlet-GRH) holds. {number_theory.GRH_RELEASE} "
                          f"The step from the hypothesis to the test is {number_theory.PRIMALITY_STEP}.")
             steps.append("The Riemann source audit checks pinned source identity; it is not a Lean proof replay.")
         return steps
@@ -742,7 +742,8 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
         rests = number_theory.stored_rests_on(receipt)
         current = number_theory.current_reading(receipt)
         if rests == number_theory.EARLIER_REST_RIEMANN:
-            sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
+            # The receipt keeps its stored value; its wording is not repeated as MathCase's.
+            sentence += " The receipt records an older label for this, which this version has replaced."
         elif rests:
             sentence += f" Rests on: {rests}."
         if current:

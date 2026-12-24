@@ -262,10 +262,10 @@ _RIEMANN_AUDIT = f"MathCase did not prove or replay it; it checks the four pinne
 _RIEMANN_NO_PEER_REVIEW = "The announcement, the joint statement and the verification page do not mention peer review."
 _RIEMANN_PLAIN_ANSWERS = {
     "riemann": (
-        "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of "
-        "the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
-        "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
-        "statement certifying the formal statement of the Riemann hypothesis and its Lean proof; that statement "
+        "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working "
+        "with Claude) includes the Riemann hypothesis and the generalized Riemann hypothesis for Dirichlet "
+        "L-functions. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint statement that "
+        "the formal statement of the Riemann hypothesis and its Lean proof are correct; that statement "
         "does not name the generalized one. That is a machine check of a formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
         f"{_RIEMANN_AUDIT}"
     ),
@@ -273,8 +273,8 @@ _RIEMANN_PLAIN_ANSWERS = {
         "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working "
         "with Claude) includes the generalized Riemann hypothesis for Dirichlet L-functions, for every modulus and "
         "every character, and the verification page the joint statement points to lists it among the five statements checked. The joint "
-        "statement of the Lean FRO and the Mathlib Initiative of November 21, 2026 certifies the Riemann hypothesis "
-        "and does not name the generalized statement. That is a machine check of a formal proof, and the announcement, the joint statement and the "
+        "statement of the Lean FRO and the Mathlib Initiative of November 21, 2026 says the formal statement of the "
+        "Riemann hypothesis and its Lean proof are correct, and does not name the generalized statement. That is a machine check of a formal proof, and the announcement, the joint statement and the "
         f"verification page do not mention peer review. {_RIEMANN_AUDIT} "
         "The release does not cover other L-functions, such as Dedekind zeta functions and Hecke L-functions."
     ),
@@ -2572,8 +2572,7 @@ def _prime_count_formalization(claim: str, match: re.Match[str]) -> dict[str, An
         assumptions=[
             "A prime is a whole number greater than 1 with no divisors other than 1 and itself.",
             f"Up to {number_theory.PRIME_COUNT_EXACT_LIMIT} the count is exact. Above it the answer is a range guaranteed by "
-            "Schoenfeld's 1976 bound, which holds if the Riemann hypothesis holds. Reported by others, not checked by "
-            "MathCase: Levent Alpöge, working with Claude, released a Lean proof of that hypothesis in November 2026.",
+            f"Schoenfeld's 1976 bound, which holds if the Riemann hypothesis holds. {number_theory.RH_RELEASE}",
         ],
         target=f"prime_count({label})",
     )
@@ -2598,9 +2597,7 @@ def _robin_formalization(claim: str, n: int) -> dict[str, Any] | None:
         meaning=f"Compare sigma({n}) with e^gamma {n} ln ln {n}.", domain="integers",
         assumptions=[
             "sigma(n) is the sum of the divisors of n and gamma is Euler's constant.",
-            "Robin (1984): the inequality for every n above 5040 is equivalent to the Riemann hypothesis. Reported by "
-            "others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of that "
-            "hypothesis in November 2026.",
+            f"Robin (1984): the inequality for every n above 5040 is equivalent to the Riemann hypothesis. {number_theory.RH_RELEASE}",
         ],
         target=f"robin_inequality({n})",
     )
@@ -3689,9 +3686,9 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     if riemann_scope is not None:
         result = _review_with_route(
             (
-                "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof "
-                "of the Riemann hypothesis on November 20, 2026, and on November 21, 2026 the Lean FRO and the Mathlib "
-                "Initiative published a joint statement certifying that the formal statement and the Lean proof are "
+                "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, "
+                "working with Claude) includes the Riemann hypothesis, and on November 21, 2026 the Lean FRO and the "
+                "Mathlib Initiative published a joint statement that the formal statement and the Lean proof are "
                 "correct."
                 if riemann_scope == "riemann"
                 else "Reported by others, not checked by MathCase: the same Lean release includes the generalized "
@@ -3716,11 +3713,11 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             if riemann_scope == "riemann"
             else "Read the question as the generalized Riemann hypothesis",
             f"Matched it to the pinned source audit, {_RIEMANN_PACKAGE_ID}",
-            "The proof was checked upstream; MathCase did not replay it",
+            "Others report checking the proof; MathCase did not replay it",
         ]
         result["model_note"] = (
             (
-                "Checked upstream by the Lean FRO and Mathlib Initiative; not replayed by MathCase. "
+                "Reported correct by the Lean FRO and Mathlib Initiative joint statement; not replayed by MathCase. "
                 if riemann_scope == "riemann"
                 else "Checked upstream, as the verification page the joint statement points to reports; not replayed by MathCase. "
             )

@@ -271,8 +271,8 @@ dimensions (`How many feet are in an hour?`) is declined with a sentence saying
 what each unit measures. A prime count
 (`How many primes are below a googol?`) is answered exactly up to 10^7; above
 that the answer is a range with its certain leading digits, computed from
-li(x) and Schoenfeld's 1976 bound, which holds if the Riemann hypothesis holds
-(others report a Lean proof of it, which MathCase has not checked), and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
+li(x) and Schoenfeld's 1976 bound, which holds if the Riemann hypothesis holds,
+and never a single count. Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that its formal statement and Lean proof are correct; the announcement, the joint statement and the verification page do not mention peer review (see `riemann-source-audit-v1`). A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
 Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
 names the exact factor 2^a - 1 when the exponent is composite. An idoneal-number question (`Is 1848 an idoneal number?`) is
 answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
@@ -282,7 +282,8 @@ there are). A question about Robin's inequality (`Does Robin's inequality hold f
 5040?`) compares sigma(n), summed exactly from the factorization, with e^gamma n ln ln n,
 enclosed between decimals with every step rounded outward and shown to 3 decimals; for n
 above 5040 the answer adds that the inequality holds for every such n, which is equivalent
-to the Riemann hypothesis (Robin 1984); others report a Lean proof of that hypothesis (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative), which MathCase has not checked. The response carries the typed inputs, computed
+to the Riemann hypothesis (Robin 1984). Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that its formal statement and Lean proof are correct; the announcement, the joint statement and the verification page do not mention peer review (see `riemann-source-audit-v1`).
+The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
@@ -290,8 +291,11 @@ instead of being guessed. A primality question may also give a power, as in
 answer is trial division as before; above it Miller's test decides, and the receipt
 carries its certificate (the first base that fails, which needs no hypothesis, or
 every prime base up to 2 (ln n)^2, which proves the number prime if the
-generalized Riemann hypothesis for Dirichlet L-functions holds; others report a Lean
-proof of it, which MathCase has not checked, and the step from the hypothesis to the
+generalized Riemann hypothesis for Dirichlet L-functions holds. Reported by others,
+not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge,
+working with Claude) includes that hypothesis, and the verification page the joint
+statement points to lists it as checked; the announcement, the joint statement and
+the verification page do not mention peer review; the step from the hypothesis to the
 test is Bach 1990, a published proof that MathCase has not replayed). Below 3317044064679887385961981 the first 13 prime bases decide it
 with no hypothesis (Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1, the
 least composite that passes all 13); the Riemann route applies only above that
@@ -309,9 +313,10 @@ before the field existed replays unchanged. A prime is certified up to 85 digits
 when one of its first prime bases shows it composite, and otherwise it is
 declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open
 problem: every wording the route catches gets one statement-form sentence that
-starts by saying it is reported by others and not checked by MathCase (Levent
-Alpöge, working with Claude, released a Lean proof; the Lean FRO and Mathlib
-Initiative published a joint statement certifying the Riemann hypothesis), says
+starts by saying it is reported by others and not checked by MathCase (the Lean
+release of November 20, 2026, Levent Alpöge working with Claude, includes it; the
+Lean FRO and Mathlib Initiative published a joint statement that the formal
+statement and the Lean proof are correct), says
 that the announcement, the joint statement and the verification page do not mention peer review and that
 MathCase did not prove or replay it, and the question is routed to the
 `riemann-source-audit-v1` package, which compares four pinned source files and
