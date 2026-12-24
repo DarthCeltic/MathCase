@@ -13,6 +13,7 @@ from math import gcd, isqrt
 from typing import Any
 
 from mathcase.connect import calculus_structured, guided_loop, number_theory, prime_sqrt2, projection, registered_replay, registry
+from mathcase.connect.exponents_roots import _power_base_text
 from mathcase.connect.number_theory import checked_line
 
 import pydantic_core
@@ -560,21 +561,94 @@ def _computed_value(operation: str, arguments: dict[str, Any], result: Any, rece
     return f"{operation} = {_fraction_text(result)}."
 
 
+_WHOLE = re.compile(r"-?[0-9]+")
+_EXACT_NUMBER = re.compile(r"(?P<number>-?[0-9]+(?:\.[0-9]+|\s*/\s*[0-9]+)?)\s*(?P<pi>π|pi)?")
+_EXACT_RATIO = re.compile(r"(-?[0-9]+)\s*:\s*(-?[0-9]+)")
+_SAME_VALUE = (". The claimed value is the same value written another way; this check compares the written form, "
+               "so it is marked false.")
+
+
+def _is_whole(value: Any) -> bool:
+    return type(value) is int or (isinstance(value, str) and _WHOLE.fullmatch(value) is not None)
+
+
+def _is_fraction_record(value: Any) -> bool:
+    return (isinstance(value, dict) and set(value) == {"numerator", "denominator"}
+            and all(_is_whole(part) for part in value.values()) and str(value["denominator"]).strip("-0") != "")
+
+
+def _literal(value: Any) -> str:
+    """The recorded value as it stands."""
+    if isinstance(value, str) and value.isprintable():
+        return value
+    if isinstance(value, (bool, int)):
+        return str(value)
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
 def _plain_value(value: Any) -> str:
-    """A fraction, ratio or circle-area record as the number it stands for."""
-    if isinstance(value, dict):
-        if set(value) == {"a", "b"}:
-            return f"{value['a']}:{value['b']}"
-        if "coefficient" in value:
-            return f"{_fraction_text(value['coefficient'])}π"
-    return _fraction_text(value)
+    """A fraction, ratio or coefficient-and-symbol record as the number it stands for.
+
+    Only a structure understood completely is rewritten; anything else prints as recorded.
+    """
+    if _is_fraction_record(value):
+        return _fraction_text(value)
+    if isinstance(value, dict) and set(value) == {"a", "b"} and all(map(_is_whole, value.values())):
+        return f"{value['a']}:{value['b']}"
+    if isinstance(value, dict) and set(value) == {"coefficient", "symbol"}:
+        coefficient, symbol = value["coefficient"], value["symbol"]
+        if (_is_fraction_record(coefficient) or _is_whole(coefficient)) and isinstance(symbol, str) and symbol.isalpha():
+            return f"{_fraction_text(coefficient)}{'π' if symbol == 'pi' else symbol}"
+    return _literal(value)
 
 
-def _same_number(expected: Any, result: Any) -> bool:
+def _exact_value(value: Any) -> tuple | None:
+    """What a recorded value is exactly, for comparing two ways of writing it; None when that is not clear."""
     try:
-        return Fraction(_plain_value(expected)) == Fraction(_plain_value(result))
+        if type(value) is bool:
+            return ("truth", value)
+        if type(value) is int:
+            return ("number", Fraction(value))
+        if isinstance(value, str):
+            text = value.strip()
+            if text.casefold() in {"true", "false"}:
+                return ("truth", text.casefold() == "true")
+            ratio = _EXACT_RATIO.fullmatch(text)
+            if ratio:
+                return ("ratio", int(ratio[1]), int(ratio[2]))
+            found = _EXACT_NUMBER.fullmatch(text)
+            if not found:
+                return None
+            number = Fraction("".join(found["number"].split()))
+            return ("symbol", "π", number) if found["pi"] else ("number", number)
+        if _is_fraction_record(value):
+            return ("number", Fraction(int(value["numerator"]), int(value["denominator"])))
+        if isinstance(value, dict) and set(value) == {"a", "b"} and all(map(_is_whole, value.values())):
+            return ("ratio", int(value["a"]), int(value["b"]))
+        if isinstance(value, dict) and set(value) == {"coefficient", "symbol"} and isinstance(value["symbol"], str):
+            coefficient = _exact_value(value["coefficient"])
+            if coefficient and coefficient[0] == "number":
+                return ("symbol", "π" if value["symbol"] == "pi" else value["symbol"], coefficient[1])
     except (ValueError, ZeroDivisionError):
-        return False
+        pass
+    return None
+
+
+def _same_value(result: Any, expected: Any) -> bool:
+    exact = _exact_value(result)
+    return exact is not None and exact == _exact_value(expected)
+
+
+def _false_line(statement: str, result: Any, expected: Any) -> str:
+    """"False — S = R, not C", never with R and C reading alike."""
+    shown, claimed = _plain_value(result), _plain_value(expected)
+    if _same_value(result, expected):
+        other = "" if shown == claimed else f", not {claimed}"
+        return f"False — {statement} = {shown}{other}{_SAME_VALUE}"
+    if shown == claimed:
+        recorded = [json.dumps(value, ensure_ascii=False, sort_keys=True) for value in (result, expected)]
+        return f"False — {statement}: the result is recorded as {recorded[0]}, and the claim as {recorded[1]}."
+    return f"False — {statement} = {shown}, not {claimed}"
 
 
 def _saved_record_only(receipt: Any) -> bool:
@@ -589,16 +663,18 @@ def _saved_record_only(receipt: Any) -> bool:
             and bool(registered_replay.FLAGSHIPS.get(package, {}).get("saved_native_receipt")))
 
 
-def _guided_answer(receipt: dict[str, Any]) -> str:
-    linked = [item.get("receipt") for item in receipt.get("linked_receipts") or [] if isinstance(item, dict)]
-    saved = sum(_saved_record_only(item) for item in linked)
+def _guided_answer(data: dict[str, Any], receipt: dict[str, Any]) -> str:
     sentence = "The receipt's fingerprints match its contents."
-    if not linked:
+    if not receipt.get("linked_receipts"):
         return sentence + " It links no check, so nothing was run again."
-    if len(linked) > saved:
-        sentence += f" Linked checks recomputed: {len(linked) - saved}."
-    if saved:
-        sentence += f" Saved records whose fields were validated, with nothing run again: {saved}."
+    runs = data.get("linked_runs") or {}
+    recomputed, checked_only = runs.get("recomputed", 0), runs.get("checked_only", 0)
+    if recomputed:
+        sentence += f" Linked checks recomputed: {recomputed}."
+    if checked_only:
+        sentence += f" Linked checks whose fingerprint or fields were checked only, not run again: {checked_only}."
+    if not recomputed and not checked_only:
+        sentence += " No linked check was run again."
     return sentence
 
 
@@ -649,7 +725,7 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
     if receipt.get("schema") == guided_loop.LEGACY_RECEIPT_SCHEMA:
         return "The receipt's fingerprint matches its contents; nothing was recomputed."
     if receipt.get("schema") == guided_loop.RECEIPT_SCHEMA:
-        return _guided_answer(receipt)
+        return _guided_answer(data, receipt)
     verdict = _recorded_verdict(receipt)
     if not isinstance(verdict, str):
         return _REPLAY_PREFIX + "It records no single verdict."
@@ -662,7 +738,7 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
                                  "mathcase-exponents-roots-v1"} and answer != _NOT_CERTIFIED and answer != "x = .":
         sentence += " " + answer
     if number_theory.rests_caveat(receipt):
-        sentence += " " + checked_line(receipt)
+        sentence += " " + checked_line(receipt, replayed=True)
         rests = number_theory.stored_rests_on(receipt)
         current = number_theory.current_reading(receipt)
         if rests == number_theory.EARLIER_REST_RIEMANN:
@@ -890,6 +966,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
             except json.JSONDecodeError:
                 problem = {}
             base, exponent = str(problem.get("base", "?")), int(problem.get("exponent", 0))
+            try:
+                base = _power_base_text(Fraction(base))  # the check line's rendering
+            except (ValueError, ZeroDivisionError):
+                pass
             if 0 <= exponent <= 12:
                 expression = " × ".join([base] * exponent) or "1"
                 working = [f"{expression} = {receipt.get('computed', data.get('computed', 'the exact value'))}."]
@@ -917,10 +997,7 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         elif verdict == "CONCRETE_TRUE":
             answer = f"True — {statement} = {_plain_value(result)}"
         elif verdict == "CONCRETE_FALSE":
-            answer = f"False — {statement} = {_plain_value(result)}, not {_plain_value(expected)}"
-            if _same_number(expected, result):
-                answer += (". The claimed value is the same number written another way; this check compares the "
-                           "written form, so it is marked false.")
+            answer = _false_line(statement, result, expected)
         else:
             answer = data.get("answer_sentence") or answer
         if operation == "choose" and verdict == "CONCRETE_COMPUTED":
@@ -933,6 +1010,8 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
                 # A case check that verified the claim "not prime" is not itself false.
                 verified = verdict == "CONCRETE_TRUE" and _is_case_check(data)
                 answer = f"{'True' if verified else 'False'} — {n} is not prime"
+                if verdict == "CONCRETE_FALSE" and _same_value(result, expected):
+                    answer += _SAME_VALUE
             working = [_integer_factorization_sentence(n, receipt.get("evidence"))]
         else:
             working = _concrete_working(operation, arguments, result, expected, receipt.get("evidence"))
@@ -943,8 +1022,10 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
                 answer = _COMPUTED_PREFIX + _computed_value(operation, arguments, result, receipt)
             elif operation in {"is_prime", "is_composite"} and number_theory.rests_basis(receipt) == "cited":
                 answer = f"{answer.rstrip('.')}. {number_theory.primality_sentence(int(arguments['n']), receipt['evidence'])}"
+            if operation == "is_idoneal" and not _replayed(data):
+                answer = f"{answer.rstrip('.')}. {checked_line(receipt)}"
         if expected is not None and verdict == "CONCRETE_FALSE":
-            working.append(f"The claimed value was {expected}.")
+            working.append(f"The claimed value was {_plain_value(expected)}.")
         if operation in {"is_prime", "is_composite", "is_mersenne_prime"}:
             process = _primality_process(receipt.get("evidence"))
         else:
@@ -1039,7 +1120,7 @@ def render_printout(result: dict[str, Any]) -> str:
     if receipt and receipt.get("schema") == "mathcase-polynomial-symbolic-derivative-v1":
         not_checked = "Checked with exact symbolic algebra."
     if (_is_case_check(data) or _replayed(data)) and number_theory.rests_caveat(receipt):
-        not_checked = f"{not_checked} {checked_line(receipt)}"
+        not_checked = f"{not_checked} {checked_line(receipt, replayed=_replayed(data))}"
     open_problem_name = data.get("open_problem_name")
     if not open_problem_name:
         sentence = str(data.get("answer_sentence", ""))

@@ -7,10 +7,11 @@ import re
 import shutil
 import subprocess
 import unittest
+from fractions import Fraction
 from pathlib import Path
 from unittest import mock
 
-from mathcase.connect import fraction_server, number_theory, registered_replay
+from mathcase.connect import concrete_math, fraction_server, guided_loop, integer_parity, number_theory, pipeline, registered_replay
 from mathcase.connect.answer_printout import render_printout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ COMPUTED = "Computed; no claimed value was compared. "
 REPLAYED = "The receipt was replayed and matched. Recorded verdict: "
 M127 = str(2**127 - 1)
 CITED = (
-    " Checked with exact arithmetic, resting on a cited result named in the answer. "
+    " Checked with exact arithmetic, resting on a cited result recorded in the receipt. "
     "MathCase did not check that result itself. Not yet proved in Lean. Rests on: "
 )
 TRUE, FALSE, VERIFIED = "the claim was found true", "the claim was found false", "the claim was verified"
@@ -338,19 +339,6 @@ class NothingRunAgainTests(unittest.TestCase):
                     self.assertGreater(process.call_count, before)
                     self.assertTrue(answer(result).startswith("The receipt was replayed and matched. "), answer(result))
 
-    def test_a_guided_receipt_says_which_linked_checks_were_run_again(self):
-        def guided(*linked):
-            return {"data": {"verdict": "RECEIPT_VERIFIED", "status": "REPLAY_MATCH",
-                             "receipt": {"schema": "mathcase-guided-receipt-v2",
-                                         "linked_receipts": [{"receipt": item} for item in linked]}}}
-        recomputed = {"schema": "mathcase-symbolic-odd-sum-parity-v1"}
-        saved = {"schema": "mathcase-public-prime-sqrt2-source-replay-v1"}
-        self.assertEqual(answer(guided(recomputed)),
-                         "The receipt's fingerprints match its contents. Linked checks recomputed: 1.")
-        self.assertEqual(answer(guided(recomputed, saved)),
-                         "The receipt's fingerprints match its contents. Linked checks recomputed: 1. Saved records "
-                         "whose fields were validated, with nothing run again: 1.")
-
 
 class RecordedFailureTests(unittest.TestCase):
     def test_a_replayed_failure_or_timeout_leads_with_the_outcome(self):
@@ -497,8 +485,267 @@ class PlainValueTests(unittest.TestCase):
         result = check(*_concrete("percent", {"percent": 50, "amount": 24}, 12))
         self.assertEqual(result["data"]["verdict"], "CONCRETE_FALSE")
         self.assertEqual(answer(result),
-                         "False — percent = 12, not 12. The claimed value is the same number written another way; this "
-                         "check compares the written form, so it is marked false.")
+                         "False — percent = 12" + SAME)
+
+
+SAME = (". The claimed value is the same value written another way; this check compares the written form, "
+        "so it is marked false.")
+SAVED_PACKAGE = "prime-sqrt2-source-replay-v1"
+OPENING = "The receipt's fingerprints match its contents."
+NOT_RUN = " Linked checks whose fingerprint or fields were checked only, not run again: "
+
+
+def _note(**values):
+    return json.dumps(values, sort_keys=True)
+
+
+def guided(*receipts):
+    """A finished guided receipt linking every given receipt twice: as witnesses and at the check step.
+
+    It drives the guided engine that the pipeline calls; the pipeline's own note limit is too short for a
+    receipt that carries another guided receipt.
+    """
+    session = None
+    for step, note in (
+        ("pose", _note(assumptions=["Declared scope."], case_id="rational-arithmetic")),
+        ("try_small_cases", _note(cases=[{"n": 1, "result": 1}])),
+        ("conjecture", _note(statement="The identity holds.")),
+        ("attack", _note(witness_receipts=list(receipts), witness=None, refutes=False)),
+        ("choose_method", _note(methods=[
+            {"name": name, "best_for": "small instances", "tradeoff": "bounded"} for name in ("direct", "structural")])),
+        ("check", _note(receipts=list(receipts))),
+        ("write_up", _note(text="The wording is not proved.", not_proved="The wording.", next_question="What next?")),
+    ):
+        session, _ = guided_loop.apply_step(session, "Is 1+3+5+...+(2n-1)=n^2 for every n?", step, note)
+    return session["receipt"]
+
+
+def _signed(schema, core):
+    return {"schema": schema, **core, "receipt_sha256": guided_loop._sha(core)}
+
+
+class GuidedCountTests(unittest.TestCase):
+    """The printed counts are what a replay of the linked receipts really ran."""
+
+    def test_a_digest_only_link_made_through_the_pipeline_is_not_run_again(self):
+        digest_only = _signed(guided_loop.LEGACY_RECEIPT_SCHEMA, {"case_id": "rational-arithmetic", "claim": "2 + 2 = 5"})
+        pid = pipeline.start_pipeline("Is 1+3+5+...+(2n-1)=n^2 for every n?")["data"]["pipeline"]["pipeline_id"]
+        pipeline.guided_step(pid, "pose", _note(assumptions=["Declared scope."], case_id="rational-arithmetic"))
+        pipeline.guided_step(pid, "try_small_cases", _note(cases=[{"n": 1, "result": 1}]))
+        pipeline.guided_step(pid, "conjecture", _note(statement="The identity holds."))
+        pipeline.guided_step(pid, "attack", _note(witness_receipts=[digest_only], witness=None, refutes=False))
+        pipeline.guided_step(pid, "choose_method", _note(methods=[
+            {"name": name, "best_for": "small instances", "tradeoff": "bounded"} for name in ("direct", "structural")]))
+        pipeline.guided_step(pid, "check", _note(receipts=[digest_only]))
+        done = pipeline.guided_step(pid, "write_up", _note(
+            text="The wording is not proved.", not_proved="The wording.", next_question="What next?"))
+        self._expect(done["data"]["pipeline"]["guided_session"]["receipt"], 0, 2)
+
+    def _replay(self, packet):
+        ran = []
+
+        def counted(function):
+            def call(*args, **kwargs):
+                ran.append(function.__name__)
+                return function(*args, **kwargs)
+            return call
+
+        def process(*args, **kwargs):
+            ran.append("process")
+            return mock.Mock(returncode=0, stdout=b"", stderr=b"")
+
+        with mock.patch.object(concrete_math, "_evaluate", counted(concrete_math._evaluate)), \
+                mock.patch.object(integer_parity, "replay", counted(integer_parity.replay)), \
+                mock.patch.object(registered_replay.subprocess, "run", process), \
+                mock.patch.object(registered_replay.subprocess, "Popen", side_effect=AssertionError("Popen")), \
+                mock.patch.object(registered_replay, "_stable_stdout_bytes", return_value=b""):
+            result = fraction_server.mathcase_replay(packet)
+        self.assertFalse(result.get("refused"), result)
+        return answer(result), len(ran)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gcd = check(*_concrete("gcd", {"a": 12, "b": 18}))["data"]["receipt"]
+        cls.parity = check("odd-sum-parity", {"left_parity": "odd", "right_parity": "odd",
+                                             "conclusion_parity": "even"})["data"]["receipt"]
+        cls.saved = registered_replay.run(SAVED_PACKAGE)
+        cls.digest_only = _signed(guided_loop.LEGACY_RECEIPT_SCHEMA,
+                                  {"case_id": "rational-arithmetic", "claim": "2 + 2 = 5"})
+        real = guided(cls.gcd)
+        core = {key: value for key, value in real.items() if key not in {"schema", "receipt_sha256"}}
+        cls.unlinked = _signed(guided_loop.RECEIPT_SCHEMA, {**core, "linked_receipts": [], "linked_receipt_sha256": []})
+
+    def _expect(self, packet, recomputed, not_run):
+        line, ran = self._replay(packet)
+        self.assertEqual(ran, recomputed)
+        expected = OPENING
+        if recomputed:
+            expected += f" Linked checks recomputed: {recomputed}."
+        if not_run:
+            expected += f"{NOT_RUN}{not_run}."
+        if not recomputed and not not_run:
+            expected += " No linked check was run again."
+        self.assertEqual(line, expected)
+
+    def test_each_kind_of_link(self):
+        for label, links, recomputed, not_run in (
+            ("recomputed", (self.gcd, self.parity), 4, 0),
+            ("digest only", (self.digest_only,), 0, 2),
+            ("saved record", (self.saved,), 0, 2),
+            ("mixed", (self.gcd, self.saved, self.digest_only), 2, 4),
+        ):
+            with self.subTest(label=label):
+                self._expect(guided(*links), recomputed, not_run)
+
+    def test_nested_guided_receipts_count_their_own_links(self):
+        for label, inner, recomputed, not_run in (
+            ("no links", self.unlinked, 0, 0),
+            ("saved record only", guided(self.saved), 0, 4),
+            ("digest only", guided(self.digest_only), 0, 4),
+            ("recomputed and not", guided(self.gcd, self.saved), 4, 4),
+        ):
+            with self.subTest(label=label):
+                self._expect(guided(inner), recomputed, not_run)
+
+    def test_a_linked_package_counts_as_recomputed_when_its_process_starts(self):
+        with mock.patch.object(registered_replay.subprocess, "run",
+                               return_value=mock.Mock(returncode=0, stdout=b"", stderr=b"")), \
+                mock.patch.object(registered_replay, "_stable_stdout_bytes", return_value=b""):
+            envelope = registered_replay.run("matrix-exponent-2x2-v1")
+            packet = guided(envelope)
+        self._expect(packet, 2, 0)
+
+
+def _value(recorded):
+    """The test's own exact reading of a recorded or printed value; None when it has no exact value."""
+    if isinstance(recorded, bool):
+        return ("truth", recorded)
+    if isinstance(recorded, int):
+        return ("number", Fraction(recorded))
+    if isinstance(recorded, str):
+        text = recorded.replace(" ", "")
+        if text.lower() in ("true", "false"):
+            return ("truth", text.lower() == "true")
+        if re.fullmatch(r"\d+:\d+", text):
+            return ("ratio", *map(int, text.split(":")))
+        found = re.fullmatch(r"(-?\d+(?:/\d+|\.\d+)?)(π|pi|[a-z]+)?", text)
+        if not found:
+            return None
+        number, symbol = Fraction(found[1]), found[2]
+        return ("symbol", "π" if symbol == "pi" else symbol, number) if symbol else ("number", number)
+    if isinstance(recorded, dict):
+        if set(recorded) == {"numerator", "denominator"}:
+            return ("number", Fraction(int(recorded["numerator"]), int(recorded["denominator"])))
+        if set(recorded) == {"a", "b"}:
+            return ("ratio", int(recorded["a"]), int(recorded["b"]))
+        if set(recorded) == {"coefficient", "symbol"}:
+            coefficient = _value(recorded["coefficient"])
+            symbol = "π" if recorded["symbol"] == "pi" else recorded["symbol"]
+            return ("symbol", symbol, coefficient[1])
+    return None
+
+
+def _claim_forms(result):
+    value = _value(result)
+    forms = ["nonsense", 999, {"unexpected": 1}]
+    if value[0] == "truth":
+        return forms + [str(value[1]), str(value[1]).lower(), int(value[1]), str(not value[1])]
+    if value[0] == "ratio":
+        a, b = value[1:]
+        return forms + [f"{a}:{b}", f"{2 * a}:{2 * b}", f"{b}:{a}", {"a": a, "b": b + 1}, {"a": str(a), "b": str(b)},
+                        {"a": a}, {"a": a, "b": b, "c": 1}]
+    number = value[-1]
+    top, bottom = number.numerator, number.denominator
+    plain = str(number)
+    fraction = {"numerator": str(top), "denominator": str(bottom)}
+    near = {"numerator": str(top + 1), "denominator": str(bottom)}
+    doubled = {"numerator": str(2 * top), "denominator": str(2 * bottom)}
+    forms += [plain, f"{2 * top}/{2 * bottom}", str(number + 1)] + ([top] if bottom == 1 else [])
+    if value[0] == "number":
+        return forms + [{"numerator": top, "denominator": bottom}, near, doubled, {"numerator": str(top)}]
+    return forms + [plain + "π", plain + "pi", plain + "e", {"coefficient": fraction, "symbol": "pi"},
+                    {"coefficient": fraction, "symbol": "π"}, {"coefficient": fraction, "symbol": "e"},
+                    {"coefficient": top, "symbol": "e"}, {"coefficient": fraction}, {"coefficient": near, "symbol": "pi"},
+                    {"coefficient": doubled, "symbol": "pi"}]
+
+
+class FalseLineTests(unittest.TestCase):
+    CASES = PlainValueTests.CASES + (
+        ("is_prime", {"n": 97}, "True"),
+        ("is_composite", {"n": 97}, "False"),
+        ("is_divisible", {"a": 12, "b": 3}, "True"),
+    )
+
+    def test_the_reported_claims(self):
+        four = {"numerator": "4", "denominator": "1"}
+        for operation, arguments, claimed, expected in (
+            ("ratio_simplify", {"a": 8, "b": 6}, "4:3", "False — ratio_simplify = 4:3" + SAME),
+            ("ratio_simplify", {"a": 4, "b": 6}, "2:3", "False — ratio_simplify = 2:3" + SAME),
+            ("circle_area", {"radius": 2}, "4π", "False — circle_area = 4π" + SAME),
+            ("circle_area", {"radius": 2}, {"coefficient": four, "symbol": "e"}, "False — circle_area = 4π, not 4e"),
+            ("circle_area", {"radius": 2}, {"coefficient": four},
+             'False — circle_area = 4π, not {"coefficient": {"denominator": "1", "numerator": "4"}}'),
+            ("is_prime", {"n": 97}, "True", "False — is_prime = True" + SAME),
+        ):
+            with self.subTest(operation=operation, claimed=claimed):
+                self.assertEqual(answer(check(*_concrete(operation, arguments, claimed))), expected)
+
+    def test_no_claim_form_prints_x_not_x(self):
+        for operation, arguments, _ in self.CASES:
+            result = check(*_concrete(operation, arguments))["data"]["result"]
+            for claimed in _claim_forms(result):
+                outcome = check(*_concrete(operation, arguments, claimed))
+                if outcome["data"]["verdict"] != "CONCRETE_FALSE":
+                    continue
+                line = answer(outcome)
+                with self.subTest(operation=operation, claimed=claimed, line=line):
+                    self.assertTrue(line.startswith(f"False — {operation}"), line)
+                    body = line.replace(SAME, "")
+                    equal = _value(result) is not None and _value(result) == _value(claimed)
+                    self.assertEqual(SAME in line, equal)
+                    literal = re.fullmatch(r"False — \w+: the result is recorded as (.+), and the claim as (.+)\.", body)
+                    if literal:
+                        self.assertEqual([json.loads(literal[1]), json.loads(literal[2])], [result, claimed])
+                        continue
+                    shown, _, printed = body[len(f"False — {operation} = "):].partition(", not ")
+                    self.assertEqual(_value(shown), _value(result))
+                    if not printed:
+                        self.assertTrue(equal)
+                        continue
+                    self.assertNotEqual(shown, printed)
+                    if printed != str(claimed):
+                        if printed.startswith(("{", "[", '"')):
+                            self.assertEqual(json.loads(printed), claimed)
+                        else:
+                            self.assertEqual(_value(printed), _value(claimed))
+                            self.assertIsNotNone(_value(claimed))
+
+
+class ReplayWordingTests(unittest.TestCase):
+    def test_a_replay_says_the_cited_result_is_recorded_in_the_receipt(self):
+        for name, receipt in saved_receipts().items():
+            if number_theory.rests_basis(receipt) != "cited":
+                continue
+            with self.subTest(name=name):
+                printout = render_printout(fraction_server.mathcase_replay(receipt))
+                self.assertNotIn("named in the answer", printout)
+                if number_theory.stored_rests_on(receipt) not in (None, number_theory.EARLIER_REST_RIEMANN):
+                    self.assertIn("resting on a cited result recorded in the receipt. ", printout)
+                    self.assertIn(f"Rests on: {number_theory.stored_rests_on(receipt)}.", printout)
+
+    def test_a_replayed_power_of_a_negative_base_keeps_its_brackets(self):
+        checked = fraction_server.mathcase_check_math("power", '{"base": "-2", "exponent": 2}', "4")
+        replayed = render_printout(replay_of(checked))
+        self.assertIn("(-2)^2 = 4", answer(checked))
+        self.assertIn("(-2)^2 = 4.", replayed)
+        self.assertIn("- (-2) × (-2) = 4.", replayed)
+
+    def test_an_idoneal_answer_line_names_its_basis(self):
+        for claimed in (None, True, False):
+            result = check(*_concrete("is_idoneal", {"n": 1848}, claimed))
+            with self.subTest(claimed=claimed):
+                for outcome in (result, replay_of(result)):
+                    self.assertEqual(answer(outcome).count("Kani 2011"), 1, answer(outcome))
 
 
 if __name__ == "__main__":

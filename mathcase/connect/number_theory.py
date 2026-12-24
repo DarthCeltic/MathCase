@@ -179,9 +179,14 @@ def rests_caveat(receipt: object) -> str:
     return _CAVEATS[rests_basis(receipt)]
 
 
-def checked_line(receipt: object) -> str:
+def checked_line(receipt: object, replayed: bool = False) -> str:
     """The unchecked-limit line for a checked answer. It says no more than MathCase checked."""
-    return f"Checked with exact arithmetic{rests_caveat(receipt)}. Not yet proved in Lean."
+    words = rests_caveat(receipt)
+    if replayed:
+        # A replay line has no answer sentence that names the basis; the receipt holds it.
+        words = words.replace("named in the answer", "recorded in the receipt").replace(
+            "stated in the answer", "recorded in the receipt")
+    return f"Checked with exact arithmetic{words}. Not yet proved in Lean."
 _PRIMALITY_HYPOTHESIS_HEAD = "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions)"
 _STORED_HYPOTHESIS = (
     _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "

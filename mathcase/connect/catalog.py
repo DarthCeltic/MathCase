@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import importlib
@@ -1058,11 +1059,14 @@ def _name_solver_versions(refusal: projection.ConnectRefusal, packet: dict[str, 
         "Replay it with the version that made it.")
 
 
-def replay(packet: dict[str, Any]) -> dict:
+def replay(packet: dict[str, Any], report: dict[str, int] | None = None) -> dict:
     if not isinstance(packet, dict):
         raise projection.ConnectRefusal("REPLAY_INVALID", "Supply the whole receipt or case packet.")
     schema = packet.get("schema", packet.get("schema_version"))
-    def labeled(result: dict) -> dict:
+    def labeled(result: dict, ran: bool = False) -> dict:
+        # Each branch that runs a checker again says so here; a branch that does not stays unreported.
+        if ran and report is not None:
+            report["recomputed"] = 1
         data = result.get("data") if isinstance(result, dict) else None
         if not isinstance(data, dict):
             return result
@@ -1080,73 +1084,78 @@ def replay(packet: dict[str, Any]) -> dict:
         data.update(labels)
         return result
     if schema == kit_order.SCHEMA:
-        return labeled(kit_order.replay(packet))
+        return labeled(kit_order.replay(packet), ran=True)
     from mathcase.connect import pipeline
     if schema == pipeline.MOTION_RECEIPT_SCHEMA:
-        return labeled(pipeline.replay_motion_receipt(packet))
+        return labeled(pipeline.replay_motion_receipt(packet), ran=True)
     if schema == receipt_adapter.SCHEMA:
-        return labeled(receipt_adapter.verify_packet(packet, replay))
+        return labeled(receipt_adapter.verify_packet(packet, functools.partial(replay, report=report)))
     if schema == case.SCHEMA:
-        return labeled(case.verify_case(packet))
+        return labeled(case.verify_case(packet), ran=True)
     if schema == receipt_tools.SCHEMA:
-        return labeled(receipt_tools.verify_arithmetic_receipt(packet))
+        return labeled(receipt_tools.verify_arithmetic_receipt(packet), ran=True)
     if schema in {decimal_arithmetic.SCHEMA, decimal_arithmetic_v2.SCHEMA}:
-        return labeled(decimal_arithmetic_v2.verify_arithmetic_receipt(packet))
+        return labeled(decimal_arithmetic_v2.verify_arithmetic_receipt(packet), ran=True)
     if schema == registered_replay.SCHEMA:
-        return labeled(registered_replay.verify(packet))
+        verified = registered_replay.verify(packet)
+        # The package table is what registered_replay.run branches on: a saved record starts no process.
+        return labeled(verified, ran=not registered_replay.FLAGSHIPS[packet["package_id"]].get("saved_native_receipt"))
     if schema in {guided_loop.LEGACY_RECEIPT_SCHEMA, guided_loop.RECEIPT_SCHEMA}:
         replayed = guided_loop.replay_receipt(packet)
+        if report is not None:
+            report.update(replayed["linked_runs"])
+        linked_runs = {"linked_runs": replayed["linked_runs"]} if schema == guided_loop.RECEIPT_SCHEMA else {}
         return labeled(projection.envelope(
             {"verdict": "RECEIPT_VERIFIED", "status": replayed["status"], "receipt": replayed["receipt"],
-             "receipt_sha256": replayed["receipt_sha256"], "board_url": None},
+             "receipt_sha256": replayed["receipt_sha256"], "board_url": None, **linked_runs},
             sources=["mathcase/connect/guided_loop.py"],
         ))
     if schema == probability.SCHEMA:
-        return labeled(probability.replay(packet))
+        return labeled(probability.replay(packet), ran=True)
     if schema in {calculus.SCHEMA, calculus.SYMBOLIC_SCHEMA}:
-        return labeled(calculus.replay(packet))
+        return labeled(calculus.replay(packet), ran=True)
     if schema == orbital.SCHEMA:
-        return labeled(orbital.replay(packet))
+        return labeled(orbital.replay(packet), ran=True)
     if schema == integer_factors.SCHEMA:
-        return labeled(integer_factors.replay(packet))
+        return labeled(integer_factors.replay(packet), ran=True)
     if schema in quadratic_roots.RECEIPT_SCHEMAS:
-        return labeled(quadratic_roots.replay(packet))
+        return labeled(quadratic_roots.replay(packet), ran=True)
     if schema in {concrete_math.SCHEMA, concrete_math.SCHEMA_V2}:
-        return labeled(concrete_math.replay(packet))
+        return labeled(concrete_math.replay(packet), ran=True)
     if schema == structured_math.SCHEMA:
-        return labeled(structured_math.replay(packet))
+        return labeled(structured_math.replay(packet), ran=True)
     if schema == algebra.SCHEMA:
-        return labeled(algebra.replay(packet))
+        return labeled(algebra.replay(packet), ran=True)
     if schema == number_theory.SCHEMA:
-        return labeled(number_theory.replay(packet))
+        return labeled(number_theory.replay(packet), ran=True)
     if schema == sequences_series.SCHEMA:
-        return labeled(sequences_series.replay(packet))
+        return labeled(sequences_series.replay(packet), ran=True)
     if schema == calculus_structured.SCHEMA:
-        return labeled(calculus_structured.replay(packet))
+        return labeled(calculus_structured.replay(packet), ran=True)
     if schema == matrices.SCHEMA:
-        return labeled(matrices.replay(packet))
+        return labeled(matrices.replay(packet), ran=True)
     if schema == statistics_probability.SCHEMA:
-        return labeled(statistics_probability.replay(packet))
+        return labeled(statistics_probability.replay(packet), ran=True)
     if schema == geometry_units.SCHEMA:
-        return labeled(geometry_units.replay(packet))
+        return labeled(geometry_units.replay(packet), ran=True)
     if schema == ratios_rates.SCHEMA:
-        return labeled(ratios_rates.replay(packet))
+        return labeled(ratios_rates.replay(packet), ran=True)
     if schema == linear_systems.SCHEMA:
-        return labeled(linear_systems.replay(packet))
+        return labeled(linear_systems.replay(packet), ran=True)
     if schema == exponents_roots.SCHEMA:
-        return labeled(exponents_roots.replay(packet))
+        return labeled(exponents_roots.replay(packet), ran=True)
     if schema == trigonometry.SCHEMA:
-        return labeled(trigonometry.replay(packet))
+        return labeled(trigonometry.replay(packet), ran=True)
     if schema == complex_numbers.SCHEMA:
-        return labeled(complex_numbers.replay(packet))
+        return labeled(complex_numbers.replay(packet), ran=True)
     if schema == finite_claims.SCHEMA:
-        return labeled(finite_claims.replay(packet))
+        return labeled(finite_claims.replay(packet), ran=True)
     if schema == integer_parity.SCHEMA:
-        return labeled(integer_parity.replay(packet))
+        return labeled(integer_parity.replay(packet), ran=True)
     if schema == modular_descent.SCHEMA:
-        return labeled(modular_descent.replay(packet))
+        return labeled(modular_descent.replay(packet), ran=True)
     if schema == ising_recount.SCHEMA:
-        return labeled(ising_recount.replay(packet))
+        return labeled(ising_recount.replay(packet), ran=True)
     if schema == prime_sqrt2.SCHEMA:
         return labeled(prime_sqrt2.replay(packet))
     if schema == fractions.SCHEMA:
@@ -1157,7 +1166,7 @@ def replay(packet: dict[str, Any]) -> dict:
     elif schema == "mathcase-formal-affine-int-v1":
         from mathcase.connect import linear_smt
         try:
-            return labeled(linear_smt.replay(packet))
+            return labeled(linear_smt.replay(packet), ran=True)
         except projection.ConnectRefusal as refusal:
             named = _name_solver_versions(refusal, packet)
             if named is None:
@@ -1169,4 +1178,4 @@ def replay(packet: dict[str, Any]) -> dict:
     if json.dumps(packet, sort_keys=True) != json.dumps(fresh, sort_keys=True):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved receipt differs from exact recomputation.")
     return labeled(projection.envelope({"verdict": "RECEIPT_VERIFIED", "receipt": fresh,
-                                        "board_url": result["data"]["board_url"]}, sources=result["sources"]))
+                                        "board_url": result["data"]["board_url"]}, sources=result["sources"]), ran=True)

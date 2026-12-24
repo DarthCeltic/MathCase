@@ -122,12 +122,12 @@ def _catalog_case_ids() -> set[str]:
 _VERIFIED_REPLAY_STATUSES = {"RECEIPT_VERIFIED", "REGISTERED_REPLAY_MATCH"}
 
 
-def _replay_linked_receipt(receipt: object) -> dict[str, Any]:
+def _replay_linked_receipt(receipt: object, report: dict[str, int] | None = None) -> dict[str, Any]:
     if not isinstance(receipt, dict):
         raise _refusal("GUIDED_RECEIPT_INVALID", "Each linked receipt must be a JSON object.")
     from mathcase.connect import catalog
     try:
-        replayed = catalog.replay(receipt)
+        replayed = catalog.replay(receipt, report)
     except projection.ConnectRefusal as exc:
         raise _refusal("GUIDED_RECEIPT_REJECTED", f"A linked receipt could not be replayed: {exc.why}") from exc
     data = replayed.get("data") if isinstance(replayed, dict) else None
@@ -313,7 +313,8 @@ def replay_receipt(packet: object) -> dict[str, Any]:
         core = {key: value for key, value in packet.items() if key not in {"schema", "receipt_sha256"}}
         if packet.get("receipt_sha256") != _sha(core):
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "The legacy guided receipt digest does not match its contents.")
-        return {"status": "REPLAY_MATCH", "receipt": deepcopy(packet), "receipt_sha256": packet["receipt_sha256"]}
+        return {"status": "REPLAY_MATCH", "receipt": deepcopy(packet), "receipt_sha256": packet["receipt_sha256"],
+                "linked_runs": {"recomputed": 0, "checked_only": 1}}
     core = {key: value for key, value in packet.items() if key not in {"schema", "receipt_sha256"}}
     if packet.get("receipt_sha256") != _sha(core):
         raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt digest does not match its contents.")
@@ -329,10 +330,15 @@ def replay_receipt(packet: object) -> dict[str, Any]:
         body = {key: record.get(key) for key in ("step", "supplied", "output")}
         if record.get("record_sha256") != _sha(body):
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "A guided record digest does not match its contents.")
+    runs = {"recomputed": 0, "checked_only": 0}
     for item in linked:
         if not isinstance(item, dict):
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt contains a malformed linked record.")
-        replayed = _replay_linked_receipt(item.get("receipt"))
+        report: dict[str, int] = {}
+        replayed = _replay_linked_receipt(item.get("receipt"), report)
+        # A link whose replay reports nothing was not run again.
+        for key, count in (report or {"checked_only": 1}).items():
+            runs[key] += count
         receipt = item.get("receipt")
         if not isinstance(receipt, dict):
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt contains a malformed linked receipt.")
@@ -355,7 +361,8 @@ def replay_receipt(packet: object) -> dict[str, Any]:
         actual = {key: item.get(key) for key in expected}
         if actual != expected:
             raise _refusal("GUIDED_RECEIPT_MISMATCH", "The guided receipt summary does not match its replayed checker receipt.")
-    return {"status": "REPLAY_MATCH", "receipt": deepcopy(packet), "receipt_sha256": packet["receipt_sha256"]}
+    return {"status": "REPLAY_MATCH", "receipt": deepcopy(packet), "receipt_sha256": packet["receipt_sha256"],
+            "linked_runs": runs}
 
 
 def apply_step(session: dict[str, Any] | None, claim: str, step: str, note: str) -> tuple[dict[str, Any], dict[str, Any]]:
