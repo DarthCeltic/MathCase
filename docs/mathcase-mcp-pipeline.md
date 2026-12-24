@@ -298,12 +298,13 @@ least composite that passes all 13); the Riemann route applies only above that
 bound. Every receipt for a Mersenne, primality-above-10^12 or prime-count answer
 carries a `rests_on` field in its evidence, and its sentence ends in a
 matching "Rests on:" clause, with exactly one of exact computation, a proved
-theorem, the certified Riemann proof or a stated assumption (the stored value
-`certified Riemann proof` is shown in the sentence as the hypothesis, reported proved by
-others and not checked by MathCase). A prime count up to
+theorem, the Riemann hypothesis or the generalized one with its proof reported by
+others, or a stated assumption (for those two the sentence names the hypothesis,
+reported proved by others and not checked by MathCase; a receipt saved earlier
+stores `certified Riemann proof` and still replays). A prime count up to
 1.1 × 10^26 rests on Johnston's theorem (Ramanujan J., 2022, after Büthe 2016),
 which proves Schoenfeld's bound with no unproved hypothesis from 2657 to
-1.101 × 10^26; above that it rests on the certified Riemann proof. A receipt saved
+1.101 × 10^26; above that it rests on the Riemann hypothesis, with its proof reported by others. A receipt saved
 before the field existed replays unchanged. A prime is certified up to 85 digits; a larger number is answered only
 when one of its first prime bases shows it composite, and otherwise it is
 declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open

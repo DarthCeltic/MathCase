@@ -9,8 +9,12 @@ import unittest
 from unittest import mock
 from decimal import Decimal, localcontext
 from fractions import Fraction
+import hashlib
+from pathlib import Path
+import re
 
-from mathcase.connect import catalog, fraction_server, number_theory, projection
+from mathcase.connect import catalog, concrete_math, fraction_server, number_theory, projection, records
+from mathcase.connect.answer_printout import render_printout
 
 
 def _call(kind: str, problem: str, answer: str):
@@ -393,7 +397,7 @@ class MillerPrimalityTests(unittest.TestCase):
                     self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
                     self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
                     continue
-                self.assertEqual(result["rests_on"], "certified Riemann proof")
+                self.assertEqual(result["rests_on"], "generalized Riemann hypothesis, proof reported by others")
                 self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
                 self.assertIn("Dirichlet L-functions only (not Dedekind or Hecke L-functions)", result["hypothesis"])
                 self.assertIn("not Dedekind or Hecke L-functions", " ".join(data["how_worked"]))
@@ -757,7 +761,7 @@ class PrimeCountTests(unittest.TestCase):
         self.assertEqual(number_theory.prime_count_evidence(number_theory.PRIME_COUNT_PROVED_LIMIT)["rests_on"], "proved theorem")
         # Above that the bound rests on the certified Riemann proof.
         above = number_theory.prime_count_evidence(number_theory.PRIME_COUNT_PROVED_LIMIT + 1)
-        self.assertEqual(above["rests_on"], "certified Riemann proof")
+        self.assertEqual(above["rests_on"], "Riemann hypothesis, proof reported by others")
         sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**30))
         self.assertIn("if the Riemann hypothesis holds. Reported by others, not checked by MathCase:", sentence)
         self.assertIn("Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase.", sentence)
@@ -824,7 +828,7 @@ class RestsOnTests(unittest.TestCase):
         n = 3317044064679887385962123  # the least prime above psi_13
         data = self._primality(n, "prime")
         result = data["receipt"]["result"]
-        self.assertEqual(result["rests_on"], "certified Riemann proof")
+        self.assertEqual(result["rests_on"], "generalized Riemann hypothesis, proof reported by others")
         self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
         self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
@@ -844,7 +848,8 @@ class RestsOnTests(unittest.TestCase):
             number_theory.primality_evidence(n)["rests_on"] for n in (10**12 + 39, 10**12 + 1, 2**127 - 1, 2**128 + 1)
         } | {number_theory.mersenne_evidence(127)["rests_on"], number_theory.prime_count_evidence(1000)["rests_on"],
              number_theory.prime_count_evidence(10**20)["rests_on"], number_theory.prime_count_evidence(10**30)["rests_on"]}
-        self.assertEqual(values, {"exact computation", "proved theorem", "certified Riemann proof"})
+        self.assertEqual(values, {"exact computation", "proved theorem", "generalized Riemann hypothesis, proof reported by others",
+                                  "Riemann hypothesis, proof reported by others"})
         self.assertTrue(values <= set(number_theory.RESTS_ON))
 
     def test_receipts_saved_before_the_field_existed_still_replay_byte_for_byte(self):
@@ -1048,6 +1053,212 @@ class IdonealTests(unittest.TestCase):
         for kind, problem, answer, digest in pinned:
             self.assertEqual(_call(kind, problem, answer)["receipt"]["receipt_sha256"], digest)
 
+
+
+OLD_HYPOTHESIS = (
+    "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved "
+    "(Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)"
+)
+NEW_HYPOTHESIS = (
+    "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions); a Lean proof "
+    "is reported by others and was not checked by MathCase (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the "
+    "published step from it to this test, not replayed by MathCase)"
+)
+OLD_NEEDS = (
+    "the Riemann hypothesis, proved (certified November 21, 2026; comparator "
+    "leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)"
+)
+NEW_NEEDS = (
+    "the Riemann hypothesis (a Lean proof is reported by others and was not checked by MathCase; "
+    "see riemann-source-audit-v1)"
+)
+OLD_RESTS = "certified Riemann proof"
+GRH_RESTS = "generalized Riemann hypothesis, proof reported by others"
+RH_RESTS = "Riemann hypothesis, proof reported by others"
+# Every place "proved" or "certified" may still appear: someone else is named as saying it, or it is about a theorem
+# that does not rest on the Riemann hypothesis.
+ATTRIBUTED = (
+    "reported proved by others and not checked by MathCase",
+    "the Lean FRO and Mathlib Initiative certified it on November 21, 2026",
+    "Not yet proved in Lean",
+)
+
+
+def _sealed(receipt: dict) -> dict:
+    """The receipt with its digest recomputed, as someone editing it would."""
+    core = {key: item for key, item in receipt.items() if key != "receipt_sha256"}
+    raw = json.dumps(core, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {**core, "receipt_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def _new_receipts() -> dict[str, dict]:
+    """Receipts that rest on the Riemann hypothesis, from both engines."""
+    prime = str(2**127 - 1)
+    limit = "1" + "0" * 30
+
+    def typed(kind, problem, answer):
+        return number_theory.check_number_theory(kind, problem, answer)["data"]["receipt"]
+
+    def concrete(operation, arguments):
+        return concrete_math.check({"operation": operation, "arguments": arguments, "expected": None})["data"]["receipt"]
+
+    return {
+        "typed primality": typed("primality", prime, "prime"),
+        "typed prime count": typed("prime_count", "10^30", "1"),
+        "is_prime": concrete("is_prime", {"n": prime}),
+        "is_composite": concrete("is_composite", {"n": prime}),
+        "prime_count": concrete("prime_count", {"limit": limit, "inclusive": True}),
+    }
+
+
+def _replay(receipt: dict) -> dict:
+    replay = number_theory.replay if receipt["schema"] == number_theory.SCHEMA else concrete_math.replay
+    return replay(receipt)["data"]
+
+
+class ReceiptWordingTests(unittest.TestCase):
+    def test_receipts_saved_with_the_earlier_wording_still_replay(self):
+        saved = json.loads((Path(__file__).parent / "fixtures" / "receipts_before_attribution.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(saved), 10)
+        for name, receipt in saved.items():
+            with self.subTest(name=name):
+                result = _replay(receipt)
+                self.assertEqual(result["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(result["receipt"], receipt)
+
+    def test_new_receipts_carry_the_attributed_wording_and_replay(self):
+        for name, receipt in _new_receipts().items():
+            with self.subTest(name=name):
+                evidence = receipt["result"] if receipt["schema"] == number_theory.SCHEMA else receipt["evidence"]
+                if "count" in name:
+                    self.assertEqual(evidence["ledger"]["needs"], NEW_NEEDS)
+                    self.assertEqual(evidence["rests_on"], RH_RESTS)
+                else:
+                    self.assertEqual(evidence["hypothesis"], NEW_HYPOTHESIS)
+                    self.assertEqual(evidence["rests_on"], GRH_RESTS)
+                self.assertEqual(_replay(receipt)["verdict"], "RECEIPT_VERIFIED")
+                # The earlier wording was not left behind in any cached value.
+                self.assertNotIn(OLD_RESTS, json.dumps(receipt))
+
+    def test_a_mix_of_earlier_and_new_wording_does_not_replay(self):
+        for name, receipt in _new_receipts().items():
+            key = "result" if receipt["schema"] == number_theory.SCHEMA else "evidence"
+            counting = "count" in name
+            texts = (OLD_NEEDS, NEW_NEEDS) if counting else (OLD_HYPOTHESIS, NEW_HYPOTHESIS)
+            rests = (OLD_RESTS, RH_RESTS if counting else GRH_RESTS, GRH_RESTS if counting else RH_RESTS, None)
+            for text in texts:
+                for rest in rests:
+                    consistent = (text == texts[0] and rest in (OLD_RESTS, None)) or (text == texts[1] and rest == rests[1])
+                    if consistent:
+                        continue
+                    evidence = json.loads(json.dumps(receipt[key]))
+                    if counting:
+                        evidence["ledger"]["needs"] = text
+                    else:
+                        evidence["hypothesis"] = text
+                    if rest is None:
+                        del evidence["rests_on"]
+                    else:
+                        evidence["rests_on"] = rest
+                    with self.subTest(name=name, text=text[-30:], rests_on=rest):
+                        with self.assertRaises(projection.ConnectRefusal):
+                            _replay(_sealed({**receipt, key: evidence}))
+
+    def test_nothing_new_says_proved_or_certified_in_mathcases_own_voice(self):
+        results = []
+        for question in ("Is 2^127 - 1 + 0 prime?", "How many primes are below a googol?"):
+            results.append(fraction_server.mathcase_plain_question(question))
+        results.append(fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime"))
+        results.append(fraction_server.mathcase_check_math("prime_count", "10^30", "1"))
+        results += [catalog.replay(result["data"]["receipt"]) for result in list(results)]
+        shown = [json.dumps(result["data"], ensure_ascii=False) + render_printout(result) for result in results]
+        shown += [json.dumps(receipt, ensure_ascii=False) for receipt in _new_receipts().values()]
+        for index, text in enumerate(shown):
+            for phrase in ATTRIBUTED:
+                text = text.replace(phrase, "")
+            with self.subTest(index=index):
+                self.assertNotRegex(text, r"\b(?:proved|certified)\b")
+
+    def test_record_method_text_reads_the_new_stored_value(self):
+        for stored in (OLD_RESTS, RH_RESTS):
+            self.assertEqual(
+                records.method_text("prime_count", "10^30", "1", {"rests_on": stored}),
+                "prime count bounds resting on the Riemann hypothesis, reported proved by others and not checked by MathCase",
+            )
+
+    def test_the_board_maps_every_stored_rests_on_value_to_a_state(self):
+        source = (Path(__file__).resolve().parents[1] / "visitor" / "workbench.js").read_text(encoding="utf-8")
+        table = source.split("const restsOnStates = {", 1)[1].split("};", 1)[0]
+        states = dict(re.findall(r'"([^"]+)": "([^"]+)"', table))
+        for value in number_theory.RESTS_ON:
+            self.assertIn(value, states)
+        for value in (OLD_RESTS, GRH_RESTS, RH_RESTS):
+            self.assertEqual(states.get(value), "cited")
+
+_FIXTURES = ("receipts_before_rests_on.json", "receipts_before_attribution.json")
+
+
+def _saved_receipts() -> dict[str, dict]:
+    folder = Path(__file__).parent / "fixtures"
+    return {f"{name}:{key}": receipt for name in _FIXTURES
+            for key, receipt in json.loads((folder / name).read_text(encoding="utf-8")).items()}
+
+
+class PublicReplayTests(unittest.TestCase):
+    """The replay a person reaches: catalog.replay and the mathcase_replay tool, not the module functions."""
+
+    def _verified(self, receipt: dict) -> None:
+        for replay in (catalog.replay, fraction_server.mathcase_replay):
+            result = replay(json.loads(json.dumps(receipt)))
+            self.assertEqual(result.get("data", {}).get("verdict"), "RECEIPT_VERIFIED", result.get("code"))
+            self.assertEqual(result["data"]["receipt"], receipt)
+
+    def test_every_saved_receipt_replays_publicly(self):
+        saved = _saved_receipts()
+        self.assertEqual(len(saved), 23)
+        for name, receipt in saved.items():
+            with self.subTest(name=name):
+                self._verified(receipt)
+
+    def test_fresh_receipts_replay_publicly(self):
+        fresh = _new_receipts()
+        for question in ("Is 2^127 - 1 + 0 prime?", "How many primes are below a googol?"):
+            fresh[question] = fraction_server.mathcase_plain_question(question)["data"]["receipt"]
+        fresh["decimal arguments"] = concrete_math.check(
+            {"operation": "mean", "arguments": {"values": ["0.5", "1.25"]}, "expected": None})["data"]["receipt"]
+        for name, receipt in fresh.items():
+            with self.subTest(name=name):
+                self._verified(receipt)
+
+    def test_forged_receipts_are_rejected_publicly(self):
+        forged = {}
+        for name, receipt in _new_receipts().items():
+            key = "result" if receipt["schema"] == number_theory.SCHEMA else "evidence"
+            counting = "count" in name
+            own = RH_RESTS if counting else GRH_RESTS
+            old, new = (OLD_NEEDS, NEW_NEEDS) if counting else (OLD_HYPOTHESIS, NEW_HYPOTHESIS)
+            # Earlier text with no rests_on is not listed: that is what an older receipt looks like.
+            for text, rest in ((old, own), (new, OLD_RESTS), (new, None), (old, GRH_RESTS if counting else RH_RESTS)):
+                evidence = json.loads(json.dumps(receipt[key]))
+                if counting:
+                    evidence["ledger"]["needs"] = text
+                else:
+                    evidence["hypothesis"] = text
+                if rest is None:
+                    del evidence["rests_on"]
+                else:
+                    evidence["rests_on"] = rest
+                forged[f"{name}:{text[-20:]}:{rest}"] = _sealed({**receipt, key: evidence})
+        for name, receipt in _saved_receipts().items():
+            if receipt["schema"] != number_theory.SCHEMA and "evidence" in receipt:
+                forged[f"{name}:result"] = _sealed({**receipt, "result": "forged"})
+        for name, receipt in forged.items():
+            with self.subTest(name=name):
+                with self.assertRaises(projection.ConnectRefusal) as refused:
+                    catalog.replay(receipt)
+                self.assertEqual(refused.exception.code, "REPLAY_MISMATCH" if receipt["schema"] != number_theory.SCHEMA else "NUMBER_RECEIPT_MISMATCH")
+                self.assertIn("code", fraction_server.mathcase_replay(receipt))
+                self.assertNotIn("data", fraction_server.mathcase_replay(receipt))
 
 if __name__ == "__main__":
     unittest.main()
