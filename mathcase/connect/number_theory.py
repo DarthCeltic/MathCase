@@ -52,7 +52,7 @@ MAX_TERMS = 10000
 # products: if every prime up to the bound were in H, every integer up to the
 # bound would be, against Bach's theorem.  So some prime up to the bound is a
 # witness.  A prime base that divides n is not a unit and is itself a witness.  That hypothesis is
-# reported proved by others and is not checked here (package riemann-source-audit-v1).  A composite is
+# not checked here; package riemann-source-audit-v1 records no proof of it.  A composite is
 # certified by its witness alone and needs no hypothesis.
 MAX_PRIMALITY_DIGITS = 1000
 # A prime needs every prime base up to the bound.  Measured on the worst case
@@ -203,9 +203,16 @@ RH_RELEASE = (
     f"{_ANNOUNCED}, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that "
     f"the formal statement and the Lean proof are correct{_NO_PEER_REVIEW}"
 )
-GRH_RELEASE = (
-    f"{_ANNOUNCED}; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the "
-    f"joint statement of the Lean FRO and the Mathlib Initiative does not name{_NO_PEER_REVIEW}"
+# The generalized hypothesis has no reported proof here: the record's own order, so that "the release" follows
+# the sentences that introduce it.
+_TREATED = (
+    "the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the joint statement "
+    "does not name"
+)
+GRH_RELEASE = RH_RELEASE.replace(" (see riemann-source-audit-v1).", f"; {_TREATED} (see riemann-source-audit-v1).")
+GRH_UNCHECKED = (
+    "MathCase has not checked that hypothesis; riemann-source-audit-v1 records only that the release treats it and the "
+    "joint statement does not name it."
 )
 _STORED_HYPOTHESIS = (
     _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "
@@ -362,7 +369,7 @@ def primality_evidence(n: int) -> dict[str, Any]:
     Composite: the smallest prime base that fails Miller's test (a witness; one
     modular power re-checks it, with no hypothesis).  Prime: every prime base up
     to miller_base_bound(n) passes; exact if the generalized Riemann
-    hypothesis for Dirichlet L-functions holds (a proof is reported by others).  Raises a refusal when n has
+    hypothesis for Dirichlet L-functions holds (not checked here).  Raises a refusal when n has
     more than MAX_PRIMALITY_DIGITS digits or is too large to certify as prime.
     """
     if not isinstance(n, int) or isinstance(n, bool) or n <= MAX_ABS:
@@ -462,7 +469,7 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
         detail = (
             f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact if "
             f"GRH for Dirichlet L-functions holds. {GRH_RELEASE} "
-            + ("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase. " if evidence.get("rests_on") else "")
+            + ("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked. " if evidence.get("rests_on") else "")
             + f"The step from GRH to this test is {PRIMALITY_STEP}."
         )
     else:
@@ -499,7 +506,7 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
     return (
         f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
         f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990, Theorem 2), if {PRIMALITY_HYPOTHESIS} holds, "
-        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. Others report a Lean proof of that hypothesis (November 2026), which MathCase has not checked (see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
+        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. {GRH_UNCHECKED} The step is {PRIMALITY_STEP}."
     )
 
 

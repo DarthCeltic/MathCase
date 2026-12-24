@@ -194,7 +194,7 @@ reproduced the labs' headline results:
 | Topic | What MathCase can do now | What it cannot honestly claim |
 | --- | --- | --- |
 | Navier–Stokes, matrix-exponent and synthetic-data claims | Preserve a source-backed question, classify it, and route a finite or formal artifact when one is supplied. | No Navier–Stokes, matrix-exponent or synthetic-data result is implemented as a MathCase checker. |
-| Riemann and generalized Riemann hypothesis Lean records | Run the pinned Riemann source/statement audit and preserve the Lean-record context. | No RH/GRH proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
+| Riemann hypothesis Lean record, and what it records about the generalized hypothesis | Run the pinned Riemann source/statement audit and preserve the Lean-record context. | No proof replay or human validation; a Lean/source audit is not peer review or Clay acceptance. |
 | Fermat's Last Theorem formalization | Replay the small pinned `Nc.eval_one_line` Lean target and its changed-target rejection. | No 13-million-line FLT formalization replay; no claim that the upstream redo is available or independently rebuilt. |
 | Lab proof-search systems and their papers | Reuse the same graph, Lean, receipt and changed-input infrastructure for a supplied public artifact. | No AlphaProof Nexus/AlphaProof Code run, cost claim, or independent reproduction of the named papers. |
 | Formal-math benchmarks | Explain the formal-math benchmark question and accept a pinned finite artifact through the registry when one exists. | No ATLAS, AutoformBot, h1, PutnamBench or IMO benchmark is currently wired as a MathCase checker. |

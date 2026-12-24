@@ -180,7 +180,7 @@ class ReplayAnswerTests(unittest.TestCase):
                 self.assertTrue(line.startswith(f"{REPLAYED}{verdict} ("), line)
                 rests = result["data"]["receipt"]["result"].get("rests_on") if isinstance(result["data"]["receipt"]["result"], dict) else None
                 if rests not in (None, "exact computation"):
-                    self.assertTrue(line.endswith(CITED + rests + "."), line)
+                    self.assertTrue(line.endswith(cited_words(rests)), line)
 
     def test_a_replayed_cited_receipt_names_what_it_rests_on(self):
         for operation, arguments, rests in CITED_REPLAYS:
@@ -188,7 +188,7 @@ class ReplayAnswerTests(unittest.TestCase):
                 result = replay_of(check(*_concrete(operation, arguments)))
                 line = answer(result)
                 self.assertTrue(line.startswith(REPLAYED + "CONCRETE_COMPUTED"), line)
-                self.assertTrue(line.endswith(CITED + rests + "."), line)
+                self.assertTrue(line.endswith(cited_words(rests)), line)
                 self.assertIn("resting on a cited result", render_printout(result).split("**Not checked:**")[1])
 
     def test_a_replayed_idoneal_receipt_names_its_equivalence(self):
@@ -357,6 +357,19 @@ class RecordedFailureTests(unittest.TestCase):
                 self.assertEqual(answer(fraction_server.mathcase_replay(envelope)), expected)
 
 
+def cited_words(rests: str) -> str:
+    if rests != number_theory.REST_GRH:
+        return CITED + rests + "."
+    return CITED.replace("Rests on: ", f'Recorded value: "{rests}". {number_theory.GRH_UNCHECKED}')
+
+
+def current_reading_words(current: str) -> str:
+    if current != number_theory.REST_GRH:
+        return f" Current reading: {current}."
+    return (" Current reading: the generalized Riemann hypothesis for Dirichlet L-functions. "
+            f"{number_theory.GRH_UNCHECKED}")
+
+
 class OlderReceiptTests(unittest.TestCase):
     def test_a_receipt_without_rests_on_names_what_it_records(self):
         saved = legacy_cited()
@@ -374,7 +387,7 @@ class OlderReceiptTests(unittest.TestCase):
                              "hypothesis for Dirichlet L-functions)")
                     current = number_theory.REST_GRH
                 self.assertIn(named, answer(result))
-                self.assertTrue(answer(result).endswith(f" Current reading: {current}."), answer(result))
+                self.assertTrue(answer(result).endswith(current_reading_words(current)), answer(result))
                 self.assertIn(named, printout.split("**Not checked:**")[1])
 
     def test_a_cited_basis_the_receipt_does_not_name_is_said_to_be_unnamed(self):
@@ -395,7 +408,7 @@ class OlderReceiptTests(unittest.TestCase):
                 self.assertNotIn("Rests on: certified", line)
                 self.assertTrue(line.endswith(
                     ' Recorded value: "certified Riemann proof", an older label this version has replaced. '
-                    f"Current reading: {current}."), line)
+                    + current_reading_words(current).lstrip()), line)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed to run the board's script")
     def test_the_board_says_what_the_printout_says_about_saved_receipts(self):
@@ -731,7 +744,8 @@ class ReplayWordingTests(unittest.TestCase):
                 self.assertNotIn("named in the answer", printout)
                 if number_theory.stored_rests_on(receipt) not in (None, number_theory.EARLIER_REST_RIEMANN):
                     self.assertIn("resting on a cited result recorded in the receipt. ", printout)
-                    self.assertIn(f"Rests on: {number_theory.stored_rests_on(receipt)}.", printout)
+                    stored = number_theory.stored_rests_on(receipt)
+                    self.assertIn(f'Recorded value: "{stored}".' if stored == number_theory.REST_GRH else f"Rests on: {stored}.", printout)
 
     def test_a_replayed_power_of_a_negative_base_keeps_its_brackets(self):
         checked = fraction_server.mathcase_check_math("power", '{"base": "-2", "exponent": 2}', "4")

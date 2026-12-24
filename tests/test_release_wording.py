@@ -24,11 +24,24 @@ RH = (
     f"{ANNOUNCED}, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that the "
     f"formal statement and the Lean proof are correct{NO_REVIEW}"
 )
-# The record says the release also treats the generalized hypothesis and the joint statement does not name it.  No more.
-GRH = (
-    f"{ANNOUNCED}; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the joint "
-    f"statement of the Lean FRO and the Mathlib Initiative does not name{NO_REVIEW}"
+# The record reports a proof of the Riemann hypothesis only.  Of the generalized one it says that the release treats
+# it and the joint statement does not name it, after the sentences about the announcement and the joint statement.
+TREATED = (
+    "the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the joint statement "
+    "does not name"
 )
+GRH = RH.replace(NO_REVIEW, NO_REVIEW.replace(" (see riemann-source-audit-v1).", f"; {TREATED} (see riemann-source-audit-v1)."))
+UNCHECKED = (
+    "MathCase has not checked that hypothesis; riemann-source-audit-v1 records only that the release treats it and the "
+    "joint statement does not name it."
+)
+REST_TAIL = "Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked. "
+NOTHING_ABOUT = (
+    "The source audit records the release as treating the Riemann hypothesis and its generalization to Dirichlet "
+    "L-functions; it records nothing about "
+)
+# Words that would give the generalized hypothesis a proof the record does not report.
+PROVED_GRH = re.compile(r"reported proved|proof of that hypothesis|proof of the generalized|Lean proof of that|proof is reported")
 UNRECORDED = re.compile(r"lists (?:it|that hypothesis)|five statements|page the joint statement points to")
 OVERSTATED = re.compile(
     r"certifies|certifying|certified (?:it|by|November)|[Cc]ertified upstream|[Cc]hecked upstream|released a Lean proof|"
@@ -77,7 +90,55 @@ class ReleaseWordingTests(unittest.TestCase):
         self._says(render_printout(result), RH)
 
     def test_the_primality_sentence(self):
-        self._says(fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")["data"]["answer_sentence"], GRH)
+        result = fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")
+        self._says(result["data"]["answer_sentence"], GRH)
+        self._says(result["data"]["answer_sentence"], REST_TAIL)
+        self._says(" ".join(result["data"]["how_worked"]), UNCHECKED)
+
+    def test_no_answer_resting_on_the_generalized_hypothesis_says_it_is_proved(self):
+        mersenne_like = str(2**127 - 1)
+        results = [
+            fraction_server.mathcase_check_math("primality", mersenne_like, "prime"),
+            fraction_server.mathcase_check_math("primality", mersenne_like, "composite"),
+            _plain("Is 2^127 - 1 + 0 prime?"),
+            _plain(f"Is {mersenne_like} prime?"),
+            pipeline.start_pipeline(f"Is {mersenne_like} prime?"),
+            fraction_server.mathcase_check_case(
+                "bounded-concrete-math", {"operation": "is_prime", "arguments": {"n": mersenne_like}, "expected": None}),
+        ]
+        results += [fraction_server.mathcase_replay(result["data"]["receipt"])
+                    for result in results if isinstance(result["data"].get("receipt"), dict)]
+        for index, result in enumerate(results):
+            with self.subTest(index=index):
+                data = result["data"]
+                shown = [data.get(key, "") for key in ("answer_sentence", "how_worked", "not_checked")]
+                text = json.dumps(shown, ensure_ascii=False) + render_printout(result)
+                self.assertNotRegex(text, PROVED_GRH)
+                self.assertNotIn("Lean proof replay", text)
+
+    def test_a_replayed_generalized_receipt_shows_its_stored_value_as_recorded(self):
+        fresh = fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")["data"]["receipt"]
+        shown = render_printout(fraction_server.mathcase_replay(fresh))
+        self.assertIn(f' Recorded value: "{number_theory.REST_GRH}". {UNCHECKED}', shown)
+        self.assertNotIn(f"Rests on: {number_theory.REST_GRH}", shown)
+        saved = json.loads((ROOT / "tests" / "fixtures" / "receipts_before_attribution.json").read_text(encoding="utf-8"))
+        shown = render_printout(fraction_server.mathcase_replay(saved["v2_is_prime_2_127_minus_1"]))
+        self.assertIn(f" Current reading: the generalized Riemann hypothesis for Dirichlet L-functions. {UNCHECKED}", shown)
+        self.assertNotIn("proof reported by others", shown)
+
+    def test_other_objects_get_what_the_record_shows_not_a_complete_list(self):
+        for question, subject in (
+            ("Is the extended Riemann hypothesis true?", "the extended hypothesis"),
+            ("Is the Riemann hypothesis for curves over finite fields true?", "curves over finite fields"),
+            ("Is the Riemann hypothesis for elliptic curves true?", "the object this question names"),
+            ("Is the generalized Riemann hypothesis for Dedekind zeta functions proved?", "the object this question names"),
+            ("Is the generalized Riemann hypothesis true?", "Dedekind zeta functions or Hecke L-functions"),
+        ):
+            with self.subTest(question=question):
+                formalization = _formalization(question)
+                self._says(formalization["plain_answer"], NOTHING_ABOUT + subject)
+                shown = json.dumps(formalization, ensure_ascii=False)
+                self.assertNotRegex(shown, r"is (?:said|reported) to cover|covers, which")
 
     def test_the_primality_printout_of_a_concrete_receipt(self):
         result = fraction_server.mathcase_check_case(
@@ -103,19 +164,24 @@ class ReleaseWordingTests(unittest.TestCase):
     def test_the_generalized_answers_say_only_what_the_record_says(self):
         result = pipeline.start_pipeline("Is the generalized Riemann hypothesis true?")
         generalized = result["data"]["pipeline"]["formalization"]
-        self._says(generalized["plain_answer"],
-                   f"{ANNOUNCED}, and the release also treats the generalized Riemann hypothesis for Dirichlet L-functions. "
-                   "The joint statement of the Lean FRO and the Mathlib Initiative of November 21, 2026 does not name the "
-                   "generalized statement. The announcement, the joint statement and the verification page do not mention "
-                   "peer review.")
-        self._says(generalized["teaching"],
-                   f"{ANNOUNCED}; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, and "
-                   "the joint statement of the Lean FRO and the Mathlib Initiative does not name it.")
-        note = "The release treats it; the joint statement does not name it; MathCase did not check it."
+        record_order = (
+            f"{ANNOUNCED}. The Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that "
+            "the formal statement and the Lean proof are correct. The announcement, the joint statement and the "
+            "verification page do not mention peer review. The release also treats the generalized Riemann hypothesis "
+            "for Dirichlet L-functions, which the joint statement does not name."
+        )
+        self._says(generalized["plain_answer"], record_order)
+        self._says(generalized["plain_answer"], "MathCase has not checked that hypothesis;")
+        self._says(generalized["teaching"], record_order)
+        note = (
+            "The source audit records that the release treats it and the joint statement does not name it; "
+            "MathCase did not check it."
+        )
         self.assertTrue(generalized["model_note"].startswith(note), generalized["model_note"])
         self.assertIn(note[:-1], generalized["breakdown"])
-        for text in (generalized["model_note"], render_printout(result), " ".join(generalized["breakdown"])):
+        for text in (json.dumps(generalized, ensure_ascii=False), render_printout(result)):
             self.assertNotRegex(text, r"(?i)(certified|checked|checking) (upstream|the proof)")
+            self.assertNotRegex(text, PROVED_GRH)
             self.assertNotRegex(text, UNRECORDED)
 
     def test_no_riemann_reply_speaks_of_a_proof_in_mathcases_voice(self):
@@ -157,8 +223,15 @@ class ReleaseWordingTests(unittest.TestCase):
         text = " ".join((ROOT / "docs" / "mathcase-mcp-pipeline.md").read_text(encoding="utf-8").split())
         self.assertNotRegex(text, OVERSTATED)
         self.assertNotRegex(text, UNRECORDED)
-        self.assertEqual(text.count("that the formal statement and the Lean proof are correct;"), 2)
+        self.assertEqual(text.count("that the formal statement and the Lean proof are correct;"), 3)
         self.assertEqual(text.count("the release also treats the generalized Riemann hypothesis for Dirichlet L-functions"), 1)
+        self.assertNotIn("the generalized one with its proof reported", text)
+        self.assertNotIn("for those two the sentence names the hypothesis, reported proved", text)
+
+    def test_the_wiki_does_not_speak_of_a_generalized_proof(self):
+        text = (ROOT / "docs" / "MATHCASE-WIKI.md").read_text(encoding="utf-8")
+        self.assertNotIn("generalized Riemann hypothesis Lean records", text)
+        self.assertNotIn("RH/GRH proof replay", text)
 
 
 def _rows(module) -> list[dict]:

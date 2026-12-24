@@ -260,6 +260,10 @@ _RIEMANN_PACKAGE_ID = "riemann-source-audit-v1"
 # opens with a bare "Proved." that could read as a yes to the wrong question.
 _RIEMANN_AUDIT = f"MathCase did not prove or replay it; it checks the four pinned source files ({_RIEMANN_PACKAGE_ID})."
 _RIEMANN_NO_PEER_REVIEW = "The announcement, the joint statement and the verification page do not mention peer review."
+_RIEMANN_RECORDS_ONLY = (
+    "The source audit records the release as treating the Riemann hypothesis and its generalization to Dirichlet "
+    "L-functions; it records nothing about "
+)
 _RIEMANN_PLAIN_ANSWERS = {
     "riemann": (
         "Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann "
@@ -272,24 +276,24 @@ _RIEMANN_PLAIN_ANSWERS = {
     ),
     "generalized": (
         "Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann "
-        "hypothesis on November 20, 2026, and the release also treats the generalized Riemann hypothesis for Dirichlet "
-        "L-functions. The joint statement of the Lean FRO and the Mathlib Initiative of November 21, 2026 does not name "
-        f"the generalized statement. {_RIEMANN_NO_PEER_REVIEW} {_RIEMANN_AUDIT} "
-        "Dedekind zeta functions and Hecke L-functions are not among what that release is reported to cover."
+        "hypothesis on November 20, 2026. The Lean FRO and the Mathlib Initiative published a joint statement on "
+        "November 21, 2026 that the formal statement and the Lean proof are correct. "
+        f"{_RIEMANN_NO_PEER_REVIEW} The release also treats the generalized Riemann hypothesis for Dirichlet "
+        "L-functions, which the joint statement does not name. MathCase has not checked that hypothesis; its package "
+        "riemann-source-audit-v1 checks the four pinned source files. "
+        f"{_RIEMANN_RECORDS_ONLY}Dedekind zeta functions or Hecke L-functions."
     ),
     "extended": (
-        "The extended hypothesis is not among what the release reported by others is said to cover; "
-        "MathCase has no proof of it to check."
+        f"{_RIEMANN_RECORDS_ONLY}the extended hypothesis. MathCase has no proof of it to check."
     ),
     "finite_field": (
-        "That is a different statement from the Riemann hypothesis for the zeta function, and it is not among what "
-        "the release reported by others is said to cover. For curves over finite fields it is a theorem of Weil (1948), and Deligne proved it "
+        "That is a different statement from the Riemann hypothesis for the zeta function. "
+        f"{_RIEMANN_RECORDS_ONLY}curves over finite fields. For curves over finite fields it is a theorem of Weil (1948), and Deligne proved it "
         "for smooth projective varieties over finite fields (1974). That comes from the literature; MathCase has not checked it."
     ),
     "other_family": (
-        "Not among what the release reported by others is said to cover, which is the Riemann hypothesis and its "
-        "generalization to Dirichlet L-functions. "
-        "This question names a different object, so MathCase did not check it and says nothing about whether it is proved."
+        f"{_RIEMANN_RECORDS_ONLY}the object this question names, so MathCase did not check it and says nothing about "
+        "whether it is proved."
     ),
 }
 _P_EQUALS_NP_OPEN_QUESTION = re.compile(
@@ -369,7 +373,7 @@ def _riemann_scope(claim: str) -> str | None:
 
     A numeric instance is not the whole hypothesis. Wording that names another
     setting (curves over finite fields, Dedekind or Hecke L-functions, ...) is a
-    different statement from the ones that release is reported to cover, so it never gets
+    different statement from the ones the source audit names, so it never gets
     the proof's sentence.
     """
     lowered = claim.casefold()
@@ -3660,27 +3664,27 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
     riemann_scope = _riemann_scope(claim_for_math)
     if riemann_scope in {"finite_field", "other_family"}:
         result = _review_formalization(
-            "This is a different statement from the ones the release reported by others is said to cover, and MathCase has not checked it.",
+            f"{_RIEMANN_RECORDS_ONLY}this statement. MathCase has not checked it.",
             ["Did you mean the Riemann hypothesis for the zeta function, or the generalized Riemann hypothesis for Dirichlet L-functions? Others report that the release treats both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS[riemann_scope],
         )
         result["breakdown"] = [
             "Read the question as a Riemann-type statement about a different object than the zeta function or Dirichlet L-functions",
-            "Compared it with what the release is reported to cover",
-            "No checker ran; that statement is not among what the release is reported to cover",
+            "Compared it with what the source audit records the release as treating",
+            "No checker ran; the source audit records nothing about that statement",
         ]
-        result["model_note"] = f"MathCase has no check of this statement, and it is not among what the release reported by others is said to cover. {_RIEMANN_NO_PEER_REVIEW}"
+        result["model_note"] = f"MathCase has no check of this statement, and the source audit records nothing about it. {_RIEMANN_NO_PEER_REVIEW}"
         return result
     if riemann_scope == "extended":
         result = _review_formalization(
-            "The extended Riemann hypothesis is not among what the release reported by others is said to cover; MathCase has no proof of it to check.",
+            f"{_RIEMANN_RECORDS_ONLY}the extended hypothesis. MathCase has no proof of it to check.",
             ["Did you mean the Riemann hypothesis, or its generalization to Dirichlet L-functions? Others report that the release treats both."],
             plain_answer=_RIEMANN_PLAIN_ANSWERS["extended"],
         )
         result["breakdown"] = [
             "Read the question as the extended Riemann hypothesis",
-            "Compared it with what the release is reported to cover",
-            "No checker ran; the extended hypothesis is not among what the release is reported to cover",
+            "Compared it with what the source audit records the release as treating",
+            "No checker ran; the source audit records nothing about the extended hypothesis",
         ]
         result["model_note"] = f"MathCase has no proof or check of the extended Riemann hypothesis. {_RIEMANN_NO_PEER_REVIEW}"
         return result
@@ -3692,12 +3696,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
                 "Initiative published a joint statement that the formal statement and the Lean proof are correct."
                 if riemann_scope == "riemann"
                 else "Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of "
-                "the Riemann hypothesis on November 20, 2026; the release also treats the generalized Riemann "
-                "hypothesis for Dirichlet L-functions, and the joint statement of the Lean FRO and the Mathlib "
-                "Initiative does not name it. Other L-functions are not among what that release is reported to cover."
+                "the Riemann hypothesis on November 20, 2026. The Lean FRO and the Mathlib Initiative published a "
+                "joint statement on November 21, 2026 that the formal statement and the Lean proof are correct. "
+                f"{_RIEMANN_NO_PEER_REVIEW} The release also treats the generalized Riemann hypothesis for Dirichlet "
+                "L-functions, which the joint statement does not name. "
+                f"{_RIEMANN_RECORDS_ONLY}other L-functions."
             )
-            + f" {_RIEMANN_NO_PEER_REVIEW} "
-            + ("MathCase did not replay the proof" if riemann_scope == "riemann" else "MathCase did not check it")
+            + (f" {_RIEMANN_NO_PEER_REVIEW} MathCase did not replay the proof" if riemann_scope == "riemann" else " MathCase did not check it")
             + "; its own package compares four pinned upstream source files by length and SHA-256.",
             [
                 "Would you like the pinned source audit opened, with the four upstream files and how to check them yourself?",
@@ -3716,13 +3721,13 @@ def _decode_native_claim(claim: str) -> dict[str, Any] | None:
             f"Matched it to the pinned source audit, {_RIEMANN_PACKAGE_ID}",
             "Others report checking the proof; MathCase did not replay it"
             if riemann_scope == "riemann"
-            else "The release treats it; the joint statement does not name it; MathCase did not check it",
+            else "The source audit records that the release treats it and the joint statement does not name it; MathCase did not check it",
         ]
         result["model_note"] = (
             (
                 "Reported correct by the Lean FRO and Mathlib Initiative joint statement; not replayed by MathCase. "
                 if riemann_scope == "riemann"
-                else "The release treats it; the joint statement does not name it; MathCase did not check it. "
+                else "The source audit records that the release treats it and the joint statement does not name it; MathCase did not check it. "
             )
             + "The audit compares four pinned source files and does not check any proof. "
             + _RIEMANN_NO_PEER_REVIEW

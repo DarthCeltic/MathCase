@@ -22,7 +22,7 @@ IDONEAL_LINE = (
     "is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself. Not yet proved in Lean."
 )
 RH_REST = "Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase."
-GRH_REST = "Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase."
+GRH_REST = "Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked."
 THEOREM_REST = "Rests on: a proved theorem."
 COMPUTED = "Computed; no claimed value was compared. "
 

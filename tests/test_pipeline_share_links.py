@@ -9,7 +9,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from mathcase.connect import fraction_server, pipeline
+from mathcase.connect import fraction_server, pipeline, projection
 from mathcase.connect.answer_printout import render_printout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +64,13 @@ class PipelineShareLinkTests(unittest.TestCase):
         for data, decoded in zip(linked, _decode_with_the_board([data["board_url"] for data in linked])):
             with self.subTest(url=data["board_url"][:80]):
                 self.assertIsNotNone(decoded)
+
+    def test_the_length_limit_counts_as_the_board_counts(self):
+        # A character outside the basic plane is two units to the board and one to Python.
+        claims = ["\U0001F600" * count for count in (1999, 2000, 2001)]
+        urls = [projection.claim_share_url(BOARD, claim) for claim in claims]
+        self.assertEqual([url is None for url in urls], [False, False, True])
+        self.assertEqual(_decode_with_the_board(urls[:2]), claims[:2])
 
     def test_the_printout_keeps_the_board_link_when_the_full_link_is_too_long(self):
         result = pipeline.start_pipeline("How many primes are below 10^40?")

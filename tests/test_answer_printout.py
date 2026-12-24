@@ -341,7 +341,7 @@ class AnswerPrintoutTests(unittest.TestCase):
                 if problem == "1000000000039":
                     self.assertNotIn("GRH", text)
                 if method == "Dirichlet-GRH":
-                    self.assertIn("source identity; it is not a Lean proof replay", text)
+                    self.assertIn("source identity; it does not replay any proof", text)
                 self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
                 if problem in EARLIER_WORDING_DIGESTS:
                     # A receipt saved with the earlier stored text is still reproduced byte for byte.

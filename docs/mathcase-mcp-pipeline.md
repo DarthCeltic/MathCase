@@ -292,20 +292,19 @@ answer is trial division as before; above it Miller's test decides, and the rece
 carries its certificate (the first base that fails, which needs no hypothesis, or
 every prime base up to 2 (ln n)^2, which proves the number prime if the
 generalized Riemann hypothesis for Dirichlet L-functions holds. Reported by others,
-not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the
-Riemann hypothesis on November 20, 2026; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions,
-which the joint statement of the Lean FRO and the Mathlib Initiative does not name;
-the announcement, the joint statement and the verification page do not mention peer
-review; the step from the hypothesis to the
+not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann hypothesis on November 20, 2026, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that the formal statement and the Lean proof are correct; the announcement, the joint statement and the verification page do not mention peer review; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the joint statement does not name (see `riemann-source-audit-v1`). MathCase has not checked that hypothesis; the step from the hypothesis to the
 test is Bach 1990, a published proof that MathCase has not replayed). Below 3317044064679887385961981 the first 13 prime bases decide it
 with no hypothesis (Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1, the
 least composite that passes all 13); the Riemann route applies only above that
 bound. Every receipt for a Mersenne, primality-above-10^12 or prime-count answer
 carries a `rests_on` field in its evidence, and its sentence ends in a
 matching "Rests on:" clause, with exactly one of exact computation, a proved
-theorem, the Riemann hypothesis or the generalized one with its proof reported by
-others, or a stated assumption (for those two the sentence names the hypothesis,
-reported proved by others and not checked by MathCase; a receipt saved earlier
+theorem, the Riemann hypothesis, the generalized one, or a stated assumption. The
+stored values for the two hypotheses end in "proof reported by others", but the
+source audit reports a proof of the Riemann hypothesis only: for that one the
+sentence says it is reported proved by others and not checked by MathCase, and for
+the generalized one it says only that MathCase has not checked it. A receipt saved
+earlier
 stores `certified Riemann proof` and still replays). A prime count up to
 1.1 × 10^26 rests on Johnston's theorem (Ramanujan J., 2022, after Büthe 2016),
 which proves Schoenfeld's bound with no unproved hypothesis from 2657 to
@@ -324,8 +323,8 @@ that the announcement, the joint statement and the verification page do not ment
 MathCase did not prove or replay it, and the question is routed to the
 `riemann-source-audit-v1` package, which compares four pinned source files and
 does not replay the proof. The generalized hypothesis is answered for Dirichlet
-L-functions only, the scope the source audit records the release as treating, and the extended
-hypothesis is reported as not covered. Goldbach, twin primes, Collatz and P
+L-functions only, the scope the source audit records the release as treating, and for the extended
+hypothesis the reply says the source audit records nothing about it. Goldbach, twin primes, Collatz and P
 versus NP remain declined as open. A fraction division whose slash grouping is
 ambiguous (`What is 1/2 / 1/4?`) is declined with both readings offered and its
 `problem_category` is `exact rational arithmetic`: the question was read, so the

@@ -467,7 +467,7 @@ def _primality_process(evidence: Any = None) -> list[str]:
             steps.append(f"Used the recorded base cutoff {evidence['base_bound']}. The test is exact if the generalized Riemann hypothesis for "
                          f"Dirichlet L-functions (Dirichlet-GRH) holds. {number_theory.GRH_RELEASE} "
                          f"The step from the hypothesis to the test is {number_theory.PRIMALITY_STEP}.")
-            steps.append("The Riemann source audit checks pinned source identity; it is not a Lean proof replay.")
+            steps.append("The Riemann source audit checks pinned source identity; it does not replay any proof.")
         return steps
     return ["The receipt records the primality method; no trial-division run is claimed."]
 
@@ -747,11 +747,19 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
         current = number_theory.current_reading(receipt)
         if rests == number_theory.EARLIER_REST_RIEMANN:
             sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
+        elif rests == number_theory.REST_GRH:
+            # The stored value speaks of a reported proof, which the source audit does not record for this hypothesis.
+            sentence += f' Recorded value: "{rests}". {number_theory.GRH_UNCHECKED}'
         elif rests:
             sentence += f" Rests on: {rests}."
-        if current:
+        if current == number_theory.REST_GRH:
+            sentence += f" Current reading: the {_GRH_NAMED}. {number_theory.GRH_UNCHECKED}"
+        elif current:
             sentence += f" Current reading: {current}."
     return sentence
+
+
+_GRH_NAMED = "generalized Riemann hypothesis for Dirichlet L-functions"
 
 
 def _check_answer(data: dict[str, Any], receipt: dict[str, Any] | None) -> str | None:
