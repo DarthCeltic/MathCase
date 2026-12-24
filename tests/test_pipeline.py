@@ -10,9 +10,15 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
-from mathcase.connect import calculus_structured, catalog, concrete_math, decimal_arithmetic, pipeline, projection, structured_math
+from mathcase.connect import calculus_structured, catalog, concrete_math, decimal_arithmetic, pipeline, projection, records, structured_math
 from mathcase.connect.answer_printout import render_printout
 from mathcase.connect import fraction_server
+
+
+GENERALIZED_RIEMANN_OPENING = (
+    "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working with "
+    "Claude) includes the generalized Riemann hypothesis for Dirichlet L-functions, for every modulus and every character"
+)
 
 
 class MotionPipelineTests(unittest.TestCase):
@@ -987,8 +993,12 @@ class PipelineTests(unittest.TestCase):
 
     def test_riemann_hypothesis_is_routed_to_its_source_audit_not_the_open_list(self):
         sentence = (
-            "The Riemann hypothesis has been proved: Levent Alpöge, working with Claude, released a Lean proof on "
-            "November 20, 2026, and the Lean FRO and Mathlib Initiative certified it on November 21, 2026. "
+            "Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof "
+            "of the Riemann hypothesis on November 20, 2026, and of the generalized Riemann hypothesis for Dirichlet "
+            "L-functions with it. On November 21, 2026 the Lean FRO and the Mathlib Initiative published a joint "
+            "statement certifying the formal statement of the Riemann hypothesis and its Lean proof; "
+            "that statement does not name the generalized one. That is a machine check of "
+            "a formal proof, and the announcement, the joint statement and the verification page do not mention peer review. "
             "MathCase did not prove or replay it; it checks the four pinned source files (riemann-source-audit-v1)."
         )
         for question in (
@@ -1036,6 +1046,100 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn("working with Claude", answer)
                     self.assertIn("MathCase did not prove or replay it", answer)
 
+    def test_riemann_replies_report_who_said_it_and_never_assert_the_result(self):
+        contract = json.loads((Path(__file__).resolve().parents[1] / "config" / "plain_question_contract.json").read_text(encoding="utf-8"))
+        questions = [row["question"] for row in contract["questions"] if pipeline._riemann_scope(row["question"]) is not None]
+        questions += [
+            "Is the Riemann hypothesis proven?", "Is GRH true?", "Is GRH false?", "Prove the Generalized Riemann Hypothesis",
+            "Is the Riemann hypothesis true over Q?", "Is the Riemann hypothesis true for all Dirichlet characters?",
+            "Was the Riemann hypothesis proven in Lean?", "Is the Riemann hypothesis for motives proved?",
+            "Is the Weil Riemann hypothesis proved?",
+        ]
+        scopes = set()
+        for question in questions:
+            with self.subTest(question=question):
+                scope = pipeline._riemann_scope(question)
+                scopes.add(scope)
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                answer = formalization["plain_answer"]
+                self.assertIn("The announcement, the joint statement and the verification page do not mention peer review.", formalization["model_note"])
+                everything = json.dumps(formalization, ensure_ascii=False).casefold()
+                for forbidden in ("has been proved", "been solved", "is true", "is false", "not an open problem", "was proved in"):
+                    self.assertNotIn(forbidden, everything)
+                if scope in {"riemann", "generalized"}:
+                    self.assertTrue(answer.startswith("Reported by others, not checked by MathCase:"), answer)
+                    self.assertNotIn("is proved", everything)
+                    self.assertIn("do not mention peer review", answer)
+                    self.assertIn("MathCase did not prove or replay it", answer)
+        self.assertEqual(scopes, {"riemann", "generalized", "extended", "finite_field", "other_family"})
+
+    def test_answers_that_rest_on_the_riemann_hypothesis_attribute_the_proof(self):
+        for question in ("Is 2^127 - 1 + 0 prime?", "How many primes are below a googol?", "Does Robin's inequality hold for 10080?"):
+            with self.subTest(question=question):
+                data = fraction_server.mathcase_plain_question(question)["data"]
+                text = " ".join([data["answer_sentence"], *data["how_worked"]])
+                self.assertIn("Reported by others, not checked by MathCase:", data["answer_sentence"])
+                self.assertIn("do not mention peer review", data["answer_sentence"])
+                for forbidden in ("is proved (", "hypothesis is proved", "is now a theorem", "which is now a theorem", "hypothesis is certified"):
+                    self.assertNotIn(forbidden, text)
+        for question in ("How many primes are below a googol?", "Does Robin's inequality hold for 10080?"):
+            with self.subTest(assumptions=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                text = json.dumps(formalization, ensure_ascii=False)
+                self.assertNotIn("hypothesis is proved", text)
+                self.assertNotIn("which is proved", text)
+
+    def test_riemann_headline_says_the_joint_statement_does_not_name_the_generalized_one(self):
+        answer = fraction_server.mathcase_plain_question("Is the Riemann hypothesis true?")["data"]["answer_sentence"]
+        self.assertIn("does not name the generalized one", answer)
+
+    def test_millennium_wording_is_the_riemann_hypothesis_not_another_object(self):
+        for question in (
+            "Is the Riemann hypothesis one of the open millennium problems?",
+            "Is the Riemann hypothesis one of the Millennium Prize Problems?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pipeline._riemann_scope(question), "riemann")
+        self.assertEqual(pipeline._riemann_scope("Is the Riemann hypothesis for elliptic curves one of the millennium problems?"), "other_family")
+
+    def test_no_answer_or_printout_that_leans_on_the_proof_claims_certification_of_grh(self):
+        large = ("Is 2^127 - 1 + 0 prime?", "Is 170141183460469231731687303715884105727 prime?")
+        questions = large + (
+            "Is the Riemann hypothesis true?", "Is the generalized Riemann hypothesis true?",
+            "Is the extended Riemann hypothesis true?", "Is the Riemann hypothesis for elliptic curves true?",
+            "How many primes are below a googol?", "Does Robin's inequality hold for 10080?",
+        )
+        results = [(question, fraction_server.mathcase_plain_question(question)) for question in questions]
+        results += [
+            ("check primality", fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")),
+            ("check prime_count", fraction_server.mathcase_check_math("prime_count", "10^30", "1")),
+            ("check robin", fraction_server.mathcase_check_math("robin", "10080", "holds")),
+        ]
+        results += [("replayed " + question, catalog.replay(fraction_server.mathcase_plain_question(question)["data"]["receipt"])) for question in large]
+        for label, result in results:
+            with self.subTest(label=label):
+                data = result["data"]
+                shown = " ".join([
+                    str(data.get("answer_sentence", "")), " ".join(map(str, data.get("how_worked", []))),
+                    str(data.get("not_checked", "")), render_printout(result),
+                ])
+                self.assertNotRegex(shown, r"(?:GRH|generalized Riemann hypothesis)[^.]* is proved")
+                for forbidden in (
+                    "certified Dirichlet", "upstream-certified", "is now a theorem", "certified Riemann proof",
+                    "released Lean proof covers both",
+                ):
+                    self.assertNotIn(forbidden, shown)
+
+    def test_follow_ups_do_not_say_the_proof_covers_both_without_saying_who_says_so(self):
+        for question in ("Is the extended Riemann hypothesis true?", "Is the Riemann hypothesis for elliptic curves true?"):
+            with self.subTest(question=question):
+                formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
+                self.assertNotIn("proof covers both", json.dumps(formalization))
+
+    def test_record_method_text_attributes_the_riemann_hypothesis(self):
+        text = records.method_text("prime_count", "10^30", "1", {"rests_on": "certified Riemann proof"})
+        self.assertEqual(text, "prime count bounds resting on the Riemann hypothesis, reported proved by others and not checked by MathCase")
+
     def test_generalized_riemann_hypothesis_is_scoped_to_dirichlet_l_functions(self):
         for question in (
             "Is the generalized Riemann hypothesis true?",
@@ -1045,12 +1149,12 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 answer = formalization["plain_answer"]
-                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"))
+                self.assertTrue(answer.startswith(GENERALIZED_RIEMANN_OPENING))
                 self.assertIn("MathCase did not prove or replay it", answer)
-                self.assertIn("For other L-functions this proof does not apply, so that part stays open.", answer)
+                self.assertIn("The release does not cover other L-functions, such as Dedekind zeta functions and Hecke L-functions.", answer)
                 self.assertEqual(formalization["case_suggestions"][0]["case_id"], "riemann-source-audit-v1")
         extended = pipeline.start_pipeline("Is the extended Riemann hypothesis true?")["data"]["pipeline"]["formalization"]
-        self.assertTrue(extended["plain_answer"].startswith("Not covered by the certified proof"))
+        self.assertTrue(extended["plain_answer"].startswith("Not covered by the released Lean proof"))
         self.assertNotIn("Proved", extended["plain_answer"])
         self.assertNotIn("case_suggestions", extended)
         # A numeric instance, and the grand hypothesis, are not answered as the whole statement.
@@ -1072,7 +1176,7 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "generalized")
                 answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"))
+                self.assertTrue(answer.startswith(GENERALIZED_RIEMANN_OPENING))
         for question in (
             "Is the Riemann hypothesis true for the zeta function of Q?",
             "Is the Riemann hypothesis true for the zeta function of the rational numbers?",
@@ -1081,7 +1185,7 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "riemann")
                 answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-                self.assertTrue(answer.startswith("The Riemann hypothesis has been proved:"))
+                self.assertTrue(answer.startswith("Reported by others, not checked by MathCase: Levent Alpöge"))
                 self.assertNotIn("different object", answer)
         # A zeta function of any other field is still a different object, and a numeric instance is still not the whole statement.
         for question in ("Is the Riemann hypothesis true for the zeta function of Q(i)?",):
@@ -1116,14 +1220,15 @@ class PipelineTests(unittest.TestCase):
                 formalization = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]
                 answer = formalization["plain_answer"]
                 self.assertNotIn("Alpöge", answer)
-                self.assertNotIn("Lean", answer)
+                for attribution in ("released a Lean proof", "Lean release", "Lean FRO", "certif"):
+                    self.assertNotIn(attribution, answer)
                 self.assertNotIn("has been proved", answer)
                 self.assertNotIn("case_suggestions", formalization)
                 self.assertEqual(
                     answer.startswith("That is a different statement from the Riemann hypothesis for the zeta function"),
                     question in weil,
                 )
-                self.assertEqual(answer.startswith("Not covered by the certified proof, which is about"), question in other)
+                self.assertEqual(answer.startswith("Not covered by the released Lean proof, which is about"), question in other)
         weil_answer = pipeline.start_pipeline(weil[0])["data"]["pipeline"]["formalization"]["plain_answer"]
         self.assertIn("a theorem of Weil (1948)", weil_answer)
         self.assertIn("Deligne", weil_answer)
@@ -1142,7 +1247,7 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "other_family")
                 answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-                self.assertTrue(answer.startswith("Not covered by the certified proof, which is about"), question)
+                self.assertTrue(answer.startswith("Not covered by the released Lean proof, which is about"), question)
                 self.assertNotIn("has been proved", answer)
                 self.assertNotIn("Alpöge", answer)
         self.assertEqual(pipeline._riemann_scope("Is the generalized Riemann hypothesis true for Dirichlet L-functions of real characters?"), "generalized")
@@ -1170,7 +1275,7 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pipeline._riemann_scope(question), "generalized")
                 answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-                self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"), answer)
+                self.assertTrue(answer.startswith(GENERALIZED_RIEMANN_OPENING), answer)
         for question in ("Is the Riemann hypothesis proved for the Riemann zeta function?", "Is there a proof of the Riemann hypothesis?", "Was the Riemann hypothesis proven in Lean?"):
             self.assertEqual(pipeline._riemann_scope(question), "riemann", question)
         # Questions that mention a graph, a curve or a field without asking the hypothesis are not touched.
@@ -1179,7 +1284,7 @@ class PipelineTests(unittest.TestCase):
         # The settings the proof does cover are unchanged.
         for question in ("Is the Riemann hypothesis for Dirichlet L-functions true?", "Is the generalized Riemann hypothesis true?"):
             answer = pipeline.start_pipeline(question)["data"]["pipeline"]["formalization"]["plain_answer"]
-            self.assertTrue(answer.startswith("The generalized Riemann hypothesis has been proved for Dirichlet L-functions:"), question)
+            self.assertTrue(answer.startswith(GENERALIZED_RIEMANN_OPENING), question)
 
     def test_named_problem_spellings_share_open_routes_and_settled_prime_rows_do_not(self):
         open_questions = (

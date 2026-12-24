@@ -6434,7 +6434,7 @@
         "output_count": 1,
         "path": "reproduction/riemann-source-audit-v1/mathcase-package.json",
         "schema": "mathcase-package-v1",
-        "sha256": "27b5029a3c025f1353592949920ed5333391690c26ac6cafd51129c5ca71f05c",
+        "sha256": "0c1bf971059d5e393f819167cb376d67d07b510df6a0db260996e2968495c1e2",
         "version": "v1"
       },
       "path": "reproduction/riemann-source-audit-v1",
@@ -6462,7 +6462,7 @@
         "receipts": [],
         "replay_command": "See the package README; no single default replay command is inferred."
       },
-      "purpose": "Every nontrivial zero of the Riemann zeta function has real part one half. Levent Alpöge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published their verification the next day. The community checked both the formal statement's cor...",
+      "purpose": "The Riemann hypothesis says that every nontrivial zero of the Riemann zeta function has real part one half. Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published a joint...",
       "runner_wired": true,
       "status": "runnable",
       "title": "Riemann Hypothesis: inspect an external proof"

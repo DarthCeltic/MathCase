@@ -271,8 +271,8 @@ dimensions (`How many feet are in an hour?`) is declined with a sentence saying
 what each unit measures. A prime count
 (`How many primes are below a googol?`) is answered exactly up to 10^7; above
 that the answer is a range with its certain leading digits, computed from
-li(x) and Schoenfeld's 1976 bound, which holds because the Riemann hypothesis
-is proved, and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
+li(x) and Schoenfeld's 1976 bound, which holds if the Riemann hypothesis holds
+(others report a Lean proof of it, which MathCase has not checked), and never a single count. A question about a Mersenne number (`Is 2^127 - 1 prime?`) runs the
 Lucas–Lehmer test, which is exact and needs no unproved hypothesis, for exponents up to 14000, or
 names the exact factor 2^a - 1 when the exponent is composite. An idoneal-number question (`Is 1848 an idoneal number?`) is
 answered by an exact search for whole numbers 0 < a < b < c with ab + bc + ca equal to
@@ -282,33 +282,37 @@ there are). A question about Robin's inequality (`Does Robin's inequality hold f
 5040?`) compares sigma(n), summed exactly from the factorization, with e^gamma n ln ln n,
 enclosed between decimals with every step rounded outward and shown to 3 decimals; for n
 above 5040 the answer adds that the inequality holds for every such n, which is equivalent
-to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase). The response carries the typed inputs, computed
+to the Riemann hypothesis (Robin 1984); others report a Lean proof of that hypothesis (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative), which MathCase has not checked. The response carries the typed inputs, computed
 result, receipt digest, and replay boundary. Unknown units, malformed values, symbolic
 calculus, broad universal claims, and ambiguous sentences remain reviewable
 instead of being guessed. A primality question may also give a power, as in
 `Is 2^127 - 1 prime?`, for any whole number of up to 1,000 digits: up to 10^12 the
 answer is trial division as before; above it Miller's test decides, and the receipt
 carries its certificate (the first base that fails, which needs no hypothesis, or
-every prime base up to 2 (ln n)^2, which proves the number prime because the
-generalized Riemann hypothesis for Dirichlet L-functions is proved upstream, and the
-step from it to the test is Bach 1990, a published proof that MathCase has not
-replayed). Below 3317044064679887385961981 the first 13 prime bases decide it
+every prime base up to 2 (ln n)^2, which proves the number prime if the
+generalized Riemann hypothesis for Dirichlet L-functions holds; others report a Lean
+proof of it, which MathCase has not checked, and the step from the hypothesis to the
+test is Bach 1990, a published proof that MathCase has not replayed). Below 3317044064679887385961981 the first 13 prime bases decide it
 with no hypothesis (Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1, the
 least composite that passes all 13); the Riemann route applies only above that
 bound. Every receipt for a Mersenne, primality-above-10^12 or prime-count answer
 carries a `rests_on` field in its evidence, and its sentence ends in a
 matching "Rests on:" clause, with exactly one of exact computation, a proved
-theorem, the certified Riemann proof or a stated assumption. A prime count up to
+theorem, the certified Riemann proof or a stated assumption (the stored value
+`certified Riemann proof` is shown in the sentence as the hypothesis, reported proved by
+others and not checked by MathCase). A prime count up to
 1.1 × 10^26 rests on Johnston's theorem (Ramanujan J., 2022, after Büthe 2016),
 which proves Schoenfeld's bound with no unproved hypothesis from 2657 to
 1.101 × 10^26; above that it rests on the certified Riemann proof. A receipt saved
 before the field existed replays unchanged. A prime is certified up to 85 digits; a larger number is answered only
 when one of its first prime bases shows it composite, and otherwise it is
 declined with the number of bases tried, never called prime. The Riemann hypothesis is not treated as an open
-problem: every wording the route catches gets one statement-form sentence from
-the saved upstream result (Levent Alpöge, working with Claude, released a Lean
-proof, certified by the Lean FRO and Mathlib Initiative) that says MathCase did
-not prove or replay it, and the question is routed to the
+problem: every wording the route catches gets one statement-form sentence that
+starts by saying it is reported by others and not checked by MathCase (Levent
+Alpöge, working with Claude, released a Lean proof; the Lean FRO and Mathlib
+Initiative published a joint statement certifying the Riemann hypothesis), says
+that the announcement, the joint statement and the verification page do not mention peer review and that
+MathCase did not prove or replay it, and the question is routed to the
 `riemann-source-audit-v1` package, which compares four pinned source files and
 does not replay the proof. The generalized hypothesis is answered for Dirichlet
 L-functions only, the scope the community comparator checks, and the extended

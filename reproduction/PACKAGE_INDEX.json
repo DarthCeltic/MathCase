@@ -4173,7 +4173,7 @@
       "evidence_class": "historical_saved_receipt",
       "package_path": "reproduction/riemann-source-audit-v1",
       "manifest_path": "reproduction/riemann-source-audit-v1/mathcase-package.json",
-      "manifest_sha256": "27b5029a3c025f1353592949920ed5333391690c26ac6cafd51129c5ca71f05c",
+      "manifest_sha256": "0c1bf971059d5e393f819167cb376d67d07b510df6a0db260996e2968495c1e2",
       "integrity_status": "PASS_INTEGRITY",
       "execution_mode": "EXPLICIT_OPT_IN_RECORDED_CHECKER",
       "checker": {
@@ -4190,7 +4190,7 @@
       "inputs": [
         {
           "path": "README.md",
-          "sha256": "836757f9a89f3a102e857d49c148692f487fb5a1be85bd958ac32e9a84d23319"
+          "sha256": "1bbb0036015a12ce372787b1cf64d57e5fe756da4b50f2f3d7520f81e36819ef"
         },
         {
           "path": "check_sources.py",

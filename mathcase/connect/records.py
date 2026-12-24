@@ -34,7 +34,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from mathcase.connect import projection, registry, structured_math
+from mathcase.connect import number_theory, projection, registry, structured_math
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -901,7 +901,11 @@ def method_text(kind: str, problem: str, answer: str, result: Any = None) -> str
         text = _METHODS[kind]
         # A count above the exact limit can rest on a stated theorem; say which.
         if kind == "prime_count" and isinstance(result, dict) and result.get("rests_on"):
-            text = f"prime count bounds resting on {result['rests_on']}"
+            rests = result["rests_on"]
+            # The stored value is kept; what is shown says who reports the proof.
+            if rests == number_theory.REST_RIEMANN:
+                rests = "the Riemann hypothesis, reported proved by others and not checked by MathCase"
+            text = f"prime count bounds resting on {rests}"
     return text + qualifications(kind, problem, answer)
 
 

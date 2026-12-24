@@ -1,6 +1,6 @@
 # Riemann Hypothesis: inspect an external proof
 
-Every nontrivial zero of the Riemann zeta function has real part one half. Levent Alpöge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published their verification the next day. The community checked both the formal statement's correspondence to the mathematical question and the validity of the proof. The release also treats generalized RH for Dirichlet L-functions. [Author's announcement](https://alpo.ge/remark.pdf) · [Lean/Mathlib joint statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
+The Riemann hypothesis says that every nontrivial zero of the Riemann zeta function has real part one half. Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof on November 20, 2026. The Lean FRO and Mathlib Initiative published a joint statement the next day certifying that the formal statement and the Lean proof are correct. The announcement, the joint statement and the verification page do not mention peer review. The release also treats generalized RH for Dirichlet L-functions, which the joint statement does not name. [Author's announcement](https://alpo.ge/remark.pdf) · [Lean/Mathlib joint statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
 
 ## Run the MathCase source check
 

@@ -403,8 +403,8 @@ class MillerPrimalityTests(unittest.TestCase):
                 # Bach's bound is strict, p < 2 (ln n)^2; every prime up to the integer bound is run, which includes those.
                 self.assertGreaterEqual(result["base_bound"], 2 * math.log(n) ** 2)
                 self.assertEqual(result["bases_tested"], len(number_theory._primes_through(result["base_bound"])))
-                self.assertIn("exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1)", data["answer_sentence"])
-                self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
+                self.assertIn("that test is exact if GRH for Dirichlet L-functions holds. Reported by others, not checked by MathCase:", data["answer_sentence"])
+                self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
                 self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
                 self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
@@ -759,8 +759,8 @@ class PrimeCountTests(unittest.TestCase):
         above = number_theory.prime_count_evidence(number_theory.PRIME_COUNT_PROVED_LIMIT + 1)
         self.assertEqual(above["rests_on"], "certified Riemann proof")
         sentence = number_theory.prime_count_sentence(number_theory.prime_count_evidence(10**30))
-        self.assertIn("because the Riemann hypothesis is proved (certified November 21, 2026; see riemann-source-audit-v1)", sentence)
-        self.assertIn("Rests on: the certified Riemann proof.", sentence)
+        self.assertIn("if the Riemann hypothesis holds. Reported by others, not checked by MathCase:", sentence)
+        self.assertIn("Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase.", sentence)
         self.assertIn("Schoenfeld's published proof, which MathCase has not replayed", sentence)
 
     def test_the_formal_door_checks_a_claimed_count(self):
@@ -826,7 +826,7 @@ class RestsOnTests(unittest.TestCase):
         result = data["receipt"]["result"]
         self.assertEqual(result["rests_on"], "certified Riemann proof")
         self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
-        self.assertIn("Rests on: the certified Riemann proof.", data["answer_sentence"])
+        self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_the_bound_itself_and_the_jaeschke_pseudoprime_are_composites_found_by_exact_computation(self):
@@ -952,7 +952,7 @@ class RobinTests(unittest.TestCase):
         self.assertEqual(data["answer_sentence"], "True — sigma(5040) = 19344. The bound e^gamma 5040 ln ln 5040 is 19237.062 (to 3 decimals). The inequality fails.")
         self.assertEqual(_call("robin", "5040", "holds")["verdict"], "NUMBER_FALSE")
         above = _call("robin", "10080", "holds")["answer_sentence"]
-        self.assertTrue(above.endswith("It holds for every number above 5040; that statement is equivalent to the Riemann hypothesis (Robin 1984), which is now a theorem (Alpöge, November 2026; certified by the Lean FRO and Mathlib Initiative; checked upstream, not replayed by MathCase)."))
+        self.assertTrue(above.endswith("It holds for every number above 5040 if the Riemann hypothesis holds, and only then (Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of the Riemann hypothesis in November 2026, and the Lean FRO and Mathlib Initiative certified it; the announcement, the joint statement and the verification page do not mention peer review."))
         self.assertNotIn("equivalent to the Riemann hypothesis", _call("robin", "5040", "fails")["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
