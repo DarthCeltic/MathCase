@@ -107,6 +107,7 @@ const LEAN = " Not checked: a Lean kernel proof for this statement yet.";
 const PLAIN = "Checked: exact computation." + LEAN;
 const CITED = "Checked: exact computation, resting on a cited result named in the answer. MathCase did not check that result itself." + LEAN;
 const CITED_WORDS = ", resting on a cited result named in the answer. MathCase did not check that result itself";
+const GENERALIZED_WORDS = ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis";
 const ASSUMED_WORDS = ", resting on the assumption stated in the answer. MathCase did not check that assumption itself";
 const UNKNOWN_WORDS = ", resting on something this board does not recognise. MathCase did not check that";
 const ASSUMED = "Checked: exact computation" + ASSUMED_WORDS + "." + LEAN;
@@ -137,8 +138,19 @@ async function main() {
     assert.equal(show(answer(undefined, { checkedBy: checker })), `Checked: ${label}.${LEAN}`);
   }
 
+  // The source audit reports no proof of the generalized hypothesis, so the board does not call it a result.
+  const generalized = answer("generalized Riemann hypothesis, proof reported by others");
+  assert.equal(show(generalized), "Checked: exact computation" + GENERALIZED_WORDS + "." + LEAN);
+  context.item = { statement: "Is 91 prime?", formalTarget: "", theoremName: "", source: "", pipeline: generalized };
+  const reviewed = vm.runInContext("claimReviewView(item)", context);
+  assert.equal(reviewed.state, "cited");
+  assert.equal(reviewed.sentence, "MathCase answered this" + GENERALIZED_WORDS + ". No Lean statement was written for it, so Lean has not checked it.");
+  const earlier = answer(undefined, {
+    nativeReceipt: { receipt_sha256: "0".repeat(64), evidence: { rests_on: "certified Riemann proof", method: "miller-strong-probable-prime-test" } }
+  });
+  assert.equal(show(earlier), "Checked: exact computation" + GENERALIZED_WORDS + "." + LEAN);
+
   for (const value of [
-    "generalized Riemann hypothesis, proof reported by others",
     "Riemann hypothesis, proof reported by others",
     "certified Riemann proof",
     "proved theorem"

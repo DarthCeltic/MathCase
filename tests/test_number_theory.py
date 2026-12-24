@@ -408,7 +408,7 @@ class MillerPrimalityTests(unittest.TestCase):
                 self.assertGreaterEqual(result["base_bound"], 2 * math.log(n) ** 2)
                 self.assertEqual(result["bases_tested"], len(number_theory._primes_through(result["base_bound"])))
                 self.assertIn("that test is exact if GRH for Dirichlet L-functions holds. Reported by others, not checked by MathCase:", data["answer_sentence"])
-                self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
+                self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked.", data["answer_sentence"])
                 self.assertTrue(data["answer_sentence"].endswith("The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed."))
                 self.assertNotIn("probabl", data["answer_sentence"].lower())
                 self.assertEqual(_call("primality", str(n), "composite")["verdict"], "NUMBER_FALSE")
@@ -830,7 +830,7 @@ class RestsOnTests(unittest.TestCase):
         result = data["receipt"]["result"]
         self.assertEqual(result["rests_on"], "generalized Riemann hypothesis, proof reported by others")
         self.assertEqual(result["base_bound"], number_theory.miller_base_bound(n))
-        self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase.", data["answer_sentence"])
+        self.assertIn("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked.", data["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
     def test_the_bound_itself_and_the_jaeschke_pseudoprime_are_composites_found_by_exact_computation(self):
@@ -957,7 +957,7 @@ class RobinTests(unittest.TestCase):
         self.assertEqual(data["answer_sentence"], "True — sigma(5040) = 19344. The bound e^gamma 5040 ln ln 5040 is 19237.062 (to 3 decimals). The inequality fails.")
         self.assertEqual(_call("robin", "5040", "holds")["verdict"], "NUMBER_FALSE")
         above = _call("robin", "10080", "holds")["answer_sentence"]
-        self.assertTrue(above.endswith("It holds for every number above 5040 if the Riemann hypothesis holds, and only then (Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a Lean proof of the Riemann hypothesis in November 2026, and the Lean FRO and Mathlib Initiative certified it; the announcement, the joint statement and the verification page do not mention peer review."))
+        self.assertTrue(above.endswith("It holds for every number above 5040 if the Riemann hypothesis holds, and only then (Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann hypothesis on November 20, 2026, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that the formal statement and the Lean proof are correct; the announcement, the joint statement and the verification page do not mention peer review (see riemann-source-audit-v1)."))
         self.assertNotIn("equivalent to the Riemann hypothesis", _call("robin", "5040", "fails")["answer_sentence"])
         self.assertEqual(catalog.replay(data["receipt"])["data"]["verdict"], "RECEIPT_VERIFIED")
 
@@ -1079,7 +1079,6 @@ RH_RESTS = "Riemann hypothesis, proof reported by others"
 # that does not rest on the Riemann hypothesis.
 ATTRIBUTED = (
     "reported proved by others and not checked by MathCase",
-    "the Lean FRO and Mathlib Initiative certified it on November 21, 2026",
     "Not yet proved in Lean",
 )
 

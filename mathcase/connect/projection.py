@@ -7,6 +7,7 @@ callers cannot provide paths or routes.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -19,6 +20,27 @@ R0B_RECEIPT_PATH = PROJECT_ROOT / "proofs" / "r0b" / "verification_receipt_r0b_p
 SYSTEM_MAP_PATH = PROJECT_ROOT / "docs" / "MATHCASE_SYSTEM_MAP.md"
 MAX_RECEIPT_BYTES = 2_000_000
 MAX_SYSTEM_MAP_BYTES = 256_000
+
+
+
+BOARD_TOKEN_LIMIT = 12_000
+BOARD_CLAIM_LIMIT = 4_000
+
+
+def claim_share_url(board_url: str, claim: str) -> str | None:
+    """The board's question-only link, or None when the board could not read it.
+
+    The limits are the board's own (decodePipelineShare): the token's length,
+    and the claim's length counted as JavaScript counts it, in UTF-16 units.
+    """
+    try:
+        if len(claim.encode("utf-16-le")) // 2 > BOARD_CLAIM_LIMIT:
+            return None
+        payload = json.dumps({"claim": claim}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    except UnicodeEncodeError:
+        return None
+    token = base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii")
+    return f"{board_url}#pipeline={token}" if len(token) <= BOARD_TOKEN_LIMIT else None
 
 
 class ConnectRefusal(RuntimeError):

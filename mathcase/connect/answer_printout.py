@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import base64
 from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
@@ -105,6 +104,8 @@ def answer_board_url(data: dict[str, Any]) -> str:
     suffix = existing[len(BOARD_URL):] if isinstance(existing, str) and existing.startswith(BOARD_URL) else ""
     if suffix.startswith(("#pipeline=", "#fraction-receipt=", "?question=")) or re.fullmatch(r"[a-z0-9_-]+\.html(?:[?#].*)?", suffix):
         return existing
+    if existing == BOARD_URL and _claim_too_long_for_a_link(data):
+        return BOARD_URL
     question = _question_for_printout(data)
     if data.get("case_id") == "structured-number-theory" and data.get("kind") == "primality" and receipt.get("answer") in {"prime", "composite"}:
         question = f"Is {receipt.get('problem')} {receipt['answer']}?"
@@ -112,9 +113,12 @@ def answer_board_url(data: dict[str, Any]) -> str:
         return EVIDENCE_INDEX_URL
     # This is the existing browser's question-only share protocol. No answer,
     # verdict, source target or receipt fingerprint is accepted from this URL.
-    payload = {"claim": question}
-    token = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).rstrip(b"=").decode("ascii")
-    return f"{BOARD_URL}#pipeline={token}" if len(token) <= 12000 else EVIDENCE_INDEX_URL
+    return projection.claim_share_url(BOARD_URL, question) or EVIDENCE_INDEX_URL
+
+
+def _claim_too_long_for_a_link(data: dict[str, Any]) -> bool:
+    claim = (data.get("pipeline") or {}).get("claim")
+    return isinstance(claim, str) and projection.claim_share_url(BOARD_URL, claim) is None
 
 
 def _answer_link_label(url: str) -> str:
@@ -461,9 +465,9 @@ def _primality_process(evidence: Any = None) -> list[str]:
             steps.append(f"Used the finite bound in {number_theory.SORENSON_WEBSTER_CITATION}; no hypothesis is needed.")
         else:
             steps.append(f"Used the recorded base cutoff {evidence['base_bound']}. The test is exact if the generalized Riemann hypothesis for "
-                         "Dirichlet L-functions (Dirichlet-GRH) holds; a Lean proof of it is reported by others and not checked by MathCase. "
+                         f"Dirichlet L-functions (Dirichlet-GRH) holds. {number_theory.GRH_RELEASE} "
                          f"The step from the hypothesis to the test is {number_theory.PRIMALITY_STEP}.")
-            steps.append("The Riemann source audit checks pinned source identity; it is not a Lean proof replay.")
+            steps.append("The Riemann source audit checks pinned source identity; it does not replay any proof.")
         return steps
     return ["The receipt records the primality method; no trial-division run is claimed."]
 
@@ -743,11 +747,19 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
         current = number_theory.current_reading(receipt)
         if rests == number_theory.EARLIER_REST_RIEMANN:
             sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
+        elif rests == number_theory.REST_GRH:
+            # The stored value speaks of a reported proof, which the source audit does not record for this hypothesis.
+            sentence += f' Recorded value: "{rests}". {number_theory.GRH_UNCHECKED}'
         elif rests:
             sentence += f" Rests on: {rests}."
-        if current:
+        if current == number_theory.REST_GRH:
+            sentence += f" Current reading: the {_GRH_NAMED}. {number_theory.GRH_UNCHECKED}"
+        elif current:
             sentence += f" Current reading: {current}."
     return sentence
+
+
+_GRH_NAMED = "generalized Riemann hypothesis for Dirichlet L-functions"
 
 
 def _check_answer(data: dict[str, Any], receipt: dict[str, Any] | None) -> str | None:
@@ -1137,7 +1149,8 @@ def render_printout(result: dict[str, Any]) -> str:
     lines.extend([
         f"**Not checked:** {not_checked}",
         f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
-        f"**{link_kind}:** [{link_label}]({board_url})",
+        f"**{link_kind}:** [{link_label}]({board_url})"
+        + (" — the question was too long to carry in a link." if board_url == BOARD_URL and _claim_too_long_for_a_link(data) else ""),
         f"**How MathCase checked it:** {' '.join(process)}",
     ])
     return "\n".join(lines)

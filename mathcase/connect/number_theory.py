@@ -52,7 +52,7 @@ MAX_TERMS = 10000
 # products: if every prime up to the bound were in H, every integer up to the
 # bound would be, against Bach's theorem.  So some prime up to the bound is a
 # witness.  A prime base that divides n is not a unit and is itself a witness.  That hypothesis is
-# reported proved by others and is not checked here (package riemann-source-audit-v1).  A composite is
+# not checked here; package riemann-source-audit-v1 records no proof of it.  A composite is
 # certified by its witness alone and needs no hypothesis.
 MAX_PRIMALITY_DIGITS = 1000
 # A prime needs every prime base up to the bound.  Measured on the worst case
@@ -110,6 +110,10 @@ _CAVEATS = {
     "assumed": ", resting on the assumption stated in the answer. MathCase did not check that assumption itself",
     "unknown": ", resting on something this version does not recognise. MathCase did not check that",
 }
+# The generalized hypothesis is not a result anyone here can cite: the source audit reports no proof of it.
+_GENERALIZED_CAVEAT = (
+    ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis"
+)
 # An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
 _IDONEAL_CAVEAT = (
     ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca "
@@ -171,6 +175,8 @@ def rests_caveat(receipt: object) -> str:
     if isinstance(receipt, dict) and (receipt.get("operation") == "is_idoneal" or receipt.get("kind") == "idoneal"):
         return _IDONEAL_CAVEAT
     rests, part = _rests_record(receipt)
+    if rests == REST_GRH or current_reading(receipt) == REST_GRH:
+        return _GENERALIZED_CAVEAT
     if rests is None and part is not None:
         # No answer sentence names this one, so say what the receipt itself records.
         named = _recorded_basis(part)
@@ -188,6 +194,32 @@ def checked_line(receipt: object, replayed: bool = False) -> str:
             "stated in the answer", "recorded in the receipt")
     return f"Checked with exact arithmetic{words}. Not yet proved in Lean."
 _PRIMALITY_HYPOTHESIS_HEAD = "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions)"
+# What riemann-source-audit-v1 records about the announcement and the release, in one
+# place so that every answer says the same.  For the generalized hypothesis it records
+# only that the release treats it and that the joint statement does not name it.
+_ANNOUNCED = (
+    "Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann "
+    "hypothesis on November 20, 2026"
+)
+_NO_PEER_REVIEW = (
+    "; the announcement, the joint statement and the verification page do not mention peer review "
+    "(see riemann-source-audit-v1)."
+)
+RH_RELEASE = (
+    f"{_ANNOUNCED}, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that "
+    f"the formal statement and the Lean proof are correct{_NO_PEER_REVIEW}"
+)
+# The generalized hypothesis has no reported proof here: the record's own order, so that "the release" follows
+# the sentences that introduce it.
+_TREATED = (
+    "the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the joint statement "
+    "does not name"
+)
+GRH_RELEASE = RH_RELEASE.replace(" (see riemann-source-audit-v1).", f"; {_TREATED} (see riemann-source-audit-v1).")
+GRH_UNCHECKED = (
+    "MathCase has not checked that hypothesis; riemann-source-audit-v1 records only that the release treats it and the "
+    "joint statement does not name it."
+)
 _STORED_HYPOTHESIS = (
     _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "
     "(Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test, not replayed by MathCase)"
@@ -343,7 +375,7 @@ def primality_evidence(n: int) -> dict[str, Any]:
     Composite: the smallest prime base that fails Miller's test (a witness; one
     modular power re-checks it, with no hypothesis).  Prime: every prime base up
     to miller_base_bound(n) passes; exact if the generalized Riemann
-    hypothesis for Dirichlet L-functions holds (a proof is reported by others).  Raises a refusal when n has
+    hypothesis for Dirichlet L-functions holds (not checked here).  Raises a refusal when n has
     more than MAX_PRIMALITY_DIGITS digits or is too large to certify as prime.
     """
     if not isinstance(n, int) or isinstance(n, bool) or n <= MAX_ABS:
@@ -442,11 +474,8 @@ def primality_sentence(n: int, evidence: dict[str, Any], claimed: str | None = N
         joiner = ". "
         detail = (
             f"MathCase ran Miller's test for every prime base up to {evidence['base_bound']}; that test is exact if "
-            "GRH for Dirichlet L-functions holds. Reported by others, not checked by MathCase: the Lean release of "
-            "November 20, 2026 (Levent Alpöge, working with Claude) includes that hypothesis, and the verification page the "
-            "joint statement points to lists it as checked; the announcement, the joint statement and the verification page do not mention peer review "
-            f"(see {PRIMALITY_SOURCE_PACKAGE}). "
-            + ("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase. " if evidence.get("rests_on") else "")
+            f"GRH for Dirichlet L-functions holds. {GRH_RELEASE} "
+            + ("Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked. " if evidence.get("rests_on") else "")
             + f"The step from GRH to this test is {PRIMALITY_STEP}."
         )
     else:
@@ -483,7 +512,7 @@ def primality_work(n: int, evidence: dict[str, Any]) -> str:
     return (
         f"Wrote {n} − 1 = 2^{twos} × d with d odd. All {evidence['bases_tested']} prime bases through {evidence['last_base']} pass Miller's test; "
         f"the bound is {evidence['base_bound']}, which is at least 2 (ln n)^2. By Bach (1990, Theorem 2), if {PRIMALITY_HYPOTHESIS} holds, "
-        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. Others report a Lean proof of that hypothesis (November 2026), which MathCase has not checked (see {PRIMALITY_SOURCE_PACKAGE}); the step is {PRIMALITY_STEP}."
+        f"that is enough to prove n prime; the bound needs that hypothesis for Dirichlet L-functions only, not Dedekind or Hecke L-functions. {GRH_UNCHECKED} The step is {PRIMALITY_STEP}."
     )
 
 
@@ -710,9 +739,7 @@ def robin_sentence(n: int, evidence: dict[str, Any], claimed: str | None = None)
     if n > ROBIN_THEOREM_FROM:
         fact += (
             f" It holds for every number above {ROBIN_THEOREM_FROM} if the Riemann hypothesis holds, and only then "
-            "(Robin 1984). Reported by others, not checked by MathCase: Levent Alpöge, working with Claude, released a "
-            "Lean proof of the Riemann hypothesis in November 2026, and the Lean FRO and Mathlib Initiative certified "
-            "it; the announcement, the joint statement and the verification page do not mention peer review."
+            f"(Robin 1984). {RH_RELEASE}"
         )
     if claimed is None:
         return fact
@@ -1216,10 +1243,7 @@ def prime_count_basis(evidence: dict[str, Any]) -> str:
         )
     sentence = (
         "MathCase did not count them. It computed li(x) and used Schoenfeld's 1976 bound, which holds for every x "
-        "above 2657 if the Riemann hypothesis holds. Reported by others, not checked by MathCase: Levent Alpöge, "
-        "working with Claude, released a Lean proof of the Riemann hypothesis on November 20, 2026, and the Lean FRO "
-        "and Mathlib Initiative certified it on November 21, 2026; the announcement, the joint statement and the "
-        "verification page do not mention peer review (see riemann-source-audit-v1). "
+        f"above 2657 if the Riemann hypothesis holds. {RH_RELEASE} "
     )
     if evidence.get("rests_on"):
         sentence += "Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase. "

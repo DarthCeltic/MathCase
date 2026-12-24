@@ -17,12 +17,16 @@ CITED_LINE = (
     "Checked with exact arithmetic, resting on a cited result named in the answer. "
     "MathCase did not check that result itself. Not yet proved in Lean."
 )
+GENERALIZED_LINE = (
+    "Checked with exact arithmetic, resting on the generalized Riemann hypothesis for Dirichlet L-functions. "
+    "MathCase did not check that hypothesis. Not yet proved in Lean."
+)
 IDONEAL_LINE = (
     "Checked with exact arithmetic, resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it "
     "is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself. Not yet proved in Lean."
 )
 RH_REST = "Rests on: the Riemann hypothesis, reported proved by others and not checked by MathCase."
-GRH_REST = "Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, reported proved by others and not checked by MathCase."
+GRH_REST = "Rests on: the generalized Riemann hypothesis for Dirichlet L-functions, which MathCase has not checked."
 THEOREM_REST = "Rests on: a proved theorem."
 COMPUTED = "Computed; no claimed value was compared. "
 
@@ -66,11 +70,11 @@ class WholeNumberCheckTests(unittest.TestCase):
                 self.assertNotIn("guaranteed range", printout)
 
     def test_a_large_prime_verdict_qualifies_the_scope_line(self):
-        for number in ("1000000000039", M127):
+        for number, rest_line in (("1000000000039", CITED_LINE), (M127, GENERALIZED_LINE)):
             for claim in ("prime", "composite"):
                 with self.subTest(number=number, claim=claim):
                     result = fraction_server.mathcase_check_math("primality", number, claim)
-                    line = f"{WHOLE_NUMBER_SCOPE} {CITED_LINE}"
+                    line = f"{WHOLE_NUMBER_SCOPE} {rest_line}"
                     self.assertEqual(result["data"]["not_checked"], line)
                     self.assertEqual(_line(render_printout(result), "Not checked"), line)
 
@@ -97,7 +101,8 @@ class RegisteredCaseTests(unittest.TestCase):
             with self.subTest(operation=operation, number=number, expected=expected):
                 printout = render_printout(_case(operation, {"n": number}, expected))
                 self.assertIn(rest, _line(printout, "Answer"))
-                self.assertTrue(_line(printout, "Not checked").endswith(" " + CITED_LINE))
+                expected_line = GENERALIZED_LINE if rest == GRH_REST else CITED_LINE
+                self.assertTrue(_line(printout, "Not checked").endswith(" " + expected_line))
 
     def test_a_computed_value_is_reported_as_computed_and_not_compared(self):
         for operation, arguments, body in (
@@ -126,7 +131,8 @@ class RegisteredCaseTests(unittest.TestCase):
                 answer = _line(printout, "Answer")
                 self.assertTrue(answer.startswith(COMPUTED), answer)
                 self.assertIn(rest, answer)
-                self.assertTrue(_line(printout, "Not checked").endswith(" " + CITED_LINE))
+                expected_line = GENERALIZED_LINE if rest == GRH_REST else CITED_LINE
+                self.assertTrue(_line(printout, "Not checked").endswith(" " + expected_line))
 
     def test_uncertified_results_keep_the_current_sentence(self):
         refused = _case("is_prime", {}, None)
@@ -142,7 +148,7 @@ class TeachingTests(unittest.TestCase):
         end = ". The receipt can be checked again; it does not prove a broader theorem and no AI service was called."
         for question, caveat in (
             ("Is 91 prime?", ""),
-            (f"Is {M127} prime?", ", resting on a cited result named in the answer. MathCase did not check that result itself"),
+            (f"Is {M127} prime?", ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis"),
         ):
             with self.subTest(question=question):
                 state = fraction_server.pipeline.start_pipeline(question)["data"]["pipeline"]
@@ -162,7 +168,7 @@ UNCHANGED = [
     ('plain', 'Is 2^31 - 1 prime?',
      "3db730b7c0d2d074ee4067583d9328ef326e3c8ed78a96002c101c9443a8279c"),
     ('plain', "Does Robin's inequality hold for 10080?",
-     "c1a282bd196ca02081d85567e04490f1c962fd26a3b66d073f718b0200afd204"),
+     "faba8ae4105d4f27844301b5a63b41666fd3978c0eb0e69272466c0fcc720a6d"),
     ('plain', 'What is the square root of 2?',
      "b39b9eab1184fdad1efff2160cb294075b2716917ce436c74a80969c3c689887"),
     ('math', ('prime_count', '100', '25'),
@@ -182,7 +188,7 @@ UNCHANGED = [
     ('math', ('primality', '1000000000000000000000000000001', 'prime'),
      "8646a6790be66977c61deabc4080f4410d61fd45c9cbb142e9740b79b23860d5"),
     ('math', ('robin', '10080', 'holds'),
-     "598c0ee5059ce85b2abcbbc81f80a366ae28b749374476f20456d26029460265"),
+     "356ee20f0c13067e401836376b820531cce2f4083b79757038678af9d676973f"),
     ('math', ('gcd', '12,18', '6'),
      "79e407901b5ae7565c1c989302d2890b8c376ab8555fdf7dd64333a50be105ee"),
     ('case', ('is_prime', {'n': 7}, True),
