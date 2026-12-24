@@ -116,6 +116,19 @@ class ReleaseWordingTests(unittest.TestCase):
                 self.assertNotRegex(text, PROVED_GRH)
                 self.assertNotIn("Lean proof replay", text)
 
+    def test_the_generalized_hypothesis_is_never_called_a_cited_result(self):
+        saved = json.loads((ROOT / "tests" / "fixtures" / "receipts_before_attribution.json").read_text(encoding="utf-8"))
+        fresh = fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")
+        results = [fresh, fraction_server.mathcase_replay(fresh["data"]["receipt"]),
+                   fraction_server.mathcase_replay(saved["v2_is_prime_2_127_minus_1"])]
+        for index, result in enumerate(results):
+            with self.subTest(index=index):
+                shown = render_printout(result)
+                self.assertIn(
+                    "resting on the generalized Riemann hypothesis for Dirichlet L-functions. "
+                    "MathCase did not check that hypothesis", shown)
+                self.assertNotIn("cited result", shown)
+
     def test_a_replayed_generalized_receipt_shows_its_stored_value_as_recorded(self):
         fresh = fraction_server.mathcase_check_math("primality", str(2**127 - 1), "prime")["data"]["receipt"]
         shown = render_printout(fraction_server.mathcase_replay(fresh))

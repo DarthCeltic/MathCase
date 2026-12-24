@@ -669,6 +669,20 @@ const restsOnStates = {
 // An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
 const idonealCaveat = ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself";
 
+// The source audit reports no proof of the generalized hypothesis, so it is never called a cited result.
+const generalizedCaveat = ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis";
+
+function restsOnGeneralized(run) {
+  return [run?.nativeReceipt, run?.formalization?.native_receipt].some(receipt => [receipt?.evidence, receipt?.result].some(part => {
+    if (!part || typeof part !== "object") return false;
+    if (part.rests_on === "generalized Riemann hypothesis, proof reported by others") return true;
+    // The same reading of an older receipt as number_theory.current_reading.
+    const older = part.rests_on === "certified Riemann proof"
+      || (part.rests_on == null && String(part.hypothesis).startsWith("generalized Riemann hypothesis for Dirichlet L-functions only"));
+    return older && part.method === "miller-strong-probable-prime-test";
+  }));
+}
+
 // A receipt saved before "rests_on" existed: a named hypothesis or a range is not unconditional.
 function legacyRecord(run) {
   for (const receipt of [run?.nativeReceipt, run?.formalization?.native_receipt]) {
@@ -718,6 +732,7 @@ function restsOnBasis(run) {
 // Empty when the verdict rests on nothing else, so those lines read as they always have.
 function restsOnCaveat(run) {
   if (restsOn(run) === "idoneal equivalence") return idonealCaveat;
+  if (restsOnGeneralized(run)) return generalizedCaveat;
   const older = legacyRecord(run);
   return older ? legacyCaveat(older) : restsOnCaveats[restsOnBasis(run)];
 }
@@ -816,6 +831,8 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
   // The "cited" sentence says the result is named in the answer; an idoneal answer does not name it.
   if (state === "cited" && restsOn(item.pipeline) === "idoneal equivalence") {
     sentence = `MathCase answered this${idonealCaveat}. No Lean statement was written for it, so Lean has not checked it.`;
+  } else if (state === "cited" && restsOnGeneralized(item.pipeline)) {
+    sentence = `MathCase answered this${generalizedCaveat}. No Lean statement was written for it, so Lean has not checked it.`;
   }
   return { state, sentence, checks };
 }

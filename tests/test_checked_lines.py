@@ -17,6 +17,10 @@ CITED_LINE = (
     "Checked with exact arithmetic, resting on a cited result named in the answer. "
     "MathCase did not check that result itself. Not yet proved in Lean."
 )
+GENERALIZED_LINE = (
+    "Checked with exact arithmetic, resting on the generalized Riemann hypothesis for Dirichlet L-functions. "
+    "MathCase did not check that hypothesis. Not yet proved in Lean."
+)
 IDONEAL_LINE = (
     "Checked with exact arithmetic, resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it "
     "is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself. Not yet proved in Lean."
@@ -66,11 +70,11 @@ class WholeNumberCheckTests(unittest.TestCase):
                 self.assertNotIn("guaranteed range", printout)
 
     def test_a_large_prime_verdict_qualifies_the_scope_line(self):
-        for number in ("1000000000039", M127):
+        for number, rest_line in (("1000000000039", CITED_LINE), (M127, GENERALIZED_LINE)):
             for claim in ("prime", "composite"):
                 with self.subTest(number=number, claim=claim):
                     result = fraction_server.mathcase_check_math("primality", number, claim)
-                    line = f"{WHOLE_NUMBER_SCOPE} {CITED_LINE}"
+                    line = f"{WHOLE_NUMBER_SCOPE} {rest_line}"
                     self.assertEqual(result["data"]["not_checked"], line)
                     self.assertEqual(_line(render_printout(result), "Not checked"), line)
 
@@ -97,7 +101,8 @@ class RegisteredCaseTests(unittest.TestCase):
             with self.subTest(operation=operation, number=number, expected=expected):
                 printout = render_printout(_case(operation, {"n": number}, expected))
                 self.assertIn(rest, _line(printout, "Answer"))
-                self.assertTrue(_line(printout, "Not checked").endswith(" " + CITED_LINE))
+                expected_line = GENERALIZED_LINE if rest == GRH_REST else CITED_LINE
+                self.assertTrue(_line(printout, "Not checked").endswith(" " + expected_line))
 
     def test_a_computed_value_is_reported_as_computed_and_not_compared(self):
         for operation, arguments, body in (
@@ -126,7 +131,8 @@ class RegisteredCaseTests(unittest.TestCase):
                 answer = _line(printout, "Answer")
                 self.assertTrue(answer.startswith(COMPUTED), answer)
                 self.assertIn(rest, answer)
-                self.assertTrue(_line(printout, "Not checked").endswith(" " + CITED_LINE))
+                expected_line = GENERALIZED_LINE if rest == GRH_REST else CITED_LINE
+                self.assertTrue(_line(printout, "Not checked").endswith(" " + expected_line))
 
     def test_uncertified_results_keep_the_current_sentence(self):
         refused = _case("is_prime", {}, None)
@@ -142,7 +148,7 @@ class TeachingTests(unittest.TestCase):
         end = ". The receipt can be checked again; it does not prove a broader theorem and no AI service was called."
         for question, caveat in (
             ("Is 91 prime?", ""),
-            (f"Is {M127} prime?", ", resting on a cited result named in the answer. MathCase did not check that result itself"),
+            (f"Is {M127} prime?", ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis"),
         ):
             with self.subTest(question=question):
                 state = fraction_server.pipeline.start_pipeline(question)["data"]["pipeline"]

@@ -45,6 +45,10 @@ CITED_LINE = (
     "Checked with exact arithmetic, resting on a cited result named in the answer. "
     "MathCase did not check that result itself. Not yet proved in Lean."
 )
+GENERALIZED_LINE = (
+    "Checked with exact arithmetic, resting on the generalized Riemann hypothesis for Dirichlet L-functions. "
+    "MathCase did not check that hypothesis. Not yet proved in Lean."
+)
 ASSUMED_LINE = (
     "Checked with exact arithmetic, resting on the assumption stated in the answer. "
     "MathCase did not check that assumption itself. Not yet proved in Lean."
@@ -63,13 +67,13 @@ class CheckedLineTests(unittest.TestCase):
         self.assertIn(f"\n**Not checked:** {line}\n", render_printout(result))
 
     def test_a_verdict_resting_on_a_cited_result_says_so(self):
-        for question in (
-            "Is 170141183460469231731687303715884105727 prime?",
-            "How many primes are below a googol?",
-            "Is 1000000000039 prime?",
+        for question, line in (
+            ("Is 170141183460469231731687303715884105727 prime?", GENERALIZED_LINE),
+            ("How many primes are below a googol?", CITED_LINE),
+            ("Is 1000000000039 prime?", CITED_LINE),
         ):
             with self.subTest(question=question):
-                self._assert_line(fraction_server.mathcase_plain_question(question), CITED_LINE)
+                self._assert_line(fraction_server.mathcase_plain_question(question), line)
 
     def test_every_rests_on_value_has_its_line(self):
         envelope = fraction_server.pipeline.start_pipeline("How many primes are below 100?")
@@ -77,7 +81,7 @@ class CheckedLineTests(unittest.TestCase):
             number_theory.REST_EXACT: PLAIN_LINE,
             number_theory.REST_THEOREM: CITED_LINE,
             number_theory.REST_RIEMANN: CITED_LINE,
-            number_theory.REST_GRH: CITED_LINE,
+            number_theory.REST_GRH: GENERALIZED_LINE,
             number_theory.EARLIER_REST_RIEMANN: CITED_LINE,
             number_theory.REST_ASSUMPTION: ASSUMED_LINE,
         }

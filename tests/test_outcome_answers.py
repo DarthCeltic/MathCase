@@ -189,7 +189,8 @@ class ReplayAnswerTests(unittest.TestCase):
                 line = answer(result)
                 self.assertTrue(line.startswith(REPLAYED + "CONCRETE_COMPUTED"), line)
                 self.assertTrue(line.endswith(cited_words(rests)), line)
-                self.assertIn("resting on a cited result", render_printout(result).split("**Not checked:**")[1])
+                basis = GENERALIZED_BASIS if rests == number_theory.REST_GRH else "resting on a cited result"
+                self.assertIn(basis, render_printout(result).split("**Not checked:**")[1])
 
     def test_a_replayed_idoneal_receipt_names_its_equivalence(self):
         line = answer(replay_of(check(*_concrete("is_idoneal", {"n": 1848}, True))))
@@ -357,10 +358,14 @@ class RecordedFailureTests(unittest.TestCase):
                 self.assertEqual(answer(fraction_server.mathcase_replay(envelope)), expected)
 
 
+GENERALIZED_BASIS = "resting on the generalized Riemann hypothesis for Dirichlet L-functions"
+
+
 def cited_words(rests: str) -> str:
     if rests != number_theory.REST_GRH:
         return CITED + rests + "."
-    return CITED.replace("Rests on: ", f'Recorded value: "{rests}". {number_theory.GRH_UNCHECKED}')
+    return (f" Checked with exact arithmetic, {GENERALIZED_BASIS}. MathCase did not check that hypothesis. "
+            f'Not yet proved in Lean. Recorded value: "{rests}". {number_theory.GRH_UNCHECKED}')
 
 
 def current_reading_words(current: str) -> str:
@@ -383,8 +388,7 @@ class OlderReceiptTests(unittest.TestCase):
                     named = "resting on a cited result (the receipt records that its bound needs the Riemann hypothesis)"
                     current = number_theory.REST_RIEMANN
                 else:
-                    named = ("resting on a cited result (the receipt records its hypothesis as the generalized Riemann "
-                             "hypothesis for Dirichlet L-functions)")
+                    named = GENERALIZED_BASIS
                     current = number_theory.REST_GRH
                 self.assertIn(named, answer(result))
                 self.assertTrue(answer(result).endswith(current_reading_words(current)), answer(result))
@@ -743,7 +747,9 @@ class ReplayWordingTests(unittest.TestCase):
                 printout = render_printout(fraction_server.mathcase_replay(receipt))
                 self.assertNotIn("named in the answer", printout)
                 if number_theory.stored_rests_on(receipt) not in (None, number_theory.EARLIER_REST_RIEMANN):
-                    self.assertIn("resting on a cited result recorded in the receipt. ", printout)
+                    basis = (GENERALIZED_BASIS if number_theory.stored_rests_on(receipt) == number_theory.REST_GRH
+                             else "resting on a cited result recorded in the receipt")
+                    self.assertIn(basis + ". ", printout)
                     stored = number_theory.stored_rests_on(receipt)
                     self.assertIn(f'Recorded value: "{stored}".' if stored == number_theory.REST_GRH else f"Rests on: {stored}.", printout)
 

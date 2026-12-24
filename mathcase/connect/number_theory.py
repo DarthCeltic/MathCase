@@ -110,6 +110,10 @@ _CAVEATS = {
     "assumed": ", resting on the assumption stated in the answer. MathCase did not check that assumption itself",
     "unknown": ", resting on something this version does not recognise. MathCase did not check that",
 }
+# The generalized hypothesis is not a result anyone here can cite: the source audit reports no proof of it.
+_GENERALIZED_CAVEAT = (
+    ", resting on the generalized Riemann hypothesis for Dirichlet L-functions. MathCase did not check that hypothesis"
+)
 # An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
 _IDONEAL_CAVEAT = (
     ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca "
@@ -171,6 +175,8 @@ def rests_caveat(receipt: object) -> str:
     if isinstance(receipt, dict) and (receipt.get("operation") == "is_idoneal" or receipt.get("kind") == "idoneal"):
         return _IDONEAL_CAVEAT
     rests, part = _rests_record(receipt)
+    if rests == REST_GRH or current_reading(receipt) == REST_GRH:
+        return _GENERALIZED_CAVEAT
     if rests is None and part is not None:
         # No answer sentence names this one, so say what the receipt itself records.
         named = _recorded_basis(part)
