@@ -397,14 +397,65 @@ def check(inputs: dict[str, Any]) -> dict[str, Any]:
     return _result(_evaluate(inputs))
 
 
+def _decimalize_terminating_arguments(value: Any, *, path: str = "argument") -> Any:
+    """Translate saved terminating fraction spellings back to checker input.
+
+    Concrete receipts intentionally canonicalize exact decimal inputs as
+    fractions.  Replaying must therefore normalize both schema generations
+    without mutating the saved packet or accepting a non-terminating value
+    that the typed connector could not have produced.
+    """
+    if isinstance(value, list):
+        return [
+            _decimalize_terminating_arguments(item, path=f"{path}[{index}]")
+            for index, item in enumerate(value)
+        ]
+    if isinstance(value, dict):
+        return {
+            key: _decimalize_terminating_arguments(item, path=f"{path}.{key}")
+            for key, item in value.items()
+        }
+    if not isinstance(value, str) or "/" not in value:
+        return value
+    try:
+        fraction = Fraction(value.replace(" ", ""))
+    except (TypeError, ValueError, ZeroDivisionError) as exc:
+        raise projection.ConnectRefusal(
+            "REPLAY_INVALID", f"The {path} is not an exact terminating fraction."
+        ) from exc
+    denominator = abs(fraction.denominator)
+    twos = fives = 0
+    while denominator % 2 == 0:
+        denominator //= 2
+        twos += 1
+    while denominator % 5 == 0:
+        denominator //= 5
+        fives += 1
+    if denominator != 1:
+        raise projection.ConnectRefusal(
+            "REPLAY_INVALID", f"The {path} is not an exact terminating fraction."
+        )
+    places = max(twos, fives)
+    scaled = fraction * (10 ** places)
+    digits = str(abs(scaled.numerator)).rjust(places + 1, "0")
+    if places:
+        digits = digits[:-places] + "." + digits[-places:]
+        digits = digits.rstrip("0").rstrip(".")
+    return ("-" if scaled.numerator < 0 else "") + (digits or "0")
+
+
 def replay(packet: object) -> dict[str, Any]:
     if not isinstance(packet, dict) or packet.get("schema") not in {SCHEMA, SCHEMA_V2}:
         raise projection.ConnectRefusal("REPLAY_UNSUPPORTED", f"Use schema {SCHEMA} or {SCHEMA_V2}.")
     # A v2 receipt saved before "rests_on" existed (a Mersenne or prime-count one) replays in its old form.
+    # This is the one replay path: the public catalog and the MCP tool come here too.
     saved = packet.get("evidence")
     legacy = isinstance(saved, dict) and "rests_on" not in saved
+    # Receipts write exact decimal inputs as fractions; the checker takes decimals.
+    inputs = {key: packet.get(key) for key in ("operation", "arguments", "expected")}
+    inputs["arguments"] = _decimalize_terminating_arguments(inputs["arguments"], path="arguments")
     with number_theory.earlier_wording(number_theory.saved_in_earlier_wording(saved)):
-        expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"], legacy=legacy)
+        expected = _evaluate(inputs, schema=packet["schema"], legacy=legacy)
     if _canonical(packet) != _canonical(expected):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

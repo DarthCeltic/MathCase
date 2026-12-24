@@ -1195,5 +1195,70 @@ class ReceiptWordingTests(unittest.TestCase):
         for value in (OLD_RESTS, GRH_RESTS, RH_RESTS):
             self.assertEqual(states.get(value), "cited")
 
+_FIXTURES = ("receipts_before_rests_on.json", "receipts_before_attribution.json")
+
+
+def _saved_receipts() -> dict[str, dict]:
+    folder = Path(__file__).parent / "fixtures"
+    return {f"{name}:{key}": receipt for name in _FIXTURES
+            for key, receipt in json.loads((folder / name).read_text(encoding="utf-8")).items()}
+
+
+class PublicReplayTests(unittest.TestCase):
+    """The replay a person reaches: catalog.replay and the mathcase_replay tool, not the module functions."""
+
+    def _verified(self, receipt: dict) -> None:
+        for replay in (catalog.replay, fraction_server.mathcase_replay):
+            result = replay(json.loads(json.dumps(receipt)))
+            self.assertEqual(result.get("data", {}).get("verdict"), "RECEIPT_VERIFIED", result.get("code"))
+            self.assertEqual(result["data"]["receipt"], receipt)
+
+    def test_every_saved_receipt_replays_publicly(self):
+        saved = _saved_receipts()
+        self.assertEqual(len(saved), 23)
+        for name, receipt in saved.items():
+            with self.subTest(name=name):
+                self._verified(receipt)
+
+    def test_fresh_receipts_replay_publicly(self):
+        fresh = _new_receipts()
+        for question in ("Is 2^127 - 1 + 0 prime?", "How many primes are below a googol?"):
+            fresh[question] = fraction_server.mathcase_plain_question(question)["data"]["receipt"]
+        fresh["decimal arguments"] = concrete_math.check(
+            {"operation": "mean", "arguments": {"values": ["0.5", "1.25"]}, "expected": None})["data"]["receipt"]
+        for name, receipt in fresh.items():
+            with self.subTest(name=name):
+                self._verified(receipt)
+
+    def test_forged_receipts_are_rejected_publicly(self):
+        forged = {}
+        for name, receipt in _new_receipts().items():
+            key = "result" if receipt["schema"] == number_theory.SCHEMA else "evidence"
+            counting = "count" in name
+            own = RH_RESTS if counting else GRH_RESTS
+            old, new = (OLD_NEEDS, NEW_NEEDS) if counting else (OLD_HYPOTHESIS, NEW_HYPOTHESIS)
+            # Earlier text with no rests_on is not listed: that is what an older receipt looks like.
+            for text, rest in ((old, own), (new, OLD_RESTS), (new, None), (old, GRH_RESTS if counting else RH_RESTS)):
+                evidence = json.loads(json.dumps(receipt[key]))
+                if counting:
+                    evidence["ledger"]["needs"] = text
+                else:
+                    evidence["hypothesis"] = text
+                if rest is None:
+                    del evidence["rests_on"]
+                else:
+                    evidence["rests_on"] = rest
+                forged[f"{name}:{text[-20:]}:{rest}"] = _sealed({**receipt, key: evidence})
+        for name, receipt in _saved_receipts().items():
+            if receipt["schema"] != number_theory.SCHEMA and "evidence" in receipt:
+                forged[f"{name}:result"] = _sealed({**receipt, "result": "forged"})
+        for name, receipt in forged.items():
+            with self.subTest(name=name):
+                with self.assertRaises(projection.ConnectRefusal) as refused:
+                    catalog.replay(receipt)
+                self.assertEqual(refused.exception.code, "REPLAY_MISMATCH" if receipt["schema"] != number_theory.SCHEMA else "NUMBER_RECEIPT_MISMATCH")
+                self.assertIn("code", fraction_server.mathcase_replay(receipt))
+                self.assertNotIn("data", fraction_server.mathcase_replay(receipt))
+
 if __name__ == "__main__":
     unittest.main()
