@@ -593,6 +593,8 @@ def series_of(rows: list[dict[str, Any]], constants: dict[str, Any]) -> tuple[di
 
 
 def bound_counts(rows: list[dict[str, Any]], constants: dict[str, Any]) -> dict[str, Any]:
+    """The summary of a package's rows; constants are those the registry's published tables list."""
+    carried = {row["statement"]["constant"] for row in rows}
     views, notes = series_of(rows, constants)
     by_evidence = {name: 0 for name in EVIDENCE_CLASSES}
     for row in rows:
@@ -603,10 +605,12 @@ def bound_counts(rows: list[dict[str, Any]], constants: dict[str, Any]) -> dict[
         "literature_rows": len(rows) - certificate,
         "certificate_only_rows": certificate,
         "rows_by_registry_evidence": by_evidence,
-        "constants_with_rows": len(constants),
+        "constants_with_rows": len(carried),
+        "constants_in_registry_published_tables": len(carried & set(constants)),
+        "constants_outside_published_tables": len(carried - set(constants)),
         "series_with_two_or_more_dates": sum(
             len({row["statement"]["date"] for row in view[side]["dated"]}) > 1
-            for key, view in views.items() if key in constants for side in ("lower", "upper")),
+            for view in views.values() for side in ("lower", "upper")),
         "series_notes": {kind: sum(kind in found for found in notes.values()) for kind in SERIES_NOTES},
     }
 
@@ -1018,8 +1022,18 @@ def load_package(directory: Path) -> dict[str, Any]:
                 series.setdefault(statement["constant"], []).append(row)
         loaded.update(constants=constants, references=data.get("references", {}), rows_of=series,
                       not_carried=data.get("not_carried", {}),
-                      series=[key for key in series if key in constants], views={})
+                      # Every constant with a row has a series; those the registry publishes come first.
+                      series=sorted(series, key=lambda key: key not in constants), views={})
     return loaded
+
+
+OMITTED_NOTE = ("The registry's published tables do not list this constant; these rows are read from its "
+                "repository at the pinned revision.")
+
+
+def constant_of(package: dict[str, Any], key: str) -> dict[str, Any]:
+    """A constant's description.  One the registry's published tables omit has only its id."""
+    return package["constants"].get(key) or {"name": key}
 
 
 def view_of(package: dict[str, Any], constant: str) -> tuple[dict[str, Any], dict[int, list[str]]]:
@@ -1317,8 +1331,9 @@ def _search_index(root: Path, signature: tuple) -> list[tuple[str, int | str, se
         source = package["source"]
         # Bounds are found by their constant, not row by row.
         for key in package.get("series", {}):
-            constant = package["constants"][key]
-            text = [source_id, source["name"], key, constant["name"], constant["family"], constant["subject_class"],
+            constant = constant_of(package, key)
+            text = [source_id, source["name"], key, constant["name"], constant.get("family", ""),
+                    constant.get("subject_class", ""),
                     "bound bounds lower upper best recorded history series"]
             rows.append((source_id, key, set(re.findall(r"[a-z0-9]+", " ".join(text).casefold()))))
         for number, record in package["records"].items():
@@ -1404,6 +1419,9 @@ def attach(result: dict, question: str) -> dict:
         })
         if "rows_of" in package:
             rows[-1]["source"] = f"{package['source']['name']} registry at revision {package['source']['revision']}"
+            key = number if isinstance(number, str) else package["records"][number]["statement"]["constant"]
+            if key not in package["constants"]:
+                rows[-1]["note"] = OMITTED_NOTE
         if _wire_size(result) > MAX_WIRE_BYTES:
             rows.pop()
             break
@@ -1419,7 +1437,7 @@ def _series_title(package: dict[str, Any], key: str) -> str:
     view = view_of(package, key)[0]
     said = "; ".join(best_wording(side, view[side]["best"]["statement"]["value"] if view[side]["best"] else None)
                      for side in ("lower", "upper"))
-    return _clip(f"{package['constants'][key]['name'].replace('$', '')}: {said}")
+    return _clip(f"{constant_of(package, key)['name'].replace('$', '')}: {said}")
 
 
 def _bound_row(package: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
@@ -1482,7 +1500,7 @@ def _series_evidence(case_id: str, package: dict[str, Any], key: str) -> dict:
         "tier": RECORDED,
         "tier_statement": (f"As recorded by {source['name']} at revision {source['revision']}. "
                            f"MathCase has not checked any of these bounds. {DATE_NOTE}"),
-        "constant": {"id": key, **package["constants"][key]},
+        "constant": {"id": key, **constant_of(package, key)},
         "best_recorded": best,
         "series": series,
         "undated": undated,
@@ -1493,11 +1511,13 @@ def _series_evidence(case_id: str, package: dict[str, Any], key: str) -> dict:
         "omitted_earlier_rows": 0,
         "more": f"Ask for {PREFIX}{source['id']}:<row> for a row's full citation.",
         "source": {name: source[name] for name in ("name", "url", "revision", "license", "license_terms_url", "attribution")},
-        "scope": "Bounds an outside registry reports, in the order of the date the registry records for each value, which for some values is the date of the certificate that first recorded it. Nothing here was checked by MathCase.",
+        "scope": "Bounds an outside registry reports, in the order of the date the registry records for each value, which for some values is the date of the certificate that first recorded it. The best recorded bounds are MathCase's reading of the carried rows, not the registry's table. Nothing here was checked by MathCase.",
         "example_input": {},
         "citation": f"{source['url']} at {source['revision']}",
     }
 
+    if key not in package["constants"]:
+        data["tier_statement"] += f" {OMITTED_NOTE}"
     skipped = _not_carried(package, key)
     if skipped:
         data["certificates_not_carried"] = skipped
