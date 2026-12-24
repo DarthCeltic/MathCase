@@ -15,6 +15,11 @@ from mathcase.connect import catalog, fraction_server, number_theory, projection
 from mathcase.connect.answer_printout import answer_board_url, as_call_tool_result, attach_answer_board_url, render_printout
 
 
+EARLIER_WORDING_DIGESTS = {
+    "3317044064679887385962123": "24fba5d44860ea543ce64cbff2b9b5cbf3b2ac62a779696bc1c7e555e9868756",
+    "170141183460469231731687303715884105727": "3b6ddde53f695c24ebdc76e35899164442bd00809aa291015061dc341cbe111d",
+}
+
 class AnswerPrintoutTests(unittest.TestCase):
     def test_link_presentation_does_not_expand_the_structured_data_contract(self):
         for result in ({"data": {"question": "Is 91 prime?"}}, self.registered_report("riemann-source-audit-v1")):
@@ -314,10 +319,10 @@ class AnswerPrintoutTests(unittest.TestCase):
             ("1000000000004", "composite", "Miller's modular test", "15ba4cc9a2edefc31f2de2e293c2a3608c8d8d372dea67a4b4db2847ba3ea21f"),
             ("1000000000039", "prime", "finite bound", "a38bcba310033dc2680e04730e35aad3c4450f24aa750f0bfee5d4c98747dbf6"),
             ("3317044064679887385961981", "composite", "witness is base 43", "1074ce9ea10dc809ab8a0b69db50dfb739213b44bcd3043693a16838a418e56d"),
-            ("3317044064679887385962123", "prime", "Dirichlet-GRH", "24fba5d44860ea543ce64cbff2b9b5cbf3b2ac62a779696bc1c7e555e9868756"),
+            ("3317044064679887385962123", "prime", "Dirichlet-GRH", "a5d4d40f40325599ba396b5b2ddfc22735cc8b2906bbf9a4d7a8e13372a23516"),
             ("2^127-1", "prime", "Lucas–Lehmer", "5d190b73d9903b6d3ca58a50a273395af5988f0dea8d9e12d1897e9a2975ca63"),
             ("2^91-1", "composite", "algebraic factor", "62b222f0cf9bedf45a531a9c4e235a6aa512da34018959c9ee23771ea1ccffff"),
-            ("170141183460469231731687303715884105727", "prime", "Dirichlet-GRH", "3b6ddde53f695c24ebdc76e35899164442bd00809aa291015061dc341cbe111d"),
+            ("170141183460469231731687303715884105727", "prime", "Dirichlet-GRH", "238a62aaaea9a692f5d1a15beaca79d959a2f823243016e791be8538d9094f7f"),
         )
         for problem, claim, method, digest in cases:
             with self.subTest(problem=problem):
@@ -335,6 +340,12 @@ class AnswerPrintoutTests(unittest.TestCase):
                 if method == "Dirichlet-GRH":
                     self.assertIn("source identity; it is not a Lean proof replay", text)
                 self.assertEqual(catalog.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")
+                if problem in EARLIER_WORDING_DIGESTS:
+                    # A receipt saved with the earlier stored text is still reproduced byte for byte.
+                    with number_theory.earlier_wording(True):
+                        earlier = fraction_server.mathcase_check_math("primality", problem, claim)["data"]["receipt"]
+                    self.assertEqual(earlier["receipt_sha256"], EARLIER_WORDING_DIGESTS[problem])
+                    self.assertEqual(catalog.replay(earlier)["data"]["verdict"], "RECEIPT_VERIFIED")
                 forged = copy.deepcopy(receipt)
                 forged["result"]["claimed"] = "prime" if claim == "composite" else "composite"
                 with self.assertRaises(projection.ConnectRefusal):

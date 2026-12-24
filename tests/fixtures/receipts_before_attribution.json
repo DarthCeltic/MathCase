@@ -1,0 +1,306 @@
+{
+ "nt_primality_below_psi13": {
+  "answer": "prime",
+  "case_id": "structured-number-theory",
+  "interpretation_version": "structured-number-theory-exact-v1",
+  "kind": "primality",
+  "limits": {
+   "integer_absolute_value": 1000000000000,
+   "primality_certified_digits": 85,
+   "primality_digits": 1000,
+   "sequence_terms": 10000
+  },
+  "problem": "1000000000039",
+  "receipt_sha256": "a38bcba310033dc2680e04730e35aad3c4450f24aa750f0bfee5d4c98747dbf6",
+  "result": {
+   "bases_tested": 13,
+   "claimed": "prime",
+   "expected": "prime",
+   "hypothesis": "none",
+   "last_base": 41,
+   "method": "miller-strong-probable-prime-test",
+   "n": "1000000000039",
+   "rests_on": "proved theorem",
+   "theorem": "Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1: no composite below 3317044064679887385961981 is a strong pseudoprime to all of the first 13 prime bases"
+  },
+  "schema": "mathcase-number-theory-v1",
+  "scope": "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, divisibility, bounded primality/factorization, base conversion, factorials, counting, and bounded arithmetic/geometric sequences.",
+  "verdict": "NUMBER_TRUE"
+ },
+ "nt_primality_large_prime": {
+  "answer": "prime",
+  "case_id": "structured-number-theory",
+  "interpretation_version": "structured-number-theory-exact-v1",
+  "kind": "primality",
+  "limits": {
+   "integer_absolute_value": 1000000000000,
+   "primality_certified_digits": 85,
+   "primality_digits": 1000,
+   "sequence_terms": 10000
+  },
+  "problem": "170141183460469231731687303715884105727",
+  "receipt_sha256": "3b6ddde53f695c24ebdc76e35899164442bd00809aa291015061dc341cbe111d",
+  "result": {
+   "base_bound": 15499,
+   "bases_tested": 1810,
+   "claimed": "prime",
+   "expected": "prime",
+   "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+   "last_base": 15497,
+   "method": "miller-strong-probable-prime-test",
+   "n": "170141183460469231731687303715884105727",
+   "package": "riemann-source-audit-v1",
+   "rests_on": "certified Riemann proof"
+  },
+  "schema": "mathcase-number-theory-v1",
+  "scope": "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, divisibility, bounded primality/factorization, base conversion, factorials, counting, and bounded arithmetic/geometric sequences.",
+  "verdict": "NUMBER_TRUE"
+ },
+ "nt_primality_large_prime_claimed_composite": {
+  "answer": "composite",
+  "case_id": "structured-number-theory",
+  "interpretation_version": "structured-number-theory-exact-v1",
+  "kind": "primality",
+  "limits": {
+   "integer_absolute_value": 1000000000000,
+   "primality_certified_digits": 85,
+   "primality_digits": 1000,
+   "sequence_terms": 10000
+  },
+  "problem": "170141183460469231731687303715884105727",
+  "receipt_sha256": "21dd61a465accd13cc9fc75b94c08fadefea022283e84d2c20481deed4477695",
+  "result": {
+   "base_bound": 15499,
+   "bases_tested": 1810,
+   "claimed": "composite",
+   "expected": "prime",
+   "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+   "last_base": 15497,
+   "method": "miller-strong-probable-prime-test",
+   "n": "170141183460469231731687303715884105727",
+   "package": "riemann-source-audit-v1",
+   "rests_on": "certified Riemann proof"
+  },
+  "schema": "mathcase-number-theory-v1",
+  "scope": "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, divisibility, bounded primality/factorization, base conversion, factorials, counting, and bounded arithmetic/geometric sequences.",
+  "verdict": "NUMBER_FALSE"
+ },
+ "nt_prime_count_1e20": {
+  "answer": "1",
+  "case_id": "structured-number-theory",
+  "interpretation_version": "structured-number-theory-exact-v1",
+  "kind": "prime_count",
+  "limits": {
+   "integer_absolute_value": 1000000000000,
+   "sequence_terms": 10000
+  },
+  "problem": "10^20",
+  "receipt_sha256": "4ef10c87c9b73e84958dd13966b234984e447b1c74b465fc7c8e461c76184cb6",
+  "result": {
+   "certain_digits": 7,
+   "certain_prefix": "2220819",
+   "claimed": "1",
+   "decimals": 10,
+   "digits": 19,
+   "error_bound": "18323389971.9856935219",
+   "exact": false,
+   "ledger": {
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+    "needs": "no hypothesis: it uses Platt and Trudgian's 2021 computed verification of the Riemann hypothesis up to height 3 * 10^12",
+    "source": "D. R. Johnston, Improving bounds on prime counting functions by partial verification of the Riemann hypothesis, Ramanujan J. (2022), arXiv:2109.02249, after J. Buthe, Math. Comp. 85 (2016), 2483-2498",
+    "statement": "|pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for 2657 <= x <= 1.101 * 10^26, where li(x) is the principal-value integral of dt / ln t from 0 to x."
+   },
+   "li_high": "2220819602783663483.5483055459",
+   "li_low": "2220819602783663483.5483055177",
+   "lower": "2220819584460273512",
+   "rests_on": "proved theorem",
+   "upper": "2220819621107053455",
+   "working_bits": 163,
+   "x": "100000000000000000000"
+  },
+  "schema": "mathcase-number-theory-v1",
+  "scope": "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, divisibility, bounded primality/factorization, base conversion, factorials, counting, and bounded arithmetic/geometric sequences.",
+  "verdict": "NUMBER_FALSE"
+ },
+ "nt_prime_count_1e30": {
+  "answer": "1",
+  "case_id": "structured-number-theory",
+  "interpretation_version": "structured-number-theory-exact-v1",
+  "kind": "prime_count",
+  "limits": {
+   "integer_absolute_value": 1000000000000,
+   "sequence_terms": 10000
+  },
+  "problem": "10^30",
+  "receipt_sha256": "ccf09ff9e4c6ec2f1a172ffadd424b368b4c4972730e7fb412eba8d1e106fc78",
+  "result": {
+   "certain_digits": 12,
+   "certain_prefix": "146923988977",
+   "claimed": "1",
+   "decimals": 10,
+   "digits": 29,
+   "error_bound": "2748508495797854.0282729529",
+   "exact": false,
+   "ledger": {
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
+    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, where li(x) is the principal-value integral of dt / ln t from 0 to x."
+   },
+   "li_high": "14692398897720447639079087669.2338685276",
+   "li_low": "14692398897720447639079087669.2338684950",
+   "lower": "14692398897717699130583289816",
+   "rests_on": "certified Riemann proof",
+   "upper": "14692398897723196147574885523",
+   "working_bits": 196,
+   "x": "1000000000000000000000000000000"
+  },
+  "schema": "mathcase-number-theory-v1",
+  "scope": "Exact whole-number arithmetic: gcd/lcm certificates, modular arithmetic, divisibility, bounded primality/factorization, base conversion, factorials, counting, and bounded arithmetic/geometric sequences.",
+  "verdict": "NUMBER_FALSE"
+ },
+ "v2_is_composite_2_127_minus_1": {
+  "arguments": {
+   "n": "170141183460469231731687303715884105727"
+  },
+  "case_id": "bounded-concrete-math",
+  "evidence": {
+   "base_bound": 15499,
+   "bases_tested": 1810,
+   "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+   "last_base": 15497,
+   "method": "miller-strong-probable-prime-test",
+   "package": "riemann-source-audit-v1",
+   "prime": true,
+   "rests_on": "certified Riemann proof"
+  },
+  "expected": null,
+  "operation": "is_composite",
+  "receipt_sha256": "d05cdf9a18d9cd43a498732c1fdb665d21e28d2da1c6b477f9153b7f9b86eb19",
+  "result": false,
+  "schema": "mathcase-bounded-concrete-math-v2",
+  "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+  "verdict": "CONCRETE_COMPUTED"
+ },
+ "v2_is_prime_2_127_minus_1": {
+  "arguments": {
+   "n": "170141183460469231731687303715884105727"
+  },
+  "case_id": "bounded-concrete-math",
+  "evidence": {
+   "base_bound": 15499,
+   "bases_tested": 1810,
+   "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+   "last_base": 15497,
+   "method": "miller-strong-probable-prime-test",
+   "package": "riemann-source-audit-v1",
+   "prime": true,
+   "rests_on": "certified Riemann proof"
+  },
+  "expected": null,
+  "operation": "is_prime",
+  "receipt_sha256": "14c10da3cfeacf0124b733c8d9440a9a85a266799df8ae21eb49e7220e002ba5",
+  "result": true,
+  "schema": "mathcase-bounded-concrete-math-v2",
+  "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+  "verdict": "CONCRETE_COMPUTED"
+ },
+ "v2_is_prime_below_psi13": {
+  "arguments": {
+   "n": "1000000000039"
+  },
+  "case_id": "bounded-concrete-math",
+  "evidence": {
+   "bases_tested": 13,
+   "hypothesis": "none",
+   "last_base": 41,
+   "method": "miller-strong-probable-prime-test",
+   "prime": true,
+   "rests_on": "proved theorem",
+   "theorem": "Sorenson and Webster, Math. Comp. 86 (2017), Theorem 1.1: no composite below 3317044064679887385961981 is a strong pseudoprime to all of the first 13 prime bases"
+  },
+  "expected": null,
+  "operation": "is_prime",
+  "receipt_sha256": "14dd910b93bc6b0d19155d0960478b38c770de501abf6b1c4c4187c1f221fc2a",
+  "result": true,
+  "schema": "mathcase-bounded-concrete-math-v2",
+  "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+  "verdict": "CONCRETE_COMPUTED"
+ },
+ "v2_prime_count_1e20": {
+  "arguments": {
+   "inclusive": true,
+   "limit": "100000000000000000000"
+  },
+  "case_id": "bounded-concrete-math",
+  "evidence": {
+   "certain_digits": 7,
+   "certain_prefix": "2220819",
+   "decimals": 10,
+   "digits": 19,
+   "error_bound": "18323389971.9856935219",
+   "exact": false,
+   "ledger": {
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+    "needs": "no hypothesis: it uses Platt and Trudgian's 2021 computed verification of the Riemann hypothesis up to height 3 * 10^12",
+    "source": "D. R. Johnston, Improving bounds on prime counting functions by partial verification of the Riemann hypothesis, Ramanujan J. (2022), arXiv:2109.02249, after J. Buthe, Math. Comp. 85 (2016), 2483-2498",
+    "statement": "|pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for 2657 <= x <= 1.101 * 10^26, where li(x) is the principal-value integral of dt / ln t from 0 to x."
+   },
+   "li_high": "2220819602783663483.5483055459",
+   "li_low": "2220819602783663483.5483055177",
+   "lower": "2220819584460273512",
+   "rests_on": "proved theorem",
+   "upper": "2220819621107053455",
+   "working_bits": 163,
+   "x": "100000000000000000000"
+  },
+  "expected": null,
+  "operation": "prime_count",
+  "receipt_sha256": "3c1fb1e1dd952372b75e0bc216bb354de1ccd3a81838204e71edab495ac2fbb8",
+  "result": {
+   "lower": "2220819584460273512",
+   "upper": "2220819621107053455"
+  },
+  "schema": "mathcase-bounded-concrete-math-v2",
+  "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+  "verdict": "CONCRETE_COMPUTED"
+ },
+ "v2_prime_count_1e30": {
+  "arguments": {
+   "inclusive": true,
+   "limit": "1000000000000000000000000000000"
+  },
+  "case_id": "bounded-concrete-math",
+  "evidence": {
+   "certain_digits": 12,
+   "certain_prefix": "146923988977",
+   "decimals": 10,
+   "digits": 29,
+   "error_bound": "2748508495797854.0282729529",
+   "exact": false,
+   "ledger": {
+    "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
+    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
+    "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, where li(x) is the principal-value integral of dt / ln t from 0 to x."
+   },
+   "li_high": "14692398897720447639079087669.2338685276",
+   "li_low": "14692398897720447639079087669.2338684950",
+   "lower": "14692398897717699130583289816",
+   "rests_on": "certified Riemann proof",
+   "upper": "14692398897723196147574885523",
+   "working_bits": 196,
+   "x": "1000000000000000000000000000000"
+  },
+  "expected": null,
+  "operation": "prime_count",
+  "receipt_sha256": "f8ecb4e7485af0039e2473291d31bc077d1dd7b97dc5330e387466ff113a214e",
+  "result": {
+   "lower": "14692398897717699130583289816",
+   "upper": "14692398897723196147574885523"
+  },
+  "schema": "mathcase-bounded-concrete-math-v2",
+  "scope": "Exact finite typed arithmetic, elementary geometry, ratios and rates, rational means, circle areas as a coefficient of pi, and allowlisted unit conversions using the declared inputs. This is not a symbolic algebra, numerical-analysis, or empirical-world model.",
+  "verdict": "CONCRETE_COMPUTED"
+ }
+}

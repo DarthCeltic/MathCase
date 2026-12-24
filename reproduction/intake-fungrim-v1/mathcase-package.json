@@ -19,6 +19,6 @@
     "expected_exit_code": 0
   },
   "outputs": [
-    {"path": "checks.json", "sha256": "1d5fec13be6b8937c5499b3a660fa60b14a831e06915a44845405439ce885141"}
+    {"path": "checks.json", "sha256": "bd4e8746b73d37bb2a972f60350e5316cfbcb82e6fb8614816ba65761e91ae1a"}
   ]
 }

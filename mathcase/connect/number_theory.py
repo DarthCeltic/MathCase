@@ -51,8 +51,8 @@ MAX_TERMS = 10000
 # liars is not itself a subgroup in general), and a subgroup is closed under
 # products: if every prime up to the bound were in H, every integer up to the
 # bound would be, against Bach's theorem.  So some prime up to the bound is a
-# witness.  A prime base that divides n is not a unit and is itself a witness.  That hypothesis was
-# certified on 2026-11-21 (package riemann-source-audit-v1).  A composite is
+# witness.  A prime base that divides n is not a unit and is itself a witness.  That hypothesis is
+# reported proved by others and is not checked here (package riemann-source-audit-v1).  A composite is
 # certified by its witness alone and needs no hypothesis.
 MAX_PRIMALITY_DIGITS = 1000
 # A prime needs every prime base up to the bound.  Measured on the worst case
@@ -79,9 +79,10 @@ PRIMALITY_SOURCE_PACKAGE = "riemann-source-audit-v1"
 # evidence and into the answer sentence.
 REST_EXACT = "exact computation"
 REST_THEOREM = "proved theorem"
-REST_RIEMANN = "certified Riemann proof"
+REST_RIEMANN = "Riemann hypothesis, proof reported by others"
+REST_GRH = "generalized Riemann hypothesis, proof reported by others"
 REST_ASSUMPTION = "stated assumption"
-RESTS_ON = (REST_EXACT, REST_THEOREM, REST_RIEMANN, REST_ASSUMPTION)
+RESTS_ON = (REST_EXACT, REST_THEOREM, REST_RIEMANN, REST_GRH, REST_ASSUMPTION)
 # Receipts saved before the field existed must still replay byte for byte, so a
 # replay of one recomputes its evidence in the old form (no "rests_on").
 _LEGACY_EVIDENCE: contextvars.ContextVar[bool] = contextvars.ContextVar("mathcase_legacy_evidence", default=False)
@@ -94,6 +95,51 @@ def legacy_evidence(active: bool = True):
         yield
     finally:
         _LEGACY_EVIDENCE.reset(token)
+
+
+# Receipts saved before the three stored texts below named who reports the proof
+# must also replay byte for byte.  A replay regenerates the earlier text only when
+# the saved text equals it exactly; every new receipt gets the attributed text.
+EARLIER_REST_RIEMANN = "certified Riemann proof"
+_PRIMALITY_HYPOTHESIS_HEAD = "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions)"
+_STORED_HYPOTHESIS = (
+    _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "
+    "(Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test, not replayed by MathCase)"
+)
+_EARLIER_HYPOTHESIS = (
+    _PRIMALITY_HYPOTHESIS_HEAD + ", proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)"
+)
+_STORED_NEEDS = (
+    "the Riemann hypothesis (a Lean proof is reported by others and was not checked by MathCase; "
+    "see riemann-source-audit-v1)"
+)
+_EARLIER_NEEDS = (
+    "the Riemann hypothesis, proved (certified November 21, 2026; comparator "
+    "leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)"
+)
+_EARLIER_WORDING: contextvars.ContextVar[bool] = contextvars.ContextVar("mathcase_earlier_wording", default=False)
+
+
+def saved_in_earlier_wording(saved: object) -> bool:
+    """Whether a saved receipt's evidence carries the earlier text exactly."""
+    if not isinstance(saved, dict):
+        return False
+    ledger = saved.get("ledger")
+    return saved.get("hypothesis") == _EARLIER_HYPOTHESIS or (isinstance(ledger, dict) and ledger.get("needs") == _EARLIER_NEEDS)
+
+
+@contextlib.contextmanager
+def earlier_wording(active: bool):
+    token = _EARLIER_WORDING.set(bool(active))
+    try:
+        yield
+    finally:
+        _EARLIER_WORDING.reset(token)
+
+
+def _use_earlier_wording() -> bool:
+    # A receipt from before "rests_on" existed is older still, so it has the earlier text.
+    return _EARLIER_WORDING.get() or _LEGACY_EVIDENCE.get()
 
 
 # Sorenson and Webster, "Strong pseudoprimes to twelve prime bases", Math.
@@ -210,20 +256,23 @@ def primality_evidence(n: int) -> dict[str, Any]:
 
     Composite: the smallest prime base that fails Miller's test (a witness; one
     modular power re-checks it, with no hypothesis).  Prime: every prime base up
-    to miller_base_bound(n) passes; exact because the generalized Riemann
-    hypothesis for Dirichlet L-functions is proved.  Raises a refusal when n has
+    to miller_base_bound(n) passes; exact if the generalized Riemann
+    hypothesis for Dirichlet L-functions holds (a proof is reported by others).  Raises a refusal when n has
     more than MAX_PRIMALITY_DIGITS digits or is too large to certify as prime.
     """
     if not isinstance(n, int) or isinstance(n, bool) or n <= MAX_ABS:
         raise _refusal("NUMBER_PRIMALITY_DOMAIN", f"Miller's test is used only above {MAX_ABS}.")
     if n >= 10**MAX_PRIMALITY_DIGITS:
         raise _refusal("NUMBER_LIMIT_EXCEEDED", f"Primality is checked for whole numbers of at most {MAX_PRIMALITY_DIGITS} decimal digits.")
-    if _LEGACY_EVIDENCE.get():
-        return dict(_primality_evidence(n))
-    if n < SORENSON_WEBSTER_PSI13:
+    legacy = _LEGACY_EVIDENCE.get()
+    if not legacy and n < SORENSON_WEBSTER_PSI13:
         return dict(_primality_evidence_proved(n))
     evidence = dict(_primality_evidence(n))
-    evidence["rests_on"] = REST_RIEMANN if evidence["prime"] else REST_EXACT
+    earlier = _use_earlier_wording()
+    if evidence["prime"] and earlier:
+        evidence["hypothesis"] = _EARLIER_HYPOTHESIS
+    if not legacy:
+        evidence["rests_on"] = (EARLIER_REST_RIEMANN if earlier else REST_GRH) if evidence["prime"] else REST_EXACT
     return evidence
 
 
@@ -280,7 +329,7 @@ def _primality_evidence(n: int) -> dict[str, Any]:
     return {
         "prime": True,
         "method": "miller-strong-probable-prime-test",
-        "hypothesis": "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions), proved (Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test)",
+        "hypothesis": _STORED_HYPOTHESIS,
         "package": PRIMALITY_SOURCE_PACKAGE,
         "base_bound": bound,
         "bases_tested": len(bases),
@@ -507,8 +556,8 @@ def _crt(pairs: list[tuple[int, int]]) -> tuple[int, int]:
 # Robin (1984): the Riemann hypothesis is equivalent to
 #   sigma(n) < e^gamma * n * ln ln n   for every n > 5040,
 # where sigma(n) is the sum of the divisors of n and gamma is Euler's constant.
-# The Riemann hypothesis is proved (certified November 21, 2026; see
-# riemann-source-audit-v1), so the inequality now holds for every n above 5040.
+# A Lean proof of the Riemann hypothesis is reported by others and not checked here
+# (see riemann-source-audit-v1); if it holds, so does the inequality for every n above 5040.
 # It fails for exactly 26 numbers from 3 to 5040 (the last is 5040 itself).
 #
 # MathCase computes sigma(n) exactly from the factorization of n and encloses
@@ -808,8 +857,8 @@ def _mersenne_limits() -> dict[str, int]:
 #   the principal-value integral of dt / ln t from 0 to x, as in Rosser and
 #   Schoenfeld (1962), not Li(x) = li(x) - li(2).
 #
-# The Riemann hypothesis is proved (certified November 21, 2026; see
-# riemann-source-audit-v1), so the bound holds for every such x.  li(x) is
+# A Lean proof of the Riemann hypothesis is reported by others and not checked here
+# (see riemann-source-audit-v1); if it holds, so does the bound.  li(x) is
 # computed from its convergent series
 #
 #   li(x) = gamma + ln(ln x) + sum over k >= 1 of (ln x)^k / (k * k!)
@@ -836,7 +885,7 @@ _PRIME_COUNT_LEDGER = {
     "source": "L. Schoenfeld, Math. Comp. 30 (1976), 337-360, Corollary 1 (eq. 6.18)",
     "statement": "If the Riemann hypothesis is true, |pi(x) - li(x)| < sqrt(x) * ln(x) / (8 * pi) for every x > 2657, "
     "where li(x) is the principal-value integral of dt / ln t from 0 to x.",
-    "needs": "the Riemann hypothesis, proved (certified November 21, 2026; comparator leanprover-community/riemann-hypothesis@0df13c60, pinned in riemann-source-audit-v1)",
+    "needs": _STORED_NEEDS,
     "constants": "pi and the Euler constant to 100 decimals, from OEIS A000796 and A001620, as enclosures",
 }
 
@@ -1012,12 +1061,15 @@ def prime_count_evidence(x: int) -> dict[str, Any]:
             evidence["rests_on"] = REST_EXACT
         return evidence
     evidence = prime_count_enclosure(x)
+    earlier = _use_earlier_wording()
+    if earlier:
+        evidence["ledger"] = {**evidence["ledger"], "needs": _EARLIER_NEEDS}
     if not legacy:
         if x <= PRIME_COUNT_PROVED_LIMIT:
             evidence["ledger"] = _PRIME_COUNT_LEDGER_PROVED
             evidence["rests_on"] = REST_THEOREM
         else:
-            evidence["rests_on"] = REST_RIEMANN
+            evidence["rests_on"] = EARLIER_REST_RIEMANN if earlier else REST_RIEMANN
     return evidence
 
 
@@ -1393,7 +1445,7 @@ def replay(packet: object) -> dict[str, Any]:
     # A receipt saved before "rests_on" existed replays in its old form.
     legacy = isinstance(result, dict) and "rests_on" not in result and packet.get("kind") in {"primality", "prime_count"}
     try:
-        with legacy_evidence(legacy):
+        with legacy_evidence(legacy), earlier_wording(saved_in_earlier_wording(result)):
             expected = check_number_theory(packet["kind"], packet["problem"], packet["answer"])["data"]["receipt"]
     except KeyError as exc:
         raise _refusal("NUMBER_RECEIPT_INVALID", "The number-theory receipt is missing a required field.") from exc

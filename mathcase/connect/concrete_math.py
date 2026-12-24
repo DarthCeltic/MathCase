@@ -403,7 +403,8 @@ def replay(packet: object) -> dict[str, Any]:
     # A v2 receipt saved before "rests_on" existed (a Mersenne or prime-count one) replays in its old form.
     saved = packet.get("evidence")
     legacy = isinstance(saved, dict) and "rests_on" not in saved
-    expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"], legacy=legacy)
+    with number_theory.earlier_wording(number_theory.saved_in_earlier_wording(saved)):
+        expected = _evaluate({key: packet.get(key) for key in ("operation", "arguments", "expected")}, schema=packet["schema"], legacy=legacy)
     if _canonical(packet) != _canonical(expected):
         raise projection.ConnectRefusal("REPLAY_MISMATCH", "The saved concrete-math receipt differs from exact recomputation.")
     return projection.envelope({"verdict": "RECEIPT_VERIFIED", "case_id": CASE_ID, "receipt": expected, "board_url": BOARD_URL, "scope": SCOPE}, sources=[SOURCE])

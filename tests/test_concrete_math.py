@@ -152,7 +152,7 @@ class ConcreteMathTests(unittest.TestCase):
                         self.assertEqual(receipt["evidence"]["rests_on"], "proved theorem")
                     elif prime:
                         self.assertEqual(receipt["evidence"]["base_bound"], number_theory.miller_base_bound(n))
-                        self.assertEqual(receipt["evidence"]["rests_on"], "certified Riemann proof")
+                        self.assertEqual(receipt["evidence"]["rests_on"], "generalized Riemann hypothesis, proof reported by others")
                     else:
                         self.assertEqual(receipt["evidence"]["hypothesis"], "none")
                     self.assertEqual(concrete_math.replay(receipt)["data"]["verdict"], "RECEIPT_VERIFIED")

@@ -654,11 +654,13 @@ function answeredByExactArithmetic(item) {
 }
 
 // What an exact-checked answer rests on: the engine writes it into the receipt's evidence
-// (number_theory.py: "exact computation", "proved theorem", "certified Riemann proof",
-// "stated assumption"). Answers from the simpler checkers carry no such field.
+// (number_theory.py: "exact computation", "proved theorem", the two "proof reported by
+// others" values, "stated assumption"; older receipts say "certified Riemann proof"). Answers from the simpler checkers carry no such field.
 const restsOnStates = {
   "exact computation": "checked",
   "proved theorem": "cited",
+  "Riemann hypothesis, proof reported by others": "cited",
+  "generalized Riemann hypothesis, proof reported by others": "cited",
   "certified Riemann proof": "cited",
   "stated assumption": "assumed"
 };
