@@ -222,6 +222,21 @@ async function main() {
       : "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.");
   }
 
+  // Idoneal receipts carry no rests_on. The checker's kind or operation says what they rest on.
+  const KANI = ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself";
+  for (const receipt of [{ operation: "is_idoneal" }, { kind: "idoneal", result: { expected: "idoneal" } }]) {
+    const state = answer(undefined, {
+      nativeReceipt: { receipt_sha256: "0".repeat(64), ...receipt },
+      answer: { headline: "An answer.", rows: [["Method", "exact computation"]] }
+    });
+    assert.equal(show(state), "Checked: exact computation" + KANI + "." + LEAN);
+    assert.equal(nodes["pipeline-answer-rows"].textContent, "Methodexact computation" + KANI + ".");
+    context.item = { statement: "Is 91 prime?", formalTarget: "", theoremName: "", source: "", pipeline: state };
+    const view = vm.runInContext("claimReviewView(item)", context);
+    assert.equal(view.state, "cited");
+    assert.equal(view.sentence, "MathCase answered this" + KANI + ". No Lean statement was written for it, so Lean has not checked it.");
+  }
+
   console.log("PASS_BOARD_CHECKED_LINE");
 }
 

@@ -662,11 +662,16 @@ const restsOnStates = {
   "Riemann hypothesis, proof reported by others": "cited",
   "generalized Riemann hypothesis, proof reported by others": "cited",
   "certified Riemann proof": "cited",
-  "stated assumption": "assumed"
+  "stated assumption": "assumed",
+  "idoneal equivalence": "cited"
 };
+
+// An idoneal verdict rests on this equivalence; its receipt has no rests_on field.
+const idonealCaveat = ", resting on a cited result (Kani 2011, Remark 35(b): n is idoneal exactly when it is not ab + bc + ca with 0 < a < b < c). MathCase did not check that result itself";
 
 function restsOn(run) {
   const receipts = [run?.nativeReceipt, run?.formalization?.native_receipt];
+  if (receipts.some(receipt => receipt?.operation === "is_idoneal" || receipt?.kind === "idoneal")) return "idoneal equivalence";
   return receipts.map(receipt => receipt?.evidence?.rests_on ?? receipt?.result?.rests_on)
     .find(value => value !== undefined && value !== null) ?? null;
 }
@@ -688,7 +693,7 @@ function restsOnBasis(run) {
 
 // Empty when the verdict rests on nothing else, so those lines read as they always have.
 function restsOnCaveat(run) {
-  return restsOnCaveats[restsOnBasis(run)];
+  return restsOn(run) === "idoneal equivalence" ? idonealCaveat : restsOnCaveats[restsOnBasis(run)];
 }
 
 function checkedLine(run) {
@@ -779,9 +784,13 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
     }
   }
   const caveat = state === "answered" ? restsOnCaveat(item.pipeline) : "";
-  const sentence = caveat
+  let sentence = caveat
     ? `MathCase answered this with exact arithmetic${caveat}. It wrote the Lean statement below. No Lean checker has accepted that statement yet.`
     : claimReviewSentences[state];
+  // The "cited" sentence says the result is named in the answer; an idoneal answer does not name it.
+  if (state === "cited" && restsOn(item.pipeline) === "idoneal equivalence") {
+    sentence = `MathCase answered this${idonealCaveat}. No Lean statement was written for it, so Lean has not checked it.`;
+  }
   return { state, sentence, checks };
 }
 
