@@ -746,8 +746,7 @@ def _replay_answer(data: dict[str, Any], receipt: dict[str, Any] | None, answer:
         rests = number_theory.stored_rests_on(receipt)
         current = number_theory.current_reading(receipt)
         if rests == number_theory.EARLIER_REST_RIEMANN:
-            # The receipt keeps its stored value; its wording is not repeated as MathCase's.
-            sentence += " The receipt records an older label for this, which this version has replaced."
+            sentence += f' Recorded value: "{rests}", an older label this version has replaced.'
         elif rests:
             sentence += f" Rests on: {rests}."
         if current:

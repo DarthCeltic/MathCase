@@ -188,21 +188,25 @@ def checked_line(receipt: object, replayed: bool = False) -> str:
             "stated in the answer", "recorded in the receipt")
     return f"Checked with exact arithmetic{words}. Not yet proved in Lean."
 _PRIMALITY_HYPOTHESIS_HEAD = "generalized Riemann hypothesis for Dirichlet L-functions only (not Dedekind or Hecke L-functions)"
-# What riemann-source-audit-v1 records about the November 2026 release, in one place so
-# that every answer says the same.  The joint statement does not name the generalized
-# hypothesis, so for that one the sentence cites the verification page.
-_RELEASE = (
-    "Reported by others, not checked by MathCase: the Lean release of November 20, 2026 (Levent Alpöge, working with "
-    "Claude) includes that hypothesis, and "
+# What riemann-source-audit-v1 records about the announcement and the release, in one
+# place so that every answer says the same.  For the generalized hypothesis it records
+# only that the release treats it and that the joint statement does not name it.
+_ANNOUNCED = (
+    "Reported by others, not checked by MathCase: Levent Alpöge announced a Claude-assisted proof of the Riemann "
+    "hypothesis on November 20, 2026"
 )
-_NO_PEER_REVIEW = "; the announcement, the joint statement and the verification page do not mention peer review "
-_GRH_LISTED = "the verification page the joint statement points to lists it as checked"
-_RH_STATED = (
-    "the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that its formal statement "
-    "and Lean proof are correct"
+_NO_PEER_REVIEW = (
+    "; the announcement, the joint statement and the verification page do not mention peer review "
+    "(see riemann-source-audit-v1)."
 )
-GRH_RELEASE = f"{_RELEASE}{_GRH_LISTED}{_NO_PEER_REVIEW}(see riemann-source-audit-v1)."
-RH_RELEASE = f"{_RELEASE}{_RH_STATED}{_NO_PEER_REVIEW}(see riemann-source-audit-v1)."
+RH_RELEASE = (
+    f"{_ANNOUNCED}, and the Lean FRO and the Mathlib Initiative published a joint statement on November 21, 2026 that "
+    f"the formal statement and the Lean proof are correct{_NO_PEER_REVIEW}"
+)
+GRH_RELEASE = (
+    f"{_ANNOUNCED}; the release also treats the generalized Riemann hypothesis for Dirichlet L-functions, which the "
+    f"joint statement of the Lean FRO and the Mathlib Initiative does not name{_NO_PEER_REVIEW}"
+)
 _STORED_HYPOTHESIS = (
     _PRIMALITY_HYPOTHESIS_HEAD + "; a Lean proof is reported by others and was not checked by MathCase "
     "(Bach 1990, Math. Comp. 55, 355-380, Theorem 2, is the published step from it to this test, not replayed by MathCase)"

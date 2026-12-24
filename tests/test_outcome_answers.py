@@ -384,7 +384,7 @@ class OlderReceiptTests(unittest.TestCase):
         self.assertIn("resting on a cited basis that the receipt records without naming it", line)
         self.assertNotIn("named in the answer", line)
 
-    def test_a_replaced_label_is_said_to_be_replaced_with_its_current_reading(self):
+    def test_a_replaced_label_is_shown_as_the_recorded_value_with_its_current_reading(self):
         older = {name: receipt for name, receipt in saved_receipts().items()
                  if number_theory.EARLIER_REST_RIEMANN in json.dumps(receipt.get("evidence") or receipt.get("result"))}
         self.assertTrue(older)
@@ -394,7 +394,7 @@ class OlderReceiptTests(unittest.TestCase):
                 current = number_theory.REST_RIEMANN if "prime_count" in name else number_theory.REST_GRH
                 self.assertNotIn("Rests on: certified", line)
                 self.assertTrue(line.endswith(
-                    " The receipt records an older label for this, which this version has replaced. "
+                    ' Recorded value: "certified Riemann proof", an older label this version has replaced. '
                     f"Current reading: {current}."), line)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed to run the board's script")
