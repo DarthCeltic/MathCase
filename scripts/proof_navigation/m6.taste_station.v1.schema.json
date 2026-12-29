@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/m6.taste_station.v1.schema.json",
+  "title": "Proof-search station decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "family",
+    "bridge",
+    "subgoal",
+    "evidence",
+    "graft_leverage",
+    "distance",
+    "new_structure",
+    "denied",
+    "score",
+    "attack",
+    "falsifier"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "m6.taste_station.v1"
+    },
+    "family": {
+      "type": "string"
+    },
+    "bridge": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subgoal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "graft_leverage": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "distance": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "new_structure": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "denied": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "score": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "attack": {
+      "type": "string"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "falsifier": {
+      "type": "object",
+      "required": [
+        "test",
+        "seconds",
+        "fail"
+      ],
+      "properties": {
+        "test": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 59
+        },
+        "fail": {
+          "type": "string"
+        },
+        "intermediate": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "denied": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "graft_leverage": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}
