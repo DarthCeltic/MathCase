@@ -1,8 +1,8 @@
 # Offline proof navigation
 
 Search a local index for related statements, follow recorded proof dependencies
-and compare revisions. The commands read local files. They do not fetch remote
-sources, run a prover, send data to a model or start jobs. Every route returns
+and compare revisions. Lookup commands read only local files. They do not fetch
+remote sources, run a prover or dispatch jobs. Every route returns
 `proof_credit: false`. A suggested step still needs independent verification.
 
 ## Try a complete source update
@@ -141,3 +141,30 @@ bytes but cannot establish who produced them.
 
 Run the synthetic tests with
 `python -IB -m unittest discover -s tests -t . -p "test_proof_navigation*.py"`.
+
+## Inspect a dependency or try a composition
+
+Run `python -IB -X utf8 scripts/proof_navigation/versions.py INDEX impact ID --limit 50`
+to see a shortest registered chain of uses for each dependent. The limit controls
+display, while counts include all registered uses. Check whether a result is
+suspended, superseded or a recorded use. This reports dependencies in the
+original proof graph. An alternative proof could survive a correction.
+
+Set `"derive_steps": true` in a route request to try composing registered
+implications with named hypotheses over flat relations on the same carrier.
+The optional `proof_chain` is a proposed Lean term or null. The bounded search
+is disabled on masked requests. Only an independent check can establish that
+the term elaborates and proves the intended result.
+
+The following optional diagnostics explicitly run a trusted local Lean 4.35.0
+executable. Use an existing temporary directory as SCRATCH.
+
+- `python -IB scripts/proof_navigation/dependency_audit.py INDEX LEAN SCRATCH OUT.json`
+  inspects one-hop dependencies of registered Std declarations. Supply
+  `--references OUT.json` to the impact command to inspect a missing endpoint
+  in the same index. Reference records never enter the candidate pool.
+- `python -IB examples/proof-navigation-repair/replay.py . LEAN SCRATCH`
+  checks hashes on the published prime-divisibility and square-root records,
+  models withdrawal of a hypothesis, and checks a counterexample and the
+  arithmetic part of a narrower repair. The historical rational and irrational
+  conclusions receive no new proof credit.

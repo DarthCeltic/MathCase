@@ -233,6 +233,121 @@ def relation_analogues(target, statements):
     return found
 
 
+def proof_chain(router, item, state, *, depth=4, max_checks=20000):
+    """Construct an inspectable term from same-carrier implications.
+
+    Restricted to named hypotheses over flat relations. A new fact joins
+    subsequent steps only via its actual endpoints. Never infer new edges
+    from an analogy or a related theorem name. No execution or proof credit.
+    """
+    if router.exclusions is not None:
+        return None  # never expand a frozen retrieval experiment
+    fields = flat_binders(item["binders"])
+    target = relation_shape(item["binders"], item["goal"])
+    if not fields or not target or len(fields) > 22 or "→" in item["goal"]:
+        return None
+    carrier, shape = target
+    pattern = r"(\w+)\s*(≤|≥|<|>|=|≠|∣|∼)\s*(\w+)"
+
+    def clause(text):
+        m = re.fullmatch(pattern, text.strip())
+        return m.groups() if m else None
+
+    goal = clause(item["goal"])
+    facts = {clause(v): (k, ()) for k, v in fields.items() if clause(v)}
+    if not goal or goal in facts or len(facts) < 2 or len(shape) != len(facts) + 1:
+        return None
+    if any(not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", k) for k in fields):
+        return None
+    rules = []
+    blocked = set(state["ban"])
+    for ref, ty in sorted(router._signatures().items()):
+        if not ty.startswith("∀") or not re.fullmatch(r"lean:[\w.]+", ref):
+            continue
+        lhs, sep, rhs = ty[1:].partition(",")
+        if not sep or "(" in lhs or "[" in lhs:
+            continue
+        source = relation_shape(lhs, rhs)
+        if not source or source[0].split()[0] != carrier.split()[0]:
+            continue
+        # Only a single type parameter, and only the same parameterized type.
+        if len(source[0].split()) != len(carrier.split()):
+            continue
+        pieces = [clause(part) for part in rhs.split("→")]
+        if not 2 <= len(pieces) <= 3 or None in pieces:
+            continue
+        check = router.db.execute(
+            "SELECT method, anchor_sha FROM node WHERE id=? "
+            "AND statement=? AND verified=1",
+            (ref, ty),
+        ).fetchone()
+        if not check or not check[1]:
+            continue
+        tags = features(ty) | {check[0]} | set(state["mechanisms"].get(ref, ()))
+        if tags & blocked:
+            continue
+        rules.append((ref, pieces, check[1]))
+    if not rules or len(rules) > 100:
+        return None
+    from itertools import product
+
+    for _ in range(depth):
+        known = {}
+        for fact in facts:
+            known.setdefault(fact[1], []).append(fact)
+        old = len(facts)
+        for ref, pieces, sha in rules:
+            x, op, y = pieces[-1]
+            # Prefer extending a previously built left-hand chain on a tie.
+            for combo in product(*(known.get(p[1], ()) for p in reversed(pieces[:-1]))):
+                args = combo[::-1]
+                max_checks -= 1
+                if max_checks < 0:
+                    return None
+                pairs = [
+                    (var, term)
+                    for p, a in zip(pieces, args)
+                    for var, term in zip(p[::2], a[::2])
+                ]
+                env = dict(pairs)
+                if x not in env or y not in env or any(env[k] != v for k, v in pairs):
+                    continue
+                out = env[x], op, env[y]
+                if out in facts:
+                    continue
+                expression = (
+                    "(" + ref[5:] + " " + " ".join(facts[a][0] for a in args) + ")"
+                )
+                if len(expression) > 1200:
+                    continue
+                trail = tuple(dict.fromkeys(row for a in args for row in facts[a][1]))
+                trail += ((ref, sha, tuple(args), out),)
+                if len(trail) > 12:
+                    continue
+                facts[out] = (expression, trail)
+                if out == goal:
+                    if len(trail) < 2:
+                        return None
+                    return dict(
+                        tactic="exact " + expression,
+                        steps=[
+                            dict(
+                                source=r,
+                                source_sha=s,
+                                uses=[" ".join(a) for a in aa],
+                                concludes=" ".join(z),
+                            )
+                            for r, s, aa, z in trail
+                        ],
+                        status="needs Lean",
+                        proof_credit=False,
+                        dispatch_allowed=False,
+                    )
+        if len(facts) == old:
+            break
+    return None
+
+
 def reference_checks(router, item, state):
     """A proof may cite a relevant theorem whose own type was never exported."""
     target = relation_shape(item["binders"], item["goal"])
@@ -653,8 +768,12 @@ def plan(router, d):
                 proof_credit=False,
             )
         )
+    extra = {}
+    if d.get("derive_steps") is True:
+        extra["proof_chain"] = proof_chain(router, item, state)
     return dict(
         query_sha256=digest(d),
+        **extra,
         policy=router.fingerprint(),
         context=context,
         priors=priors,
@@ -700,6 +819,8 @@ def main():
         finally:
             r.close()
     print(save(args.receipt, answer))
+    if answer.get("proof_chain"):
+        print("Unverified composition:", answer["proof_chain"]["tactic"])
     for ref in answer["reference_checks"]:
         print("Verify signature first:", ref["check"])
     for law in answer["contrasts"]:

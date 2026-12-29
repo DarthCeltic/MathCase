@@ -11,6 +11,7 @@ import json
 import sqlite3
 import sys
 import zlib
+from collections import deque
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -137,6 +138,77 @@ class Editions:
                         record=None, status="suspended", changed_dependency=cause[0]
                     )
             return dict(row, current=token, proof_credit=False)
+
+    def impact(self, key, *, limit=50, references=None):
+        """Explain the withdrawal of one source in the *original* proof graph.
+
+        A path is an evidence dependency, never an assertion of mathematical
+        necessity. Do not count an overwritten source as a suspended proof.
+        One shortest path per affected ID, deterministic even for cycles.
+        """
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError("expected a source ID")
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        with self._transaction() as db:
+            seq, token = _head(db)
+            root = self._at(db, key, seq)
+            endpoint = None
+            if root["status"] == "absent" and references is not None:
+                from .dependency_audit import reference
+
+                endpoint = reference(db, key, references)
+                root["status"] = "reference_only"
+            if root["status"] == "absent":
+                raise ValueError("unknown source ID")
+            changed = bool(root["edition"])
+            previous = {key: None}
+            queue = deque([key])
+            rows = []
+            suspended = superseded = missing = 0
+            while queue:
+                via = queue.popleft()
+                for (user,) in db.execute(
+                    "SELECT src FROM original.edge WHERE dst=? AND kind='proof' ORDER BY src",
+                    (via,),
+                ):
+                    if user in previous:
+                        continue
+                    previous[user] = via
+                    queue.append(user)
+                    record = self._at(db, user, seq)
+                    if not record["edition"] and record["status"] == "absent":
+                        # A missing endpoint may still have incoming links.
+                        missing += 1
+                        continue
+                    if record["edition"]:
+                        status = "superseded"
+                        superseded += 1
+                    elif changed:
+                        status = "suspended"
+                        suspended += 1
+                    else:
+                        status = "recorded_use"
+                    if len(rows) < limit:
+                        path = [user]
+                        while previous[path[-1]] is not None:
+                            path.append(previous[path[-1]])
+                        rows.append(dict(id=user, status=status, path=path))
+            return dict(
+                source_id=key,
+                source_status=root["status"],
+                reference=endpoint,
+                edition=seq,
+                current=token,
+                changed=changed,
+                registered_uses=len(previous) - 1 - missing,
+                missing_nodes=missing,
+                suspended=suspended,
+                superseded=superseded,
+                rows=rows,
+                proof_credit=False,
+                truncated=len(previous) - 1 - missing > len(rows),
+            )
 
     def _at(self, db, key, at):
         row = db.execute(
@@ -653,6 +725,7 @@ def main():
         "current",
         "history",
         "diff",
+        "impact",
     ):
         sub = cmds.add_parser(name)
         if name in ("publish", "sync"):
@@ -660,8 +733,11 @@ def main():
         if name == "source":
             sub.add_argument("feed")
             sub.add_argument("--at", type=int)
-        if name in ("current", "history", "diff"):
+        if name in ("current", "history", "diff", "impact"):
             sub.add_argument("id")
+        if name == "impact":
+            sub.add_argument("--limit", type=int, default=50)
+            sub.add_argument("--references", type=Path)
         if name == "diff":
             sub.add_argument("--before", type=int)
             sub.add_argument("--after", type=int)
@@ -676,6 +752,8 @@ def main():
         result = store.source(a.feed, a.at)
     elif a.command == "current":
         result = store.current(a.id)
+    elif a.command == "impact":
+        result = store.impact(a.id, limit=a.limit, references=a.references)
     elif a.command == "history":
         result = store.history(a.id)
     elif a.command == "diff":
