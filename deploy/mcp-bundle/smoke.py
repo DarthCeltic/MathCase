@@ -22,6 +22,19 @@ COMPATIBILITY_TOOLS = {"mathcase_" + name for name in (
     "find_fraction_case", "get_fraction_evidence", "find_midpoint_case", "get_midpoint_evidence",
     "check_midpoint", "check_arithmetic", "verify_arithmetic_receipt", "verify_case",
 )}
+COMPACT_INPUTS = {
+    "check_fraction": ("n", "denominators"),
+    "plain_question": ("claim",),
+    "check_math": ("kind", "problem", "answer"),
+    "check_case": ("case_id", "inputs"),
+    "find_case": ("question",),
+    "get_evidence": ("case_id",),
+    "replay": ("packet",),
+    "get_coverage": ("section", "offset"),
+    "start_pipeline": ("claim", "title"),
+    "continue_pipeline": ("pipeline_id", "action", "note", "revision", "checkpoint", "role"),
+    "pipeline_status": ("pipeline_id", "checkpoint"),
+}
 CATALOG_CASES = {
     "egyptian-fractions", "right-triangle-midpoint", "rational-arithmetic",
     "linear-integer-implication", "kit-order", "finite-binomial-probability",
@@ -182,7 +195,12 @@ async def probe(process, manifest, install, candidate):
             f"{entry['name']}.{arg}": field.get("description", "")
             for entry in listed for arg, field in entry["inputSchema"]["properties"].items()
         }
-        match("described tool arguments", len(descriptions), 21)
+        if version >= (1, 23, 0):
+            expected = sorted(f"mathcase_{tool_name}.{arg}"
+                              for tool_name, args in COMPACT_INPUTS.items() for arg in args)
+            match("compact tool argument names", sorted(descriptions), expected)
+        else:
+            match("described tool arguments", len(descriptions), 21)
         match("nonempty argument descriptions", all(text.strip() for text in descriptions.values()), True)
     if version >= (1, 1, 0):
         started = (await tool("start_pipeline", claim="2 + 2 = 4"))["data"]["pipeline"]
