@@ -7,15 +7,16 @@ anyone can re-check, and a changed receipt is refused. The AI does not grade its
 own work, and when MathCase cannot check something it says so instead of guessing.
 
 Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
-or [connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title);
-the same checker and replay path works in each.
+or [check client support and setup](https://darthceltic.github.io/mathcase/connect/#apps-title).
 
 MathCase is not a general calculator or proof assistant. The coverage table says
 exactly what it checks.
 
 ## Try MathCase in your AI client
 
-The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
+Claude, Gemini and an existing Codex connector returned the expected receipt for 91.
+ChatGPT desktop could add the server but the chat check is still unconfirmed.
+Choose the connection your client supports.
 
 [What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
@@ -23,7 +24,7 @@ Developers: the complete provider-free release gate and the test commands are in
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
-| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. It runs on a free tier, so the first request after idle time or a restart can take 20 seconds or longer. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
+| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No MathCase account or local installation is required. Allow extra time after a restart. Verify the version and tools with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
 | Downloadable MCP bundle | 11 | [Download the latest bundle](https://github.com/DarthCeltic/MathCase/releases/latest/download/mathcase-fractions.mcpb) · [SHA256SUMS](https://github.com/DarthCeltic/MathCase/releases/latest/download/SHA256SUMS) · [Release notes and version](https://github.com/DarthCeltic/MathCase/releases/latest). Check the file against SHA256SUMS before opening. The [source manifest](deploy/mcp-bundle/manifest.json) describes this checkout. Registry updates can arrive later. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and the guided prompt and step tools. |
 

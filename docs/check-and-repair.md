@@ -59,3 +59,5 @@ python -IB examples/proof-navigation-repair/replay.py . LEAN SCRATCH
 Read [the narrower proof](../examples/proof-navigation-repair/Repair.lean). It checks the counterexample, the parity lemma, two downstream natural-number results and independent cancellation using Std. The [full rational and real proof](../reproduction/prime-sqrt2-source-replay-v1/README.md) has a separate replay with Mathlib 4.33.1. The short exercise does not recompile that proof.
 
 For a second exercise, use the [offline navigation example](../scripts/proof_navigation/README.md) to trace a source revision. The [supplemental citation notes](../reproduction/CITATION_SOURCE_NOTES.json) record exact locations and scope for seven cases. Run `python -IB scripts/check_citation_sources.py` with the project dependencies installed to check the source pins. This automated audit leaves the human review ledger unchanged.
+
+To test the direction of a proof step, [generate four-step chains and counterexamples](../scripts/proof_navigation/README.md#try-a-longer-chain). The generator must decline each reversed premise. Lean then checks a witness showing why the reversed claim fails.

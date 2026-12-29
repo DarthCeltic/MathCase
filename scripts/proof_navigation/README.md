@@ -116,6 +116,33 @@ references and lists axioms. The importer rejects reported axioms outside
 exports. The `verified` field marks imported theorem records for routing.
 The importer cannot authenticate a supplied JSON file or certify a new proof.
 
+### Try a longer chain
+
+The default sample can miss useful order lemmas. For a **new exploratory
+index only**, request up to 32 additional comma-separated declaration names
+from the same Lean sources. Existing entries are included once, the base
+sample remains intact and unavailable names fail the export. Never import
+partial output after an error. Keep the environment variable unset for
+benchmark exports.
+
+With Lean 4.35.0 on PATH, run the following from the repository root in a
+POSIX shell with an empty `work` directory. In PowerShell 7.4 or newer, set
+`$env:MATHCASE_STD_EXTRAS` for the export and clear it immediately afterwards.
+Check that each command succeeded before continuing.
+
+```sh
+MATHCASE_STD_EXTRAS=Nat.le_trans,Nat.lt_of_le_of_lt,Nat.lt_of_lt_of_le,Int.le_trans,Int.lt_of_le_of_lt,Int.lt_of_lt_of_le lean scripts/proof_navigation/Export.lean > work/extra.jsonl
+python -IB scripts/proof_navigation/graph.py work/extra.db --export work/extra.jsonl
+python -IB examples/proof-navigation-repair/chains.py work/extra.db work/Chains.lean
+lean work/Chains.lean
+```
+
+Inspect the generated proof of `a < e` from four inequalities, then the
+counterexample after one premise changes direction. Lean checks 16 order
+inputs over Nat, Int, Bool and Fin 2, eight orderings of divisibility
+hypotheses over Nat and Int, and 24 reversed controls. These are disclosed
+variations of two exercises. They do not measure blind proof discovery.
+
 To add an existing catalogue use `graph.py INDEX --catalogue ROOT`, optionally
 with `--export FILE`. Under `ROOT/library/catalogue`, the importer reads
 `OVERVIEW.json` for coverage, `COLLECTIONS.json` for classified rows and

@@ -59,6 +59,28 @@ class Chain(unittest.TestCase):
         self.assertIsNone(proof_chain(self.router, self.item, self.state, depth=1))
         self.assertIsNone(proof_chain(self.router, self.item, self.state, max_checks=1))
 
+    def test_literal_fin_uses_only_a_uniform_rule(self):
+        key = "lean:Fin.le_trans"
+        self.sigs[key] = "∀ {n : Nat} {a b c : Fin n}, a ≤ b → b ≤ c → a ≤ c"
+        self.router.db.execute(
+            "insert into node values(?,?,1,'composition','mock')", (key, self.sigs[key])
+        )
+        binders = "(a b c d : Fin 2) (h : a ≤ b) (j : b ≤ c) (k : c ≤ d)"
+        item = dict(self.item, binders=binders, goal="a ≤ d")
+        chain = proof_chain(self.router, item, self.state)
+        self.assertEqual(chain["tactic"], "exact (Fin.le_trans (Fin.le_trans h j) k)")
+        for bad in (
+            binders.replace("a b c d : Fin 2", "a b : Fin 2) (c d : Fin 3"),
+            binders.replace("b ≤ c", "c ≤ b"),
+            binders.replace("Fin 2", "Fin 2 + 1"),
+        ):
+            self.assertIsNone(proof_chain(self.router, dict(item, binders=bad), self.state))
+        self.sigs[key] = "∀ {a b c : Fin 3}, a ≤ b → b ≤ c → a ≤ c"
+        self.router.db.execute(
+            "update node set statement=? where id=?", (self.sigs[key], key)
+        )
+        self.assertIsNone(proof_chain(self.router, item, self.state))
+
     def test_decline(self):
         for goal in (
             "a ∣ a",

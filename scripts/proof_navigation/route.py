@@ -156,7 +156,7 @@ def aligned_field(statement, item):
     return old, new
 
 
-def relation_shape(binders, goal):
+def relation_shape(binders, goal, *, concrete_fin=False):
     """Preserve every premise, operator, variable incidence and direction."""
     fields = flat_binders(binders)
     if not fields:
@@ -167,7 +167,7 @@ def relation_shape(binders, goal):
         parts = ty.split()
         if (len(parts) == 1 and ty.isidentifier()) or (
             len(parts) == 2 and parts[0].isidentifier() and parts[1] in variables
-        ):
+        ) or (concrete_fin and re.fullmatch(r"Fin (?:0|[1-9][0-9]*)", ty)):
             variables[name] = ty
         else:
             clauses.append(ty)
@@ -243,7 +243,7 @@ def proof_chain(router, item, state, *, depth=4, max_checks=20000):
     if router.exclusions is not None:
         return None  # never expand a frozen retrieval experiment
     fields = flat_binders(item["binders"])
-    target = relation_shape(item["binders"], item["goal"])
+    target = relation_shape(item["binders"], item["goal"], concrete_fin=True)
     if not fields or not target or len(fields) > 22 or "→" in item["goal"]:
         return None
     carrier, shape = target
