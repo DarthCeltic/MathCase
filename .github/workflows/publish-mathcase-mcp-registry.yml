@@ -41,13 +41,29 @@ jobs:
           for file in mathcase-fractions.mcpb server.json SHA256SUMS; do
             cmp "$built/$file" "$published/$file"
           done
+      # The immutable 1.23.0 tag checks for the old 21 arguments. Its bundle
+      # exposes 23. Only the external verifier is replaced for this release.
+      - name: Read the reviewed 1.23.0 verifier from the workflow revision
+        if: env.RELEASE_TAG == 'mathcase-fractions-v1.23.0'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: verifier
+          sparse-checkout: deploy/mcp-bundle/smoke.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Run every packaged tool from a fresh install
-        if: hashFiles('deploy/mcp-bundle/smoke.py') != ''
+        if: env.RELEASE_TAG == 'mathcase-fractions-v1.23.0' || hashFiles('deploy/mcp-bundle/smoke.py') != ''
         run: |
           python3 -m venv "$RUNNER_TEMP/mcp-installer"
           "$RUNNER_TEMP/mcp-installer/bin/python" -m pip install uv==0.10.7
           export PATH="$RUNNER_TEMP/mcp-installer/bin:$PATH"
-          python3 -I -B deploy/mcp-bundle/smoke.py "$RUNNER_TEMP/mathcase-published/mathcase-fractions.mcpb"
+          verifier=deploy/mcp-bundle/smoke.py
+          if [ "$RELEASE_TAG" = mathcase-fractions-v1.23.0 ]; then
+            verifier=verifier/deploy/mcp-bundle/smoke.py
+            echo "c026fc92892dba14f7da842524e1572fb8285a598cc57194962094821c150dce  $verifier" | sha256sum --check --strict
+          fi
+          python3 -I -B "$verifier" "$RUNNER_TEMP/mathcase-published/mathcase-fractions.mcpb"
       - name: Publish verified metadata
         run: |
           cd "$RUNNER_TEMP"

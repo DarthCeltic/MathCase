@@ -195,6 +195,24 @@ jobs:
         if: always()
         run: docker rm -f mathcase-mcp-ci || true
 
+  bundle:
+    name: Check a fresh install of the MCP bundle
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Exercise the published tool contract in an empty directory
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.10.7
+          python -I -B deploy/mcp-bundle/build.py "$RUNNER_TEMP/built"
+          python -I -B deploy/mcp-bundle/smoke.py "$RUNNER_TEMP/built/mathcase-fractions.mcpb"
+
   two-engine:
     name: Walk Python checker and Go workbench
     if: github.event_name != 'schedule'
