@@ -95,11 +95,17 @@ run_cmd Lean.Elab.Command.liftTermElabM do
     names := names.push n
   let mut grouped : Std.HashMap String Nat := {}
   let mut total := 0
+  -- Optional, declared additions for a new exploratory index. Always sample
+  -- the same base first. Named extras must pass the identical source filters.
+  let extra := (← IO.getEnv "MATHCASE_STD_EXTRAS").getD ""
+  let mut pending := ((extra.splitOn ",").filter (· != "")).eraseDups
+  if pending.length > 32 then throwError "At most 32 extra declarations"
   for n in names.qsort Name.lt do
-    if total >= 3500 then break
+    if total >= 3500 && pending.isEmpty then break
     let bucket := n.getRoot.toString
     let num := grouped.getD bucket 0
-    if num >= 360 then continue
+    let sampled := total < 3500 && num < 360
+    if !sampled && !pending.contains n.toString then continue
     let some (.thmInfo v) := env.find? n | continue
     let some idx := env.getModuleIdxFor? n | continue
     let symbols := v.value.getUsedConstants.qsort Name.lt
@@ -115,7 +121,10 @@ run_cmd Lean.Elab.Command.liftTermElabM do
       ("symbols", toJson refs), ("axioms", toJson (axioms.map (fun d => d.toString))),
       ("method", toJson (family refs))]
     IO.println entry.compress
-    grouped := grouped.insert bucket (num + 1)
-    total := total + 1
+    pending := pending.erase n.toString
+    if sampled then
+      grouped := grouped.insert bucket (num + 1)
+      total := total + 1
+  unless pending.isEmpty do throwError "Requested declarations unavailable: {pending}"
 
 end SteeringExport

@@ -7,15 +7,16 @@ anyone can re-check, and a changed receipt is refused. The AI does not grade its
 own work, and when MathCase cannot check something it says so instead of guessing.
 
 Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
-or [connect Claude, ChatGPT or Gemini](https://darthceltic.github.io/mathcase/connect/#apps-title);
-the same checker and replay path works in each.
+or [check setup and test results for Claude, ChatGPT, Gemini and Codex](https://darthceltic.github.io/mathcase/connect/#apps-title).
 
 MathCase is not a general calculator or proof assistant. The coverage table says
 exactly what it checks.
 
 ## Try MathCase in your AI client
 
-The same checker, receipt and second-check path is available from Claude, ChatGPT and Gemini. Choose the connection your client supports.
+Claude, Gemini and an existing Codex connector returned the expected receipt for 91.
+ChatGPT desktop could add the server but the chat check is still unconfirmed.
+Choose the connection your client supports.
 
 [What is in this repository?](docs/REPOSITORY-MAP.md) · [Plain-question scoreboard](docs/MATHCASE-SCOREBOARD.md) · [Arithmetic interpretation correction](docs/MATHCASE-ARITHMETIC-CORRECTION-2026-12-04.md) · [Stable JSON report](docs/scoreboard-20261206.json) · [Cost and consent](https://darthceltic.github.io/mathcase/provider-consent.html) · [Hosting and data limits](docs/hosted-mcp.md#free-hosting-and-privacy-limits)
 
@@ -23,8 +24,8 @@ Developers: the complete provider-free release gate and the test commands are in
 
 | Connection | Tools | Setup |
 | --- | ---: | --- |
-| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No installation or login. It runs on a free tier, so the first request after idle time or a restart can take 20 seconds or longer. The host reports its version when a client connects; verify it with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
-| Downloadable MCP bundle | 11 | The latest published bundle is [1.21.0](https://github.com/DarthCeltic/MathCase/releases/tag/mathcase-fractions-v1.21.0). Its version and tool list are in [`manifest.json`](deploy/mcp-bundle/manifest.json) (in a source checkout that file may already name the next version, not yet published). [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
+| Hosted preview | 11 | Add a **Streamable HTTP** server at `https://mathcase-mcp.onrender.com/mcp`. No MathCase account or local installation is required. Allow extra time after a restart. Verify the version and tools with [`verify_hosted.py`](deploy/mcp-http/verify_hosted.py). [Client instructions](docs/hosted-mcp.md) |
+| Downloadable MCP bundle | 11 | [Download the latest bundle](https://github.com/DarthCeltic/MathCase/releases/latest/download/mathcase-fractions.mcpb) · [SHA256SUMS](https://github.com/DarthCeltic/MathCase/releases/latest/download/SHA256SUMS) · [Release notes and version](https://github.com/DarthCeltic/MathCase/releases/latest). Check the file against SHA256SUMS before opening. The [source manifest](deploy/mcp-bundle/manifest.json) describes this checkout. Registry updates can arrive later. [Local instructions](docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle) |
 | Source checkout | 16 | The [local stdio connector](docs/mathcase-mcp-fractions.md) adds project and saved-evidence lookup and the guided prompt and step tools. |
 
 In a new connected chat, ask the following question.
@@ -32,6 +33,8 @@ In a new connected chat, ask the following question.
 > Call `mathcase_check_case` with `{"case_id":"egyptian-fractions","inputs":{"n":"157","denominators":["40","2094","6575160"]}}`. Give me the verdict and board link. Change the last denominator to `"6575161"` and call the same tool again.
 
 Open each returned board link to inspect its receipt and let someone else replay the comparison.
+
+[Try four examples you can check yourself](docs/check-and-repair.md). Change an assumption in a divisibility proof, compare two modular equations, search a 101-vertex graph or recount a finite Ising grid. Each example explains exactly what the result establishes.
 
 Ask whether `x ≤ y` implies `2x ≤ 2y` for integers from 0 to 10. MathCase checks it with Z3, then tests a changed claim and saves a pipeline checkpoint. [Supported cases, solver example and replay](docs/hosted-mcp.md#what-the-service-checks).
 

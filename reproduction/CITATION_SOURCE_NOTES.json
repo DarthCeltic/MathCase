@@ -1,0 +1,201 @@
+{
+  "schema": "mathcase-citation-source-notes-v1",
+  "basis": "automated-source-inspection",
+  "cases": [
+    {
+      "case_id": "diagonal-quadratic-modular-descent",
+      "scope": "One equation a*x^2 + b*y^2 + c*z^2 = 0 over all integers at one chosen prime.",
+      "limit": "A primitive residue is inconclusive. No claim of deciding every Diophantine equation.",
+      "sources": [
+        {
+          "locator": "mathcase/connect/modular_descent.py",
+          "sha256": "326f3b781eadfff032cd73f5ee4ad0a739aaf3fc22c49a65d7e4f69b9eea90df",
+          "lines": [
+            17,
+            108
+          ],
+          "anchor": "modulus = prime**2",
+          "support": "Exhausts all triples modulo p² and invokes homogeneous descent only when none of the roots is primitive. Inputs restrict p to 2, 3, 5 or 7."
+        }
+      ]
+    },
+    {
+      "case_id": "ising-fixed-density-log-concavity-v1",
+      "scope": "Pinned finite square/rectangular half-filling counts, controls and the recorded Lean inequality; not a thermodynamic-limit theorem, independent stranger proof, or priority claim.",
+      "limit": "The general counting argument remains a written proof. The saved Lean inequality assumes hypotheses on the counts.",
+      "sources": [
+        {
+          "locator": "reproduction/ising-fixed-density-log-concavity-v1/README.md",
+          "sha256": "f746637f6c5698a48b62c8dad8dadced3a7cc5ea92b44c7cb8144cc560110170",
+          "lines": [
+            5,
+            57
+          ],
+          "anchor": "37,504",
+          "support": "Lists the three 8×8 bins, finite rectangular and stripe controls, and the scope of both saved Lean results."
+        },
+        {
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "sha256": "b61459706cf9b5064ba57a0ac2e690a7400fcb0150e99c0cf3769e41be5acb05",
+          "lines": [
+            3975,
+            3987
+          ],
+          "anchor": "\"id\": \"ising-fixed-density-log-concavity-v1\"",
+          "support": "The catalog identifies the historical receipt and package. This source establishes provenance only."
+        }
+      ]
+    },
+    {
+      "case_id": "ising-fixed-eight-by-eight-cut-counts",
+      "scope": "Exact cyclic row-transfer count for the fixed half-filled 8x8 square torus, with same-spin deficit at most 12.",
+      "limit": "The live question concerns the 8×8 half-filled case. A finite transfer does not settle a thermodynamic limit.",
+      "sources": [
+        {
+          "locator": "https://raw.githubusercontent.com/DarthCeltic/MathCase/4d1aea2f1124e60371a50265e739b740f03bcdbe/reproduction/ising-fixed-density-transfer-v1/low_boundary_transfer.cpp",
+          "github_blob": "ec4b22a226a972394ae6109c643d1d53eb5730fc",
+          "sha256": "077fda881ea5b6afe2247c01bef8a5cf64f6fe824fb3388763e1f120e78c4f86",
+          "lines": [
+            44,
+            106
+          ],
+          "anchor": "total_boundary = boundary + seam",
+          "support": "At (L,m) = (8,4) the target is 32 marked sites. The transfer counts same-spin edges through deficit 12, including the closing seam."
+        },
+        {
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/4d1aea2f1124e60371a50265e739b740f03bcdbe/reproduction/ising-fixed-density-transfer-v1/README.md",
+          "github_blob": "6e0020cd902fed063e7e2ccefdfeaa372baf3f05",
+          "sha256": "5a1540d7c41f511695907d8bbb4d94cd7dede9cc3c98caf782b10057a7adc6d0",
+          "lines": [
+            8,
+            25
+          ],
+          "anchor": "1,920 | 2,048 | 37,504",
+          "support": "At deficits 8, 10, 12 the respective boundaries are 120, 118, 116. This conversion explains the reversed order of the counts."
+        }
+      ]
+    },
+    {
+      "case_id": "odd-sum-parity",
+      "scope": "For arbitrary integers a and b, the odd numbers 2a+1 and 2b+1 sum to 2(a+b+1).",
+      "limit": "This is a symbolic implementation for two odd integer inputs. It supplies no general solver for arbitrary expressions.",
+      "sources": [
+        {
+          "locator": "mathcase/connect/integer_parity.py",
+          "sha256": "d792f2a6d14a541fb7bcab37affedea9bfa79dd97c70849fb73d22066e00aa04",
+          "lines": [
+            21,
+            44
+          ],
+          "anchor": "2(a + b + 1)",
+          "support": "The receipt records a factor of two and explicitly refutes the odd-sum claim with 1 + 1 = 2."
+        }
+      ]
+    },
+    {
+      "case_id": "prime-sqrt2-source-replay-v1",
+      "scope": "Saved public Lean source replay for the prime-divisibility parent and square-root-of-two child; no fresh Lean/Mathlib compile in this adapter.",
+      "limit": "The adapter reads saved evidence. The cited replay used Lean and Mathlib 4.33.1 and gives no assurance for a different environment.",
+      "sources": [
+        {
+          "locator": "reproduction/prime-sqrt2-source-replay-v1/README.md",
+          "sha256": "edef1ec2309d1e6a05f34a7d046f3a4037aedfd388bdf2f7ba4db5bfa0e42508",
+          "lines": [
+            1,
+            37
+          ],
+          "anchor": "primality removed",
+          "support": "Records the parent and child target checks and a failed control when primality is dropped."
+        },
+        {
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "sha256": "b61459706cf9b5064ba57a0ac2e690a7400fcb0150e99c0cf3769e41be5acb05",
+          "lines": [
+            6058,
+            6076
+          ],
+          "anchor": "\"id\": \"prime-sqrt2-source-replay-v1\"",
+          "support": "The package record labels this a historical saved receipt and binds its replay path."
+        }
+      ]
+    },
+    {
+      "case_id": "r0b-nat-add-assoc-v1",
+      "scope": "Recorded goal states, compiler results and a rejected rewrite control for the exact pinned R0b proof. A fresh replay requires the pinned local compiler.",
+      "limit": "The directory reference is scoped to its README. The failed control reports sorryAx after error recovery. It cannot support the accepted proof.",
+      "sources": [
+        {
+          "locator": "https://github.com/DarthCeltic/MathCase/tree/c119a1eaf85cfd5014f5428f1410e35c8ff75e8e/proofs/r0b/teaching-trace-v1",
+          "github_blob": "8309fd828ae489b29edfce72608587ca1b56743e",
+          "sha256": "56e1cced242377d26928ab6863595c58ef5fdb12f49539cece41d5282a537844",
+          "lines": [
+            3,
+            15
+          ],
+          "anchor": "The damaged control exited 1 at line 17",
+          "support": "The packet documents three checkpoints and distinguishes the saved-diagnostic replay from a compiler run."
+        },
+        {
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/17004de20cde4cb3727400745cb41c8e72e932bf/proofs/r0b/MathCaseR0b.lean",
+          "github_blob": "9f56699db85e0103847e46e1d2e422368cbe3a31",
+          "sha256": "8685769463bbde843f4646e08b0b78938cb795dade0403a7a46aeaaf11bd5131",
+          "lines": [
+            9,
+            16
+          ],
+          "anchor": "induction k with",
+          "support": "The theorem uses induction on k and closes the successor case with the induction hypothesis."
+        },
+        {
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/0c84b2aee9c4b4102b68d3b4798cab03db9cf9e8/proofs/r0b/teaching-trace-v1/R0bRewrite.lean",
+          "github_blob": "6ca9207ba6ab2d3ba9c8a799ecd2c60a56a61976",
+          "sha256": "994db22a6c265938404f9c3e1f449add8ec86528d8136ba0fe734076d7f0e64b",
+          "lines": [
+            9,
+            18
+          ],
+          "anchor": "rw [ih]",
+          "support": "The instrumented successor case shows the final rewrite surrounded by trace commands."
+        },
+        {
+          "locator": "https://github.com/DarthCeltic/MathCase/blob/0c84b2aee9c4b4102b68d3b4798cab03db9cf9e8/proofs/r0b/teaching-trace-v1/R0bBroken.lean.stdout.jsonl",
+          "github_blob": "5773d78613e61c751bc1dcd5aada6bb82de8f0b5",
+          "sha256": "b956ef100e58284a7ed3c5a675f45ae58ecc8deefc74fae278b30268e4b61371",
+          "lines": [
+            1,
+            5
+          ],
+          "anchor": "Tactic `rfl` failed",
+          "support": "The damaged proof failed on the successor equality. The saved trace retains the failed goal and recovery diagnostic."
+        }
+      ]
+    },
+    {
+      "case_id": "ramsey-r66-paley101-v1",
+      "scope": "Finite 101-vertex Paley certificate with no monochromatic K6; not the exact value of R(6,6), a global Ramsey proof, or a fresh Lean theorem build.",
+      "limit": "The finite graph gives a known lower bound. This adapter does not determine the exact Ramsey number or compile Lean.",
+      "sources": [
+        {
+          "locator": "reproduction/ramsey-r66-paley101-v1/README.md",
+          "sha256": "f1a8b2ba22a81d224f6ed58b619cbd15d57bc8c7eea89dc14b96c1eb0e8ffdad",
+          "lines": [
+            3,
+            13
+          ],
+          "anchor": "2,525 edges",
+          "support": "Records the finite Paley certificate and searches for six-cliques in both colors. Its 101 vertices establish R(6,6) ≥ 102."
+        },
+        {
+          "locator": "reproduction/CASE_REGISTRY.json",
+          "sha256": "b61459706cf9b5064ba57a0ac2e690a7400fcb0150e99c0cf3769e41be5acb05",
+          "lines": [
+            6311,
+            6332
+          ],
+          "anchor": "\"id\": \"ramsey-r66-paley101-v1\"",
+          "support": "The registry records the finite check separately from the related external theorem statement."
+        }
+      ]
+    }
+  ]
+}

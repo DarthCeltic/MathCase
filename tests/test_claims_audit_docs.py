@@ -14,11 +14,20 @@ class ClaimsAuditDocsTests(unittest.TestCase):
         roadmap = (ROOT / "docs" / "MATHCASE_RESEARCH_ROADMAP.md").read_text(encoding="utf-8")
         system_map = (ROOT / "docs" / "MATHCASE_SYSTEM_MAP.md").read_text(encoding="utf-8")
         self.assertIn("Every checked answer comes with a receipt", readme)
-        self.assertIn("latest published bundle is [1.21.0]", readme)
+        rows = [line for line in readme.splitlines() if line.startswith("| Downloadable MCP bundle |")]
+        self.assertEqual(len(rows), 1)
+        latest = "https://github.com/DarthCeltic/MathCase/releases/latest"
+        self.assertEqual(re.findall(r"\]\((https://[^)]+)\)", rows[0]), [
+            latest + "/download/mathcase-fractions.mcpb",
+            latest + "/download/SHA256SUMS",
+            latest,
+        ])
+        self.assertNotRegex(rows[0], r"\d+\.\d+\.\d+")
+        self.assertNotIn("latest published bundle is [1.21.0]", readme)
         self.assertNotIn("This checkout prepares 1.21.0", readme)
         self.assertIn("Source checkout | 16", readme)
-        self.assertIn("current 1.22.0 hosted profile as an eleven-tool surface", wiki)
-        self.assertIn("current 1.22.0 eleven-tool surface", roadmap)
+        self.assertIn("current 1.23.0 hosted profile as an eleven-tool surface", wiki)
+        self.assertIn("current 1.23.0 eleven-tool surface", roadmap)
         self.assertIn("1.4.0 bundle", system_map)
         self.assertIn("historical release, not the current surface", system_map)
         self.assertNotIn("current [1.4.0", system_map)

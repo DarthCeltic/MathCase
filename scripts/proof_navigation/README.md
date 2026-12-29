@@ -1,8 +1,8 @@
 # Offline proof navigation
 
 Search a local index for related statements, follow recorded proof dependencies
-and compare revisions. The commands read local files. They do not fetch remote
-sources, run a prover, send data to a model or start jobs. Every route returns
+and compare revisions. Lookup commands read only local files. They do not fetch
+remote sources, run a prover or dispatch jobs. Every route returns
 `proof_credit: false`. A suggested step still needs independent verification.
 
 ## Try a complete source update
@@ -116,6 +116,33 @@ references and lists axioms. The importer rejects reported axioms outside
 exports. The `verified` field marks imported theorem records for routing.
 The importer cannot authenticate a supplied JSON file or certify a new proof.
 
+### Try a longer chain
+
+The default sample can miss useful order lemmas. For a **new exploratory
+index only**, request up to 32 additional comma-separated declaration names
+from the same Lean sources. Existing entries are included once, the base
+sample remains intact and unavailable names fail the export. Never import
+partial output after an error. Keep the environment variable unset for
+benchmark exports.
+
+With Lean 4.35.0 on PATH, run the following from the repository root in a
+POSIX shell with an empty `work` directory. In PowerShell 7.4 or newer, set
+`$env:MATHCASE_STD_EXTRAS` for the export and clear it immediately afterwards.
+Check that each command succeeded before continuing.
+
+```sh
+MATHCASE_STD_EXTRAS=Nat.le_trans,Nat.lt_of_le_of_lt,Nat.lt_of_lt_of_le,Int.le_trans,Int.lt_of_le_of_lt,Int.lt_of_lt_of_le lean scripts/proof_navigation/Export.lean > work/extra.jsonl
+python -IB scripts/proof_navigation/graph.py work/extra.db --export work/extra.jsonl
+python -IB examples/proof-navigation-repair/chains.py work/extra.db work/Chains.lean
+lean work/Chains.lean
+```
+
+Inspect the generated proof of `a < e` from four inequalities, then the
+counterexample after one premise changes direction. Lean checks 16 order
+inputs over Nat, Int, Bool and Fin 2, eight orderings of divisibility
+hypotheses over Nat and Int, and 24 reversed controls. These are disclosed
+variations of two exercises. They do not measure blind proof discovery.
+
 To add an existing catalogue use `graph.py INDEX --catalogue ROOT`, optionally
 with `--export FILE`. Under `ROOT/library/catalogue`, the importer reads
 `OVERVIEW.json` for coverage, `COLLECTIONS.json` for classified rows and
@@ -141,3 +168,30 @@ bytes but cannot establish who produced them.
 
 Run the synthetic tests with
 `python -IB -m unittest discover -s tests -t . -p "test_proof_navigation*.py"`.
+
+## Inspect a dependency or try a composition
+
+Run `python -IB -X utf8 scripts/proof_navigation/versions.py INDEX impact ID --limit 50`
+to see a shortest registered chain of uses for each dependent. The limit controls
+display, while counts include all registered uses. Check whether a result is
+suspended, superseded or a recorded use. This reports dependencies in the
+original proof graph. An alternative proof could survive a correction.
+
+Set `"derive_steps": true` in a route request to try composing registered
+implications with named hypotheses over flat relations on the same carrier.
+The optional `proof_chain` is a proposed Lean term or null. The bounded search
+is disabled on masked requests. Only an independent check can establish that
+the term elaborates and proves the intended result.
+
+The following optional diagnostics explicitly run a trusted local Lean 4.35.0
+executable. Use an existing temporary directory as SCRATCH.
+
+- `python -IB scripts/proof_navigation/dependency_audit.py INDEX LEAN SCRATCH OUT.json`
+  inspects one-hop dependencies of registered Std declarations. Supply
+  `--references OUT.json` to the impact command to inspect a missing endpoint
+  in the same index. Reference records never enter the candidate pool.
+- `python -IB examples/proof-navigation-repair/replay.py . LEAN SCRATCH`
+  checks hashes on the published prime-divisibility and square-root records,
+  models withdrawal of a hypothesis, and checks a counterexample and the
+  arithmetic part of a narrower repair. The historical rational and irrational
+  conclusions receive no new proof credit.
