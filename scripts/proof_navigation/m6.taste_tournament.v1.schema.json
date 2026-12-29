@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathcase.invalid/schemas/m6.taste_tournament.v1.schema.json",
+  "title": "Pre-dispatch pairwise vote",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sketches",
+    "duels",
+    "winner"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "m6.taste_tournament.v1"
+    },
+    "sketches": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "m6.taste_station.v1.schema.json"
+      }
+    },
+    "duels": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "winner": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "m6.taste_station.v1.schema.json",
+          "properties": {
+            "denied": {
+              "maxItems": 0
+            },
+            "graft_leverage": {
+              "minimum": 1
+            },
+            "evidence": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "slate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "winner": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sketches": {
+            "minItems": 3
+          }
+        },
+        "required": [
+          "slate_sha256"
+        ]
+      }
+    }
+  ]
+}

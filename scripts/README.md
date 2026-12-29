@@ -4,6 +4,12 @@ This directory contains the reproducibility scripts used by the source and
 the public case records. The versioned Egyptian-fraction campaign is frozen:
 the manifests cite these exact files, so they are not renamed or regenerated.
 
+## Offline proof navigation
+
+[Build and query a local index](proof_navigation/README.md), update a source
+from a complete manifest and inspect earlier editions. Suggestions carry
+no proof credit.
+
 ## Egyptian-fraction campaign (frozen)
 
 Each row is an export, extension, verifier and test family. The search module
