@@ -678,12 +678,21 @@ def main():
         action="store_true",
         help="Fail if the local edition journal is unavailable",
     )
+    p.add_argument(
+        "--source-manifest",
+        type=Path,
+        help="Sync a complete sealed local source before this lookup",
+    )
     args = p.parse_args()
     request = json.loads(args.request.read_text(encoding="utf-8-sig"))
     from .versions import Editions, directory
 
-    if args.require_current or directory(args.index.resolve(strict=True)).exists():
-        answer = Editions(args.index).plan(request)
+    if (
+        args.require_current
+        or args.source_manifest
+        or directory(args.index.resolve(strict=True)).exists()
+    ):
+        answer = Editions(args.index).plan(request, manifest=args.source_manifest)
     else:
         r = Router(args.index, request.get("reviewed_obstructions", []))
         try:

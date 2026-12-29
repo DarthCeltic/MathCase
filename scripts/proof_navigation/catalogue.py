@@ -35,9 +35,8 @@ def verified_lines(base, name, wanted, db, pace=18):
             if i % 4096 == 0 and pace:
                 time.sleep(max(0, total / (pace * 2**20) - (time.monotonic() - start)))
             yield json.loads(row)
-    if h.hexdigest() != wanted["sha256"] or i != wanted.get(
-        "entries", wanted.get("lines", i)
-    ):
+    expected = wanted.get("entries", wanted.get("lines"))
+    if h.hexdigest() != wanted["sha256"] or type(expected) is not int or i != expected:
         raise ValueError("source changed: " + name)
     db.execute("INSERT INTO provenance VALUES(?,?,?)", (name, h.hexdigest(), i))
 
@@ -115,10 +114,12 @@ def ingest(db, root):
             "SELECT 1 FROM metadata WHERE key=?", ("pack:" + name,)
         ).fetchone():
             continue
+        count = 0
         for part in g["files"]:
             for row in verified_lines(
                 ext, "packages/" + name + "/" + part["name"], part, db
             ):
+                count += 1
                 text = (row.get("statement") or {}).get("text")
                 if text:
                     db.execute(
@@ -129,11 +130,12 @@ def ingest(db, root):
                 for e in row.get("relations", []):
                     db.execute(
                         "INSERT OR IGNORE INTO edge VALUES(?,?,?)",
-                        (row["id"], e["to"], e["type"]),
+                        # A source's relation cannot manufacture a theorem-use edge.
+                        (row["id"], e["to"], "catalogue:" + e["type"]),
                     )
-        db.execute(
-            "INSERT INTO metadata VALUES(?,?)", ("pack:" + name, str(g["records"]))
-        )
+        if count != g["records"]:
+            raise ValueError("package size mismatch: " + name)
+        db.execute("INSERT INTO metadata VALUES(?,?)", ("pack:" + name, str(count)))
         db.commit()
         print("statements", name, flush=True)
     db.execute("INSERT INTO metadata VALUES('ingested','1')")

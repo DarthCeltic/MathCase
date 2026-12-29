@@ -237,6 +237,11 @@ class Editions:
         """Compare and swap a batch. Deletions are explicit, never inferred from missing rows."""
         if not isinstance(changes, list) or not changes:
             raise ValueError("empty publication")
+        if any(
+            isinstance(c, dict) and str(c.get("id", "")).startswith("manifest:")
+            for c in changes
+        ):
+            raise ValueError("manifest IDs can only be updated by sync")
         with self._transaction(True) as db:
             return self._batch(db, parent, changes)
 
@@ -264,13 +269,7 @@ class Editions:
         """Detect changes in a sealed, complete source manifest. Preserve missing IDs as tombstones."""
         if (
             not isinstance(manifest, dict)
-            or set(manifest)
-            != {
-                "source",
-                "revision",
-                "records",
-                "sha256",
-            }
+            or set(manifest) != {"source", "revision", "records", "sha256"}
             or not isinstance(manifest["records"], list)
         ):
             raise ValueError("expected a sealed complete manifest")
@@ -289,8 +288,6 @@ class Editions:
         feed = "manifest:" + name
         previous = self.source(feed)
         old = previous["payload"] if previous else {}
-        if rev == old.get("revision") and manifest != old:
-            raise ValueError("source revision changed in place")
 
         def images(data):
             out = {}
@@ -308,7 +305,7 @@ class Editions:
                 out[key] = dict(statement=row["statement"], domain=row["domain"])
             return out
 
-        return self.observe(parent, feed, manifest, images(old), images(manifest))
+        return self._observe(parent, feed, manifest, images(old), images(manifest), rev)
 
     def observe(self, parent, feed, payload, before, after):
         """Atomically record a complete source delta and rotate the query cache.
@@ -321,8 +318,62 @@ class Editions:
             not isinstance(feed, str)
             or not feed.strip()
             or not isinstance(payload, dict)
+            or feed.startswith("manifest:")
+            or any(
+                not isinstance(k, str) or k.startswith("manifest:")
+                for k in before.keys() | after.keys()
+            )
         ):
             raise ValueError("bad source receipt")
+        return self._observe(parent, feed, payload, before, after, None)
+
+    @staticmethod
+    def _ensure_revisions(db):
+        """Bind revisions recorded before the revision table was introduced.
+
+        Run once inside the same write transaction as the manifest update.
+        A corrupted observation or conflicting historical binding aborts it.
+        """
+        if db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_revision'"
+        ).fetchone():
+            return
+        db.execute("""CREATE TABLE source_revision(
+            feed TEXT, revision TEXT, fingerprint TEXT NOT NULL, PRIMARY KEY(feed,revision))""")
+        rows = db.execute(
+            "SELECT feed, fingerprint, payload FROM observation WHERE feed GLOB 'manifest:*' ORDER BY seq"
+        )
+        for feed, stamp, raw in rows:
+            try:
+                payload = json.loads(zlib.decompress(raw))
+            except (ValueError, zlib.error) as exc:
+                raise ValueError("invalid stored manifest") from exc
+            if (
+                not isinstance(payload, dict)
+                or digest([feed, payload]) != stamp
+                or feed.removeprefix("manifest:") != payload.get("source")
+                or not isinstance(payload.get("revision"), str)
+                or not payload["revision"].strip()
+                or digest({k: v for k, v in payload.items() if k != "sha256"})
+                != payload.get("sha256")
+            ):
+                raise ValueError("stored manifest digest mismatch")
+            Editions._bind_revision(db, feed, payload["revision"], stamp)
+
+    @staticmethod
+    def _bind_revision(db, feed, revision, stamp):
+        known = db.execute(
+            "SELECT fingerprint FROM source_revision WHERE feed=? AND revision=?",
+            (feed, revision),
+        ).fetchone()
+        if known and known != (stamp,):
+            raise ValueError("source revision changed in place")
+        if not known:
+            db.execute(
+                "INSERT INTO source_revision VALUES(?,?,?)", (feed, revision, stamp)
+            )
+
+    def _observe(self, parent, feed, payload, before, after, revision):
         stamp = digest([feed, payload])
         with self._transaction(True) as db:
             n, old = _head(db)
@@ -335,17 +386,9 @@ class Editions:
                 "SELECT fingerprint FROM observation WHERE feed=? ORDER BY seq DESC LIMIT 1",
                 (feed,),
             ).fetchone()
-            if last == (stamp,):
-                if before != after:
-                    raise ValueError("reused receipt for a change")
-                return dict(
-                    edition=n,
-                    token=old,
-                    changed=0,
-                    embedded=0,
-                    receipt=stamp,
-                    reused=True,
-                )
+            if revision is not None:
+                self._ensure_revisions(db)
+                self._bind_revision(db, feed, revision, stamp)
             seed, updates = [], []
             for key in sorted(before.keys() | after.keys()):
                 a, b = before.get(key), after.get(key)
@@ -357,7 +400,12 @@ class Editions:
                     raise ValueError("expected unverified source images")
                 row = self._at(db, key, n)
                 prior = row["record"]
-                if row["status"] == "absent" and a:
+                if (
+                    row["status"] == "absent"
+                    and a
+                    and revision is None
+                    and last != (stamp,)
+                ):
                     seed.append(
                         dict(id=key, revision=digest([old, stamp, "before"]), **a)
                     )
@@ -373,6 +421,17 @@ class Editions:
                             **(b or {"delete": True}),
                         )
                     )
+            if last == (stamp,):
+                if before != after:
+                    raise ValueError("reused receipt for a change")
+                return dict(
+                    edition=n,
+                    token=old,
+                    changed=0,
+                    embedded=0,
+                    receipt=stamp,
+                    reused=True,
+                )
             if seed:
                 old = self._batch(db, old, seed)["token"]
             result = self._batch(db, old, updates, stamp)
@@ -522,13 +581,20 @@ class Editions:
         memory.execute("PRAGMA query_only=ON")
         return now
 
-    def plan(self, request):
+    def plan(self, request, *, manifest=None):
         from .route import plan
         from .router import Router
         from .shifts import validate
 
+        observed = (
+            self.sync(json.loads(Path(manifest).read_text(encoding="utf-8-sig")))
+            if manifest
+            else None
+        )
         with self._transaction() as db:
             seq, token = _head(db)
+            if observed and token != observed["token"]:
+                raise ValueError("source changed before lookup")
             reviews = request.get("reviewed_obstructions", [])
             if seq == 0:
                 r = Router(self.base, reviews)
@@ -558,6 +624,8 @@ class Editions:
                 out["current_memory"] = dict(
                     edition=seq, token=token, base=self.base_id, history_included=False
                 )
+                if observed:
+                    out["current_memory"]["source_receipt"] = observed["receipt"]
                 out["cache_key"] = digest(
                     [
                         token,

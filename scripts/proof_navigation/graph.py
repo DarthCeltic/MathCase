@@ -89,9 +89,9 @@ def distance(db, ref, limit=5):
     return None
 
 
-def build_index(path, export):
-    """Build a new index from a trusted local exporter. No Lean code is run here."""
-    from .catalogue import SCHEMA
+def build_index(path, export=None, catalogue=None):
+    """Create a new index. Only trusted export records can serve as theorem anchors."""
+    from .catalogue import SCHEMA, ingest
     from .shapes import build
 
     raw = export.read_bytes() if export is not None else None
@@ -99,6 +99,8 @@ def build_index(path, export):
     try:
         with closing(sqlite3.connect(path)) as db, db:
             db.executescript(SCHEMA)
+            if catalogue is not None:
+                ingest(db, catalogue)
             if raw is None:
                 build(db, allow_empty=True)
                 return 0
@@ -114,12 +116,17 @@ def build_index(path, export):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index", type=Path, help="New SQLite file")
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument(
+    parser.add_argument(
+        "--catalogue", type=Path, help="Root of a local manifest collection"
+    )
+    parser.add_argument(
         "--export", type=Path, help="Trusted Export.lean output in JSON Lines format"
     )
-    mode.add_argument(
-        "--empty", action="store_true", help="Start with no imported theorems"
+    parser.add_argument(
+        "--empty", action="store_true", help="Start with no imported records"
     )
     args = parser.parse_args()
-    print("Registered", build_index(args.index, args.export), "records")
+    if args.empty == bool(args.export or args.catalogue):
+        parser.error("choose --empty or at least one of --export and --catalogue")
+    count = build_index(args.index, args.export, args.catalogue)
+    print("Registered", count, "theorem anchors")

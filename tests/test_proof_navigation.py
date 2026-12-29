@@ -410,9 +410,25 @@ class CommandChecks(unittest.TestCase):
         self.run_tool("versions", "sync", "notes.json", success=False)
         self.assertEqual(json.loads(self.run_tool("versions", "head"))["edition"], 1)
         file.write_text(json.dumps(dict(data, sha256=seal(data))), encoding="utf8")
-        self.run_tool("versions", "sync", "notes.json")
-        self.run_tool("route", "request.json", "empty.json", "--require-current")
-        self.assertEqual(read(self.path / "empty.json")["context"], [])
+        self.run_tool(
+            "route", "request.json", "empty.json", "--source-manifest", "notes.json"
+        )
+        refreshed = read(self.path / "empty.json")
+        self.assertEqual(refreshed["context"], [])
+        self.assertEqual(refreshed["current_memory"]["edition"], 2)
+        event = json.loads(self.run_tool("versions", "source", "manifest:notes"))
+        self.assertEqual(
+            refreshed["current_memory"]["source_receipt"], event["receipt"]
+        )
+        self.run_tool(
+            "route",
+            "request.json",
+            "missing.json",
+            "--source-manifest",
+            "gone.json",
+            success=False,
+        )
+        self.assertFalse((self.path / "missing.json").exists())
         key = "manifest:notes:" + seal(["notes", "sample"])
         self.assertEqual(
             json.loads(self.run_tool("versions", "current", key))["status"], "deleted"
@@ -444,3 +460,46 @@ class CommandChecks(unittest.TestCase):
         saved = db.read_bytes()
         self.run_tool("graph", "--export", "fixture.jsonl", success=False)
         self.assertEqual(saved, db.read_bytes())
+
+    def test_catalogue_cannot_create_proof_edges(self):
+        import hashlib
+
+        root = self.path / "library" / "catalogue"
+        root.mkdir(parents=True)
+        package = self.path / "external" / "packages" / "pi-base"
+        package.mkdir(parents=True)
+
+        def write(path, data):
+            raw = json.dumps(data).encode()
+            path.write_bytes(raw)
+            return hashlib.sha256(raw).hexdigest()
+
+        tags = write(
+            root / "demo.jsonl", {"id": "sample", "kind": "claim", "areas": ["logic"]}
+        )
+        write(root / "OVERVIEW.json", {"collections": {"demo": {"no_area": 0}}})
+        group = {"name": "demo", "store": "repo", "entries": 1, "sha256": tags}
+        write(root / "COLLECTIONS.json", {"collections": [group]})
+        source = package / "part.jsonl"
+        content = {
+            "id": "sample",
+            "statement": {"text": "a ≤ b"},
+            "relations": [{"to": "lean:Nat.fixture", "type": "proof"}],
+        }
+        part = {"name": source.name, "lines": 1, "sha256": write(source, content)}
+        spec = {"name": "pi-base", "records": 1, "files": [part]}
+        write(root / "PACKAGES.json", {"packages": [spec]})
+        write(source, dict(content, statement={"text": "x = y"}))
+        self.run_tool("graph", "--catalogue", ".", success=False)
+        self.assertFalse((self.path / "index.sqlite").exists())
+        write(source, content)
+        self.run_tool("graph", "--catalogue", ".")
+        self.run_tool("versions", "init")
+        row = json.loads(self.run_tool("versions", "current", "sample"))
+        self.assertEqual(row["record"]["verified"], 0)
+        self.assertEqual(row["record"]["statement"], "a ≤ b")
+        db = sqlite3.connect(self.path / "index.sqlite")
+        self.addCleanup(db.close)
+        self.assertEqual(
+            db.execute("SELECT kind FROM edge").fetchall(), [("catalogue:proof",)]
+        )

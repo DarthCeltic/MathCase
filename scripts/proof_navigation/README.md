@@ -65,12 +65,27 @@ The diff shows `-a ≤ b` and `+a < b`. Use the same ID with `current` or
 command returns the last complete manifest recorded at or before the requested
 edition. Omit `--at` to see the latest one.
 
+## Detect changes before a lookup
+
+Pass `--source-manifest` to sync the supplied file before each query. This
+requires an initialized journal. Identical content reuses the current edition.
+A missing file or incorrect digest fails the lookup. The result records the
+source receipt in `data.current_memory.source_receipt`. This is an explicit
+check at query time. No background process watches the file.
+
+```sh
+python -IB -X utf8 scripts/proof_navigation/route.py work/index.sqlite work/query.json work/updated.json --source-manifest work/notes.json
+```
+
 ## Update rules
 
 - `sync` consumes the **entire source**. An ID missing from the next snapshot
-  is removed from active search. Never feed a partial snapshot to this command.
+  becomes a tombstone in history and disappears from active search. Never
+  feed a partial snapshot to this command.
   Replaying the current snapshot changes nothing. Use a fresh revision label
-  for new content. The caller decides which revision is current.
+  for new content. Reusing a revision label with different content fails,
+  even after other updates. You can restore an earlier snapshot by syncing
+  the exact same manifest again. The caller decides which revision is current.
 - Compute `sha256` over the JSON object without the `sha256` field. The
   canonical bytes are `json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")`.
   The stable lookup ID is `manifest:` plus the source name, a colon and the
@@ -101,9 +116,14 @@ references and lists axioms. The importer rejects reported axioms outside
 exports. The `verified` field marks imported theorem records for routing.
 The importer cannot authenticate a supplied JSON file or certify a new proof.
 
-`catalogue.py` is a separate importer for existing catalogue manifests. It
-checks the listed file digests and row counts. The repository includes no
-corpus or index. Classification and bibliographic links confer no proof credit.
+To add an existing catalogue use `graph.py INDEX --catalogue ROOT`, optionally
+with `--export FILE`. Under `ROOT/library/catalogue`, the importer reads
+`OVERVIEW.json` for coverage, `COLLECTIONS.json` for classified rows and
+`PACKAGES.json` for supported statement packages. It reads the named local
+shards from that directory or `ROOT/external`, verifying their SHA-256 and
+row counts. Package relations stay separate from theorem-use edges, even
+when a source calls a relation a proof. The repository includes no corpus
+or index.
 
 ## How to read a result
 
