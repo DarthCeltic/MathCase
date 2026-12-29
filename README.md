@@ -7,7 +7,7 @@ anyone can re-check, and a changed receipt is refused. The AI does not grade its
 own work, and when MathCase cannot check something it says so instead of guessing.
 
 Try it in one minute: [open the browser board](https://darthceltic.github.io/mathcase/)
-or [check client support and setup](https://darthceltic.github.io/mathcase/connect/#apps-title).
+or [check setup and test results for Claude, ChatGPT, Gemini and Codex](https://darthceltic.github.io/mathcase/connect/#apps-title).
 
 MathCase is not a general calculator or proof assistant. The coverage table says
 exactly what it checks.
