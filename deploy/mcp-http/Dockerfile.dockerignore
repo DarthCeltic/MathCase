@@ -59,6 +59,8 @@ mathcase/**/*.py[cod]
 !proofs/r0b/teaching-trace-v1/
 !proofs/r0b/teaching-trace-v1/trace-receipt.json
 !proofs/r0b/teaching-trace-v1/MathCaseR0b.lean
+!proofs/r0b/teaching-trace-v1/MathCaseR0b.lean.stdout.jsonl
+!proofs/r0b/teaching-trace-v1/public-r0b-receipt.json
 !proofs/r0b/teaching-trace-v1/replay.py
 !proofs/r0b/teaching-trace-v1/R0bBroken.lean
 !proofs/r0b/teaching-trace-v1/R0bBroken.lean.stdout.jsonl

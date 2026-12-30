@@ -482,6 +482,36 @@ class CatalogHTTPTests(FractionHTTPTests):
         "mathcase_check_math",
     }
 
+    def test_saved_associativity_over_http_has_three_recorded_goals(self):
+        status, _, reply = self.rpc("tools/call", {
+            "name": "mathcase_get_evidence", "arguments": {"case_id": "r0b-nat-add-assoc-v1"},
+        })
+        self.assertEqual(status, 200)
+        result = reply["result"]["structuredContent"]
+        self.assertIn("data", result, result.get("code"))
+        data = result["data"]
+        self.assertEqual(data["execution_status"], "SAVED_RECORD_READ")
+        self.assertEqual(data["lean_status"], "NOT_RUN_ON_HOST")
+        goals = data["trace_receipt"]["runs"]["R0bTrace.lean"]["checkpoints"]
+        self.assertEqual([(row["label"], row["original_line"]) for row in goals], [
+            ("before-induction", 10), ("successor-before-simp", 13), ("successor-before-rewrite", 14),
+        ])
+        self.assertEqual(data["verified_controls"]["broken_control"]["error_line"], 17)
+        self.assertEqual(verifier.check_saved_trace(data)["checkpoints"], 3)
+
+    def test_typed_factorization_over_http_explains_the_divisor(self):
+        status, _, reply = self.rpc("tools/call", {
+            "name": "mathcase_check_case",
+            "arguments": {"case_id": "integer-primality-factorization", "inputs": {"n": "91"}},
+        })
+        self.assertEqual(status, 200)
+        result = reply["result"]
+        self.assertEqual(result["structuredContent"]["data"]["verdict"], "COMPOSITE")
+        text = result["content"][0]["text"]
+        self.assertIn("**Question:** Is 91 prime?", text)
+        self.assertIn("91 = 7 × 13", text)
+        self.assertIn("**Working:**\n- 91 ÷ 7 = 13.", text)
+
     def test_registered_check_printout_over_tools_call_keeps_status_scope_and_link(self):
         # Transport/projection controls, not substitutes for a package replay.
         from mathcase.connect import registered_replay, registry

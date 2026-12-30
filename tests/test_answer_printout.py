@@ -307,6 +307,55 @@ class AnswerPrintoutTests(unittest.TestCase):
             fraction_server.mathcase_plain_question("What is\n2 + 2?")
         ))
 
+    def test_factor_case_prints_the_input_and_working_and_replays_public_receipts(self):
+        for n, verdict, answer, step, digest in (
+            ("91", "COMPOSITE", "91 = 7 × 13, so it is composite.", "91 ÷ 7 = 13.",
+             "1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e"),
+            ("97", "PRIME", "97 is prime.", "97 has no divisor from 2 to 9",
+             "88c4a631bd3cd4618f864c2f97390e79f4502e1e67411dfcd97047075d4e6789"),
+        ):
+            with self.subTest(n=n):
+                result = fraction_server.mathcase_check_case("integer-primality-factorization", {"n": n})
+                rendered = as_call_tool_result(result)
+                data = rendered.structured_content["data"]
+                receipt = data["receipt"]
+                self.assertEqual(data["verdict"], verdict)
+                self.assertEqual(receipt["receipt_sha256"], digest)
+                typed = fraction_server.mathcase_check_math("primality", n, "prime")
+                self.assertEqual(typed["data"]["verdict"], "NUMBER_TRUE" if n == "97" else "NUMBER_FALSE")
+                text = rendered.content[0].text
+                self.assertIn(f"**Question:** Is {n} prime?\n", text)
+                self.assertIn(answer, text)
+                self.assertIn(f"**Working:**\n- {step}", text)
+                self.assertIn("exact trial division", text)
+                token = data["board_url"].split("#pipeline=", 1)[1]
+                self.assertEqual(json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))),
+                                 {"claim": f"Is {n} prime?"})
+                replay = fraction_server.mathcase_replay(receipt)
+                self.assertEqual(replay["data"]["verdict"], "RECEIPT_VERIFIED")
+                self.assertEqual(replay["data"]["receipt"], receipt)
+                self.assertIn(f"**Working:**\n- {step}", render_printout(replay))
+                changed = {**receipt, "input": {"n": "97" if n == "91" else "91"}}
+                self.assertEqual(fraction_server.mathcase_replay(changed)["code"], "INTEGER_FACTOR_RECEIPT_MISMATCH")
+
+    def test_plain_factorization_keeps_its_question_and_explains_a_factor(self):
+        text = render_printout(fraction_server.mathcase_plain_question("Factor 360"))
+        self.assertIn("**Question:** Factor 360\n", text)
+        self.assertIn("**Answer:** 360 = 2^3 × 3^2 × 5", text)
+        self.assertIn("**Working:**\n- 360 ÷ 2 = 180.", text)
+
+    def test_factor_case_working_at_the_limits_and_for_a_square(self):
+        case_id = "integer-primality-factorization"
+        for n, step in (("2", "2 has no divisor other than 1 and itself"),
+                        ("49", "49 ÷ 7 = 7."), ("1000000000000", "1000000000000 ÷ 2 = 500000000000.")):
+            with self.subTest(n=n):
+                text = render_printout(fraction_server.mathcase_check_case(case_id, {"n": n}))
+                self.assertIn(f"**Working:**\n- {step}", text)
+        for n in ("1", "1000000000001"):
+            result = fraction_server.mathcase_check_case(case_id, {"n": n})
+            self.assertEqual(result["code"], "INTEGER_FACTOR_INPUT_INVALID")
+            self.assertNotIn("**Working:**", render_printout(result))
+
     def test_structured_primality_printout_uses_claimed_question_and_factors(self):
         result = fraction_server.mathcase_check_math("primality", "91", "prime")
         text = render_printout(result)
