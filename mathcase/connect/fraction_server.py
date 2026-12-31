@@ -87,7 +87,10 @@ SERVER_INSTRUCTIONS = (
     "the stated scope, source metadata and a refusal code when an input is not "
     "supported. The connector does not call an AI service and does not spend paid "
     "credits. It makes no provider calls and does not call an AI service. Session actions create portable records and "
-    "do not delete prior receipts. Show the first Markdown printout block from a tool result "
+    "do not delete prior receipts. Forward the entire structuredContent.data.receipt object to "
+    "mathcase_replay without editing or retyping it. Short hashes are display prefixes only. "
+    "Select a locally captured reference when available. "
+    "A matching replay does not make a false claim true. Show the first Markdown printout block from a tool result "
     "to the person as given; you may add context, but do not change its verdict or working."
 )
 
@@ -360,7 +363,9 @@ def mathcase_check_math(
     bounded by the expression, token, variable, degree and witness limits
     returned in the receipt.
     """
-    return attach_answer_board_url(structured_math.check_math(kind, problem, answer))
+    result = attach_answer_board_url(structured_math.check_math(kind, problem, answer))
+    result["data"]["engine_revision"] = P.ENGINE_REVISION
+    return result
 
 
 @_guard
@@ -481,13 +486,26 @@ def mathcase_get_evidence(case_id: CaseId) -> Result[Payload]:
 @_guard
 def mathcase_check_case(case_id: CaseId, inputs: CaseInputs) -> Result[Payload]:
     """Run one registered checker against a JSON input object and return its receipt or refusal."""
-    return attach_answer_board_url(catalog.check_case(case_id, inputs))
+    result = attach_answer_board_url(catalog.check_case(case_id, inputs))
+    result["data"]["engine_revision"] = P.ENGINE_REVISION
+    return result
 
 
 @_guard
 def mathcase_replay(packet: ReplayPacket) -> Result[Payload]:
-    """Recompute a saved registered receipt or exact-case packet."""
-    return catalog.replay(packet)
+    """Replay the unedited receipt object or exact-case packet."""
+    report: dict[str, int] = {}
+    result = catalog.replay(packet, report)
+    if result["data"].get("verdict") != "RECEIPT_VERIFIED":
+        # Standalone case packets retain their original wire contract.
+        return result
+    result["data"]["replay_report"] = {
+        "outcome": "match",
+        "recomputed": bool(report.get("recomputed", 0)),
+        "engine_revision": P.ENGINE_REVISION,
+        "linked_runs": {key: report[key] for key in ("recomputed", "checked_only") if key in report},
+    }
+    return result
 
 
 @_guard

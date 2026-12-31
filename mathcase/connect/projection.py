@@ -27,12 +27,14 @@ BOARD_TOKEN_LIMIT = 12_000
 BOARD_CLAIM_LIMIT = 4_000
 
 
-def claim_share_url(board_url: str, claim: str) -> str | None:
+def claim_share_url(board_url: str, claim: str, *, private: bool = False) -> str | None:
     """The board's question-only link, or None when the board could not read it.
 
     The limits are the board's own (decodePipelineShare): the token's length,
     and the claim's length counted as JavaScript counts it, in UTF-16 units.
     """
+    if private:
+        return None
     try:
         if len(claim.encode("utf-16-le")) // 2 > BOARD_CLAIM_LIMIT:
             return None

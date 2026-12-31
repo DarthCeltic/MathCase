@@ -114,3 +114,9 @@ def odd_sum_parity_oracle() -> CatalogOracle:
         problem_id="sum-of-two-odd-integers-parity", oracle_id="catalog-odd-sum-parity",
         case_id="odd-sum-parity", make_input=make,
         accept=("PARITY_VERIFIED",), reject=("PARITY_CLAIM_FALSE",), good=("even",), bad=("odd",))
+
+
+def finite_witness_oracle(*, problem_id: str, spec, good: tuple[str, ...], bad: tuple[str, ...]):
+    """Build a local discovery consumer for a typed finite witness claim."""
+    from .finite import FiniteWitnessOracle
+    return FiniteWitnessOracle(problem_id=problem_id, spec=spec, good=good, bad=bad)
