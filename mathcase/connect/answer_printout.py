@@ -131,7 +131,11 @@ def attach_answer_board_url(result: dict[str, Any]) -> dict[str, Any]:
     """Return a result with a supported evidence or question-recheck link."""
     data = result.get("data")
     if isinstance(data, dict):
-        data["board_url"] = answer_board_url(data)
+        if projection.private_session():
+            # Legacy typed tools require a string here. No URL is generated.
+            data["board_url"] = ""
+        else:
+            data["board_url"] = answer_board_url(data)
     return result
 
 
@@ -1190,13 +1194,15 @@ def render_printout(result: dict[str, Any], *, private: bool = False) -> str:
 
 def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
     """Keep structuredContent while putting the human printout first."""
-    structured = result
+    private = projection.private_session()
+    if private and isinstance(result.get("data"), dict) and "board_url" in result["data"]:
+        result = {**result, "data": {**result["data"], "board_url": ""}}
+    content = [TextContent(type="text", text=render_printout(result, private=private))]
+    if not private:
+        content.append(TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)))
     return CallToolResult(
-        content=[
-            TextContent(type="text", text=render_printout(result)),
-            TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)),
-        ],
-        structuredContent=structured,
+        content=content,
+        structuredContent=result,
     )
 
 

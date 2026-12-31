@@ -282,7 +282,10 @@ def mathcase_check_fraction(n: TargetDenominator, denominators: UnitDenominators
     """Test a supplied equality 4/n = 1/x + 1/y + 1/z using exact integer cross-products.
     Example: n="157", denominators=["40","2094","6575160"]. Supply positive decimal strings,
     n >= 2, and three distinct denominators. Return the verdict and the board_url unchanged."""
-    return attach_answer_board_url(fractions.check_fraction(n, denominators))
+    result = attach_answer_board_url(fractions.check_fraction(n, denominators))
+    if P.private_session():
+        result["data"]["engine_revision"] = P.ENGINE_REVISION
+    return result
 
 
 @_guard
@@ -432,7 +435,10 @@ def mathcase_check_arithmetic(claim: str) -> Result[ArithmeticCheck]:
     Finite decimals may have a leading dot (``.5``); recurring decimals and
     factorial notation are declined instead of being silently rewritten.
     This check does not run Lean."""
-    return decimal_arithmetic_v2.check_arithmetic(claim)
+    result = decimal_arithmetic_v2.check_arithmetic(claim)
+    if P.private_session():
+        result["data"]["engine_revision"] = P.ENGINE_REVISION
+    return result
 
 
 @_guard

@@ -50,7 +50,8 @@ async def run(args):
             return review(args, log)
         from mcp import Client, StdioServerParameters
         params = StdioServerParameters(command=sys.executable,
-                                       args=["-m", "mathcase.connect.fraction_server"])
+                                       args=["-B", "-m", "mathcase.connect.fraction_server"],
+                                       env={"MATHCASE_PRIVATE_STDIO": "1"})
         async with Client(params) as sdk:
             client = ReceiptClient(sdk.call_tool, log, local=True)
             if args.command == "check":

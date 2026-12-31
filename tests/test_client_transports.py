@@ -47,6 +47,29 @@ class TransportTests(unittest.TestCase):
         finally:
             log.close()
 
+    def test_private_stdio_omits_claim_links_from_the_wire(self):
+        async def inspect():
+            params = StdioServerParameters(command=sys.executable,
+                args=["-B", "-m", "mathcase.connect.fraction_server"],
+                env={"MATHCASE_PRIVATE_STDIO": "1"})
+            async with Client(params, read_timeout_seconds=15) as sdk:
+                result = await sdk.call_tool("mathcase_check_math",
+                                             {"kind": "evaluate", "problem": "6*8", "answer": "48"})
+                data = result.structured_content["data"]
+                self.assertIn("receipt", data)
+                self.assertFalse(data.get("board_url"))
+                self.assertEqual(len(result.content), 1)
+                self.assertIn("display prefix", result.content[0].text)
+                self.assertNotIn("#pipeline=", str(result))
+                for tool, args in (("mathcase_check_arithmetic", {"claim": "2+2=4"}),
+                                   ("mathcase_check_fraction", {"n": "3", "denominators": ["1", "4", "12"]})):
+                    result = await sdk.call_tool(tool, args)
+                    data = result.structured_content["data"]
+                    self.assertTrue(data["engine_revision"])
+                    self.assertFalse(data.get("board_url"))
+                    self.assertNotIn("#pipeline=", str(result))
+        asyncio.run(inspect())
+
     def test_stdio(self):
         params = StdioServerParameters(command=sys.executable,
             args=["-B", "-m", "mathcase.connect.fraction_server"])

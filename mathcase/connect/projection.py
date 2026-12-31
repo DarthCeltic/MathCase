@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -27,13 +28,18 @@ BOARD_TOKEN_LIMIT = 12_000
 BOARD_CLAIM_LIMIT = 4_000
 
 
+def private_session() -> bool:
+    """Read the opt-in policy of this dedicated local server process."""
+    return os.environ.get("MATHCASE_PRIVATE_STDIO") == "1"
+
+
 def claim_share_url(board_url: str, claim: str, *, private: bool = False) -> str | None:
     """The board's question-only link, or None when the board could not read it.
 
     The limits are the board's own (decodePipelineShare): the token's length,
     and the claim's length counted as JavaScript counts it, in UTF-16 units.
     """
-    if private:
+    if private or private_session():
         return None
     try:
         if len(claim.encode("utf-16-le")) // 2 > BOARD_CLAIM_LIMIT:
