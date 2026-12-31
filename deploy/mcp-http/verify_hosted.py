@@ -39,6 +39,7 @@ CATALOG_SURFACE = CATALOG | {
 }
 LINEAR = "linear-integer-implication"
 ARITHMETIC = "rational-arithmetic"
+R0B = "r0b-nat-add-assoc-v1"
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
 
 # Reply budgets, in bytes on the wire (the JSON-RPC body as sent). The size
@@ -398,6 +399,34 @@ def check_catalog_counts(tool, health, case_ids):
     return health["catalog"]
 
 
+def check_saved_trace(data):
+    """Compare the hosted goals with the checked-in receipt, without running Lean."""
+    raw = (SOURCE_ROOT / "proofs/r0b/teaching-trace-v1/trace-receipt.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    expected = json.loads(raw)
+    expect("R0b execution", data.get("execution_status"), "SAVED_RECORD_READ")
+    expect("R0b Lean status", data.get("lean_status"), "NOT_RUN_ON_HOST")
+    expect("R0b receipt digest", data.get("receipt_file_sha256"), digest)
+    # Ignore JSON key order but distinguish JSON booleans, integers and strings.
+    if json.dumps(data.get("trace_receipt"), sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("R0b saved trace differs from the pinned receipt")
+    goals = expected["runs"]["R0bTrace.lean"]["checkpoints"]
+    expect("R0b checkpoints", [row["label"] for row in goals],
+           ["before-induction", "successor-before-simp", "successor-before-rewrite"])
+    controls = data.get("verified_controls")
+    if not isinstance(controls, dict):
+        raise ValueError("R0b saved controls missing")
+    expect("R0b saved replay", controls.get("saved_trace_replay"), "PASS_SAVED_R0B_TEACHING_TRACE")
+    expect("R0b replay digest", controls.get("saved_trace_receipt_sha256"), digest)
+    broken = controls.get("broken_control")
+    if not isinstance(broken, dict) or not isinstance(broken.get("raw_diagnostic"), str):
+        raise ValueError("R0b rejected rewrite diagnostic missing")
+    expect("R0b failed rewrite", broken.get("error_line"), 17)
+    expect("R0b rejected diagnostic", hashlib.sha256(broken["raw_diagnostic"].encode()).hexdigest(),
+           expected["runs"]["R0bBroken.lean"]["error_utf8_sha256"])
+    return {"receipt_sha256": digest, "checkpoints": len(goals), "lean_status": data["lean_status"]}
+
+
 def catalog_replays(tool, release, profile):
     advertised_ids, verdicts = check_catalog(tool, release, profile)
     discovery = {
@@ -406,22 +435,17 @@ def catalog_replays(tool, release, profile):
         if isinstance(row, dict) and isinstance(row.get("case_id"), str)
     }
     examples = {}
+    results = {}
     for case_id in advertised_ids:
         evidence = tool("get_evidence", case_id=case_id)
-        if "data" in evidence:
-            data = evidence["data"]
-            expect("catalog evidence identity", data["case_id"], case_id)
-            examples[case_id] = data.get("example_input")
-        else:
-            # A saved-only record deliberately refuses hosted execution and
-            # may not expose a ``data`` envelope.  Verify the refusal itself;
-            # do not turn it into a missing-evidence failure.  Package replay
-            # records may still expose metadata in a normal data envelope and
-            # are handled above.
-            expect("saved evidence refusal", evidence.get("refused"), True)
-            expect("saved evidence refusal code", evidence.get("code"), "LEAN_TRACE_UNAVAILABLE")
-            examples[case_id] = None
-    results = {}
+        data = evidence.get("data")
+        if evidence.get("refused") or not isinstance(data, dict):
+            raise ValueError(f"catalog evidence unavailable for {case_id}: {evidence.get('code')}")
+        expect("catalog evidence identity", data.get("case_id"), case_id)
+        if case_id == R0B:
+            expect("R0b is saved evidence only", data.get("example_input"), None)
+            results[case_id] = check_saved_trace(data)
+        examples[case_id] = data.get("example_input")
     replay_targets = (
         [(case_id, None) for case_id in advertised_ids]
         if verdicts is None
@@ -434,6 +458,7 @@ def catalog_replays(tool, release, profile):
                 "verdict": "SAVED_EVIDENCE_ONLY",
                 "receipt_sha256": None,
                 "replay": "NOT_RUN_BY_HOSTED_SERVICE",
+                **results.get(case_id, {}),
             }
             continue
         if not isinstance(inputs, dict):
@@ -682,6 +707,8 @@ def verify(target, receipt, allow_loopback, expect_version=None, profile=None, q
             receipt["input_description_count"] = expected_descriptions
         receipt["icon_sha256"] = verify_icons(url, receipt["server"], loopback)
         receipt["catalog_replays"], receipt["catalog_case_ids"] = catalog_replays(tool, release, profile)
+        if release == CURRENT_RELEASE:
+            expect("saved R0b evidence advertised", R0B in receipt["catalog_case_ids"], True)
         if release == CURRENT_RELEASE and "catalog" in health:
             receipt["catalog_counts"] = check_catalog_counts(tool, health, receipt["catalog_case_ids"])
 

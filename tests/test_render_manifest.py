@@ -84,6 +84,38 @@ class RenderManifestTests(unittest.TestCase):
         ignore = (ROOT / "deploy" / "mcp-http" / "Dockerfile.dockerignore").read_text(encoding="utf-8")
         self.assertIn("!reproduction/riemann-source-audit-v1/check_sources.py", ignore)
 
+    def test_host_image_reads_the_saved_associativity_trace_and_refuses_missing_inputs(self):
+        from mathcase.connect import fraction_server, recorded_lean
+
+        recipe = ROOT / "deploy/mcp-http/Dockerfile"
+        allowed = set(recipe.with_suffix(".dockerignore").read_text(encoding="utf-8").splitlines())
+        packet = "proofs/r0b/teaching-trace-v1/"
+        with tempfile.TemporaryDirectory() as raw:
+            # Copy only trace inputs named in both the context allowlist and the image recipe.
+            image = Path(raw)
+            for line in recipe.read_text(encoding="utf-8").splitlines():
+                if line.startswith("COPY ") and line.split()[-1] == packet:
+                    for source in line.split()[1:-1]:
+                        if "!" + source in allowed:
+                            shutil.copyfile(ROOT / source, image / Path(source).name)
+            with patch.object(recorded_lean, "RECEIPT", image / "trace-receipt.json"):
+                def read():
+                    return fraction_server.mathcase_get_evidence("r0b-nat-add-assoc-v1")
+
+                result = read()
+                self.assertIn("data", result, result.get("code"))
+                self.assertEqual(result["data"]["lean_status"], "NOT_RUN_ON_HOST")
+                self.assertEqual(len(result["data"]["trace_receipt"]["runs"]["R0bTrace.lean"]["checkpoints"]), 3)
+                for name in ("public-r0b-receipt.json", "MathCaseR0b.lean.stdout.jsonl"):
+                    with self.subTest(missing=name):
+                        (image / name).unlink()
+                        try:
+                            refused = read()
+                            self.assertTrue(refused["refused"])
+                            self.assertEqual(refused["code"], "LEAN_TRACE_UNAVAILABLE")
+                        finally:
+                            shutil.copyfile(ROOT / packet / name, image / name)
+
     def test_host_verification_workflow_waits_for_render_commit(self):
         workflow = (ROOT / ".github" / "workflows" / "verify-host.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_run:", workflow)

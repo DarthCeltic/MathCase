@@ -11,7 +11,9 @@ from fractions import Fraction
 from math import gcd, isqrt
 from typing import Any
 
-from mathcase.connect import calculus_structured, guided_loop, number_theory, prime_sqrt2, projection, registered_replay, registry
+from mathcase.connect import (
+    calculus_structured, guided_loop, integer_factors, number_theory, prime_sqrt2, projection, registered_replay, registry,
+)
 from mathcase.connect.exponents_roots import _power_base_text
 from mathcase.connect.number_theory import checked_line
 
@@ -439,6 +441,10 @@ def _integer_factorization_sentence(n: int, evidence: Any = None) -> str:
     factors = _smallest_factorization(n)
     if factors != str(n):
         return f"{n} = {factors}."
+    return _trial_prime_sentence(n)
+
+
+def _trial_prime_sentence(n: int) -> str:
     limit = isqrt(n)
     if limit < 2:
         return f"{n} has no divisor other than 1 and itself, so {n} is prime."
@@ -1058,6 +1064,19 @@ def _answer_and_working(data: dict[str, Any]) -> tuple[str, list[str], list[str]
         process = [step for step in working if step.startswith(("Parsed ", "Ran ", "Attached ", "Read the question"))]
         working = [step for step in working if step not in process]
 
+    # The plain factorization route can supply only process notes in how_worked.
+    if (not working and receipt and receipt.get("schema") == integer_factors.SCHEMA
+            and verdict in (receipt.get("verdict"), "RECEIPT_VERIFIED")):
+        n = int(receipt["input"]["n"])
+        if receipt["verdict"] == "PRIME":
+            working = [_trial_prime_sentence(n)]
+        elif receipt["verdict"] == "COMPOSITE":
+            divisor = int(receipt["factors"][0]["prime"])
+            quotient, remainder = divmod(n, divisor)
+            if remainder == 0 and 1 < divisor < n:
+                working = [f"{n} ÷ {divisor} = {quotient}. Both factors are greater than 1."]
+        process = _primality_process()
+
     open_problem_name = data.get("open_problem_name")
     if not open_problem_name:
         sentence = str(data.get("answer_sentence", ""))
@@ -1087,6 +1106,10 @@ def _question_for_printout(data: dict[str, Any]) -> str:
         package_id = receipt.get("package_id")
         record = registered_replay.BRIDGE_RECORDS.get(package_id) if isinstance(package_id, str) else None
         return one_line(f"Run the registered check for {record['title']} ({package_id})") if record else "Read an unsupported registered receipt"
+    if receipt and receipt.get("schema") == integer_factors.SCHEMA and isinstance(receipt.get("input"), dict):
+        n = receipt["input"].get("n")
+        if isinstance(n, str) and re.fullmatch(r"[1-9][0-9]{0,12}", n):
+            return one_line(data.get("question") or data.get("claim") or data.get("statement") or f"Is {n} prime?")
     if not (data.get("question") or data.get("claim") or data.get("statement")) and receipt and isinstance(receipt.get("arguments"), dict):
         arguments = receipt["arguments"]
         operation = receipt.get("operation", "operation")

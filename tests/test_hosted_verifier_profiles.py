@@ -91,6 +91,48 @@ class HostedVerifierProfiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             verifier.check_catalog_counts(tool, {"catalog": dict(counts)}, ["a", "b", "c"])
 
+    def test_saved_associativity_must_return_the_pinned_goals_and_controls(self):
+        from copy import deepcopy
+        from mathcase.connect import recorded_lean
+
+        case_id = "r0b-nat-add-assoc-v1"
+        evidence = recorded_lean.get_evidence()
+
+        def verify(reply):
+            def tool(name, **args):
+                if name == "find_case":
+                    return {"data": {"matches": [{"case_id": case_id}]}}
+                self.assertEqual((name, args), ("get_evidence", {"case_id": case_id}))
+                return reply
+
+            results, _ = verifier.catalog_replays(tool, verifier.CURRENT_RELEASE, "released")
+            return results[case_id]
+
+        result = verify(evidence)
+        self.assertEqual(result["checkpoints"], 3)
+        self.assertEqual(result["lean_status"], "NOT_RUN_ON_HOST")
+        self.assertEqual(result["receipt_sha256"], recorded_lean.RECEIPT_SHA256)
+        for bad in ({"refused": True, "code": "LEAN_TRACE_UNAVAILABLE"}, {"data": {"case_id": case_id}}):
+            with self.subTest(reply=bad), self.assertRaises(ValueError):
+                verify(bad)
+        for change in ("missing", "altered", "reordered", "host", "control"):
+            with self.subTest(change=change):
+                mutated = deepcopy(evidence)
+                data = mutated["data"]
+                goals = data["trace_receipt"]["runs"]["R0bTrace.lean"]["checkpoints"]
+                if change == "missing":
+                    goals.pop()
+                elif change == "altered":
+                    goals[0]["goal_text"] = "wrong"
+                elif change == "reordered":
+                    goals.reverse()
+                elif change == "host":
+                    data["lean_status"] = "FRESH_PASS"
+                else:
+                    del data["verified_controls"]["broken_control"]
+                with self.assertRaises(ValueError):
+                    verify(mutated)
+
     def test_decimal_probe_report_is_candidate_only(self):
         from mathcase.connect import catalog
 
