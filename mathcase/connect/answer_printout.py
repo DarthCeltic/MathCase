@@ -131,7 +131,11 @@ def attach_answer_board_url(result: dict[str, Any]) -> dict[str, Any]:
     """Return a result with a supported evidence or question-recheck link."""
     data = result.get("data")
     if isinstance(data, dict):
-        data["board_url"] = answer_board_url(data)
+        if projection.private_session():
+            # Legacy typed tools require a string here. No URL is generated.
+            data["board_url"] = ""
+        else:
+            data["board_url"] = answer_board_url(data)
     return result
 
 
@@ -1130,10 +1134,12 @@ def _question_for_printout(data: dict[str, Any]) -> str:
     return one_line(data.get("question") or data.get("claim") or data.get("statement") or (receipt or {}).get("problem") or recorded_claim)
 
 
-def render_printout(result: dict[str, Any]) -> str:
+def render_printout(result: dict[str, Any], *, private: bool = False) -> str:
     """Render the first MCP content block without executing or trusting HTML."""
     if result.get("refused"):
         reason = str(result.get("why") or result.get("reason") or result.get("code") or "The checker declined this input.")
+        if private:
+            reason = "Check the local refusal code and input format."
         return "\n".join(("# MathCase", "", f"**Answer:** {_NOT_CERTIFIED}", f"**Why:** {reason}"))
     data = _data(result)
     try:
@@ -1164,30 +1170,39 @@ def render_printout(result: dict[str, Any]) -> str:
     if not receipt and open_problem_name:
         not_checked = f"{open_problem_name} is open; no finite search proves it."
     digest = str(data.get("receipt_sha256") or (receipt or {}).get("receipt_sha256") or "")
-    board_url = answer_board_url(data)
-    link_label = _answer_link_label(board_url)
-    link_kind = "Board" if board_url.startswith(BOARD_URL) else "Evidence"
+    board_url = None if private else answer_board_url(data)
+    link_label = _answer_link_label(board_url) if board_url else ""
+    link_kind = "Board" if board_url and board_url.startswith(BOARD_URL) else "Evidence"
     lines = ["# MathCase", "", f"**Question:** {question}", f"**Answer:** {answer}", "**Working:**"]
     lines.extend(f"- {step}" for step in working)
     lines.extend([
         f"**Not checked:** {not_checked}",
-        f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`" if digest else "**Receipt:** No receipt was produced.",
-        f"**{link_kind}:** [{link_label}]({board_url})"
-        + (" — the question was too long to carry in a link." if board_url == BOARD_URL and _claim_too_long_for_a_link(data) else ""),
+        ((f"**Receipt:** `{digest[:12]}` (display prefix) — forward the full receipt object to `mathcase_replay`"
+          if private else f"**Receipt:** `{digest[:12]}` — replay with `mathcase_replay`")
+         if digest else "**Receipt:** No receipt was produced."),
+        *([f"**{link_kind}:** [{link_label}]({board_url})"
+           + (" — the question was too long to carry in a link." if board_url == BOARD_URL and _claim_too_long_for_a_link(data) else "")]
+          if board_url else []),
         f"**How MathCase checked it:** {' '.join(process)}",
     ])
-    return "\n".join(lines)
+    output = "\n".join(lines)
+    if private:
+        # A user-supplied question or explanation may itself contain a link.
+        output = re.sub(r"https?://[^\s<>\)\]]+", "[link withheld]", output, flags=re.IGNORECASE)
+    return output
 
 
 def as_call_tool_result(result: dict[str, Any]) -> CallToolResult:
     """Keep structuredContent while putting the human printout first."""
-    structured = result
+    private = projection.private_session()
+    if private and isinstance(result.get("data"), dict) and "board_url" in result["data"]:
+        result = {**result, "data": {**result["data"], "board_url": ""}}
+    content = [TextContent(type="text", text=render_printout(result, private=private))]
+    if not private:
+        content.append(TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)))
     return CallToolResult(
-        content=[
-            TextContent(type="text", text=render_printout(result)),
-            TextContent(type="text", text=json.dumps(result, ensure_ascii=False, sort_keys=True)),
-        ],
-        structuredContent=structured,
+        content=content,
+        structuredContent=result,
     )
 
 

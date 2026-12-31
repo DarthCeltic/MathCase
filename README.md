@@ -12,6 +12,8 @@ or [check setup and test results for Claude, ChatGPT, Gemini and Codex](https://
 MathCase is not a general calculator or proof assistant. The coverage table says
 exactly what it checks.
 
+[Keep receipts locally and check finite witnesses](docs/LOCAL_RECEIPTS.md) · [Explore the Rule 30 proof map and recorded ticks](https://darthceltic.github.io/rule30/)
+
 ## Try MathCase in your AI client
 
 Claude, Gemini and an existing Codex connector returned the expected receipt for 91.
